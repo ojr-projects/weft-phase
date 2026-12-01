@@ -29,7 +29,7 @@
 | **`CP4`** | Single-shot `VAULT_FINAL` confirmation + Sense Audit + Methods equation check | `LOCKED (needs CP3)` | — | — |
 
 ## Active & Historical Steer Triage
-*(O.J.R. tags each steer from `docs/audit/AUDIT_LOG.md` as `[BLOCKING]`, `[WORDING]`, or `[WAIVED — O.J.R.]`.)*
+*(Claude Fable tags each steer `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`; the tag stands unless O.J.R. overrides it here or marks it `[WAIVED — O.J.R.]`. Full text and evidence for each steer are in the log.)*
 
 | Steer # | Pass | Triage Tag | Summary | Status | Verified Commit |
 |---:|---:|---|---|---|---|

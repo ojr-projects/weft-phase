@@ -31,7 +31,7 @@ Check `AUDIT_STATE.md` before doing anything. You MUST flip **`AUDIT_DEBT` to `R
 
 **When `AUDIT_DEBT = RED`:**
 - **FORBIDDEN:** Starting the next phase, launching new discovery sweeps, building Stage-2 Rust code, or launching paid AWS sweeps.
-- **REQUIRED:** (1) Cleanly commit your checkpoint (`git add <explicit paths>` — NEVER `git commit -a`!), (2) update `AUDIT_STATE.md`, (3) write a concise 1-page **`docs/audit/HANDOFF_CP<N>.md`** (commit hash, changed + untouched files, claims-to-artifact ledger, oracle-fail proof, known weaknesses, and a **5-line copy-paste prompt for Claude Fable**), and (4) **WAIT for O.J.R.'s triaged steers (`[BLOCKING]`, `[WORDING]`, `[WAIVED — O.J.R.]`)**.
+- **REQUIRED:** (1) Cleanly commit your checkpoint (`git add <explicit paths>` — NEVER `git commit -a`!), (2) update `AUDIT_STATE.md`, (3) write a concise 1-page **`docs/audit/HANDOFF_CP<N>.md`** (commit hash, changed + untouched files, claims-to-artifact ledger, oracle-fail proof, known weaknesses, and a **5-line copy-paste prompt for Claude Fable**), and (4) **WAIT for O.J.R. to pass back the audit pass**. Claude Fable tags each steer `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`, and those tags bind you as written unless O.J.R. has overridden a steer (re-tagged it, or marked it `[WAIVED — O.J.R.]`) in `AUDIT_STATE.md`. Do not wait for O.J.R. to confirm each steer individually, and never treat a steer as waived on your own judgment.
 
 ## 4. Compute Ceiling & Mandatory AWS Escalation
 - **Local WSL2 Hard Ceiling:** Up to **12 CPU threads × 1 hour** locally (and `< 10 GB` RTX 4070 VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch). Never monopolize the local workstation for hours.

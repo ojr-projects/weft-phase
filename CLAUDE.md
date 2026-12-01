@@ -12,4 +12,4 @@
    - *Checks that cannot fail* (always verify the builder's oracle-fail test proves the check breaks when the safeguard is removed);
    - *Enthusiasm outrunning evidence* (claims upgrading past what scripts actually measured, or hard-coded branches in check scripts);
    - *Split burnout* (confirm `VAULT_FINAL` remains strictly untouched until `CP3` clears!).
-6. **Log Numbered Steers Cleanly:** Append each pass and numbered steer to `docs/audit/AUDIT_LOG.md` so O.J.R. can triage each steer into `[BLOCKING]`, `[WORDING]`, or `[WAIVED — O.J.R.]`.
+6. **Log Numbered Steers Cleanly, Tagged by the Auditor:** Append each pass and numbered steer to `docs/audit/AUDIT_LOG.md`, and tag every steer yourself as `[BLOCKING]` or `[WORDING]`. Your tag stands by default and binds the builder as written. O.J.R.'s triage is interventional only: O.J.R. reads the pass and either passes it along unchanged or overrides individual steers (re-tagging them, or dismissing them as `[WAIVED — O.J.R.]`). Never apply the waived tag yourself, and do not wait for per-steer confirmation.

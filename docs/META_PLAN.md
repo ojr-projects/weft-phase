@@ -33,7 +33,7 @@ Do **NOT** develop extensions inside `~/code/WEFT`, and do **NOT** copy-paste `W
 ## 3. Cross-Model Adversarial Audit Protocol & The `AUDIT_DEBT` State Machine
 
 ### 3.1 Roles (Identical to WEFT v1, Formalized for Multi-Track Scale)
-- **Director & Filter — O.J.R. (Human):** Owns scientific direction, passes handoff packets between Neon and Fable, triages every steer (`BLOCKING` vs. `WORDING/SCOPE` vs. `WAIVED (O.J.R.)` to filter Claude's fussiness), and controls when `AUDIT_DEBT` is cleared.
+- **Director & Filter — O.J.R. (Human):** Owns scientific direction, passes handoff packets between Neon and Fable, intervenes on Fable's steer tags only where needed (overriding a `BLOCKING` / `WORDING` tag or marking a steer `WAIVED (O.J.R.)` to filter Claude's fussiness; untouched steers keep Fable's tag), and controls when `AUDIT_DEBT` is cleared.
 - **Implementer — Gemini Neon:** Designs/writes code, runs null gates and benchmarks, maintains `ROADMAP.md` and `AUDIT_STATE.md`, and **HARD-HALTS whenever `AUDIT_DEBT = RED`**.
 - **External Auditor — Claude Fable (Read-Only):** Audits named commits against code and result files, tracks unread files explicitly, verifies prior steers before inspecting new work, and logs numbered steers in `docs/AUDIT_LOG.md`.
 
@@ -80,11 +80,11 @@ Whenever Neon enters `AUDIT_DEBT = RED`, Neon creates a clean commit and writes 
 4. **Known Weaknesses / Open Risks:** 2–3 places where Neon suspects a reviewer could still break the result.
 5. **Copy-Paste Prompt for Claude Fable:** A ready-to-paste 5-line audit prompt naming the commit, `HANDOFF_CP<N>.md`, and previous steers to verify first.
 
-### 3.6 O.J.R.'s 3-Tier Steer Triage (Filtering Fussiness Cleanly)
-When O.J.R. reviews Fable's steers and passes them back to Neon, each steer gets one explicit tag in `AUDIT_STATE.md`:
+### 3.6 3-Tier Steer Tags with Interventional O.J.R. Triage (Filtering Fussiness Cleanly)
+Fable tags every steer `[BLOCKING]` or `[WORDING]` when logging it, and that tag stands by default. O.J.R. reads the pass and either passes it to Neon unchanged or intervenes on individual steers (re-tagging, or waiving). O.J.R. does not need to tag each steer explicitly; only overrides are recorded as O.J.R. decisions in `AUDIT_STATE.md`. The three tags:
 - **`[BLOCKING]`** — Must be fixed in code/data, rerun, and re-verified by Fable before `AUDIT_DEBT` clears to `GREEN`.
 - **`[WORDING]`** — Must tighten prose/claims/limitations honestly; no heavy rerun required.
-- **`[WAIVED — O.J.R.]`** — Explicitly dismissed as low-signal fussiness with a 1-line rationale; logged permanently so Fable does not re-litigate it on future passes.
+- **`[WAIVED — O.J.R.]`** — Applied by O.J.R. only. Explicitly dismissed as low-signal fussiness with a 1-line rationale; logged permanently so Fable does not re-litigate it on future passes.
 
 ---
 
