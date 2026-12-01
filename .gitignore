@@ -221,3 +221,40 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# === WEFT Adventures: raw genomics data, large intermediates, & secrets ===
+data/
+scratch/
+tmp/
+*.bam
+*.bam.bai
+*.cram
+*.cram.crai
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.pod5
+*.fast5
+*.hal
+*.h5
+*.hdf5
+*.fa
+*.fa.gz
+*.fa.fai
+*.fna
+*.fna.gz
+*.fasta
+*.fasta.gz
+*.vcf.gz
+*.vcf.gz.tbi
+*.bcf
+*.maf.gz
+*.bed.gz
+*.bigWig
+*.bw
+*.tsv.gz
+*.csv.gz
+*.parquet
+*.pem
+*.key
+box_brief*

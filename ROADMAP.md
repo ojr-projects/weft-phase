@@ -1,0 +1,63 @@
+# Master Roadmap & Kill-Gate Registry — `WEFT-Phase`
+
+> **State at 2026-12-01 (Read This First After Restart or Compaction):**
+> - **Phase:** Initial repository scaffold complete (`CP0` not yet started).
+> - **AUDIT_DEBT:** `GREEN` (see `AUDIT_STATE.md`).
+> - **Frozen Foundation Binary:** `/home/oliver/code/WEFT/rust/target/release/weft` (`v1.0.0`, read-only).
+> - **Shared Reference Cache:** `/home/oliver/data/weft_shared/` & `/home/oliver/code/WEFT/data/` (check before downloading anything!).
+> - **Standing Rule:** Zero CRISPR real-data analyses. Local ceiling `<= 12T / 1h` (escalate larger jobs to AWS EC2 spot).
+
+---
+
+## Stage 1 — Zero-Rust Fast-Kill Funnel (`CP0` → `CP1`)
+
+### Checkpoint `CP0` — Design, 3-Way Locked Splits & Real-Genome Null-Oracle Lock
+- [ ] Populate & SHA256-hash `splits/SPLIT_PROTOCOL.md` (`DEV` / `VAL_DEV` / `VAULT_FINAL`) **before inspecting any positive discovery data**.
+- [ ] Verify shared local references (`/home/oliver/data/weft_shared/`) and stage minimal Stage-1 datasets (`<= 15 GB` local scratch; escalate larger downloads to AWS).
+- [ ] Build & run the **real-genome exchangeable null panel + oracle-fail tests**:
+  - 5 synthetic oracles (incl. Rayleigh bias proof: naive alignment `~0.886σ` vs split-window `0 ± SE`, and 10.8-bp amphipathic `α`-helix killed by synonymous-codon null!) + real exchangeable genomic nulls (`chr22`, yeast, *E. coli*, *M. fervidus* at `N = 10^3..10^5`: `FWER <= 0.05`, `λ ∈ [0.95, 1.05]`).
+- [ ] Benchmark trivial baseline + comparator positive control (`docs/DEV_INSIGHTS.md` §3.5).
+- [ ] **HALT (`AUDIT_DEBT = RED`):** Commit named `CP0` snapshot, write `docs/audit/HANDOFF_CP0.md`, and wait for Claude Fable audit + O.J.R. triage before touching real positive data.
+
+### Checkpoint `CP1` — 48-Hour Real-Data Kill-Gate Smoke Panel (`DEV` Split Only)
+- [ ] Execute Stage-1 smoke tests using **Fast Python/NumPy/SciPy DSP prototype (`L <= 512`, Slepian `S1(f)` + `S_cross(f)`, `TA-AT` hinge, split-window cross-fit, synonymous-codon null) + frozen `WEFT v1.0.0` (ZERO Rust forks in Stage 1)**:
+1. Chemical maps (`GSE36063`/`GSE82127`): recover `P* = 10.2–10.3 bp`, `TA-AT` phase, 147-bp STFT edge.
+2. **Jitter Stress Test (`σ = 5 bp` on `GSE82127`):** `S_cross` retains `> 80%` power where `S1`/`mutperiod` lose 99%!
+3. **Steer 9 Closure:** Overlay `SBS17b`/`SBS28` onto human chemical dyads `GSE296340` vs MNase `GSE36979`.
+4. 3-Pillar comparator smoke vs `mutperiod` + `DNAcycP2` + `NuPoP` + Markov-periodogram (must win clearly on `>= 2/3` pillars).
+- [ ] Evaluate every pre-registered Hard Kill Criterion in `docs/BLUEPRINT.md` honestly (zero moving goalposts!).
+- [ ] **HALT (`AUDIT_DEBT = RED`):** Commit named `CP1` snapshot, write `docs/audit/HANDOFF_CP1.md`, and obtain Go / Pivot / Kill sign-off from O.J.R. + Claude Fable.
+  - *If KILLED:* Write 1-page `KILL_REPORT.md` and archive cleanly.
+  - *If GO:* Unlock Stage 2 below.
+
+---
+
+## Stage 2 — Specialized Engine & Full Discovery (`CP2` → `CP3`, Survivors Only)
+
+### Checkpoint `CP2` — Core Engine Build & Sibling-Mode Parity
+- [ ] Implement/pin Stage-2 engine: **Sovereign specialized Rust DSP crate inside `weft-phase`: `[u64; 16]` `L <= 512`, banded local Order-2 (`|i-j| <= 4`), multi-taper `S1` & `W^2`-boosted `S_cross` + anchor phase-jump `Δφ0`, split-window circular von Mises + uniform mixtures, STFT envelopes, TRF/synonymous-codon armor**.
+- [ ] Verify `< 1e-8` numerical parity against Python reference, sibling-mode consistency across all test modes, and E6 multi-screen real-genome BH calibration.
+- [ ] **HALT (`AUDIT_DEBT = RED`):** Write `docs/audit/HANDOFF_CP2.md` before launching full discovery sweeps.
+
+### Checkpoint `CP3` — Full `DEV` + `VAL_DEV` Discovery, Comparators & Power Certificates
+- [ ] Run full discovery & comparator benchmarks on `DEV` + `VAL_DEV` (escalating `> 12T × 1h` / `> 10 GB` VRAM / `> 15 GB` data jobs to AWS spot).
+- [ ] Generate Fisher power / `MDE_80%` certificates and confounder ablations; verify zero hard-coded branches and purge all stale claims from `ROADMAP.md`.
+- [ ] **HALT (`AUDIT_DEBT = RED`):** Write `docs/audit/HANDOFF_CP3.md`. **DO NOT unseal `VAULT_FINAL` until `CP3` clears!**
+
+---
+
+## Stage 3 — `VAULT_FINAL` Confirmation & Release Trio (`CP4` → Master Hub)
+
+### Checkpoint `CP4` — Single-Shot `VAULT_FINAL` Confirmation + Sense & Equation Audit
+- [ ] Freeze binary/parameters, tag pre-release, and run **once** on untouched `VAULT_FINAL`.
+- [ ] Draft the **3-Artifact Release Trio**:
+  - [ ] Technical Report (`paper/weft_phase_technical_report.pdf` + `manuscript.tex` / `manuscript.md` / `tables.md`)
+  - [ ] Development & Process Report (`paper/weft_phase_process_report.pdf` + `process_report.tex`)
+  - [ ] Interactive GitHub Pages Showcase Site (`explainer/index.html` + `.github/workflows/pages.yml`, verifying every Methods equation against code)
+- [ ] **HALT (`AUDIT_DEBT = RED`):** Final Sense Audit, figure-to-artifact numerical check, and equation-to-code audit via `docs/audit/HANDOFF_CP4.md`.
+- [ ] Tag `v1.0.0`, deploy GitHub Pages, and register link in the master `WEFT` Hub!
+
+---
+
+## Changelog
+- **2026-12-01:** Initialized repository from `WEFT/adventures/META_PLAN.md` & `docs/BLUEPRINT.md` (`CP0` ready).
