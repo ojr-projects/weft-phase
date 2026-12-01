@@ -86,6 +86,15 @@ Fable tags every steer `[BLOCKING]` or `[WORDING]` when logging it, and that tag
 - **`[WORDING]`** — Must tighten prose/claims/limitations honestly; no heavy rerun required.
 - **`[WAIVED — O.J.R.]`** — Applied by O.J.R. only. Explicitly dismissed as low-signal fussiness with a 1-line rationale; logged permanently so Fable does not re-litigate it on future passes.
 
+### 3.7 Post-Chimera Mandatory `CP0` / `CP1` Safeguards (Empirical Lessons From `weft-chimera` Kill)
+Derived directly from `weft-chimera/KILL_REPORT.md` (Fable Steers 19–24, 2026-12-01) and enforced across **all** remaining tracks before `CP0` closes:
+1. **Mandatory `CP0` Post-Filter `N` & `MDE_80%` Power Pre-Check:** Compute exact post-filter `DEV` sample size $N_{\text{dev}}$ (after splitting, mappability/repeat masking, and deduplication) and analytical/simulated `MDE_80%` *during `CP0`*. **Do NOT double-split** (e.g., odd chromosomes $\times$ donor subset simultaneously) unless $N_{\text{dev}} \ge 10{,}000$; never run a blind 9-df whole-matrix scan on $N_{\text{dev}} < 2{,}000$ without switching to targeted/low-df contrasts or dropping the arm.
+2. **Mandatory `CP0` Mappability + Repeat-Matched Controls + 1-Line Complexity Baseline:** Every genomic vs-background arm MUST enforce unique mappability (`umap k50 == 1.0`) and repeat-class matching **in `CP0`** (never deferred to `CP1`) and run a **1-line trivial complexity baseline** (distinct 3-mer count / dinucleotide + GC logistic model) alongside WEFT in `CP1`.
+3. **Anti-Saturation Geometric Gate Rule:** Never define a geometric gate that saturated contrasts pass vacuously (e.g., "`>= 1` significant anti-diagonal pair" when `2,016/2,016` pairs are significant). Every structural/periodic claim MUST pre-register an **on-structure vs. distance-matched off-structure (or adjacent sideband) enrichment contrast** AND require the claimed symmetry class to be dominant.
+4. **No vs-Background Rescue of a Null Within-Study `dd`:** If the artifact-canceling within-study `dd` contrast is null, vs-genome-background hits NEVER qualify a track to advance.
+5. **Live Data-Access & Throughput Verification in `CP0`:** Verify live download URLs and transfer speeds for *every* `CP1` dataset before locking `CP0` manifests (no mid-`CP1` dataset substitutions due to `< 10 KB/s` throttling).
+6. **Strict Provenance & First-Line Vault Guard:** Never quote ad-hoc terminal numbers in handoffs without a committed regenerating script (`AGENTS.md` §2.6), and place the **`VAULT_FINAL` exclusion guard as the very first statement** in every parser loop.
+
 ---
 
 ## 4. Shared Workstation, Local Limits & AWS Cloud Escalation Governance

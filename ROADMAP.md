@@ -9,6 +9,13 @@
 
 ---
 
+### Post-Chimera `CP0` / `CP1` Restructure (2026-12-01)
+- **Single-Axis Splitting Only + `N >= 5,000` Floor for `CP1`:** Never double-split chromosomes × donors (which caused a 100× collapse in `weft-chimera`!). Drop any rare somatic DBS/ID/SV signature with `< 5,000` post-filter `DEV` events from `CP1` — focus `CP1` squarely on high-$N$ anchors: chemical dyads (`GSE36063`, `GSE82127`, human `GSE296340`), major SBS17b/28, END-seq/SPO11 DSBs, stitched L1/Alu, and the 20-genome prokaryote panel.
+- **Anti-Saturation Narrowband Sideband Gate:** Never accept broadband spectral significance vs. genome background! Every 10.3-bp rotational claim MUST demonstrate a **narrowband peak at $P \in [10.0, 10.6]$ bp strictly elevated above adjacent sidebands ($P \in [7.5, 9.0]$ and $[11.5, 13.5]$ bp)** after `umap k50 == 1.0` + TRF/RepeatMasker + 1-line distinct-3-mer complexity matching in `CP0`.
+- **`CP0` Throughput Lock:** Verify live downloads for `GSE36063`, `GSE82127`, `GSE296340`, `GSE36979`, `GSE99197`, and the 20 GTDB prokaryotes during `CP0` (keeping Stage 1 `100%` local; Zoonomia 806 GB HAL stays strictly Stage 2 on AWS!).
+
+---
+
 ## Stage 1 — Zero-Rust Fast-Kill Funnel (`CP0` → `CP1`)
 
 ### Checkpoint `CP0` — Design, 3-Way Locked Splits & Real-Genome Null-Oracle Lock
@@ -61,3 +68,4 @@
 
 ## Changelog
 - **2026-12-01:** Initialized repository from `WEFT/adventures/META_PLAN.md` & `docs/BLUEPRINT.md` (`CP0` ready).
+- **2026-12-01 (Post-Chimera Update):** Added 6 universal `META_PLAN.md` §3.7 safeguards (`CP0` `N`/`MDE_80%`, mappability/repeat/3-mer baselines, anti-saturation geometric gate, live download check, first-line vault guard) + track-specific `CP0`/`CP1` restructures.

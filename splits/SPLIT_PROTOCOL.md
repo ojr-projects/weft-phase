@@ -2,6 +2,8 @@
 
 > **Mandatory Rule (`docs/META_PLAN.md` §3.3):** All three splits MUST be defined, generated deterministically, and SHA256-hashed during **`CP0`** *before* inspecting any positive discovery data. **`VAULT_FINAL` MUST remain untouched until `CP3` is explicitly signed off.**
 
+> **Post-Chimera Single-Axis Split & `N >= 5,000` Rule (2026-12-01):** Split on a single axis (odd chroms `DEV`, even chroms `VAL_DEV`/`VAULT_FINAL`—never chroms × donors). Require post-filter $N_{\text{dev}} \ge 5{,}000$, `umap k50 == 1.0`, TRF masking, and narrowband-vs-sideband specificity in `CP0`.
+
 ## Planned Split Architecture (Populate Exact Counts & Hashes at `CP0`)
 - **`DEV`:** Odd human/mouse chromosomes; PCAWG discovery; 20-genome dev prokaryote panel (5 Histone-Archaea, 5 Asgard, 5 Crenarchaeota, 5 Bacteria); dev yeast/NCAP-SELEX TFs.
 - **`VAL_DEV`:** Secondary dev chroms / non-overlapping clade replicates for CP1–CP3 audit follow-ups.
