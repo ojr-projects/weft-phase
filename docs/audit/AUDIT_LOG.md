@@ -164,3 +164,59 @@ Open steers: 1–8 `[BLOCKING]`, 9–10 `[WORDING]`. By `AGENTS.md` §3 trigger 
 - Open: Steer 11 `[BLOCKING]`, Steer 12 `[BLOCKING]`, Steer 13 `[WORDING]`. `AUDIT_DEBT` stays `RED` under `AGENTS.md` §3 trigger 4.
 - Steer 11 governs gates that `CP0` itself computes. Steer 12 governs `CP1` gates; fixing it now keeps those rules written before any dataset is staged.
 - The auditor has not edited `AUDIT_STATE.md` this pass; the implementer should record the statuses above.
+
+---
+
+## Pass 3 — `Pre-CP0` Verification of Pass 2 Steers (2026-12-02)
+
+- **Audited commits:** `8d67f16` (plan revisions; diffed against Pass 2 baseline `8941ce7`) and `7e96b5a` (`main` HEAD; adds only `AUDIT_STATE.md` and `docs/audit/HANDOFF_PRE_CP0.md` changes). Working tree clean at the start of the pass.
+- **Waivers respected:** Steer 8 and the v1-data part of Steer 6 remain `[WAIVED — O.J.R.]` and were not examined.
+- **Verdict:** **Steers 11, 12 and 13 are `VERIFIED_CLOSED (Fable)` at `8d67f16`. No steer is open. The auditor signs off `Pre-CP0`; `CP0` can be unlocked once O.J.R. clears `AUDIT_DEBT`.** No new steers. Six carry-forward items are listed below; none affects anything `CP0` computes before its own audit.
+- **Leakage check (within what I could see):** no `CP0` code and no data. The tree at `7e96b5a` holds only documents, the two `.gitkeep` files and the two auditor scripts. `git status --ignored` shows no untracked or ignored files. No file under `~/data/` or `~/code/WEFT/data/` (to depth 3) was modified after 12:00 on 2026-12-02. `docs/audit/AUDIT_LOG.md` and both auditor scripts are unchanged between `8941ce7` and HEAD. I did not search the rest of the filesystem or any remote machine.
+
+### Scope declaration
+
+**Read at `7e96b5a`:** `docs/audit/HANDOFF_PRE_CP0.md` in full; `ROADMAP.md` in full (the remaining changed hunks in the `CP1` checklist, Stage 2–3 sections and changelog are consistent with §3); `splits/SPLIT_PROTOCOL.md` lines 1–52 (header, §1, §2). **Read as diff `8941ce7..7e96b5a`:** `docs/BLUEPRINT.md` (three lines changed), `AUDIT_STATE.md`, `AGENTS.md` (one line changed).
+
+**Not read this pass:** `SPLIT_PROTOCOL.md` §3–§4 (registry table and unseal log); `README.md`, `CLAUDE.md`, `docs/META_PLAN.md`, `docs/DEV_INSIGHTS.md`, `.gitignore`, `LICENSE` (all unchanged since `8941ce7` per `git diff --stat`). Nothing outside this repo except the directory timestamps above. No dataset.
+
+**No new script this pass.** The `R_nb` check below is arithmetic on values already printed by `docs/audit/pass2_precp0_check.py` part 1 (on-band maximum, sideband maximum and sideband minimum).
+
+**Inference:** the derivation under Steer 12(c) is my own algebra, not a simulation.
+
+### Verification of Pass 2 steers
+
+| Steer | Status | Checked against |
+|---:|---|---|
+| 11(a) | Closed | `G0.2` now uses `ln 2 = 0.6931` for `S1 = |Z|²` (2 df), `0.4549` for `z²(Re C)` (1 df), and a permutation-p `λ_p`. These are the correct null medians. |
+| 11(b) | Closed | `ROADMAP.md` §2 gives the grids and `R_nb = max_ON T / max_SB |T|`, zero when the numerator is non-positive. From the Pass 2 script values this gives, for `S_cross`: `15.0 / 2.7 = 5.5` at 10.3 bp, `0.1 / 15.0 = 0.01` at 8.25 bp, `0.8 / 15.0 = 0.05` at 12.5 bp; and for `S1`: `199` versus `0.00`. The `G0.1(4)` bounds (`≥ 2.0`, `< 0.5`) are therefore satisfiable and discriminating. On real data the ratio is paired with a bootstrap interval on the difference `Δ_nb`. |
+| 11(c) | Closed | `SPLIT_PROTOCOL.md` §2.1: greedy score-ranked thinning at `D_min = max(200 bp, L_ACF)` centre-to-centre, so 147-bp windows cannot overlap. The same rule is used for `G1.0`, `G1.A(A2)` and `G1.B`; the second A2 rule is gone. |
+| 11(d) | Closed | `G0.3` requires `N_ctrl ≥ 5,000` and states the consequence: drop the dataset if `GSE82127` still clears, or submit a revised control rule in `HANDOFF_CP0.md` before any `G1` statistic. `GSE82127` is mandatory; yeast co-gates only if it clears `G0.3`. |
+| 12(a) | Closed | `N_donors,eff ≥ 15` on `DEV` is a gating floor in `G0.3`, `G1.A` and `SPLIT_PROTOCOL.md`. SBS17b is the gating signature; SBS28 is per-donor descriptive when it misses the floor. The handoff states the consequence for Claim (A) plainly (risk 2). |
+| 12(b) | Closed | Assignment rule: posterior `≥ 0.70` and argmax, from the PCAWG probabilities table, with a Bayes fallback for nonPCAWG to be checked at `CP0`. SBS17b-negative contamination control defined. |
+| 12(c) | Closed | One reference and one offset: `φ̂_pred = φ̂_dyad,WW − φ̂_mut-flank,WW`, pass if within `30°`, `180°` fails. I checked the algebra: if mutations sit at a fixed rotational position in the nucleosomal `WW` wave, the dyad-relative rate has exactly this phase, so the prediction is derivable and has a unique expected value. See carry-forward item 2. |
+| 12(d) | Closed | Kill rule: the gating signature must pass all five criteria or Claim (A) is killed. `GSE36979` is labelled descriptive throughout. |
+| 12(e) | Closed | One primary metric: 5-fold chromosome-block CV `ΔAUROC = AUROC(M_scross) − max(AUROC(M_per), AUROC(M_acf)) ≥ 0.02`, bootstrap lower bound above zero. The per-window features of each model are defined and each adds four degrees of freedom to `M0`. "Held-out" is defined as weights fitted on four folds. |
+| 12(f) | Closed | `ΔLL(M_scross − M0)` requires a macro-block bootstrap 95% lower bound above zero. |
+| 12(g) | Closed | `GSE82127` MNase and chemical must both pass (i), (ii), (iv); MNase must pass (iii); yeast must pass (i), (ii), (iv) if it cleared `G0.3`. |
+| **11** | **`VERIFIED_CLOSED (Fable)`** | All four parts closed at `8d67f16`. |
+| **12** | **`VERIFIED_CLOSED (Fable)`** | All seven parts closed at `8d67f16`. |
+| **13** | **`VERIFIED_CLOSED (Fable)`** | "Stipulation-S1 plot" used in `ROADMAP.md`, `AGENTS.md` rule 11 and `AUDIT_STATE.md`. Pich 2018 and Otlu 2023 per-signature statements hedged in `ROADMAP.md` §1 and `BLUEPRINT.md` §1, §3A, §6. Split shares deferred to measurement at `CP0`. |
+
+`AUDIT_STATE.md` at `7e96b5a` records Steers 1–7, 9, 10 as `VERIFIED_CLOSED (Fable)` at `781a0b7`, which matches Pass 2.
+
+### Carry-forward items for the `CP0` audit (not open steers)
+
+These concern `CP1` gate wording or reporting. None changes what `CP0` computes. I will check each against `HANDOFF_CP0.md` and raise any that is unaddressed as a `[BLOCKING]` steer there, before `CP1` runs.
+
+1. **Which profile `R_nb` and `Δ_nb` are computed on, on real data.** `G1.0` and `G1.B(i)` do not say whether `T(f)` is the dyad-set profile or the dyad-minus-control profile. State one.
+2. **`G1.A(iii)` is partly implied by `G1.A(i)`.** If the mutation-flank phase is estimated from the same mutations that lie on the mapped dyads, a periodic `r(d)` produces a matching flank phase by construction. Chromosome cross-fitting removes shared noise but not this dependence. Estimate `φ̂_mut-flank,WW` from mutations farther than 73 bp from every dyad used in A2 (or report both versions), and add a synthetic sign-convention oracle for `φ̂_pred` to `G0.1`.
+3. **Controls are now "`≥ 300 bp` from every top-50% dyad"**, so they may sit on weaker called nucleosomes. That makes Claim (B) a test of strongly positioned against the rest, which is harder for every method equally. Say so in the handoff and on the Stipulation-S1 plots.
+4. **`M0`'s twelve features** are not listed. List them before `CP1`.
+5. **`README.md`** still describes Claim (A) as SBS17b and SBS28 on equal footing; the registry now gates on SBS17b only.
+6. **Pich 2018 and Otlu 2023 full-text check** is still outstanding, as the plan itself says.
+
+### State after this pass
+- Steers 1–7, 9–13: `VERIFIED_CLOSED (Fable)`. Steer 8: `[WAIVED — O.J.R.]`. Open steers: none.
+- Auditor sign-off of `Pre-CP0` given at `8d67f16` / `7e96b5a`. Clearing `AUDIT_DEBT` to `GREEN` is O.J.R.'s decision; the auditor has not edited `AUDIT_STATE.md`.
+- Next audit: `CP0`, on submission of `docs/audit/HANDOFF_CP0.md`.

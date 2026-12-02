@@ -1,8 +1,8 @@
 # Master Roadmap & Prediction / Kill-Gate Registry — `WEFT-Phase`
 
 > **State at 2026-12-02 (Read This First After Restart or Compaction):**
-> - **Phase:** **`Pre-CP0` — Scope & Direction Review** (Pass 1 Steers `1–7`, `9–10` `VERIFIED_CLOSED (Fable)` at `781a0b7`; Steer `8` `WAIVED (O.J.R.)`; Pass 2 Steers `11–12` `[BLOCKING]` and `13` `[WORDING]` addressed; **`CP0` stays LOCKED** until Claude Fable Pass 3 verifies fixes and O.J.R. clears `AUDIT_DEBT`).
-> - **AUDIT_DEBT:** **`RED — HALT`** (see [`AUDIT_STATE.md`](AUDIT_STATE.md) and [`docs/audit/HANDOFF_PRE_CP0.md`](docs/audit/HANDOFF_PRE_CP0.md)).
+> - **Phase:** **`CP0` — Locked Splits, Live Downloads, Spatial-ACF / Effective-$N$ & Null-Oracle Lock (IN PROGRESS)** (`Pre-CP0` SIGNED OFF by Claude Fable Pass 3 at `8d67f16`/`7e96b5a` and cleared by O.J.R.).
+> - **AUDIT_DEBT:** **`GREEN`** (see [`AUDIT_STATE.md`](AUDIT_STATE.md); must flip to `RED — HALT` at `CP0` completion before any `CP1` discovery runs).
 > - **Frozen Foundation Binary:** `/home/oliver/code/WEFT/rust/target/release/weft` (`v1.0.0`, read-only).
 > - **Shared Reference Cache:** `/home/oliver/data/weft_shared/` & `/home/oliver/code/WEFT/data/` (verified present: `pcawg/` 2.0 GB incl. `hg19.fa.gz`, `nonpcawg/` 345 MB, `hg19`/`hg38` RepeatMasker tables; `umap k50`, TRF, chemical/MNase maps, and yeast/mouse/prokaryote genomes not yet cached — exact Stage-1 download size to be measured in `CP0`, local ceiling `<= 15 GB`).
 > - **Standing Rules:** Zero CRISPR real-data analyses. Local ceiling `<= 12T / 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `<= 15 GB` raw scratch (escalate larger jobs to AWS EC2 spot). All rule references below use **`docs/META_PLAN.md` §3.7 Rules 1–9**.
@@ -75,11 +75,10 @@ All `CP0` and `CP1` gates are defined exclusively in this table. **Every arm wit
 
 ## 4. Stage 1 — Zero-Rust Fast-Kill Funnel (`Pre-CP0` → `CP0` → `CP1`)
 
-### Checkpoint `Pre-CP0` — Scope & Direction Review (ACTIVE — `AUDIT_DEBT = RED`)
+### Checkpoint `Pre-CP0` — Scope & Direction Review (`SIGNED OFF — 2026-12-02`)
 - [x] Claude Fable Pass 1 scope & direction audit (`25ce32e`) + O.J.R. triage (`fbb11d2`).
 - [x] Pass 1 Steers `1–7`, `9–10` `VERIFIED_CLOSED (Fable)` at `781a0b7` (Pass 2 audit recorded at `8941ce7`).
-- [x] Address Pass 2 Steers `11–12` `[BLOCKING]` and `13` `[WORDING]` and update `docs/audit/HANDOFF_PRE_CP0.md`.
-- [ ] **HALT (`AUDIT_DEBT = RED`):** Wait for Claude Fable Pass 3 verification + O.J.R. sign-off before staging data or writing `CP0` code.
+- [x] Pass 2 Steers `11–13` `VERIFIED_CLOSED (Fable)` at `8d67f16` (Pass 3 sign-off recorded in `docs/audit/AUDIT_LOG.md`; O.J.R. cleared `AUDIT_DEBT` to `GREEN` to commence `CP0`).
 
 ### Checkpoint `CP0` — Locked Splits, Live Downloads, Spatial-ACF / Effective-$N$ & Null-Oracle Lock
 - [ ] Verify live downloads, exact genome builds, cleavage mutant / file formats (including `GSE296340` GEO series page and non-PCAWG per-mutation probability availability), exact FASTA split shares, and disk sizes (`<= 15 GB` local ceiling; escalate to AWS if exceeded).
