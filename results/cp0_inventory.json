@@ -1,0 +1,1046 @@
+{
+  "disk_df_root": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdd       1007G  261G  696G  28% /",
+  "mem_free": "total        used        free      shared  buff/cache   available\nMem:            15Gi       725Mi       9.0Gi       4.5Mi       5.7Gi        14Gi\nSwap:          4.0Gi          0B       4.0Gi",
+  "python_envs": {
+    "bench": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "pandas": "3.0.6",
+      "matplotlib": null,
+      "sklearn": null,
+      "pyBigWig": null,
+      "pysam": null,
+      "pyfaidx": null
+    },
+    "chimera": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "matplotlib": null,
+      "sklearn": null,
+      "pyBigWig": "0.3.30",
+      "pysam": null,
+      "pyfaidx": null
+    },
+    "spliceai": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.1",
+      "matplotlib": null,
+      "sklearn": null,
+      "pyBigWig": null,
+      "pysam": null,
+      "pyfaidx": null
+    }
+  },
+  "bio_tools": {
+    "liftOver": null,
+    "bedtools": null,
+    "samtools": "/home/oliver/micromamba/envs/modtools/bin/samtools",
+    "bigWigToBedGraph": null,
+    "trf": null,
+    "tabix": "/home/oliver/micromamba/envs/modtools/bin/tabix",
+    "bgzip": "/home/oliver/micromamba/envs/modtools/bin/bgzip",
+    "curl": "/usr/bin/curl",
+    "wget": "/usr/bin/wget"
+  },
+  "local_caches": {
+    "weft_shared": [
+      {
+        "path": "/home/oliver/data/weft_shared/hg38.fa.gz",
+        "bytes": 983659424,
+        "mb": 983.66
+      },
+      {
+        "path": "/home/oliver/data/weft_shared/weft_v1_bin",
+        "bytes": 1675760,
+        "mb": 1.68
+      },
+      {
+        "path": "/home/oliver/data/weft_shared/annotations/hg19_rmsk.txt.gz",
+        "bytes": 148359433,
+        "mb": 148.36
+      },
+      {
+        "path": "/home/oliver/data/weft_shared/annotations/hg38_rmsk.txt.gz",
+        "bytes": 155633856,
+        "mb": 155.63
+      }
+    ],
+    "weft_data": [
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/1000g_30x_chr18.annotated.vcf.gz",
+        "bytes": 623812952,
+        "mb": 623.81
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/1000g_30x_chr20.annotated.vcf.gz",
+        "bytes": 531368803,
+        "mb": 531.37
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/1000g_30x_chr22.annotated.vcf.gz",
+        "bytes": 361197825,
+        "mb": 361.2
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/AdamsEA_Bayer_model_data.tar.gz",
+        "bytes": 515090358,
+        "mb": 515.09
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/chr22_a3_bench.tsv.gz",
+        "bytes": 42676732,
+        "mb": 42.68
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/roulette_chr22.tsv.gz",
+        "bytes": 403061852,
+        "mb": 403.06
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/germline/AdamsEA_Bayer_model_data/README.txt",
+        "bytes": 3545,
+        "mb": 0.0
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/gencode/gencode.v46.basic.annotation.gtf.gz",
+        "bytes": 30390388,
+        "mb": 30.39
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/PCAWG7_mutation_data_sources_2019_05_28.csv",
+        "bytes": 12046,
+        "mb": 0.01
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/WES_Other.20180327.simple.gz",
+        "bytes": 15821942,
+        "mb": 15.82
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/WGS_Other.20180413.simple.gz",
+        "bytes": 227361275,
+        "mb": 227.36
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/nonPCAWG_WES_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv",
+        "bytes": 1570685,
+        "mb": 1.57
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv",
+        "bytes": 319827,
+        "mb": 0.32
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/sigProfiler_SBS_signatures_2019_05_22.csv",
+        "bytes": 60316,
+        "mb": 0.06
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/nonpcawg/cohorts/manifest.json",
+        "bytes": 6619,
+        "mb": 0.01
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/models/maxent/maxent.py",
+        "bytes": 3806,
+        "mb": 0.0
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/models/spliceai/spliceai1.h5",
+        "bytes": 3131720,
+        "mb": 3.13
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/models/spliceai/spliceai2.h5",
+        "bytes": 3131720,
+        "mb": 3.13
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/models/spliceai/spliceai3.h5",
+        "bytes": 3131720,
+        "mb": 3.13
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/models/spliceai/spliceai4.h5",
+        "bytes": 3131720,
+        "mb": 3.13
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/models/spliceai/spliceai5.h5",
+        "bytes": 3131720,
+        "mb": 3.13
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/PCAWG_sigProfiler_SBS_signatures_in_samples.csv",
+        "bytes": 464413,
+        "mb": 0.46
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/SigProfilier_PCAWG_WGS_probabilities_SBS.csv",
+        "bytes": 49756159,
+        "mb": 49.76
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz",
+        "bytes": 925418964,
+        "mb": 925.42
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/hg19.fa.gz",
+        "bytes": 948731419,
+        "mb": 948.73
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/pcawg_sample_sheet.tsv",
+        "bytes": 1486947,
+        "mb": 1.49
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/consensus_sv/final_consensus_sv_bedpe_passonly.icgc.public.tgz",
+        "bytes": 4575286,
+        "mb": 4.58
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/consensus_sv/final_consensus_sv_bedpe_passonly.tcga.public.tgz",
+        "bytes": 3128049,
+        "mb": 3.13
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pcawg/cohorts/manifest.json",
+        "bytes": 8768,
+        "mb": 0.01
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pilot/mpsa_data.csv.gz",
+        "bytes": 431713,
+        "mb": 0.43
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pilot/tcga_skcm/TCGA-SKCM_snvs.tsv.gz",
+        "bytes": 650035,
+        "mb": 0.65
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/pilot/tcga_blca/TCGA-BLCA_snvs.tsv.gz",
+        "bytes": 383625,
+        "mb": 0.38
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/wong2018_loci/psi_9nt.txt",
+        "bytes": 3694223,
+        "mb": 3.69
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/wong2018_loci/ratios_9nt_ss_locus.txt",
+        "bytes": 1994164,
+        "mb": 1.99
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/brca2_exon17_flank.json",
+        "bytes": 10367,
+        "mb": 0.01
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/brca2_exon7_flank.json",
+        "bytes": 10365,
+        "mb": 0.01
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/chr7_chr9_3ss_L40.tsv.gz",
+        "bytes": 1472447,
+        "mb": 1.47
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/chr7_chr9_3ss_scored.tsv.gz",
+        "bytes": 2201085,
+        "mb": 2.2
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/chr7_chr9_5ss_L40.tsv.gz",
+        "bytes": 1448933,
+        "mb": 1.45
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/chr7_chr9_5ss_scored.tsv.gz",
+        "bytes": 2176437,
+        "mb": 2.18
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/genes_chr7_chr9.json",
+        "bytes": 1154521,
+        "mb": 1.15
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/hard5chrom_3ss_scored.tsv.gz",
+        "bytes": 861994,
+        "mb": 0.86
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/hard5chrom_5ss_scored.tsv.gz",
+        "bytes": 833149,
+        "mb": 0.83
+      },
+      {
+        "path": "/home/oliver/code/WEFT/data/spliceai_bench/wong2018_spliceai_scores.tsv.gz",
+        "bytes": 285198,
+        "mb": 0.29
+      }
+    ],
+    "chip_downloads": [
+      {
+        "path": "/home/oliver/data/chip/_downloads/ATF1_ENCFF036OLF.bed.gz",
+        "bytes": 44914,
+        "mb": 0.04
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ATF3_ENCFF246USC.bed.gz",
+        "bytes": 214535,
+        "mb": 0.21
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/BACH1_ENCFF887JWQ.bed.gz",
+        "bytes": 83502,
+        "mb": 0.08
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/BHLHE40_ENCFF263AYI.bed.gz",
+        "bytes": 52487,
+        "mb": 0.05
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/CEBPB_ENCFF886PVT.bed.gz",
+        "bytes": 647818,
+        "mb": 0.65
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/CREB1_ENCFF671WVR.bed.gz",
+        "bytes": 288284,
+        "mb": 0.29
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/CTCFL_ENCFF530MDY.bed.gz",
+        "bytes": 183908,
+        "mb": 0.18
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/CTCF_ENCFF769AUF.bed.gz",
+        "bytes": 919491,
+        "mb": 0.92
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/CUX1_ENCFF663QWC.bed.gz",
+        "bytes": 108637,
+        "mb": 0.11
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/E2F1_ENCFF779ACE.bed.gz",
+        "bytes": 87692,
+        "mb": 0.09
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/E2F4_ENCFF133WOO.bed.gz",
+        "bytes": 86161,
+        "mb": 0.09
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/E2F6_ENCFF564EIZ.bed.gz",
+        "bytes": 104277,
+        "mb": 0.1
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/EGR1_ENCFF738SUV.bed.gz",
+        "bytes": 656002,
+        "mb": 0.66
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ELF1_ENCFF723THE.bed.gz",
+        "bytes": 189219,
+        "mb": 0.19
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ELK1_ENCFF131APQ.bed.gz",
+        "bytes": 104880,
+        "mb": 0.1
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ELK4_ENCFF114MXP.bed.gz",
+        "bytes": 113690,
+        "mb": 0.11
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ESRRA_ENCFF433ZWM.bed.gz",
+        "bytes": 12287,
+        "mb": 0.01
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ETV4_ENCFF199PQX.bed.gz",
+        "bytes": 194999,
+        "mb": 0.19
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/FOXA1_ENCFF055VNJ.bed.gz",
+        "bytes": 798212,
+        "mb": 0.8
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/FOXA2_ENCFF129HWV.bed.gz",
+        "bytes": 304807,
+        "mb": 0.3
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/FOXM1_ENCFF568KYL.bed.gz",
+        "bytes": 129534,
+        "mb": 0.13
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/GABPA_ENCFF956VBW.bed.gz",
+        "bytes": 203244,
+        "mb": 0.2
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/GATA1_ENCFF275SLV.bed.gz",
+        "bytes": 55113,
+        "mb": 0.06
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/GATA2_ENCFF154DPO.bed.gz",
+        "bytes": 177274,
+        "mb": 0.18
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/HINFP_ENCFF826QOG.bed.gz",
+        "bytes": 121440,
+        "mb": 0.12
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/HNF1A_ENCFF346SLA.bed.gz",
+        "bytes": 230144,
+        "mb": 0.23
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/HNF4A_ENCFF808SYK.bed.gz",
+        "bytes": 383302,
+        "mb": 0.38
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/HSF1_ENCFF988TGF.bed.gz",
+        "bytes": 20287,
+        "mb": 0.02
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/IRF4_ENCFF271OQQ.bed.gz",
+        "bytes": 347547,
+        "mb": 0.35
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/JUND_ENCFF698OYZ.bed.gz",
+        "bytes": 415627,
+        "mb": 0.42
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/JUN_ENCFF309EWT.bed.gz",
+        "bytes": 89220,
+        "mb": 0.09
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/KLF10_ENCFF797ANI.bed.gz",
+        "bytes": 380441,
+        "mb": 0.38
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MAFF_ENCFF643LNZ.bed.gz",
+        "bytes": 726384,
+        "mb": 0.73
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MAFK_ENCFF188OEK.bed.gz",
+        "bytes": 381596,
+        "mb": 0.38
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MAX_ENCFF761OCJ.bed.gz",
+        "bytes": 492848,
+        "mb": 0.49
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MAZ_ENCFF978KZX.bed.gz",
+        "bytes": 253119,
+        "mb": 0.25
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MEF2C_ENCFF264GAB.bed.gz",
+        "bytes": 71188,
+        "mb": 0.07
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MNT_ENCFF624ACI.bed.gz",
+        "bytes": 550638,
+        "mb": 0.55
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/MYNN_ENCFF086ULT.bed.gz",
+        "bytes": 78673,
+        "mb": 0.08
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NFE2L2_ENCFF876OXC.bed.gz",
+        "bytes": 151271,
+        "mb": 0.15
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NFE2_ENCFF379KBK.bed.gz",
+        "bytes": 462230,
+        "mb": 0.46
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NFIL3_ENCFF056WXQ.bed.gz",
+        "bytes": 601253,
+        "mb": 0.6
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NFYA_ENCFF765GYT.bed.gz",
+        "bytes": 185431,
+        "mb": 0.19
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NR2F1_ENCFF737YKD.bed.gz",
+        "bytes": 648865,
+        "mb": 0.65
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NR2F6_ENCFF073RRU.bed.gz",
+        "bytes": 290513,
+        "mb": 0.29
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NR4A1_ENCFF896OYL.bed.gz",
+        "bytes": 1475,
+        "mb": 0.0
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/NRF1_ENCFF259YUE.bed.gz",
+        "bytes": 379449,
+        "mb": 0.38
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/PAX5_ENCFF220BTT.bed.gz",
+        "bytes": 371928,
+        "mb": 0.37
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/PBX2_ENCFF441XPD.bed.gz",
+        "bytes": 70644,
+        "mb": 0.07
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/PBX3_ENCFF236XCG.bed.gz",
+        "bytes": 55253,
+        "mb": 0.06
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/PRDM10_ENCFF518EAK.bed.gz",
+        "bytes": 1097359,
+        "mb": 1.1
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/PRDM1_ENCFF383LKI.bed.gz",
+        "bytes": 82021,
+        "mb": 0.08
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/REST_ENCFF126YZM.bed.gz",
+        "bytes": 163933,
+        "mb": 0.16
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/RFX5_ENCFF914AYR.bed.gz",
+        "bytes": 86456,
+        "mb": 0.09
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/SCRT1_ENCFF570DZZ.bed.gz",
+        "bytes": 355597,
+        "mb": 0.36
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/SIX4_ENCFF471AYG.bed.gz",
+        "bytes": 35430,
+        "mb": 0.04
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/SP1_ENCFF858NWA.bed.gz",
+        "bytes": 425494,
+        "mb": 0.43
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/SP2_ENCFF373JXI.bed.gz",
+        "bytes": 550509,
+        "mb": 0.55
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/SREBF1_ENCFF217QMA.bed.gz",
+        "bytes": 31356,
+        "mb": 0.03
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/SREBF2_ENCFF091LAP.bed.gz",
+        "bytes": 2250,
+        "mb": 0.0
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/STAT1_ENCFF735RIV.bed.gz",
+        "bytes": 206116,
+        "mb": 0.21
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TBX21_ENCFF655AWD.bed.gz",
+        "bytes": 564109,
+        "mb": 0.56
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TCF12_ENCFF429FHY.bed.gz",
+        "bytes": 374533,
+        "mb": 0.37
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TCF7L2_ENCFF192HNC.bed.gz",
+        "bytes": 32797,
+        "mb": 0.03
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TCF7_ENCFF918LSK.bed.gz",
+        "bytes": 156059,
+        "mb": 0.16
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TEAD1_ENCFF715HFB.bed.gz",
+        "bytes": 558775,
+        "mb": 0.56
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TEAD3_ENCFF467MXY.bed.gz",
+        "bytes": 527453,
+        "mb": 0.53
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/TFDP1_ENCFF660MMY.bed.gz",
+        "bytes": 370697,
+        "mb": 0.37
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/THRB_ENCFF013IAW.bed.gz",
+        "bytes": 205231,
+        "mb": 0.21
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/USF1_ENCFF913XQO.bed.gz",
+        "bytes": 347623,
+        "mb": 0.35
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/YY1_ENCFF044SHI.bed.gz",
+        "bytes": 84556,
+        "mb": 0.08
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZBTB12_ENCFF079MXF.bed.gz",
+        "bytes": 123228,
+        "mb": 0.12
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZBTB33_ENCFF550LPG.bed.gz",
+        "bytes": 43634,
+        "mb": 0.04
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZFP3_ENCFF347ZDX.bed.gz",
+        "bytes": 62553,
+        "mb": 0.06
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZKSCAN1_ENCFF050IGN.bed.gz",
+        "bytes": 127122,
+        "mb": 0.13
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF143_ENCFF978YEJ.bed.gz",
+        "bytes": 116679,
+        "mb": 0.12
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF16_ENCFF466LTP.bed.gz",
+        "bytes": 32448,
+        "mb": 0.03
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF189_ENCFF911AUM.bed.gz",
+        "bytes": 552258,
+        "mb": 0.55
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF263_ENCFF347SOG.bed.gz",
+        "bytes": 241959,
+        "mb": 0.24
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF416_ENCFF926HRP.bed.gz",
+        "bytes": 15959,
+        "mb": 0.02
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF652_ENCFF054CBG.bed.gz",
+        "bytes": 203993,
+        "mb": 0.2
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF692_ENCFF380MNH.bed.gz",
+        "bytes": 608385,
+        "mb": 0.61
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/ZNF7_ENCFF461TFR.bed.gz",
+        "bytes": 107237,
+        "mb": 0.11
+      },
+      {
+        "path": "/home/oliver/data/chip/_downloads/hg38.fa.gz",
+        "bytes": 983659424,
+        "mb": 983.66
+      }
+    ]
+  },
+  "geo_series": {
+    "GSE36063": {
+      "gse": "GSE36063",
+      "suppl_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36063/suppl/",
+      "suppl_files": [
+        {
+          "name": "GSE36063_RAW.tar",
+          "date": "2013-03-05 13:51",
+          "size_str": "5.4G"
+        },
+        {
+          "name": "filelist.txt",
+          "date": "2013-03-05 13:51",
+          "size_str": "553"
+        }
+      ],
+      "meta": {
+        "Series_title": [
+          "A map of nucleosome positions in yeast at base-pair resolution"
+        ],
+        "Series_status": [
+          "Public on May 17 2012"
+        ],
+        "Series_submission_date": [
+          "Feb 24 2012"
+        ],
+        "Series_summary": [
+          "The exact positions of nucleosomes along genomic DNA can influence many aspects of chromosome function, yet existing methods for mapping nucleosomes do not provide the necessary single base pair accuracy to determine these positions. Here we develop and apply a new approach for direct mapping of nucleosome centers based on chemical modification of engineered histones. The resulting map locates nucleosome center positions genome-wide in unprecedented detail and accuracy. It reveals novel aspects of the in vivo nucleosome organization that are linked to transcription factor binding, RNA polymerase pausing, and the higher order structure of the chromatin fiber itself."
+        ],
+        "Series_overall_design": [
+          "6 samples were analyzed with high throughout parallel sequencing.  All samples were created using the same chemical mapping protocol except with varying reaction times.  The different reaction times did not make any significant difference in the nucleosome maps so all the data, for the 6 samples, were combined into one data set for the paper and are all considered replicates.  The 6 samples are as follows: 1. 20 minute reaction time (single-end sequencing) 2. 20 minute reaction time (single-end sequencing) 3. 1 minute reaction time (single-end sequencing) 4. 1.5 minute reaction time (single-end sequencing) 5. 20 minute reaction time (paired-end sequencing) 6. 1.5 minute reaction time (paired-end sequencing)"
+        ],
+        "Series_sample_id": [
+          "GSM880646",
+          "GSM880647",
+          "GSM880648",
+          "GSM880649",
+          "GSM880650",
+          "GSM880651"
+        ],
+        "Series_supplementary_file": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36063/suppl/GSE36063_RAW.tar"
+        ],
+        "Series_relation": [
+          "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP011325",
+          "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA151815"
+        ]
+      }
+    },
+    "GSE82127": {
+      "gse": "GSE82127",
+      "suppl_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE82nnn/GSE82127/suppl/",
+      "suppl_files": [
+        {
+          "name": "GSE82127_RAW.tar",
+          "date": "2016-11-24 09:34",
+          "size_str": "19G"
+        },
+        {
+          "name": "filelist.txt",
+          "date": "2016-11-24 09:34",
+          "size_str": "906"
+        }
+      ],
+      "meta": {
+        "Series_title": [
+          "Chemical Mapping Reveals Novel Features of The Nucleosome Landscape in Mouse Embryonic Stem Cells"
+        ],
+        "Series_status": [
+          "Public on Nov 23 2016"
+        ],
+        "Series_submission_date": [
+          "Jun 01 2016"
+        ],
+        "Series_summary": [
+          "Nucleosome organization influences gene activity by controlling DNA accessibility to transcription machinery. Here, we develop a chemical biology approach to determine mammalian nucleosome positions genome-wide. Using this strategy, we uncover surprising new features of nucleosome organization in mouse embryonic stem cells. In contrast to the prevailing model, we observe that for nearly all mouse genes a class of fragile nucleosomes occupies previously designated nucleosome-depleted regions around transcription start sites and transcription termination sites. We show that a subset of DNA-binding proteins including insulator CTCF and pluripotency factors co-occupy DNA targets with nucleosomes. Furthermore, we provide in vivo evidence that promoter-proximal nucleosomes, with the +1 nucleosome in particular, contribute to the pausing of RNA Polymerase II. Lastly, we find a characteristic preference for nucleosomes at exon-intron junctions. Altogether, we establish an accurate method for defining the nucleosome landscape, and provide a valuable resource for studying nucleosome-mediated gene regulation in mammalian cells."
+        ],
+        "Series_overall_design": [
+          "5 samples total. Chemical sample was analyzed with high throughput paired-end parallel sequencing.  MNase samples were analyzed with high throughput paired-end parallel sequencing. 4 RNA samples from mouse ES cells (H4S47C Chemical vs WT) treated with 2i or Lif culture conditions."
+        ],
+        "Series_sample_id": [
+          "GSM2183909",
+          "GSM2183910",
+          "GSM2183911",
+          "GSM2183912",
+          "GSM2183913",
+          "GSM2183914",
+          "GSM2183915",
+          "GSM2183916",
+          "GSM2183917"
+        ],
+        "Series_supplementary_file": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE82nnn/GSE82127/suppl/GSE82127_RAW.tar"
+        ],
+        "Series_relation": [
+          "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA324099",
+          "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP075973"
+        ]
+      }
+    },
+    "GSE296340": {
+      "gse": "GSE296340",
+      "suppl_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE296nnn/GSE296340/suppl/",
+      "suppl_files": [
+        {
+          "name": "GSE296340_RAW.tar",
+          "date": "2025-12-18 01:32",
+          "size_str": "53G"
+        },
+        {
+          "name": "filelist.txt",
+          "date": "2025-12-18 01:32",
+          "size_str": "704"
+        }
+      ],
+      "meta": {
+        "Series_title": [
+          "Differential nucleosome organization in human interphase and metaphase chromosomes [ChemMap]"
+        ],
+        "Series_status": [
+          "Public on Dec 17 2025"
+        ],
+        "Series_submission_date": [
+          "May 05 2025"
+        ],
+        "Series_summary": [
+          "Mitosis induces profound changes in chromosome structure, impacting nucleosome organization. Here, we employed chemical mapping to achieve single-base-pair resolution of nucleosome positioning in human interphase and metaphase chromosomes, unveiling distinct organizing principles between the two states. During interphase, we observe greater variability in internucleosome spacing, with a higher abundance of shorter linkers compared to metaphase, reflecting the genome's adaptability in accommodating nucleosome arrays for gene expression. Local analyses further uncover differential nucleosome landscapes at key euchromatin landmarks, including promoters, enhancers, and insulators, in each state. Moreover, we analyzed the relationship between DNA cyclizability and dyad positioning during mitosis. Our results indicate that in metaphase, nucleosomes exhibit significantly higher cyclizability around the dyad, whereas during interphase, nucleosomes more frequently position DNA with higher cyclizability in the nucleosome shoulder near regulatory genomic regions. Together, this study offers novel insights into the intricate interplay between DNA mechanics and nucleosome dynamics during mitosis."
+        ],
+        "Series_overall_design": [
+          "Through PiggyBac transgenic expression of an shRNA directed against a shared DNA sequence present in all human H4 genes and RNAi-resistant H4S47C cDNA, we generated H4S47C-substituted HeLa S3 stable cell lines suitable for efficient chemical cleavage of nucleosomes. Using these cells, we performed chemical nucleosome mapping experiments in both interphase and synchronized mitotic cells, with two replicates for each condition."
+        ],
+        "Series_sample_id": [
+          "GSM8968767",
+          "GSM8968768",
+          "GSM8968769",
+          "GSM8968770"
+        ],
+        "Series_supplementary_file": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE296nnn/GSE296340/suppl/GSE296340_RAW.tar"
+        ],
+        "Series_relation": [
+          "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1258949"
+        ]
+      }
+    },
+    "GSE36979": {
+      "gse": "GSE36979",
+      "suppl_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/",
+      "suppl_files": [
+        {
+          "name": "GSE36979_RAW.tar",
+          "date": "2013-01-17 18:39",
+          "size_str": "3.8G"
+        },
+        {
+          "name": "GSE36979_combined_readme.txt",
+          "date": "2012-04-02 13:37",
+          "size_str": "280"
+        },
+        {
+          "name": "GSE36979_mnase_mids_NA18516_combined.wig.gz",
+          "date": "2012-04-02 13:42",
+          "size_str": "465M"
+        },
+        {
+          "name": "GSE36979_mnase_mids_NA18522_combined.wig.gz",
+          "date": "2012-04-02 13:47",
+          "size_str": "465M"
+        },
+        {
+          "name": "GSE36979_mnase_mids_combined.wig.gz",
+          "date": "2012-04-02 13:58",
+          "size_str": "1.0G"
+        },
+        {
+          "name": "GSE36979_mnase_mids_combined_126_to_184.wig.gz",
+          "date": "2012-04-02 14:08",
+          "size_str": "861M"
+        },
+        {
+          "name": "GSE36979_mnase_mids_combined_147.wig.gz",
+          "date": "2012-04-02 14:11",
+          "size_str": "153M"
+        },
+        {
+          "name": "GSE36979_mnase_mids_combined_SE.wig.gz",
+          "date": "2012-04-02 14:14",
+          "size_str": "368M"
+        },
+        {
+          "name": "filelist.txt",
+          "date": "2013-01-17 18:39",
+          "size_str": "2.0K"
+        }
+      ],
+      "meta": {
+        "Series_title": [
+          "Genome-wide maps of nucleosome occupancy in human lymphoblastoid cell lines"
+        ],
+        "Series_status": [
+          "Public on Aug 01 2012"
+        ],
+        "Series_submission_date": [
+          "Apr 02 2012"
+        ],
+        "Series_summary": [
+          "Nucleosomes are important for gene regulation because their arrangement on the genome can control which proteins bind to DNA. Currently, few human nucleosomes are thought to be consistently positioned across cells; however, this has been difficult to assess due to the limited resolution of existing data. We performed paired-end sequencing of micrococcal nuclease-digested chromatin (MNase-seq) from seven lymphoblastoid cell lines and mapped over 3.6 billion MNase-seq fragments to the human genome to create the highest-resolution map of nucleosome occupancy to date in a human cell type. In contrast to previous results, we find that most nucleosomes have more consistent positioning than expected by chance and a substantial fraction (8.7%) of nucleosomes have moderate to strong positioning. In aggregate, nucleosome sequences have 10 bp periodic patterns in dinucleotide frequency and DNase I sensitivity; and, across cells, nucleosomes frequently have translational offsets that are multiples of 10 bp. We estimate that almost half of the genome contains regularly spaced arrays of nucleosomes, which are enriched in active chromatin domains. Single nucleotide polymorphisms that reduce DNase I sensitivity can disrupt the phasing of nucleosome arrays, which indicates that they often result from positioning against a barrier formed by other proteins. However, nucleosome arrays can also be created by DNA sequence alone. The most striking example is an array of over 400  nucleosomes on chromosome 12 that is created by tandem repetition of sequences with strong positioning properties. In summary, a large fraction of nucleosomes are consistently positioned-in some regions because they adopt favored sequence positions, and in other regions because they are forced into specific arrangements by chromatin remodeling or DNA binding proteins."
+        ],
+        "Series_overall_design": [
+          "MNase-seq of 7 human lymphoblastoid cell lines from the HapMap project"
+        ],
+        "Series_sample_id": [
+          "GSM907783",
+          "GSM907784",
+          "GSM907785",
+          "GSM907786",
+          "GSM907787",
+          "GSM907788",
+          "GSM907789",
+          "GSM907790",
+          "GSM907791"
+        ],
+        "Series_supplementary_file": [
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_RAW.tar",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_combined_readme.txt",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_NA18516_combined.wig.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_NA18522_combined.wig.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined.wig.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined_126_to_184.wig.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined_147.wig.gz",
+          "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined_SE.wig.gz"
+        ],
+        "Series_relation": [
+          "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA157433",
+          "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP012024"
+        ]
+      }
+    }
+  },
+  "reference_urls": {
+    "hg19ToHg38_chain": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "status": 200,
+      "bytes": 227698,
+      "mb": 0.23
+    },
+    "hg38_umap_k50": {
+      "url": "https://bismap.hoffmanlab.org/raw/hg38/k50.umap.bed.gz",
+      "status": 200,
+      "bytes": 7969055,
+      "mb": 7.97
+    },
+    "hg38_umap_k50_bw": {
+      "url": "https://bismap.hoffmanlab.org/raw/hg38/k50.Unique.Mappability.bb",
+      "status": "ERROR: HTTP Error 404: Not Found",
+      "bytes": null,
+      "mb": null
+    },
+    "hg38_simpleRepeat_trf": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/simpleRepeat.txt.gz",
+      "status": 200,
+      "bytes": 29804554,
+      "mb": 29.8
+    },
+    "mm10_fa_gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/bigZips/mm10.fa.gz",
+      "status": 200,
+      "bytes": 870141360,
+      "mb": 870.14
+    },
+    "mm9_fa_gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm9/bigZips/mm9.fa.gz",
+      "status": 200,
+      "bytes": 860116499,
+      "mb": 860.12
+    },
+    "mm10_simpleRepeat_trf": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/simpleRepeat.txt.gz",
+      "status": 200,
+      "bytes": 40509310,
+      "mb": 40.51
+    },
+    "mm9_simpleRepeat_trf": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm9/database/simpleRepeat.txt.gz",
+      "status": 200,
+      "bytes": 26206638,
+      "mb": 26.21
+    },
+    "mm10_rmsk": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/rmsk.txt.gz",
+      "status": 200,
+      "bytes": 141827168,
+      "mb": 141.83
+    },
+    "mm9_rmsk": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm9/database/rmsk.txt.gz",
+      "status": "ERROR: HTTP Error 404: Not Found",
+      "bytes": null,
+      "mb": null
+    },
+    "mm10_umap_k50_bed": {
+      "url": "https://bismap.hoffmanlab.org/raw/mm10/k50.umap.bed.gz",
+      "status": 200,
+      "bytes": 8561542,
+      "mb": 8.56
+    },
+    "sacCer3_fa_gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.fa.gz",
+      "status": 200,
+      "bytes": 3820548,
+      "mb": 3.82
+    },
+    "sacCer3_simpleRepeat_trf": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/database/simpleRepeat.txt.gz",
+      "status": 200,
+      "bytes": 55104,
+      "mb": 0.06
+    },
+    "ecoli_k12_fna_gz": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/GCF_000005845.2_ASM584v2_genomic.fna.gz",
+      "status": 200,
+      "bytes": 1379902,
+      "mb": 1.38
+    },
+    "mfervidus_fna_gz": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/166/095/GCF_000166095.1_ASM16609v1/GCF_000166095.1_ASM16609v1_genomic.fna.gz",
+      "status": 200,
+      "bytes": 359331,
+      "mb": 0.36
+    }
+  }
+}

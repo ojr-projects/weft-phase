@@ -1,0 +1,165 @@
+{
+  "genomes": {
+    "human_chr22_DEV": {
+      "N_1000": {
+        "n_avail_tiles": 85479,
+        "n_per_arm": 1000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 0.9913,
+        "lambda_Scross_1df": 0.9982,
+        "lambda_p_S1_maxON": 0.9904,
+        "lambda_p_Scross_maxON": 1.0507,
+        "fwer_S1_maxON": 0.0493,
+        "fwer_Scross_maxON": 0.0443,
+        "pass": false
+      },
+      "N_5000": {
+        "n_avail_tiles": 85479,
+        "n_per_arm": 5000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 1.0074,
+        "lambda_Scross_1df": 0.9946,
+        "lambda_p_S1_maxON": 0.954,
+        "lambda_p_Scross_maxON": 0.987,
+        "fwer_S1_maxON": 0.0525,
+        "fwer_Scross_maxON": 0.0502,
+        "pass": true
+      },
+      "N_10000": {
+        "n_avail_tiles": 85479,
+        "n_per_arm": 10000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 0.9798,
+        "lambda_Scross_1df": 0.998,
+        "lambda_p_S1_maxON": 0.9734,
+        "lambda_p_Scross_maxON": 0.9991,
+        "fwer_S1_maxON": 0.0518,
+        "fwer_Scross_maxON": 0.0475,
+        "pass": true
+      }
+    },
+    "yeast_DEV": {
+      "N_1000": {
+        "n_avail_tiles": 26682,
+        "n_per_arm": 1000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 1.0297,
+        "lambda_Scross_1df": 1.0204,
+        "lambda_p_S1_maxON": 1.05,
+        "lambda_p_Scross_maxON": 1.036,
+        "fwer_S1_maxON": 0.0547,
+        "fwer_Scross_maxON": 0.0564,
+        "pass": true
+      },
+      "N_5000": {
+        "n_avail_tiles": 26682,
+        "n_per_arm": 5000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 0.9961,
+        "lambda_Scross_1df": 0.963,
+        "lambda_p_S1_maxON": 0.9616,
+        "lambda_p_Scross_maxON": 0.9371,
+        "fwer_S1_maxON": 0.0498,
+        "fwer_Scross_maxON": 0.0472,
+        "pass": false
+      },
+      "N_10000": {
+        "n_avail_tiles": 26682,
+        "n_per_arm": 10000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 0.9847,
+        "lambda_Scross_1df": 0.9975,
+        "lambda_p_S1_maxON": 0.9477,
+        "lambda_p_Scross_maxON": 1.0234,
+        "fwer_S1_maxON": 0.048,
+        "fwer_Scross_maxON": 0.0523,
+        "pass": false
+      }
+    },
+    "ecoli_k12": {
+      "N_1000": {
+        "n_avail_tiles": 23208,
+        "n_per_arm": 1000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 0.9904,
+        "lambda_Scross_1df": 1.0089,
+        "lambda_p_S1_maxON": 0.9921,
+        "lambda_p_Scross_maxON": 0.9603,
+        "fwer_S1_maxON": 0.0492,
+        "fwer_Scross_maxON": 0.0526,
+        "pass": true
+      },
+      "N_5000": {
+        "n_avail_tiles": 23208,
+        "n_per_arm": 5000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 0.9741,
+        "lambda_Scross_1df": 0.9722,
+        "lambda_p_S1_maxON": 0.9692,
+        "lambda_p_Scross_maxON": 1.0128,
+        "fwer_S1_maxON": 0.0471,
+        "fwer_Scross_maxON": 0.0457,
+        "pass": true
+      },
+      "N_10000": {
+        "n_avail_tiles": 23208,
+        "n_per_arm": 10000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 1.0169,
+        "lambda_Scross_1df": 0.9825,
+        "lambda_p_S1_maxON": 1.018,
+        "lambda_p_Scross_maxON": 0.9626,
+        "fwer_S1_maxON": 0.0525,
+        "fwer_Scross_maxON": 0.0497,
+        "pass": true
+      }
+    },
+    "mfervidus": {
+      "N_1000": {
+        "n_avail_tiles": 6216,
+        "n_per_arm": 1000,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 1.0138,
+        "lambda_Scross_1df": 1.0078,
+        "lambda_p_S1_maxON": 1.0034,
+        "lambda_p_Scross_maxON": 1.0239,
+        "fwer_S1_maxON": 0.0513,
+        "fwer_Scross_maxON": 0.0505,
+        "pass": true
+      },
+      "N_3108": {
+        "n_avail_tiles": 6216,
+        "n_per_arm": 3108,
+        "n_draws": 10000,
+        "n_ref": 20000,
+        "lambda_S1_2df": 1.0068,
+        "lambda_Scross_1df": 0.9936,
+        "lambda_p_S1_maxON": 0.996,
+        "lambda_p_Scross_maxON": 1.0065,
+        "fwer_S1_maxON": 0.0486,
+        "fwer_Scross_maxON": 0.053,
+        "pass": true
+      }
+    }
+  },
+  "oracle_fail": {
+    "human_chr22_DEV": {
+      "n_reps": 500,
+      "overlapping_naive_FWER_S1": 0.622,
+      "overlapping_naive_FWER_Scross": 0.322,
+      "unstratified_GC_raw_FWER_Scross": 0.064,
+      "pass": false
+    }
+  },
+  "all_passed": false
+}

@@ -1,0 +1,72 @@
+{
+  "hg38_autosome_split_shares": {
+    "DEV": {
+      "bp": 1470666594,
+      "pct": 51.15,
+      "n_chroms": 11
+    },
+    "VAL_DEV": {
+      "bp": 728422829,
+      "pct": 25.34,
+      "n_chroms": 6
+    },
+    "VAULT_FINAL": {
+      "bp": 675912099,
+      "pct": 23.51,
+      "n_chroms": 5
+    }
+  },
+  "manifest_path": "splits/human_chrom_splits.tsv",
+  "manifest_sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+  "dev_mask_summary": {
+    "trf_applied": false,
+    "dev_total_bp": 1470666594,
+    "dev_valid_bp": 651300271,
+    "dev_valid_pct": 44.29
+  },
+  "staged_dev_somatic_sha256": "33956be25699de8d85e809633fb74e4716978f5b85d6bef8dd3c7d8c78fb3f67",
+  "signatures": {
+    "SBS17b": {
+      "n_dev_assigned_hg19": 558197,
+      "n_dev_liftover_refmatch_hg38": 557944,
+      "n_dev_umap_rmsk_trf_masked": 274730,
+      "n_mut_thinned_200bp": 273454,
+      "n_donors_nonzero": 284,
+      "kish_N_donors_eff": 74.04,
+      "top3_donor_share": 0.1089,
+      "passes_N_mut_5000": true,
+      "passes_N_donors_eff_15": true,
+      "gating_role_G1A": "GATING",
+      "mde80_rel_rate_amplitude_mut_level": 0.00757,
+      "mde80_cohen_d_donor_level": 0.325
+    },
+    "SBS28": {
+      "n_dev_assigned_hg19": 15679,
+      "n_dev_liftover_refmatch_hg38": 15671,
+      "n_dev_umap_rmsk_trf_masked": 7861,
+      "n_mut_thinned_200bp": 7842,
+      "n_donors_nonzero": 6,
+      "kish_N_donors_eff": 1.4,
+      "top3_donor_share": 0.9586,
+      "passes_N_mut_5000": true,
+      "passes_N_donors_eff_15": false,
+      "gating_role_G1A": "DESCRIPTIVE_PER_DONOR",
+      "mde80_rel_rate_amplitude_mut_level": 0.04472,
+      "mde80_cohen_d_donor_level": 2.369
+    },
+    "SBS28_clean_sbs17b_neg": {
+      "n_dev_assigned_hg19": 0,
+      "n_dev_liftover_refmatch_hg38": 0,
+      "n_dev_umap_rmsk_trf_masked": 0,
+      "n_mut_thinned_200bp": 0,
+      "n_donors_nonzero": 0,
+      "kish_N_donors_eff": 0.0,
+      "top3_donor_share": 0.0,
+      "passes_N_mut_5000": false,
+      "passes_N_donors_eff_15": false,
+      "gating_role_G1A": "DESCRIPTIVE_PER_DONOR",
+      "mde80_rel_rate_amplitude_mut_level": 3.9598,
+      "mde80_cohen_d_donor_level": 2.8
+    }
+  }
+}

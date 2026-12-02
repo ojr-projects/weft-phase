@@ -1,0 +1,17 @@
+organism	build	chrom	length_bp	split
+yeast	sacCer2	chrI	230208	DEV
+yeast	sacCer2	chrIII	316617	DEV
+yeast	sacCer2	chrV	576869	DEV
+yeast	sacCer2	chrVII	1090947	DEV
+yeast	sacCer2	chrIX	439885	DEV
+yeast	sacCer2	chrXI	666454	DEV
+yeast	sacCer2	chrXIII	924429	DEV
+yeast	sacCer2	chrXV	1091289	DEV
+yeast	sacCer2	chrIV	1531919	VAL_DEV
+yeast	sacCer2	chrVIII	562643	VAL_DEV
+yeast	sacCer2	chrXII	1078175	VAL_DEV
+yeast	sacCer2	chrXVI	948062	VAL_DEV
+yeast	sacCer2	chrII	813178	VAULT_FINAL
+yeast	sacCer2	chrVI	270148	VAULT_FINAL
+yeast	sacCer2	chrX	745742	VAULT_FINAL
+yeast	sacCer2	chrXIV	784333	VAULT_FINAL

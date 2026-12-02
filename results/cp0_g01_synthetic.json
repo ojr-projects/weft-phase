@@ -1,0 +1,89 @@
+{
+  "oracles": {
+    "1_phase_locked_s1": {
+      "P_star": 10.2913,
+      "R_nb": 232.79,
+      "delta_nb": 2.06101,
+      "pass": true
+    },
+    "2_random_phase_scross": {
+      "P_star": 10.2913,
+      "R_nb_scross": 5.252,
+      "delta_nb_scross": 1.46079,
+      "R_nb_s1_control": 1.829,
+      "pass": true
+    },
+    "3_rayleigh_bias_proof": {
+      "n_sims": 1000,
+      "naive_mean_rms": 0.887,
+      "theoretical_rayleigh_rms": 0.8862,
+      "crossfit_mean_rms": 0.00157,
+      "crossfit_se": 0.00148,
+      "z_crossfit": 1.064,
+      "pass": true
+    },
+    "4_narrowband_sideband_oracle": {
+      "periods": {
+        "10.3": {
+          "R_nb_scross": 5.1059,
+          "R_nb_s1": 192.9536
+        },
+        "8.25": {
+          "R_nb_scross": 0.0055,
+          "R_nb_s1": 0.001
+        },
+        "12.5": {
+          "R_nb_scross": 0.0487,
+          "R_nb_s1": 0.002
+        }
+      },
+      "pass": true
+    },
+    "5_amphipathic_helix_synonymous_null": {
+      "obs_scross_max_on": 0.564,
+      "naive_base_perm_p": 0.005,
+      "synonymous_codon_perm_p": 0.1528,
+      "n_syn_perms": 1000,
+      "pass": true
+    },
+    "6_claimA_phase_sign_oracle": {
+      "convention": "phi_hat = -angle(sum x(t) h(t) exp(-2j*pi*f0*t)); phi_pred = phi_dyad - phi_mut_flank; A_rot = Re[Z_rate * exp(+i * phi_pred)]",
+      "cases": [
+        {
+          "true_phi_dyad_deg": 0.0,
+          "true_phi_rate_deg": 0.0,
+          "phi_pred_deg": -0.03,
+          "phi_rate_hat_deg": 0.28,
+          "err_deg": 0.31,
+          "A_rot_positive": true
+        },
+        {
+          "true_phi_dyad_deg": 180.0,
+          "true_phi_rate_deg": 0.0,
+          "phi_pred_deg": 1.51,
+          "phi_rate_hat_deg": 1.49,
+          "err_deg": -0.02,
+          "A_rot_positive": true
+        },
+        {
+          "true_phi_dyad_deg": 40.0,
+          "true_phi_rate_deg": 125.0,
+          "phi_pred_deg": 124.56,
+          "phi_rate_hat_deg": 128.47,
+          "err_deg": 3.91,
+          "A_rot_positive": true
+        },
+        {
+          "true_phi_dyad_deg": -75.0,
+          "true_phi_rate_deg": 160.0,
+          "phi_pred_deg": 157.7,
+          "phi_rate_hat_deg": 159.45,
+          "err_deg": 1.75,
+          "A_rot_positive": true
+        }
+      ],
+      "pass": true
+    }
+  },
+  "all_passed": true
+}

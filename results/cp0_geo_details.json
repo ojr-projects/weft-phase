@@ -1,0 +1,1067 @@
+{
+  "GSE36063": {
+    "filelist_txt": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE36063_RAW.tar\t03/05/2013 13:51:28\t5779752960\tTAR",
+      "File\tGSM880646_20091030_20min_unique.txt.gz\t02/24/2012 10:49:21\t739443649\tTXT",
+      "File\tGSM880647_20100111_20min_unique.txt.gz\t02/24/2012 10:52:12\t354352519\tTXT",
+      "File\tGSM880648_20100111_1min_unique.txt.gz\t02/24/2012 10:54:22\t269933970\tTXT",
+      "File\tGSM880649_20100111_1_5min_unique.txt.gz\t02/24/2012 10:56:17\t237980794\tTXT",
+      "File\tGSM880650_PE_20min_unique.txt.gz\t03/05/2013 09:19:23\t2290501462\tTXT",
+      "File\tGSM880651_PE_1_5min_unique.txt.gz\t03/05/2013 09:15:49\t1887529283\tTXT"
+    ],
+    "series_meta": {
+      "Series_title": [
+        "A map of nucleosome positions in yeast at base-pair resolution"
+      ],
+      "Series_status": [
+        "Public on May 17 2012"
+      ],
+      "Series_submission_date": [
+        "Feb 24 2012"
+      ],
+      "Series_summary": [
+        "The exact positions of nucleosomes along genomic DNA can influence many aspects of chromosome function, yet existing methods for mapping nucleosomes do not provide the necessary single base pair accuracy to determine these positions. Here we develop and apply a new approach for direct mapping of nucleosome centers based on chemical modification of engineered histones. The resulting map locates nucleosome center positions genome-wide in unprecedented detail and accuracy. It reveals novel aspects of the in vivo nucleosome organization that are linked to transcription factor binding, RNA polymerase pausing, and the higher order structure of the chromatin fiber itself."
+      ],
+      "Series_overall_design": [
+        "6 samples were analyzed with high throughout parallel sequencing.  All samples were created using the same chemical mapping protocol except with varying reaction times.  The different reaction times did not make any significant difference in the nucleosome maps so all the data, for the 6 samples, were combined into one data set for the paper and are all considered replicates.  The 6 samples are as follows: 1. 20 minute reaction time (single-end sequencing) 2. 20 minute reaction time (single-end sequencing) 3. 1 minute reaction time (single-end sequencing) 4. 1.5 minute reaction time (single-end sequencing) 5. 20 minute reaction time (paired-end sequencing) 6. 1.5 minute reaction time (paired-end sequencing)"
+      ],
+      "Series_sample_id": [
+        "GSM880646",
+        "GSM880647",
+        "GSM880648",
+        "GSM880649",
+        "GSM880650",
+        "GSM880651"
+      ],
+      "Series_supplementary_file": [
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36063/suppl/GSE36063_RAW.tar"
+      ],
+      "Series_relation": [
+        "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP011325",
+        "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA151815"
+      ]
+    },
+    "samples": [
+      {
+        "gsm": "GSM880646",
+        "title": "20 min (single end) -1",
+        "chars": [
+          "strain: H4S47C, \u2206HHF2, BY4741 (MATa, his3\u22061, leu2\u22060, met15\u22060, ura3\u22060)",
+          "growth phase: Mid-log phase yeast",
+          "incubation time: 20 min",
+          "single or paired-end: single"
+        ],
+        "processing": [
+          "For the single-end samples including 20091030_20min, 20100111_1_5min, 20100111_1min and 20100111_20min, we used Software mapreads-2.4.1 for alignment allowing for up to 3 mismatches. For the paired end samples including PE_1_5min and PE_20min,we used Software BioScope-1.2.1 for alignment allowing for up to 3 mismatches for the F3 end and 2 mismatches for the F5 end. For all samples, only reads that were uniquely mapped to yeast genome of SGD SAC2 version were kept for the following analyses.The High-throughput sequencing  and the  related alignment were performed at the Northwestern University Genomics Core Facility."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM880nnn/GSM880646/suppl/GSM880646_20091030_20min_unique.txt.gz",
+            "bytes": 739443649,
+            "mb": 739.44,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM880647",
+        "title": "20 min (single end) -2",
+        "chars": [
+          "strain: H4S47C, \u2206HHF2, BY4741 (MATa, his3\u22061, leu2\u22060, met15\u22060, ura3\u22060)",
+          "growth phase: Mid-log phase yeast",
+          "incubation time: 20 min",
+          "single or paired-end: single"
+        ],
+        "processing": [
+          "For the single-end samples including 20091030_20min, 20100111_1_5min, 20100111_1min and 20100111_20min, we used Software mapreads-2.4.1 for alignment allowing for up to 3 mismatches. For the paired end samples including PE_1_5min and PE_20min,we used Software BioScope-1.2.1 for alignment allowing for up to 3 mismatches for the F3 end and 2 mismatches for the F5 end. For all samples, only reads that were uniquely mapped to yeast genome of SGD SAC2 version were kept for the following analyses.The High-throughput sequencing  and the  related alignment were performed at the Northwestern University Genomics Core Facility."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM880nnn/GSM880647/suppl/GSM880647_20100111_20min_unique.txt.gz",
+            "bytes": 354352519,
+            "mb": 354.35,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM880648",
+        "title": "1 min (single end)",
+        "chars": [
+          "strain: H4S47C, \u2206HHF2, BY4741 (MATa, his3\u22061, leu2\u22060, met15\u22060, ura3\u22060)",
+          "growth phase: Mid-log phase yeast",
+          "incubation time: 1 min",
+          "single or paired-end: single"
+        ],
+        "processing": [
+          "For the single-end samples including 20091030_20min, 20100111_1_5min, 20100111_1min and 20100111_20min, we used Software mapreads-2.4.1 for alignment allowing for up to 3 mismatches. For the paired end samples including PE_1_5min and PE_20min,we used Software BioScope-1.2.1 for alignment allowing for up to 3 mismatches for the F3 end and 2 mismatches for the F5 end. For all samples, only reads that were uniquely mapped to yeast genome of SGD SAC2 version were kept for the following analyses.The High-throughput sequencing  and the  related alignment were performed at the Northwestern University Genomics Core Facility."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM880nnn/GSM880648/suppl/GSM880648_20100111_1min_unique.txt.gz",
+            "bytes": 269933970,
+            "mb": 269.93,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM880649",
+        "title": "1.5 min (single end)",
+        "chars": [
+          "strain: H4S47C, \u2206HHF2, BY4741 (MATa, his3\u22061, leu2\u22060, met15\u22060, ura3\u22060)",
+          "growth phase: Mid-log phase yeast",
+          "incubation time: 1.5 min",
+          "single or paired-end: single"
+        ],
+        "processing": [
+          "For the single-end samples including 20091030_20min, 20100111_1_5min, 20100111_1min and 20100111_20min, we used Software mapreads-2.4.1 for alignment allowing for up to 3 mismatches. For the paired end samples including PE_1_5min and PE_20min,we used Software BioScope-1.2.1 for alignment allowing for up to 3 mismatches for the F3 end and 2 mismatches for the F5 end. For all samples, only reads that were uniquely mapped to yeast genome of SGD SAC2 version were kept for the following analyses.The High-throughput sequencing  and the  related alignment were performed at the Northwestern University Genomics Core Facility."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM880nnn/GSM880649/suppl/GSM880649_20100111_1_5min_unique.txt.gz",
+            "bytes": 237980794,
+            "mb": 237.98,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM880650",
+        "title": "20 min (paired end)",
+        "chars": [
+          "strain: H4S47C, \u2206HHF2, BY4741 (MATa, his3\u22061, leu2\u22060, met15\u22060, ura3\u22060)",
+          "growth phase: Mid-log phase yeast",
+          "incubation time: 20 min",
+          "single or paired-end: paired-end"
+        ],
+        "processing": [
+          "For the single-end samples including 20091030_20min, 20100111_1_5min, 20100111_1min and 20100111_20min, we used Software mapreads-2.4.1 for alignment allowing for up to 3 mismatches. For the paired end samples including PE_1_5min and PE_20min,we used Software BioScope-1.2.1 for alignment allowing for up to 3 mismatches for the F3 end and 2 mismatches for the F5 end. For all samples, only reads that were uniquely mapped to yeast genome of SGD SAC2 version were kept for the following analyses.The High-throughput sequencing  and the  related alignment were performed at the Northwestern University Genomics Core Facility."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM880nnn/GSM880650/suppl/GSM880650_PE_20min_unique.txt.gz",
+            "bytes": 2290501462,
+            "mb": 2290.5,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM880651",
+        "title": "1.5 min (paired end)",
+        "chars": [
+          "strain: H4S47C, \u2206HHF2, BY4741 (MATa, his3\u22061, leu2\u22060, met15\u22060, ura3\u22060)",
+          "growth phase: Mid-log phase yeast",
+          "incubation time: 1.5 min",
+          "single or paired-end: paired-end"
+        ],
+        "processing": [
+          "For the single-end samples including 20091030_20min, 20100111_1_5min, 20100111_1min and 20100111_20min, we used Software mapreads-2.4.1 for alignment allowing for up to 3 mismatches. For the paired end samples including PE_1_5min and PE_20min,we used Software BioScope-1.2.1 for alignment allowing for up to 3 mismatches for the F3 end and 2 mismatches for the F5 end. For all samples, only reads that were uniquely mapped to yeast genome of SGD SAC2 version were kept for the following analyses.The High-throughput sequencing  and the  related alignment were performed at the Northwestern University Genomics Core Facility."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM880nnn/GSM880651/suppl/GSM880651_PE_1_5min_unique.txt.gz",
+            "bytes": 1887529283,
+            "mb": 1887.53,
+            "status": 200
+          }
+        ]
+      }
+    ]
+  },
+  "GSE82127": {
+    "filelist_txt": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE82127_RAW.tar\t11/24/2016 09:34:54\t20115793920\tTAR",
+      "File\tGSM2183909_Chemical_NCPscore.txt.gz\t06/01/2016 11:33:35\t3856741986\tTXT",
+      "File\tGSM2183909_unique.map_95pc.txt.gz\t05/28/2016 01:04:20\t37133829\tTXT",
+      "File\tGSM2183910_MNase-H4_centerScore.txt.gz\t06/01/2016 11:29:25\t2218248097\tTXT",
+      "File\tGSM2183911_MNase-WT_centerScore.txt.gz\t06/01/2016 11:51:20\t2018018230\tTXT",
+      "File\tGSM2183912_MNase-Partial.5U_readsCoverage.txt.gz\t06/01/2016 11:53:35\t6022008077\tTXT",
+      "File\tGSM2183913_MNase-Partial.15U_readsCoverage.txt.gz\t06/01/2016 11:45:00\t5944910910\tTXT",
+      "File\tGSM2183914_RNA.H4.Lif_FPKM.transcript.gtf.gz\t06/01/2016 11:51:25\t4695177\tGTF",
+      "File\tGSM2183915_RNA.H4.2i_FPKM.transcript.gtf.gz\t06/01/2016 11:51:23\t4667555\tGTF",
+      "File\tGSM2183916_RNA.WT.Lif_FPKM.transcript.gtf.gz\t06/01/2016 11:51:31\t4694071\tGTF",
+      "File\tGSM2183917_RNA.WT.2i_FPKM.transcript.gtf.gz\t06/01/2016 11:51:28\t4666425\tGTF"
+    ],
+    "series_meta": {
+      "Series_title": [
+        "Chemical Mapping Reveals Novel Features of The Nucleosome Landscape in Mouse Embryonic Stem Cells"
+      ],
+      "Series_status": [
+        "Public on Nov 23 2016"
+      ],
+      "Series_submission_date": [
+        "Jun 01 2016"
+      ],
+      "Series_summary": [
+        "Nucleosome organization influences gene activity by controlling DNA accessibility to transcription machinery. Here, we develop a chemical biology approach to determine mammalian nucleosome positions genome-wide. Using this strategy, we uncover surprising new features of nucleosome organization in mouse embryonic stem cells. In contrast to the prevailing model, we observe that for nearly all mouse genes a class of fragile nucleosomes occupies previously designated nucleosome-depleted regions around transcription start sites and transcription termination sites. We show that a subset of DNA-binding proteins including insulator CTCF and pluripotency factors co-occupy DNA targets with nucleosomes. Furthermore, we provide in vivo evidence that promoter-proximal nucleosomes, with the +1 nucleosome in particular, contribute to the pausing of RNA Polymerase II. Lastly, we find a characteristic preference for nucleosomes at exon-intron junctions. Altogether, we establish an accurate method for defining the nucleosome landscape, and provide a valuable resource for studying nucleosome-mediated gene regulation in mammalian cells."
+      ],
+      "Series_overall_design": [
+        "5 samples total. Chemical sample was analyzed with high throughput paired-end parallel sequencing.  MNase samples were analyzed with high throughput paired-end parallel sequencing. 4 RNA samples from mouse ES cells (H4S47C Chemical vs WT) treated with 2i or Lif culture conditions."
+      ],
+      "Series_sample_id": [
+        "GSM2183909",
+        "GSM2183910",
+        "GSM2183911",
+        "GSM2183912",
+        "GSM2183913",
+        "GSM2183914",
+        "GSM2183915",
+        "GSM2183916",
+        "GSM2183917"
+      ],
+      "Series_supplementary_file": [
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE82nnn/GSE82127/suppl/GSE82127_RAW.tar"
+      ],
+      "Series_relation": [
+        "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA324099",
+        "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP075973"
+      ]
+    },
+    "samples": [
+      {
+        "gsm": "GSM2183909",
+        "title": "Chemical  paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "molecule subtype: nucleosomal DNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183909/suppl/GSM2183909_Chemical_NCPscore.txt.gz",
+            "bytes": 3856741986,
+            "mb": 3856.74,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183909/suppl/GSM2183909_unique.map_95pc.txt.gz",
+            "bytes": 37133829,
+            "mb": 37.13,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183910",
+        "title": "MNase-H4  paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "molecule subtype: nucleosomal DNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183910/suppl/GSM2183910_MNase-H4_centerScore.txt.gz",
+            "bytes": 2218248097,
+            "mb": 2218.25,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183911",
+        "title": "MNase-WT  paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "molecule subtype: nucleosomal DNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183911/suppl/GSM2183911_MNase-WT_centerScore.txt.gz",
+            "bytes": 2018018230,
+            "mb": 2018.02,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183912",
+        "title": "Mnase-Partial_5U  paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "molecule subtype: nucleosomal DNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183912/suppl/GSM2183912_MNase-Partial.5U_readsCoverage.txt.gz",
+            "bytes": 6022008077,
+            "mb": 6022.01,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183913",
+        "title": "MNAse-Partial_15U  paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "molecule subtype: nucleosomal DNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183913/suppl/GSM2183913_MNase-Partial.15U_readsCoverage.txt.gz",
+            "bytes": 5944910910,
+            "mb": 5944.91,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183914",
+        "title": "RNA-seq_H4_Lif paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "treated with: Lif culture condition",
+          "molecule subtype: total RNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183914/suppl/GSM2183914_RNA.H4.Lif_FPKM.transcript.gtf.gz",
+            "bytes": 4695177,
+            "mb": 4.7,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183915",
+        "title": "RNA-seq_H4_2i paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: expressing H4S47C",
+          "treated with: 2i culture condition",
+          "molecule subtype: total RNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183915/suppl/GSM2183915_RNA.H4.2i_FPKM.transcript.gtf.gz",
+            "bytes": 4667555,
+            "mb": 4.67,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183916",
+        "title": "RNA-seq_WT_Lif paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: wild type; parent",
+          "treated with: Lif culture condition",
+          "molecule subtype: total RNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183916/suppl/GSM2183916_RNA.WT.Lif_FPKM.transcript.gtf.gz",
+            "bytes": 4694071,
+            "mb": 4.69,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM2183917",
+        "title": "RNA-seq_WT_2i paired-end",
+        "chars": [
+          "cell line: AB2.2",
+          "cell type: mouse embryonic stem cells",
+          "genotype/variation: wild type; parent",
+          "treated with: 2i culture condition",
+          "molecule subtype: total RNA"
+        ],
+        "processing": [
+          "Reads were mapped to the mouse (mm9) genome using Bowtie (http://bowtie-bio.sourceforge.net/index.shtml). We mapped the paired-end reads by allowing 0 to 3 mismatches progressively. The reads were first aligned under the most stringent criterion (i.e., 0 mismatch). Then in the following steps, unaligned reads from previous runs were re-aligned using less stringent mismatch criteria. This strategy helps balance the success rate of sequence alignment (considering sequencing errors) and the chance of mis-alignment due to homologies. If one read (paired) was aligned to n multiple locations, each location was assigned with a read frequency 1/n. The alignment yielded ~ 4,390 million cleavages on each strand. For the MNase maps, we applied the same alignment strategy, but only the uniquely mapped reads were used in the chemical analysis.",
+          "Genome_build: mm9",
+          "Supplementary_files_format_and_content:",
+          "unique.map_95pc.txt.gz: Total two columns, 1st is chromosome number (from 1 to 22 as described), 2nd is selected nucleosome center",
+          "*score.txt.gz;",
+          "1st-column: chromosome number (from 1, 2, \u2026, to 22, where 1 represents chr1, \u2026, 19 represents chr19;  20 for chrX,  21 for chrY,  22 for chrM)",
+          "2nd-column: position on the chromosome",
+          "3rd-column: the score (if a position is not listed, the score at this position is Zero)",
+          "*gtf.gz: output from tophat & cufflinks, FPKM are included"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183917/suppl/GSM2183917_RNA.WT.2i_FPKM.transcript.gtf.gz",
+            "bytes": 4666425,
+            "mb": 4.67,
+            "status": 200
+          }
+        ]
+      }
+    ]
+  },
+  "GSE296340": {
+    "filelist_txt": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE296340_RAW.tar\t12/18/2025 01:32:00\t57337927680\tTAR",
+      "File\tGSM8968767_Hela-NS-chem-1-Occu-center.bw\t05/02/2025 20:11:33\t14049598245\tBW",
+      "File\tGSM8968767_Hela-NS-chem-1_umap.bw\t05/02/2025 23:49:09\t148851675\tBW",
+      "File\tGSM8968768_Hela-NS-chem-2-Occu-center.bw\t05/02/2025 23:28:51\t14209424825\tBW",
+      "File\tGSM8968768_Hela-NS-chem-2_umap.bw\t05/03/2025 04:34:12\t228287740\tBW",
+      "File\tGSM8968769_Hela-M-chem-1-Occu-center.bw\t05/03/2025 03:58:18\t14063799743\tBW",
+      "File\tGSM8968769_Hela-M-chem-1_umap.bw\t05/03/2025 04:16:01\t147887117\tBW",
+      "File\tGSM8968770_Hela-M-chem-2-Occu-center.bw\t05/02/2025 20:19:40\t14340028840\tBW",
+      "File\tGSM8968770_Hela-M-chem-2_umap.bw\t05/03/2025 00:17:54\t150037517\tBW"
+    ],
+    "series_meta": {
+      "Series_title": [
+        "Differential nucleosome organization in human interphase and metaphase chromosomes [ChemMap]"
+      ],
+      "Series_status": [
+        "Public on Dec 17 2025"
+      ],
+      "Series_submission_date": [
+        "May 05 2025"
+      ],
+      "Series_summary": [
+        "Mitosis induces profound changes in chromosome structure, impacting nucleosome organization. Here, we employed chemical mapping to achieve single-base-pair resolution of nucleosome positioning in human interphase and metaphase chromosomes, unveiling distinct organizing principles between the two states. During interphase, we observe greater variability in internucleosome spacing, with a higher abundance of shorter linkers compared to metaphase, reflecting the genome's adaptability in accommodating nucleosome arrays for gene expression. Local analyses further uncover differential nucleosome landscapes at key euchromatin landmarks, including promoters, enhancers, and insulators, in each state. Moreover, we analyzed the relationship between DNA cyclizability and dyad positioning during mitosis. Our results indicate that in metaphase, nucleosomes exhibit significantly higher cyclizability around the dyad, whereas during interphase, nucleosomes more frequently position DNA with higher cyclizability in the nucleosome shoulder near regulatory genomic regions. Together, this study offers novel insights into the intricate interplay between DNA mechanics and nucleosome dynamics during mitosis."
+      ],
+      "Series_overall_design": [
+        "Through PiggyBac transgenic expression of an shRNA directed against a shared DNA sequence present in all human H4 genes and RNAi-resistant H4S47C cDNA, we generated H4S47C-substituted HeLa S3 stable cell lines suitable for efficient chemical cleavage of nucleosomes. Using these cells, we performed chemical nucleosome mapping experiments in both interphase and synchronized mitotic cells, with two replicates for each condition."
+      ],
+      "Series_sample_id": [
+        "GSM8968767",
+        "GSM8968768",
+        "GSM8968769",
+        "GSM8968770"
+      ],
+      "Series_supplementary_file": [
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE296nnn/GSE296340/suppl/GSE296340_RAW.tar"
+      ],
+      "Series_relation": [
+        "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1258949"
+      ]
+    },
+    "samples": [
+      {
+        "gsm": "GSM8968767",
+        "title": "Hela S3 clone2 Interphase biol rep1",
+        "chars": [
+          "cell line: Hela S3",
+          "treatment: None"
+        ],
+        "processing": [
+          "For chemical mapping, we sequenced two biological replicates twice for each state: interphase and metaphase. The resulting reads were mapped to Ensembl Genome assembly GRCh38.p13 (GCA_000001405.28, Release 108) using STAR software tool, and the only reads mapped to unique sites were used to calculate the chemical cleavage.",
+          "The second set of the technical replicate for each chemical map was performed in the sequencing facility using a dark cycle protcol which resulted in the first bp being ignored, we corrected for this by shifting the identified 5 prime cleavage sites for each read by 1 bp upstream. For chemical maps, the resulting cleavage frequencies from the two technical replicates of each condition were merged for downstream analysis. And biological replicates are merged in later analysis as described in the manuscript.",
+          "We  identified the cleavage pattern around the dyad, and the R package NuCMap that implements the deconvolution algorithm was used to compute the nucleosome center positioning (NCP) score at every genomic location (https://github.com/jipingw/NuCMap). We defined the unique nucleosome map based on the magnitude of NCP scores using a greedy algorithm, by requiring two neighboring dyad positions to be spaced >= 120 bp",
+          "Based on all defined nucleosomes, we selected the top 90% as our unique nucleosome set/map that represents the most prominent dyad positions.",
+          "Assembly: GCA_000001405.28, Release 108",
+          "Supplementary files format and content: bigwig tracks displaying corrected NCP score for each genomic position",
+          "Supplementary files format and content: bigwig track displaying unique nucleosome set position and associated score"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968767/suppl/GSM8968767_Hela-NS-chem-1-Occu-center.bw",
+            "bytes": 14049598245,
+            "mb": 14049.6,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968767/suppl/GSM8968767_Hela-NS-chem-1_umap.bw",
+            "bytes": 148851675,
+            "mb": 148.85,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM8968768",
+        "title": "Hela S3 clone2 Interphase biol rep2",
+        "chars": [
+          "cell line: Hela S3",
+          "treatment: None"
+        ],
+        "processing": [
+          "For chemical mapping, we sequenced two biological replicates twice for each state: interphase and metaphase. The resulting reads were mapped to Ensembl Genome assembly GRCh38.p13 (GCA_000001405.28, Release 108) using STAR software tool, and the only reads mapped to unique sites were used to calculate the chemical cleavage.",
+          "The second set of the technical replicate for each chemical map was performed in the sequencing facility using a dark cycle protcol which resulted in the first bp being ignored, we corrected for this by shifting the identified 5 prime cleavage sites for each read by 1 bp upstream. For chemical maps, the resulting cleavage frequencies from the two technical replicates of each condition were merged for downstream analysis. And biological replicates are merged in later analysis as described in the manuscript.",
+          "We  identified the cleavage pattern around the dyad, and the R package NuCMap that implements the deconvolution algorithm was used to compute the nucleosome center positioning (NCP) score at every genomic location (https://github.com/jipingw/NuCMap). We defined the unique nucleosome map based on the magnitude of NCP scores using a greedy algorithm, by requiring two neighboring dyad positions to be spaced >= 120 bp",
+          "Based on all defined nucleosomes, we selected the top 90% as our unique nucleosome set/map that represents the most prominent dyad positions.",
+          "Assembly: GCA_000001405.28, Release 108",
+          "Supplementary files format and content: bigwig tracks displaying corrected NCP score for each genomic position",
+          "Supplementary files format and content: bigwig track displaying unique nucleosome set position and associated score"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968768/suppl/GSM8968768_Hela-NS-chem-2-Occu-center.bw",
+            "bytes": 14209424825,
+            "mb": 14209.42,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968768/suppl/GSM8968768_Hela-NS-chem-2_umap.bw",
+            "bytes": 228287740,
+            "mb": 228.29,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM8968769",
+        "title": "Hela S3 clone2 Metaphase biol rep1",
+        "chars": [
+          "cell line: Hela S3",
+          "treatment: double thymidine + nocodazole"
+        ],
+        "processing": [
+          "For chemical mapping, we sequenced two biological replicates twice for each state: interphase and metaphase. The resulting reads were mapped to Ensembl Genome assembly GRCh38.p13 (GCA_000001405.28, Release 108) using STAR software tool, and the only reads mapped to unique sites were used to calculate the chemical cleavage.",
+          "The second set of the technical replicate for each chemical map was performed in the sequencing facility using a dark cycle protcol which resulted in the first bp being ignored, we corrected for this by shifting the identified 5 prime cleavage sites for each read by 1 bp upstream. For chemical maps, the resulting cleavage frequencies from the two technical replicates of each condition were merged for downstream analysis. And biological replicates are merged in later analysis as described in the manuscript.",
+          "We  identified the cleavage pattern around the dyad, and the R package NuCMap that implements the deconvolution algorithm was used to compute the nucleosome center positioning (NCP) score at every genomic location (https://github.com/jipingw/NuCMap). We defined the unique nucleosome map based on the magnitude of NCP scores using a greedy algorithm, by requiring two neighboring dyad positions to be spaced >= 120 bp",
+          "Based on all defined nucleosomes, we selected the top 90% as our unique nucleosome set/map that represents the most prominent dyad positions.",
+          "Assembly: GCA_000001405.28, Release 108",
+          "Supplementary files format and content: bigwig tracks displaying corrected NCP score for each genomic position",
+          "Supplementary files format and content: bigwig track displaying unique nucleosome set position and associated score"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968769/suppl/GSM8968769_Hela-M-chem-1-Occu-center.bw",
+            "bytes": 14063799743,
+            "mb": 14063.8,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968769/suppl/GSM8968769_Hela-M-chem-1_umap.bw",
+            "bytes": 147887117,
+            "mb": 147.89,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM8968770",
+        "title": "Hela S3 clone2 Metaphase biol rep2",
+        "chars": [
+          "cell line: Hela S3",
+          "treatment: double thymidine + nocodazole"
+        ],
+        "processing": [
+          "For chemical mapping, we sequenced two biological replicates twice for each state: interphase and metaphase. The resulting reads were mapped to Ensembl Genome assembly GRCh38.p13 (GCA_000001405.28, Release 108) using STAR software tool, and the only reads mapped to unique sites were used to calculate the chemical cleavage.",
+          "The second set of the technical replicate for each chemical map was performed in the sequencing facility using a dark cycle protcol which resulted in the first bp being ignored, we corrected for this by shifting the identified 5 prime cleavage sites for each read by 1 bp upstream. For chemical maps, the resulting cleavage frequencies from the two technical replicates of each condition were merged for downstream analysis. And biological replicates are merged in later analysis as described in the manuscript.",
+          "We  identified the cleavage pattern around the dyad, and the R package NuCMap that implements the deconvolution algorithm was used to compute the nucleosome center positioning (NCP) score at every genomic location (https://github.com/jipingw/NuCMap). We defined the unique nucleosome map based on the magnitude of NCP scores using a greedy algorithm, by requiring two neighboring dyad positions to be spaced >= 120 bp",
+          "Based on all defined nucleosomes, we selected the top 90% as our unique nucleosome set/map that represents the most prominent dyad positions.",
+          "Assembly: GCA_000001405.28, Release 108",
+          "Supplementary files format and content: bigwig tracks displaying corrected NCP score for each genomic position",
+          "Supplementary files format and content: bigwig track displaying unique nucleosome set position and associated score"
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968770/suppl/GSM8968770_Hela-M-chem-2-Occu-center.bw",
+            "bytes": 14340028840,
+            "mb": 14340.03,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8968nnn/GSM8968770/suppl/GSM8968770_Hela-M-chem-2_umap.bw",
+            "bytes": 150037517,
+            "mb": 150.04,
+            "status": 200
+          }
+        ]
+      }
+    ]
+  },
+  "GSE36979": {
+    "filelist_txt": [
+      "#Archive/File\tName\tTime\tSize\tType",
+      "Archive\tGSE36979_RAW.tar\t01/17/2013 18:39:07\t4041502720\tTAR",
+      "File\tGSM907783_mnase_mids_NA18507_126_to_184.wig.gz\t04/02/2012 12:03:37\t142394822\tWIG",
+      "File\tGSM907783_mnase_mids_NA18507_142_to_152.wig.gz\t04/02/2012 12:05:42\t75747123\tWIG",
+      "File\tGSM907783_mnase_mids_NA18507_147.wig.gz\t04/02/2012 12:07:31\t16095936\tWIG",
+      "File\tGSM907784_mnase_mids_NA18508_126_to_184.wig.gz\t04/02/2012 12:13:05\t454125498\tWIG",
+      "File\tGSM907784_mnase_mids_NA18508_142_to_152.wig.gz\t04/02/2012 12:22:56\t320838394\tWIG",
+      "File\tGSM907784_mnase_mids_NA18508_147.wig.gz\t04/02/2012 12:25:07\t78148694\tWIG",
+      "File\tGSM907785_mnase_mids_NA18516_126_to_184.wig.gz\t04/02/2012 12:29:36\t317656021\tWIG",
+      "File\tGSM907785_mnase_mids_NA18516_142_to_152.wig.gz\t04/02/2012 12:32:30\t200583356\tWIG",
+      "File\tGSM907785_mnase_mids_NA18516_147.wig.gz\t04/02/2012 12:34:22\t45880931\tWIG",
+      "File\tGSM907786_mnase_mids_NA18516_SE.wig.gz\t04/02/2012 12:37:30\t280430282\tWIG",
+      "File\tGSM907787_mnase_mids_NA18522_126_to_184.wig.gz\t04/02/2012 12:42:01\t316985052\tWIG",
+      "File\tGSM907787_mnase_mids_NA18522_142_to_152.wig.gz\t04/02/2012 12:45:13\t209512253\tWIG",
+      "File\tGSM907787_mnase_mids_NA18522_147.wig.gz\t04/02/2012 12:47:49\t47813030\tWIG",
+      "File\tGSM907788_mnase_mids_NA18522_SE.wig.gz\t04/02/2012 12:50:52\t200999048\tWIG",
+      "File\tGSM907789_mnase_mids_NA19193_126_to_184.wig.gz\t04/02/2012 12:53:01\t136502740\tWIG",
+      "File\tGSM907789_mnase_mids_NA19193_142_to_152.wig.gz\t04/02/2012 12:54:54\t43675100\tWIG",
+      "File\tGSM907789_mnase_mids_NA19193_147.wig.gz\t04/02/2012 12:57:07\t10789002\tWIG",
+      "File\tGSM907790_mnase_mids_NA19238_126_to_184.wig.gz\t04/02/2012 13:03:42\t487111387\tWIG",
+      "File\tGSM907790_mnase_mids_NA19238_142_to_152.wig.gz\t04/02/2012 13:08:01\t304526997\tWIG",
+      "File\tGSM907790_mnase_mids_NA19238_147.wig.gz\t04/02/2012 13:10:16\t71823196\tWIG",
+      "File\tGSM907791_mnase_mids_NA19239_126_to_184.wig.gz\t04/02/2012 13:13:41\t168956991\tWIG",
+      "File\tGSM907791_mnase_mids_NA19239_142_to_152.wig.gz\t04/02/2012 13:16:26\t91715374\tWIG",
+      "File\tGSM907791_mnase_mids_NA19239_147.wig.gz\t04/02/2012 13:18:17\t19168520\tWIG"
+    ],
+    "series_meta": {
+      "Series_title": [
+        "Genome-wide maps of nucleosome occupancy in human lymphoblastoid cell lines"
+      ],
+      "Series_status": [
+        "Public on Aug 01 2012"
+      ],
+      "Series_submission_date": [
+        "Apr 02 2012"
+      ],
+      "Series_summary": [
+        "Nucleosomes are important for gene regulation because their arrangement on the genome can control which proteins bind to DNA. Currently, few human nucleosomes are thought to be consistently positioned across cells; however, this has been difficult to assess due to the limited resolution of existing data. We performed paired-end sequencing of micrococcal nuclease-digested chromatin (MNase-seq) from seven lymphoblastoid cell lines and mapped over 3.6 billion MNase-seq fragments to the human genome to create the highest-resolution map of nucleosome occupancy to date in a human cell type. In contrast to previous results, we find that most nucleosomes have more consistent positioning than expected by chance and a substantial fraction (8.7%) of nucleosomes have moderate to strong positioning. In aggregate, nucleosome sequences have 10 bp periodic patterns in dinucleotide frequency and DNase I sensitivity; and, across cells, nucleosomes frequently have translational offsets that are multiples of 10 bp. We estimate that almost half of the genome contains regularly spaced arrays of nucleosomes, which are enriched in active chromatin domains. Single nucleotide polymorphisms that reduce DNase I sensitivity can disrupt the phasing of nucleosome arrays, which indicates that they often result from positioning against a barrier formed by other proteins. However, nucleosome arrays can also be created by DNA sequence alone. The most striking example is an array of over 400  nucleosomes on chromosome 12 that is created by tandem repetition of sequences with strong positioning properties. In summary, a large fraction of nucleosomes are consistently positioned-in some regions because they adopt favored sequence positions, and in other regions because they are forced into specific arrangements by chromatin remodeling or DNA binding proteins."
+      ],
+      "Series_overall_design": [
+        "MNase-seq of 7 human lymphoblastoid cell lines from the HapMap project"
+      ],
+      "Series_sample_id": [
+        "GSM907783",
+        "GSM907784",
+        "GSM907785",
+        "GSM907786",
+        "GSM907787",
+        "GSM907788",
+        "GSM907789",
+        "GSM907790",
+        "GSM907791"
+      ],
+      "Series_supplementary_file": [
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_RAW.tar",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_combined_readme.txt",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_NA18516_combined.wig.gz",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_NA18522_combined.wig.gz",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined.wig.gz",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined_126_to_184.wig.gz",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined_147.wig.gz",
+        "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE36nnn/GSE36979/suppl/GSE36979_mnase_mids_combined_SE.wig.gz"
+      ],
+      "Series_relation": [
+        "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA157433",
+        "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP012024"
+      ]
+    },
+    "samples": [
+      {
+        "gsm": "GSM907783",
+        "title": "HapMap MNase-seq GM18507",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907783/suppl/GSM907783_mnase_mids_NA18507_126_to_184.wig.gz",
+            "bytes": 142394822,
+            "mb": 142.39,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907783/suppl/GSM907783_mnase_mids_NA18507_142_to_152.wig.gz",
+            "bytes": 75747123,
+            "mb": 75.75,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907783/suppl/GSM907783_mnase_mids_NA18507_147.wig.gz",
+            "bytes": 16095936,
+            "mb": 16.1,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907784",
+        "title": "HapMap MNase-seq GM18508",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907784/suppl/GSM907784_mnase_mids_NA18508_126_to_184.wig.gz",
+            "bytes": 454125498,
+            "mb": 454.13,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907784/suppl/GSM907784_mnase_mids_NA18508_142_to_152.wig.gz",
+            "bytes": 320838394,
+            "mb": 320.84,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907784/suppl/GSM907784_mnase_mids_NA18508_147.wig.gz",
+            "bytes": 78148694,
+            "mb": 78.15,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907785",
+        "title": "HapMap MNase-seq GM18516 (Paired-end)",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907785/suppl/GSM907785_mnase_mids_NA18516_126_to_184.wig.gz",
+            "bytes": 317656021,
+            "mb": 317.66,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907785/suppl/GSM907785_mnase_mids_NA18516_142_to_152.wig.gz",
+            "bytes": 200583356,
+            "mb": 200.58,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907785/suppl/GSM907785_mnase_mids_NA18516_147.wig.gz",
+            "bytes": 45880931,
+            "mb": 45.88,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907786",
+        "title": "HapMap MNase-seq GM18516 (Single-end)",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907786/suppl/GSM907786_mnase_mids_NA18516_SE.wig.gz",
+            "bytes": 280430282,
+            "mb": 280.43,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907787",
+        "title": "HapMap MNase-seq GM18522 (Paired-end)",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907787/suppl/GSM907787_mnase_mids_NA18522_126_to_184.wig.gz",
+            "bytes": 316985052,
+            "mb": 316.99,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907787/suppl/GSM907787_mnase_mids_NA18522_142_to_152.wig.gz",
+            "bytes": 209512253,
+            "mb": 209.51,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907787/suppl/GSM907787_mnase_mids_NA18522_147.wig.gz",
+            "bytes": 47813030,
+            "mb": 47.81,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907788",
+        "title": "HapMap MNase-seq GM18522 (Single-end)",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907788/suppl/GSM907788_mnase_mids_NA18522_SE.wig.gz",
+            "bytes": 200999048,
+            "mb": 201.0,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907789",
+        "title": "HapMap MNase-seq GM19193",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907789/suppl/GSM907789_mnase_mids_NA19193_126_to_184.wig.gz",
+            "bytes": 136502740,
+            "mb": 136.5,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907789/suppl/GSM907789_mnase_mids_NA19193_142_to_152.wig.gz",
+            "bytes": 43675100,
+            "mb": 43.68,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907789/suppl/GSM907789_mnase_mids_NA19193_147.wig.gz",
+            "bytes": 10789002,
+            "mb": 10.79,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907790",
+        "title": "HapMap MNase-seq GM19238",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907790/suppl/GSM907790_mnase_mids_NA19238_126_to_184.wig.gz",
+            "bytes": 487111387,
+            "mb": 487.11,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907790/suppl/GSM907790_mnase_mids_NA19238_142_to_152.wig.gz",
+            "bytes": 304526997,
+            "mb": 304.53,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907790/suppl/GSM907790_mnase_mids_NA19238_147.wig.gz",
+            "bytes": 71823196,
+            "mb": 71.82,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "gsm": "GSM907791",
+        "title": "HapMap MNase-seq GM19239",
+        "chars": [
+          "cell type: lymphoblastoid cell line",
+          "population: YRI",
+          "ethnicity: Yoruba",
+          "country of origin: Nigeria"
+        ],
+        "processing": [
+          "Illumina CASAVA version 1.6 or 1.7 was used for base calling",
+          "Reads were mapped to the human genome with BWA version 0.5.8 or version 0.6.1-r104, using the commands 'bwa aln' and 'bwa sampe' or 'bwa samse' with default arguments.",
+          "SAM files were converted to BAM format, filtered for quality scores >= 10, sorted, and indexed using samtools version 0.1.13.",
+          "A python script was used to discarded reads if their fragment size fell outside the central 95% of the fragment size distribution (126-184 bp).",
+          "Midpoints of fragments were recorded using a python script. For single-end reads, the midpoint was assumed to be 75 bp from the 5\u2019 end of the mapped read.",
+          "Genome_build: hg18",
+          "Supplementary_files_format_and_content: Wiggle files containing mapped MNase fragment midpoint counts for each base in the genome. Wiggle files are provided for each individual and for the combined data set. Wiggle files that only contain counts from only single-end (SE) reads or from paired-end reads from a defined fragment size range are also provided."
+        ],
+        "suppl": [
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907791/suppl/GSM907791_mnase_mids_NA19239_126_to_184.wig.gz",
+            "bytes": 168956991,
+            "mb": 168.96,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907791/suppl/GSM907791_mnase_mids_NA19239_142_to_152.wig.gz",
+            "bytes": 91715374,
+            "mb": 91.72,
+            "status": 200
+          },
+          {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM907nnn/GSM907791/suppl/GSM907791_mnase_mids_NA19239_147.wig.gz",
+            "bytes": 19168520,
+            "mb": 19.17,
+            "status": 200
+          }
+        ]
+      }
+    ]
+  }
+}
