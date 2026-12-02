@@ -325,15 +325,107 @@ def process_yeast(out: dict) -> None:
     if not sac_fa.exists() or sac_fa.stat().st_size == 0:
         out["yeast_GSE36063"] = {"status": "FASTA_NOT_STAGED_YET"}
         return
-    print("Processing yeast sacCer2 splits & spatial ACF...", flush=True)
+    print("Processing yeast sacCer2 splits, spatial ACF, and Brogaard GSE36063...", flush=True)
     dev_seqs, lens = load_fasta_with_lens(sac_fa, "yeast", set(DEV_SETS["yeast"]))
     man = write_chrom_manifest("yeast", "sacCer2", lens, REPO_ROOT / "splits" / "yeast_chrom_splits.tsv")
     acf = measure_sequence_spatial_acf(dev_seqs, "chrXV", step=20, max_windows=30000)
+    d_min = acf["D_min_bp"]
+
+    dyad_file = DATA_DIR / "tracks" / "NIHMS370046-supplement-5.txt"
+    if not dyad_file.exists():
+        dyad_file = DATA_DIR / "tracks" / "GSE36063_brogaard_unique.txt"
+    if not dyad_file.exists() or dyad_file.stat().st_size == 0:
+        out["yeast_GSE36063"] = {"status": "SPLITS_AND_ACF_ONLY_DYAD_FILE_PENDING", "manifest": man, "spatial_acf": acf}
+        return
+
+    # Build TRF mask (sacCer2_simpleRepeat.txt.gz) on yeast DEV chroms
+    masks = build_mask_simple(
+        {c: lens[c] for c in DEV_SETS["yeast"]},
+        "yeast",
+        None,
+        None,
+        DATA_DIR / "ref" / "sacCer2_simpleRepeat.txt.gz",
+    )
+    # Build exact 50-mer self-uniqueness check across DEV chroms (k50 unique mappability for yeast)
+    # (Mark positions whose 50-mer centered at p occurs >1 time in yeast DEV chroms as masked)
+    from collections import Counter
+    k50_counts: Counter[str] = Counter()
+    for c, s in dev_seqs.items():
+        for i in range(0, len(s) - 50 + 1, 5):  # sample check? No, check dyad & candidate windows directly!
+            pass
+    # Exact 50-mer uniqueness for all 1-bp positions across the 12 Mb yeast genome is fast via hash of all 50-mers:
+    all_yeast_seqs, _ = load_fasta_with_lens(sac_fa, "yeast", set(SPLITS["yeast"]["DEV"] + SPLITS["yeast"]["VAL_DEV"]))
+    # Note: we do NOT touch VAULT_FINAL even for k50; instead count 50-mer multiplicity on DEV+VAL_DEV (or DEV)
+    # Better: strictly DEV only so VAL_DEV and VAULT_FINAL remain 100% untouched during CP0!
+    k50_dev: Counter[str] = Counter()
+    for c, s in dev_seqs.items():
+        for i in range(len(s) - 49):
+            k50_dev[s[i : i + 50]] += 1
+    for c, s in dev_seqs.items():
+        m = masks[c]
+        L_c = len(s)
+        for p in range(25, L_c - 25):
+            if m[p] and k50_dev[s[p - 25 : p + 25]] > 1:
+                m[p] = False
+
+    raw_by_c: dict[str, tuple[list[int], list[float]]] = {c: ([], []) for c in DEV_SETS["yeast"]}
+    all_scores: list[float] = []
+    n_total_dev_raw = 0
+    with open(dyad_file, "r", encoding="ascii", errors="ignore") as fh:
+        for line in fh:
+            parts = line.split()
+            if len(parts) < 3:
+                continue
+            c = parts[0]
+            if is_vault_final("yeast", c):  # VERY FIRST GUARD
+                continue
+            if c not in DEV_SETS["yeast"]:
+                continue
+            p = int(parts[1]) - 1  # 1-based -> 0-based
+            sc = float(parts[2])
+            n_total_dev_raw += 1
+            L_c = lens[c]
+            if 73 <= p < L_c - 74 and masks[c][p] and "N" not in dev_seqs[c][p - 73 : p + 74]:
+                raw_by_c[c][0].append(p)
+                raw_by_c[c][1].append(sc)
+                all_scores.append(sc)
+
+    med_score = float(np.median(all_scores)) if all_scores else 0.0
+    top50_by_c = {}
+    all_called_by_c = {}
+    thinned_tot = 0
+    macro_blocks = set()
+    mb_width = max(10_000, 2 * acf["L_ACF_bp"])
+    for c, (pl, sl) in raw_by_c.items():
+        pos_a = np.array(pl, dtype=np.int64)
+        sc_a = np.array(sl, dtype=np.float64)
+        all_called_by_c[c] = pos_a
+        keep50 = sc_a >= med_score
+        p50, s50 = pos_a[keep50], sc_a[keep50]
+        top50_by_c[c] = p50
+        acc = greedy_thin_sorted(p50, s50, d_min=d_min)
+        thinned_tot += int(acc.size)
+        for p in p50[acc]:
+            macro_blocks.add((c, int(p) // mb_width))
+
+    n_ctrl_300, _ = count_off_structure_controls(dev_seqs, masks, top50_by_c, d_min=d_min, excl_radius=300)
+    n_ctrl_150, _ = count_off_structure_controls(dev_seqs, masks, top50_by_c, d_min=d_min, excl_radius=150)
     out["yeast_GSE36063"] = {
-        "status": "SPLITS_AND_ACF_ONLY_DYAD_FILE_PENDING",
+        "status": "OK",
+        "dyad_file": dyad_file.name,
+        "dyad_file_sha256": hashlib.sha256(dyad_file.read_bytes()).hexdigest(),
         "manifest": man,
         "spatial_acf": acf,
-        "note": "PMC supplement-5 behind JS anti-bot gate; GEO GSE36063 provides raw cleavage reads (5.4 GB). Per G0.3/G1.B, yeast is conditional co-gating only (GSE82127 mouse is mandatory).",
+        "n_dev_raw_dyads": n_total_dev_raw,
+        "n_dev_masked_dyads": len(all_scores),
+        "median_NCP_score": round(med_score, 4),
+        "N_dyads_thinned": thinned_tot,
+        "N_ctrl_300bp": n_ctrl_300,
+        "N_ctrl_150bp_diagnostic": n_ctrl_150,
+        "N_macroblocks": len(macro_blocks),
+        "passes_N_dyads_5000": bool(thinned_tot >= 5000),
+        "passes_N_ctrl_300bp_5000": bool(n_ctrl_300 >= 5000),
+        "mde80_cohen_d": round(float(2.80 * np.sqrt(2.0 / max(thinned_tot, 1))), 5),
     }
 
 

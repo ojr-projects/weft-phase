@@ -1,6 +1,8 @@
 {
   "yeast_GSE36063": {
-    "status": "SPLITS_AND_ACF_ONLY_DYAD_FILE_PENDING",
+    "status": "OK",
+    "dyad_file": "NIHMS370046-supplement-5.txt",
+    "dyad_file_sha256": "8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8",
     "manifest": {
       "manifest_path": "splits/yeast_chrom_splits.tsv",
       "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
@@ -43,7 +45,16 @@
       "L_ACF_bp": 200,
       "D_min_bp": 200
     },
-    "note": "PMC supplement-5 behind JS anti-bot gate; GEO GSE36063 provides raw cleavage reads (5.4 GB). Per G0.3/G1.B, yeast is conditional co-gating only (GSE82127 mouse is mandatory)."
+    "n_dev_raw_dyads": 29966,
+    "n_dev_masked_dyads": 28934,
+    "median_NCP_score": 2.57,
+    "N_dyads_thinned": 8464,
+    "N_ctrl_300bp": 6698,
+    "N_ctrl_150bp_diagnostic": 13000,
+    "N_macroblocks": 534,
+    "passes_N_dyads_5000": true,
+    "passes_N_ctrl_300bp_5000": true,
+    "mde80_cohen_d": 0.04304
   },
   "human_GSE296340": {
     "status": "TRACK_NOT_STAGED_YET",
