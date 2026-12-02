@@ -37,7 +37,7 @@ Do **NOT** develop extensions inside `~/code/WEFT`, and do **NOT** copy-paste `W
 ### 3.1 Roles (Identical to WEFT v1, Formalized for Multi-Track Scale)
 - **Director & Filter — O.J.R. (Human):** Owns scientific direction, passes handoff packets between Neon and Fable, intervenes on Fable's steer tags only where needed (overriding a `BLOCKING` / `WORDING` tag or marking a steer `WAIVED (O.J.R.)` to filter Claude's fussiness; untouched steers keep Fable's tag), and controls when `AUDIT_DEBT` is cleared.
 - **Implementer — Gemini Neon:** Designs/writes code, runs null gates and benchmarks, maintains `ROADMAP.md` and `AUDIT_STATE.md`, and **HARD-HALTS whenever `AUDIT_DEBT = RED`**.
-- **External Auditor — Claude Fable (Read-Only):** Audits named commits against code and result files, tracks unread files explicitly, verifies prior steers before inspecting new work, and logs numbered steers in `docs/AUDIT_LOG.md`.
+- **External Auditor — Claude Fable (Read-Only):** Audits named commits against code and result files, tracks unread files explicitly, verifies prior steers before inspecting new work, and logs numbered steers in `docs/audit/AUDIT_LOG.md`.
 
 ### 3.2 Empirical Audit Cadence (Calibrated Directly from WEFT v1's 6 Passes / 19 Steers)
 
