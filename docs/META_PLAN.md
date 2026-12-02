@@ -4,13 +4,15 @@
 
 ---
 
-## 1. Core Philosophy: Parallel Fast-Kill Funnel + Rigour-First Audit Gates
+## 1. Core Philosophy: Consolidated 2-Engine Focus + Rigour-First Audit Gates
 
-We are launching **all 7 high-potential tracks (`01`–`07`) in parallel** (`WEFT-Chimera`, `WEFT-Audit`, `WEFT-Ribo`, `WEFT-Forensics`, `WEFT-Phase`, `WEFT-Microbe`, `WEFT-RNA`; with `08 WEFT-TSS` optionally riding inside `WEFT-Audit` and `09 WEFT-Prot` deferred to Tier-2).
+*Updated 2026-12-02 after 3 clean Stage-1 fast-kills (`weft-chimera` @ `CP1`, `weft-microbe` @ `CP1`, `weft-epidemiology` @ `CP0`).*
 
-Why parallel setup works *only* with strict gating:
-- Moonshots have a high natural mortality rate when exposed to real-genome confounders, low residual Fisher power, or unexpectedly strong incumbents.
-- Running all 7 through **Stage 1 (Checkpoints 0 & 1 — the 48-hour Zero-Rust Fast-Kill Funnel)** exposes fatal flaws early at near-zero engineering cost, letting O.J.R. focus deep attention and Rust development strictly on the **3–4 indisputable survivors** in **Stage 2 (Checkpoints 2–4)**.
+The fast-kill funnel worked as designed—exposing fixed-offset jitter limits, raw-scale nonlinear-additive illusions, spatial-ACF/clonal $N$ collapse, and niche-value bars in $< 48\text{ hours}$ with zero Stage-2 Rust bloat and zero AWS spend. The portfolio is now consolidated around **two active flagship engines** backed by `WEFT v1.0.0`'s validated mutagenesis results:
+
+1. **Main Publication Engine — `weft-audit`:** Universal **4-Floor Sequence-Model Error-Benchmarking & Diagnostics Suite** (`pip install weft-audit`) auditing competing SOTA models in their natural habitats across 6 canonical genomic domains (absorbing the model-auditing subcomponents of `weft-rna`, `weft-ribo`, and `WEFT-TSS`).
+2. **Biological Credibility & Moonshot Hedge — `weft-phase`:** Map-free nucleosome rotational & jitter-invariant `S_cross(f)` geometry (closing Steer 9 on human chemical dyads `GSE296340`, feeding `weft-audit`'s chromatin habitat, and retaining full upside if breaks/TEs/Tree-of-Life turn into a co-headline or standalone blockbuster).
+
 - **Standing rule across all tracks:** **ZERO CRISPR real-data analyses** (no Cas9/Cas13/PAM/editing mechanics).
 
 ---
@@ -45,7 +47,8 @@ Accordingly, every track is divided into **5 Mandatory Audit Checkpoints (`CP0`�
 
 | Checkpoint | When It Fires | What Claude Fable Audits | Mandatory Hard Stop Until Cleared |
 |---|---|---|---|
-| **`CP0` — Design, Splits & Null-Oracle Lock** | End of Day 0 (before touching positive real data) | Mechanistic win/lose spec; SHA256-hashed **`DEV` / `VAL_DEV` / `VAULT_FINAL` 3-way splits**; real-genome exchangeable null panel + **oracle-fail checks** (proving broken stats fail!); comparator sanity check. | **NO positive real-data discovery runs** until `CP0` clears. |
+| **`Pre-CP0` — Scope & Direction Review *(Recommended)*** | Before writing `CP0` code/manifests | Track scope, biological hypotheses, split strategy, baseline definitions, and whether pre-registered gates are actually satisfiable (learned from `weft-epidemiology` Pass 1!). | **NO `CP0` data staging or null coding** until scope is signed off. |
+| **`CP0` — Design, Splits & Null-Oracle Lock** | End of Day 0 (before touching positive real data) | Mechanistic win/lose spec; SHA256-hashed **`DEV` / `VAL_DEV` / `VAULT_FINAL` 3-way splits**; real-genome exchangeable null panel + **oracle-fail checks** (proving broken stats fail!); post-filter `N` / `ACF` / `MDE_80%`; comparator sanity check. | **NO positive real-data discovery runs** until `CP0` clears. |
 | **`CP1` — 48-Hour Kill-Gate Smoke Verdict** | End of Days 1–2 (Zero-Rust Smoke Panel) | Real-data smoke results on `DEV` split; exact pre-registered Kill Criteria evaluation; confounder checks; Go / Pivot / Kill decision. | **NO new Rust engine engineering & NO heavy data downloads** until `CP1` clears. |
 | **`CP2` — Core Engine & Sibling-Mode Parity** | After Stage-2 Rust/Python engine build (`weft-core` or specialized crate) | Every new statistical mode + **sibling-code consistency check** (verifying fixes transferred across `discrete`/`factorial`/`continuous`/`spectral`!); numerical parity (`< 1e-8`); E6 multi-screen real-genome BH calibration. | **NO full-scale discovery sweeps** until `CP2` clears. |
 | **`CP3` — Full Discovery, Comparators & Power Bounds** | After full `DEV` + `VAL_DEV` discovery & comparator runs (pre-unseal) | All discovery hits, confounder ablations, power certificates (`W`, `MDE_80%`), comparator runs; verify **zero hard-coded branches** and every number written by runnable code; verify `ROADMAP.md` purged of superseded claims. | **NO unsealing of `VAULT_FINAL`** until `CP3` clears. |
@@ -86,14 +89,17 @@ Fable tags every steer `[BLOCKING]` or `[WORDING]` when logging it, and that tag
 - **`[WORDING]`** — Must tighten prose/claims/limitations honestly; no heavy rerun required.
 - **`[WAIVED — O.J.R.]`** — Applied by O.J.R. only. Explicitly dismissed as low-signal fussiness with a 1-line rationale; logged permanently so Fable does not re-litigate it on future passes.
 
-### 3.7 Post-Chimera Mandatory `CP0` / `CP1` Safeguards (Empirical Lessons From `weft-chimera` Kill)
-Derived directly from `weft-chimera/KILL_REPORT.md` (Fable Steers 19–24, 2026-12-01) and enforced across **all** remaining tracks before `CP0` closes:
-1. **Mandatory `CP0` Post-Filter `N` & `MDE_80%` Power Pre-Check:** Compute exact post-filter `DEV` sample size $N_{\text{dev}}$ (after splitting, mappability/repeat masking, and deduplication) and analytical/simulated `MDE_80%` *during `CP0`*. **Do NOT double-split** (e.g., odd chromosomes $\times$ donor subset simultaneously) unless $N_{\text{dev}} \ge 10{,}000$; never run a blind 9-df whole-matrix scan on $N_{\text{dev}} < 2{,}000$ without switching to targeted/low-df contrasts or dropping the arm.
-2. **Mandatory `CP0` Mappability + Repeat-Matched Controls + 1-Line Complexity Baseline:** Every genomic vs-background arm MUST enforce unique mappability (`umap k50 == 1.0`) and repeat-class matching **in `CP0`** (never deferred to `CP1`) and run a **1-line trivial complexity baseline** (distinct 3-mer count / dinucleotide + GC logistic model) alongside WEFT in `CP1`.
-3. **Anti-Saturation Geometric Gate Rule:** Never define a geometric gate that saturated contrasts pass vacuously (e.g., "`>= 1` significant anti-diagonal pair" when `2,016/2,016` pairs are significant). Every structural/periodic claim MUST pre-register an **on-structure vs. distance-matched off-structure (or adjacent sideband) enrichment contrast** AND require the claimed symmetry class to be dominant.
-4. **No vs-Background Rescue of a Null Within-Study `dd`:** If the artifact-canceling within-study `dd` contrast is null, vs-genome-background hits NEVER qualify a track to advance.
-5. **Live Data-Access & Throughput Verification in `CP0`:** Verify live download URLs and transfer speeds for *every* `CP1` dataset before locking `CP0` manifests (no mid-`CP1` dataset substitutions due to `< 10 KB/s` throttling).
-6. **Strict Provenance & First-Line Vault Guard:** Never quote ad-hoc terminal numbers in handoffs without a committed regenerating script (`AGENTS.md` §2.6), and place the **`VAULT_FINAL` exclusion guard as the very first statement** in every parser loop.
+### 3.7 Post-Kill Mandatory `CP0` / `CP1` Safeguards (9 Empirical Rules From `weft-chimera`, `weft-microbe`, & `weft-epidemiology`)
+Derived directly from `weft-chimera/KILL_REPORT.md`, `weft-microbe/KILL_REPORT.md`, and `weft-epidemiology/KILL_REPORT.md` (2026-12-01..02) and enforced across **all** active tracks before `CP0` closes:
+1. **Mandatory `CP0` Post-Filter `N` & `MDE_80%` Power Pre-Check (`weft-chimera`):** Compute exact post-filter `DEV` sample size $N_{\text{dev}}$ (after splitting, mappability/repeat masking, and deduplication) and analytical/simulated `MDE_80%` *during `CP0`*. **Do NOT double-split** (e.g., odd chromosomes $\times$ donor subset simultaneously) unless $N_{\text{dev}} \ge 10{,}000$; never run a blind 9-df whole-matrix scan on $N_{\text{dev}} < 2{,}000$ without switching to targeted/low-df contrasts or dropping the arm.
+2. **Mandatory `CP0` Mappability + Repeat-Matched Controls + 1-Line Complexity Baseline (`weft-chimera`):** Every genomic vs-background arm MUST enforce unique mappability (`umap k50 == 1.0`) and repeat-class matching **in `CP0`** (never deferred to `CP1`) and run a **1-line trivial complexity baseline** (distinct 3-mer count / dinucleotide + GC logistic model) alongside WEFT in `CP1`.
+3. **Anti-Saturation Geometric Gate Rule (`weft-chimera`):** Never define a geometric gate that saturated contrasts pass vacuously (e.g., "`>= 1` significant anti-diagonal pair" when `2,016/2,016` pairs are significant). Every structural/periodic claim MUST pre-register an **on-structure vs. distance-matched off-structure (or adjacent sideband) enrichment contrast** AND require the claimed symmetry class to be dominant.
+4. **No vs-Background Rescue of a Null Within-Study `dd` (`weft-chimera`):** If the artifact-canceling within-study `dd` contrast is null, vs-genome-background hits NEVER qualify a track to advance.
+5. **Live Data-Access & Throughput Verification in `CP0` (`weft-chimera` & `weft-epidemiology`):** Verify live download URLs, bundle sizes (`< 15 GB` local ceiling), and transfer speeds for *every* `CP1` dataset before locking `CP0` manifests.
+6. **Strict Provenance & First-Line Vault Guard (`weft-chimera`):** Never quote ad-hoc terminal numbers in handoffs without a committed regenerating script (`AGENTS.md` §2.6), and place the **`VAULT_FINAL` exclusion guard as the very first statement** in every parser loop.
+7. **Mandatory Link-Additive + Window-Composition Cubic Baseline Before Claiming Order-2 Epistasis (`weft-microbe` Arm 1B):** Raw-scale nonlinearities (e.g., $\exp(\sum_i \beta_i x_i)$ or a cubic in ±15-nt G-count) manufacture hundreds of fake order-2 hits. Before claiming *any* pairwise residual interaction, fit BOTH (a) a link-transformed full-window interaction-free additive model (log/logit/monotone spline) AND (b) a low-df polynomial in window composition (`GC%`, `G-count`, `AT%`, distinct `3-mer`). Only gain **strictly above** that combined baseline counts as pairwise epistasis!
+8. **Mandatory `CP0` Spatial-Autocorrelation (`ACF`) & Clade/Gene-Block Effective-$N$ Check (`weft-microbe` 3B & `weft-epidemiology`):** Measure genomic spatial ACF (across lags `40–5,000 bp`) and phylogenetic/clonal/gene-block effective $N$ *in `CP0`*. Verify that post-thinning / block-permuted $N_{\text{dev}}$ still clears `MDE_80%` and holds nominal FWER under realistic genotype-dependent variance before entering `CP1`.
+9. **Fixed-Offset Jitter Pre-Check, Strictly Positive Held-Out `ΔR²`/`ΔLL`, & Practical Scope Bar (`weft-microbe` 3A, 3C, Arm 1B):** Never rely on fixed-offset $4^2$ discovery for features with $\pm 2\text{–}5\text{ nt}$ positional jitter (use jitter-invariant spectral/motif-anchored statistics instead); require **strictly positive held-out `ΔR²`/`ΔLL`** above strong incumbents (not merely large-$N$ `p_adj < 0.05`); and confirm at `CP1` that the surviving signal represents a genuinely useful, publishable scope rather than an overly narrow QC quirk.
 
 ---
 

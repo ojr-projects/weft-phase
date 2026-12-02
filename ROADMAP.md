@@ -9,6 +9,16 @@
 
 ---
 
+### Strategic Role & `Pre-CP0` Scope Review Gate (Updated 2026-12-02)
+- **Dual Portfolio Role (Asymmetric Hedge):**
+  1. **Base Case (High Probability — Feeds Main Published Paper):** Close WEFT v1 Steer 9 directly on human chemical dyads (`GSE296340`), prove jitter-invariant `S_cross(f)` recovery on chemical-map positive controls (`GSE36063`/`82127`/`296340`) + `SBS17/28` + selected break/TE controls, and feed Habitat #5 (`NuPoP v2`/`DNAcycP2` chromatin auditing) straight into `weft-audit`.
+  2. **Upside Moonshot Case:** If Stage-1/2 nails DNA breaks/stitched-TEs and/or synonymous-codon-controlled Tree-of-Life + Zoonomia 240-mammal compensatory phase conservation, elevate `weft-phase` into a co-headline or standalone flagship biology paper!
+- **MANDATORY FIRST STEP — `Pre-CP0` Scope & Direction Review (Claude Fable):** Before coding `CP0`, submit a concise `Pre-CP0` scope review to Claude Fable (mirroring `weft-epidemiology`'s high-leverage Pass 1 pre-`CP0` audit!) specifically stress-testing:
+  1. **Spatial-ACF Thinning & Phylogenetic Effective-$N$ (`META_PLAN.md` §3.7 Rule 8):** Measure genomic spatial ACF across neighboring nucleosomes (`40–5,000 bp`) and phylogenetic clade independence across the 20-genome prokaryote panel / Zoonomia BEFORE `CP1` so effective $N$ and null calibration cannot collapse like `weft-microbe` 3B / `weft-epidemiology`!
+  2. **Link-Additive + Composition-Cubic Baseline (`Rule 7`):** Verify that narrowband 10.3-bp spectral peaks vs. adjacent sidebands (`7.5–9.0` & `11.5–13.5 bp`) strictly outperform a window-composition cubic + 3-mer baseline and add strictly positive held-out signal (`Rule 9`).
+
+---
+
 ### Post-Chimera `CP0` / `CP1` Restructure (2026-12-01)
 - **Single-Axis Splitting Only + `N >= 5,000` Floor for `CP1`:** Never double-split chromosomes × donors (which caused a 100× collapse in `weft-chimera`!). Drop any rare somatic DBS/ID/SV signature with `< 5,000` post-filter `DEV` events from `CP1` — focus `CP1` squarely on high-$N$ anchors: chemical dyads (`GSE36063`, `GSE82127`, human `GSE296340`), major SBS17b/28, END-seq/SPO11 DSBs, stitched L1/Alu, and the 20-genome prokaryote panel.
 - **Anti-Saturation Narrowband Sideband Gate:** Never accept broadband spectral significance vs. genome background! Every 10.3-bp rotational claim MUST demonstrate a **narrowband peak at $P \in [10.0, 10.6]$ bp strictly elevated above adjacent sidebands ($P \in [7.5, 9.0]$ and $[11.5, 13.5]$ bp)** after `umap k50 == 1.0` + TRF/RepeatMasker + 1-line distinct-3-mer complexity matching in `CP0`.
@@ -69,3 +79,4 @@
 ## Changelog
 - **2026-12-01:** Initialized repository from `WEFT/adventures/META_PLAN.md` & `docs/BLUEPRINT.md` (`CP0` ready).
 - **2026-12-01 (Post-Chimera Update):** Added 6 universal `META_PLAN.md` §3.7 safeguards (`CP0` `N`/`MDE_80%`, mappability/repeat/3-mer baselines, anti-saturation geometric gate, live download check, first-line vault guard) + track-specific `CP0`/`CP1` restructures.
+- **2026-12-02 (Post-Microbe/Epidemiology Update):** Added `Pre-CP0` Fable Scope & Direction Review gate, `META_PLAN.md` §3.7 Rules 7–9 (spatial-ACF thinning, clade effective-$N$, composition-cubic baseline), and dual Credibility-Pillar / Moonshot-Hedge role alongside `weft-audit`.
