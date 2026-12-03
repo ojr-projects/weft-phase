@@ -1,0 +1,121 @@
+{
+  "note": "Claude Fable Pass 5 Conditions 1 & 2 pre-check across all 4 channels (W-S, WW-SS, TA-AT, YR-RY), R_nb, and 1,000-resample Delta_nb macro-block bootstrap CI, run BEFORE reading any real dyad contrast.",
+  "chroms": [
+    "chr1",
+    "chr3",
+    "chr5",
+    "chr7",
+    "chr9",
+    "chr11",
+    "chr13",
+    "chr22"
+  ],
+  "n_control_windows": 1900168,
+  "n_valid_10kb_macroblocks": 104169,
+  "arm_a_disjoint_1mb_matched_1to1": {
+    "n_reps": 563,
+    "channels": {
+      "W-S": {
+        "fwer_S1_one": 0.0551,
+        "fwer_S1_two": 0.0497,
+        "fwer_Scross_one": 0.0337,
+        "fwer_Scross_two": 0.0444,
+        "fp_Rnb_ge2_S1": 0.0213,
+        "fp_Rnb_ge2_Scross": 0.0036,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      },
+      "WW-SS": {
+        "fwer_S1_one": 0.0533,
+        "fwer_S1_two": 0.0568,
+        "fwer_Scross_one": 0.0373,
+        "fwer_Scross_two": 0.0373,
+        "fp_Rnb_ge2_S1": 0.0249,
+        "fp_Rnb_ge2_Scross": 0.0018,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      },
+      "TA-AT": {
+        "fwer_S1_one": 0.0409,
+        "fwer_S1_two": 0.048,
+        "fwer_Scross_one": 0.0586,
+        "fwer_Scross_two": 0.0586,
+        "fp_Rnb_ge2_S1": 0.016,
+        "fp_Rnb_ge2_Scross": 0.0053,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      },
+      "YR-RY": {
+        "fwer_S1_one": 0.0622,
+        "fwer_S1_two": 0.0568,
+        "fwer_Scross_one": 0.0284,
+        "fwer_Scross_two": 0.0355,
+        "fp_Rnb_ge2_S1": 0.0124,
+        "fp_Rnb_ge2_Scross": 0.0,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      }
+    }
+  },
+  "arm_b_gc_tercile_matched_1to1": {
+    "n_reps": 500,
+    "channels": {
+      "W-S": {
+        "fwer_S1_one": 0.048,
+        "fwer_S1_two": 0.06,
+        "fwer_Scross_one": 0.042,
+        "fwer_Scross_two": 0.048,
+        "fp_Rnb_ge2_S1": 0.03,
+        "fp_Rnb_ge2_Scross": 0.006,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      },
+      "WW-SS": {
+        "fwer_S1_one": 0.044,
+        "fwer_S1_two": 0.058,
+        "fwer_Scross_one": 0.038,
+        "fwer_Scross_two": 0.042,
+        "fp_Rnb_ge2_S1": 0.034,
+        "fp_Rnb_ge2_Scross": 0.006,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      },
+      "TA-AT": {
+        "fwer_S1_one": 0.026,
+        "fwer_S1_two": 0.028,
+        "fwer_Scross_one": 0.024,
+        "fwer_Scross_two": 0.046,
+        "fp_Rnb_ge2_S1": 0.012,
+        "fp_Rnb_ge2_Scross": 0.002,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      },
+      "YR-RY": {
+        "fwer_S1_one": 0.04,
+        "fwer_S1_two": 0.048,
+        "fwer_Scross_one": 0.034,
+        "fwer_Scross_two": 0.05,
+        "fp_Rnb_ge2_S1": 0.018,
+        "fp_Rnb_ge2_Scross": 0.002,
+        "fp_DeltaNb_lo95_gt0_S1_1000boot": 0.0,
+        "fp_DeltaNb_lo95_gt0_Scross_1000boot": 0.0,
+        "fp_joint_gate_S1": 0.0,
+        "fp_joint_gate_Scross": 0.0
+      }
+    }
+  }
+}

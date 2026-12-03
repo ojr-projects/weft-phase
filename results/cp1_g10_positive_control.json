@@ -1,0 +1,106 @@
+{
+  "gate": "G1.0_positive_control_sanity_check",
+  "mandatory_mouse_GSE82127_chemical": {
+    "dataset": "mouse_GSE82127_chemical",
+    "N_matched_pairs": 837983,
+    "N_thinned_dyads_total": 922230,
+    "retained_dyad_share": 0.9086,
+    "N_macroblocks": 121700,
+    "n_perm": 1000,
+    "n_boot": 1000,
+    "channels": {
+      "WW-SS": {
+        "P_star_bp": 10.2913,
+        "T_dyad_max_ON": 0.055146,
+        "T_ctrl_max_ON": 0.0,
+        "T_diff_max_ON": 0.055146,
+        "R_nb_T_diff": 9.365,
+        "R_nb_boot95_ci": [
+          9.046,
+          9.701
+        ],
+        "Delta_nb_T_diff": 0.049257,
+        "Delta_nb_boot95_ci": [
+          0.048663,
+          0.049866
+        ],
+        "p_FWER_1000perm": 0.001,
+        "phi_dyad_f0_deg": -179.92,
+        "pass_G10_channel": true
+      },
+      "TA-AT": {
+        "P_star_bp": 10.0474,
+        "T_dyad_max_ON": 0.001684,
+        "T_ctrl_max_ON": 0.0,
+        "T_diff_max_ON": 0.001684,
+        "R_nb_T_diff": 1.16,
+        "R_nb_boot95_ci": [
+          1.125,
+          1.196
+        ],
+        "Delta_nb_T_diff": 0.000232,
+        "Delta_nb_boot95_ci": [
+          0.000185,
+          0.000279
+        ],
+        "p_FWER_1000perm": 0.001,
+        "phi_dyad_f0_deg": -179.64,
+        "pass_G10_channel": false
+      }
+    },
+    "TA_minus_WW_phase_deg": 0.28,
+    "pass_G10_dataset": false
+  },
+  "descriptive_yeast_GSE36063_chemical": {
+    "dataset": "yeast_GSE36063_chemical_descriptive",
+    "N_matched_pairs": 3644,
+    "N_thinned_dyads_total": 8176,
+    "retained_dyad_share": 0.4457,
+    "N_macroblocks": 534,
+    "n_perm": 1000,
+    "n_boot": 1000,
+    "channels": {
+      "WW-SS": {
+        "P_star_bp": 10.1923,
+        "T_dyad_max_ON": 0.253226,
+        "T_ctrl_max_ON": 0.000193,
+        "T_diff_max_ON": 0.253214,
+        "R_nb_T_diff": 10.731,
+        "R_nb_boot95_ci": [
+          8.336,
+          14.014
+        ],
+        "Delta_nb_T_diff": 0.229617,
+        "Delta_nb_boot95_ci": [
+          0.210192,
+          0.25091
+        ],
+        "p_FWER_1000perm": 0.001,
+        "phi_dyad_f0_deg": -179.09,
+        "pass_G10_channel": true
+      },
+      "TA-AT": {
+        "P_star_bp": 10.0,
+        "T_dyad_max_ON": 0.001431,
+        "T_ctrl_max_ON": 0.000126,
+        "T_diff_max_ON": 0.001305,
+        "R_nb_T_diff": 0.33,
+        "R_nb_boot95_ci": [
+          0.227,
+          0.526
+        ],
+        "Delta_nb_T_diff": -0.002651,
+        "Delta_nb_boot95_ci": [
+          -0.003566,
+          -0.001546
+        ],
+        "p_FWER_1000perm": 0.001,
+        "phi_dyad_f0_deg": 178.76,
+        "pass_G10_channel": false
+      }
+    },
+    "TA_minus_WW_phase_deg": -2.15,
+    "pass_G10_dataset": false
+  },
+  "G10_mandatory_passed": false
+}

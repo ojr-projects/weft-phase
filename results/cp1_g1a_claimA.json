@@ -1,0 +1,3500 @@
+{
+  "gate": "G1.A_claimA_steer9_closure",
+  "A1_sequence_only": {
+    "SBS17b": {
+      "n_mut_off_dyad_gt73bp": 196640,
+      "n_mut_all_dev": 271779,
+      "P_star_off_dyad_bp": 10.3415,
+      "S1_off_dyad_max_ON": 0.0852958,
+      "S1_local_ctrl_max_ON": 0.0046818,
+      "R_nb_A1_diff": 2.914,
+      "Delta_nb_A1_diff": 0.0533206,
+      "p_FWER_donor_perm_1000": 0.001,
+      "phi_mut_flank_WW_off_dyad_deg": 0.34,
+      "phi_mut_flank_WW_all_dev_deg": 0.38,
+      "amp_Z_off_dyad_f0": 0.290036,
+      "amp_Z_all_dev_f0": 0.29289
+    },
+    "SBS28": {
+      "n_mut_off_dyad_gt73bp": 5506,
+      "n_mut_all_dev": 7792,
+      "P_star_off_dyad_bp": 10.3922,
+      "S1_off_dyad_max_ON": 0.0964211,
+      "S1_local_ctrl_max_ON": 0.0446308,
+      "R_nb_A1_diff": 1.765,
+      "Delta_nb_A1_diff": 0.0225365,
+      "p_FWER_donor_perm_1000": 0.01199,
+      "phi_mut_flank_WW_off_dyad_deg": -2.85,
+      "phi_mut_flank_WW_all_dev_deg": -3.9,
+      "amp_Z_off_dyad_f0": 0.309343,
+      "amp_Z_all_dev_f0": 0.321575
+    }
+  },
+  "A2_overlays": {
+    "SBS17b_GSE296340_interphase_GATING": {
+      "arm": "SBS17b_GSE296340_interphase_PRIMARY",
+      "gating": true,
+      "n_donors_active_in_window": 284,
+      "n_mut_in_window_obs": 75096,
+      "shifted_in_window_mut_count_mean": 48172.9,
+      "shifted_in_window_mut_count_p05_p95": [
+        47873,
+        48483
+      ],
+      "obs_to_shift_mut_ratio": 1.5589,
+      "P_star_bp": 10.3415,
+      "S1_mut_max_ON": 4.587936,
+      "R_nb_S1_mut": 25.394,
+      "Delta_nb_S1_mut": 4.407267,
+      "Delta_nb_donor_boot95_ci": [
+        3.879941,
+        4.876992
+      ],
+      "p_FWER_block_shift_1000": 0.001,
+      "phi_dyad_WW_deg": 144.92,
+      "phi_pred_off_dyad_deg": 144.58,
+      "phi_pred_all_dev_deg": 144.54,
+      "phi_rate_deg": 143.66,
+      "phase_err_off_dyad_deg": -0.93,
+      "phase_err_all_dev_deg": -0.89,
+      "A_rot_off_dyad": 2.135285,
+      "A_rot_donor_boot95_ci": [
+        2.005513,
+        2.243819
+      ],
+      "A_rot_all_dev": 2.135309,
+      "criteria_numeric": {
+        "i_block_shift_p_le_005": true,
+        "ii_Rnb_ge2_and_DeltaNb_lo95_gt0": true,
+        "iii_phase_err_le_30deg": true,
+        "iv_Arot_lo95_gt0": true,
+        "all_numeric_i_to_iv_pass": true
+      }
+    },
+    "SBS17b_GSE296340_metaphase_sensitivity": {
+      "arm": "SBS17b_GSE296340_metaphase_SENS",
+      "gating": false,
+      "n_donors_active_in_window": 283,
+      "n_mut_in_window_obs": 77848,
+      "shifted_in_window_mut_count_mean": 50027.3,
+      "shifted_in_window_mut_count_p05_p95": [
+        49715,
+        50338
+      ],
+      "obs_to_shift_mut_ratio": 1.5561,
+      "P_star_bp": 10.3415,
+      "S1_mut_max_ON": 4.252328,
+      "R_nb_S1_mut": 29.175,
+      "Delta_nb_S1_mut": 4.106575,
+      "Delta_nb_donor_boot95_ci": [
+        3.6748,
+        4.484501
+      ],
+      "p_FWER_block_shift_1000": 0.001,
+      "phi_dyad_WW_deg": 144.94,
+      "phi_pred_off_dyad_deg": 144.6,
+      "phi_pred_all_dev_deg": 144.56,
+      "phi_rate_deg": 144.4,
+      "phase_err_off_dyad_deg": -0.2,
+      "phase_err_all_dev_deg": -0.16,
+      "A_rot_off_dyad": 2.056289,
+      "A_rot_donor_boot95_ci": [
+        1.946381,
+        2.147852
+      ],
+      "A_rot_all_dev": 2.056293,
+      "criteria_numeric": {
+        "i_block_shift_p_le_005": true,
+        "ii_Rnb_ge2_and_DeltaNb_lo95_gt0": true,
+        "iii_phase_err_le_30deg": true,
+        "iv_Arot_lo95_gt0": true,
+        "all_numeric_i_to_iv_pass": true
+      },
+      "per_donor_descriptive": [
+        {
+          "donor": "PCAWG:SP111175",
+          "n_mut_in_window": 3702,
+          "R_nb": 10.949,
+          "phi_rate_deg": 144.58,
+          "phase_err_vs_pred_deg": -0.02,
+          "A_rot": 2.42664
+        },
+        {
+          "donor": "PCAWG:SP111113",
+          "n_mut_in_window": 2627,
+          "R_nb": 31.116,
+          "phi_rate_deg": 152.57,
+          "phase_err_vs_pred_deg": 7.97,
+          "A_rot": 2.31815
+        },
+        {
+          "donor": "PCAWG:SP111058",
+          "n_mut_in_window": 2349,
+          "R_nb": 22.0,
+          "phi_rate_deg": 142.41,
+          "phase_err_vs_pred_deg": -2.19,
+          "A_rot": 2.18577
+        },
+        {
+          "donor": "nonPCAWG:pfg043T",
+          "n_mut_in_window": 2002,
+          "R_nb": 7.128,
+          "phi_rate_deg": 142.01,
+          "phase_err_vs_pred_deg": -2.59,
+          "A_rot": 1.04778
+        },
+        {
+          "donor": "PCAWG:SP111066",
+          "n_mut_in_window": 1926,
+          "R_nb": 59.947,
+          "phi_rate_deg": 141.23,
+          "phase_err_vs_pred_deg": -3.37,
+          "A_rot": 2.25078
+        },
+        {
+          "donor": "PCAWG:SP23502",
+          "n_mut_in_window": 1889,
+          "R_nb": 22.874,
+          "phi_rate_deg": 137.19,
+          "phase_err_vs_pred_deg": -7.41,
+          "A_rot": 2.46385
+        },
+        {
+          "donor": "PCAWG:SP111173",
+          "n_mut_in_window": 1714,
+          "R_nb": 17.33,
+          "phi_rate_deg": 144.38,
+          "phase_err_vs_pred_deg": -0.22,
+          "A_rot": 1.6966
+        },
+        {
+          "donor": "PCAWG:SP111001",
+          "n_mut_in_window": 1608,
+          "R_nb": 12.907,
+          "phi_rate_deg": 145.57,
+          "phase_err_vs_pred_deg": 0.97,
+          "A_rot": 2.35375
+        },
+        {
+          "donor": "PCAWG:SP116668",
+          "n_mut_in_window": 1596,
+          "R_nb": 7.871,
+          "phi_rate_deg": 125.19,
+          "phase_err_vs_pred_deg": -19.41,
+          "A_rot": 1.47651
+        },
+        {
+          "donor": "nonPCAWG:pfg160T",
+          "n_mut_in_window": 1568,
+          "R_nb": 14.695,
+          "phi_rate_deg": 138.8,
+          "phase_err_vs_pred_deg": -5.8,
+          "A_rot": 2.58424
+        },
+        {
+          "donor": "nonPCAWG:SS6003121",
+          "n_mut_in_window": 1552,
+          "R_nb": 24.598,
+          "phi_rate_deg": 141.71,
+          "phase_err_vs_pred_deg": -2.89,
+          "A_rot": 2.58767
+        },
+        {
+          "donor": "PCAWG:SP111026",
+          "n_mut_in_window": 1413,
+          "R_nb": 12.599,
+          "phi_rate_deg": 143.97,
+          "phase_err_vs_pred_deg": -0.63,
+          "A_rot": 2.12901
+        },
+        {
+          "donor": "nonPCAWG:LP6005500-DNA_E02",
+          "n_mut_in_window": 1255,
+          "R_nb": 8.269,
+          "phi_rate_deg": 166.05,
+          "phase_err_vs_pred_deg": 21.45,
+          "A_rot": 1.63414
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_B03",
+          "n_mut_in_window": 1207,
+          "R_nb": 5.125,
+          "phi_rate_deg": 152.88,
+          "phase_err_vs_pred_deg": 8.28,
+          "A_rot": 1.87238
+        },
+        {
+          "donor": "PCAWG:SP111043",
+          "n_mut_in_window": 1189,
+          "R_nb": 10.134,
+          "phi_rate_deg": 141.31,
+          "phase_err_vs_pred_deg": -3.29,
+          "A_rot": 2.89221
+        },
+        {
+          "donor": "nonPCAWG:pfg059T",
+          "n_mut_in_window": 1155,
+          "R_nb": 7.749,
+          "phi_rate_deg": 153.89,
+          "phase_err_vs_pred_deg": 9.29,
+          "A_rot": 2.08904
+        },
+        {
+          "donor": "PCAWG:SP111114",
+          "n_mut_in_window": 1129,
+          "R_nb": 11.21,
+          "phi_rate_deg": 142.18,
+          "phase_err_vs_pred_deg": -2.42,
+          "A_rot": 2.17638
+        },
+        {
+          "donor": "PCAWG:SP111011",
+          "n_mut_in_window": 1125,
+          "R_nb": 14.616,
+          "phi_rate_deg": 156.25,
+          "phase_err_vs_pred_deg": 11.65,
+          "A_rot": 2.07857
+        },
+        {
+          "donor": "PCAWG:SP111091",
+          "n_mut_in_window": 1118,
+          "R_nb": 6.386,
+          "phi_rate_deg": 150.83,
+          "phase_err_vs_pred_deg": 6.23,
+          "A_rot": 1.87233
+        },
+        {
+          "donor": "PCAWG:SP135425",
+          "n_mut_in_window": 1054,
+          "R_nb": 6.393,
+          "phi_rate_deg": 130.23,
+          "phase_err_vs_pred_deg": -14.37,
+          "A_rot": 2.1267
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_C04",
+          "n_mut_in_window": 1010,
+          "R_nb": 13.296,
+          "phi_rate_deg": 138.5,
+          "phase_err_vs_pred_deg": -6.1,
+          "A_rot": 2.27423
+        },
+        {
+          "donor": "nonPCAWG:SS6003317",
+          "n_mut_in_window": 959,
+          "R_nb": 3.868,
+          "phi_rate_deg": 143.86,
+          "phase_err_vs_pred_deg": -0.74,
+          "A_rot": 1.7907
+        },
+        {
+          "donor": "PCAWG:SP110845",
+          "n_mut_in_window": 947,
+          "R_nb": 15.016,
+          "phi_rate_deg": 139.16,
+          "phase_err_vs_pred_deg": -5.44,
+          "A_rot": 2.15303
+        },
+        {
+          "donor": "PCAWG:SP110860",
+          "n_mut_in_window": 937,
+          "R_nb": 12.263,
+          "phi_rate_deg": 164.25,
+          "phase_err_vs_pred_deg": 19.65,
+          "A_rot": 1.79766
+        },
+        {
+          "donor": "nonPCAWG:pfg092T",
+          "n_mut_in_window": 811,
+          "R_nb": 8.079,
+          "phi_rate_deg": 144.49,
+          "phase_err_vs_pred_deg": -0.1,
+          "A_rot": 2.3882
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_G01",
+          "n_mut_in_window": 787,
+          "R_nb": 9.422,
+          "phi_rate_deg": 147.78,
+          "phase_err_vs_pred_deg": 3.19,
+          "A_rot": 2.30491
+        },
+        {
+          "donor": "PCAWG:SP111086",
+          "n_mut_in_window": 776,
+          "R_nb": 7.377,
+          "phi_rate_deg": 153.07,
+          "phase_err_vs_pred_deg": 8.47,
+          "A_rot": 2.41361
+        },
+        {
+          "donor": "PCAWG:SP111054",
+          "n_mut_in_window": 734,
+          "R_nb": 11.708,
+          "phi_rate_deg": 138.62,
+          "phase_err_vs_pred_deg": -5.98,
+          "A_rot": 2.21815
+        },
+        {
+          "donor": "PCAWG:SP110855",
+          "n_mut_in_window": 718,
+          "R_nb": 2.776,
+          "phi_rate_deg": 131.59,
+          "phase_err_vs_pred_deg": -13.01,
+          "A_rot": 1.33152
+        },
+        {
+          "donor": "PCAWG:SP111019",
+          "n_mut_in_window": 702,
+          "R_nb": 4.144,
+          "phi_rate_deg": 149.63,
+          "phase_err_vs_pred_deg": 5.03,
+          "A_rot": 1.98406
+        },
+        {
+          "donor": "PCAWG:SP111166",
+          "n_mut_in_window": 669,
+          "R_nb": 5.503,
+          "phi_rate_deg": 144.62,
+          "phase_err_vs_pred_deg": 0.02,
+          "A_rot": 2.37631
+        },
+        {
+          "donor": "PCAWG:SP110865",
+          "n_mut_in_window": 658,
+          "R_nb": 6.718,
+          "phi_rate_deg": 134.96,
+          "phase_err_vs_pred_deg": -9.64,
+          "A_rot": 2.87952
+        },
+        {
+          "donor": "PCAWG:SP110863",
+          "n_mut_in_window": 644,
+          "R_nb": 11.205,
+          "phi_rate_deg": 126.88,
+          "phase_err_vs_pred_deg": -17.72,
+          "A_rot": 1.92515
+        },
+        {
+          "donor": "PCAWG:SP111077",
+          "n_mut_in_window": 637,
+          "R_nb": 2.382,
+          "phi_rate_deg": 129.9,
+          "phase_err_vs_pred_deg": -14.7,
+          "A_rot": 1.39797
+        },
+        {
+          "donor": "PCAWG:SP111074",
+          "n_mut_in_window": 633,
+          "R_nb": 7.27,
+          "phi_rate_deg": 159.62,
+          "phase_err_vs_pred_deg": 15.02,
+          "A_rot": 1.96369
+        },
+        {
+          "donor": "PCAWG:SP111164",
+          "n_mut_in_window": 630,
+          "R_nb": 6.936,
+          "phi_rate_deg": 136.8,
+          "phase_err_vs_pred_deg": -7.8,
+          "A_rot": 1.42946
+        },
+        {
+          "donor": "PCAWG:SP111024",
+          "n_mut_in_window": 628,
+          "R_nb": 11.39,
+          "phi_rate_deg": 139.79,
+          "phase_err_vs_pred_deg": -4.81,
+          "A_rot": 2.16351
+        },
+        {
+          "donor": "PCAWG:SP111056",
+          "n_mut_in_window": 623,
+          "R_nb": 13.18,
+          "phi_rate_deg": 140.47,
+          "phase_err_vs_pred_deg": -4.13,
+          "A_rot": 2.19469
+        },
+        {
+          "donor": "nonPCAWG:PD24333a",
+          "n_mut_in_window": 620,
+          "R_nb": 7.208,
+          "phi_rate_deg": 140.19,
+          "phase_err_vs_pred_deg": -4.41,
+          "A_rot": 2.06727
+        },
+        {
+          "donor": "PCAWG:SP111000",
+          "n_mut_in_window": 554,
+          "R_nb": 2.981,
+          "phi_rate_deg": 138.48,
+          "phase_err_vs_pred_deg": -6.12,
+          "A_rot": 2.04132
+        },
+        {
+          "donor": "PCAWG:SP135345",
+          "n_mut_in_window": 550,
+          "R_nb": 6.683,
+          "phi_rate_deg": 160.62,
+          "phase_err_vs_pred_deg": 16.02,
+          "A_rot": 1.42916
+        },
+        {
+          "donor": "PCAWG:SP111082",
+          "n_mut_in_window": 548,
+          "R_nb": 2.645,
+          "phi_rate_deg": 154.98,
+          "phase_err_vs_pred_deg": 10.38,
+          "A_rot": 2.05791
+        },
+        {
+          "donor": "nonPCAWG:pfg180T",
+          "n_mut_in_window": 542,
+          "R_nb": 5.509,
+          "phi_rate_deg": 134.72,
+          "phase_err_vs_pred_deg": -9.88,
+          "A_rot": 1.59081
+        },
+        {
+          "donor": "PCAWG:SP111009",
+          "n_mut_in_window": 514,
+          "R_nb": 11.89,
+          "phi_rate_deg": 149.49,
+          "phase_err_vs_pred_deg": 4.89,
+          "A_rot": 2.0793
+        },
+        {
+          "donor": "PCAWG:SP110866",
+          "n_mut_in_window": 495,
+          "R_nb": 3.221,
+          "phi_rate_deg": 142.22,
+          "phase_err_vs_pred_deg": -2.38,
+          "A_rot": 2.13757
+        },
+        {
+          "donor": "nonPCAWG:pfg146T",
+          "n_mut_in_window": 492,
+          "R_nb": 3.551,
+          "phi_rate_deg": 143.23,
+          "phase_err_vs_pred_deg": -1.37,
+          "A_rot": 1.46042
+        },
+        {
+          "donor": "PCAWG:SP135182",
+          "n_mut_in_window": 491,
+          "R_nb": 6.73,
+          "phi_rate_deg": 158.07,
+          "phase_err_vs_pred_deg": 13.47,
+          "A_rot": 2.68329
+        },
+        {
+          "donor": "PCAWG:SP23500",
+          "n_mut_in_window": 487,
+          "R_nb": 5.836,
+          "phi_rate_deg": 119.49,
+          "phase_err_vs_pred_deg": -25.11,
+          "A_rot": 2.03668
+        },
+        {
+          "donor": "PCAWG:SP111031",
+          "n_mut_in_window": 474,
+          "R_nb": 4.402,
+          "phi_rate_deg": 148.12,
+          "phase_err_vs_pred_deg": 3.52,
+          "A_rot": 1.75357
+        },
+        {
+          "donor": "PCAWG:SP111017",
+          "n_mut_in_window": 470,
+          "R_nb": 5.585,
+          "phi_rate_deg": 144.63,
+          "phase_err_vs_pred_deg": 0.03,
+          "A_rot": 2.42061
+        },
+        {
+          "donor": "PCAWG:SP111170",
+          "n_mut_in_window": 448,
+          "R_nb": 6.953,
+          "phi_rate_deg": 159.33,
+          "phase_err_vs_pred_deg": 14.73,
+          "A_rot": 1.80618
+        },
+        {
+          "donor": "nonPCAWG:LP6007529-DNA_A01",
+          "n_mut_in_window": 413,
+          "R_nb": 15.249,
+          "phi_rate_deg": 144.09,
+          "phase_err_vs_pred_deg": -0.5,
+          "A_rot": 2.31336
+        },
+        {
+          "donor": "nonPCAWG:SS6003320",
+          "n_mut_in_window": 411,
+          "R_nb": 1.838,
+          "phi_rate_deg": 161.36,
+          "phase_err_vs_pred_deg": 16.76,
+          "A_rot": 1.43405
+        },
+        {
+          "donor": "nonPCAWG:SS6003314",
+          "n_mut_in_window": 410,
+          "R_nb": 2.583,
+          "phi_rate_deg": 139.42,
+          "phase_err_vs_pred_deg": -5.18,
+          "A_rot": 1.81706
+        },
+        {
+          "donor": "PCAWG:SP110842",
+          "n_mut_in_window": 405,
+          "R_nb": 3.708,
+          "phi_rate_deg": 152.67,
+          "phase_err_vs_pred_deg": 8.07,
+          "A_rot": 1.80556
+        },
+        {
+          "donor": "nonPCAWG:pfg272T",
+          "n_mut_in_window": 399,
+          "R_nb": 4.694,
+          "phi_rate_deg": 140.15,
+          "phase_err_vs_pred_deg": -4.44,
+          "A_rot": 2.17176
+        },
+        {
+          "donor": "PCAWG:SP110853",
+          "n_mut_in_window": 383,
+          "R_nb": 8.727,
+          "phi_rate_deg": 134.75,
+          "phase_err_vs_pred_deg": -9.85,
+          "A_rot": 2.85395
+        },
+        {
+          "donor": "PCAWG:SP110859",
+          "n_mut_in_window": 380,
+          "R_nb": 2.023,
+          "phi_rate_deg": -179.55,
+          "phase_err_vs_pred_deg": 35.85,
+          "A_rot": 1.50152
+        },
+        {
+          "donor": "PCAWG:SP135234",
+          "n_mut_in_window": 380,
+          "R_nb": 4.065,
+          "phi_rate_deg": 129.55,
+          "phase_err_vs_pred_deg": -15.05,
+          "A_rot": 2.35861
+        },
+        {
+          "donor": "nonPCAWG:pfg108T",
+          "n_mut_in_window": 375,
+          "R_nb": 2.297,
+          "phi_rate_deg": 155.9,
+          "phase_err_vs_pred_deg": 11.3,
+          "A_rot": 1.57643
+        },
+        {
+          "donor": "PCAWG:SP111030",
+          "n_mut_in_window": 370,
+          "R_nb": 4.621,
+          "phi_rate_deg": 149.99,
+          "phase_err_vs_pred_deg": 5.39,
+          "A_rot": 2.17544
+        },
+        {
+          "donor": "nonPCAWG:SS6003129",
+          "n_mut_in_window": 370,
+          "R_nb": 5.35,
+          "phi_rate_deg": 147.13,
+          "phase_err_vs_pred_deg": 2.53,
+          "A_rot": 2.99482
+        },
+        {
+          "donor": "PCAWG:SP111119",
+          "n_mut_in_window": 364,
+          "R_nb": 2.98,
+          "phi_rate_deg": 155.29,
+          "phase_err_vs_pred_deg": 10.69,
+          "A_rot": 2.58686
+        },
+        {
+          "donor": "nonPCAWG:pfg054T",
+          "n_mut_in_window": 353,
+          "R_nb": 2.329,
+          "phi_rate_deg": 153.9,
+          "phase_err_vs_pred_deg": 9.3,
+          "A_rot": 1.80666
+        },
+        {
+          "donor": "PCAWG:SP135186",
+          "n_mut_in_window": 352,
+          "R_nb": 4.586,
+          "phi_rate_deg": 142.67,
+          "phase_err_vs_pred_deg": -1.93,
+          "A_rot": 2.47013
+        },
+        {
+          "donor": "PCAWG:SP124295",
+          "n_mut_in_window": 346,
+          "R_nb": 7.775,
+          "phi_rate_deg": 154.63,
+          "phase_err_vs_pred_deg": 10.03,
+          "A_rot": 3.13981
+        },
+        {
+          "donor": "nonPCAWG:pfg123T",
+          "n_mut_in_window": 320,
+          "R_nb": 5.138,
+          "phi_rate_deg": 149.68,
+          "phase_err_vs_pred_deg": 5.08,
+          "A_rot": 1.9375
+        },
+        {
+          "donor": "PCAWG:SP111035",
+          "n_mut_in_window": 318,
+          "R_nb": 3.296,
+          "phi_rate_deg": 126.49,
+          "phase_err_vs_pred_deg": -18.11,
+          "A_rot": 2.18927
+        },
+        {
+          "donor": "PCAWG:SP23496",
+          "n_mut_in_window": 318,
+          "R_nb": 2.607,
+          "phi_rate_deg": 143.41,
+          "phase_err_vs_pred_deg": -1.19,
+          "A_rot": 2.03726
+        },
+        {
+          "donor": "PCAWG:SP135230",
+          "n_mut_in_window": 315,
+          "R_nb": 1.754,
+          "phi_rate_deg": 112.22,
+          "phase_err_vs_pred_deg": -32.38,
+          "A_rot": 1.29919
+        },
+        {
+          "donor": "PCAWG:SP59304",
+          "n_mut_in_window": 315,
+          "R_nb": 1.448,
+          "phi_rate_deg": 112.04,
+          "phase_err_vs_pred_deg": -32.56,
+          "A_rot": 1.08482
+        },
+        {
+          "donor": "PCAWG:SP116697",
+          "n_mut_in_window": 290,
+          "R_nb": 0.962,
+          "phi_rate_deg": 82.41,
+          "phase_err_vs_pred_deg": -62.19,
+          "A_rot": 0.40438
+        },
+        {
+          "donor": "nonPCAWG:pfg030T",
+          "n_mut_in_window": 283,
+          "R_nb": 1.938,
+          "phi_rate_deg": 139.5,
+          "phase_err_vs_pred_deg": -5.1,
+          "A_rot": 2.48731
+        },
+        {
+          "donor": "PCAWG:SP111095",
+          "n_mut_in_window": 282,
+          "R_nb": 3.467,
+          "phi_rate_deg": 134.19,
+          "phase_err_vs_pred_deg": -10.41,
+          "A_rot": 2.14023
+        },
+        {
+          "donor": "PCAWG:SP59368",
+          "n_mut_in_window": 281,
+          "R_nb": 6.941,
+          "phi_rate_deg": 165.95,
+          "phase_err_vs_pred_deg": 21.35,
+          "A_rot": 2.235
+        },
+        {
+          "donor": "nonPCAWG:pfg008T",
+          "n_mut_in_window": 277,
+          "R_nb": 1.13,
+          "phi_rate_deg": 144.28,
+          "phase_err_vs_pred_deg": -0.32,
+          "A_rot": 1.20852
+        },
+        {
+          "donor": "nonPCAWG:pfg060T",
+          "n_mut_in_window": 276,
+          "R_nb": 2.344,
+          "phi_rate_deg": 153.64,
+          "phase_err_vs_pred_deg": 9.04,
+          "A_rot": 2.00449
+        },
+        {
+          "donor": "nonPCAWG:pfg116T",
+          "n_mut_in_window": 275,
+          "R_nb": 4.242,
+          "phi_rate_deg": 151.05,
+          "phase_err_vs_pred_deg": 6.45,
+          "A_rot": 2.48396
+        },
+        {
+          "donor": "PCAWG:SP111088",
+          "n_mut_in_window": 269,
+          "R_nb": 2.747,
+          "phi_rate_deg": 149.63,
+          "phase_err_vs_pred_deg": 5.03,
+          "A_rot": 1.51798
+        },
+        {
+          "donor": "nonPCAWG:8035603",
+          "n_mut_in_window": 269,
+          "R_nb": 2.854,
+          "phi_rate_deg": 144.91,
+          "phase_err_vs_pred_deg": 0.31,
+          "A_rot": 2.33389
+        },
+        {
+          "donor": "nonPCAWG:pfg076T",
+          "n_mut_in_window": 263,
+          "R_nb": 3.959,
+          "phi_rate_deg": 141.56,
+          "phase_err_vs_pred_deg": -3.04,
+          "A_rot": 2.02793
+        },
+        {
+          "donor": "PCAWG:SP111099",
+          "n_mut_in_window": 261,
+          "R_nb": 3.714,
+          "phi_rate_deg": 133.56,
+          "phase_err_vs_pred_deg": -11.04,
+          "A_rot": 2.23231
+        },
+        {
+          "donor": "PCAWG:SP110849",
+          "n_mut_in_window": 260,
+          "R_nb": 4.787,
+          "phi_rate_deg": 160.85,
+          "phase_err_vs_pred_deg": 16.25,
+          "A_rot": 1.93463
+        },
+        {
+          "donor": "PCAWG:SP111038",
+          "n_mut_in_window": 253,
+          "R_nb": 2.851,
+          "phi_rate_deg": 158.69,
+          "phase_err_vs_pred_deg": 14.09,
+          "A_rot": 2.85882
+        },
+        {
+          "donor": "nonPCAWG:pfg089T",
+          "n_mut_in_window": 251,
+          "R_nb": 0.682,
+          "phi_rate_deg": 147.43,
+          "phase_err_vs_pred_deg": 2.83,
+          "A_rot": 1.0423
+        },
+        {
+          "donor": "nonPCAWG:pfg119T",
+          "n_mut_in_window": 250,
+          "R_nb": 2.404,
+          "phi_rate_deg": 167.33,
+          "phase_err_vs_pred_deg": 22.73,
+          "A_rot": 1.6874
+        },
+        {
+          "donor": "PCAWG:SP111117",
+          "n_mut_in_window": 249,
+          "R_nb": 2.662,
+          "phi_rate_deg": 136.57,
+          "phase_err_vs_pred_deg": -8.03,
+          "A_rot": 2.55796
+        },
+        {
+          "donor": "PCAWG:SP111006",
+          "n_mut_in_window": 246,
+          "R_nb": 3.304,
+          "phi_rate_deg": 154.09,
+          "phase_err_vs_pred_deg": 9.49,
+          "A_rot": 2.70495
+        },
+        {
+          "donor": "nonPCAWG:pfg062T",
+          "n_mut_in_window": 245,
+          "R_nb": 1.581,
+          "phi_rate_deg": 161.99,
+          "phase_err_vs_pred_deg": 17.39,
+          "A_rot": 0.72681
+        },
+        {
+          "donor": "PCAWG:SP111014",
+          "n_mut_in_window": 242,
+          "R_nb": 2.37,
+          "phi_rate_deg": 149.43,
+          "phase_err_vs_pred_deg": 4.83,
+          "A_rot": 1.79227
+        },
+        {
+          "donor": "PCAWG:SP111075",
+          "n_mut_in_window": 234,
+          "R_nb": 6.576,
+          "phi_rate_deg": 142.59,
+          "phase_err_vs_pred_deg": -2.01,
+          "A_rot": 3.06917
+        },
+        {
+          "donor": "PCAWG:SP135420",
+          "n_mut_in_window": 210,
+          "R_nb": 1.743,
+          "phi_rate_deg": 140.76,
+          "phase_err_vs_pred_deg": -3.84,
+          "A_rot": 2.11592
+        },
+        {
+          "donor": "PCAWG:SP111069",
+          "n_mut_in_window": 209,
+          "R_nb": 1.959,
+          "phi_rate_deg": 167.08,
+          "phase_err_vs_pred_deg": 22.48,
+          "A_rot": 2.02276
+        },
+        {
+          "donor": "nonPCAWG:pfg072T",
+          "n_mut_in_window": 208,
+          "R_nb": 2.155,
+          "phi_rate_deg": 153.85,
+          "phase_err_vs_pred_deg": 9.25,
+          "A_rot": 2.894
+        },
+        {
+          "donor": "PCAWG:SP111015",
+          "n_mut_in_window": 204,
+          "R_nb": 1.347,
+          "phi_rate_deg": 128.57,
+          "phase_err_vs_pred_deg": -16.03,
+          "A_rot": 1.85054
+        },
+        {
+          "donor": "PCAWG:SP135393",
+          "n_mut_in_window": 202,
+          "R_nb": 0.973,
+          "phi_rate_deg": 162.75,
+          "phase_err_vs_pred_deg": 18.15,
+          "A_rot": 2.01224
+        },
+        {
+          "donor": "PCAWG:SP125732",
+          "n_mut_in_window": 199,
+          "R_nb": 0.592,
+          "phi_rate_deg": -172.37,
+          "phase_err_vs_pred_deg": 43.03,
+          "A_rot": 0.66072
+        },
+        {
+          "donor": "PCAWG:SP76915",
+          "n_mut_in_window": 197,
+          "R_nb": 3.458,
+          "phi_rate_deg": 148.32,
+          "phase_err_vs_pred_deg": 3.72,
+          "A_rot": 3.04516
+        },
+        {
+          "donor": "nonPCAWG:pfg120T",
+          "n_mut_in_window": 195,
+          "R_nb": 1.606,
+          "phi_rate_deg": 140.45,
+          "phase_err_vs_pred_deg": -4.15,
+          "A_rot": 3.04476
+        },
+        {
+          "donor": "PCAWG:SP111094",
+          "n_mut_in_window": 191,
+          "R_nb": 3.096,
+          "phi_rate_deg": 135.16,
+          "phase_err_vs_pred_deg": -9.44,
+          "A_rot": 2.85893
+        },
+        {
+          "donor": "nonPCAWG:pfg144T",
+          "n_mut_in_window": 190,
+          "R_nb": 2.292,
+          "phi_rate_deg": 128.71,
+          "phase_err_vs_pred_deg": -15.89,
+          "A_rot": 1.8262
+        },
+        {
+          "donor": "PCAWG:SP135335",
+          "n_mut_in_window": 187,
+          "R_nb": 1.274,
+          "phi_rate_deg": 154.26,
+          "phase_err_vs_pred_deg": 9.66,
+          "A_rot": 1.2086
+        },
+        {
+          "donor": "PCAWG:SP111092",
+          "n_mut_in_window": 181,
+          "R_nb": 6.515,
+          "phi_rate_deg": 136.17,
+          "phase_err_vs_pred_deg": -8.43,
+          "A_rot": 2.95024
+        },
+        {
+          "donor": "PCAWG:SP118048",
+          "n_mut_in_window": 175,
+          "R_nb": 2.446,
+          "phi_rate_deg": 141.72,
+          "phase_err_vs_pred_deg": -2.88,
+          "A_rot": 2.2669
+        },
+        {
+          "donor": "PCAWG:SP111049",
+          "n_mut_in_window": 174,
+          "R_nb": 0.708,
+          "phi_rate_deg": 161.88,
+          "phase_err_vs_pred_deg": 17.28,
+          "A_rot": 1.36481
+        },
+        {
+          "donor": "nonPCAWG:pfg073T",
+          "n_mut_in_window": 167,
+          "R_nb": 3.103,
+          "phi_rate_deg": 130.42,
+          "phase_err_vs_pred_deg": -14.18,
+          "A_rot": 2.57568
+        },
+        {
+          "donor": "PCAWG:SP111116",
+          "n_mut_in_window": 166,
+          "R_nb": 2.648,
+          "phi_rate_deg": -170.02,
+          "phase_err_vs_pred_deg": 45.38,
+          "A_rot": 1.4254
+        },
+        {
+          "donor": "PCAWG:SP111112",
+          "n_mut_in_window": 164,
+          "R_nb": 4.081,
+          "phi_rate_deg": 122.41,
+          "phase_err_vs_pred_deg": -22.19,
+          "A_rot": 2.19659
+        },
+        {
+          "donor": "PCAWG:SP59452",
+          "n_mut_in_window": 160,
+          "R_nb": 0.143,
+          "phi_rate_deg": 83.63,
+          "phase_err_vs_pred_deg": -60.97,
+          "A_rot": 0.14765
+        },
+        {
+          "donor": "nonPCAWG:pfg058T",
+          "n_mut_in_window": 160,
+          "R_nb": 1.354,
+          "phi_rate_deg": 114.45,
+          "phase_err_vs_pred_deg": -30.15,
+          "A_rot": 2.36986
+        },
+        {
+          "donor": "PCAWG:SP110861",
+          "n_mut_in_window": 155,
+          "R_nb": 1.093,
+          "phi_rate_deg": 163.96,
+          "phase_err_vs_pred_deg": 19.36,
+          "A_rot": 1.47938
+        },
+        {
+          "donor": "PCAWG:SP111033",
+          "n_mut_in_window": 155,
+          "R_nb": 0.874,
+          "phi_rate_deg": 138.72,
+          "phase_err_vs_pred_deg": -5.88,
+          "A_rot": 1.72544
+        },
+        {
+          "donor": "nonPCAWG:pfg182T",
+          "n_mut_in_window": 155,
+          "R_nb": 4.515,
+          "phi_rate_deg": 124.54,
+          "phase_err_vs_pred_deg": -20.06,
+          "A_rot": 2.74553
+        },
+        {
+          "donor": "PCAWG:SP111096",
+          "n_mut_in_window": 153,
+          "R_nb": 2.483,
+          "phi_rate_deg": 138.75,
+          "phase_err_vs_pred_deg": -5.85,
+          "A_rot": 3.0924
+        },
+        {
+          "donor": "nonPCAWG:SS6003302",
+          "n_mut_in_window": 153,
+          "R_nb": 3.486,
+          "phi_rate_deg": 149.01,
+          "phase_err_vs_pred_deg": 4.41,
+          "A_rot": 3.07913
+        },
+        {
+          "donor": "PCAWG:SP23498",
+          "n_mut_in_window": 147,
+          "R_nb": 5.204,
+          "phi_rate_deg": 119.79,
+          "phase_err_vs_pred_deg": -24.81,
+          "A_rot": 2.57698
+        },
+        {
+          "donor": "nonPCAWG:SS6003323",
+          "n_mut_in_window": 144,
+          "R_nb": 0.968,
+          "phi_rate_deg": 117.44,
+          "phase_err_vs_pred_deg": -27.16,
+          "A_rot": 1.38972
+        },
+        {
+          "donor": "nonPCAWG:pfg344T",
+          "n_mut_in_window": 144,
+          "R_nb": 0.447,
+          "phi_rate_deg": 130.89,
+          "phase_err_vs_pred_deg": -13.71,
+          "A_rot": 1.20748
+        },
+        {
+          "donor": "PCAWG:SP135188",
+          "n_mut_in_window": 141,
+          "R_nb": 1.07,
+          "phi_rate_deg": -172.18,
+          "phase_err_vs_pred_deg": 43.23,
+          "A_rot": 0.70907
+        },
+        {
+          "donor": "nonPCAWG:pfg057T",
+          "n_mut_in_window": 139,
+          "R_nb": 0.818,
+          "phi_rate_deg": 80.34,
+          "phase_err_vs_pred_deg": -64.26,
+          "A_rot": 0.4885
+        },
+        {
+          "donor": "PCAWG:SP135405",
+          "n_mut_in_window": 138,
+          "R_nb": 4.564,
+          "phi_rate_deg": -171.91,
+          "phase_err_vs_pred_deg": 43.49,
+          "A_rot": 2.1954
+        },
+        {
+          "donor": "nonPCAWG:pfg135T",
+          "n_mut_in_window": 136,
+          "R_nb": 1.644,
+          "phi_rate_deg": 177.92,
+          "phase_err_vs_pred_deg": 33.32,
+          "A_rot": 1.24785
+        },
+        {
+          "donor": "nonPCAWG:pfg099T",
+          "n_mut_in_window": 133,
+          "R_nb": 1.303,
+          "phi_rate_deg": 140.44,
+          "phase_err_vs_pred_deg": -4.16,
+          "A_rot": 1.94461
+        },
+        {
+          "donor": "PCAWG:SP135411",
+          "n_mut_in_window": 131,
+          "R_nb": 1.594,
+          "phi_rate_deg": 161.54,
+          "phase_err_vs_pred_deg": 16.94,
+          "A_rot": 2.03325
+        },
+        {
+          "donor": "nonPCAWG:pfg373T",
+          "n_mut_in_window": 130,
+          "R_nb": 2.575,
+          "phi_rate_deg": -157.96,
+          "phase_err_vs_pred_deg": 57.44,
+          "A_rot": 0.72813
+        },
+        {
+          "donor": "PCAWG:SP111047",
+          "n_mut_in_window": 126,
+          "R_nb": 1.33,
+          "phi_rate_deg": 163.02,
+          "phase_err_vs_pred_deg": 18.42,
+          "A_rot": 2.07244
+        },
+        {
+          "donor": "PCAWG:SP99197",
+          "n_mut_in_window": 119,
+          "R_nb": 2.1,
+          "phi_rate_deg": 135.85,
+          "phase_err_vs_pred_deg": -8.75,
+          "A_rot": 2.2405
+        },
+        {
+          "donor": "nonPCAWG:pfg222T",
+          "n_mut_in_window": 117,
+          "R_nb": 1.306,
+          "phi_rate_deg": 167.05,
+          "phase_err_vs_pred_deg": 22.45,
+          "A_rot": 1.54137
+        },
+        {
+          "donor": "PCAWG:SP116606",
+          "n_mut_in_window": 116,
+          "R_nb": 2.095,
+          "phi_rate_deg": 113.74,
+          "phase_err_vs_pred_deg": -30.86,
+          "A_rot": 1.88722
+        },
+        {
+          "donor": "nonPCAWG:pfg105T",
+          "n_mut_in_window": 114,
+          "R_nb": 2.556,
+          "phi_rate_deg": 129.72,
+          "phase_err_vs_pred_deg": -14.88,
+          "A_rot": 2.78188
+        },
+        {
+          "donor": "nonPCAWG:PD23568a",
+          "n_mut_in_window": 113,
+          "R_nb": 2.492,
+          "phi_rate_deg": 138.79,
+          "phase_err_vs_pred_deg": -5.81,
+          "A_rot": 2.59127
+        },
+        {
+          "donor": "nonPCAWG:pfg064T",
+          "n_mut_in_window": 113,
+          "R_nb": 2.676,
+          "phi_rate_deg": 106.56,
+          "phase_err_vs_pred_deg": -38.04,
+          "A_rot": 2.80247
+        },
+        {
+          "donor": "PCAWG:SP116715",
+          "n_mut_in_window": 111,
+          "R_nb": 1.778,
+          "phi_rate_deg": 151.09,
+          "phase_err_vs_pred_deg": 6.49,
+          "A_rot": 2.43329
+        },
+        {
+          "donor": "nonPCAWG:pfg311T",
+          "n_mut_in_window": 111,
+          "R_nb": 1.45,
+          "phi_rate_deg": 127.65,
+          "phase_err_vs_pred_deg": -16.95,
+          "A_rot": 2.20788
+        },
+        {
+          "donor": "PCAWG:SP111061",
+          "n_mut_in_window": 107,
+          "R_nb": 1.721,
+          "phi_rate_deg": 173.87,
+          "phase_err_vs_pred_deg": 29.27,
+          "A_rot": 2.45933
+        },
+        {
+          "donor": "PCAWG:SP116642",
+          "n_mut_in_window": 107,
+          "R_nb": 2.241,
+          "phi_rate_deg": 127.76,
+          "phase_err_vs_pred_deg": -16.84,
+          "A_rot": 2.35777
+        },
+        {
+          "donor": "PCAWG:SP111059",
+          "n_mut_in_window": 105,
+          "R_nb": 0.125,
+          "phi_rate_deg": 125.19,
+          "phase_err_vs_pred_deg": -19.41,
+          "A_rot": 1.03837
+        },
+        {
+          "donor": "PCAWG:SP111084",
+          "n_mut_in_window": 104,
+          "R_nb": 3.696,
+          "phi_rate_deg": 144.29,
+          "phase_err_vs_pred_deg": -0.31,
+          "A_rot": 2.48392
+        },
+        {
+          "donor": "nonPCAWG:8069334",
+          "n_mut_in_window": 104,
+          "R_nb": 0.212,
+          "phi_rate_deg": 146.21,
+          "phase_err_vs_pred_deg": 1.61,
+          "A_rot": 1.04317
+        },
+        {
+          "donor": "nonPCAWG:CCA_RO_2",
+          "n_mut_in_window": 103,
+          "R_nb": 3.593,
+          "phi_rate_deg": 92.38,
+          "phase_err_vs_pred_deg": -52.22,
+          "A_rot": 2.13491
+        },
+        {
+          "donor": "PCAWG:SP111078",
+          "n_mut_in_window": 101,
+          "R_nb": 1.154,
+          "phi_rate_deg": 122.57,
+          "phase_err_vs_pred_deg": -22.03,
+          "A_rot": 2.06097
+        },
+        {
+          "donor": "nonPCAWG:8051712",
+          "n_mut_in_window": 98,
+          "R_nb": 1.125,
+          "phi_rate_deg": 165.14,
+          "phase_err_vs_pred_deg": 20.54,
+          "A_rot": 1.99624
+        },
+        {
+          "donor": "PCAWG:SP111008",
+          "n_mut_in_window": 94,
+          "R_nb": 0.658,
+          "phi_rate_deg": 177.66,
+          "phase_err_vs_pred_deg": 33.06,
+          "A_rot": 2.12036
+        },
+        {
+          "donor": "PCAWG:SP111052",
+          "n_mut_in_window": 92,
+          "R_nb": 4.395,
+          "phi_rate_deg": 144.92,
+          "phase_err_vs_pred_deg": 0.32,
+          "A_rot": 3.3205
+        },
+        {
+          "donor": "nonPCAWG:pfg125T",
+          "n_mut_in_window": 90,
+          "R_nb": 2.277,
+          "phi_rate_deg": 143.51,
+          "phase_err_vs_pred_deg": -1.09,
+          "A_rot": 2.84773
+        },
+        {
+          "donor": "PCAWG:SP111002",
+          "n_mut_in_window": 87,
+          "R_nb": 0.875,
+          "phi_rate_deg": 67.28,
+          "phase_err_vs_pred_deg": -77.32,
+          "A_rot": 0.4305
+        },
+        {
+          "donor": "PCAWG:SP116663",
+          "n_mut_in_window": 86,
+          "R_nb": 0.507,
+          "phi_rate_deg": 82.02,
+          "phase_err_vs_pred_deg": -62.58,
+          "A_rot": 0.52353
+        },
+        {
+          "donor": "PCAWG:SP111101",
+          "n_mut_in_window": 85,
+          "R_nb": 5.3,
+          "phi_rate_deg": 172.23,
+          "phase_err_vs_pred_deg": 27.63,
+          "A_rot": 3.83102
+        },
+        {
+          "donor": "PCAWG:SP111098",
+          "n_mut_in_window": 84,
+          "R_nb": 1.569,
+          "phi_rate_deg": 149.24,
+          "phase_err_vs_pred_deg": 4.65,
+          "A_rot": 2.5858
+        },
+        {
+          "donor": "PCAWG:SP107076",
+          "n_mut_in_window": 81,
+          "R_nb": 1.314,
+          "phi_rate_deg": 145.07,
+          "phase_err_vs_pred_deg": 0.47,
+          "A_rot": 1.77481
+        },
+        {
+          "donor": "PCAWG:SP111080",
+          "n_mut_in_window": 79,
+          "R_nb": 3.439,
+          "phi_rate_deg": 141.13,
+          "phase_err_vs_pred_deg": -3.47,
+          "A_rot": 2.7321
+        },
+        {
+          "donor": "PCAWG:SP111064",
+          "n_mut_in_window": 78,
+          "R_nb": 0.108,
+          "phi_rate_deg": 49.38,
+          "phase_err_vs_pred_deg": -95.22,
+          "A_rot": -0.09171
+        },
+        {
+          "donor": "PCAWG:SP107805",
+          "n_mut_in_window": 75,
+          "R_nb": 0.073,
+          "phi_rate_deg": 125.87,
+          "phase_err_vs_pred_deg": -18.73,
+          "A_rot": 0.42574
+        },
+        {
+          "donor": "PCAWG:SP110847",
+          "n_mut_in_window": 75,
+          "R_nb": 0.759,
+          "phi_rate_deg": 158.18,
+          "phase_err_vs_pred_deg": 13.58,
+          "A_rot": 2.20838
+        },
+        {
+          "donor": "nonPCAWG:pfg205T",
+          "n_mut_in_window": 74,
+          "R_nb": 2.508,
+          "phi_rate_deg": 136.35,
+          "phase_err_vs_pred_deg": -8.25,
+          "A_rot": 3.31714
+        },
+        {
+          "donor": "nonPCAWG:pfg220T",
+          "n_mut_in_window": 73,
+          "R_nb": 2.826,
+          "phi_rate_deg": 174.67,
+          "phase_err_vs_pred_deg": 30.08,
+          "A_rot": 3.34518
+        },
+        {
+          "donor": "PCAWG:SP110851",
+          "n_mut_in_window": 70,
+          "R_nb": 0.892,
+          "phi_rate_deg": 85.68,
+          "phase_err_vs_pred_deg": -58.92,
+          "A_rot": 1.12417
+        },
+        {
+          "donor": "nonPCAWG:pfg035T",
+          "n_mut_in_window": 70,
+          "R_nb": 0.592,
+          "phi_rate_deg": 103.86,
+          "phase_err_vs_pred_deg": -40.74,
+          "A_rot": 0.75225
+        },
+        {
+          "donor": "nonPCAWG:pfg107T",
+          "n_mut_in_window": 67,
+          "R_nb": 1.503,
+          "phi_rate_deg": 152.97,
+          "phase_err_vs_pred_deg": 8.37,
+          "A_rot": 3.49571
+        },
+        {
+          "donor": "nonPCAWG:pfg122T",
+          "n_mut_in_window": 66,
+          "R_nb": 0.555,
+          "phi_rate_deg": 111.69,
+          "phase_err_vs_pred_deg": -32.91,
+          "A_rot": 1.54129
+        },
+        {
+          "donor": "nonPCAWG:PD24190a",
+          "n_mut_in_window": 64,
+          "R_nb": 0.779,
+          "phi_rate_deg": 155.5,
+          "phase_err_vs_pred_deg": 10.9,
+          "A_rot": 2.55634
+        },
+        {
+          "donor": "PCAWG:SP111040",
+          "n_mut_in_window": 62,
+          "R_nb": 0.368,
+          "phi_rate_deg": 112.73,
+          "phase_err_vs_pred_deg": -31.87,
+          "A_rot": 1.09217
+        },
+        {
+          "donor": "nonPCAWG:PD13625a",
+          "n_mut_in_window": 61,
+          "R_nb": 0.976,
+          "phi_rate_deg": 122.43,
+          "phase_err_vs_pred_deg": -22.17,
+          "A_rot": 2.17413
+        },
+        {
+          "donor": "nonPCAWG:pfg069T",
+          "n_mut_in_window": 60,
+          "R_nb": 0.247,
+          "phi_rate_deg": 85.16,
+          "phase_err_vs_pred_deg": -59.44,
+          "A_rot": 0.56285
+        },
+        {
+          "donor": "PCAWG:SP111013",
+          "n_mut_in_window": 59,
+          "R_nb": 0.42,
+          "phi_rate_deg": 174.52,
+          "phase_err_vs_pred_deg": 29.92,
+          "A_rot": 1.17307
+        },
+        {
+          "donor": "nonPCAWG:pfg217T",
+          "n_mut_in_window": 56,
+          "R_nb": 0.106,
+          "phi_rate_deg": -110.16,
+          "phase_err_vs_pred_deg": 105.24,
+          "A_rot": -0.18997
+        },
+        {
+          "donor": "nonPCAWG:pfg316T",
+          "n_mut_in_window": 56,
+          "R_nb": 0.107,
+          "phi_rate_deg": 131.63,
+          "phase_err_vs_pred_deg": -12.97,
+          "A_rot": 0.79992
+        },
+        {
+          "donor": "PCAWG:SP117323",
+          "n_mut_in_window": 55,
+          "R_nb": 0.361,
+          "phi_rate_deg": -122.15,
+          "phase_err_vs_pred_deg": 93.25,
+          "A_rot": -0.10172
+        },
+        {
+          "donor": "PCAWG:SP135436",
+          "n_mut_in_window": 53,
+          "R_nb": 2.005,
+          "phi_rate_deg": 150.65,
+          "phase_err_vs_pred_deg": 6.05,
+          "A_rot": 2.43514
+        },
+        {
+          "donor": "PCAWG:SP69565",
+          "n_mut_in_window": 53,
+          "R_nb": 1.227,
+          "phi_rate_deg": 109.79,
+          "phase_err_vs_pred_deg": -34.81,
+          "A_rot": 2.17981
+        },
+        {
+          "donor": "PCAWG:SP71456",
+          "n_mut_in_window": 51,
+          "R_nb": 3.18,
+          "phi_rate_deg": 145.3,
+          "phase_err_vs_pred_deg": 0.7,
+          "A_rot": 2.63834
+        },
+        {
+          "donor": "nonPCAWG:pfg277T",
+          "n_mut_in_window": 51,
+          "R_nb": 1.232,
+          "phi_rate_deg": 132.68,
+          "phase_err_vs_pred_deg": -11.92,
+          "A_rot": 3.12356
+        },
+        {
+          "donor": "PCAWG:SP76136",
+          "n_mut_in_window": 50,
+          "R_nb": 0.581,
+          "phi_rate_deg": -159.23,
+          "phase_err_vs_pred_deg": 56.17,
+          "A_rot": 0.94797
+        }
+      ]
+    },
+    "SBS17b_GSE296340_shared_pm2bp_sensitivity": {
+      "arm": "SBS17b_GSE296340_shared_pm2bp_SENS",
+      "gating": false,
+      "n_donors_active_in_window": 272,
+      "n_mut_in_window_obs": 13661,
+      "shifted_in_window_mut_count_mean": 8134.9,
+      "shifted_in_window_mut_count_p05_p95": [
+        8005,
+        8279
+      ],
+      "obs_to_shift_mut_ratio": 1.6793,
+      "P_star_bp": 10.3415,
+      "S1_mut_max_ON": 8.132303,
+      "R_nb_S1_mut": 21.374,
+      "Delta_nb_S1_mut": 7.751821,
+      "Delta_nb_donor_boot95_ci": [
+        6.607622,
+        8.775211
+      ],
+      "p_FWER_block_shift_1000": 0.001,
+      "phi_dyad_WW_deg": 145.16,
+      "phi_pred_off_dyad_deg": 144.82,
+      "phi_pred_all_dev_deg": 144.78,
+      "phi_rate_deg": 140.85,
+      "phase_err_off_dyad_deg": -3.98,
+      "phase_err_all_dev_deg": -3.94,
+      "A_rot_off_dyad": 2.828749,
+      "A_rot_donor_boot95_ci": [
+        2.626417,
+        3.005918
+      ],
+      "A_rot_all_dev": 2.828885,
+      "criteria_numeric": {
+        "i_block_shift_p_le_005": true,
+        "ii_Rnb_ge2_and_DeltaNb_lo95_gt0": true,
+        "iii_phase_err_le_30deg": true,
+        "iv_Arot_lo95_gt0": true,
+        "all_numeric_i_to_iv_pass": true
+      },
+      "per_donor_descriptive": [
+        {
+          "donor": "PCAWG:SP111175",
+          "n_mut_in_window": 695,
+          "R_nb": 11.323,
+          "phi_rate_deg": 129.68,
+          "phase_err_vs_pred_deg": -15.14,
+          "A_rot": 3.47497
+        },
+        {
+          "donor": "PCAWG:SP111113",
+          "n_mut_in_window": 491,
+          "R_nb": 7.85,
+          "phi_rate_deg": 148.53,
+          "phase_err_vs_pred_deg": 3.7,
+          "A_rot": 3.11293
+        },
+        {
+          "donor": "PCAWG:SP111058",
+          "n_mut_in_window": 408,
+          "R_nb": 7.832,
+          "phi_rate_deg": 134.41,
+          "phase_err_vs_pred_deg": -10.41,
+          "A_rot": 3.56153
+        },
+        {
+          "donor": "nonPCAWG:pfg043T",
+          "n_mut_in_window": 357,
+          "R_nb": 0.684,
+          "phi_rate_deg": 147.82,
+          "phase_err_vs_pred_deg": 3.0,
+          "A_rot": 0.92641
+        },
+        {
+          "donor": "PCAWG:SP23502",
+          "n_mut_in_window": 323,
+          "R_nb": 9.317,
+          "phi_rate_deg": 147.53,
+          "phase_err_vs_pred_deg": 2.71,
+          "A_rot": 3.44718
+        },
+        {
+          "donor": "PCAWG:SP111173",
+          "n_mut_in_window": 320,
+          "R_nb": 4.214,
+          "phi_rate_deg": 141.4,
+          "phase_err_vs_pred_deg": -3.42,
+          "A_rot": 2.24347
+        },
+        {
+          "donor": "PCAWG:SP111066",
+          "n_mut_in_window": 318,
+          "R_nb": 13.183,
+          "phi_rate_deg": 141.67,
+          "phase_err_vs_pred_deg": -3.16,
+          "A_rot": 2.99446
+        },
+        {
+          "donor": "nonPCAWG:pfg160T",
+          "n_mut_in_window": 286,
+          "R_nb": 5.328,
+          "phi_rate_deg": 128.03,
+          "phase_err_vs_pred_deg": -16.79,
+          "A_rot": 3.81191
+        },
+        {
+          "donor": "PCAWG:SP111001",
+          "n_mut_in_window": 268,
+          "R_nb": 3.833,
+          "phi_rate_deg": 146.73,
+          "phase_err_vs_pred_deg": 1.91,
+          "A_rot": 2.77005
+        },
+        {
+          "donor": "PCAWG:SP116668",
+          "n_mut_in_window": 264,
+          "R_nb": 3.448,
+          "phi_rate_deg": 152.39,
+          "phase_err_vs_pred_deg": 7.57,
+          "A_rot": 1.93235
+        },
+        {
+          "donor": "nonPCAWG:SS6003121",
+          "n_mut_in_window": 256,
+          "R_nb": 9.84,
+          "phi_rate_deg": 138.2,
+          "phase_err_vs_pred_deg": -6.62,
+          "A_rot": 2.99306
+        },
+        {
+          "donor": "nonPCAWG:LP6005500-DNA_E02",
+          "n_mut_in_window": 239,
+          "R_nb": 6.363,
+          "phi_rate_deg": 156.52,
+          "phase_err_vs_pred_deg": 11.7,
+          "A_rot": 3.98001
+        },
+        {
+          "donor": "PCAWG:SP111043",
+          "n_mut_in_window": 232,
+          "R_nb": 10.276,
+          "phi_rate_deg": 153.85,
+          "phase_err_vs_pred_deg": 9.02,
+          "A_rot": 3.78301
+        },
+        {
+          "donor": "PCAWG:SP111026",
+          "n_mut_in_window": 223,
+          "R_nb": 4.651,
+          "phi_rate_deg": 153.71,
+          "phase_err_vs_pred_deg": 8.89,
+          "A_rot": 3.03549
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_B03",
+          "n_mut_in_window": 207,
+          "R_nb": 1.084,
+          "phi_rate_deg": 133.6,
+          "phase_err_vs_pred_deg": -11.23,
+          "A_rot": 1.87306
+        },
+        {
+          "donor": "PCAWG:SP111091",
+          "n_mut_in_window": 198,
+          "R_nb": 4.288,
+          "phi_rate_deg": 158.04,
+          "phase_err_vs_pred_deg": 13.22,
+          "A_rot": 2.56315
+        },
+        {
+          "donor": "PCAWG:SP111011",
+          "n_mut_in_window": 193,
+          "R_nb": 5.567,
+          "phi_rate_deg": 144.25,
+          "phase_err_vs_pred_deg": -0.58,
+          "A_rot": 2.46402
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_C04",
+          "n_mut_in_window": 192,
+          "R_nb": 3.606,
+          "phi_rate_deg": 125.22,
+          "phase_err_vs_pred_deg": -19.6,
+          "A_rot": 3.39244
+        },
+        {
+          "donor": "nonPCAWG:pfg059T",
+          "n_mut_in_window": 191,
+          "R_nb": 9.018,
+          "phi_rate_deg": 144.86,
+          "phase_err_vs_pred_deg": 0.04,
+          "A_rot": 2.94305
+        },
+        {
+          "donor": "PCAWG:SP111114",
+          "n_mut_in_window": 184,
+          "R_nb": 4.071,
+          "phi_rate_deg": 143.18,
+          "phase_err_vs_pred_deg": -1.65,
+          "A_rot": 3.38116
+        },
+        {
+          "donor": "PCAWG:SP110860",
+          "n_mut_in_window": 173,
+          "R_nb": 2.911,
+          "phi_rate_deg": 160.68,
+          "phase_err_vs_pred_deg": 15.86,
+          "A_rot": 2.3476
+        },
+        {
+          "donor": "nonPCAWG:SS6003317",
+          "n_mut_in_window": 171,
+          "R_nb": 1.457,
+          "phi_rate_deg": 115.58,
+          "phase_err_vs_pred_deg": -29.25,
+          "A_rot": 1.20478
+        },
+        {
+          "donor": "PCAWG:SP135425",
+          "n_mut_in_window": 168,
+          "R_nb": 1.883,
+          "phi_rate_deg": 142.77,
+          "phase_err_vs_pred_deg": -2.05,
+          "A_rot": 2.29702
+        },
+        {
+          "donor": "PCAWG:SP110845",
+          "n_mut_in_window": 167,
+          "R_nb": 13.378,
+          "phi_rate_deg": 154.77,
+          "phase_err_vs_pred_deg": 9.94,
+          "A_rot": 2.59696
+        },
+        {
+          "donor": "nonPCAWG:pfg092T",
+          "n_mut_in_window": 154,
+          "R_nb": 2.598,
+          "phi_rate_deg": 128.82,
+          "phase_err_vs_pred_deg": -16.0,
+          "A_rot": 4.2776
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_G01",
+          "n_mut_in_window": 147,
+          "R_nb": 4.268,
+          "phi_rate_deg": 121.75,
+          "phase_err_vs_pred_deg": -23.08,
+          "A_rot": 2.93248
+        },
+        {
+          "donor": "PCAWG:SP111086",
+          "n_mut_in_window": 146,
+          "R_nb": 1.897,
+          "phi_rate_deg": 126.85,
+          "phase_err_vs_pred_deg": -17.97,
+          "A_rot": 3.47789
+        },
+        {
+          "donor": "nonPCAWG:PD24333a",
+          "n_mut_in_window": 124,
+          "R_nb": 2.231,
+          "phi_rate_deg": 113.93,
+          "phase_err_vs_pred_deg": -30.89,
+          "A_rot": 2.70234
+        },
+        {
+          "donor": "PCAWG:SP110855",
+          "n_mut_in_window": 122,
+          "R_nb": 1.738,
+          "phi_rate_deg": 122.04,
+          "phase_err_vs_pred_deg": -22.78,
+          "A_rot": 2.75696
+        },
+        {
+          "donor": "PCAWG:SP111054",
+          "n_mut_in_window": 122,
+          "R_nb": 1.14,
+          "phi_rate_deg": 120.28,
+          "phase_err_vs_pred_deg": -24.55,
+          "A_rot": 2.80992
+        },
+        {
+          "donor": "PCAWG:SP111077",
+          "n_mut_in_window": 119,
+          "R_nb": 5.365,
+          "phi_rate_deg": 109.74,
+          "phase_err_vs_pred_deg": -35.09,
+          "A_rot": 2.64037
+        },
+        {
+          "donor": "PCAWG:SP111019",
+          "n_mut_in_window": 116,
+          "R_nb": 2.355,
+          "phi_rate_deg": 172.63,
+          "phase_err_vs_pred_deg": 27.81,
+          "A_rot": 2.20237
+        },
+        {
+          "donor": "PCAWG:SP111166",
+          "n_mut_in_window": 116,
+          "R_nb": 4.143,
+          "phi_rate_deg": 152.53,
+          "phase_err_vs_pred_deg": 7.71,
+          "A_rot": 3.54049
+        },
+        {
+          "donor": "PCAWG:SP111000",
+          "n_mut_in_window": 114,
+          "R_nb": 2.204,
+          "phi_rate_deg": 149.86,
+          "phase_err_vs_pred_deg": 5.04,
+          "A_rot": 2.64677
+        },
+        {
+          "donor": "PCAWG:SP111074",
+          "n_mut_in_window": 113,
+          "R_nb": 1.467,
+          "phi_rate_deg": 164.36,
+          "phase_err_vs_pred_deg": 19.53,
+          "A_rot": 2.1696
+        },
+        {
+          "donor": "PCAWG:SP111164",
+          "n_mut_in_window": 112,
+          "R_nb": 0.942,
+          "phi_rate_deg": 79.48,
+          "phase_err_vs_pred_deg": -65.34,
+          "A_rot": 0.5738
+        },
+        {
+          "donor": "PCAWG:SP110865",
+          "n_mut_in_window": 110,
+          "R_nb": 2.551,
+          "phi_rate_deg": 141.04,
+          "phase_err_vs_pred_deg": -3.78,
+          "A_rot": 3.85823
+        },
+        {
+          "donor": "PCAWG:SP110863",
+          "n_mut_in_window": 106,
+          "R_nb": 0.994,
+          "phi_rate_deg": 123.37,
+          "phase_err_vs_pred_deg": -21.46,
+          "A_rot": 2.00337
+        },
+        {
+          "donor": "PCAWG:SP111024",
+          "n_mut_in_window": 103,
+          "R_nb": 2.755,
+          "phi_rate_deg": 173.31,
+          "phase_err_vs_pred_deg": 28.48,
+          "A_rot": 2.55371
+        },
+        {
+          "donor": "nonPCAWG:pfg180T",
+          "n_mut_in_window": 100,
+          "R_nb": 2.621,
+          "phi_rate_deg": 134.48,
+          "phase_err_vs_pred_deg": -10.34,
+          "A_rot": 2.75932
+        },
+        {
+          "donor": "PCAWG:SP111082",
+          "n_mut_in_window": 96,
+          "R_nb": 0.903,
+          "phi_rate_deg": 150.83,
+          "phase_err_vs_pred_deg": 6.0,
+          "A_rot": 2.44666
+        },
+        {
+          "donor": "nonPCAWG:pfg272T",
+          "n_mut_in_window": 94,
+          "R_nb": 4.522,
+          "phi_rate_deg": 147.49,
+          "phase_err_vs_pred_deg": 2.66,
+          "A_rot": 3.29728
+        },
+        {
+          "donor": "nonPCAWG:LP6007529-DNA_A01",
+          "n_mut_in_window": 93,
+          "R_nb": 1.481,
+          "phi_rate_deg": 135.25,
+          "phase_err_vs_pred_deg": -9.57,
+          "A_rot": 2.28336
+        },
+        {
+          "donor": "PCAWG:SP23500",
+          "n_mut_in_window": 91,
+          "R_nb": 3.348,
+          "phi_rate_deg": 114.82,
+          "phase_err_vs_pred_deg": -30.0,
+          "A_rot": 2.89804
+        },
+        {
+          "donor": "PCAWG:SP111056",
+          "n_mut_in_window": 89,
+          "R_nb": 4.025,
+          "phi_rate_deg": 132.09,
+          "phase_err_vs_pred_deg": -12.73,
+          "A_rot": 3.35782
+        },
+        {
+          "donor": "PCAWG:SP135345",
+          "n_mut_in_window": 89,
+          "R_nb": 1.069,
+          "phi_rate_deg": 164.83,
+          "phase_err_vs_pred_deg": 20.0,
+          "A_rot": 2.31009
+        },
+        {
+          "donor": "nonPCAWG:SS6003320",
+          "n_mut_in_window": 86,
+          "R_nb": 1.429,
+          "phi_rate_deg": 173.46,
+          "phase_err_vs_pred_deg": 28.63,
+          "A_rot": 2.30234
+        },
+        {
+          "donor": "PCAWG:SP111031",
+          "n_mut_in_window": 84,
+          "R_nb": 2.255,
+          "phi_rate_deg": 83.98,
+          "phase_err_vs_pred_deg": -60.84,
+          "A_rot": 1.22163
+        },
+        {
+          "donor": "PCAWG:SP110866",
+          "n_mut_in_window": 83,
+          "R_nb": 0.828,
+          "phi_rate_deg": 131.05,
+          "phase_err_vs_pred_deg": -13.77,
+          "A_rot": 3.12915
+        },
+        {
+          "donor": "PCAWG:SP135182",
+          "n_mut_in_window": 82,
+          "R_nb": 4.359,
+          "phi_rate_deg": 157.7,
+          "phase_err_vs_pred_deg": 12.88,
+          "A_rot": 3.14425
+        },
+        {
+          "donor": "PCAWG:SP111009",
+          "n_mut_in_window": 81,
+          "R_nb": 1.858,
+          "phi_rate_deg": 164.69,
+          "phase_err_vs_pred_deg": 19.86,
+          "A_rot": 2.20409
+        },
+        {
+          "donor": "nonPCAWG:pfg146T",
+          "n_mut_in_window": 77,
+          "R_nb": 1.034,
+          "phi_rate_deg": 99.58,
+          "phase_err_vs_pred_deg": -45.25,
+          "A_rot": 1.71089
+        },
+        {
+          "donor": "PCAWG:SP110853",
+          "n_mut_in_window": 75,
+          "R_nb": 2.892,
+          "phi_rate_deg": 131.32,
+          "phase_err_vs_pred_deg": -13.51,
+          "A_rot": 4.36379
+        },
+        {
+          "donor": "PCAWG:SP111170",
+          "n_mut_in_window": 74,
+          "R_nb": 0.708,
+          "phi_rate_deg": 148.49,
+          "phase_err_vs_pred_deg": 3.67,
+          "A_rot": 2.3051
+        },
+        {
+          "donor": "PCAWG:SP135186",
+          "n_mut_in_window": 73,
+          "R_nb": 3.257,
+          "phi_rate_deg": 151.92,
+          "phase_err_vs_pred_deg": 7.1,
+          "A_rot": 4.05925
+        },
+        {
+          "donor": "PCAWG:SP110842",
+          "n_mut_in_window": 72,
+          "R_nb": 0.615,
+          "phi_rate_deg": 111.3,
+          "phase_err_vs_pred_deg": -33.52,
+          "A_rot": 1.66896
+        },
+        {
+          "donor": "nonPCAWG:pfg108T",
+          "n_mut_in_window": 70,
+          "R_nb": 0.329,
+          "phi_rate_deg": 137.09,
+          "phase_err_vs_pred_deg": -7.73,
+          "A_rot": 2.14496
+        },
+        {
+          "donor": "PCAWG:SP110859",
+          "n_mut_in_window": 69,
+          "R_nb": 2.414,
+          "phi_rate_deg": 158.47,
+          "phase_err_vs_pred_deg": 13.65,
+          "A_rot": 3.68866
+        },
+        {
+          "donor": "PCAWG:SP111030",
+          "n_mut_in_window": 65,
+          "R_nb": 2.57,
+          "phi_rate_deg": 169.03,
+          "phase_err_vs_pred_deg": 24.21,
+          "A_rot": 2.40589
+        },
+        {
+          "donor": "nonPCAWG:SS6003129",
+          "n_mut_in_window": 65,
+          "R_nb": 3.212,
+          "phi_rate_deg": -164.22,
+          "phase_err_vs_pred_deg": 50.96,
+          "A_rot": 2.28524
+        },
+        {
+          "donor": "PCAWG:SP23496",
+          "n_mut_in_window": 61,
+          "R_nb": 0.748,
+          "phi_rate_deg": 139.8,
+          "phase_err_vs_pred_deg": -5.03,
+          "A_rot": 2.11686
+        },
+        {
+          "donor": "nonPCAWG:SS6003314",
+          "n_mut_in_window": 61,
+          "R_nb": 1.228,
+          "phi_rate_deg": 93.43,
+          "phase_err_vs_pred_deg": -51.39,
+          "A_rot": 1.52098
+        },
+        {
+          "donor": "PCAWG:SP135234",
+          "n_mut_in_window": 59,
+          "R_nb": 1.448,
+          "phi_rate_deg": 154.92,
+          "phase_err_vs_pred_deg": 10.1,
+          "A_rot": 2.80273
+        },
+        {
+          "donor": "nonPCAWG:pfg054T",
+          "n_mut_in_window": 59,
+          "R_nb": 0.574,
+          "phi_rate_deg": 137.93,
+          "phase_err_vs_pred_deg": -6.89,
+          "A_rot": 2.20593
+        },
+        {
+          "donor": "PCAWG:SP111017",
+          "n_mut_in_window": 58,
+          "R_nb": 2.375,
+          "phi_rate_deg": 147.37,
+          "phase_err_vs_pred_deg": 2.55,
+          "A_rot": 2.42912
+        },
+        {
+          "donor": "PCAWG:SP111119",
+          "n_mut_in_window": 58,
+          "R_nb": 1.178,
+          "phi_rate_deg": 162.22,
+          "phase_err_vs_pred_deg": 17.4,
+          "A_rot": 2.75902
+        },
+        {
+          "donor": "nonPCAWG:pfg008T",
+          "n_mut_in_window": 58,
+          "R_nb": 0.561,
+          "phi_rate_deg": 133.62,
+          "phase_err_vs_pred_deg": -11.2,
+          "A_rot": 2.38307
+        },
+        {
+          "donor": "PCAWG:SP111075",
+          "n_mut_in_window": 56,
+          "R_nb": 1.717,
+          "phi_rate_deg": 148.49,
+          "phase_err_vs_pred_deg": 3.66,
+          "A_rot": 3.50611
+        },
+        {
+          "donor": "PCAWG:SP124295",
+          "n_mut_in_window": 56,
+          "R_nb": 2.839,
+          "phi_rate_deg": 163.64,
+          "phase_err_vs_pred_deg": 18.82,
+          "A_rot": 6.00698
+        },
+        {
+          "donor": "nonPCAWG:pfg060T",
+          "n_mut_in_window": 55,
+          "R_nb": 2.616,
+          "phi_rate_deg": 157.79,
+          "phase_err_vs_pred_deg": 12.97,
+          "A_rot": 3.59307
+        },
+        {
+          "donor": "PCAWG:SP135230",
+          "n_mut_in_window": 54,
+          "R_nb": 0.445,
+          "phi_rate_deg": -156.4,
+          "phase_err_vs_pred_deg": 58.78,
+          "A_rot": 1.0446
+        },
+        {
+          "donor": "nonPCAWG:pfg116T",
+          "n_mut_in_window": 53,
+          "R_nb": 2.474,
+          "phi_rate_deg": 146.4,
+          "phase_err_vs_pred_deg": 1.57,
+          "A_rot": 3.88193
+        },
+        {
+          "donor": "PCAWG:SP59368",
+          "n_mut_in_window": 52,
+          "R_nb": 4.399,
+          "phi_rate_deg": 123.75,
+          "phase_err_vs_pred_deg": -21.07,
+          "A_rot": 3.71133
+        },
+        {
+          "donor": "PCAWG:SP111099",
+          "n_mut_in_window": 51,
+          "R_nb": 1.478,
+          "phi_rate_deg": 149.17,
+          "phase_err_vs_pred_deg": 4.34,
+          "A_rot": 3.598
+        },
+        {
+          "donor": "nonPCAWG:pfg030T",
+          "n_mut_in_window": 51,
+          "R_nb": 1.409,
+          "phi_rate_deg": 135.18,
+          "phase_err_vs_pred_deg": -9.64,
+          "A_rot": 2.82627
+        },
+        {
+          "donor": "nonPCAWG:pfg076T",
+          "n_mut_in_window": 50,
+          "R_nb": 0.763,
+          "phi_rate_deg": 125.45,
+          "phase_err_vs_pred_deg": -19.37,
+          "A_rot": 2.52084
+        }
+      ]
+    },
+    "SBS17b_GSE36979_mnase_descriptive": {
+      "arm": "SBS17b_GSE36979_mnase_DESC",
+      "gating": false,
+      "n_donors_active_in_window": 282,
+      "n_mut_in_window_obs": 53239,
+      "shifted_in_window_mut_count_mean": 36913.2,
+      "shifted_in_window_mut_count_p05_p95": [
+        36627,
+        37205
+      ],
+      "obs_to_shift_mut_ratio": 1.4423,
+      "P_star_bp": 10.2415,
+      "S1_mut_max_ON": 3.857876,
+      "R_nb_S1_mut": 69.427,
+      "Delta_nb_S1_mut": 3.802309,
+      "Delta_nb_donor_boot95_ci": [
+        3.353154,
+        4.240584
+      ],
+      "p_FWER_block_shift_1000": 0.001,
+      "phi_dyad_WW_deg": 179.72,
+      "phi_pred_off_dyad_deg": 179.38,
+      "phi_pred_all_dev_deg": 179.34,
+      "phi_rate_deg": 177.26,
+      "phase_err_off_dyad_deg": -2.12,
+      "phase_err_all_dev_deg": -2.08,
+      "A_rot_off_dyad": 1.950307,
+      "A_rot_donor_boot95_ci": [
+        1.833214,
+        2.057509
+      ],
+      "A_rot_all_dev": 1.950356,
+      "criteria_numeric": {
+        "i_block_shift_p_le_005": true,
+        "ii_Rnb_ge2_and_DeltaNb_lo95_gt0": true,
+        "iii_phase_err_le_30deg": true,
+        "iv_Arot_lo95_gt0": true,
+        "all_numeric_i_to_iv_pass": true
+      },
+      "per_donor_descriptive": [
+        {
+          "donor": "PCAWG:SP111175",
+          "n_mut_in_window": 2597,
+          "R_nb": 52.727,
+          "phi_rate_deg": 172.04,
+          "phase_err_vs_pred_deg": -7.35,
+          "A_rot": 2.33882
+        },
+        {
+          "donor": "PCAWG:SP111113",
+          "n_mut_in_window": 1770,
+          "R_nb": 11.719,
+          "phi_rate_deg": -172.06,
+          "phase_err_vs_pred_deg": 8.55,
+          "A_rot": 1.95546
+        },
+        {
+          "donor": "PCAWG:SP111058",
+          "n_mut_in_window": 1622,
+          "R_nb": 12.017,
+          "phi_rate_deg": -178.06,
+          "phase_err_vs_pred_deg": 2.56,
+          "A_rot": 2.07217
+        },
+        {
+          "donor": "nonPCAWG:pfg043T",
+          "n_mut_in_window": 1458,
+          "R_nb": 2.451,
+          "phi_rate_deg": -172.14,
+          "phase_err_vs_pred_deg": 8.47,
+          "A_rot": 0.84282
+        },
+        {
+          "donor": "PCAWG:SP111173",
+          "n_mut_in_window": 1332,
+          "R_nb": 20.498,
+          "phi_rate_deg": -176.81,
+          "phase_err_vs_pred_deg": 3.81,
+          "A_rot": 1.84008
+        },
+        {
+          "donor": "PCAWG:SP111066",
+          "n_mut_in_window": 1326,
+          "R_nb": 12.866,
+          "phi_rate_deg": 170.63,
+          "phase_err_vs_pred_deg": -8.76,
+          "A_rot": 2.13456
+        },
+        {
+          "donor": "PCAWG:SP23502",
+          "n_mut_in_window": 1206,
+          "R_nb": 6.085,
+          "phi_rate_deg": 176.06,
+          "phase_err_vs_pred_deg": -3.33,
+          "A_rot": 1.87981
+        },
+        {
+          "donor": "PCAWG:SP116668",
+          "n_mut_in_window": 1090,
+          "R_nb": 6.072,
+          "phi_rate_deg": -168.28,
+          "phase_err_vs_pred_deg": 12.33,
+          "A_rot": 1.36225
+        },
+        {
+          "donor": "nonPCAWG:pfg160T",
+          "n_mut_in_window": 1078,
+          "R_nb": 13.808,
+          "phi_rate_deg": 165.26,
+          "phase_err_vs_pred_deg": -14.12,
+          "A_rot": 2.13679
+        },
+        {
+          "donor": "PCAWG:SP111001",
+          "n_mut_in_window": 1067,
+          "R_nb": 10.243,
+          "phi_rate_deg": 171.43,
+          "phase_err_vs_pred_deg": -7.95,
+          "A_rot": 2.52319
+        },
+        {
+          "donor": "nonPCAWG:SS6003121",
+          "n_mut_in_window": 1054,
+          "R_nb": 22.878,
+          "phi_rate_deg": 175.33,
+          "phase_err_vs_pred_deg": -4.05,
+          "A_rot": 2.7118
+        },
+        {
+          "donor": "PCAWG:SP111026",
+          "n_mut_in_window": 911,
+          "R_nb": 18.466,
+          "phi_rate_deg": 157.33,
+          "phase_err_vs_pred_deg": -22.05,
+          "A_rot": 2.25688
+        },
+        {
+          "donor": "nonPCAWG:LP6005500-DNA_E02",
+          "n_mut_in_window": 861,
+          "R_nb": 5.233,
+          "phi_rate_deg": 172.79,
+          "phase_err_vs_pred_deg": -6.59,
+          "A_rot": 1.59168
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_B03",
+          "n_mut_in_window": 823,
+          "R_nb": 6.023,
+          "phi_rate_deg": -171.45,
+          "phase_err_vs_pred_deg": 9.16,
+          "A_rot": 1.7995
+        },
+        {
+          "donor": "PCAWG:SP111043",
+          "n_mut_in_window": 798,
+          "R_nb": 8.103,
+          "phi_rate_deg": 175.64,
+          "phase_err_vs_pred_deg": -3.74,
+          "A_rot": 2.56828
+        },
+        {
+          "donor": "nonPCAWG:pfg059T",
+          "n_mut_in_window": 796,
+          "R_nb": 18.607,
+          "phi_rate_deg": -174.24,
+          "phase_err_vs_pred_deg": 6.38,
+          "A_rot": 2.33395
+        },
+        {
+          "donor": "PCAWG:SP111011",
+          "n_mut_in_window": 779,
+          "R_nb": 7.803,
+          "phi_rate_deg": 177.9,
+          "phase_err_vs_pred_deg": -1.48,
+          "A_rot": 1.68021
+        },
+        {
+          "donor": "PCAWG:SP111091",
+          "n_mut_in_window": 775,
+          "R_nb": 9.645,
+          "phi_rate_deg": 176.7,
+          "phase_err_vs_pred_deg": -2.68,
+          "A_rot": 2.52595
+        },
+        {
+          "donor": "PCAWG:SP111114",
+          "n_mut_in_window": 759,
+          "R_nb": 7.621,
+          "phi_rate_deg": 172.44,
+          "phase_err_vs_pred_deg": -6.94,
+          "A_rot": 1.99507
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_C04",
+          "n_mut_in_window": 688,
+          "R_nb": 9.372,
+          "phi_rate_deg": 175.8,
+          "phase_err_vs_pred_deg": -3.58,
+          "A_rot": 2.26059
+        },
+        {
+          "donor": "PCAWG:SP135425",
+          "n_mut_in_window": 669,
+          "R_nb": 16.418,
+          "phi_rate_deg": -174.15,
+          "phase_err_vs_pred_deg": 6.46,
+          "A_rot": 1.80124
+        },
+        {
+          "donor": "PCAWG:SP110860",
+          "n_mut_in_window": 644,
+          "R_nb": 8.868,
+          "phi_rate_deg": -179.1,
+          "phase_err_vs_pred_deg": 1.52,
+          "A_rot": 1.75257
+        },
+        {
+          "donor": "nonPCAWG:SS6003317",
+          "n_mut_in_window": 643,
+          "R_nb": 2.726,
+          "phi_rate_deg": 168.22,
+          "phase_err_vs_pred_deg": -11.16,
+          "A_rot": 1.45672
+        },
+        {
+          "donor": "PCAWG:SP110845",
+          "n_mut_in_window": 627,
+          "R_nb": 14.906,
+          "phi_rate_deg": 169.87,
+          "phase_err_vs_pred_deg": -9.51,
+          "A_rot": 2.49212
+        },
+        {
+          "donor": "nonPCAWG:pfg092T",
+          "n_mut_in_window": 596,
+          "R_nb": 5.897,
+          "phi_rate_deg": 179.18,
+          "phase_err_vs_pred_deg": -0.2,
+          "A_rot": 2.53817
+        },
+        {
+          "donor": "PCAWG:SP111054",
+          "n_mut_in_window": 532,
+          "R_nb": 4.149,
+          "phi_rate_deg": 164.68,
+          "phase_err_vs_pred_deg": -14.7,
+          "A_rot": 2.17364
+        },
+        {
+          "donor": "PCAWG:SP111086",
+          "n_mut_in_window": 514,
+          "R_nb": 11.726,
+          "phi_rate_deg": 169.87,
+          "phase_err_vs_pred_deg": -9.51,
+          "A_rot": 2.12903
+        },
+        {
+          "donor": "nonPCAWG:LP6005935-DNA_G01",
+          "n_mut_in_window": 514,
+          "R_nb": 5.752,
+          "phi_rate_deg": -173.29,
+          "phase_err_vs_pred_deg": 7.33,
+          "A_rot": 2.14248
+        },
+        {
+          "donor": "PCAWG:SP111019",
+          "n_mut_in_window": 480,
+          "R_nb": 8.23,
+          "phi_rate_deg": 159.35,
+          "phase_err_vs_pred_deg": -20.04,
+          "A_rot": 1.55981
+        },
+        {
+          "donor": "PCAWG:SP110863",
+          "n_mut_in_window": 470,
+          "R_nb": 3.896,
+          "phi_rate_deg": -159.34,
+          "phase_err_vs_pred_deg": 21.28,
+          "A_rot": 1.55921
+        },
+        {
+          "donor": "PCAWG:SP111166",
+          "n_mut_in_window": 461,
+          "R_nb": 3.745,
+          "phi_rate_deg": -149.68,
+          "phase_err_vs_pred_deg": 30.93,
+          "A_rot": 0.87165
+        },
+        {
+          "donor": "PCAWG:SP110855",
+          "n_mut_in_window": 456,
+          "R_nb": 4.705,
+          "phi_rate_deg": -169.98,
+          "phase_err_vs_pred_deg": 10.64,
+          "A_rot": 1.4862
+        },
+        {
+          "donor": "nonPCAWG:PD24333a",
+          "n_mut_in_window": 450,
+          "R_nb": 5.184,
+          "phi_rate_deg": -165.9,
+          "phase_err_vs_pred_deg": 14.72,
+          "A_rot": 1.82229
+        },
+        {
+          "donor": "PCAWG:SP111077",
+          "n_mut_in_window": 447,
+          "R_nb": 4.337,
+          "phi_rate_deg": 165.38,
+          "phase_err_vs_pred_deg": -14.01,
+          "A_rot": 2.07738
+        },
+        {
+          "donor": "PCAWG:SP111164",
+          "n_mut_in_window": 429,
+          "R_nb": 5.169,
+          "phi_rate_deg": -157.32,
+          "phase_err_vs_pred_deg": 23.3,
+          "A_rot": 1.44626
+        },
+        {
+          "donor": "PCAWG:SP111056",
+          "n_mut_in_window": 425,
+          "R_nb": 8.785,
+          "phi_rate_deg": 165.59,
+          "phase_err_vs_pred_deg": -13.79,
+          "A_rot": 3.02605
+        },
+        {
+          "donor": "PCAWG:SP110865",
+          "n_mut_in_window": 420,
+          "R_nb": 5.119,
+          "phi_rate_deg": 170.22,
+          "phase_err_vs_pred_deg": -9.17,
+          "A_rot": 2.3864
+        },
+        {
+          "donor": "PCAWG:SP111000",
+          "n_mut_in_window": 417,
+          "R_nb": 4.653,
+          "phi_rate_deg": -167.04,
+          "phase_err_vs_pred_deg": 13.58,
+          "A_rot": 1.63154
+        },
+        {
+          "donor": "PCAWG:SP111074",
+          "n_mut_in_window": 417,
+          "R_nb": 2.295,
+          "phi_rate_deg": -174.99,
+          "phase_err_vs_pred_deg": 5.62,
+          "A_rot": 1.93696
+        },
+        {
+          "donor": "PCAWG:SP111024",
+          "n_mut_in_window": 403,
+          "R_nb": 4.192,
+          "phi_rate_deg": 169.7,
+          "phase_err_vs_pred_deg": -9.68,
+          "A_rot": 1.94844
+        },
+        {
+          "donor": "PCAWG:SP135345",
+          "n_mut_in_window": 360,
+          "R_nb": 1.514,
+          "phi_rate_deg": -124.65,
+          "phase_err_vs_pred_deg": 55.96,
+          "A_rot": 0.70399
+        },
+        {
+          "donor": "nonPCAWG:pfg180T",
+          "n_mut_in_window": 360,
+          "R_nb": 4.226,
+          "phi_rate_deg": 139.55,
+          "phase_err_vs_pred_deg": -39.83,
+          "A_rot": 1.84003
+        },
+        {
+          "donor": "nonPCAWG:pfg146T",
+          "n_mut_in_window": 355,
+          "R_nb": 2.741,
+          "phi_rate_deg": 175.64,
+          "phase_err_vs_pred_deg": -3.74,
+          "A_rot": 2.44602
+        },
+        {
+          "donor": "PCAWG:SP111009",
+          "n_mut_in_window": 343,
+          "R_nb": 4.205,
+          "phi_rate_deg": 175.12,
+          "phase_err_vs_pred_deg": -4.26,
+          "A_rot": 1.91368
+        },
+        {
+          "donor": "PCAWG:SP111082",
+          "n_mut_in_window": 337,
+          "R_nb": 5.246,
+          "phi_rate_deg": 166.48,
+          "phase_err_vs_pred_deg": -12.9,
+          "A_rot": 2.23854
+        },
+        {
+          "donor": "PCAWG:SP111031",
+          "n_mut_in_window": 319,
+          "R_nb": 2.619,
+          "phi_rate_deg": -166.23,
+          "phase_err_vs_pred_deg": 14.38,
+          "A_rot": 1.30609
+        },
+        {
+          "donor": "PCAWG:SP111170",
+          "n_mut_in_window": 316,
+          "R_nb": 5.747,
+          "phi_rate_deg": 163.26,
+          "phase_err_vs_pred_deg": -16.12,
+          "A_rot": 2.58601
+        },
+        {
+          "donor": "PCAWG:SP23500",
+          "n_mut_in_window": 304,
+          "R_nb": 4.68,
+          "phi_rate_deg": -173.52,
+          "phase_err_vs_pred_deg": 7.09,
+          "A_rot": 2.00756
+        },
+        {
+          "donor": "PCAWG:SP135182",
+          "n_mut_in_window": 300,
+          "R_nb": 3.954,
+          "phi_rate_deg": 169.17,
+          "phase_err_vs_pred_deg": -10.21,
+          "A_rot": 1.4874
+        },
+        {
+          "donor": "nonPCAWG:pfg272T",
+          "n_mut_in_window": 300,
+          "R_nb": 1.791,
+          "phi_rate_deg": 171.66,
+          "phase_err_vs_pred_deg": -7.72,
+          "A_rot": 2.19347
+        },
+        {
+          "donor": "PCAWG:SP111017",
+          "n_mut_in_window": 290,
+          "R_nb": 0.56,
+          "phi_rate_deg": 171.84,
+          "phase_err_vs_pred_deg": -7.54,
+          "A_rot": 0.59825
+        },
+        {
+          "donor": "PCAWG:SP110866",
+          "n_mut_in_window": 276,
+          "R_nb": 6.142,
+          "phi_rate_deg": 167.67,
+          "phase_err_vs_pred_deg": -11.71,
+          "A_rot": 2.262
+        },
+        {
+          "donor": "PCAWG:SP111119",
+          "n_mut_in_window": 273,
+          "R_nb": 0.664,
+          "phi_rate_deg": 179.63,
+          "phase_err_vs_pred_deg": 0.25,
+          "A_rot": 1.33603
+        },
+        {
+          "donor": "nonPCAWG:SS6003320",
+          "n_mut_in_window": 271,
+          "R_nb": 5.318,
+          "phi_rate_deg": -173.4,
+          "phase_err_vs_pred_deg": 7.21,
+          "A_rot": 2.4807
+        },
+        {
+          "donor": "nonPCAWG:SS6003314",
+          "n_mut_in_window": 270,
+          "R_nb": 4.684,
+          "phi_rate_deg": -174.38,
+          "phase_err_vs_pred_deg": 6.24,
+          "A_rot": 2.15274
+        },
+        {
+          "donor": "nonPCAWG:pfg108T",
+          "n_mut_in_window": 265,
+          "R_nb": 1.163,
+          "phi_rate_deg": 157.0,
+          "phase_err_vs_pred_deg": -22.39,
+          "A_rot": 1.04097
+        },
+        {
+          "donor": "PCAWG:SP110859",
+          "n_mut_in_window": 264,
+          "R_nb": 1.842,
+          "phi_rate_deg": 177.18,
+          "phase_err_vs_pred_deg": -2.21,
+          "A_rot": 2.1963
+        },
+        {
+          "donor": "PCAWG:SP110842",
+          "n_mut_in_window": 263,
+          "R_nb": 3.579,
+          "phi_rate_deg": -159.47,
+          "phase_err_vs_pred_deg": 21.14,
+          "A_rot": 1.86371
+        },
+        {
+          "donor": "nonPCAWG:LP6007529-DNA_A01",
+          "n_mut_in_window": 263,
+          "R_nb": 1.9,
+          "phi_rate_deg": -160.21,
+          "phase_err_vs_pred_deg": 20.41,
+          "A_rot": 1.60138
+        },
+        {
+          "donor": "nonPCAWG:SS6003129",
+          "n_mut_in_window": 263,
+          "R_nb": 2.897,
+          "phi_rate_deg": 169.1,
+          "phase_err_vs_pred_deg": -10.28,
+          "A_rot": 2.22675
+        },
+        {
+          "donor": "nonPCAWG:pfg054T",
+          "n_mut_in_window": 260,
+          "R_nb": 4.591,
+          "phi_rate_deg": -162.66,
+          "phase_err_vs_pred_deg": 17.96,
+          "A_rot": 1.91464
+        },
+        {
+          "donor": "PCAWG:SP111030",
+          "n_mut_in_window": 257,
+          "R_nb": 2.988,
+          "phi_rate_deg": -163.24,
+          "phase_err_vs_pred_deg": 17.38,
+          "A_rot": 1.67407
+        },
+        {
+          "donor": "PCAWG:SP124295",
+          "n_mut_in_window": 241,
+          "R_nb": 3.156,
+          "phi_rate_deg": -171.48,
+          "phase_err_vs_pred_deg": 9.14,
+          "A_rot": 2.14511
+        },
+        {
+          "donor": "PCAWG:SP135234",
+          "n_mut_in_window": 241,
+          "R_nb": 2.586,
+          "phi_rate_deg": -166.09,
+          "phase_err_vs_pred_deg": 14.53,
+          "A_rot": 1.81567
+        },
+        {
+          "donor": "PCAWG:SP59304",
+          "n_mut_in_window": 237,
+          "R_nb": 0.458,
+          "phi_rate_deg": 177.41,
+          "phase_err_vs_pred_deg": -1.98,
+          "A_rot": 0.98985
+        },
+        {
+          "donor": "PCAWG:SP135186",
+          "n_mut_in_window": 236,
+          "R_nb": 10.208,
+          "phi_rate_deg": -168.97,
+          "phase_err_vs_pred_deg": 11.65,
+          "A_rot": 2.37681
+        },
+        {
+          "donor": "PCAWG:SP110853",
+          "n_mut_in_window": 234,
+          "R_nb": 3.969,
+          "phi_rate_deg": 165.15,
+          "phase_err_vs_pred_deg": -14.24,
+          "A_rot": 2.24984
+        },
+        {
+          "donor": "PCAWG:SP111095",
+          "n_mut_in_window": 225,
+          "R_nb": 2.292,
+          "phi_rate_deg": 168.1,
+          "phase_err_vs_pred_deg": -11.28,
+          "A_rot": 1.80322
+        },
+        {
+          "donor": "PCAWG:SP111035",
+          "n_mut_in_window": 215,
+          "R_nb": 1.176,
+          "phi_rate_deg": -153.74,
+          "phase_err_vs_pred_deg": 26.88,
+          "A_rot": 1.62295
+        },
+        {
+          "donor": "PCAWG:SP135230",
+          "n_mut_in_window": 215,
+          "R_nb": 2.494,
+          "phi_rate_deg": 164.91,
+          "phase_err_vs_pred_deg": -14.47,
+          "A_rot": 1.77782
+        },
+        {
+          "donor": "PCAWG:SP23496",
+          "n_mut_in_window": 208,
+          "R_nb": 5.317,
+          "phi_rate_deg": 173.19,
+          "phase_err_vs_pred_deg": -6.2,
+          "A_rot": 1.65424
+        },
+        {
+          "donor": "PCAWG:SP59368",
+          "n_mut_in_window": 204,
+          "R_nb": 3.055,
+          "phi_rate_deg": 160.98,
+          "phase_err_vs_pred_deg": -18.4,
+          "A_rot": 2.47334
+        },
+        {
+          "donor": "nonPCAWG:pfg008T",
+          "n_mut_in_window": 200,
+          "R_nb": 0.547,
+          "phi_rate_deg": 129.07,
+          "phase_err_vs_pred_deg": -50.31,
+          "A_rot": 0.48187
+        },
+        {
+          "donor": "PCAWG:SP116697",
+          "n_mut_in_window": 199,
+          "R_nb": 1.013,
+          "phi_rate_deg": -169.43,
+          "phase_err_vs_pred_deg": 11.19,
+          "A_rot": 0.93021
+        },
+        {
+          "donor": "nonPCAWG:pfg060T",
+          "n_mut_in_window": 196,
+          "R_nb": 4.307,
+          "phi_rate_deg": 173.96,
+          "phase_err_vs_pred_deg": -5.43,
+          "A_rot": 3.50779
+        },
+        {
+          "donor": "nonPCAWG:pfg123T",
+          "n_mut_in_window": 192,
+          "R_nb": 1.437,
+          "phi_rate_deg": -177.52,
+          "phase_err_vs_pred_deg": 3.09,
+          "A_rot": 1.87085
+        },
+        {
+          "donor": "nonPCAWG:pfg116T",
+          "n_mut_in_window": 191,
+          "R_nb": 2.031,
+          "phi_rate_deg": -177.82,
+          "phase_err_vs_pred_deg": 2.79,
+          "A_rot": 1.9056
+        },
+        {
+          "donor": "nonPCAWG:pfg119T",
+          "n_mut_in_window": 191,
+          "R_nb": 3.709,
+          "phi_rate_deg": 159.74,
+          "phase_err_vs_pred_deg": -19.65,
+          "A_rot": 2.32866
+        },
+        {
+          "donor": "nonPCAWG:pfg062T",
+          "n_mut_in_window": 186,
+          "R_nb": 0.407,
+          "phi_rate_deg": 165.99,
+          "phase_err_vs_pred_deg": -13.39,
+          "A_rot": 0.77743
+        },
+        {
+          "donor": "PCAWG:SP111075",
+          "n_mut_in_window": 185,
+          "R_nb": 3.428,
+          "phi_rate_deg": 163.89,
+          "phase_err_vs_pred_deg": -15.49,
+          "A_rot": 2.36043
+        },
+        {
+          "donor": "nonPCAWG:8035603",
+          "n_mut_in_window": 184,
+          "R_nb": 2.244,
+          "phi_rate_deg": 157.42,
+          "phase_err_vs_pred_deg": -21.96,
+          "A_rot": 2.23742
+        },
+        {
+          "donor": "nonPCAWG:pfg076T",
+          "n_mut_in_window": 180,
+          "R_nb": 8.195,
+          "phi_rate_deg": -177.75,
+          "phase_err_vs_pred_deg": 2.87,
+          "A_rot": 3.01639
+        },
+        {
+          "donor": "PCAWG:SP110849",
+          "n_mut_in_window": 175,
+          "R_nb": 2.873,
+          "phi_rate_deg": 168.39,
+          "phase_err_vs_pred_deg": -11.0,
+          "A_rot": 2.72034
+        },
+        {
+          "donor": "PCAWG:SP111088",
+          "n_mut_in_window": 175,
+          "R_nb": 1.801,
+          "phi_rate_deg": 168.39,
+          "phase_err_vs_pred_deg": -10.99,
+          "A_rot": 2.55734
+        },
+        {
+          "donor": "PCAWG:SP111117",
+          "n_mut_in_window": 174,
+          "R_nb": 0.948,
+          "phi_rate_deg": -167.46,
+          "phase_err_vs_pred_deg": 13.16,
+          "A_rot": 1.02376
+        },
+        {
+          "donor": "PCAWG:SP111038",
+          "n_mut_in_window": 173,
+          "R_nb": 2.263,
+          "phi_rate_deg": -168.22,
+          "phase_err_vs_pred_deg": 12.4,
+          "A_rot": 2.91767
+        },
+        {
+          "donor": "PCAWG:SP111099",
+          "n_mut_in_window": 168,
+          "R_nb": 0.806,
+          "phi_rate_deg": -142.33,
+          "phase_err_vs_pred_deg": 38.29,
+          "A_rot": 0.97672
+        },
+        {
+          "donor": "nonPCAWG:pfg030T",
+          "n_mut_in_window": 168,
+          "R_nb": 2.477,
+          "phi_rate_deg": -171.78,
+          "phase_err_vs_pred_deg": 8.84,
+          "A_rot": 2.20271
+        },
+        {
+          "donor": "PCAWG:SP111069",
+          "n_mut_in_window": 159,
+          "R_nb": 5.6,
+          "phi_rate_deg": 144.41,
+          "phase_err_vs_pred_deg": -34.97,
+          "A_rot": 2.10477
+        },
+        {
+          "donor": "PCAWG:SP111006",
+          "n_mut_in_window": 157,
+          "R_nb": 2.459,
+          "phi_rate_deg": -170.05,
+          "phase_err_vs_pred_deg": 10.57,
+          "A_rot": 2.29416
+        },
+        {
+          "donor": "PCAWG:SP111014",
+          "n_mut_in_window": 151,
+          "R_nb": 0.862,
+          "phi_rate_deg": -161.77,
+          "phase_err_vs_pred_deg": 18.85,
+          "A_rot": 1.56407
+        },
+        {
+          "donor": "PCAWG:SP111015",
+          "n_mut_in_window": 147,
+          "R_nb": 8.832,
+          "phi_rate_deg": 162.86,
+          "phase_err_vs_pred_deg": -16.53,
+          "A_rot": 3.12639
+        },
+        {
+          "donor": "nonPCAWG:pfg089T",
+          "n_mut_in_window": 145,
+          "R_nb": 0.875,
+          "phi_rate_deg": 156.5,
+          "phase_err_vs_pred_deg": -22.88,
+          "A_rot": 1.52891
+        },
+        {
+          "donor": "PCAWG:SP135393",
+          "n_mut_in_window": 142,
+          "R_nb": 3.149,
+          "phi_rate_deg": -174.59,
+          "phase_err_vs_pred_deg": 6.02,
+          "A_rot": 2.55026
+        },
+        {
+          "donor": "nonPCAWG:pfg072T",
+          "n_mut_in_window": 137,
+          "R_nb": 1.935,
+          "phi_rate_deg": 159.59,
+          "phase_err_vs_pred_deg": -19.79,
+          "A_rot": 1.84011
+        },
+        {
+          "donor": "PCAWG:SP111092",
+          "n_mut_in_window": 135,
+          "R_nb": 3.215,
+          "phi_rate_deg": -170.99,
+          "phase_err_vs_pred_deg": 9.63,
+          "A_rot": 2.68166
+        },
+        {
+          "donor": "PCAWG:SP76915",
+          "n_mut_in_window": 135,
+          "R_nb": 4.166,
+          "phi_rate_deg": -175.66,
+          "phase_err_vs_pred_deg": 4.95,
+          "A_rot": 3.39039
+        },
+        {
+          "donor": "PCAWG:SP59452",
+          "n_mut_in_window": 133,
+          "R_nb": 0.607,
+          "phi_rate_deg": -151.52,
+          "phase_err_vs_pred_deg": 29.1,
+          "A_rot": 1.77934
+        },
+        {
+          "donor": "PCAWG:SP125732",
+          "n_mut_in_window": 131,
+          "R_nb": 0.763,
+          "phi_rate_deg": 126.21,
+          "phase_err_vs_pred_deg": -53.17,
+          "A_rot": 0.67337
+        },
+        {
+          "donor": "PCAWG:SP111094",
+          "n_mut_in_window": 130,
+          "R_nb": 1.255,
+          "phi_rate_deg": 157.34,
+          "phase_err_vs_pred_deg": -22.04,
+          "A_rot": 1.81216
+        },
+        {
+          "donor": "nonPCAWG:pfg120T",
+          "n_mut_in_window": 129,
+          "R_nb": 2.578,
+          "phi_rate_deg": 178.96,
+          "phase_err_vs_pred_deg": -0.43,
+          "A_rot": 1.6114
+        },
+        {
+          "donor": "PCAWG:SP111112",
+          "n_mut_in_window": 127,
+          "R_nb": 3.3,
+          "phi_rate_deg": 172.26,
+          "phase_err_vs_pred_deg": -7.12,
+          "A_rot": 2.7149
+        },
+        {
+          "donor": "PCAWG:SP118048",
+          "n_mut_in_window": 126,
+          "R_nb": 1.642,
+          "phi_rate_deg": -172.31,
+          "phase_err_vs_pred_deg": 8.31,
+          "A_rot": 2.17602
+        },
+        {
+          "donor": "nonPCAWG:pfg144T",
+          "n_mut_in_window": 125,
+          "R_nb": 0.452,
+          "phi_rate_deg": 175.52,
+          "phase_err_vs_pred_deg": -3.86,
+          "A_rot": 1.22605
+        },
+        {
+          "donor": "PCAWG:SP135420",
+          "n_mut_in_window": 122,
+          "R_nb": 1.628,
+          "phi_rate_deg": -163.94,
+          "phase_err_vs_pred_deg": 16.68,
+          "A_rot": 2.17085
+        },
+        {
+          "donor": "PCAWG:SP111096",
+          "n_mut_in_window": 119,
+          "R_nb": 1.802,
+          "phi_rate_deg": 173.51,
+          "phase_err_vs_pred_deg": -5.87,
+          "A_rot": 3.40977
+        },
+        {
+          "donor": "PCAWG:SP111049",
+          "n_mut_in_window": 118,
+          "R_nb": 5.51,
+          "phi_rate_deg": 167.65,
+          "phase_err_vs_pred_deg": -11.73,
+          "A_rot": 2.51374
+        },
+        {
+          "donor": "PCAWG:SP135335",
+          "n_mut_in_window": 112,
+          "R_nb": 0.477,
+          "phi_rate_deg": -179.01,
+          "phase_err_vs_pred_deg": 1.61,
+          "A_rot": 1.61029
+        },
+        {
+          "donor": "PCAWG:SP135188",
+          "n_mut_in_window": 109,
+          "R_nb": 1.222,
+          "phi_rate_deg": -141.88,
+          "phase_err_vs_pred_deg": 38.74,
+          "A_rot": 1.69979
+        },
+        {
+          "donor": "PCAWG:SP111061",
+          "n_mut_in_window": 107,
+          "R_nb": 1.065,
+          "phi_rate_deg": -135.5,
+          "phase_err_vs_pred_deg": 45.11,
+          "A_rot": 1.90589
+        },
+        {
+          "donor": "nonPCAWG:pfg073T",
+          "n_mut_in_window": 106,
+          "R_nb": 0.69,
+          "phi_rate_deg": -148.79,
+          "phase_err_vs_pred_deg": 31.83,
+          "A_rot": 1.25834
+        },
+        {
+          "donor": "nonPCAWG:pfg182T",
+          "n_mut_in_window": 106,
+          "R_nb": 2.584,
+          "phi_rate_deg": 159.72,
+          "phase_err_vs_pred_deg": -19.66,
+          "A_rot": 2.97472
+        },
+        {
+          "donor": "nonPCAWG:pfg344T",
+          "n_mut_in_window": 104,
+          "R_nb": 0.127,
+          "phi_rate_deg": -144.34,
+          "phase_err_vs_pred_deg": 36.27,
+          "A_rot": 0.49248
+        },
+        {
+          "donor": "PCAWG:SP110861",
+          "n_mut_in_window": 103,
+          "R_nb": 2.638,
+          "phi_rate_deg": -178.15,
+          "phase_err_vs_pred_deg": 2.47,
+          "A_rot": 2.21812
+        },
+        {
+          "donor": "PCAWG:SP111033",
+          "n_mut_in_window": 102,
+          "R_nb": 0.939,
+          "phi_rate_deg": -156.07,
+          "phase_err_vs_pred_deg": 24.55,
+          "A_rot": 1.50259
+        },
+        {
+          "donor": "PCAWG:SP111116",
+          "n_mut_in_window": 102,
+          "R_nb": 1.26,
+          "phi_rate_deg": -157.58,
+          "phase_err_vs_pred_deg": 23.03,
+          "A_rot": 2.5005
+        },
+        {
+          "donor": "nonPCAWG:pfg373T",
+          "n_mut_in_window": 102,
+          "R_nb": 1.001,
+          "phi_rate_deg": 166.54,
+          "phase_err_vs_pred_deg": -12.85,
+          "A_rot": 2.08884
+        },
+        {
+          "donor": "PCAWG:SP23498",
+          "n_mut_in_window": 101,
+          "R_nb": 2.073,
+          "phi_rate_deg": 169.73,
+          "phase_err_vs_pred_deg": -9.65,
+          "A_rot": 1.67818
+        },
+        {
+          "donor": "nonPCAWG:SS6003302",
+          "n_mut_in_window": 101,
+          "R_nb": 0.582,
+          "phi_rate_deg": -162.52,
+          "phase_err_vs_pred_deg": 18.1,
+          "A_rot": 0.93226
+        },
+        {
+          "donor": "nonPCAWG:SS6003323",
+          "n_mut_in_window": 100,
+          "R_nb": 0.294,
+          "phi_rate_deg": 131.73,
+          "phase_err_vs_pred_deg": -47.65,
+          "A_rot": 0.72954
+        },
+        {
+          "donor": "nonPCAWG:CCA_RO_2",
+          "n_mut_in_window": 96,
+          "R_nb": 0.551,
+          "phi_rate_deg": -162.47,
+          "phase_err_vs_pred_deg": 18.14,
+          "A_rot": 1.43075
+        },
+        {
+          "donor": "PCAWG:SP135411",
+          "n_mut_in_window": 94,
+          "R_nb": 0.791,
+          "phi_rate_deg": 137.29,
+          "phase_err_vs_pred_deg": -42.09,
+          "A_rot": 0.59102
+        },
+        {
+          "donor": "PCAWG:SP99197",
+          "n_mut_in_window": 94,
+          "R_nb": 0.338,
+          "phi_rate_deg": -143.84,
+          "phase_err_vs_pred_deg": 36.78,
+          "A_rot": 0.90668
+        },
+        {
+          "donor": "nonPCAWG:pfg057T",
+          "n_mut_in_window": 94,
+          "R_nb": 1.103,
+          "phi_rate_deg": 164.23,
+          "phase_err_vs_pred_deg": -15.16,
+          "A_rot": 1.76952
+        },
+        {
+          "donor": "nonPCAWG:pfg058T",
+          "n_mut_in_window": 93,
+          "R_nb": 1.404,
+          "phi_rate_deg": -160.57,
+          "phase_err_vs_pred_deg": 20.04,
+          "A_rot": 2.25633
+        },
+        {
+          "donor": "PCAWG:SP111047",
+          "n_mut_in_window": 91,
+          "R_nb": 3.33,
+          "phi_rate_deg": -167.35,
+          "phase_err_vs_pred_deg": 13.27,
+          "A_rot": 3.22299
+        },
+        {
+          "donor": "nonPCAWG:pfg064T",
+          "n_mut_in_window": 82,
+          "R_nb": 0.248,
+          "phi_rate_deg": 31.64,
+          "phase_err_vs_pred_deg": -147.74,
+          "A_rot": -0.4467
+        },
+        {
+          "donor": "nonPCAWG:pfg135T",
+          "n_mut_in_window": 82,
+          "R_nb": 0.678,
+          "phi_rate_deg": 153.39,
+          "phase_err_vs_pred_deg": -25.99,
+          "A_rot": 1.92862
+        },
+        {
+          "donor": "PCAWG:SP111059",
+          "n_mut_in_window": 81,
+          "R_nb": 0.869,
+          "phi_rate_deg": 171.81,
+          "phase_err_vs_pred_deg": -7.57,
+          "A_rot": 1.45194
+        },
+        {
+          "donor": "PCAWG:SP135405",
+          "n_mut_in_window": 81,
+          "R_nb": 1.059,
+          "phi_rate_deg": 170.34,
+          "phase_err_vs_pred_deg": -9.04,
+          "A_rot": 2.0105
+        },
+        {
+          "donor": "PCAWG:SP111078",
+          "n_mut_in_window": 79,
+          "R_nb": 0.112,
+          "phi_rate_deg": 170.58,
+          "phase_err_vs_pred_deg": -8.8,
+          "A_rot": 1.04122
+        },
+        {
+          "donor": "nonPCAWG:pfg311T",
+          "n_mut_in_window": 79,
+          "R_nb": 0.931,
+          "phi_rate_deg": 173.65,
+          "phase_err_vs_pred_deg": -5.74,
+          "A_rot": 2.11646
+        },
+        {
+          "donor": "nonPCAWG:pfg125T",
+          "n_mut_in_window": 78,
+          "R_nb": 2.387,
+          "phi_rate_deg": 168.17,
+          "phase_err_vs_pred_deg": -11.21,
+          "A_rot": 2.81078
+        },
+        {
+          "donor": "nonPCAWG:pfg222T",
+          "n_mut_in_window": 78,
+          "R_nb": 0.212,
+          "phi_rate_deg": 120.9,
+          "phase_err_vs_pred_deg": -58.49,
+          "A_rot": 0.4871
+        },
+        {
+          "donor": "nonPCAWG:pfg099T",
+          "n_mut_in_window": 77,
+          "R_nb": 1.672,
+          "phi_rate_deg": -170.79,
+          "phase_err_vs_pred_deg": 9.82,
+          "A_rot": 2.34641
+        },
+        {
+          "donor": "nonPCAWG:8069334",
+          "n_mut_in_window": 74,
+          "R_nb": 0.547,
+          "phi_rate_deg": 142.21,
+          "phase_err_vs_pred_deg": -37.17,
+          "A_rot": 1.46051
+        },
+        {
+          "donor": "PCAWG:SP116642",
+          "n_mut_in_window": 73,
+          "R_nb": 2.424,
+          "phi_rate_deg": 163.93,
+          "phase_err_vs_pred_deg": -15.45,
+          "A_rot": 2.37815
+        },
+        {
+          "donor": "nonPCAWG:PD23568a",
+          "n_mut_in_window": 73,
+          "R_nb": 6.643,
+          "phi_rate_deg": -164.13,
+          "phase_err_vs_pred_deg": 16.49,
+          "A_rot": 3.90175
+        },
+        {
+          "donor": "nonPCAWG:8051712",
+          "n_mut_in_window": 72,
+          "R_nb": 0.94,
+          "phi_rate_deg": -150.29,
+          "phase_err_vs_pred_deg": 30.32,
+          "A_rot": 2.50772
+        },
+        {
+          "donor": "nonPCAWG:pfg105T",
+          "n_mut_in_window": 72,
+          "R_nb": 0.671,
+          "phi_rate_deg": 137.49,
+          "phase_err_vs_pred_deg": -41.9,
+          "A_rot": 1.68491
+        },
+        {
+          "donor": "PCAWG:SP111101",
+          "n_mut_in_window": 70,
+          "R_nb": 2.186,
+          "phi_rate_deg": 178.55,
+          "phase_err_vs_pred_deg": -0.84,
+          "A_rot": 4.00614
+        },
+        {
+          "donor": "PCAWG:SP111080",
+          "n_mut_in_window": 69,
+          "R_nb": 1.198,
+          "phi_rate_deg": 149.37,
+          "phase_err_vs_pred_deg": -30.01,
+          "A_rot": 2.39508
+        },
+        {
+          "donor": "PCAWG:SP116715",
+          "n_mut_in_window": 68,
+          "R_nb": 0.547,
+          "phi_rate_deg": 158.49,
+          "phase_err_vs_pred_deg": -20.89,
+          "A_rot": 1.90119
+        },
+        {
+          "donor": "PCAWG:SP110847",
+          "n_mut_in_window": 67,
+          "R_nb": 1.055,
+          "phi_rate_deg": -174.65,
+          "phase_err_vs_pred_deg": 5.97,
+          "A_rot": 1.49506
+        },
+        {
+          "donor": "PCAWG:SP111008",
+          "n_mut_in_window": 67,
+          "R_nb": 2.339,
+          "phi_rate_deg": -178.33,
+          "phase_err_vs_pred_deg": 2.29,
+          "A_rot": 4.05339
+        },
+        {
+          "donor": "PCAWG:SP116606",
+          "n_mut_in_window": 64,
+          "R_nb": 2.099,
+          "phi_rate_deg": -140.25,
+          "phase_err_vs_pred_deg": 40.36,
+          "A_rot": 2.26669
+        },
+        {
+          "donor": "PCAWG:SP111084",
+          "n_mut_in_window": 63,
+          "R_nb": 1.164,
+          "phi_rate_deg": -174.94,
+          "phase_err_vs_pred_deg": 5.68,
+          "A_rot": 2.81425
+        },
+        {
+          "donor": "PCAWG:SP116663",
+          "n_mut_in_window": 59,
+          "R_nb": 1.623,
+          "phi_rate_deg": -166.4,
+          "phase_err_vs_pred_deg": 14.21,
+          "A_rot": 2.22002
+        },
+        {
+          "donor": "PCAWG:SP107805",
+          "n_mut_in_window": 58,
+          "R_nb": 1.279,
+          "phi_rate_deg": -140.62,
+          "phase_err_vs_pred_deg": 39.99,
+          "A_rot": 2.3834
+        },
+        {
+          "donor": "PCAWG:SP111002",
+          "n_mut_in_window": 58,
+          "R_nb": 0.869,
+          "phi_rate_deg": 137.55,
+          "phase_err_vs_pred_deg": -41.84,
+          "A_rot": 1.95343
+        },
+        {
+          "donor": "PCAWG:SP111052",
+          "n_mut_in_window": 57,
+          "R_nb": 1.105,
+          "phi_rate_deg": 118.01,
+          "phase_err_vs_pred_deg": -61.37,
+          "A_rot": 1.24331
+        },
+        {
+          "donor": "PCAWG:SP111098",
+          "n_mut_in_window": 56,
+          "R_nb": 1.512,
+          "phi_rate_deg": -166.35,
+          "phase_err_vs_pred_deg": 14.27,
+          "A_rot": 2.7954
+        },
+        {
+          "donor": "nonPCAWG:pfg205T",
+          "n_mut_in_window": 56,
+          "R_nb": 0.849,
+          "phi_rate_deg": -152.72,
+          "phase_err_vs_pred_deg": 27.9,
+          "A_rot": 2.07664
+        },
+        {
+          "donor": "PCAWG:SP111064",
+          "n_mut_in_window": 53,
+          "R_nb": 0.512,
+          "phi_rate_deg": -179.37,
+          "phase_err_vs_pred_deg": 1.24,
+          "A_rot": 1.07263
+        },
+        {
+          "donor": "nonPCAWG:pfg107T",
+          "n_mut_in_window": 53,
+          "R_nb": 3.054,
+          "phi_rate_deg": -176.88,
+          "phase_err_vs_pred_deg": 3.74,
+          "A_rot": 4.84104
+        }
+      ]
+    },
+    "SBS28_GSE296340_interphase_descriptive": {
+      "arm": "SBS28_GSE296340_interphase_DESC",
+      "gating": false,
+      "n_donors_active_in_window": 6,
+      "n_mut_in_window_obs": 2284,
+      "shifted_in_window_mut_count_mean": 1463.0,
+      "shifted_in_window_mut_count_p05_p95": [
+        1413,
+        1513
+      ],
+      "obs_to_shift_mut_ratio": 1.5612,
+      "P_star_bp": 10.2913,
+      "S1_mut_max_ON": 3.043965,
+      "R_nb_S1_mut": 19.224,
+      "Delta_nb_S1_mut": 2.885622,
+      "Delta_nb_donor_boot95_ci": [
+        -3.298143,
+        3.351261
+      ],
+      "p_FWER_block_shift_1000": 0.001,
+      "phi_dyad_WW_deg": 144.92,
+      "phi_pred_off_dyad_deg": 147.77,
+      "phi_pred_all_dev_deg": 148.82,
+      "phi_rate_deg": 151.44,
+      "phase_err_off_dyad_deg": 3.67,
+      "phase_err_all_dev_deg": 2.62,
+      "A_rot_off_dyad": 1.741114,
+      "A_rot_donor_boot95_ci": [
+        0.440732,
+        1.861901
+      ],
+      "A_rot_all_dev": 1.742869,
+      "criteria_numeric": {
+        "i_block_shift_p_le_005": true,
+        "ii_Rnb_ge2_and_DeltaNb_lo95_gt0": false,
+        "iii_phase_err_le_30deg": true,
+        "iv_Arot_lo95_gt0": true,
+        "all_numeric_i_to_iv_pass": false
+      },
+      "per_donor_descriptive": [
+        {
+          "donor": "nonPCAWG:pfg043T",
+          "n_mut_in_window": 1944,
+          "R_nb": 23.91,
+          "phi_rate_deg": 151.62,
+          "phase_err_vs_pred_deg": 3.85,
+          "A_rot": 1.88746
+        },
+        {
+          "donor": "nonPCAWG:pfg062T",
+          "n_mut_in_window": 163,
+          "R_nb": 0.936,
+          "phi_rate_deg": 134.38,
+          "phase_err_vs_pred_deg": -13.39,
+          "A_rot": 1.20995
+        },
+        {
+          "donor": "PCAWG:SP135335",
+          "n_mut_in_window": 100,
+          "R_nb": 0.43,
+          "phi_rate_deg": -146.78,
+          "phase_err_vs_pred_deg": 65.45,
+          "A_rot": 0.47398
+        }
+      ]
+    }
+  },
+  "G1A_numeric_gating_passed_pending_OJR_S1_plot": true
+}
