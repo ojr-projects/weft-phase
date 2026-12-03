@@ -34,6 +34,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import textwrap
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -315,7 +316,7 @@ def _plot_broken_spectrum(ax, freqs: np.ndarray, vals: np.ndarray, **kwargs) -> 
 
 
 def make_corrected_claimA_plot(pd_17_int: dict, pd_17_mn: dict, pd_28_int: dict, pd_17_meta: dict) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(15.2, 8.8))
+    fig, axes = plt.subplots(2, 2, figsize=(15.4, 10.7))
     d = np.arange(-73, 74, dtype=np.float64)
     t_ww = np.arange(-72.5, 73.0, 1.0)
 
@@ -355,8 +356,9 @@ def make_corrected_claimA_plot(pd_17_int: dict, pd_17_mn: dict, pd_28_int: dict,
     ax.axvspan(11.5, 13.5, color="#7f7f7f", alpha=0.12)
     ax.set_xlabel("Period (bp) [un-evaluated gaps left unplotted]")
     ax.set_ylabel("S1^mut(f) = |Z_rate(f)|²")
+    ax.set_ylim(0, max(float(np.max(pd_17_int["s1_mut"])), float(np.max(pd_17_meta["s1_mut"])), float(np.max(pd_17_mn["s1_mut"]))) * 1.42)
     ax.set_title("G1.A: SBS17b Mutation-Rate Narrowband Spectra (DEV, broken at gaps)", fontsize=9.2)
-    ax.legend(fontsize=7.2, loc="upper right")
+    ax.legend(fontsize=7.4, loc="upper right")
 
     # Panel C: Corrected Chemical (−1 bp) vs Descriptive GSE36979 MNase — NOW ZERO SHIFT!
     ax = axes[1, 0]
@@ -392,7 +394,17 @@ def make_corrected_claimA_plot(pd_17_int: dict, pd_17_mn: dict, pd_28_int: dict,
     )
     ax.legend(fontsize=7.5, loc="upper right")
 
-    fig.tight_layout(h_pad=2.2, w_pad=1.8)
+    fig.tight_layout(rect=[0.0, 0.19, 1.0, 1.0], h_pad=2.2, w_pad=1.8)
+    paras = [
+        "Figure Legend (Plain Language): Direct test of whether human cancer somatic mutations from signature SBS17b (284 donors, PCAWG + non-PCAWG, DEV chromosomes only) oscillate at the ~10.3 bp DNA helical repeat around physical human nucleosome centers ('dyads', 0 bp). r(d) = O(d)/E(d) is the observed mutation count at offset d divided by the count expected from local 3-base DNA sequence context alone (1.0 = flat / no nucleosome effect; 1.7 = 70% more mutations than sequence context predicts).",
+        "Top left (Gating arm): Blue = SBS17b mutation rate across 74,857 mutations on HeLa S3 1-bp chemical nucleosome dyads (GSE296340 interphase, corrected −1 bp to restore exact dyad symmetry). Red dashed = the nucleosomes' own WW-SS (A/T-rich vs G/C-rich dinucleotide) wave. SBS17b mutations swing ~3-fold (0.55× to 1.70×) every 10.34 bp right on top of A/T-rich (WW) minor-groove peaks (predicted phase φ̂_pred = 179.6° from mutations >73 bp from called dyads vs observed φ̂_rate = 178.5°, error −1.06°; A_rot = +2.14 > 0; survives 5-mer & 7-mer context conditioning).",
+        "Top right: S1^mut(f) narrowband power spectrum of r(d)−1 across ON (blue, 10.0–10.6 bp) vs sideband SB (grey) periods (un-evaluated gaps unplotted; R_nb = 25.6 interphase, 29.1 metaphase, 69.4 MNase; all p = 0.001). Bottom left: Symmetry-corrected HeLa chemical map (blue) overlaid on an independent human lymphoblastoid MNase map (orange, GSE36979) — both align peak-for-peak. Bottom right: Descriptive SBS28 arm (6 donors, dominated by 1 tumour; not gating). Caveat: DEV chromosomes only; tumour mutations are overlaid on HeLa dyads (VAL_DEV & VAULT_FINAL untouched).",
+    ]
+    caption = "\n".join(textwrap.fill(p, width=200) for p in paras)
+    fig.text(
+        0.015, 0.012, caption, fontsize=8.7, linespacing=1.32, va="bottom", ha="left",
+        bbox=dict(boxstyle="round,pad=0.55", facecolor="#f7f7f7", edgecolor="#cccccc", lw=0.8),
+    )
     out = RES_DIR / "fig_cp1_g1a_claimA_overlay.png"
     fig.savefig(out, dpi=150)
     plt.close(fig)

@@ -32,6 +32,7 @@ Writes:
 from __future__ import annotations
 
 import json
+import textwrap
 from pathlib import Path
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -425,7 +426,7 @@ def make_plots(chem_res: dict, chem_sp: dict, mn_res: dict, mn_sp: dict) -> None
     p_s = periods[ord_p]
 
     # Plot 1: Narrowband S_cross(f) vs S1(f) spectra on T_diff across 4 channels (Chem vs Same-Cell MNase)
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 8.6))
+    fig, axes = plt.subplots(2, 2, figsize=(15.6, 10.6))
     cols = {"W-S": "#1f77b4", "WW-SS": "#d62728", "TA-AT": "#2ca02c", "YR-RY": "#9467bd"}
     for ri, (tag, res, sp) in enumerate([
         (f"GSE82127 Mouse Chemical — 1:1 Matched Subset (N={chem_res['N_matched_pairs']:,}, {100*chem_res['retained_dyad_share']:.1f}% of thinned dyads)\nStrongly positioned top-50% vs. ≥300 bp matched controls", chem_res, chem_sp),
@@ -468,14 +469,23 @@ def make_plots(chem_res: dict, chem_sp: dict, mn_res: dict, mn_sp: dict) -> None
         ax.set_title("S1(f) Coherent Comparator (T_diff)\n(Attenuated by real MNase jitter)", fontsize=8.8)
         ax.legend(fontsize=7.3, loc="upper right")
 
-    fig.tight_layout(h_pad=2.2, w_pad=1.8)
+    fig.tight_layout(rect=[0.0, 0.18, 1.0, 1.0], h_pad=2.2, w_pad=1.8)
+    paras1 = [
+        "Figure Legend (Plain Language): Ensemble-level narrowband periodicity test comparing our proposed phase-invariant cross-spectrum S_cross(f) (left panels; correlates the left 67 bp half against the right 67 bp half of each 147 bp window across a 13 bp central gap, so random positioning jitter cancels out) against the standard phase-locked coherent spectrum S1(f) (right panels; averages sequences directly, so positioning jitter washes out the wave). Evaluated on mouse ESC nucleosomes vs 1:1 composition-matched controls ≥300 bp away (GSE82127 DEV; top = 1-bp chemical map, 90.9% of dyads retained; bottom = fuzzy same-cell MNase map, 27.6% of dyads retained; ON = blue 10.0–10.6 bp band; SB = grey sidebands; un-evaluated gaps unplotted).",
+        "4 biophysical DNA channels: W-S = single-base A/T (+1) minus G/C (−1); WW-SS = A/T-rich dinucleotides ({AA, TT, AT, TA}) minus G/C-rich ({GG, CC, GC, CG}); TA-AT = flexible TA steps minus rigid AT steps; YR-RY = pyrimidine-purine hinge steps ({CA, CG, TA, TG}) minus purine-pyrimidine ({AC, AT, GC, GT}). Takeaway: On jittered MNase nucleosomes (bottom), coherent S1 collapses (R_nb = 0.63–0.64), whereas S_cross still recovers a clear 10.24 bp peak in W-S and WW-SS (R_nb = 2.26–2.33, z ≈ 15, p = 0.001) — passing ensemble gate G1.B(i) (see CV figure for the per-window kill gate G1.B(iii)).",
+    ]
+    cap1 = "\n".join(textwrap.fill(p, width=202) for p in paras1)
+    fig.text(
+        0.015, 0.012, cap1, fontsize=8.7, linespacing=1.32, va="bottom", ha="left",
+        bbox=dict(boxstyle="round,pad=0.55", facecolor="#f7f7f7", edgecolor="#cccccc", lw=0.8),
+    )
     out1 = RES_DIR / "fig_cp1_g1b_claimB_spectra.png"
     fig.savefig(out1, dpi=150)
     plt.close(fig)
     print(f"Wrote {out1}", flush=True)
 
     # Plot 2: 5-Fold Chrom-Block CV AUROC & Delta_LL Comparison (M0, M_per, M_acf, M_scross)
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8))
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 6.8))
     models = ("M0", "M_per", "M_acf", "M_scross")
     m_cols = ["#7f7f7f", "#ff7f0e", "#2ca02c", "#1f77b4"]
     x = np.arange(len(models))
@@ -497,7 +507,17 @@ def make_plots(chem_res: dict, chem_sp: dict, mn_res: dict, mn_sp: dict) -> None
         ax.set_ylim(0.48, max(vals) + 0.04)
         ax.set_title(title, fontsize=9.2)
 
-    fig.tight_layout(w_pad=2.0)
+    fig.tight_layout(rect=[0.0, 0.30, 1.0, 1.0], w_pad=2.0)
+    paras2 = [
+        "Figure Legend (Plain Language): Head-to-head 5-fold chromosome-block cross-validation benchmark (mouse GSE82127 DEV, 1:1 composition-matched strongly positioned top-50% nucleosomes vs controls ≥300 bp away) testing whether adding our 4-channel S_cross score improves per-window nucleosome classification over simple existing phase-invariant baselines. Error bars = 95% CIs across 1,000 10-kb macro-block bootstraps; 0.50 = random chance.",
+        "Models (all L2 logistic regression, identical 4 added features above M0): M0 (grey) = 12-feature composition baseline (cubic terms in GC%, G count, A count, distinct 3-mers); M_per (orange) = M0 + standard single-window multitaper periodogram (ON peak minus sideband peak); M_acf (green) = M0 + simple lag-domain autocorrelation (mean correlation at in-phase lags 10, 20, 30 bp minus out-of-phase lags 5, 15, 25 bp); M_scross (blue) = M0 + our 4-channel cross-window S_cross(1/10.3).",
+        "Kill verdict (right panel, primary G1.B(iii) gate on real MNase): Simple lag autocorrelation M_acf (0.5270) decisively beats M_scross (0.5182) (ΔAUROC = −0.0088, 95% CI [−0.0103, −0.0074], vs required ≥ +0.02), because S_cross discards short-range 10/20/30 bp pairs inside each half-window while lag ACF uses all of them. On the chemical map (left), M_scross and M_acf tie (+0.0006). Stage-2 Rust S_cross engine is KILLED (see KILL_REPORT.md).",
+    ]
+    cap2 = "\n".join(textwrap.fill(p, width=178) for p in paras2)
+    fig.text(
+        0.015, 0.015, cap2, fontsize=8.7, linespacing=1.32, va="bottom", ha="left",
+        bbox=dict(boxstyle="round,pad=0.55", facecolor="#f7f7f7", edgecolor="#cccccc", lw=0.8),
+    )
     out2 = RES_DIR / "fig_cp1_g1b_claimB_cv.png"
     fig.savefig(out2, dpi=150)
     plt.close(fig)

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import textwrap
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -259,7 +260,7 @@ def _eval_dataset_g10(
 
 
 def make_plot(mouse_sum: dict, mouse_pd: dict, yeast_sum: dict, yeast_pd: dict) -> None:
-    fig, axes = plt.subplots(2, 3, figsize=(16.5, 8.6))
+    fig, axes = plt.subplots(2, 3, figsize=(16.5, 10.4))
     periods = 1.0 / ALL_FREQS
     ord_p = np.argsort(periods)
     p_s = periods[ord_p]
@@ -317,7 +318,17 @@ def make_plot(mouse_sum: dict, mouse_pd: dict, yeast_sum: dict, yeast_pd: dict) 
         ax.set_title("S1(f) Narrowband Spectrum (T_diff)\n(TA-AT NOT MET on R_nb>=2; WW-SS passes — Steer 18)", fontsize=8.8)
         ax.legend(fontsize=7.2, loc="upper right")
 
-    fig.tight_layout(h_pad=2.2, w_pad=1.8)
+    fig.tight_layout(rect=[0.0, 0.16, 1.0, 1.0], h_pad=2.2, w_pad=1.8)
+    paras = [
+        "Figure Legend (Plain Language): Positive-control check verifying recovery of the textbook ~10.3 bp DNA helical wrapping pattern around mapped nucleosome centers ('dyads', 0 bp) in mouse ESCs (top, GSE82127 chemical cleavage map, 837,983 matched pairs) and budding yeast (bottom, GSE36063 chemical map, 3,644 matched pairs; descriptive only).",
+        "Channel labels: WW-SS = A/T-rich dinucleotides ({AA, TT, AT, TA}, +1; bend easily where DNA's minor groove faces inward toward histones) minus G/C-rich dinucleotides ({GG, CC, GC, CG}, −1). TA-AT = flexible TA steps (+1) minus rigid AT steps (−1), a classic chemical-mapping landmark. Controls (grey dashed) = 1:1 composition-matched windows ≥300 bp from top-50% dyads.",
+        "Right panels: S1(f) measures coherent (phase-locked) periodicity; T_diff = S1(dyads) − S1(controls); ON (blue) = target 10.0–10.6 bp band; SB (grey) = sidebands (7.5–9.0 & 11.5–13.5 bp); R_nb = peak ON / peak |SB| (gate ≥2.0). WW-SS passes cleanly across the full 147 bp core (R_nb = 9.4 mouse, 10.7 yeast). TA-AT FAILED the registered R_nb ≥ 2.0 gate (1.2 / 0.3) because its signal in these chemical maps sits mainly in two sharp spikes at ±3.5 bp next to the H4S47C cleavage site (7 bp apart, spilling power into the 7.5–9.0 bp grey sideband).",
+    ]
+    caption = "\n".join(textwrap.fill(p, width=215) for p in paras)
+    fig.text(
+        0.015, 0.012, caption, fontsize=8.8, linespacing=1.32, va="bottom", ha="left",
+        bbox=dict(boxstyle="round,pad=0.55", facecolor="#f7f7f7", edgecolor="#cccccc", lw=0.8),
+    )
     out = RES_DIR / "fig_cp1_g10_positive_control.png"
     fig.savefig(out, dpi=150)
     plt.close(fig)
