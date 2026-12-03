@@ -109,6 +109,8 @@ def compute_dyad_ww_and_ctx64(
     n_tot = 0
     bs = 40000
     for c in sorted(dyads_by_c.keys()):
+        if is_vault_final("human", c):  # VERY FIRST GUARD (Steer 20i)
+            continue
         pos_a = dyads_by_c[c]
         if pos_a.size == 0:
             continue
@@ -174,6 +176,8 @@ def run_a1_flank_periodicity(
     ww_ctrl_sum = np.zeros(146, dtype=np.float64)
 
     for c in sorted(DEV_SETS["human"]):
+        if is_vault_final("human", c):  # VERY FIRST GUARD (Steer 20i)
+            continue
         pos_a, don_a = sig_data["by_chrom"][c]
         if pos_a.size == 0:
             continue
@@ -396,12 +400,13 @@ def run_a2_overlay(
     a_rot_off = float(np.real(z_rate[f0_idx] * np.exp(1j * np.radians(phi_pred_off_deg))))
     a_rot_all = float(np.real(z_rate[f0_idx] * np.exp(1j * np.radians(phi_pred_all_deg))))
 
-    # Verify on 5 full-dataset macro-block shifts that shifted-dyad E_shift_exact(d) is flat (<0.5% deviation)
-    # and run all 1,000 macro-block dyad-shift permutations (delta in +/- [250, 500] bp),
-    # logging exact in-window mutation counts (Condition 3!)
+    # Run 1,000 macro-block dyad-shift permutations (delta in +/- [250, 500] bp) using flat expectation
+    # O/(total/147) (see cp1_g1a_steer19_and_kmer_diag.py for 5-shift E_shift_exact flatness & masked-share verification)
     chrom_lens = {c: len(dev_seqs[c]) for c in dyads_by_c}
     mb_info = {}
     for c, dy in dyads_by_c.items():
+        if is_vault_final("human", c):  # VERY FIRST GUARD (Steer 20i)
+            continue
         if dy.size == 0:
             mb_info[c] = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64), 0)
             continue
@@ -561,8 +566,9 @@ def make_plot(pd_17_int: dict, pd_17_mn: dict, pd_28_int: dict, pd_17_meta: dict
     )
     ax.legend(fontsize=7.6, loc="upper right")
 
-    # Panel B: S1^mut(f) narrowband spectra for SBS17b (Interphase, Metaphase, GSE36979 MNase)
+    # Panel B: S1^mut(f) narrowband spectra for SBS17b (broken across un-evaluated gaps per Steer 20g)
     ax = axes[0, 1]
+    segs = [(p_s >= 7.5) & (p_s <= 9.01), (p_s >= 9.99) & (p_s <= 10.61), (p_s >= 11.49) & (p_s <= 13.51)]
     for pd_x, lbl, col in [
         (pd_17_int, "SBS17b Interphase Chem (PRIMARY)", "#1f77b4"),
         (pd_17_meta, "SBS17b Metaphase Chem (SENS)", "#2ca02c"),
@@ -570,11 +576,13 @@ def make_plot(pd_17_int: dict, pd_17_mn: dict, pd_28_int: dict, pd_17_meta: dict
     ]:
         sp = pd_x["s1_mut"][ord_p]
         rx = pd_x["res"]
-        ax.plot(p_s, sp, color=col, lw=1.5, label=f"{lbl}: P*={rx['P_star_bp']:.2f}, R_nb={rx['R_nb_S1_mut']:.2f}, p={rx['p_FWER_block_shift_1000']:.4f}")
+        full_lbl = f"{lbl}: P*={rx['P_star_bp']:.2f}, R_nb={rx['R_nb_S1_mut']:.2f}, p={rx['p_FWER_block_shift_1000']:.4f}"
+        for si, m in enumerate(segs):
+            ax.plot(p_s[m], sp[m], color=col, lw=1.6, label=(full_lbl if si == 0 else None))
     ax.axvspan(10.0, 10.6, color="#1f77b4", alpha=0.14, label="ON [10.0, 10.6]")
     ax.axvspan(7.5, 9.0, color="#7f7f7f", alpha=0.12, label="SB")
     ax.axvspan(11.5, 13.5, color="#7f7f7f", alpha=0.12)
-    ax.set_xlabel("Period (bp)")
+    ax.set_xlabel("Period (bp) [un-evaluated gaps left unplotted]")
     ax.set_ylabel("S1^mut(f) = |Z_rate(f)|²")
     ax.set_title("G1.A: SBS17b Mutation-Rate Narrowband Spectra (DEV)", fontsize=9.5)
     ax.legend(fontsize=7.3, loc="upper right")

@@ -431,34 +431,39 @@ def make_plots(chem_res: dict, chem_sp: dict, mn_res: dict, mn_sp: dict) -> None
         (f"GSE82127 Mouse Chemical — 1:1 Matched Subset (N={chem_res['N_matched_pairs']:,}, {100*chem_res['retained_dyad_share']:.1f}% of thinned dyads)\nStrongly positioned top-50% vs. ≥300 bp matched controls", chem_res, chem_sp),
         (f"GSE82127 Mouse Same-Cell MNase — 1:1 Matched Subset (N={mn_res['N_matched_pairs']:,}, {100*mn_res['retained_dyad_share']:.1f}% of thinned dyads)\nStrongly positioned top-50% vs. ≥300 bp matched controls", mn_res, mn_sp),
     ]):
-        # Col 0: S_cross(f) T_diff
+        # Col 0: S_cross(f) T_diff (broken across un-evaluated gaps per Steer 20g)
         ax = axes[ri, 0]
+        segs = [(p_s >= 7.5) & (p_s <= 9.01), (p_s >= 9.99) & (p_s <= 10.61), (p_s >= 11.49) & (p_s <= 13.51)]
         for ch in CHANNELS:
             v = sp[ch]["sc_diff"][ord_p]
             vn = v / max(np.max(np.abs(v)), 1e-12)
             r = res["part_i_narrowband_4ch"][ch]["S_cross"]
-            ax.plot(p_s, vn, color=cols[ch], lw=1.5, label=f"{ch}: P*={r['P_star_bp']:.2f}, R_nb={r['R_nb_T_diff']:.2f}, z={r['z_block_f0']:.1f}")
+            lbl = f"{ch}: P*={r['P_star_bp']:.2f}, R_nb={r['R_nb_T_diff']:.2f}, z={r['z_block_f0']:.1f}"
+            for si, m in enumerate(segs):
+                ax.plot(p_s[m], vn[m], color=cols[ch], lw=1.5, label=(lbl if si == 0 else None))
         ax.axvspan(10.0, 10.6, color="#1f77b4", alpha=0.14)
         ax.axvspan(7.5, 9.0, color="#7f7f7f", alpha=0.12)
         ax.axvspan(11.5, 13.5, color="#7f7f7f", alpha=0.12)
         ax.axhline(0, color="k", lw=0.6, ls=":")
-        ax.set_xlabel("Period (bp)")
+        ax.set_xlabel("Period (bp) [un-evaluated gaps left unplotted]")
         ax.set_ylabel("Normalized S_cross T_diff")
         ax.set_title(f"{tag}\nS_cross(f) (Phase-Invariant)", fontsize=8.8)
         ax.legend(fontsize=7.3, loc="lower right")
 
-        # Col 1: S1(f) T_diff comparator
+        # Col 1: S1(f) T_diff comparator (broken across un-evaluated gaps per Steer 20g)
         ax = axes[ri, 1]
         for ch in CHANNELS:
             v = sp[ch]["s1_diff"][ord_p]
             vn = v / max(np.max(np.abs(v)), 1e-12)
             r = res["part_i_narrowband_4ch"][ch]["S1_comparator"]
-            ax.plot(p_s, vn, color=cols[ch], lw=1.5, label=f"{ch}: P*={r['P_star_bp']:.2f}, R_nb={r['R_nb_T_diff']:.2f}, p={r['p_FWER_1000perm']:.4f}")
+            lbl = f"{ch}: P*={r['P_star_bp']:.2f}, R_nb={r['R_nb_T_diff']:.2f}, p={r['p_FWER_1000perm']:.4f}"
+            for si, m in enumerate(segs):
+                ax.plot(p_s[m], vn[m], color=cols[ch], lw=1.5, label=(lbl if si == 0 else None))
         ax.axvspan(10.0, 10.6, color="#1f77b4", alpha=0.14)
         ax.axvspan(7.5, 9.0, color="#7f7f7f", alpha=0.12)
         ax.axvspan(11.5, 13.5, color="#7f7f7f", alpha=0.12)
         ax.axhline(0, color="k", lw=0.6, ls=":")
-        ax.set_xlabel("Period (bp)")
+        ax.set_xlabel("Period (bp) [un-evaluated gaps left unplotted]")
         ax.set_ylabel("Normalized S1 T_diff")
         ax.set_title("S1(f) Coherent Comparator (T_diff)\n(Attenuated by real MNase jitter)", fontsize=8.8)
         ax.legend(fontsize=7.3, loc="upper right")

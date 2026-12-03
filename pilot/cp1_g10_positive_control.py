@@ -110,6 +110,8 @@ def _eval_dataset_g10(
 
     bs = 40000
     for c in chroms:
+        if is_vault_final(organism, c):  # VERY FIRST GUARD (Steer 20i)
+            continue
         s = dev_seqs[c]
         ci = c_to_i[c]
         for is_dyad, pos_arr in ((True, dyads_by_c[c]), (False, ctrls_by_c[c])):
@@ -296,20 +298,23 @@ def make_plot(mouse_sum: dict, mouse_pd: dict, yeast_sum: dict, yeast_pd: dict) 
         ax.set_title(f"TA-AT Phasing (φ̂={c_ta['res']['phi_dyad_f0_deg']}°, Δφ(TA−WW)={summ['TA_minus_WW_phase_deg']}°)", fontsize=9.2)
         ax.legend(fontsize=7.5, loc="upper right")
 
-        # Col 2: S1(f) T_diff narrowband spectrum (WW-SS & TA-AT normalized to ON max)
+        # Col 2: S1(f) T_diff narrowband spectrum (WW-SS & TA-AT normalized to ON max; broken at un-evaluated gaps per Steer 20g)
         ax = axes[row_i, 2]
+        segs = [(p_s >= 7.5) & (p_s <= 9.01), (p_s >= 9.99) & (p_s <= 10.61), (p_s >= 11.49) & (p_s <= 13.51)]
         for ch, col in [("WW-SS", "#1f77b4"), ("TA-AT", "#d62728")]:
             td = pd["channels"][ch]["t_diff"][ord_p]
             td_n = td / max(np.max(np.abs(td)), 1e-12)
             r = pd["channels"][ch]["res"]
-            ax.plot(p_s, td_n, color=col, lw=1.6, marker=".", ms=3, label=f"{ch}: P*={r['P_star_bp']:.2f}, R_nb={r['R_nb_T_diff']:.1f}, p={r['p_FWER_1000perm']:.4f}")
+            lbl = f"{ch}: P*={r['P_star_bp']:.2f}, R_nb={r['R_nb_T_diff']:.1f}, p={r['p_FWER_1000perm']:.4f}"
+            for si, m in enumerate(segs):
+                ax.plot(p_s[m], td_n[m], color=col, lw=1.6, marker=".", ms=3, label=(lbl if si == 0 else None))
         ax.axvspan(10.0, 10.6, color="#1f77b4", alpha=0.14, label="ON [10.0, 10.6]")
         ax.axvspan(7.5, 9.0, color="#7f7f7f", alpha=0.12, label="SB")
         ax.axvspan(11.5, 13.5, color="#7f7f7f", alpha=0.12)
         ax.axhline(0, color="k", lw=0.6, ls=":")
-        ax.set_xlabel("Period (bp)")
+        ax.set_xlabel("Period (bp) [un-evaluated gaps left unplotted]")
         ax.set_ylabel("Normalized S1 T_diff = S1_dyad − S1_ctrl")
-        ax.set_title("S1(f) Narrowband Spectrum (T_diff)\n(Strongly positioned top-50% vs 1:1 matched ctrls)", fontsize=9.2)
+        ax.set_title("S1(f) Narrowband Spectrum (T_diff)\n(TA-AT NOT MET on R_nb>=2; WW-SS passes — Steer 18)", fontsize=8.8)
         ax.legend(fontsize=7.2, loc="upper right")
 
     fig.tight_layout(h_pad=2.2, w_pad=1.8)
