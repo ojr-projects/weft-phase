@@ -223,12 +223,16 @@ def summarize_sig(events: list, n_raw_dev: int, n_lo_ok: int, n_masked: int) -> 
     n_tot = int(arr.sum())
     kish = float((arr.sum() ** 2) / (arr ** 2).sum()) if arr.size else 0.0
     top3 = float(np.sort(arr)[::-1][:3].sum() / max(n_tot, 1)) if arr.size else 0.0
-    # Analytical MDE_80% for coherent 10.3-bp relative rate modulation amplitude a (r(d) = 1 + a*cos(...))
-    # Under N thinned mutations falling in ~f_cov=0.5 of dyad cores, SNR ~ a * sqrt(N_eff_core / 2), 80% power @ alpha=0.05 -> z = 2.80
-    # Using conservative donor-variance inflation factor = 1 + CV^2 = N_donors / Kish
-    # More directly: for 1-df cosine projection A_rot on N_mut mutations, SE(a) ~ sqrt(2 / N_tot);
-    # MDE_80% (alpha=0.05 two-sided, 80% power: z_alpha/2 + z_beta = 2.80) = 2.80 * sqrt(2 / N_tot)
+    # Analytical MDE_80% (Steer 17b: report BOTH ideal iid and realistic on-dyad / donor-clustered MDE):
+    # - Idealized mutation-level iid bound (lower bound): 2.80 * sqrt(2 / N_tot)
+    # - Realistic on-dyad bound assuming ~40% of thinned mutations fall within +/-73 bp of an A2 dyad:
+    #   2.80 * sqrt(2 / (0.40 * N_tot))
+    # - Donor-cluster-inflated on-dyad bound multiplying variance by (N_donors / Kish N_donors,eff):
+    #   2.80 * sqrt(2 * (N_donors / Kish) / (0.40 * N_tot))
     mde_mut_level = float(2.80 * np.sqrt(2.0 / max(n_tot, 1)))
+    mde_on_dyad_40pct = float(2.80 * np.sqrt(2.0 / max(0.40 * n_tot, 1.0)))
+    deff_donor = float(arr.size / max(kish, 1.0)) if arr.size else 1.0
+    mde_on_dyad_donor_infl = float(2.80 * np.sqrt(2.0 * deff_donor / max(0.40 * n_tot, 1.0)))
     mde_donor_level = float(2.80 / np.sqrt(max(kish, 1.0)))  # in donor-SD units (Cohen's d across donors)
     return {
         "n_dev_assigned_hg19": int(n_raw_dev),
@@ -241,7 +245,9 @@ def summarize_sig(events: list, n_raw_dev: int, n_lo_ok: int, n_masked: int) -> 
         "passes_N_mut_5000": bool(n_tot >= 5000),
         "passes_N_donors_eff_15": bool(kish >= 15.0),
         "gating_role_G1A": "GATING" if (n_tot >= 5000 and kish >= 15.0) else "DESCRIPTIVE_PER_DONOR",
-        "mde80_rel_rate_amplitude_mut_level": round(mde_mut_level, 5),
+        "mde80_rel_rate_amp_iid_all_mut": round(mde_mut_level, 5),
+        "mde80_rel_rate_amp_on_dyad_40pct": round(mde_on_dyad_40pct, 5),
+        "mde80_rel_rate_amp_on_dyad_donor_clustered": round(mde_on_dyad_donor_infl, 5),
         "mde80_cohen_d_donor_level": round(mde_donor_level, 3),
     }
 
@@ -285,18 +291,29 @@ def main() -> None:
     hg19_dev_seqs, _ = load_hg_autosomes(hg19_fa, keep_chroms=set(dev_set))
     lo = LiftOver(str(chain_gz))
 
-    # Map PCAWG aliquot_id -> SP sample id and track SBS17b=0 PCAWG samples
+    # Map PCAWG aliquot_id -> SP sample id and audit SBS17b=0, SBS28>0 samples (Steer 17i)
     aliquot_to_sp: dict[str, str] = {}
+    sp_to_proj: dict[str, str] = {}
     with open(DATA_DIR / "shared" / "pcawg" / "pcawg_sample_sheet.tsv", "r") as fh:
         r = csv.DictReader(fh, delimiter="\t")
         for row in r:
             aliquot_to_sp[row["aliquot_id"]] = row["icgc_specimen_id"]
+            sp_to_proj[row["icgc_specimen_id"]] = row.get("dcc_project_code", "?")
 
     pcawg_sbs17b_zero: set[str] = set()
+    pcawg_sbs28_pos_sbs17b_zero_projs: list[str] = []
     with open(DATA_DIR / "shared" / "pcawg" / "PCAWG_sigProfiler_SBS_signatures_in_samples.csv", "r") as fh:
         for row in csv.DictReader(fh):
             if float(row["SBS17b"]) == 0.0:
                 pcawg_sbs17b_zero.add(row["Sample Names"])
+                if float(row["SBS28"]) > 0.0:
+                    pcawg_sbs28_pos_sbs17b_zero_projs.append(sp_to_proj.get(row["Sample Names"], "?"))
+
+    nonp_sbs28_pos_sbs17b_zero = 0
+    with open(DATA_DIR / "shared" / "nonpcawg" / "nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv", "r") as fh:
+        for row in csv.DictReader(fh):
+            if float(row["SBS28"]) > 0.0 and float(row["SBS17b"]) == 0.0:
+                nonp_sbs28_pos_sbs17b_zero += 1
 
     print("4. Loading PCAWG & nonPCAWG per-mutation posterior lookups...", flush=True)
     pcawg_lut, pcawg_samps = load_pcawg_posterior_lookup(DATA_DIR / "shared" / "pcawg" / "SigProfilier_PCAWG_WGS_probabilities_SBS.csv")
@@ -438,6 +455,11 @@ def main() -> None:
             "dev_valid_pct": round(100.0 * valid_bp / dev_bp, 2),
         },
         "staged_dev_somatic_sha256": staged_sha,
+        "sbs17b_zero_sbs28_pos_exposure_audit": {
+            "pcawg_n_samples": len(pcawg_sbs28_pos_sbs17b_zero_projs),
+            "pcawg_n_us_controlled": sum(1 for pr in pcawg_sbs28_pos_sbs17b_zero_projs if pr.endswith("-US")),
+            "nonpcawg_n_samples": nonp_sbs28_pos_sbs17b_zero,
+        },
         "signatures": {
             k: summarize_sig(thinned[k], raw_dev[k], lo_ok[k], masked_ok[k])
             for k in ("SBS17b", "SBS28", "SBS28_clean_sbs17b_neg")

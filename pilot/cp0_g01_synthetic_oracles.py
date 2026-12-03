@@ -81,7 +81,7 @@ def main() -> None:
         "pass": bool(10.0 <= p2_star <= 10.6 and r2_nb >= 2.0),
     }
 
-    # === Oracle 3: Rayleigh bias proof (1,000 pure-noise sims) ===
+    # === Oracle 3: Rayleigh bias proof (1,000 pure Gaussian + 1,000 AR(1) Markov rho=0.4 sims; Steer 17d: 2.0 SE) ===
     naive_vals = np.empty(1000)
     cf_vals = np.empty(1000)
     for i in range(1000):
@@ -90,6 +90,23 @@ def main() -> None:
     cf_mean = float(cf_vals.mean())
     cf_se = float(cf_vals.std(ddof=1) / np.sqrt(cf_vals.size))
     naive_mean = float(naive_vals.mean())
+
+    # AR(1) Markov noise (rho = 0.4)
+    rho = 0.4
+    naive_mk = np.empty(1000)
+    cf_mk = np.empty(1000)
+    s_eps = np.sqrt(1.0 - rho * rho)
+    for i in range(1000):
+        eps = rng.standard_normal((200, t.size))
+        xm = np.empty_like(eps)
+        xm[:, 0] = eps[:, 0]
+        for j in range(1, t.size):
+            xm[:, j] = rho * xm[:, j - 1] + s_eps * eps[:, j]
+        naive_mk[i], cf_mk[i] = split_window_crossfit(xm, t)
+    cf_mk_mean = float(cf_mk.mean())
+    cf_mk_se = float(cf_mk.std(ddof=1) / np.sqrt(cf_mk.size))
+    naive_mk_mean = float(naive_mk.mean())
+
     results["oracles"]["3_rayleigh_bias_proof"] = {
         "n_sims": 1000,
         "naive_mean_rms": round(naive_mean, 4),
@@ -97,7 +114,18 @@ def main() -> None:
         "crossfit_mean_rms": round(cf_mean, 5),
         "crossfit_se": round(cf_se, 5),
         "z_crossfit": round(cf_mean / cf_se, 3),
-        "pass": bool(abs(naive_mean - np.sqrt(np.pi) / 2.0) < 0.015 and abs(cf_mean) <= 2.5 * cf_se),
+        "markov_ar1_rho": rho,
+        "markov_naive_mean_rms": round(naive_mk_mean, 4),
+        "markov_crossfit_mean_rms": round(cf_mk_mean, 5),
+        "markov_crossfit_se": round(cf_mk_se, 5),
+        "markov_z_crossfit": round(cf_mk_mean / cf_mk_se, 3),
+        "tolerance_se": 2.0,
+        "pass": bool(
+            abs(naive_mean - np.sqrt(np.pi) / 2.0) < 0.015
+            and abs(cf_mean) <= 2.0 * cf_se
+            and abs(naive_mk_mean - np.sqrt(np.pi) / 2.0) < 0.015
+            and abs(cf_mk_mean) <= 2.0 * cf_mk_se
+        ),
     }
 
     # === Oracle 4: Narrowband sideband selectivity oracle (10.3 passes; 8.25 & 12.5 FAIL) ===
@@ -166,9 +194,10 @@ def main() -> None:
     # === Oracle 6 (Pass 3 Carry-Forward #2): Claim (A) sign-convention oracle for phi_pred ===
     # Test 4 distinct combinations of (phi_dyad_true, phi_rate_true) including minor-in (0) & minor-out (pi) & asymmetric angles
     sign_checks = []
+    case3_r_obs = None
     d_grid = np.arange(-73, 74, dtype=np.float64)
     f0_arr = np.array([F0])
-    for phi_dyad_deg, phi_rate_deg in [(0.0, 0.0), (180.0, 0.0), (40.0, 125.0), (-75.0, 160.0)]:
+    for idx_case, (phi_dyad_deg, phi_rate_deg) in enumerate([(0.0, 0.0), (180.0, 0.0), (40.0, 125.0), (-75.0, 160.0)]):
         phi_dyad = np.radians(phi_dyad_deg)
         phi_rate = np.radians(phi_rate_deg)
         # Dyad-centered WW-SS wave on extended coordinate [-200..+200]
@@ -182,6 +211,8 @@ def main() -> None:
         mut_d = rng.choice(d_grid.astype(int), size=50000, p=probs)
         counts = np.bincount(mut_d + 73, minlength=147).astype(np.float64)
         r_obs = counts / counts.mean() - 1.0
+        if idx_case == 2:
+            case3_r_obs = [round(float(v), 4) for v in r_obs]
         # Flank WW-SS around each mutation: ww_dyad_ext[200 + d + u]
         flank_idx = 200 + mut_d[:, None] + d_grid.astype(int)[None, :]
         ww_flank_mean = ww_dyad_ext[flank_idx].mean(axis=0)
@@ -208,6 +239,7 @@ def main() -> None:
     results["oracles"]["6_claimA_phase_sign_oracle"] = {
         "convention": "phi_hat = -angle(sum x(t) h(t) exp(-2j*pi*f0*t)); phi_pred = phi_dyad - phi_mut_flank; A_rot = Re[Z_rate * exp(+i * phi_pred)]",
         "cases": sign_checks,
+        "case3_sim_r_obs": case3_r_obs,
         "pass": bool(all(abs(c["err_deg"]) < 5.0 and c["A_rot_positive"] for c in sign_checks)),
     }
 

@@ -24,7 +24,12 @@
     "dev_valid_bp": 643525711,
     "dev_valid_pct": 43.76
   },
-  "staged_dev_somatic_sha256": "60db317e34ee7a4ec109bc8fa4974d12817652fdaaa6cb5dcce95f0e7a98196c",
+  "staged_dev_somatic_sha256": "f7f04dac4e3049d5f6e0167e47fa7765e9bcd06ebc25ea760081c1bb0b4203ed",
+  "sbs17b_zero_sbs28_pos_exposure_audit": {
+    "pcawg_n_samples": 11,
+    "pcawg_n_us_controlled": 11,
+    "nonpcawg_n_samples": 0
+  },
   "signatures": {
     "SBS17b": {
       "n_dev_assigned_hg19": 558197,
@@ -37,7 +42,9 @@
       "passes_N_mut_5000": true,
       "passes_N_donors_eff_15": true,
       "gating_role_G1A": "GATING",
-      "mde80_rel_rate_amplitude_mut_level": 0.0076,
+      "mde80_rel_rate_amp_iid_all_mut": 0.0076,
+      "mde80_rel_rate_amp_on_dyad_40pct": 0.01201,
+      "mde80_rel_rate_amp_on_dyad_donor_clustered": 0.02352,
       "mde80_cohen_d_donor_level": 0.325
     },
     "SBS28": {
@@ -51,7 +58,9 @@
       "passes_N_mut_5000": true,
       "passes_N_donors_eff_15": false,
       "gating_role_G1A": "DESCRIPTIVE_PER_DONOR",
-      "mde80_rel_rate_amplitude_mut_level": 0.04486,
+      "mde80_rel_rate_amp_iid_all_mut": 0.04486,
+      "mde80_rel_rate_amp_on_dyad_40pct": 0.07093,
+      "mde80_rel_rate_amp_on_dyad_donor_clustered": 0.14703,
       "mde80_cohen_d_donor_level": 2.37
     },
     "SBS28_clean_sbs17b_neg": {
@@ -65,7 +74,9 @@
       "passes_N_mut_5000": false,
       "passes_N_donors_eff_15": false,
       "gating_role_G1A": "DESCRIPTIVE_PER_DONOR",
-      "mde80_rel_rate_amplitude_mut_level": 3.9598,
+      "mde80_rel_rate_amp_iid_all_mut": 3.9598,
+      "mde80_rel_rate_amp_on_dyad_40pct": 3.9598,
+      "mde80_rel_rate_amp_on_dyad_donor_clustered": 3.9598,
       "mde80_cohen_d_donor_level": 2.8
     }
   }
