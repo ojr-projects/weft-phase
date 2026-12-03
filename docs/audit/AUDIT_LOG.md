@@ -377,3 +377,118 @@ I will check each against `HANDOFF_CP1.md` and raise any that is missing as `[BL
 - Auditor sign-off of `CP0` given at `6f494e5` / `86e5942`, subject to O.J.R. accepting the recorded `G0.2` deviations. The auditor recommends accepting them.
 - `AUDIT_STATE.md` shows the LOC counter at 555 against a cap of 500; resetting counters and clearing `AUDIT_DEBT` is O.J.R.'s decision. The auditor has not edited `AUDIT_STATE.md`.
 - Next audit: `CP1`, on submission of `docs/audit/HANDOFF_CP1.md`.
+
+---
+
+## Pass 6 — `CP1` (`DEV`-only smoke panel: `G1.0`, `G1.A`, `G1.B`) (2026-12-03)
+
+- **Auditor:** Claude Fable. **Commits:** `8d9d39f` (work), `9d76cc6` (`ROADMAP.md`, `AUDIT_STATE.md`, `HANDOFF_CP1.md`); diff from `02279c2`.
+- **Verdict on Claim (A):** the numeric pass on (i)–(iv) is **confirmed on `DEV`**. I rebuilt `r(d)` independently and reproduce the committed numbers exactly; the oscillation survives conditioning on 5-mer and 7-mer sequence context. Gate (v) is O.J.R.'s plot review and is still open.
+- **Verdict on Claim (B):** the **KILL on `G1.B(iii)` is confirmed**. A subsampled rerun gives the same ordering and sign. Do not build the Stage-2 Rust engine.
+- **`CP1` is not signed off yet.** Two `[BLOCKING]` steers are open: `G1.0` failed as registered and is not recorded as failed (Steer 18), and the `GSE296340` dyad coordinates sit 1 bp off their own symmetry centre (Steer 19). Neither changes the two verdicts above. Both must be settled before any `VAL_DEV` / `VAULT_FINAL` confirmation run.
+- **Auditor check script:** `docs/audit/pass6_cp1_check.py` (read-only; writes nothing; needs scikit-learn, so run it with the `chimera` environment, not `bench`).
+
+### Scope declaration
+- **Read in full:** `docs/audit/HANDOFF_CP1.md`; `pilot/cp1_g1a_claimA_somatic.py`; `pilot/cp1_g1b_claimB_scross.py`; `results/cp1_g10_positive_control.json`; `results/cp1_precheck_multichannel_null.json`; all four `results/fig_cp1_*.png`.
+- **Read in part:** `pilot/cp1_g10_positive_control.py` (lines 40–258 and 300–368; most of the plotting code not read); `pilot/cp1_precheck_multichannel_null.py` (lines 40–374; imports not read); `pilot/dsp_core.py` (lines 85–160 and 500–556 only); `results/cp1_g1a_claimA.json` and `results/cp1_g1b_claimB.json` (every scalar field and the confidence intervals of the three chemical arms; the per-offset arrays, most per-donor rows and several other intervals were filtered out or cut off); the `ROADMAP.md` diff (lines truncated at 900 characters); `AUDIT_STATE.md` by search only; `pilot/cp0_g03_dyads_and_acf.py` lines 556–605 (bigWig staging).
+- **Not read:** the `SBS28` arm of the Claim (A) JSON beyond what the handoff and plot state; `match_1to1_composition`, `raw_composition_4d` and `build_mask_simple` bodies.
+- **Verified by my own computation:** Claim (A) `r(d)` for `SBS17b` on interphase and `GSE36979` dyads (check A1); mutation counts at true and shifted dyads (A2); `φ_mut-flank` (A3); dyad-coordinate symmetry (A4); `G1.B` cross-validation on a subsample of 20,000 dyads and 20,000 controls per chromosome (B1); where the `TA-AT` and `WW-SS` signals sit in the dyad window (B2).
+- **Not verified:** the donor bootstrap intervals, the 1,000 block-shift permutations and the precheck null rates (code read, not rerun); the metaphase, shared and `SBS28` arms; yeast `G1.0`; the staged-file hashes (checked in Pass 5, not re-hashed); the builder's explanation of the 1.56× count ratio.
+- **Unchanged, by `git diff --stat 02279c2..HEAD`:** every `CP0` script and result, `dsp_core.py`, the split manifests. Only the four `cp1_*` scripts, their outputs and three documents changed.
+- **Inference, not checked against sources:** anything below about H4S47C cleavage chemistry, and about what the literature reports for `SBS17b`.
+
+### Pass 5 conditions
+| # | Condition | Status | Evidence |
+|---:|---|---|---|
+| 1 | Null calibration for all four channels and for `R_nb` / `Δ_nb` before reading real contrasts | Met | Precheck covers four channels, `S1` and `S_cross`, arms (a) and (b). All 32 `FWER` entries 0.024–0.062. The script reads control windows only. |
+| 2 | 1,000 bootstrap resamples; report null coverage | Met, with a note | 1,000 resamples everywhere. The `Δ_nb` lower bound exceeds zero in 0 of ~500 null replicates per cell, so that criterion is conservative, not nominal. The precheck permutation count per replicate is 400, which is adequate for a rate estimate. |
+| 3 | In-window mutation counts, observed vs shifted | Met | Reported for every arm (75,096 vs 48,173 for the gating arm). The explanation given for the ratio is not verified; see Steer 20c. |
+| 4 | State that matching selects dyads, on the plots | Met | Retained shares are in the `G1.0` and `G1.B` titles. The Claim (A) overlay uses all thinned dyads, not the matched subset, so it does not apply there. |
+| 5 | `G0.1(6)` tolerance stays 5° | Met | `CP0` code and results untouched. |
+| CF6 | Pich 2018 / Otlu 2023 full text | Still pending | Acknowledged in the handoff. It becomes binding before any priority or novelty statement about Claim (A). |
+
+### Vault guard and leakage
+- The guard is the first statement in each file parser (`load_staged_tsv`, `load_somatic_dev`) and in the `G1.B` and precheck chromosome loops. The chromosome loops in `cp1_g10_positive_control.py` (line 112) and `cp1_g1a_claimA_somatic.py` (lines 111, 176, 404) iterate dictionaries already restricted to `DEV` and carry no guard; nothing leaks, but adding it costs one line each.
+- Every FASTA load is restricted to `DEV_SETS`. No script names a `VAL_DEV` or `VAULT_FINAL` chromosome. Inputs are the `data/staged/` tables, which Pass 5 showed contain `DEV` chromosomes only.
+- The `G1.B` cross-validation folds are whole `DEV` chromosomes and scalers are fitted on training folds only.
+- Shared caches: no file newer than the `CP0` handoff. Working tree clean apart from my check script.
+
+### Claim (A): what I checked and what it shows
+All numbers from `pass6_cp1_check.py human`.
+
+**A1. The oscillation is not a short-range sequence-context effect.** I recomputed `r(d) = O(d)/E(d)` with the expectation conditioned on the reference k-mer centred on the mutated base.
+
+| Dyad set | k | `r(d)` range | Fitted amplitude at `f0` | `R_nb` | `φ_rate` |
+|---|---:|---|---:|---:|---:|
+| `GSE296340` interphase | 1 | 0.52–1.75 | 0.314 | 14.8 | +143.5° |
+| | 3 (registered) | 0.56–1.70 | 0.346 | 25.39 | +143.66° |
+| | 5 | 0.53–1.72 | 0.350 | 33.7 | +143.70° |
+| | 7 | 0.57–1.69 | 0.360 | 47.4 | +143.70° |
+| `GSE36979` MNase | 3 | 0.46–1.58 | 0.311 | 69.43 | +177.26° |
+| | 7 | 0.57–1.58 | 0.314 | 67.7 | +177.24° |
+
+- The k = 3 row matches the committed JSON to every printed digit (75,096 mutations, `S1` max 4.5879, `R_nb` 25.39, phase 143.66°). The builder's pipeline does what it says.
+- Going from 3-mer to 7-mer context leaves amplitude and phase unchanged. What longer context alone predicts, `E_k7(d)/E_k3(d)`, has amplitude 0.015 at `f0` and `R_nb` 0.85. I had expected extended context to explain a large part of the signal. It explains almost none of it.
+- I came into this pass suspecting the result was a composition artefact. That suspicion is refuted for context up to ±3 bp. A sequence-only explanation would now need the mutation probability to depend on 10-bp-periodic sequence beyond a heptamer.
+
+**A2. Counts.** In-window mutations: 75,096 at called dyads, 49,507 at dyads shifted +375 bp (ratio 1.52). Expected from `DEV`-wide per-trinucleotide rates: 36,215 and 34,544 (ratio 1.05). Composition does not explain the ratio.
+
+**A3. `φ_mut-flank ≈ 0°` is not a central-spike artefact.** With the central ±3.5 steps of the mutation-anchored `WW-SS` profile replaced by the flank mean, the phase is +0.99° and `R_nb` rises to 6.7; with ±6.5 replaced, +1.22° and 3.9. The periodic component around mutations is real and peaks at the mutated base.
+
+**A4. Dyad coordinates.** See Steer 19.
+
+**What the pass means, stated plainly.** Because `φ_mut-flank ≈ 0°`, the registered prediction reduces to "the mutation rate peaks where `WW` peaks in dyad coordinates". It does, to within 1°, on four dyad sets, with a relative amplitude of about ±35% that 7-mer context does not remove. The test could have failed: a rate locked to the nucleosome at any other rotational angle would have missed the 30° window.
+
+### Claim (B): what I checked and what it shows
+- Committed: `GSE82127` MNase AUROC `M0` 0.5138, `M_per` 0.5183, `M_acf` 0.5270, `M_scross` 0.5182; `ΔAUROC` −0.0088, interval [−0.0103, −0.0074]. The JSON flag `pass_iii` is false and the top-level flag is false.
+- My subsample (B1, 396,208 windows, same folds, same feature functions): 0.5138 / 0.5178 / 0.5265 / 0.5190, `ΔAUROC` −0.0075. Chemical: `ΔAUROC` −0.0004 (committed +0.0007). Same conclusion.
+- I looked for a bug that would handicap `M_scross` and found none. Features, scaling, folds and the classifier are identical across the three augmented models. On MNase the single best feature is the `WW-SS` lag feature (0.5195 alone).
+- The kill follows the registered rule and goes against the builder's interest. It stands.
+
+### `G1.0` `TA-AT` note
+- The mean `TA-AT` profile at mouse chemical dyads has spikes of +0.09 at ±3.5 bp and dips of −0.06 at ±9.5 bp, against a flank level of −0.01 (B2). The builder's doublet is there, and so is a second pair.
+- Replacing the central steps by the flank mean: `R_nb` 1.16 as registered; 3.04 with ±3.5 replaced; 3.41 with ±6.5; **0.92 with ±12.5**; 1.81 with ±22.5. The on-band maximum falls elevenfold between the first and fourth rows.
+- So the doublet does depress `R_nb`, as the handoff says. But once the four features within ±10 bp are removed, almost no 10-bp `TA-AT` signal is left. The `TA-AT` signal in this dataset lives next to the dyad. That pattern is what a sequence preference of the mapping chemistry would produce (inference), and it means "canonical `TA-AT` phase" rests on those spikes.
+- `WW-SS` is sound: `R_nb` 9.8 as registered, and 4.0, 4.9, 3.7 and 3.2 with the central ±3.5, ±6.5, ±12.5 and ±22.5 replaced. The positive control holds on `WW-SS` across the whole window.
+
+### New steers
+
+**Steer 18 `[BLOCKING]` — `G1.0` failed as registered and the record does not say so.**
+- The registry requires `R_nb ≥ 2.0` and a canonical `TA-AT` phase on both `WW-SS` and `TA-AT` for mandatory `GSE82127`, with consequence "HALT & DIAGNOSE BUG". The JSON says `pass_G10_channel: false` for `TA-AT` and `G10_mandatory_passed: false`.
+- `G1.A` and `G1.B` were run in the same commit. `ROADMAP.md` ticks the item and writes "`WW-SS` passes cleanly … `TA-AT` matches canonical phase". `AUDIT_STATE.md` lists `G1.0` with no outcome. The handoff marks `WW-SS` "PASS" and gives `TA-AT` a note. Nowhere does the record say the gate was not met. This is the Steer 14 pattern again.
+- The diagnosis offered is an explanation with no committed script behind it, and my check supports only half of it (see above).
+- **Required:** (a) record `G1.0` as NOT MET on `TA-AT` in the handoff, `ROADMAP.md` and `AUDIT_STATE.md`, and that the run continued past a registered halt; (b) commit a diagnostic script and JSON showing the `TA-AT` profile and `R_nb` with the central steps excluded at several widths, including the width at which the signal disappears; (c) drop "matches canonical phase" or restrict it to what the data show; (d) put the deviation to O.J.R. Do not change the registered gate or the committed JSON.
+- **Auditor recommendation to O.J.R.:** accept the deviation. `WW-SS`, the channel Claim (A) uses, passes and is robust to removing the centre. The failure is confined to `TA-AT` on a chemical map and looks like a property of the data, not a pipeline fault.
+
+**Steer 19 `[BLOCKING]` — `GSE296340` dyad coordinates are 1 bp off their symmetry centre.**
+- A population of dyads averaged over both orientations must give a `WW-SS` phase of 0° or 180°. Mouse `GSE82127` gives −179.9°, yeast −179.1°, human `GSE36979` 179.7°. `GSE296340` gives +144.9° (interphase, metaphase and shared alike).
+- 35° is one base pair at 10.3 bp. Check A4, shifting the dyad coordinate on `chr22` + `chr13`: interphase −1 bp → −179.2°, 0 → +145.7°, +1 → +110.7°; metaphase −1 bp → +180.0°. The staged coordinate is one base to the right of the true centre.
+- The staging code takes `(start + end) // 2` of a 1-bp bigWig interval, which is correct for a 0-based file. The offset probably comes from the deposited file's convention (inference; the bigWigs are not on this machine).
+- The number was in the builder's own output and plot title and was not remarked on.
+- **Effect:** none on the Claim (A) phase error, which is a difference of two phases in the same frame, and little on `R_nb`. It does shift the x-axis of the overlay plot by 1 bp, it makes every absolute statement about where the rate peaks wrong by 35°, and it would be frozen into any confirmation run.
+- **Required:** diagnose against the source file and the authors' description; record the finding; correct the coordinate in a new staged table with a new hash (O.J.R. to approve, since the `CP0` tables are locked) or record why not; rerun the gating arm on corrected coordinates and report both. Do this before any `VAL_DEV` or `VAULT_FINAL` run. A phase check of this kind (0° or 180° within a few degrees) belongs in `G1.0` for every dyad set used.
+
+**Steer 20 `[WORDING]` — Claim (A) and Claim (B) statements.**
+- (a) The registry says "96-trinucleotide expected `E(d)`"; the code uses 64 reference-strand trinucleotides. For one signature the difference is small, and check A1 shows the result does not depend on it. Say what was done, and report the 5-mer and 7-mer result from a committed script, since it is the strongest evidence the claim has.
+- (b) The block-shift null uses a flat expectation `O/(total/147)`, not the context expectation used for the observed statistic. The comment "verify on 5 full-dataset macro-block shifts that `E_shift` is flat" has no code under it. Shifting also destroys the sequence phasing, so `p_shift` cannot separate a sequence effect from a nucleosome effect. With `R_nb` at 25 the p-value is not in doubt; describe the null for what it tests.
+- (c) The 1.56× count ratio is attributed to shifted windows falling in masked sequence. That is plausible and unmeasured. Trinucleotide composition accounts for 1.05×. Report the masked share of shifted windows, or soften the sentence.
+- (d) "Off-dyad" means more than 73 bp from a top-50%, 200-bp-thinned called dyad (1.23 M of them). Those mutations still lie in nucleosomes that were not called. "Sequence-only" (the JSON key for A1) overstates it. Also state plainly that `φ_mut-flank ≈ 0°`, so the prediction is "rate in phase with `WW`".
+- (e) "DECISIVE NUMERIC PASS" should read as a `DEV`-only numeric pass on (i)–(iv), with (v), `VAL_DEV` and `VAULT_FINAL` outstanding and the cell-type mismatch stated (tumour mutations on HeLa dyads).
+- (f) `R_nb` 69 on `GSE36979` against 25 on the chemical map does not mean a stronger effect. The fitted amplitudes are 0.31 and 0.35. `R_nb` divides by a sideband floor that differs between the two.
+- (g) Every spectrum panel in the three spectral plots joins the ON grid to the sideband grids with straight lines across periods that were never evaluated (9.0–10.0 and 10.6–11.5 bp). Break the line at the gaps.
+- (h) For the kill report: no model exceeds `M0` by more than 0.013 AUROC on these composition-matched controls, so a +0.02 margin over the best incumbent was close to unreachable here. `S_cross` passes (i) and (ii) and ties the incumbents on the chemical map. The kill is of the registered claim that the per-window `S_cross` feature beats periodogram and lag features on real MNase. Write it at that width.
+- (i) Add the vault guard to the four `DEV`-only chromosome loops named above.
+
+### Stipulation-S1 plot pointers for O.J.R.
+- [`results/fig_cp1_g1a_claimA_overlay.png`](../../results/fig_cp1_g1a_claimA_overlay.png): **this one carries your gate (v) decision.** Top left: the blue rate curve swings between about 0.57 and 1.70 with a regular 10-bp beat across the whole ±73 bp window, and rises and falls with the dashed red `WW-SS` curve. Bottom left: the orange MNase-dyad curve is nearly as strong and slightly displaced from the blue one; that displacement is the 1-bp offset of Steer 19, not biology. Bottom right (`SBS28`) is noisy and comes almost entirely from one donor; it is descriptive. My reading: the curves align. Bear in mind the x-axis for the chemical set is 1 bp out.
+- [`results/fig_cp1_g10_positive_control.png`](../../results/fig_cp1_g10_positive_control.png): `WW-SS` panels show a clean 10-bp pattern at dyads against flat controls. `TA-AT` panels show two sharp spikes either side of the dyad and little else; in the spectrum panel the `TA-AT` curve is higher in the grey 7.5–9 bp band than in the blue band. That is the failed half of `G1.0` (Steer 18).
+- [`results/fig_cp1_g1b_claimB_cv.png`](../../results/fig_cp1_g1b_claimB_cv.png): right panel is the kill. All four bars sit between 0.51 and 0.53; the green `M_acf` bar is above the blue `M_scross` bar and their error bars do not overlap.
+- [`results/fig_cp1_g1b_claimB_spectra.png`](../../results/fig_cp1_g1b_claimB_spectra.png): `S_cross` (left) keeps a peak in the blue band on MNase where `S1` (right) does not. Ignore the straight segments between the bands (Steer 20g).
+
+### State after this pass
+- Steers 1–7, 9–17: `VERIFIED_CLOSED (Fable)`. Steer 8: `[WAIVED — O.J.R.]`.
+- **Open:** Steer 18 `[BLOCKING]`, Steer 19 `[BLOCKING]`, Steer 20 `[WORDING]`.
+- Claim (A): numeric pass confirmed on `DEV`; gate (v) awaits O.J.R.; confirmation on `VAL_DEV` waits on Steers 18 and 19.
+- Claim (B): kill confirmed. The kill report can be written now; Steer 20h applies to its wording.
+- `VAULT_FINAL` and `VAL_DEV` untouched. The auditor has not edited `AUDIT_STATE.md` and has committed nothing.
+- Next audit: Pass 7, verification of Steers 18–20.
