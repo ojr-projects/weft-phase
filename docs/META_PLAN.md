@@ -32,60 +32,53 @@ Do **NOT** develop extensions inside `~/code/WEFT`, and do **NOT** copy-paste `W
 
 ---
 
-## 3. Cross-Model Adversarial Audit Protocol & The `AUDIT_DEBT` State Machine
+## 3. Two-Speed Governance: Open `SANDBOX` Hillclimbing → Builder-Triggered `CONFIRMATORY` Audit
 
-### 3.1 Roles (Identical to WEFT v1, Formalized for Multi-Track Scale)
-- **Director & Filter — O.J.R. (Human):** Owns scientific direction, passes handoff packets between Neon and Fable, intervenes on Fable's steer tags only where needed (overriding a `BLOCKING` / `WORDING` tag or marking a steer `WAIVED (O.J.R.)` to filter Claude's fussiness; untouched steers keep Fable's tag), and controls when `AUDIT_DEBT` is cleared.
-- **Implementer — Gemini Neon:** Designs/writes code, runs null gates and benchmarks, maintains `ROADMAP.md` and `AUDIT_STATE.md`, and **HARD-HALTS whenever `AUDIT_DEBT = RED`**.
-- **External Auditor — Claude Fable (Read-Only):** Audits named commits against code and result files, tracks unread files explicitly, verifies prior steers before inspecting new work, and logs numbered steers in `docs/audit/AUDIT_LOG.md`.
+*Restructured 2026-12-03 after observing in `weft-audit` (5 passes / 27 steers pre-`CP1`) and `weft-phase` (7 passes, `S_cross` killed on v0.1 without iteration) that mechanical `500-LOC` audit halts conflated **code/data bug-checking** with **deep statistical auditing** and choked methodological hillclimbing.*
 
-### 3.2 Empirical Audit Cadence (Calibrated Directly from WEFT v1's 6 Passes / 19 Steers)
+### 3.1 Separating Two Verification Loops
+1. **Fast Internal Code & Data Integrity Review (Inside `SANDBOX`, Zero O.J.R. Back-and-Forth):**
+   - Whenever the builder (Neon) finishes a substantial piece of code, extractor, or statistical script during `SANDBOX`, **Neon spontaneously spawns a fresh internal review subagent** (clean context, zero author tunnel-vision) focused specifically on **code bugs, data-integrity errors, off-by-1 coordinates, split/vault-guard leaks, hard-coded literals, and broken wiring**—the mistakes that cause hillclimbing up the wrong hill.
+   - The review subagent **fixes bugs directly**, reports back exactly what it fixed and which scripts need re-running, and Neon resumes immediately.
+2. **Deep External Statistical & Scientific Audit (Claude Fable, Builder-Submitted):**
+   - **Director & Interventional Filter — O.J.R. (Human):** Owns scientific direction, passes self-submitted handoff packets to Fable, intervenes on Fable's steer tags only where needed (`[WAIVED — O.J.R.]` or re-tagging; untouched Fable tags bind as written), and authorizes `VAL_DEV` / `VAULT_FINAL` unsealing.
+   - **Implementer — Gemini Neon:** Hillclimbs freely in `SANDBOX` on `DEV`, spawns fresh code/data review subagents along the way, logs iterations in `LAB_NOTEBOOK.md`, decides when a candidate is genuinely ready, and submits itself for Fable's deep audit.
+   - **External Auditor — Claude Fable (Read-Only):** Audits frozen, builder-submitted commits for deep statistical validity, calibration, baseline fairness, and claim discipline; logs numbered `[BLOCKING]` / `[WORDING]` steers in `docs/audit/AUDIT_LOG.md`.
 
-In WEFT v1 (`docs/adversarial_audit_account.md`), 19 steers landed across 6 passes over 2 active days—catching **zero arithmetic bugs** and **19 semantic/statistical/design faults** (pooled-vs-stratified mismatch repeated across sibling modes, checks that could not fail, unmeasured periods claimed as confirmed, low Fisher power called "zero blind spots", 50:50 refit-variance doubling, hard-coded script branches, and split burnout by Pass 4).
+### 3.2 Mode 1 — `SANDBOX` (Open Methodological Hillclimbing on `DEV` Only)
+- **What Is Strictly Sealed From Day 0:** `VAL_DEV` and `VAULT_FINAL` are SHA256-locked in `splits/SPLIT_PROTOCOL.md` with first-line parser guards (no uncommitted script may open any held-out file).
+- **What Is Open & Unthrottled:** **No mechanical `500-LOC` / `2-mode` / `3-table` `AUDIT_DEBT` hard-halts!** Neon iterates freely (`v0.1 → v0.2 → v0.5`) on `DEV`, diagnosing failures, refining estimators, and plotting diagnostics—always checking `DEV` real-genome null calibration alongside `DEV` signal vs. baselines and logging each iteration in `LAB_NOTEBOOK.md`.
+- **The "Stone's Throw" Pause & Self-Submission Rule:**
+  1. When a candidate looks genuinely strong on `DEV` (passes `DEV` nulls + clearly beats trivial/incumbent baselines), **pause once and ask:** *"Are we a stone's throw from something materially better—a cleaner mathematical formulation, a stronger contrast, or an obvious generalization?"* If one focused idea has real upside, test it on `DEV`; if 2–3 tweaks only trade noise (`DEV_INSIGHTS.md` §3.8), stop and freeze.
+  2. Run one final fresh internal code/data integrity review subagent over the frozen candidate.
+  3. **The builder declares readiness:** commit cleanly, write a 1-page `docs/audit/HANDOFF_AUDIT_<N>.md` (with a 5-line copy-paste prompt for Claude Fable), flip `AUDIT_STATE.md` to `CONFIRMATORY — AWAITING AUDIT`, and submit to O.J.R.!
+  4. *(Clean Kill Escape:)* If 3–5 genuinely distinct mathematical iterations on `DEV` plateau below baselines or hit an unfixable data/identifiability wall, close cleanly with `KILL_REPORT.md` without wasting a confirmatory audit.
 
-Accordingly, every track is divided into **5 Mandatory Audit Checkpoints (`CP0`–`CP4`)** plus **hard quantitative debt triggers**:
+### 3.3 Mode 2 — `CONFIRMATORY` (3 Crisp External Fable Audit Gates, Builder-Triggered)
 
-| Checkpoint | When It Fires | What Claude Fable Audits | Mandatory Hard Stop Until Cleared |
+| Gate | Trigger | What Claude Fable Audits | Non-Negotiable Boundary |
 |---|---|---|---|
-| **`Pre-CP0` — Scope & Direction Review *(Recommended)*** | Before writing `CP0` code/manifests | Track scope, biological hypotheses, split strategy, baseline definitions, and whether pre-registered gates are actually satisfiable (learned from `weft-epidemiology` Pass 1!). | **NO `CP0` data staging or null coding** until scope is signed off. |
-| **`CP0` — Design, Splits & Null-Oracle Lock** | End of Day 0 (before touching positive real data) | Mechanistic win/lose spec; SHA256-hashed **`DEV` / `VAL_DEV` / `VAULT_FINAL` 3-way splits**; real-genome exchangeable null panel + **oracle-fail checks** (proving broken stats fail!); post-filter `N` / `ACF` / `MDE_80%`; comparator sanity check. | **NO positive real-data discovery runs** until `CP0` clears. |
-| **`CP1` — 48-Hour Kill-Gate Smoke Verdict** | End of Days 1–2 (Zero-Rust Smoke Panel) | Real-data smoke results on `DEV` split; exact pre-registered Kill Criteria evaluation; confounder checks; Go / Pivot / Kill decision. | **NO new Rust engine engineering & NO heavy data downloads** until `CP1` clears. |
-| **`CP2` — Core Engine & Sibling-Mode Parity** | After Stage-2 Rust/Python engine build (`weft-core` or specialized crate) | Every new statistical mode + **sibling-code consistency check** (verifying fixes transferred across `discrete`/`factorial`/`continuous`/`spectral`!); numerical parity (`< 1e-8`); E6 multi-screen real-genome BH calibration. | **NO full-scale discovery sweeps** until `CP2` clears. |
-| **`CP3` — Full Discovery, Comparators & Power Bounds** | After full `DEV` + `VAL_DEV` discovery & comparator runs (pre-unseal) | All discovery hits, confounder ablations, power certificates (`W`, `MDE_80%`), comparator runs; verify **zero hard-coded branches** and every number written by runnable code; verify `ROADMAP.md` purged of superseded claims. | **NO unsealing of `VAULT_FINAL`** until `CP3` clears. |
-| **`CP4` — `VAULT_FINAL` One-Shot Confirmation + Sense & Equation Audit** | After single-shot untouched confirmation run + manuscript/figure draft | Untouched `VAULT_FINAL` confirmation results; **Sense Audit** (strict boundary between known vs. new biology, zero hype adjectives); **Methods-equation-to-code line-by-line check**; figure-to-artifact numerical verification. | **NO public release / Zenodo DOI / submission** until `CP4` clears. |
+| **`AUDIT 1` — Candidate Freeze & `DEV` Verification** | Builder self-submits a working, frozen candidate `vX` from `SANDBOX` | Full statistical/methodological validity, real-genome nulls + oracle-fail checks, §3.7 Rules 1–9, baseline fairness, and proof that `VAL_DEV` & `VAULT_FINAL` remain untouched. | **NO touching `VAL_DEV` or `VAULT_FINAL` or launching heavy Stage-2 AWS sweeps** until `AUDIT 1` clears! *(Builder may always drop back to `SANDBOX` on `DEV` if a steer reveals a deeper fix.)* |
+| **`AUDIT 2` — `VAL_DEV` Replication (Pre-Unseal)** | Frozen candidate run on untouched `VAL_DEV` after `AUDIT 1` clears | `VAL_DEV` replication, power certificates (`W`, `MDE_80%`), zero hard-coded branches, stale claims purged from `ROADMAP.md`. | **NO unsealing of `VAULT_FINAL`** until `AUDIT 2` clears! |
+| **`AUDIT 3` — `VAULT_FINAL` Confirmation + Sense & Equation Audit** | Single-shot `VAULT_FINAL` confirmation + Release Trio draft | Untouched `VAULT_FINAL` results, Sense Audit (known vs. new, zero hype), Methods equation-to-code line-by-line check, figure-to-artifact parity. | **NO public release / Zenodo DOI / submission** until `AUDIT 3` clears! |
 
-### 3.3 The Two-Vault Split Rule (Fixing WEFT v1's Pass-4 Split Burnout!)
-In WEFT v1, adversarial audit follow-up requests gradually consumed every dev/test split by Pass 4 (forcing an emergency fresh confirmation run on untouched `chr20`/`chr18`). Every adventure repo MUST lock **three** disjoint splits on Day 0:
-1. **`DEV`** (~40–50%): Fast iteration, Day 1–2 smoke panel, mechanism ablation.
-2. **`VAL_DEV`** (~25–30%): Internal replication & responding to Fable's `CP1`–`CP3` audit follow-ups.
-3. **`VAULT_FINAL`** (~25–30%, cryptographically hashed & physically locked): **NEVER touched for ANY reason until `CP3` is signed off.** Unsealed exactly **once** between `CP3` and `CP4`.
+### 3.4 The Two-Vault Split Rule (`DEV` / `VAL_DEV` / `VAULT_FINAL`)
+Every repo locks **three** disjoint splits on Day 0 so unlimited `SANDBOX` hillclimbing on `DEV` can never contaminate held-out confirmation:
+1. **`DEV`** (~40–50%): Open `SANDBOX` hillclimbing, diagnostics, null tuning, and baseline comparisons.
+2. **`VAL_DEV`** (~25–30%, sealed during `SANDBOX`): First unseen replication test after `AUDIT 1` clears.
+3. **`VAULT_FINAL`** (~25–30%, cryptographically hashed & sealed): **NEVER touched until `AUDIT 2` clears.** Unsealed exactly **once** between `AUDIT 2` and `AUDIT 3`.
 
-### 3.4 Automatic `AUDIT_DEBT` Triggers (Implementer Self-Enforcement Rules)
-
-Every track repo contains a live **`AUDIT_STATE.md`** at the repo root (read first at the start of every Neon session!). Neon MUST flip `AUDIT_DEBT` to **`RED — HALT & REQUEST AUDIT`** immediately if **ANY** of the following becomes true:
-
-1. **Checkpoint Boundary Reached:** Any milestone `CP0`, `CP1`, `CP2`, `CP3`, or `CP4` is complete.
-2. **Volume Cap Exceeded (Between Checkpoints):** Since the last audited commit hash, Neon has written:
-   - **$\ge 2$** new statistical tests / estimators / stratification modes, **OR**
-   - **$> 500$ lines** of core statistical or evaluation code, **OR**
-   - **$\ge 3$** distinct real-data benchmark/discovery tables.
-3. **Claim Escalation:** Any biological or methodological claim is added, upgraded, or contradicted relative to `ROADMAP.md` (guarding against WEFT v1's *"enthusiasm outruns evidence at response time"* pattern!).
-4. **Unresolved Steers:** Any prior steer is still marked `OPEN` (not yet `VERIFIED_CLOSED (Fable)` or `WAIVED (O.J.R.)`).
-
-> **Strict Implementer Rule:** When `AUDIT_DEBT = RED`, Neon is **FORBIDDEN** from starting the next phase, launching new discovery sweeps, or writing new engine features. Neon may *only* clean up tests/reproducibility for the current commit, write the `AUDIT_HANDOFF` packet, and wait for O.J.R.'s curated steer response.
-
-### 3.5 Frictionless Handoff Packet (Making Manual Orchestration Fast for O.J.R.)
-
-Whenever Neon enters `AUDIT_DEBT = RED`, Neon creates a clean commit and writes **`docs/audit/HANDOFF_CP<N>.md`** (max 1 page) containing:
-1. **Commit & Scope:** Exact commit hash, files changed since last audited commit, and **explicit list of files NOT touched** (so Fable knows exactly what to read and what to mark unread).
-2. **Claims-to-Artifacts Ledger:** Every quantitative claim in this checkpoint mapped to `(exact_script.py, exact_output.json/tsv, line_number)` — proving zero hard-coded or stale numbers.
-3. **Oracle-Fail Proof:** Exact command & output proving that each passing null/check *fails* when the safeguard is turned off.
-4. **Known Weaknesses / Open Risks:** 2–3 places where Neon suspects a reviewer could still break the result.
-5. **Copy-Paste Prompt for Claude Fable:** A ready-to-paste 5-line audit prompt naming the commit, `HANDOFF_CP<N>.md`, and previous steers to verify first.
+### 3.5 Self-Submission Handoff Packet (Making Manual Orchestration Fast for O.J.R.)
+Whenever Neon self-submits for `AUDIT 1`, `AUDIT 2`, or `AUDIT 3`, Neon commits cleanly and writes **`docs/audit/HANDOFF_AUDIT_<N>.md`** (max 1 page) containing:
+1. **Commit & Scope:** Exact commit hash, files changed since last audited commit, **explicit list of files NOT touched**, and summary of internal code-review subagent fixes already applied.
+2. **Claims-to-Artifacts Ledger:** Every quantitative claim mapped to `(exact_script.py, exact_output.json/tsv, line_number)` — proving zero hard-coded or stale numbers.
+3. **Oracle-Fail Proof:** Exact command & output proving each passing null/check *fails* when its safeguard is removed.
+4. **Known Weaknesses / Stone's-Throw Notes:** 2–3 places where a hostile reviewer could still attack the result + brief summary of what was tried in `LAB_NOTEBOOK.md`.
+5. **Copy-Paste Prompt for Claude Fable:** Ready-to-paste 5-line prompt naming the commit, `HANDOFF_AUDIT_<N>.md`, and any prior steers to verify first.
 
 ### 3.6 3-Tier Steer Tags with Interventional O.J.R. Triage (Filtering Fussiness Cleanly)
 Fable tags every steer `[BLOCKING]` or `[WORDING]` when logging it, and that tag stands by default. O.J.R. reads the pass and either passes it to Neon unchanged or intervenes on individual steers (re-tagging, or waiving). O.J.R. does not need to tag each steer explicitly; only overrides are recorded as O.J.R. decisions in `AUDIT_STATE.md`. The three tags:
-- **`[BLOCKING]`** — Must be fixed in code/data, rerun, and re-verified by Fable before `AUDIT_DEBT` clears to `GREEN`.
+- **`[BLOCKING]`** — Must be fixed in code/data, rerun, and re-verified by Fable before advancing past the current `AUDIT` gate (or drop back to `SANDBOX` on `DEV` to re-hillclimb).
 - **`[WORDING]`** — Must tighten prose/claims/limitations honestly; no heavy rerun required.
 - **`[WAIVED — O.J.R.]`** — Applied by O.J.R. only. Explicitly dismissed as low-signal fussiness with a 1-line rationale; logged permanently so Fable does not re-litigate it on future passes.
 

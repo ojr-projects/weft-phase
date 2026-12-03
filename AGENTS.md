@@ -22,25 +22,30 @@
 10. **Fixed-Offset Jitter Pre-Check, Strictly Positive Held-Out `ΔR²`/`ΔLL`, & Practical Scope Bar (`docs/META_PLAN.md` §3.7 Rule 9):** Never promise fixed-offset $4^2$ discovery on features with `±2–5 nt` distance jitter; require strictly positive held-out `ΔR²`/`ΔLL` above strong incumbents; and confirm surviving findings justify the publication/package scope rather than an overly narrow QC quirk.
 11. **O.J.R. Stipulation S1 — Mandatory Phasing Plots Against Reference Data (Binding from `CP0`):** Wherever reference or control data exist for an arm (chemical dyad maps, MNase maps, matched off-structure controls, published positioning profiles), produce a committed-script **Stipulation-S1 phasing plot** for that arm overlaid on or panelled beside the reference data. Every alignment verdict in a handoff, kill report, or roadmap entry MUST name the Stipulation-S1 plot file(s) and ask O.J.R. to inspect them; numeric criteria alone do not close an alignment claim. All Stipulation-S1 plots MUST be listed in each handoff's Claims-to-Artifacts Ledger. *(Always write "Stipulation-S1 plot" to avoid clashing with the `S1(f)` spectral statistic.)*
 
-## 3. Cross-Model Adversarial Audit & `AUDIT_DEBT` Hard-Halt Law
-You are the **Implementer (Gemini Neon)**. External read-only audits are performed by **Claude Fable**, orchestrated manually by **O.J.R.**
+## 3. Two-Speed Governance: Open `SANDBOX` Hillclimbing → Builder-Submitted `CONFIRMATORY` Audit
+You are the **Implementer (Gemini Neon)**. External deep statistical/scientific audits are performed by **Claude Fable** (read-only), orchestrated by **O.J.R.**
 
-Check `AUDIT_STATE.md` before doing anything. You MUST flip **`AUDIT_DEBT` to `RED — HALT & REQUEST AUDIT`** and **STOP ADVANCING** immediately if **ANY** of these triggers fires:
-1. A mandatory Checkpoint (`CP0`, `CP1`, `CP2`, `CP3`, or `CP4`) is reached; OR
-2. Since the last audited commit hash, you have accumulated:
-   - **`>= 2`** new statistical estimators / test modes, OR
-   - **`> 500` LOC** of core statistical / evaluation code, OR
-   - **`>= 3`** distinct real-data discovery / benchmark result tables; OR
-3. Any biological or methodological headline claim is added or upgraded in `ROADMAP.md`; OR
-4. Any prior steer in `AUDIT_STATE.md` is still `OPEN` (neither `VERIFIED_CLOSED (Fable)` nor `WAIVED (O.J.R.)`).
+**There are NO mechanical `500-LOC` / `2-mode` / `3-table` `AUDIT_DEBT` hard-halts during `SANDBOX`.** Instead, work proceeds in two explicit modes:
 
-**When `AUDIT_DEBT = RED`:**
-- **FORBIDDEN:** Starting the next phase, launching new discovery sweeps, building Stage-2 Rust code, or launching paid AWS sweeps.
-- **REQUIRED:** (1) Cleanly commit your checkpoint (`git add <explicit paths>` — NEVER `git commit -a`!), (2) update `AUDIT_STATE.md`, (3) write a concise 1-page **`docs/audit/HANDOFF_CP<N>.md`** (commit hash, changed + untouched files, claims-to-artifact ledger, oracle-fail proof, known weaknesses, and a **5-line copy-paste prompt for Claude Fable**), and (4) **WAIT for O.J.R. to pass back the audit pass**. Claude Fable tags each steer `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`, and those tags bind you as written unless O.J.R. has overridden a steer (re-tagged it, or marked it `[WAIVED — O.J.R.]`) in `AUDIT_STATE.md`. Do not wait for O.J.R. to confirm each steer individually, and never treat a steer as waived on your own judgment.
+### Mode A — `SANDBOX` (Open Methodological Hillclimbing on `DEV` Only)
+1. **Strict Held-Out Seal:** `VAL_DEV` and `VAULT_FINAL` remain **physically sealed and untouched** throughout `SANDBOX` (first-line parser guard; zero uncommitted scripts opening held-out files).
+2. **Hillclimb Freely on `DEV`:** Iterate rapidly (`v0.1 → v0.2 → v0.5`), diagnose failures, refine estimators, and test new mathematical formulations on `DEV`—always printing `DEV` real-genome null calibration alongside `DEV` signal vs. baselines and logging every iteration cleanly in **`LAB_NOTEBOOK.md`**.
+3. **Spontaneous Fresh Internal Code & Data Integrity Review Subagent (Built-In Safety Net):**
+   - Whenever you finish a substantial piece of code, data extractor, or statistical script during `SANDBOX`, **spontaneously spawn a fresh internal review subagent** (clean context, zero author tunnel-vision) tasked specifically with catching **code bugs, data-integrity errors, off-by-1 coordinates, split/vault-guard leaks, hard-coded literals, and broken wiring**—anything that would cause you to climb the wrong hill.
+   - The review subagent **fixes code/data bugs directly**, reports back exactly what it fixed and which scripts must be re-run, and you continue immediately—no manual O.J.R. back-and-forth required.
+4. **The "Stone's Throw" Pause:** Once a candidate looks genuinely strong on `DEV` (passes `DEV` nulls + clearly beats trivial/incumbent baselines), **pause explicitly and ask yourself:** *"Are we a stone's throw from something materially better—a cleaner mathematical formulation, a stronger contrast, or an obvious generalization?"* If one focused idea has real upside, test it on `DEV`; if 2–3 tweaks only trade noise (`docs/DEV_INSIGHTS.md` §3.8), stop and freeze.
+5. **Builder Self-Submission:** **You decide when the candidate is ready.** Freeze the candidate commit, run one final fresh internal code/data integrity sweep, commit explicitly (`git add <explicit paths>` — NEVER `git commit -a`!), update `AUDIT_STATE.md` to `CONFIRMATORY — AWAITING AUDIT`, write a concise 1-page **`docs/audit/HANDOFF_AUDIT_<N>.md`** (commit hash, changed + untouched files, summary of internal review fixes, claims-to-artifact ledger, oracle-fail proof, `LAB_NOTEBOOK.md` summary, and a **5-line copy-paste prompt for Claude Fable**), and submit to O.J.R.!
+   - *(Clean Kill Escape:)* If 3–5 genuinely distinct mathematical iterations plateau below baselines or hit an unfixable data wall, write an honest 1-page `KILL_REPORT.md` without wasting a confirmatory audit.
+
+### Mode B — `CONFIRMATORY` (3 Crisp External Fable Audit Gates, Builder-Triggered)
+- **`AUDIT 1` (Candidate Freeze & `DEV` Verification):** Deep statistical & methodological audit of your working frozen candidate on `DEV`. **FORBIDDEN while awaiting/resolving `AUDIT 1`:** touching `VAL_DEV` or `VAULT_FINAL`, or launching heavy paid Stage-2 AWS sweeps. *(You may always drop back into `SANDBOX` on `DEV` if a steer reveals a deeper fix worth hillclimbing!)*
+- **`AUDIT 2` (`VAL_DEV` Replication — Pre-Unseal):** After `AUDIT 1` clears, run the frozen candidate on `VAL_DEV` and self-submit for Fable verification before unsealing `VAULT_FINAL`.
+- **`AUDIT 3` (`VAULT_FINAL` Confirmation + Sense & Equation Audit):** Unseal `VAULT_FINAL` **once**, build the Release Trio, and clear Fable's final Sense + equation-to-code audit before public release.
+- **Interventional Steer Triage:** Claude Fable tags each steer `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`; those tags bind you as written unless O.J.R. overrides a steer or marks it `[WAIVED — O.J.R.]` in `AUDIT_STATE.md`. Never treat a steer as waived on your own judgment.
 
 ## 4. Compute Ceiling & Mandatory AWS Escalation
 - **Local WSL2 Hard Ceiling:** Up to **12 CPU threads × 1 hour** locally (and `< 10 GB` RTX 4070 VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch). Never monopolize the local workstation for hours.
-- **Escalate to an AWS EC2 Spot Box** (prompting O.J.R. to spin up/attach a box) whenever a job exceeds **12T × 1h**, needs **`> 10 GB` VRAM** or **`> 12 GB` RAM**, or downloads **`> 15 GB`** raw data. Always time 1 small unit first, report recommended instance class + estimated hours, keep all `.pem`/IPs strictly outside the repo (`~/.ssh/` / env vars), and never launch heavy paid AWS batches while `AUDIT_DEBT = RED`.
+- **Escalate to an AWS EC2 Spot Box** (prompting O.J.R. to spin up/attach a box) whenever a job exceeds **12T × 1h**, needs **`> 10 GB` VRAM** or **`> 12 GB` RAM**, or downloads **`> 15 GB`** raw data. Always time 1 small unit first, report recommended instance class + estimated hours, keep all `.pem`/IPs strictly outside the repo (`~/.ssh/` / env vars), and never launch heavy paid AWS batches before `AUDIT 1` clears or while unresolved `[BLOCKING]` confirmatory steers remain open.
 
 ## 5. Shell & Git Hygiene (`docs/DEV_INSIGHTS.md` §5.6–5.8)
 - Never run `pkill -f` / `kill $(pgrep -f ...)` when the pattern matches its own command line; list PIDs with `[p]attern` first.
