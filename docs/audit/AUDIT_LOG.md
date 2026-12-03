@@ -311,3 +311,69 @@ These concern `CP1` gate wording or reporting. None changes what `CP0` computes.
 - Verified as submitted: `G0.1` (6/6, values match the JSON); split manifests and shares; `SBS17b` gating (`N_donors,eff = 74.06`) and `SBS28` demotion (`1.40`); signature assignment rule as registered; vault guards.
 - `CP0` not signed off. `AUDIT_DEBT` stays `RED`. The auditor has not edited `AUDIT_STATE.md`.
 - Next: Pass 5 on a `CP0` fix commit and updated `HANDOFF_CP0.md`.
+
+---
+
+## Pass 5 — Verification of Pass 4 Steers (`CP0` fixes) (2026-12-03)
+
+- **Auditor:** Claude Fable. **Commits:** `6f494e5` (fixes), `86e5942` (`AUDIT_STATE.md`, `HANDOFF_CP0.md`); diff from `218aec7`.
+- **Verdict:** Steers 14, 15, 16 and 17 are `VERIFIED_CLOSED (Fable)` at `6f494e5`. No steer is open. **The auditor signs off `CP0`.** `CP1` can be unlocked once O.J.R. (i) accepts `G0.2` with the two recorded deviations and (ii) clears `AUDIT_DEBT`. Five conditions for the `CP1` run are listed below; they are not open steers.
+- **Auditor check script:** `docs/audit/pass5_cp0_check.py` (read-only; writes nothing).
+
+### Scope declaration
+- **Read in full:** `docs/audit/HANDOFF_CP0.md`; `pilot/cp0_g02_cp1_null_calibration.py`; `pilot/dsp_core.py` lines 255–556 and its diff above that; `results/cp0_g02_cp1_null_calibration.json`; `results/cp0_g03_dyads_acf.json` (yeast and human interphase sections in full, the rest by field search); the tail of `results/cp0_g03_human_somatic.json`; all four `results/fig_cp0_*.png`; the `AUDIT_STATE.md` diff; diffs of `pilot/cp0_g01_synthetic_oracles.py` and `pilot/cp0_g03_human_somatic_and_splits.py`.
+- **Read in part:** the diff of `pilot/cp0_g03_dyads_and_acf.py` (yeast and human sections; the mouse section was cut off and not read); the `ROADMAP.md` and `splits/SPLIT_PROTOCOL.md` diffs (long lines truncated at 900 characters).
+- **Not read:** `pilot/plot_cp0.py` diff (I looked at the plots it produced); `results/cp0_g01_synthetic.json`; `results/cp0_downloads_aws.json`.
+- **Verified directly:** all 20 files in `data/staged/` (check 1); whole-window validity of every human staged set on `chr22` against a mask rebuilt from the raw UMAP, RepeatMasker and TRF files (check 2).
+- **Not verified:** whole-window validity for mouse and yeast sets and for human chromosomes other than `chr22`; the bigWig format audit (the bigWigs are not on this machine; I take the JSON as given, and it is consistent with the staged spacing); anything that ran on the AWS box.
+- **Not rerun:** the builder's calibration script in full, and the `G0.1` and `G0.3` scripts. Check 3 reruns one calibration arm on `chr22` only.
+- **Unchanged, confirmed by `git diff --stat`:** `results/cp0_g02_real_nulls.json`, `results/cp0_g02_oracle_fail_gc.json`, the three split manifests.
+
+### Steer closure
+| Steer | Tag | Status | Evidence |
+|---:|---|---|---|
+| 14 | `[BLOCKING]` | `VERIFIED_CLOSED` | Handoff, `AUDIT_STATE.md` and the `ROADMAP.md` checkbox (now unticked) all state `G0.2` was not met as registered, on the `λ_p` band and on GC arm (b), with the numbers. Both result files are untouched. The plot now shows `λ_p` with the three excursions in red and all GC rows, labelled "did NOT fail". Acceptance of the deviations remains O.J.R.'s decision. |
+| 15 | `[BLOCKING]` | `VERIFIED_CLOSED` | See below. |
+| 16 | `[BLOCKING]` | `VERIFIED_CLOSED` | See below. |
+| 17 | `[WORDING]` | `VERIFIED_CLOSED` | (a) scope note in JSON and on the plot; (b) three MDE levels reported (SBS17b 0.76% / 1.20% / 2.35%); (c) `g = 13` base / 12 step in registry and docstring; (d) 2 SE restored, AR(1) arm added (`z = 0.51`); (e) both-strand yeast 50-mer mask, limits stated; (f) `fit_m0_scaler` added; (g) tie rule and 58.0% retention recorded; (h) panel C now draws the simulated counts; (i) 11 samples recorded. |
+
+**Steer 15 detail.**
+- The new arms can fail. Labels follow contiguous 1-Mb segments or GC-tercile blocks, the test is the 10-kb macro-block permutation in `macroblock_perm_and_boot`, and nothing is scored against draws from its own generator. Both permutation branches (pure blocks; within-block label flip) are exercised, because the 10-Mb stretches start at arbitrary offsets.
+- Arms (a) and (b) give `FWER` 0.022–0.060 on 23 of 24 entries. The oracle-fail arm fails as required (0.53 / 0.68).
+- **The 0.068 entry** (arm (b), matched, one-sided `S_cross`, 34/500). Against a 0.065 ceiling at 500 replicates this cannot be told from 0.05. Check 3 reran that arm on `chr22` controls with fresh seeds and the builder's own worker: **0.038** one-sided, 0.033 two-sided (600 replicates). I read 0.068 as Monte Carlo noise. Not re-rolling it was correct.
+- Check 3 also shows why matching matters: the same GC contrast without matching gives 0.088 for `S_cross` on `chr22` (the builder's all-`DEV` figure is 0.050). Replicates on one chromosome share blocks, so treat 0.088 as indicative.
+
+**Steer 16 detail (check 1 and check 2).**
+- All 20 staged files hash to values recorded in the committed JSON. Row counts match the handoff table. No chromosome outside `DEV` appears in any file, including the somatic table.
+- Minimum spacing is 200 bp in every set. No control lies closer than 301 bp to a staged dyad. Controls 300–305 bp from a dyad are 1.7%–3.0% and equal on both sides, so the fixed-offset pile-up is gone.
+- Matched sets are equal-sized per chromosome and are subsets of the unmatched sets.
+- On `chr22`, every human staged set (interphase, metaphase, shared, `GSE36979`, controls, matched) is 100% whole-window valid against my rebuilt mask.
+- Matched interphase dyads and controls on `chr22` have mean GC 0.4786 and 0.4783.
+- The 5,000 floor is now applied after matching. Yeast has 3,644 matched controls and is dropped from `G1.B`, as the registry requires.
+- The bigWig audit reports 1-bp intervals with minimum spacing 121 bp, which is the authors' sparse map. Replicate pooling is now written into `SPLIT_PROTOCOL.md`.
+
+### Vault guard and leakage
+- New loops keep the guard (`_extract_dev_control_pool`, bigWig inspection over `DEV` chromosomes only). The calibration script reads control windows and synthetic pseudo-mutations only; no real dyad or mutation enters it. No `G1` statistic found.
+- Shared caches: no file changed after 2026-12-02 12:00. Working tree clean apart from my check script.
+
+### Conditions for the `CP1` run (not open steers)
+I will check each against `HANDOFF_CP1.md` and raise any that is missing as `[BLOCKING]`.
+1. **Calibration covers one channel and one statistic.** The Steer 15 arms use `W-S` only and `max_ON T_diff`. Before reading any real dyad contrast, rerun arms (a) and (b) for `WW-SS`, `TA-AT` and `YR-RY`, and for `R_nb` / `Δ_nb` as registered, and report them.
+2. **Bootstrap intervals.** At 200 resamples the `S_cross` interval excluded zero in 6.1%–7.0% of null replicates across all six builder arms; the `S1` interval did so in 0%–0.6%. Use the registered 1,000 resamples and report null coverage for the `Δ_nb` interval actually used.
+3. **Block-shift null (arm d) reads 0.018.** It is conservative here because shifted pseudo-dyads see fewer mutations than unshifted ones, which changes the noise floor of `r(d)`. On real data the count difference could go either way. Report in-window mutation counts for observed and shifted dyads.
+4. **Matching selects dyads.** It keeps 43% of human interphase dyads, 91% of mouse chemical and 28% of mouse MNase, and on `chr22` moves mean dyad GC from 0.516 to 0.479. Claim (B) results describe the matched subset; say so on the Stipulation-S1 plots and report the retained share.
+5. **`G0.1(6)` margin.** The rerun reports 4.6° against a 5° tolerance (plot title). It passes; do not tighten or loosen the tolerance.
+- Carry-forward 6 (Pich 2018 / Otlu 2023 full text) continues.
+
+### Stipulation-S1 plot pointers for O.J.R.
+- [`results/fig_cp0_g02_null_calibration.png`](../../results/fig_cp0_g02_null_calibration.png): this is the one that carries your decision. Middle panel: three red bars outside the band. Right panel: "Reg. GC-shift (did NOT fail)" at 0.064 under the 0.15 line. It now shows the gate as it came out.
+- [`results/fig_cp0_g02_cp1_null_calibration.png`](../../results/fig_cp0_g02_cp1_null_calibration.png): the real calibration. All null bars sit at or under the dotted 0.065 line except one green bar at 0.068 (left panel, "Arm(b) GC-terc 1:1 matched"); the oracle-fail bars on the right are far above it. My replicate of that one bar gives 0.038.
+- [`results/fig_cp0_g01_oracles.png`](../../results/fig_cp0_g01_oracles.png): right panel now shows simulated points (pale blue) tracking the fitted and predicted curves.
+- [`results/fig_cp0_g03_acf.png`](../../results/fig_cp0_g03_acf.png): unchanged data, scope now in the title.
+- Still no plot of phasing against reference data; the first are due at `CP1` (`G1.0`).
+
+### State after this pass
+- Steers 1–7, 9–17: `VERIFIED_CLOSED (Fable)`. Steer 8: `[WAIVED — O.J.R.]`. Open steers: none.
+- Auditor sign-off of `CP0` given at `6f494e5` / `86e5942`, subject to O.J.R. accepting the recorded `G0.2` deviations. The auditor recommends accepting them.
+- `AUDIT_STATE.md` shows the LOC counter at 555 against a cap of 500; resetting counters and clearing `AUDIT_DEBT` is O.J.R.'s decision. The auditor has not edited `AUDIT_STATE.md`.
+- Next audit: `CP1`, on submission of `docs/audit/HANDOFF_CP1.md`.
