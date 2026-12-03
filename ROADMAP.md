@@ -1,8 +1,8 @@
 # Master Roadmap & Prediction / Kill-Gate Registry — `WEFT-Phase`
 
 > **State at 2026-12-03 (Read This First After Restart or Compaction):**
-> - **Phase:** **`CP1` — IN PROGRESS (`DEV`-Only Smoke Panel: `G1.0`, `G1.A`, `G1.B`)** (`CP0` signed off by Claude Fable Pass 5 + O.J.R. at `6f494e5`/`86e5942`; `VAL_DEV` & `VAULT_FINAL` remain untouched!).
-> - **AUDIT_DEBT:** **`GREEN — CLEARED FOR CP1`** (see [`AUDIT_STATE.md`](AUDIT_STATE.md) and [`docs/audit/HANDOFF_CP0.md`](docs/audit/HANDOFF_CP0.md)).
+> - **Phase:** **`CP1` COMPLETE (`DEV`-Only Smoke Panel) — Awaiting Claude Fable `CP1` Audit (Pass 6) & O.J.R. Go/Kill Sign-Off** (`Claim (A)` numeric PASS; `Claim (B)` KILLED on `G1.B(iii)` → **do NOT build Stage-2 Rust `S_cross` engine**; `VAL_DEV` & `VAULT_FINAL` remain untouched!).
+> - **AUDIT_DEBT:** **`RED — HALT`** (see [`AUDIT_STATE.md`](AUDIT_STATE.md) and [`docs/audit/HANDOFF_CP1.md`](docs/audit/HANDOFF_CP1.md)).
 > - **Frozen Foundation Binary:** `/home/oliver/code/WEFT/rust/target/release/weft` (`v1.0.0`, read-only).
 > - **Shared Reference Cache:** `/home/oliver/data/weft_shared/` & `/home/oliver/code/WEFT/data/` (verified present: `pcawg/` 2.0 GB incl. `hg19.fa.gz`, `nonpcawg/` 345 MB, `hg19`/`hg38` RepeatMasker tables; `umap k50`, TRF, chemical/MNase maps, and yeast/mouse/prokaryote genomes not yet cached — exact Stage-1 download size to be measured in `CP0`, local ceiling `<= 15 GB`).
 > - **Standing Rules:** Zero CRISPR real-data analyses. Local ceiling `<= 12T / 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `<= 15 GB` raw scratch (escalate larger jobs to AWS EC2 spot). All rule references below use **`docs/META_PLAN.md` §3.7 Rules 1–9**.
@@ -90,16 +90,14 @@ All `CP0` and `CP1` gates are defined exclusively in this table. **Every arm wit
 - [x] Produce baseline Stipulation-S1 plots (`results/fig_cp0_g01_oracles.png`, `results/fig_cp0_g02_null_calibration.png`, `results/fig_cp0_g02_cp1_null_calibration.png`, `results/fig_cp0_g03_acf.png`).
 - [x] **HALT (`AUDIT_DEBT = RED`) & SIGN-OFF:** Claude Fable Pass 4 & Pass 5 completed (`VERIFIED_CLOSED` for Steers `14–17` at `6f494e5`/`86e5942`); O.J.R. accepted `G0.2` deviations and cleared `AUDIT_DEBT = GREEN` on 2026-12-03.
 
-### Checkpoint `CP1` — 48-Hour Real-Data Kill-Gate Smoke Panel (`DEV` Split Only)
-- [ ] Execute Stage-1 smoke tests using **Fast Python/NumPy/SciPy DSP prototype (`L = 147` core Slepian `S1(f)` + `W = 67, g = 12` `S_cross(f)`, 4 step channels, split-window cross-fit) + frozen `WEFT v1.0.0` (ZERO Rust forks in Stage 1)**:
-  1. **`G1.0` Positive Control:** Chemical maps (`GSE82127` mandatory; `GSE36063` if `G0.3`-cleared) `P*`, `TA-AT` phase, `R_nb`, and Stipulation-S1 reference plots.
-  2. **`G1.A` Claim (A) — Steer 9 Closure:** Fresh `SBS17b` (gating) + `SBS28` (per-donor descriptive + `SBS17b`-negative contamination control) sequence periodicity (`A1`) + context-normalized chemical-dyad overlay on `GSE296340` (`A2`, unique `0°` phase test against `φ̂_pred`) alongside descriptive `GSE36979` MNase + Stipulation-S1 overlay plots.
-  3. **`G1.B` Claim (B) — `S_cross` vs. Phase-Invariant Incumbents:** On- vs. matched off-structure controls on `GSE82127` chemical & same-cell MNase (plus `GSE36063` if `G0.3`-cleared) using 5-fold contiguous chrom-block CV L2 logistic regression (`M_scross` vs `M0`, `M_per`, `M_acf`) + Stipulation-S1 plots.
-- [ ] Evaluate `G1.A` and `G1.B` honestly against §3 above (zero moving goalposts; O.J.R. visual inspection of all Stipulation-S1 plots).
-- [ ] **HALT (`AUDIT_DEBT = RED`):** Commit named `CP1` snapshot, write `docs/audit/HANDOFF_CP1.md`, and obtain Go / Pivot / Kill sign-off from O.J.R. + Claude Fable.
-  - *If BOTH `G1.A` and `G1.B` KILLED:* Write 1-page `KILL_REPORT.md` and archive cleanly.
-  - *If `G1.A` PASSES but `G1.B` KILLED:* Close Steer 9 cleanly as a lightweight Python/WEFT-v1 addendum; do NOT build Stage-2 Rust `S_cross` engine.
-  - *If `G1.B` PASSES (with or without `G1.A`):* Unlock Stage 2 below.
+### Checkpoint `CP1` — 48-Hour Real-Data Kill-Gate Smoke Panel (`DEV` Split Only — `COMPLETE, AUDIT_DEBT = RED`)
+- [x] Execute Claude Fable Pass 5 Conditions 1 & 2 multi-channel null precheck (`pilot/cp1_precheck_multichannel_null.py` → `results/cp1_precheck_multichannel_null.json`) BEFORE reading any real dyads/mutations: `32/32` FWER entries across all 4 channels × Arms (a)/(b) sit in `[0.024, 0.062]` (`<= 0.065`) and `1,000`-resample `Δ_nb` lower-CI false-positive rate is `0.000`.
+- [x] Execute Stage-1 smoke tests using **Fast Python/NumPy/SciPy DSP prototype (ZERO Rust forks in Stage 1)**:
+  1. **`G1.0` Positive Control (`results/cp1_g10_positive_control.json`, `results/fig_cp1_g10_positive_control.png`):** `WW-SS` passes cleanly on Mouse `GSE82127` chemical (`P* = 10.29 bp`, `R_nb = 9.37`, `p = 0.001`, `φ = -179.92°`) & Yeast descriptive (`P* = 10.19 bp`, `R_nb = 10.73`, `p = 0.001`, `φ = -179.09°`); `TA-AT` matches canonical phase (`Δφ(TA-WW) = +0.28°` mouse / `-2.15°` yeast, `p = 0.001`) while full-window `S1(f)` `R_nb` (`1.16` / `0.33`) reflects the known `d = ±3.5 bp` H4S47C `TA` doublet injecting `7.0 bp` power into the `[7.5, 9.0]` sideband (visible in the Stipulation-S1 plot).
+  2. **`G1.A` Claim (A) — Steer 9 Closure (`results/cp1_g1a_claimA.json`, `results/fig_cp1_g1a_claimA_overlay.png`) — NUMERIC PASS (i)–(iv) PENDING O.J.R. STIPULATION-S1 SIGN-OFF:** Gating `SBS17b` (`284` donors, `N_donors,eff = 74.06`) on `GSE296340` interphase (`75,096` muts): `p_shift = 0.001`, `P* = 10.34 bp`, `R_nb = 25.39`, `Δ_nb = 4.407` (`CI [3.880, 4.877]`), off-dyad sequence prediction `φ̂_pred = +144.58°` vs. `φ̂_rate = +143.66°` (**err `-0.93°`**; metaphase `-0.20°`; shared `±2 bp` `A_rot = +2.829`, `-3.98°`; `GSE36979` MNase `R_nb = 69.43`, `-2.12°`), `A_rot = +2.135` (`CI [2.006, 2.244]`); descriptive `SBS28` (`6` donors, `R_nb = 19.22`, `err +3.67°`).
+  3. **`G1.B` Claim (B) — `S_cross` vs. Incumbents (`results/cp1_g1b_claimB.json`, `results/fig_cp1_g1b_claimB_{spectra,cv}.png`) — KILLED ON PRIMARY GATE `G1.B(iii)`:** `S_cross` passes (i) (`W-S`/`WW-SS` `R_nb = 3.89/3.84` chem, `2.26/2.33` MNase where coherent `S1` collapses to `0.63`) and (ii) (`ΔLL(M_scross - M0) > 0`, `95%` lower CI `> 0` on both), **but FAILS primary gate (iii) on `GSE82127` real MNase:** `AUROC(M_scross) = 0.51816` vs. simple lag-10/20/30 `AUROC(M_acf) = 0.52697` (**`ΔAUROC = -0.00881`**, `95%` CI `[-0.01029, -0.00736]`, vs. required `>= +0.02`; on chemical `+0.00065`, CI `[-0.00059, +0.00182]`).
+- [ ] **HALT (`AUDIT_DEBT = RED`):** Commit named `CP1` snapshot (`8d9d39f`), write `docs/audit/HANDOFF_CP1.md`, and obtain Go / Pivot / Kill sign-off from O.J.R. + Claude Fable (Pass 6).
+  - *Pre-registered outcome triggered (`G1.A` PASSES, `G1.B` KILLED):* **Do NOT build Stage-2 Sovereign Rust `S_cross` engine.** Pending Pass 6 audit & O.J.R. sign-off, write honest `KILL_REPORT.md` for the `S_cross` Rust spin-off and close Claim (A) / Steer 9 cleanly in Python/WEFT-v1 (including locked `VAL_DEV`/`VAULT_FINAL` confirmation if O.J.R. elects to finalize a Claim (A) technical addendum).
 
 ---
 
