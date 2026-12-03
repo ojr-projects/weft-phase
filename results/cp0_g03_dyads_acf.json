@@ -2,7 +2,6 @@
   "yeast_GSE36063": {
     "status": "OK",
     "dyad_file": "NIHMS370046-supplement-5.txt",
-    "dyad_file_sha256": "8e2b583c32a1b34a1f736286d00ae3f5ea345da576cf56a295c2b0d5144af4d8",
     "manifest": {
       "manifest_path": "splits/yeast_chrom_splits.tsv",
       "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
@@ -50,15 +49,15 @@
     "median_NCP_score": 2.57,
     "N_dyads_thinned": 8464,
     "N_ctrl_300bp": 6698,
-    "N_ctrl_150bp_diagnostic": 13000,
     "N_macroblocks": 534,
     "passes_N_dyads_5000": true,
     "passes_N_ctrl_300bp_5000": true,
-    "mde80_cohen_d": 0.04304
+    "mde80_cohen_d": 0.04304,
+    "staged_dyads_sha256": "14cbcf72fefbc104a9d12129e9472a3926c4334b5dc992fe2f42ad463a1b6765",
+    "staged_ctrls_sha256": "de8e678f670e7f51d1710c0b403553484b00d2cf14521e550321eaa02fbb68cc"
   },
   "human_GSE296340": {
-    "status": "TRACK_NOT_STAGED_YET",
-    "expected_path": "/home/oliver/code/weft-phase/data/tracks/GSM8968767_Hela-NS-chem-1_umap.bw",
+    "status": "OK",
     "spatial_acf": {
       "chrom": "chr22",
       "n_windows": 40000,
@@ -79,10 +78,104 @@
       },
       "L_ACF_bp": 200,
       "D_min_bp": 200
+    },
+    "interphase_primary": {
+      "reps": [
+        "GSM8968767_Hela-NS-chem-1_umap.bw",
+        "GSM8968768_Hela-NS-chem-2_umap.bw"
+      ],
+      "median_NCP_score": 3.79,
+      "N_dyads_thinned": 1794818,
+      "N_ctrl_300bp": 952123,
+      "N_macroblocks": 130445,
+      "passes_N_dyads_5000": true,
+      "passes_N_ctrl_300bp_5000": true,
+      "mde80_cohen_d": 0.00296,
+      "staged_dyads_sha256": "aaf679881e7c76eb6d5f7d137c555ab86626d20a25b33dfb455a882c01e85416",
+      "staged_ctrls_sha256": "901d3ba9c1e104700063354cab48f524d5bfb988164a2549fac47bd3ff65108e"
+    },
+    "metaphase_sensitivity": {
+      "median_NCP_score": 3.13,
+      "N_dyads_thinned": 1716751,
+      "N_macroblocks": 130406,
+      "staged_dyads_sha256": "fd4a002726f9d7acaf0d03d6838a790588a3705171f9b2f377feb034106100fd"
+    },
+    "shared_pm2bp_sensitivity": {
+      "N_dyads_thinned": 304997,
+      "staged_dyads_sha256": "eab394e3263068d47ab19dbd278094326812416e0ce1997dafd678441f0fe1f9"
+    },
+    "human_GSE36979_descriptive_mnase": {
+      "N_dyads_thinned": 1180977,
+      "staged_dyads_sha256": "4899aa5580b4f898b0efaf21ecaad917bd6b95e70d263fe4a66904d75616bddc"
     }
   },
   "mouse_GSE82127": {
-    "status": "NOT_STAGED_YET",
-    "expected_path": "/home/oliver/code/weft-phase/data/ref/mm9.fa.gz"
+    "status": "OK",
+    "manifest": {
+      "manifest_path": "splits/mouse_chrom_splits.tsv",
+      "sha256": "f6c3778967478020582f89b8be4047d74d55cdb88af9cf3ec939fd716cab1bad",
+      "split_shares": {
+        "DEV": {
+          "bp": 1288171422,
+          "pct": 52.1,
+          "n_chroms": 10
+        },
+        "VAL_DEV": {
+          "bp": 642371582,
+          "pct": 25.98,
+          "n_chroms": 5
+        },
+        "VAULT_FINAL": {
+          "bp": 541799363,
+          "pct": 21.91,
+          "n_chroms": 4
+        }
+      }
+    },
+    "spatial_acf": {
+      "chrom": "chr19",
+      "n_windows": 40000,
+      "acf_by_lag_bp": {
+        "40": 0.0669,
+        "80": -0.0048,
+        "120": -0.006,
+        "160": -0.0053,
+        "200": 0.0053,
+        "300": 0.0017,
+        "500": 0.0028,
+        "760": 0.009,
+        "1000": 0.0038,
+        "1500": -0.0021,
+        "2000": -0.0107,
+        "3000": -0.0028,
+        "5000": -0.0052
+      },
+      "L_ACF_bp": 200,
+      "D_min_bp": 200
+    },
+    "chemical": {
+      "n_dev_masked_unique": 3049612,
+      "median_NCP_score": 0.717,
+      "N_dyads_thinned": 1258648,
+      "N_ctrl_300bp": 1690125,
+      "N_macroblocks": 121411,
+      "passes_N_dyads_5000": true,
+      "passes_N_ctrl_300bp_5000": true,
+      "mde80_cohen_d": 0.00353,
+      "staged_dyads_sha256": "7ec0906a8d066cc9e10cb77ada3f2e7b596894c8cbf11c0ebddd58e7d674b515",
+      "staged_ctrls_sha256": "e860e666715e88864cc7fbea899b54ef8ffc26d8f2c7f319448257d3f313c9e3"
+    },
+    "mnase_same_cell": {
+      "n_dev_called_120bp": 4595329,
+      "median_center_score": 5.0,
+      "N_dyads_thinned": 1814225,
+      "N_ctrl_300bp": 843581,
+      "N_macroblocks": 121695,
+      "passes_N_dyads_5000": true,
+      "passes_N_ctrl_300bp_5000": true,
+      "mde80_cohen_d": 0.00294,
+      "staged_dyads_sha256": "8c308209b64bbcc3b3438a2832487039992edc5c69d7e6d82a0c6fc9ba4fc050",
+      "staged_ctrls_sha256": "9a90bf8e60ec505609c2cacd8ac4c4852abb4379c7d7b0b5b09ba0fbf5b75d8c"
+    }
   }
 }

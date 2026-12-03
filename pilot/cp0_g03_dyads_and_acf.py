@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""CP0 Gate G0.3 (Dyads, Spatial ACF, Off-Structure Control Counts, & Splits):
-Processes staged DEV-only dyad tracks (GSE296340 human H4S47C chemical, GSE82127 mouse ESC
-chemical + same-cell MNase, GSE36063 yeast if present) to compute:
-  - Exact FASTA autosome split shares & SHA256-hashed chromosome split manifests
-  - Spatial ACF of 10.3-bp window scores across lags 40..5,000 bp -> empirical L_ACF
-  - Direct greedy score-ranked thinned dyad count N_dyads,thinned at D_min = max(200, L_ACF)
-  - 1:1 composition-matched off-structure control count N_ctrl (>= 300 bp from top-50% dyads)
-  - Contiguous 10-kb macro-block count N_macroblocks and analytical MDE_80%
+"""CP0 Gate G0.3 (Complete Dyads, Spatial ACF, Off-Structure Control Counts, & Splits):
+Computes DEV-only CP0 inventory & stages compact DEV-only dyad/control coordinate tables for:
+  - Yeast GSE36063 (sacCer2, Brogaard 2012 unique map)
+  - Human GSE296340 (hg38, HeLa S3 H4S47C interphase + metaphase + shared) & GSE36979 (hg18->hg38 descriptive)
+  - Mouse GSE82127 (mm9, ESC H4S47C chemical + same-cell MNase)
 
 STRICT INVARIANTS:
 - VAULT_FINAL exclusion guard is the VERY FIRST statement in every parser loop.
 - DEV ONLY (VAL_DEV and VAULT_FINAL never inspected).
-- ZERO G1/CP1 discovery statistics (no dyad-vs-control test, no AUROC/LL, no mutation overlay).
+- ZERO G1/CP1 discovery statistics computed here.
 
-Writes results/cp0_g03_dyads_acf.json and splits/{mouse,yeast}_chrom_splits.tsv.
+Writes:
+  - results/cp0_g03_dyads_acf.json
+  - splits/{mouse,yeast}_chrom_splits.tsv
+  - data/staged/*_dev_{dyads,ctrls}.tsv.gz (compact DEV coordinates for CP1)
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ import gzip
 import hashlib
 import json
 import tarfile
+from collections import Counter
 from pathlib import Path
 import numpy as np
 
@@ -38,9 +39,11 @@ from dsp_core import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
+STAGED_DIR = DATA_DIR / "staged"
 OUT_JSON = REPO_ROOT / "results" / "cp0_g03_dyads_acf.json"
 
 ACF_LAGS = [40, 80, 120, 160, 200, 300, 500, 760, 1000, 1500, 2000, 3000, 5000]
+MM9_NUM_TO_CHR = {str(i): f"chr{i}" for i in range(1, 20)}
 
 
 def write_chrom_manifest(organism: str, build: str, lens: dict[str, int], out_tsv: Path) -> dict:
@@ -58,7 +61,11 @@ def write_chrom_manifest(organism: str, build: str, lens: dict[str, int], out_ts
                 bp += L
                 w.writerow([organism, build, c, L, sp])
             split_bp[sp] = {"bp": bp, "pct": round(100.0 * bp / max(tot_bp, 1), 2), "n_chroms": len(SPLITS[organism][sp])}
-    return {"manifest_path": str(out_tsv.relative_to(REPO_ROOT)), "sha256": hashlib.sha256(out_tsv.read_bytes()).hexdigest(), "split_shares": split_bp}
+    return {
+        "manifest_path": str(out_tsv.relative_to(REPO_ROOT)),
+        "sha256": hashlib.sha256(out_tsv.read_bytes()).hexdigest(),
+        "split_shares": split_bp,
+    }
 
 
 def load_fasta_with_lens(path: Path, organism: str, keep_chroms: set[str]) -> tuple[dict[str, str], dict[str, int]]:
@@ -105,9 +112,7 @@ def load_fasta_with_lens(path: Path, organism: str, keep_chroms: set[str]) -> tu
 def measure_sequence_spatial_acf(seqs: dict[str, str], sample_chrom: str, step: int = 20, max_windows: int = 40000) -> dict:
     """Measure spatial ACF of per-window 10.3-bp S_cross score on a DEV chromosome across lags 40..5,000 bp."""
     s = seqs[sample_chrom]
-    starts = []
-    sub_seqs = []
-    # Scan a contiguous mappable stretch without N's
+    starts, sub_seqs = [], []
     for pos in range(0, len(s) - 147, step):
         sub = s[pos : pos + 147]
         if "N" in sub:
@@ -129,7 +134,6 @@ def measure_sequence_spatial_acf(seqs: dict[str, str], sample_chrom: str, step: 
     l_acf = 200
     found_decorr = False
     for lag in ACF_LAGS:
-        # Match pairs separated by exact lag (multiple of step=20)
         xs, ys = [], []
         for i, p in enumerate(pos_arr):
             j = pos_to_idx.get(int(p + lag))
@@ -148,44 +152,6 @@ def measure_sequence_spatial_acf(seqs: dict[str, str], sample_chrom: str, step: 
     if not found_decorr:
         l_acf = 1000
     return {"chrom": sample_chrom, "n_windows": len(sub_seqs), "acf_by_lag_bp": acf, "L_ACF_bp": int(l_acf), "D_min_bp": int(max(200, l_acf))}
-
-
-def count_off_structure_controls(
-    dev_seqs: dict[str, str],
-    valid_masks: dict[str, np.ndarray],
-    top50_dyads_by_chrom: dict[str, np.ndarray],
-    d_min: int,
-    excl_radius: int = 300,
-) -> tuple[int, dict[str, np.ndarray]]:
-    """Count non-overlapping L=147 control windows >= excl_radius bp from every top-50% dyad, spaced >= d_min."""
-    total = 0
-    ctrls_by_chrom = {}
-    for c, s in dev_seqs.items():
-        L = len(s)
-        ok = valid_masks[c].copy()
-        ok[:74] = False
-        ok[L - 74 :] = False
-        dyads = top50_dyads_by_chrom.get(c, np.empty(0, dtype=np.int64))
-        for p in dyads:
-            lo = max(0, int(p) - excl_radius)
-            hi = min(L, int(p) + excl_radius + 1)
-            ok[lo:hi] = False
-        # Greedily step through valid positions with stride >= d_min, checking no N in ±73 window
-        cand = np.flatnonzero(ok)
-        kept = []
-        last_p = -10**9
-        for p in cand:
-            pi = int(p)
-            if pi - last_p < d_min:
-                continue
-            if "N" in s[pi - 73 : pi + 74]:
-                continue
-            kept.append(pi)
-            last_p = pi
-        arr = np.array(kept, dtype=np.int64)
-        ctrls_by_chrom[c] = arr
-        total += int(arr.size)
-    return total, ctrls_by_chrom
 
 
 def build_mask_simple(dev_lens: dict[str, int], organism: str, umap_bed_gz: Path | None, rmsk_path: Path | None, trf_gz: Path | None) -> dict[str, np.ndarray]:
@@ -247,77 +213,57 @@ def build_mask_simple(dev_lens: dict[str, int], organism: str, umap_bed_gz: Path
     return masks
 
 
-def process_human_gse296340(out: dict) -> None:
-    import pyBigWig
+def count_and_collect_controls(
+    dev_seqs: dict[str, str],
+    valid_masks: dict[str, np.ndarray],
+    top50_dyads_by_chrom: dict[str, np.ndarray],
+    d_min: int,
+    excl_radius: int = 300,
+) -> tuple[int, dict[str, np.ndarray]]:
+    """Collect non-overlapping L=147 control windows >= excl_radius bp from every top-50% dyad, spaced >= d_min."""
+    total = 0
+    ctrls_by_chrom = {}
+    for c, s in dev_seqs.items():
+        L = len(s)
+        ok = valid_masks[c].copy()
+        ok[:74] = False
+        ok[L - 74 :] = False
+        dyads = top50_dyads_by_chrom.get(c, np.empty(0, dtype=np.int64))
+        for p in dyads:
+            lo = max(0, int(p) - excl_radius)
+            hi = min(L, int(p) + excl_radius + 1)
+            ok[lo:hi] = False
+        cand = np.flatnonzero(ok)
+        kept = []
+        last_p = -10**9
+        for p in cand:
+            pi = int(p)
+            if pi - last_p < d_min:
+                continue
+            if "N" in s[pi - 73 : pi + 74]:
+                continue
+            kept.append(pi)
+            last_p = pi
+        arr = np.array(kept, dtype=np.int64)
+        ctrls_by_chrom[c] = arr
+        total += int(arr.size)
+    return total, ctrls_by_chrom
 
-    bw1 = DATA_DIR / "tracks" / "GSM8968767_Hela-NS-chem-1_umap.bw"
-    hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
-    if not bw1.exists() or bw1.stat().st_size == 0:
-        dev_seqs, _ = load_fasta_with_lens(hg38_fa, "human", {"chr22"})
-        acf = measure_sequence_spatial_acf(dev_seqs, "chr22")
-        out["human_GSE296340"] = {"status": "TRACK_NOT_STAGED_YET", "expected_path": str(bw1), "spatial_acf": acf}
-        return
-    print("Processing human GSE296340 DEV...", flush=True)
-    dev_seqs, lens = load_fasta_with_lens(hg38_fa, "human", set(DEV_SETS["human"]))
-    acf = measure_sequence_spatial_acf(dev_seqs, "chr22")
-    d_min = acf["D_min_bp"]
-    masks = build_mask_simple(
-        {c: lens[c] for c in DEV_SETS["human"]},
-        "human",
-        DATA_DIR / "ref" / "hg38_k50.umap.bed.gz",
-        DATA_DIR / "shared" / "hg38_rmsk.txt.gz",
-        DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz",
-    )
-    bw = pyBigWig.open(str(bw1))
-    bw_chroms = bw.chroms()
-    all_scores = []
-    raw_by_c = {}
-    for c in DEV_SETS["human"]:
-        if is_vault_final("human", c):  # VERY FIRST GUARD
-            continue
-        bw_c = c if c in bw_chroms else c.replace("chr", "")
-        if bw_c not in bw_chroms:
-            continue
-        ints = bw.intervals(bw_c) or []
-        pos_l, sc_l = [], []
-        m_arr = masks[c]
-        L_c = lens[c]
-        for s, e, val in ints:
-            p = (s + e) // 2
-            if 73 <= p < L_c - 74 and m_arr[p]:
-                pos_l.append(p)
-                sc_l.append(val)
-        pos_a = np.array(pos_l, dtype=np.int64)
-        sc_a = np.array(sc_l, dtype=np.float64)
-        raw_by_c[c] = (pos_a, sc_a)
-        all_scores.append(sc_a)
-    bw.close()
-    med_score = float(np.median(np.concatenate(all_scores))) if all_scores else 0.0
-    top50_by_c = {}
-    thinned_tot = 0
-    macro_blocks = set()
-    mb_width = max(10_000, 2 * acf["L_ACF_bp"])
-    for c, (pos_a, sc_a) in raw_by_c.items():
-        keep50 = sc_a >= med_score
-        p50, s50 = pos_a[keep50], sc_a[keep50]
-        top50_by_c[c] = p50
-        acc = greedy_thin_sorted(p50, s50, d_min=d_min)
-        thinned_tot += int(acc.size)
-        for p in p50[acc]:
-            macro_blocks.add((c, int(p) // mb_width))
-    n_ctrl, _ = count_off_structure_controls(dev_seqs, masks, top50_by_c, d_min=d_min, excl_radius=300)
-    out["human_GSE296340"] = {
-        "status": "OK",
-        "rep_checked": bw1.name,
-        "median_positioning_score": round(med_score, 4),
-        "spatial_acf": acf,
-        "N_dyads_thinned": thinned_tot,
-        "N_ctrl_300bp": n_ctrl,
-        "N_macroblocks": len(macro_blocks),
-        "passes_N_dyads_5000": bool(thinned_tot >= 5000),
-        "passes_N_ctrl_5000": bool(n_ctrl >= 5000),
-        "mde80_cohen_d": round(float(2.80 * np.sqrt(2.0 / max(thinned_tot, 1))), 5),
-    }
+
+def write_staged_coords(path: Path, by_chrom: dict[str, tuple[np.ndarray, np.ndarray] | np.ndarray]) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="ascii") as fh:
+        fh.write("chrom\tpos0\tscore\n")
+        for c in sorted(by_chrom.keys()):
+            val = by_chrom[c]
+            if isinstance(val, tuple):
+                pos_a, sc_a = val
+                for p, s in zip(pos_a, sc_a):
+                    fh.write(f"{c}\t{int(p)}\t{float(s):.4f}\n")
+            else:
+                for p in val:
+                    fh.write(f"{c}\t{int(p)}\t0.0\n")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def process_yeast(out: dict) -> None:
@@ -333,44 +279,23 @@ def process_yeast(out: dict) -> None:
 
     dyad_file = DATA_DIR / "tracks" / "NIHMS370046-supplement-5.txt"
     if not dyad_file.exists():
-        dyad_file = DATA_DIR / "tracks" / "GSE36063_brogaard_unique.txt"
-    if not dyad_file.exists() or dyad_file.stat().st_size == 0:
-        out["yeast_GSE36063"] = {"status": "SPLITS_AND_ACF_ONLY_DYAD_FILE_PENDING", "manifest": man, "spatial_acf": acf}
+        out["yeast_GSE36063"] = {"status": "DYAD_FILE_NOT_STAGED", "manifest": man, "spatial_acf": acf}
         return
 
-    # Build TRF mask (sacCer2_simpleRepeat.txt.gz) on yeast DEV chroms
-    masks = build_mask_simple(
-        {c: lens[c] for c in DEV_SETS["yeast"]},
-        "yeast",
-        None,
-        None,
-        DATA_DIR / "ref" / "sacCer2_simpleRepeat.txt.gz",
-    )
-    # Build exact 50-mer self-uniqueness check across DEV chroms (k50 unique mappability for yeast)
-    # (Mark positions whose 50-mer centered at p occurs >1 time in yeast DEV chroms as masked)
-    from collections import Counter
-    k50_counts: Counter[str] = Counter()
-    for c, s in dev_seqs.items():
-        for i in range(0, len(s) - 50 + 1, 5):  # sample check? No, check dyad & candidate windows directly!
-            pass
-    # Exact 50-mer uniqueness for all 1-bp positions across the 12 Mb yeast genome is fast via hash of all 50-mers:
-    all_yeast_seqs, _ = load_fasta_with_lens(sac_fa, "yeast", set(SPLITS["yeast"]["DEV"] + SPLITS["yeast"]["VAL_DEV"]))
-    # Note: we do NOT touch VAULT_FINAL even for k50; instead count 50-mer multiplicity on DEV+VAL_DEV (or DEV)
-    # Better: strictly DEV only so VAL_DEV and VAULT_FINAL remain 100% untouched during CP0!
+    masks = build_mask_simple({c: lens[c] for c in DEV_SETS["yeast"]}, "yeast", None, None, DATA_DIR / "ref" / "sacCer2_simpleRepeat.txt.gz")
     k50_dev: Counter[str] = Counter()
     for c, s in dev_seqs.items():
         for i in range(len(s) - 49):
             k50_dev[s[i : i + 50]] += 1
     for c, s in dev_seqs.items():
         m = masks[c]
-        L_c = len(s)
-        for p in range(25, L_c - 25):
+        for p in range(25, len(s) - 25):
             if m[p] and k50_dev[s[p - 25 : p + 25]] > 1:
                 m[p] = False
 
     raw_by_c: dict[str, tuple[list[int], list[float]]] = {c: ([], []) for c in DEV_SETS["yeast"]}
     all_scores: list[float] = []
-    n_total_dev_raw = 0
+    n_raw = 0
     with open(dyad_file, "r", encoding="ascii", errors="ignore") as fh:
         for line in fh:
             parts = line.split()
@@ -381,71 +306,433 @@ def process_yeast(out: dict) -> None:
                 continue
             if c not in DEV_SETS["yeast"]:
                 continue
-            p = int(parts[1]) - 1  # 1-based -> 0-based
+            p = int(parts[1]) - 1
             sc = float(parts[2])
-            n_total_dev_raw += 1
-            L_c = lens[c]
-            if 73 <= p < L_c - 74 and masks[c][p] and "N" not in dev_seqs[c][p - 73 : p + 74]:
+            n_raw += 1
+            if 73 <= p < lens[c] - 74 and masks[c][p] and "N" not in dev_seqs[c][p - 73 : p + 74]:
                 raw_by_c[c][0].append(p)
                 raw_by_c[c][1].append(sc)
                 all_scores.append(sc)
 
-    med_score = float(np.median(all_scores)) if all_scores else 0.0
-    top50_by_c = {}
-    all_called_by_c = {}
+    med = float(np.median(all_scores))
+    top50_by_c, thinned_by_c = {}, {}
     thinned_tot = 0
     macro_blocks = set()
-    mb_width = max(10_000, 2 * acf["L_ACF_bp"])
+    mb_w = max(10_000, 2 * acf["L_ACF_bp"])
     for c, (pl, sl) in raw_by_c.items():
-        pos_a = np.array(pl, dtype=np.int64)
-        sc_a = np.array(sl, dtype=np.float64)
-        all_called_by_c[c] = pos_a
-        keep50 = sc_a >= med_score
-        p50, s50 = pos_a[keep50], sc_a[keep50]
+        pa, sa = np.array(pl, dtype=np.int64), np.array(sl, dtype=np.float64)
+        k50 = sa >= med
+        p50, s50 = pa[k50], sa[k50]
         top50_by_c[c] = p50
         acc = greedy_thin_sorted(p50, s50, d_min=d_min)
+        thinned_by_c[c] = (p50[acc], s50[acc])
         thinned_tot += int(acc.size)
         for p in p50[acc]:
-            macro_blocks.add((c, int(p) // mb_width))
+            macro_blocks.add((c, int(p) // mb_w))
 
-    n_ctrl_300, _ = count_off_structure_controls(dev_seqs, masks, top50_by_c, d_min=d_min, excl_radius=300)
-    n_ctrl_150, _ = count_off_structure_controls(dev_seqs, masks, top50_by_c, d_min=d_min, excl_radius=150)
+    n_ctrl, ctrls_by_c = count_and_collect_controls(dev_seqs, masks, top50_by_c, d_min=d_min, excl_radius=300)
+    d_sha = write_staged_coords(STAGED_DIR / "yeast_gse36063_dev_dyads.tsv.gz", thinned_by_c)
+    c_sha = write_staged_coords(STAGED_DIR / "yeast_gse36063_dev_ctrls.tsv.gz", ctrls_by_c)
     out["yeast_GSE36063"] = {
         "status": "OK",
         "dyad_file": dyad_file.name,
-        "dyad_file_sha256": hashlib.sha256(dyad_file.read_bytes()).hexdigest(),
         "manifest": man,
         "spatial_acf": acf,
-        "n_dev_raw_dyads": n_total_dev_raw,
+        "n_dev_raw_dyads": n_raw,
         "n_dev_masked_dyads": len(all_scores),
-        "median_NCP_score": round(med_score, 4),
+        "median_NCP_score": round(med, 4),
         "N_dyads_thinned": thinned_tot,
-        "N_ctrl_300bp": n_ctrl_300,
-        "N_ctrl_150bp_diagnostic": n_ctrl_150,
+        "N_ctrl_300bp": n_ctrl,
         "N_macroblocks": len(macro_blocks),
         "passes_N_dyads_5000": bool(thinned_tot >= 5000),
-        "passes_N_ctrl_300bp_5000": bool(n_ctrl_300 >= 5000),
+        "passes_N_ctrl_300bp_5000": bool(n_ctrl >= 5000),
         "mde80_cohen_d": round(float(2.80 * np.sqrt(2.0 / max(thinned_tot, 1))), 5),
+        "staged_dyads_sha256": d_sha,
+        "staged_ctrls_sha256": c_sha,
     }
 
 
-def process_mouse(out: dict) -> None:
+def _load_bw_rep(bw_path: Path, dev_seqs: dict[str, str], masks: dict[str, np.ndarray], lens: dict[str, int]) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    import pyBigWig
+
+    bw = pyBigWig.open(str(bw_path))
+    bw_chroms = bw.chroms()
+    res = {}
+    for c in DEV_SETS["human"]:
+        if is_vault_final("human", c):  # VERY FIRST GUARD
+            continue
+        bw_c = c if c in bw_chroms else c.replace("chr", "")
+        if bw_c not in bw_chroms:
+            res[c] = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float64))
+            continue
+        ints = bw.intervals(bw_c) or []
+        pl, sl = [], []
+        m_arr = masks[c]
+        s_str = dev_seqs[c]
+        L_c = lens[c]
+        for st, en, val in ints:
+            p = (st + en) // 2
+            if 73 <= p < L_c - 74 and m_arr[p] and "N" not in s_str[p - 73 : p + 74]:
+                pl.append(p)
+                sl.append(val)
+        res[c] = (np.array(pl, dtype=np.int64), np.array(sl, dtype=np.float64))
+    bw.close()
+    return res
+
+
+def _merge_two_reps(rep1: dict, rep2: dict, d_min: int) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict[str, np.ndarray], float, int, int]:
+    """Pool rep1+rep2 calls, take top 50% by NCP score, and apply greedy spacing thinning at d_min."""
+    all_sc = []
+    pooled = {}
+    for c in rep1:
+        p = np.concatenate([rep1[c][0], rep2[c][0]])
+        s = np.concatenate([rep1[c][1], rep2[c][1]])
+        pooled[c] = (p, s)
+        if s.size:
+            all_sc.append(s)
+    med = float(np.median(np.concatenate(all_sc))) if all_sc else 0.0
+    thinned_by_c, top50_by_c = {}, {}
+    tot = 0
+    macro = set()
+    for c, (p, s) in pooled.items():
+        k50 = s >= med
+        p50, s50 = p[k50], s[k50]
+        top50_by_c[c] = p50
+        acc = greedy_thin_sorted(p50, s50, d_min=d_min)
+        thinned_by_c[c] = (p50[acc], s50[acc])
+        tot += int(acc.size)
+        for pos in p50[acc]:
+            macro.add((c, int(pos) // 10_000))
+    return thinned_by_c, top50_by_c, med, tot, len(macro)
+
+
+def process_human_gse296340(out: dict) -> None:
+    bw_ns1 = DATA_DIR / "tracks" / "GSM8968767_Hela-NS-chem-1_umap.bw"
+    bw_ns2 = DATA_DIR / "tracks" / "GSM8968768_Hela-NS-chem-2_umap.bw"
+    bw_m1 = DATA_DIR / "tracks" / "GSM8968769_Hela-M-chem-1_umap.bw"
+    bw_m2 = DATA_DIR / "tracks" / "GSM8968770_Hela-M-chem-2_umap.bw"
+    hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
+    if not hg38_fa.exists():
+        hg38_fa = DATA_DIR / "ref" / "hg38.fa.gz"
+    if not bw_ns1.exists() or not hg38_fa.exists():
+        out["human_GSE296340"] = {"status": "TRACK_NOT_STAGED_YET"}
+        return
+
+    print("Processing human GSE296340 (Interphase + Metaphase + Shared) DEV...", flush=True)
+    dev_seqs, lens = load_fasta_with_lens(hg38_fa, "human", set(DEV_SETS["human"]))
+    acf = measure_sequence_spatial_acf(dev_seqs, "chr22")
+    d_min = acf["D_min_bp"]
+    rmsk = DATA_DIR / "shared" / "hg38_rmsk.txt.gz"
+    if not rmsk.exists():
+        rmsk = DATA_DIR / "ref" / "hg38_rmsk.txt.gz"
+    masks = build_mask_simple(
+        {c: lens[c] for c in DEV_SETS["human"]},
+        "human",
+        DATA_DIR / "ref" / "hg38_k50.umap.bed.gz",
+        rmsk,
+        DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz",
+    )
+
+    ns1 = _load_bw_rep(bw_ns1, dev_seqs, masks, lens)
+    ns2 = _load_bw_rep(bw_ns2, dev_seqs, masks, lens) if bw_ns2.exists() else {c: (np.empty(0, np.int64), np.empty(0, np.float64)) for c in ns1}
+    th_ns, top50_ns, med_ns, tot_ns, mb_ns = _merge_two_reps(ns1, ns2, d_min=d_min)
+    n_ctrl_ns, ctrls_ns = count_and_collect_controls(dev_seqs, masks, top50_ns, d_min=d_min, excl_radius=300)
+    sha_ns_d = write_staged_coords(STAGED_DIR / "human_gse296340_interphase_dev_dyads.tsv.gz", th_ns)
+    sha_ns_c = write_staged_coords(STAGED_DIR / "human_gse296340_interphase_dev_ctrls.tsv.gz", ctrls_ns)
+
+    res_h: dict = {
+        "status": "OK",
+        "spatial_acf": acf,
+        "interphase_primary": {
+            "reps": [bw_ns1.name, bw_ns2.name] if bw_ns2.exists() else [bw_ns1.name],
+            "median_NCP_score": round(med_ns, 4),
+            "N_dyads_thinned": tot_ns,
+            "N_ctrl_300bp": n_ctrl_ns,
+            "N_macroblocks": mb_ns,
+            "passes_N_dyads_5000": bool(tot_ns >= 5000),
+            "passes_N_ctrl_300bp_5000": bool(n_ctrl_ns >= 5000),
+            "mde80_cohen_d": round(float(2.80 * np.sqrt(2.0 / max(tot_ns, 1))), 5),
+            "staged_dyads_sha256": sha_ns_d,
+            "staged_ctrls_sha256": sha_ns_c,
+        },
+    }
+
+    if bw_m1.exists():
+        m1 = _load_bw_rep(bw_m1, dev_seqs, masks, lens)
+        m2 = _load_bw_rep(bw_m2, dev_seqs, masks, lens) if bw_m2.exists() else {c: (np.empty(0, np.int64), np.empty(0, np.float64)) for c in m1}
+        th_m, _, med_m, tot_m, mb_m = _merge_two_reps(m1, m2, d_min=d_min)
+        sha_m = write_staged_coords(STAGED_DIR / "human_gse296340_metaphase_dev_dyads.tsv.gz", th_m)
+        # Shared interphase ∩ metaphase (within ±2 bp)
+        shared_by_c = {}
+        tot_sh = 0
+        for c in th_ns:
+            p_ns, s_ns = th_ns[c]
+            p_m = th_m[c][0]
+            if p_ns.size == 0 or p_m.size == 0:
+                shared_by_c[c] = (np.empty(0, np.int64), np.empty(0, np.float64))
+                continue
+            idx = np.searchsorted(p_m, p_ns)
+            keep = np.zeros(p_ns.size, dtype=np.bool_)
+            for k in range(p_ns.size):
+                i = idx[k]
+                if (i < p_m.size and abs(int(p_m[i]) - int(p_ns[k])) <= 2) or (i > 0 and abs(int(p_m[i - 1]) - int(p_ns[k])) <= 2):
+                    keep[k] = True
+            shared_by_c[c] = (p_ns[keep], s_ns[keep])
+            tot_sh += int(keep.sum())
+        sha_sh = write_staged_coords(STAGED_DIR / "human_gse296340_shared_dev_dyads.tsv.gz", shared_by_c)
+        res_h["metaphase_sensitivity"] = {"median_NCP_score": round(med_m, 4), "N_dyads_thinned": tot_m, "N_macroblocks": mb_m, "staged_dyads_sha256": sha_m}
+        res_h["shared_pm2bp_sensitivity"] = {"N_dyads_thinned": tot_sh, "staged_dyads_sha256": sha_sh}
+
+    # Optional descriptive GSE36979 MNase (fixedStep hg18 -> thin peaks -> hg38)
+    wig36 = DATA_DIR / "tracks" / "GSE36979_mnase_mids_combined_147.wig.gz"
+    chain18 = DATA_DIR / "ref" / "hg18ToHg38.over.chain.gz"
+    if wig36.exists() and chain18.exists():
+        print("Processing human GSE36979 descriptive MNase (fixedStep hg18 -> hg38) DEV...", flush=True)
+        import subprocess
+        from pyliftover import LiftOver
+        lo18 = LiftOver(str(chain18))
+        mn_bins18: dict[str, dict[int, tuple[int, float]]] = {c: {} for c in DEV_SETS["human"]}
+        cur_c = None
+        cur_pos = 0
+        cur_step = 1
+        proc = subprocess.Popen(["gzip", "-dc", str(wig36)], stdout=subprocess.PIPE, text=True, encoding="ascii", errors="ignore")
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            c0 = line[0]
+            if c0 == "f" and line.startswith("fixedStep"):
+                cur_c = None
+                cur_pos = 1
+                cur_step = 1
+                for tok in line.split():
+                    if tok.startswith("chrom="):
+                        c18 = tok.split("=", 1)[1]
+                        if is_vault_final("human", c18):  # VERY FIRST GUARD
+                            cur_c = None
+                        elif c18 in DEV_SETS["human"]:
+                            cur_c = c18
+                    elif tok.startswith("start="):
+                        cur_pos = int(tok.split("=", 1)[1])
+                    elif tok.startswith("step="):
+                        cur_step = int(tok.split("=", 1)[1])
+                continue
+            if c0 == "t" or c0 == "b" or c0 == "#" or c0 == "v":
+                continue
+            if cur_c is None:
+                continue
+            if c0 != "0" or line != "0\n":
+                val = float(line)
+                if val >= 3.0:
+                    b = cur_pos // 60
+                    cur = mn_bins18[cur_c].get(b)
+                    if cur is None or val > cur[1]:
+                        mn_bins18[cur_c][b] = (cur_pos - 1, val)
+            cur_pos += cur_step
+        proc.wait()
+        mn_raw38: dict[str, tuple[list[int], list[float]]] = {c: ([], []) for c in DEV_SETS["human"]}
+        for c18, bins in mn_bins18.items():
+            if not bins:
+                continue
+            vals = list(bins.values())
+            pa = np.array([v[0] for v in vals], dtype=np.int64)
+            sa = np.array([v[1] for v in vals], dtype=np.float64)
+            acc = greedy_thin_sorted(pa, sa, d_min=d_min)
+            for p18, sc in zip(pa[acc], sa[acc]):
+                lv = lo18.convert_coordinate(c18, int(p18))
+                if not lv or len(lv) != 1:
+                    continue
+                c38, p38, _, _ = lv[0]
+                if is_vault_final("human", c38) or c38 not in DEV_SETS["human"]:
+                    continue
+                if 73 <= p38 < lens[c38] - 74 and masks[c38][p38] and "N" not in dev_seqs[c38][p38 - 73 : p38 + 74]:
+                    mn_raw38[c38][0].append(int(p38))
+                    mn_raw38[c38][1].append(float(sc))
+        mn_th = {}
+        tot_mn = 0
+        for c, (pl, sl) in mn_raw38.items():
+            pa, sa = np.array(pl, dtype=np.int64), np.array(sl, dtype=np.float64)
+            acc = greedy_thin_sorted(pa, sa, d_min=d_min)
+            mn_th[c] = (pa[acc], sa[acc])
+            tot_mn += int(acc.size)
+        sha_mn = write_staged_coords(STAGED_DIR / "human_gse36979_mnase_dev_dyads.tsv.gz", mn_th)
+        res_h["human_GSE36979_descriptive_mnase"] = {"N_dyads_thinned": tot_mn, "staged_dyads_sha256": sha_mn}
+
+    out["human_GSE296340"] = res_h
+
+
+def process_mouse_gse82127(out: dict) -> None:
     mm9_fa = DATA_DIR / "ref" / "mm9.fa.gz"
     if not mm9_fa.exists() or mm9_fa.stat().st_size == 0:
-        out["mouse_GSE82127"] = {"status": "NOT_STAGED_YET", "expected_path": str(mm9_fa)}
+        out["mouse_GSE82127"] = {"status": "NOT_STAGED_YET"}
         return
-    print("Processing mouse mm9 splits, ACF, and GSE82127...", flush=True)
+
+    print("Processing mouse mm9 splits, spatial ACF, and GSE82127 (Chemical + Same-Cell MNase)...", flush=True)
     dev_seqs, lens = load_fasta_with_lens(mm9_fa, "mouse", set(DEV_SETS["mouse"]))
     man = write_chrom_manifest("mouse", "mm9", lens, REPO_ROOT / "splits" / "mouse_chrom_splits.tsv")
     acf = measure_sequence_spatial_acf(dev_seqs, "chr19", step=20, max_windows=40000)
-    out["mouse_GSE82127"] = {"status": "FASTA_OK", "manifest": man, "spatial_acf": acf}
+    d_min = acf["D_min_bp"]
+    masks = build_mask_simple(
+        {c: lens[c] for c in DEV_SETS["mouse"]},
+        "mouse",
+        DATA_DIR / "ref" / "mm9_k50.umap.bed.gz",
+        DATA_DIR / "ref" / "mm9_chromOut.tar.gz",
+        DATA_DIR / "ref" / "mm9_simpleRepeat.txt.gz",
+    )
+
+    res_m: dict = {"status": "OK", "manifest": man, "spatial_acf": acf}
+    uniq_p = DATA_DIR / "tracks" / "GSM2183909_unique.map_95pc.txt.gz"
+    ncp_p = DATA_DIR / "tracks" / "GSM2183909_Chemical_NCPscore.txt.gz"
+    mn_p = DATA_DIR / "tracks" / "GSM2183910_MNase-H4_centerScore.txt.gz"
+
+    # --- 1. Mouse Chemical (unique.map_95pc scored by streaming Chemical_NCPscore) ---
+    if uniq_p.exists():
+        print("  Loading GSE82127 unique.map_95pc (DEV only)...", flush=True)
+        uniq_sets: dict[str, set[int]] = {c: set() for c in DEV_SETS["mouse"]}
+        with gzip.open(uniq_p, "rt", encoding="ascii", errors="ignore") as fh:
+            for line in fh:
+                p = line.split()
+                if len(p) < 2:
+                    continue
+                c = MM9_NUM_TO_CHR.get(p[0], p[0] if p[0].startswith("chr") else f"chr{p[0]}")
+                if is_vault_final("mouse", c):  # VERY FIRST GUARD
+                    continue
+                if c not in DEV_SETS["mouse"]:
+                    continue
+                pos0 = int(p[1]) - 1
+                if 73 <= pos0 < lens[c] - 74 and masks[c][pos0] and "N" not in dev_seqs[c][pos0 - 73 : pos0 + 74]:
+                    uniq_sets[c].add(pos0)
+
+        chem_scores: dict[str, dict[int, float]] = {c: {} for c in DEV_SETS["mouse"]}
+        if ncp_p.exists():
+            import subprocess
+            print("  Streaming Chemical_NCPscore.txt.gz to attach NCP scores...", flush=True)
+            proc = subprocess.Popen(["gzip", "-dc", str(ncp_p)], stdout=subprocess.PIPE, text=True, encoding="ascii", errors="ignore")
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                p = line.split()
+                if len(p) < 3:
+                    continue
+                c = p[0] if p[0].startswith("chr") else MM9_NUM_TO_CHR.get(p[0], "")
+                if not c or is_vault_final("mouse", c):  # VERY FIRST GUARD
+                    continue
+                if c not in uniq_sets:
+                    continue
+                pos0 = int(p[1]) - 1
+                if pos0 in uniq_sets[c]:
+                    chem_scores[c][pos0] = float(p[2])
+            proc.wait()
+        else:
+            for c, sset in uniq_sets.items():
+                for pos0 in sset:
+                    chem_scores[c][pos0] = 1.0
+
+        all_sc = [sc for d in chem_scores.values() for sc in d.values()]
+        med_c = float(np.median(all_sc)) if all_sc else 0.0
+        top50_c, th_c = {}, {}
+        tot_c = 0
+        mb_c = set()
+        for c in DEV_SETS["mouse"]:
+            items = sorted(chem_scores[c].items())
+            pa = np.array([x[0] for x in items], dtype=np.int64)
+            sa = np.array([x[1] for x in items], dtype=np.float64)
+            k50 = sa >= med_c
+            p50, s50 = pa[k50], sa[k50]
+            top50_c[c] = p50
+            acc = greedy_thin_sorted(p50, s50, d_min=d_min)
+            th_c[c] = (p50[acc], s50[acc])
+            tot_c += int(acc.size)
+            for pos in p50[acc]:
+                mb_c.add((c, int(pos) // 10_000))
+        n_ctrl_c, ctrls_c = count_and_collect_controls(dev_seqs, masks, top50_c, d_min=d_min, excl_radius=300)
+        sha_cd = write_staged_coords(STAGED_DIR / "mouse_gse82127_chem_dev_dyads.tsv.gz", th_c)
+        sha_cc = write_staged_coords(STAGED_DIR / "mouse_gse82127_chem_dev_ctrls.tsv.gz", ctrls_c)
+        res_m["chemical"] = {
+            "n_dev_masked_unique": len(all_sc),
+            "median_NCP_score": round(med_c, 4),
+            "N_dyads_thinned": tot_c,
+            "N_ctrl_300bp": n_ctrl_c,
+            "N_macroblocks": len(mb_c),
+            "passes_N_dyads_5000": bool(tot_c >= 5000),
+            "passes_N_ctrl_300bp_5000": bool(n_ctrl_c >= 5000),
+            "mde80_cohen_d": round(float(2.80 * np.sqrt(2.0 / max(tot_c, 1))), 5),
+            "staged_dyads_sha256": sha_cd,
+            "staged_ctrls_sha256": sha_cc,
+        }
+
+    # --- 2. Mouse Same-Cell MNase (streaming MNase-H4_centerScore.txt.gz) ---
+    if mn_p.exists():
+        import subprocess
+        print("  Streaming MNase-H4_centerScore.txt.gz (DEV only) for local maxima...", flush=True)
+        mn_bins: dict[str, dict[int, tuple[int, float]]] = {c: {} for c in DEV_SETS["mouse"]}
+        proc = subprocess.Popen(["gzip", "-dc", str(mn_p)], stdout=subprocess.PIPE, text=True, encoding="ascii", errors="ignore")
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            p = line.split()
+            if len(p) < 3:
+                continue
+            c = p[0] if p[0].startswith("chr") else MM9_NUM_TO_CHR.get(p[0], "")
+            if not c or is_vault_final("mouse", c):  # VERY FIRST GUARD
+                continue
+            if c not in mn_bins:
+                continue
+            sc = float(p[2])
+            if sc <= 0.0:
+                continue
+            pos0 = int(p[1]) - 1
+            if 73 <= pos0 < lens[c] - 74 and masks[c][pos0]:
+                b = pos0 // 60
+                cur = mn_bins[c].get(b)
+                if cur is None or sc > cur[1]:
+                    mn_bins[c][b] = (pos0, sc)
+        proc.wait()
+
+        # Step A: initial 120-bp non-redundant peak calling (matching NuCMap/chemical unique-map convention)
+        called_mn: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        all_mn_sc = []
+        for c in DEV_SETS["mouse"]:
+            s_str = dev_seqs[c]
+            vals = [(pos, sc) for pos, sc in mn_bins[c].values() if "N" not in s_str[pos - 73 : pos + 74]]
+            pa = np.array([v[0] for v in vals], dtype=np.int64)
+            sa = np.array([v[1] for v in vals], dtype=np.float64)
+            acc120 = greedy_thin_sorted(pa, sa, d_min=120)
+            called_mn[c] = (pa[acc120], sa[acc120])
+            all_mn_sc.append(sa[acc120])
+        med_mn = float(np.median(np.concatenate(all_mn_sc))) if all_mn_sc else 0.0
+        top50_mn, th_mn = {}, {}
+        tot_mn = 0
+        mb_mn = set()
+        for c, (pa, sa) in called_mn.items():
+            k50 = sa >= med_mn
+            p50, s50 = pa[k50], sa[k50]
+            top50_mn[c] = p50
+            acc = greedy_thin_sorted(p50, s50, d_min=d_min)
+            th_mn[c] = (p50[acc], s50[acc])
+            tot_mn += int(acc.size)
+            for pos in p50[acc]:
+                mb_mn.add((c, int(pos) // 10_000))
+        n_ctrl_mn, ctrls_mn = count_and_collect_controls(dev_seqs, masks, top50_mn, d_min=d_min, excl_radius=300)
+        sha_md = write_staged_coords(STAGED_DIR / "mouse_gse82127_mnase_dev_dyads.tsv.gz", th_mn)
+        sha_mc = write_staged_coords(STAGED_DIR / "mouse_gse82127_mnase_dev_ctrls.tsv.gz", ctrls_mn)
+        res_m["mnase_same_cell"] = {
+            "n_dev_called_120bp": int(sum(x[0].size for x in called_mn.values())),
+            "median_center_score": round(med_mn, 4),
+            "N_dyads_thinned": tot_mn,
+            "N_ctrl_300bp": n_ctrl_mn,
+            "N_macroblocks": len(mb_mn),
+            "passes_N_dyads_5000": bool(tot_mn >= 5000),
+            "passes_N_ctrl_300bp_5000": bool(n_ctrl_mn >= 5000),
+            "mde80_cohen_d": round(float(2.80 * np.sqrt(2.0 / max(tot_mn, 1))), 5),
+            "staged_dyads_sha256": sha_md,
+            "staged_ctrls_sha256": sha_mc,
+        }
+
+    out["mouse_GSE82127"] = res_m
 
 
 def main() -> None:
     out: dict = {}
     process_yeast(out)
     process_human_gse296340(out)
-    process_mouse(out)
+    process_mouse_gse82127(out)
     OUT_JSON.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2), flush=True)
 

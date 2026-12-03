@@ -1,0 +1,21 @@
+{
+  "unmasked_un_detrended_GC_shift": {
+    "n_rep": 500,
+    "n_per_arm": 1000,
+    "FWER_S1": 0.098,
+    "FWER_Scross": 0.264
+  },
+  "masked_un_detrended_GC_shift": {
+    "n_rep": 500,
+    "n_per_arm": 1000,
+    "FWER_S1": 0.142,
+    "FWER_Scross": 0.038
+  },
+  "masked_detrended_GC_shift": {
+    "n_rep": 500,
+    "n_per_arm": 1000,
+    "FWER_S1": 0.066,
+    "FWER_Scross": 0.032
+  },
+  "oracle_fail_pass": false
+}

@@ -1,8 +1,8 @@
 # Master Roadmap & Prediction / Kill-Gate Registry — `WEFT-Phase`
 
-> **State at 2026-12-02 (Read This First After Restart or Compaction):**
-> - **Phase:** **`CP0` — Locked Splits, Live Downloads, Spatial-ACF / Effective-$N$ & Null-Oracle Lock (IN PROGRESS)** (`Pre-CP0` SIGNED OFF by Claude Fable Pass 3 at `8d67f16`/`7e96b5a` and cleared by O.J.R.).
-> - **AUDIT_DEBT:** **`GREEN`** (see [`AUDIT_STATE.md`](AUDIT_STATE.md); must flip to `RED — HALT` at `CP0` completion before any `CP1` discovery runs).
+> **State at 2026-12-03 (Read This First After Restart or Compaction):**
+> - **Phase:** **`CP0` COMPLETE — Awaiting Claude Fable `CP0` Audit & O.J.R. Sign-Off** (`CP1` stays LOCKED until `CP0` clears!).
+> - **AUDIT_DEBT:** **`RED — HALT`** (see [`AUDIT_STATE.md`](AUDIT_STATE.md) and [`docs/audit/HANDOFF_CP0.md`](docs/audit/HANDOFF_CP0.md)).
 > - **Frozen Foundation Binary:** `/home/oliver/code/WEFT/rust/target/release/weft` (`v1.0.0`, read-only).
 > - **Shared Reference Cache:** `/home/oliver/data/weft_shared/` & `/home/oliver/code/WEFT/data/` (verified present: `pcawg/` 2.0 GB incl. `hg19.fa.gz`, `nonpcawg/` 345 MB, `hg19`/`hg38` RepeatMasker tables; `umap k50`, TRF, chemical/MNase maps, and yeast/mouse/prokaryote genomes not yet cached — exact Stage-1 download size to be measured in `CP0`, local ceiling `<= 15 GB`).
 > - **Standing Rules:** Zero CRISPR real-data analyses. Local ceiling `<= 12T / 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `<= 15 GB` raw scratch (escalate larger jobs to AWS EC2 spot). All rule references below use **`docs/META_PLAN.md` §3.7 Rules 1–9**.
@@ -81,12 +81,12 @@ All `CP0` and `CP1` gates are defined exclusively in this table. **Every arm wit
 - [x] Pass 1 Steers `1–7`, `9–10` `VERIFIED_CLOSED (Fable)` at `781a0b7` (Pass 2 audit recorded at `8941ce7`).
 - [x] Pass 2 Steers `11–13` `VERIFIED_CLOSED (Fable)` at `8d67f16` (Pass 3 sign-off recorded in `docs/audit/AUDIT_LOG.md`; O.J.R. cleared `AUDIT_DEBT` to `GREEN` to commence `CP0`).
 
-### Checkpoint `CP0` — Locked Splits, Live Downloads, Spatial-ACF / Effective-$N$ & Null-Oracle Lock
-- [ ] Verify live downloads, exact genome builds, cleavage mutant / file formats (including `GSE296340` GEO series page and non-PCAWG per-mutation probability availability), exact FASTA split shares, and disk sizes (`<= 15 GB` local ceiling; escalate to AWS if exceeded).
-- [ ] Deterministically generate and SHA256-hash `DEV` / `VAL_DEV` / `VAULT_FINAL` manifests in `splits/SPLIT_PROTOCOL.md` (`VAULT_FINAL` exclusion guard as first statement in every parser loop) **before inspecting any positive discovery readouts**.
-- [ ] Measure genomic spatial ACF (`40–5,000 bp` → `L_ACF`), post-thinning `N_dyads,thinned`, matched off-structure `N_ctrl`, `N_mut,thinned`, Kish `N_donors,eff`, and analytical `MDE_80%` for every Stage-1 arm (`G0.3`).
-- [ ] Run `G0.1` (5 synthetic oracles incl. Rayleigh bias proof and `R_nb` `8.25`/`12.5` vs `10.3 bp` sideband oracle) and `G0.2` (real-genome exchangeable nulls on human `chr22`, yeast `DEV`, *E. coli*, *M. fervidus* across `1,000` draws using exact `λ_S1` [`ln 2`], `λ_Scross` [`0.4549`], and `λ_p` + overlapping/GC-unstratified oracle-fail checks).
-- [ ] Produce baseline Stipulation-S1 phasing/control plots for null/synthetic checks.
+### Checkpoint `CP0` — Locked Splits, Live Downloads, Spatial-ACF / Effective-$N$ & Null-Oracle Lock (`COMPLETE — AUDIT_DEBT = RED`)
+- [x] Verify live downloads, exact genome builds (`hg38`/`H4S47C` for `GSE296340`, `hg18` for `GSE36979`, `mm9` for `GSE82127`, `sacCer2` for `GSE36063`), exact FASTA split shares, and disk sizes (`9.18 GB` staged on AWS `eu-west-2` at up to `70.7 MB/s`, strictly `<= 15 GB`).
+- [x] Deterministically generate and SHA256-hash `DEV` / `VAL_DEV` / `VAULT_FINAL` manifests in `splits/SPLIT_PROTOCOL.md` (`VAULT_FINAL` exclusion guard as first statement in every parser loop) with ZERO `CP1`/`G1` statistics computed.
+- [x] Measure genomic spatial ACF (`40–5,000 bp` → `L_ACF = 200 bp, D_min = 200 bp` across Human `chr22`, Mouse `chr19`, Yeast `chrXV`), post-thinning `N_dyads,thinned`, matched off-structure `N_ctrl_300bp`, `N_mut,thinned`, Kish `N_donors,eff`, and analytical `MDE_80%` (`G0.3`: all three dyad datasets + `SBS17b` pass `>= 5,000` / `>= 15` floors; `SBS28` demoted to descriptive per-donor).
+- [x] Run `G0.1` (6/6 synthetic oracles PASS incl. Rayleigh bias, `R_nb` `8.25`/`12.5` vs `10.3 bp`, `10.8 bp` helix synonymous null, and Claim A `+i` sign-convention oracle) and `G0.2` (10,000-draw real-genome exchangeable nulls across Human `chr22`, Yeast `DEV`, *E. coli*, *M. fervidus* + overlapping & GC-shift/repeat oracle-fail checks).
+- [x] Produce baseline Stipulation-S1 plots (`results/fig_cp0_g01_oracles.png`, `results/fig_cp0_g02_null_calibration.png`, `results/fig_cp0_g03_acf.png`).
 - [ ] **HALT (`AUDIT_DEBT = RED`):** Commit named `CP0` snapshot, write `docs/audit/HANDOFF_CP0.md`, and wait for Claude Fable audit + O.J.R. sign-off before running `CP1`.
 
 ### Checkpoint `CP1` — 48-Hour Real-Data Kill-Gate Smoke Panel (`DEV` Split Only)

@@ -1,0 +1,129 @@
+{
+  "tier_last_run": "small",
+  "total_bytes": 115309075,
+  "total_gb": 0.115,
+  "within_15gb_ceiling": true,
+  "failed": [],
+  "items": [
+    {
+      "key": "hg19ToHg38_chain",
+      "path": "/home/oliver/code/weft-phase/data/ref/hg19ToHg38.over.chain.gz",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz",
+      "status": "CACHED",
+      "bytes": 227698,
+      "mb": 0.23,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "hg18ToHg38_chain",
+      "path": "/home/oliver/code/weft-phase/data/ref/hg18ToHg38.over.chain.gz",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg18/liftOver/hg18ToHg38.over.chain.gz",
+      "status": "CACHED",
+      "bytes": 343575,
+      "mb": 0.34,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "mfervidus_fna",
+      "path": "/home/oliver/code/weft-phase/data/ref/mfervidus.fna.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/166/095/GCF_000166095.1_ASM16609v1/GCF_000166095.1_ASM16609v1_genomic.fna.gz",
+      "status": "OK",
+      "bytes": 359331,
+      "mb": 0.36,
+      "sec": 11.83,
+      "mb_per_s": 0.03
+    },
+    {
+      "key": "ecoli_k12_fna",
+      "path": "/home/oliver/code/weft-phase/data/ref/ecoli_k12.fna.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/GCF_000005845.2_ASM584v2_genomic.fna.gz",
+      "status": "OK",
+      "bytes": 1379902,
+      "mb": 1.38,
+      "sec": 39.55,
+      "mb_per_s": 0.035
+    },
+    {
+      "key": "sacCer2_simpleRepeat",
+      "path": "/home/oliver/code/weft-phase/data/ref/sacCer2_simpleRepeat.txt.gz",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/sacCer2/database/simpleRepeat.txt.gz",
+      "status": "OK",
+      "bytes": 55404,
+      "mb": 0.06,
+      "sec": 2.41,
+      "mb_per_s": 0.023
+    },
+    {
+      "key": "sacCer2_chromFa",
+      "path": "/home/oliver/code/weft-phase/data/ref/sacCer2_chromFa.tar.gz",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/sacCer2/bigZips/chromFa.tar.gz",
+      "status": "OK",
+      "bytes": 3823174,
+      "mb": 3.82,
+      "sec": 280.57,
+      "mb_per_s": 0.014
+    },
+    {
+      "key": "gse36063_brogaard_unique",
+      "path": "/home/oliver/code/weft-phase/data/tracks/GSE36063_brogaard_unique.txt",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/3786739/bin/NIHMS370046-supplement-5.txt",
+      "status": "OK",
+      "bytes": 1817,
+      "mb": 0.0,
+      "sec": 0.15,
+      "mb_per_s": 0.012
+    },
+    {
+      "key": "hg38_umap_k50",
+      "path": "/home/oliver/code/weft-phase/data/ref/hg38_k50.umap.bed.gz",
+      "url": "https://bismap.hoffmanlab.org/raw/hg38/k50.umap.bed.gz",
+      "status": "OK",
+      "bytes": 7969055,
+      "mb": 7.97,
+      "sec": 21.84,
+      "mb_per_s": 0.036
+    },
+    {
+      "key": "mm9_umap_k50",
+      "path": "/home/oliver/code/weft-phase/data/ref/mm9_k50.umap.bed.gz",
+      "url": "https://bismap.hoffmanlab.org/raw/mm9/k50.umap.bed.gz",
+      "status": "OK",
+      "bytes": 8004098,
+      "mb": 8.0,
+      "sec": 199.2,
+      "mb_per_s": 0.04
+    },
+    {
+      "key": "hg38_simpleRepeat",
+      "path": "/home/oliver/code/weft-phase/data/ref/hg38_simpleRepeat.txt.gz",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/simpleRepeat.txt.gz",
+      "status": "OK",
+      "bytes": 29804554,
+      "mb": 29.8,
+      "sec": 1441.1,
+      "mb_per_s": 0.018
+    },
+    {
+      "key": "mm9_simpleRepeat",
+      "path": "/home/oliver/code/weft-phase/data/ref/mm9_simpleRepeat.txt.gz",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/mm9/database/simpleRepeat.txt.gz",
+      "status": "OK",
+      "bytes": 26206638,
+      "mb": 26.21,
+      "sec": 1540.46,
+      "mb_per_s": 0.017
+    },
+    {
+      "key": "gse82127_chem_unique",
+      "path": "/home/oliver/code/weft-phase/data/tracks/GSM2183909_unique.map_95pc.txt.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2183nnn/GSM2183909/suppl/GSM2183909_unique.map_95pc.txt.gz",
+      "status": "OK",
+      "bytes": 37133829,
+      "mb": 37.13,
+      "sec": 993.87,
+      "mb_per_s": 0.037
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "total_bytes": 9175927496,
+  "total_gb": 9.176,
+  "within_15gb_ceiling": true,
+  "failed": [],
+  "items": [
+    {
+      "key": "hg38_fa_gz",
+      "rel": "ref/hg38.fa.gz",
+      "status": "OK",
+      "bytes": 983659424,
+      "mb": 983.66,
+      "sec": 24.07,
+      "mb_per_s": 40.87
+    },
+    {
+      "key": "hg38_rmsk",
+      "rel": "ref/hg38_rmsk.txt.gz",
+      "status": "OK",
+      "bytes": 155633856,
+      "mb": 155.63,
+      "sec": 5.08,
+      "mb_per_s": 30.66
+    },
+    {
+      "key": "hg38_umap_k50",
+      "rel": "ref/hg38_k50.umap.bed.gz",
+      "status": "CACHED",
+      "bytes": 7969055,
+      "mb": 7.97,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "hg38_simpleRepeat",
+      "rel": "ref/hg38_simpleRepeat.txt.gz",
+      "status": "OK",
+      "bytes": 29804554,
+      "mb": 29.8,
+      "sec": 2.2,
+      "mb_per_s": 13.53
+    },
+    {
+      "key": "hg18ToHg38_chain",
+      "rel": "ref/hg18ToHg38.over.chain.gz",
+      "status": "OK",
+      "bytes": 343575,
+      "mb": 0.34,
+      "sec": 2.2,
+      "mb_per_s": 0.16
+    },
+    {
+      "key": "gse296340_ns_rep1_umap",
+      "rel": "tracks/GSM8968767_Hela-NS-chem-1_umap.bw",
+      "status": "CACHED",
+      "bytes": 148851675,
+      "mb": 148.85,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "gse296340_ns_rep2_umap",
+      "rel": "tracks/GSM8968768_Hela-NS-chem-2_umap.bw",
+      "status": "CACHED",
+      "bytes": 228287740,
+      "mb": 228.29,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "gse296340_m_rep1_umap",
+      "rel": "tracks/GSM8968769_Hela-M-chem-1_umap.bw",
+      "status": "CACHED",
+      "bytes": 147887117,
+      "mb": 147.89,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "gse296340_m_rep2_umap",
+      "rel": "tracks/GSM8968770_Hela-M-chem-2_umap.bw",
+      "status": "CACHED",
+      "bytes": 150037517,
+      "mb": 150.04,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "gse36979_mnase_147",
+      "rel": "tracks/GSE36979_mnase_mids_combined_147.wig.gz",
+      "status": "CACHED",
+      "bytes": 160842422,
+      "mb": 160.84,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "mm9_fa_gz",
+      "rel": "ref/mm9.fa.gz",
+      "status": "OK",
+      "bytes": 860116499,
+      "mb": 860.12,
+      "sec": 23.14,
+      "mb_per_s": 37.18
+    },
+    {
+      "key": "mm9_chromOut_rmsk",
+      "rel": "ref/mm9_chromOut.tar.gz",
+      "status": "OK",
+      "bytes": 156159414,
+      "mb": 156.16,
+      "sec": 5.2,
+      "mb_per_s": 30.01
+    },
+    {
+      "key": "mm9_umap_k50",
+      "rel": "ref/mm9_k50.umap.bed.gz",
+      "status": "CACHED",
+      "bytes": 8004098,
+      "mb": 8.0,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "mm9_simpleRepeat",
+      "rel": "ref/mm9_simpleRepeat.txt.gz",
+      "status": "OK",
+      "bytes": 26206638,
+      "mb": 26.21,
+      "sec": 2.25,
+      "mb_per_s": 11.66
+    },
+    {
+      "key": "gse82127_chem_unique",
+      "rel": "tracks/GSM2183909_unique.map_95pc.txt.gz",
+      "status": "CACHED",
+      "bytes": 37133829,
+      "mb": 37.13,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "gse82127_chem_ncpscore",
+      "rel": "tracks/GSM2183909_Chemical_NCPscore.txt.gz",
+      "status": "CACHED",
+      "bytes": 3856741986,
+      "mb": 3856.74,
+      "sec": 0.0,
+      "mb_per_s": null
+    },
+    {
+      "key": "gse82127_mnase_h4_score",
+      "rel": "tracks/GSM2183910_MNase-H4_centerScore.txt.gz",
+      "status": "CACHED",
+      "bytes": 2218248097,
+      "mb": 2218.25,
+      "sec": 0.0,
+      "mb_per_s": null
+    }
+  ]
+}
