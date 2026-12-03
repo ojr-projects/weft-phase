@@ -6,14 +6,13 @@
 > **IMPLEMENTER MUST READ FIRST.** If `AUDIT_DEBT` is `RED`, **HALT immediately** — do not advance phases, write new engine code, or launch discovery sweeps until O.J.R. clears the active steers.
 
 ## Current Status
-- **Track:** `weft-phase` (`WEFT-Phase` — Biological Credibility Pillar + Moonshot Hedge alongside `weft-audit`)
-- **Current Checkpoint:** **`CP1` FIXES SUBMITTED (Pass 7) — Awaiting Claude Fable Verification & O.J.R. Sign-Off**
-- **AUDIT_DEBT:** **`RED — HALT`** *(Pass 6 audited `8d9d39f`/`9d76cc6`, confirmed the Claim (A) `DEV`-only numeric pass on `(i)–(iv)` and confirmed the Claim (B) KILL on `G1.B(iii)`, and opened Steers `18` & `19` `[BLOCKING]` plus Steer `20` `[WORDING]`. All three steers are addressed in fix commit `b306b21` — including honest record that `G1.0` was **NOT MET as registered on `TA-AT`** (`G10_mandatory_passed: false`; `G1.A`/`G1.B` continued past registered halt), `GSE296340` `-1 bp` coordinate-offset diagnosis & side-by-side rerun, `k=1,3,5,7`-mer conditioning, 5-shift `E_shift_exact`/mask-share verification, broken-line spectra, 4 vault guards, and `KILL_REPORT.md` for Stage-2 Rust `S_cross`. `VAL_DEV` & `VAULT_FINAL` strictly untouched. See [`docs/audit/HANDOFF_CP1.md`](docs/audit/HANDOFF_CP1.md).)*
-- **Last Audited Commit:** `8d9d39f` / `9d76cc6` *(Pass 6 `CP1` audit — NOT signed off; `CP0` Pass 5 signed off at `6f494e5`/`86e5942`)*
-- **Submitted `CP1` Fix Commit (Pass 7):** `b306b21` *(Steer 18 `TA-AT` exclusion + Steer 19 dyad-symmetry & `-1 bp` rerun + Steer 20 `k=1..7`/mask diagnostics, broken-line plots, vault guards, `KILL_REPORT.md`)*
+- **Track:** `weft-phase` (`WEFT-Phase` — Generalized Map-Free Rotational Chromatin Phasing & Information-Theoretic Nucleosome Geometry)
+- **Active Governance Mode:** **`Mode A — SANDBOX (Open Methodological Hillclimbing on DEV Only)`** *(Authorized by O.J.R. on 2026-12-03 following Two-Speed governance update `17ec2b0`: hillclimb freely on `DEV` across Tracks 1–4 + single-window information-theoretic ceiling without restricting to WEFT v1 / `S_cross`; log every iteration in [`LAB_NOTEBOOK.md`](LAB_NOTEBOOK.md); spawn fresh internal code/data integrity review subagents; self-submit frozen candidate for Claude Fable `AUDIT 1` → `AUDIT 2` (`VAL_DEV`) → `AUDIT 3` (`VAULT_FINAL`).)*
+- **Historical `CP1` Snapshot (Pre-SANDBOX Baseline):** `b306b21`..`d4de9ff` *(Pass 6 audited `8d9d39f`/`9d76cc6`, confirmed Claim (A) `DEV`-only numeric pass on `(i)–(iv)` and Claim (B) `S_cross` kill on `G1.B(iii)`; Pass 6 Steers `18–20` addressed at `b306b21` + plain-language Stipulation-S1 captions at `d4de9ff`. Retained in full as our `v0.0` baseline in `LAB_NOTEBOOK.md` and `KILL_REPORT.md`.)*
+- **Last Audited Commit:** `8d9d39f` / `9d76cc6` *(Pass 6 `CP1` audit; `CP0` Pass 5 signed off at `6f494e5`/`86e5942`)*
 - **O.J.R. Stipulation S1 (2026-12-02):** wherever reference/control data exist, produce a committed-script **Stipulation-S1 phasing plot** against them; every "aligns / does not align" verdict must name those Stipulation-S1 plots for O.J.R. to inspect. Full text in `docs/audit/AUDIT_LOG.md` (Pass 1 triage); embedded in `ROADMAP.md` and `AGENTS.md` §2 Rule 11.
-- **Compute Target:** Stage 1 (`CP1` & Pass 6 fixes) ran **100% locally** (`<= 12T / 1h`, `< 5 GB` RAM) using local `data/staged/`, `hg38.fa.gz`, `mm9_dev.fa.gz`, and `sacCer2`. EC2 box no longer needed; Stage-1 raw & staged assets backed up in S3.
-- **VAULT_FINAL Status:** `SEALED` *(Must remain untouched until explicitly authorized after full `DEV`/`VAL_DEV` audit!)*
+- **Compute Target:** Local WSL2 ceiling (`<= 12T / 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `<= 15 GB` raw scratch). Primary 4-track `SANDBOX` staging fits locally (`~10.85 GB` total); escalate heavier sweeps (`gnomAD v4.1`, full `NCAP-SELEX`, Zoonomia) to AWS EC2 Spot.
+- **Held-Out Seals:** **`VAL_DEV` = SEALED (UNTOUCHED)** | **`VAULT_FINAL` = SEALED (UNTOUCHED)** *(First-line parser guard mandatory in every script; NEVER touch either split during `SANDBOX`!)*
 
 ## Quantitative Debt Counters (Triggered `RED` at `CP1` Checkpoint)
 | Trigger | Current | Hard Cap (`RED` Halt) |
