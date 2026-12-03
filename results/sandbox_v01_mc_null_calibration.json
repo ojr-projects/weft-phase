@@ -1,0 +1,94 @@
+{
+  "synthetic_phase_and_mask_oracle": {
+    "M=0": {
+      "max_phase_err_boxcar_deg": 0.0,
+      "max_phase_err_dpss_deg": 0.0,
+      "boxcar_amp_min": 1.0,
+      "boxcar_amp_max": 1.0
+    },
+    "M=5": {
+      "max_phase_err_boxcar_deg": 0.0,
+      "max_phase_err_dpss_deg": 0.0,
+      "boxcar_amp_min": 1.0,
+      "boxcar_amp_max": 1.0
+    },
+    "M=10": {
+      "max_phase_err_boxcar_deg": 0.0,
+      "max_phase_err_dpss_deg": 0.0,
+      "boxcar_amp_min": 1.0,
+      "boxcar_amp_max": 1.0
+    },
+    "M=12": {
+      "max_phase_err_boxcar_deg": 0.0,
+      "max_phase_err_dpss_deg": 0.0,
+      "boxcar_amp_min": 1.0,
+      "boxcar_amp_max": 1.0
+    },
+    "M=15": {
+      "max_phase_err_boxcar_deg": 0.0,
+      "max_phase_err_dpss_deg": 0.0,
+      "boxcar_amp_min": 1.0,
+      "boxcar_amp_max": 1.0
+    }
+  },
+  "max_phase_diff_gls0_vs_dsp_s1_deg": 4.852,
+  "median_phase_diff_gls0_vs_dsp_s1_deg": 0.1405,
+  "corr_gls0_vs_dsp_s1": 0.999988,
+  "template_unit_norm_max_err": 3.14e-16,
+  "dev_chr22_exchangeable_null_1000rep": {
+    "M=0": {
+      "template_chr22_diag": {
+        "lambda_12": 0.85478,
+        "lambda_3": 0.6255,
+        "lambda_ww": 0.14995,
+        "fisher_gain_12_vs_ww": 5.7006,
+        "fisher_gain_3_vs_ww": 4.1715
+      },
+      "rank12": {
+        "lambda_S1_f0": 1.0357,
+        "single_freq_alpha05_fwer": 0.047,
+        "max_ON_95pct_crit": 3.8805,
+        "calibrated_ok": true
+      },
+      "3ch": {
+        "lambda_S1_f0": 1.023,
+        "single_freq_alpha05_fwer": 0.053,
+        "max_ON_95pct_crit": 3.8118,
+        "calibrated_ok": true
+      },
+      "WW-SS": {
+        "lambda_S1_f0": 0.949,
+        "single_freq_alpha05_fwer": 0.046,
+        "max_ON_95pct_crit": 3.5265,
+        "calibrated_ok": true
+      }
+    },
+    "M=12": {
+      "template_chr22_diag": {
+        "lambda_12": 0.52732,
+        "lambda_3": 0.34156,
+        "lambda_ww": 0.15044,
+        "fisher_gain_12_vs_ww": 3.5052,
+        "fisher_gain_3_vs_ww": 2.2704
+      },
+      "rank12": {
+        "lambda_S1_f0": 1.0316,
+        "single_freq_alpha05_fwer": 0.055,
+        "max_ON_95pct_crit": 4.068,
+        "calibrated_ok": true
+      },
+      "3ch": {
+        "lambda_S1_f0": 1.0433,
+        "single_freq_alpha05_fwer": 0.047,
+        "max_ON_95pct_crit": 3.6987,
+        "calibrated_ok": true
+      },
+      "WW-SS": {
+        "lambda_S1_f0": 0.9978,
+        "single_freq_alpha05_fwer": 0.043,
+        "max_ON_95pct_crit": 3.8812,
+        "calibrated_ok": true
+      }
+    }
+  }
+}
