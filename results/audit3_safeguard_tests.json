@@ -1,13 +1,19 @@
 {
-  "test": "STEER_36_AUDIT3_SAFEGUARD_REFUSAL_TESTS",
+  "test": "STEERS_36_39_AUDIT3_SAFEGUARD_REFUSAL_TESTS",
+  "started_utc": "2026-12-04T21:36:32Z",
+  "finished_utc": "2026-12-04T21:36:36Z",
   "git": {
-    "git_head": "f0fc7190647285ed369ba32d372cd18e8b0c81a1",
-    "git_head_short": "f0fc719",
-    "git_dirty_files": [
-      "M results/audit3_dev_parity_test.json",
-      "?? results/audit3_dev_parity_raw_log.txt"
-    ],
-    "git_is_clean": false
+    "git_head": "797d9486db3c2dd0482d2f4f0e464d4036328127",
+    "git_head_short": "797d948",
+    "git_dirty_files": [],
+    "git_is_clean": true
+  },
+  "interpreter_flags": {
+    "optimize": 1,
+    "ignore_environment": 0,
+    "isolated": 0,
+    "dont_write_bytecode": 0,
+    "cwd": "/home/oliver/code/weft-phase"
   },
   "tool_versions": {
     "python": "3.12.16",
@@ -19,12 +25,12 @@
     "tabix": "tabix (htslib) 1.24"
   },
   "script_sha256s": {
-    "pilot/audit3_safeguard_tests.py": "f7e6904d8da3856693f90e08f0cf1540e69ddafea96967729392176ab2cf40b7",
-    "pilot/audit3_stage_vault.py": "d0fb9d053611e0ec691c559d2a783f0dfe458442612ae6a196ccb57b685e5cec",
-    "pilot/audit3_vault_runner.py": "371d4572501c1b105fd11e897a8cf37c2835772d8f4f3a1cc014f1fe0eceadd0",
+    "pilot/audit3_safeguard_tests.py": "3f416886204e962cbeba8c48874a5badbd4d7ecdfe48379fd0241b4cf5d90f83",
+    "pilot/audit3_stage_vault.py": "9d93366f1c65d0e3be9c162e3f86ebb29759dcf215e0bc17ace1af73831c683a",
+    "pilot/audit3_vault_runner.py": "b2bb1091bd46d42da2e50a7cd665a77a4aeff0dcc2c72eaaef029508f98296a9",
     "pilot/audit3_plot_figures.py": "93ffe9bbcfc06d5351d45d091ff7bda8ed0e34703d543a75fe7f1959ca7b4b0c",
-    "pilot/audit3_dev_parity_test.py": "6e44988421b51b8a5dae49209b0bd3983378eb011021d7e4746179063d921bf7",
-    "pilot/audit3_vault_core.py": "d872a2a75956dfb2a78dffe3eba1cd6e985d052db989035129bdfc9aea014a09",
+    "pilot/audit3_dev_parity_test.py": "d9c4c3827c04f49807b1beb26232785e75525143a2205767081d66447918aa8f",
+    "pilot/audit3_vault_core.py": "e19f7b03b3b9264d62ab65578250e2de11d0563813c6d42fc5e6c69bccb47130",
     "pilot/cp0_g03_dyads_and_acf.py": "da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4",
     "pilot/cp0_g03_human_somatic_and_splits.py": "9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca",
     "pilot/cp1_g10_positive_control.py": "35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab",
@@ -35,86 +41,171 @@
     "pilot/sandbox_v01_pancancer_atlas.py": "65a7a0092016b43722ff45d673cb3abaea5ca47ae104fa546c347e7c419ed325",
     "pilot/sandbox_v03_retroviral_causal.py": "dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d"
   },
-  "n_tests_passed": 15,
+  "n_tests_passed": 26,
   "all_refusals_verified": true,
   "tests": {
     "cli_stage_no_unseal": {
       "returncode": 1,
       "refused": true,
-      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization."
     },
     "cli_runner_tracks_no_unseal": {
       "returncode": 1,
       "refused": true,
-      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization."
     },
     "cli_runner_summarize_no_unseal": {
       "returncode": 1,
       "refused": true,
-      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization."
     },
-    "clean_tree_passes_with_git_is_clean_true": {
+    "cli_stage_rejects_lock_file_arg": {
+      "returncode": 2,
+      "refused": true,
+      "observed_message": "audit3_stage_vault.py: error: unrecognized arguments: --lock-file /tmp/evil.json"
+    },
+    "cli_runner_rejects_lock_file_arg": {
+      "returncode": 2,
+      "refused": true,
+      "observed_message": "audit3_vault_runner.py: error: unrecognized arguments: --lock-file /tmp/evil.json"
+    },
+    "clean_tree_passes_all_gates": {
       "passed": true,
       "git_is_clean": true,
-      "git_head": "7e97accd24db0e732e7226a0ffa678bd47e214b2"
+      "lock_sha_matched": true
     },
     "preflight_no_unseal_flag": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[NO_UNSEAL_FLAG]",
-      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization."
     },
-    "dirty_worktree_refused": {
+    "dirty_untracked_file_refused": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[DIRTY_WORKTREE]",
-      "observed_message": "REFUSED[DIRTY_WORKTREE]: git tree is not clean before run: ['?? results/']"
+      "observed_message": "REFUSED[DIRTY_WORKTREE]: git tree is not clean before run: ['?? results/stray.txt']"
+    },
+    "dirty_modified_tracked_file_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[DIRTY_WORKTREE]",
+      "observed_message": "REFUSED[DIRTY_WORKTREE]: git tree is not clean before run: ['M pilot/dummy_runner.py']"
     },
     "head_mismatch_refused": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[HEAD_MISMATCH]",
-      "observed_message": "REFUSED[HEAD_MISMATCH]: current HEAD=7e97accd24db0e732e7226a0ffa678bd47e214b2 != --expected-head=0000000000000000000000000000000000000000"
+      "observed_message": "REFUSED[HEAD_MISMATCH]: current HEAD=8e820e5740a9dc810c4510ae071ba2a6e545090b != --expected-head=0000000000000000000000000000000000000000"
     },
     "script_hash_mismatch_refused": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[SCRIPT_HASH_MISMATCH]",
       "observed_message": "REFUSED[SCRIPT_HASH_MISMATCH]: pilot/dummy_runner.py actual=ad64355106bb158b020ecf9702be48f7730fc091dd4bb6a2f092b40393495b3d != registered=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
     },
+    "missing_bigwig_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[MISSING_BIGWIG]",
+      "observed_message": "REFUSED[MISSING_BIGWIG]: required bigWig missing: /tmp/audit3_safeguard_test_ldm59hl2/data/nonexistent.bw"
+    },
     "bigwig_hash_mismatch_refused": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[BIGWIG_HASH_MISMATCH]",
       "observed_message": "REFUSED[BIGWIG_HASH_MISMATCH]: GSM8968767_Hela-NS-chem-1_umap.bw actual=225cdf60bdf49f265e4be2096551cfe32921f55566c63971111a99ae6c81fe46 != registered=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     },
+    "missing_required_input_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[MISSING_INPUT]",
+      "observed_message": "REFUSED[MISSING_INPUT]: required input missing before run: /tmp/audit3_safeguard_test_ldm59hl2/data/missing_track4.vcf.gz"
+    },
+    "input_hash_mismatch_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[INPUT_HASH_MISMATCH]",
+      "observed_message": "REFUSED[INPUT_HASH_MISMATCH]: dummy_input.bed.gz actual=6e91965c74cbdcea0a3ce0bbb39a20128e836a8da5de7e0cc4deaba9e034e454 != registered=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "mask_decompressed_hash_mismatch_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[INPUT_HASH_MISMATCH]",
+      "observed_message": "REFUSED[INPUT_HASH_MISMATCH]: decompressed dummy_mask.bed.gz actual=904f3dfd384dc3979e5ec96a359b3fb297209d90b3e53bd386a303c64b5bc614 != registered=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "staged_dyads_qc_hash_mismatch_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[STAGED_DYADS_HASH_MISMATCH]",
+      "observed_message": "REFUSED[STAGED_DYADS_HASH_MISMATCH]: staged_dyads.tsv.gz actual=aaded70443d5d093f2095033813a39d355c56aaaaedd46d96f688100ffe32786 != qc_record=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "ref_json_hash_mismatch_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[REF_JSON_HASH_MISMATCH]",
+      "observed_message": "REFUSED[REF_JSON_HASH_MISMATCH]: results/dev_ref.json actual=e96fad6078305a211f14c96a5ddd303de0704fee76f33455f82dc859d1dc313f != registered=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "ref_json_git_blob_mismatch_refused": {
+      "refused": true,
+      "exc_type": "SystemExit",
+      "expected_tag": "REFUSED[REF_JSON_BLOB_MISMATCH]",
+      "observed_message": "REFUSED[REF_JSON_BLOB_MISMATCH]: results/dev_ref.json does not equal git blob at 631aa71dd3ef4f402f03f98990aab174a49a07fe"
+    },
     "output_exists_refused": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[OUTPUT_EXISTS]",
-      "observed_message": "REFUSED[OUTPUT_EXISTS]: planned output already exists (no overwrite permitted): /tmp/audit3_safeguard_test_t99i16tv/data/existing_output.json"
+      "observed_message": "REFUSED[OUTPUT_EXISTS]: planned output already exists (no overwrite permitted): /tmp/audit3_safeguard_test_ldm59hl2/data/existing_output.json"
     },
     "pilot_code_drift_refused": {
       "refused": true,
+      "exc_type": "SystemExit",
       "expected_tag": "REFUSED[PILOT_CODE_DRIFT]",
-      "observed_message": "REFUSED[PILOT_CODE_DRIFT]: pilot/ differs between code_commit=7118f466b171691c6cf4ef697579583dcd8a83e1 and HEAD=331d09e10cb565ce8bc0e10bbd7d5c2814121bd1: pilot/dummy_runner.py"
+      "observed_message": "REFUSED[PILOT_CODE_DRIFT]: pilot/ differs between code_commit=631aa71dd3ef4f402f03f98990aab174a49a07fe and HEAD=ed8a5a8cdf85990ca2fc20d14855338989cbb895: pilot/dummy_runner.py"
     },
     "missing_script_hard_fails": {
       "refused": true,
+      "exc_type": "FileNotFoundError",
       "expected_tag": "Missing required script",
-      "observed_message": "Missing required script in ProvenanceLedger: /tmp/audit3_safeguard_test_t99i16tv/pilot/does_not_exist.py"
+      "observed_message": "Missing required script in ProvenanceLedger: /tmp/audit3_safeguard_test_ldm59hl2/pilot/does_not_exist.py"
     },
     "missing_local_cfdna_bgz_refused": {
       "refused": true,
+      "exc_type": "FileNotFoundError",
       "expected_tag": "REFUSED[MISSING_LOCAL_CFDNA]",
-      "observed_message": "REFUSED[MISSING_LOCAL_CFDNA]: download local copy before running AUDIT 3: /tmp/audit3_safeguard_test_t99i16tv/data/EE86274.hg38.frag.tsv.bgz"
+      "observed_message": "REFUSED[MISSING_LOCAL_CFDNA]: download local copy before running AUDIT 3: /tmp/audit3_safeguard_test_ldm59hl2/data/EE86274.hg38.frag.tsv.bgz"
     },
     "missing_local_cfdna_tbi_refused": {
       "refused": true,
+      "exc_type": "FileNotFoundError",
       "expected_tag": "REFUSED[MISSING_LOCAL_TBI]",
-      "observed_message": "REFUSED[MISSING_LOCAL_TBI]: download local tabix index before running AUDIT 3: /tmp/audit3_safeguard_test_t99i16tv/data/EE86274.hg38.frag.tsv.bgz.tbi"
+      "observed_message": "REFUSED[MISSING_LOCAL_TBI]: download local tabix index before running AUDIT 3: /tmp/audit3_safeguard_test_ldm59hl2/data/EE86274.hg38.frag.tsv.bgz.tbi"
     },
-    "unique_log_and_traceback_capture": {
+    "production_error_path_traceback_and_header_captured": {
       "passed": true,
-      "distinct_names": [
-        "raw_log_local_t1_20261204T195626Z_pid167876.txt",
-        "raw_log_local_t2_20261204T195626Z_pid167876.txt"
-      ],
-      "traceback_captured": true
+      "returncode": 1,
+      "log_filename": "audit3_vault_staging_raw_log_tbtest_stage_20261204T213636Z_pid201666.txt",
+      "has_startup_header": true,
+      "has_lock_sha256": true,
+      "has_optimize_flag_1": true,
+      "has_production_traceback": true
+    },
+    "verify_fast_lo_split_dev_pass_and_forced_mismatch_refused": {
+      "dev_pass_counts": {
+        "chrom": "chr22",
+        "n_agree": 428,
+        "n_both": 428,
+        "py_only": 0,
+        "fast_only": 0
+      },
+      "forced_mismatch_refused": {
+        "refused": true,
+        "exc_type": "RuntimeError",
+        "expected_tag": "FastChainLiftOverSplit parity mismatch",
+        "observed_message": "FastChainLiftOverSplit parity mismatch on chr22: n_agree=0/428, py_only=0, fast_only=0"
+      },
+      "optimize_flag": 1
     }
   }
 }

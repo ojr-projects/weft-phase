@@ -1,18 +1,16 @@
-=== STEER 36 SAFEGUARD REFUSAL TEST SUITE ===
-GIT_HEAD=f0fc7190647285ed369ba32d372cd18e8b0c81a1 | GIT_CLEAN=False | DIRTY=['M results/audit3_dev_parity_test.json', '?? results/audit3_dev_parity_raw_log.txt']
+=== STEERS 36 & 39 SAFEGUARD REFUSAL TEST SUITE (started=2026-12-04T21:36:32Z) ===
+GIT_HEAD=797d9486db3c2dd0482d2f4f0e464d4036328127 | GIT_CLEAN=True | DIRTY=[]
+INTERPRETER_FLAGS={"cwd": "/home/oliver/code/weft-phase", "dont_write_bytecode": 0, "ignore_environment": 0, "isolated": 0, "optimize": 1}
 TOOL_VERSIONS={"matplotlib": "3.11.2", "numpy": "2.5.5", "pyBigWig": "0.3.30", "pyliftover": "0.4.1", "python": "3.12.16", "scipy": "1.18.1", "tabix": "tabix (htslib) 1.24"}
-  [PASS] cli_stage_no_unseal: rc=1 -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization.
-  [PASS] cli_runner_tracks_no_unseal: rc=1 -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization.
-  [PASS] cli_runner_summarize_no_unseal: rc=1 -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization.
-  [PASS] clean_tree_passes_with_git_is_clean_true
-  [PASS] preflight_no_unseal_flag -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization.
-  [PASS] dirty_worktree_refused -> REFUSED[DIRTY_WORKTREE]: git tree is not clean before run: ['?? results/']
-  [PASS] head_mismatch_refused -> REFUSED[HEAD_MISMATCH]: current HEAD=7e97accd24db0e732e7226a0ffa678bd47e214b2 != --expected-head=0000000000000000000000000000000000000000
-  [PASS] script_hash_mismatch_refused -> REFUSED[SCRIPT_HASH_MISMATCH]: pilot/dummy_runner.py actual=ad64355106bb158b020ecf9702be48f7730fc091dd4bb6a2f092b40393495b3d != registered=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-  [PASS] bigwig_hash_mismatch_refused -> REFUSED[BIGWIG_HASH_MISMATCH]: GSM8968767_Hela-NS-chem-1_umap.bw actual=225cdf60bdf49f265e4be2096551cfe32921f55566c63971111a99ae6c81fe46 != registered=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-  [PASS] output_exists_refused -> REFUSED[OUTPUT_EXISTS]: planned output already exists (no overwrite permitted): /tmp/audit3_safeguard_test_t99i16tv/data/existing_output.json
-  [PASS] pilot_code_drift_refused -> REFUSED[PILOT_CODE_DRIFT]: pilot/ differs between code_commit=7118f466b171691c6cf4ef697579583dcd8a83e1 and HEAD=331d09e10cb565ce8bc0e10bbd7d5c2814121bd1: pilot/dummy_runner.py
-  [PASS] missing_script_hard_fails -> Missing required script in ProvenanceLedger: /tmp/audit3_safeguard_test_t99i16tv/pilot/does_not_exist.py
-  [PASS] missing_local_cfdna_bgz_refused & missing_local_cfdna_tbi_refused
-  [PASS] unique_log_and_traceback_capture
-=== ALL 15 STEER 36 SAFEGUARD REFUSAL TESTS PASSED -> audit3_safeguard_tests.json (sha256=aff46a11b8e1379b1bedc95b566313e6eb231a747ce82b25deae202a57c07e7b) ===
+  [PASS] cli_stage_no_unseal: rc=1 -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization.
+  [PASS] cli_runner_tracks_no_unseal: rc=1 -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization.
+  [PASS] cli_runner_summarize_no_unseal: rc=1 -> REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization.
+  [PASS] cli_stage_rejects_lock_file_arg: rc=2 -> audit3_stage_vault.py: error: unrecognized arguments: --lock-file /tmp/evil.json
+  [PASS] cli_runner_rejects_lock_file_arg: rc=2 -> audit3_vault_runner.py: error: unrecognized arguments: --lock-file /tmp/evil.json
+  [PASS] clean_tree_passes_all_gates
+  [PASS] dirty_untracked_file_refused & dirty_modified_tracked_file_refused
+  [PASS] inputs, masks, staged dyads QC, & ref JSON hash/blob refusals all fired
+  [PASS] output collision, pilot drift, missing script, & missing local cfDNA/.tbi refusals all fired
+  [PASS] production_error_path_traceback_and_header_captured -> audit3_vault_staging_raw_log_tbtest_stage_20261204T213636Z_pid201666.txt
+  [PASS] verify_fast_lo_split_dev_pass_and_forced_mismatch_refused (optimize=1, n_agree=428/428)
+=== ALL 26 STEERS 36 & 39 SAFEGUARD TESTS PASSED -> audit3_safeguard_tests.json (sha256=fcf4ec483301479714a7636117dbe8916262413f6bcdc23535e09956b8f1c57b) ===
