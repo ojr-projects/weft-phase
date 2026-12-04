@@ -1,11 +1,20 @@
 {
   "test": "STEER_37_EXPANDED_AUDIT3_DEV_PARITY_TEST_VS_FROZEN_0CCE49B",
   "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL strictly sealed)",
+  "started_utc": "2026-12-04T21:36:46Z",
+  "finished_utc": "2026-12-04T21:44:39Z",
   "git": {
-    "git_head": "f0fc7190647285ed369ba32d372cd18e8b0c81a1",
-    "git_head_short": "f0fc719",
+    "git_head": "fef53570cd249b268a36acbee405db93ca5c6661",
+    "git_head_short": "fef5357",
     "git_dirty_files": [],
     "git_is_clean": true
+  },
+  "interpreter_flags": {
+    "optimize": 1,
+    "ignore_environment": 0,
+    "isolated": 0,
+    "dont_write_bytecode": 0,
+    "cwd": "/home/oliver/code/weft-phase"
   },
   "tool_versions": {
     "python": "3.12.16",
@@ -17,12 +26,12 @@
     "tabix": "tabix (htslib) 1.24"
   },
   "script_sha256s": {
-    "pilot/audit3_dev_parity_test.py": "6e44988421b51b8a5dae49209b0bd3983378eb011021d7e4746179063d921bf7",
-    "pilot/audit3_stage_vault.py": "d0fb9d053611e0ec691c559d2a783f0dfe458442612ae6a196ccb57b685e5cec",
-    "pilot/audit3_vault_runner.py": "371d4572501c1b105fd11e897a8cf37c2835772d8f4f3a1cc014f1fe0eceadd0",
+    "pilot/audit3_dev_parity_test.py": "d9c4c3827c04f49807b1beb26232785e75525143a2205767081d66447918aa8f",
+    "pilot/audit3_stage_vault.py": "9d93366f1c65d0e3be9c162e3f86ebb29759dcf215e0bc17ace1af73831c683a",
+    "pilot/audit3_vault_runner.py": "b2bb1091bd46d42da2e50a7cd665a77a4aeff0dcc2c72eaaef029508f98296a9",
     "pilot/audit3_plot_figures.py": "93ffe9bbcfc06d5351d45d091ff7bda8ed0e34703d543a75fe7f1959ca7b4b0c",
     "pilot/sandbox_v05_damage_dsb_cfdna_germline.py": "8f2575aebbca641d3555e704d73e45f34834927035125cab991886fafd7a8eda",
-    "pilot/audit3_vault_core.py": "d872a2a75956dfb2a78dffe3eba1cd6e985d052db989035129bdfc9aea014a09",
+    "pilot/audit3_vault_core.py": "e19f7b03b3b9264d62ab65578250e2de11d0563813c6d42fc5e6c69bccb47130",
     "pilot/cp0_g03_dyads_and_acf.py": "da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4",
     "pilot/cp0_g03_human_somatic_and_splits.py": "9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca",
     "pilot/cp1_g10_positive_control.py": "35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab",
@@ -34,7 +43,7 @@
     "pilot/sandbox_v03_retroviral_causal.py": "dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d"
   },
   "all_checks_passed": true,
-  "runtime_sec": 592.1,
+  "runtime_sec": 473.1,
   "checks": {
     "1_fasta_masks_dyads": {
       "n_seq_chrom_mismatches": 0,
