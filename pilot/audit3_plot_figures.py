@@ -134,8 +134,8 @@ def make_replication_figure(summary: dict, dy_qc: dict) -> None:
     ax_c.set_ylabel("Relative Cosine Amplitude amp_f0 (%)")
     ax_c.set_ylim(0, max(max(dev_a), max(val_a), max(vlt_a)) + 8.5)
     ax_c.set_title(
-        f"C. Complete VAULT_FINAL Scoreboard — Physical A2: {summary['physical_a2_pass_count']} | SHL ±3.5: {'PASS' if summary['shl35_docking_passed'] else 'FAIL'} | +2 cfDNA Donors: {summary['ojr_extension_cfdna_extra_pass_count']} | Separate 1000G A1-Only: {'PASS' if summary['germline_a1_only_passed'] else 'FAIL'}",
-        fontsize=9.3,
+        f"C. Complete VAULT_FINAL Scoreboard — Tier-1 A2: {summary['tier1_pass_count']} | Tier-2 A2 (SBS7c): {summary['tier2_a2_pass_count']} | SHL ±3.5: {'PASS' if summary['shl35_docking_passed'] else 'FAIL'} | +2 cfDNA Donors: {summary['ojr_extension_cfdna_extra_pass_count']} | Separate 1000G A1-Only: {'PASS' if summary['germline_a1_only_passed'] else 'FAIL'}",
+        fontsize=9.1,
     )
     ax_c.legend(fontsize=7.4, loc="upper right", framealpha=0.92)
 
@@ -145,7 +145,7 @@ def make_replication_figure(summary: dict, dy_qc: dict) -> None:
     fig.subplots_adjust(left=0.055, right=0.985, top=0.94, bottom=0.22)
     paras = [
         f"Figure Legend (Plain Language — AUDIT 3 Unsealed VAULT_FINAL Single-Shot Confirmation): Pre-committed runner executed ONCE on the 5 VAULT_FINAL autosomes (chr2, chr8, chr10, chr16, chr20; {bp_v/1e6:.1f} Mb) against newly staged symmetry-corrected (-1 bp, WW-SS φ = {phi_dy:.2f}°) GSE296340 HeLa chemical dyads (N = {n_dy:,}). All values in this figure are read dynamically from committed JSONs.",
-        f"Headline Tally: Physical A2 arms = {summary['physical_a2_pass_count']} PASS; SHL ±3.5 PFV docking contrast = {'PASS' if summary['shl35_docking_passed'] else 'FAIL'} (diff = {summary['shl35_docking_arm']['vault_excess_diff']:+.3f}, CI {summary['shl35_docking_arm']['vault_boot95_ci']}); O.J.R.-authorized +2 deep healthy cfDNA donors (IH01, BH01) = {summary['ojr_extension_cfdna_extra_pass_count']} PASS; Separate 1000G chr16+chr20 A1-only sequence-level arm = {'PASS' if summary['germline_a1_only_passed'] else 'FAIL'} (z = {summary['separate_germline_a1_only_arm']['vault_a1_z']:.2f}, R_nb = {summary['separate_germline_a1_only_arm']['vault_a1_R_nb']:.2f}, p = {summary['separate_germline_a1_only_arm']['vault_a1_p_FWER']:.3f}).",
+        f"Headline Tally: Tier-1 Physical A2 arms = {summary['tier1_pass_count']} PASS; Tier-2 Physical A2 (SBS7c) = {summary['tier2_a2_pass_count']} PASS; SHL ±3.5 PFV docking contrast = {'PASS' if summary['shl35_docking_passed'] else 'FAIL'} (diff = {summary['shl35_docking_arm']['vault_excess_diff']:+.3f}, CI {summary['shl35_docking_arm']['vault_boot95_ci']}); O.J.R.-authorized +2 deep healthy cfDNA donors (IH01, BH01) = {summary['ojr_extension_cfdna_extra_pass_count']} PASS; Separate 1000G chr16+chr20 A1-only sequence-level arm = {'PASS' if summary['germline_a1_only_passed'] else 'FAIL'} (z = {summary['separate_germline_a1_only_arm']['vault_a1_z']:.2f}, R_nb = {summary['separate_germline_a1_only_arm']['vault_a1_R_nb']:.2f}, p = {summary['separate_germline_a1_only_arm']['vault_a1_p_FWER']:.3f}).",
     ]
     cap = "\n".join(textwrap.fill(p, width=224) for p in paras)
     fig.text(0.012, 0.010, cap, fontsize=8.1, linespacing=1.28, va="bottom", ha="left", bbox=dict(boxstyle="round,pad=0.52", facecolor="#f7f7f7", edgecolor="#cccccc", lw=0.8))

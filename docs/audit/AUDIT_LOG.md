@@ -1024,3 +1024,107 @@ Steers 21–23 and 28 block opening `VAL_DEV` at all. Steers 24–27 block the n
 - Open `[WORDING]`: 30, 33, 34.
 - `VAL_DEV`: executed. `VAULT_FINAL`: sealed.
 - Next audit: verification of Steers 31–33 and of the `AUDIT 3` pre-registration, before any `VAULT_FINAL` read.
+
+---
+
+## Pass 10 — Verification of Pass 9 Steers 31–34 and the `AUDIT 3` pre-registration, commits `9cdd80c` / `2cf2da1` (2026-12-04)
+
+**Verdict.** Steers 33 and 34 are closed. Steers 31 and 32 are **not** closed. **`AUDIT 3` (`VAULT_FINAL` unseal) is NOT cleared.** Three things block it: an undisclosed and deleted DEV analysis of the two new cfDNA donors; a parity test that was run before the committed code was finished and that leaves most of the re-implemented code untested; and provenance safeguards that record but never refuse, one of which can never report a clean tree. There is no evidence that `VAULT_FINAL` has been read on the local machine.
+
+### Scope declaration
+
+- Read by me in full: `docs/audit/HANDOFF_PRE_AUDIT_3.md`, `docs/AUDIT3_PREREGISTRATION.md`, `docs/AUDIT3_AND_FOLLOWUP_PLAN.md`, `docs/audit/HANDOFF_AUDIT_2.md` (amended), `results/audit3_dev_parity_test.json`, the `766b81a..HEAD` additions to `LAB_NOTEBOOK.md`, and `AUDIT_STATE.md` down to the steer table.
+- Checked by me with read-only commands: git history and diffs, script hashes, file times, file names under `data/`, the cached bytecode of a deleted script (strings only), and grep of the safeguard code.
+- Delegated to one opus-class agent (read-only; model output): all five `pilot/audit3_*.py` scripts in full, diffs against the three `audit2_*` scripts, the parity test, and seal metadata. The three blocking findings below were re-checked by me.
+- Not read by me: the five `audit3_*` scripts beyond grep. Not read by anyone: the full frozen modules, `docs/META_PLAN.md`.
+- Data: no `VAULT_FINAL` or `VAL_DEV` data was read and no pipeline script was run.
+- The EC2 machine cannot be inspected. Track 4 inputs are not on the local machine, so Track 4 would have to run there.
+- O.J.R. override respected, not re-argued: the state file records an O.J.R. extension adding two cfDNA donor arms (`IH01`, `BH01`) to the 13 arms of Steer 32. O.J.R. confirmed directly to the auditor on 2026-12-04 that this instruction was given. The extension stands; Steer 35 concerns only how the two arms were handled, not whether they belong.
+
+### Frozen files and seal
+
+- `git diff --diff-filter=MDR 0cce49b..HEAD -- pilot results splits` is empty. `766b81a..HEAD` adds five scripts, one results JSON and documents only.
+- The six SHA256s in the pre-registration match the files at `9cdd80c` and in the working tree.
+- No vault dyad table, no `results/audit3_vault_*`, no chr16/chr20 VCF and no fragment file for `IH01`/`BH01` exist locally.
+- Every reader in the new scripts admits only the five vault chromosomes in vault mode, and only DEV in DEV mode (agent).
+- My Pass 9 entry was committed unchanged.
+
+### Prior steers
+
+- **Steer 33 `[WORDING]` — `VERIFIED_CLOSED`.** Items (a)–(g) are all in the amended `AUDIT 2` handoff, the state file and the notebook.
+- **Steer 34 `[WORDING]` — `VERIFIED_CLOSED` as a finding.** The builder confirmed finding 7 from the JSONs. The code change is carried inside Steer 26.
+- **Steer 31 `[BLOCKING]` — part closed, part OPEN.**
+  - `AUDIT 2` record, items (a)–(f): closed. The EC2 staging output is described as "recovered from the session task log"; that is a builder statement and cannot be checked.
+  - `AUDIT 3` procedure: OPEN. See findings 3 and 1.
+- **Steer 32 `[BLOCKING]` — OPEN.**
+  - Present and matching the code: correct bigWig accessions and hashes; pooled-median rule; cfDNA coordinates; arm list (no withdrawn arm returns); load, A1 and A2 seeds; 0°/180° axis; DEV reference values for criteria (iii) and (v), read from the frozen JSONs; the A1-only 1000G cell on chr16 and chr20; F1 dropped; naked-A2 reporting for paired arms.
+  - Not adequate: the parity test (finding 2) and the "zero-shot" description of the two new donors (finding 1).
+- Steers 26 and 30 remain open, deferred to pre-release by agreement.
+
+### Findings
+
+1. **An analysis of the two new cfDNA donors was run on DEV, then deleted, and is not disclosed.**
+   - `pilot/__pycache__/audit3_pre_cfdna_dev_donors.cpython-312.pyc` exists (written 16:26:32; source dated 16:22:44, 8,328 bytes). The source file is gone and was never committed.
+   - Its embedded text says it streams `IH01` and `BH01` over the 11 DEV regions, runs the full A1 (M = 6) and A2, and writes `results/audit3_pre_cfdna_dev_donors.json`. That file is absent.
+   - A tabix index for `EE86274` was downloaded at 16:11.
+   - The plan document mentions only "a tiny DEV chr1 probe". The handoff, the pre-registration and the notebook say nothing.
+   - Running new donors on DEV is permitted. Hiding it is not. The pre-registration calls these arms "zero-shot" and scores them against donor `IH02`'s DEV reference. If DEV results for `IH01`/`BH01` were seen before that rule was written (the pre-registration is dated 16:50), the arms are not zero-shot and the choice of reference was made with knowledge of the outcome.
+   - Whether the script finished and what it showed cannot be determined from the repo.
+2. **The parity test does not certify the committed code and covers a minority of it.**
+   - The parity output was written at 16:33. The core and runner were edited at 16:47 and committed at 16:48. The JSON carries no commit, no script hash and no log. So "bit-for-bit parity at `9cdd80c`" is not shown.
+   - Track 1 is compared against a different frozen pipeline from the one that produced the DEV reference. The test gives `SBS17b` `R_nb` 25.559, amplitude 0.3717, phase 178.5°. The frozen DEV record used for criteria (iii) and (v) is 24.98, 0.3713, 178.63°. The pre-registration lists the first set as "exact" beside a table that holds the second.
+   - Not tested at all (agent): the vault Track 1 mutation loader; the BED, cfDNA and 1000G loaders; the liftOver path of the integration and UV loaders; the integer-offset A1 and A2 paths used by UV, cfDNA and 1000G (M = 5 or 6); the k = 4 integer shift cache; `A_rot` on the registered axis and its interval (criterion iv); the paired tests as called by the runner; the evaluator.
+   - What is sound: the tests call the frozen function live on real DEV data, require exact equality, and can fail.
+3. **The run-time safeguards record but do not refuse.**
+   - Nothing stops a run on a dirty tree, at a commit other than the registered one, with script or bigWig hashes that differ from the pre-registration, or over existing outputs.
+   - `git_is_clean` can never be true: each script opens its log file in `results/` before it takes the git status, so the log is always an untracked file. The pre-registration requires `git_is_clean: true`.
+   - Logs and manifests are opened for overwrite and are named by machine only. Running tracks in two invocations on one machine erases the first log and manifest. A second run leaves no trace.
+   - The log misses crash tracebacks (streams are restored before the traceback prints), and the provenance block is printed only at the end, so a failed run has none.
+   - Not hashed: remote cfDNA streams for the two new donors (URL and line count only), tabix indexes, tool versions. Inputs are hashed after use.
+   - The script-hash lists omit four frozen modules the runner imports indirectly, and missing files are skipped silently.
+   - Sound: plotting is a separate script; the constant vault counters are gone; staging uses the same ledger.
+4. **Smaller defects in the pre-registration.**
+   - The seed table says the shift null adds 700 to the A2 seed for every arm. The code adds 700 for Track 1 and 500 elsewhere.
+   - §2.3 says "non-CpG C>T/G>A excluded"; it means CpG.
+   - It does not say what failure means for an arm, or what overall statement follows from k of 15 passes.
+   - Inherited choices are not written down: file-size-dependent stride on BED inputs (25/12/1) and the 800,000-row cap per chromosome.
+   - It does not say which machine runs which track, or how the not-yet-downloaded inputs (chr16/chr20 VCFs, `IH01`/`BH01` fragments, UV tables) are fetched and hashed.
+   - The handoff's headline count mixes Tier-1 arms with `SBS7c` (Tier 2).
+
+### New steers
+
+- **Steer 35 `[BLOCKING]` — Disclose the DEV run of the two new cfDNA donors.**
+  - Commit the script and its output if either still exists. If the output is lost, say so and say what was seen.
+  - State the times: when the DEV results were seen, and when the `IH02` reference rule was written.
+  - Remove "zero-shot". Describe the arms as what they are.
+  - Re-running these donors on DEV with a committed script and log is allowed and is the cleanest fix. If that is done, the pre-registration must give each donor's own DEV values beside the `IH02` reference.
+  - State in the notebook every analysis script that was run and not committed since `766b81a`.
+- **Steer 36 `[BLOCKING]` — Make the safeguards refuse.** Before any vault read the scripts must exit unless: the tree is clean (checked before any file is opened for writing, or with the log path excluded explicitly); HEAD equals the registered commit; the script hashes and the bigWig hashes equal the registered values; no output of the same name exists. Also: unique log and manifest names per invocation; provenance header written at the start; tracebacks captured; every input hashed before use, including downloaded copies of the remote cfDNA files and all indexes; complete script lists with a hard failure on a missing file. Each refusal needs a committed test showing it fires.
+- **Steer 37 `[BLOCKING]` — Redo the parity test on the final code.**
+  - Run it from a clean checkout of the commit that the pre-registration names, with its raw log and the commit and script hashes inside the output.
+  - Track 1 must go through the same loader path as the vault run and must reproduce the frozen DEV record (`SBS17b`: 24.98, 0.3713, 178.63°), or the difference must be explained and the reference values for (iii) and (v) settled.
+  - Add coverage for every item listed as untested in finding 2, including the evaluator on fixed inputs with known pass and fail outcomes.
+  - Do not use Python asserts that vanish under `-O`; record measured differences, not literal `true`.
+- **Steer 38 `[WORDING]` — Pre-registration corrections.** Fix the seed derivation text and the CpG typo; state that a failed arm is withdrawn with no rescue and give the overall reporting rule; write down the stride and cap; state the machine plan and the download-and-hash procedure for inputs not yet on disk; report Tier 1 and Tier 2 counts separately.
+
+Because Steers 36 and 37 change code, a new code commit and a new pre-registration naming it are required. The new pre-registration must be committed before any vault read.
+
+### Sign-off
+
+- `VERIFIED_CLOSED`: Steer 33, Steer 34 (finding confirmed).
+- Not closed: Steer 31 (`AUDIT 3` procedure), Steer 32 (parity test; "zero-shot" wording).
+- `AUDIT 3` not cleared. Required first: Steers 31, 32, 35, 36, 37 closed and verified in a further pass; O.J.R. authorisation.
+- `VAULT_FINAL`: no evidence of any read on the local machine. EC2 unverifiable. Remains sealed.
+
+### Stipulation-S1 plot pointers for O.J.R.
+
+- No new result plots exist in this pass, and none are due before the vault run.
+- If the two new donors are re-run on DEV under Steer 35, a DEV phasing plot of `IH01` and `BH01` against `IH02` should be produced and pointed to.
+- The planned `AUDIT 3` figures are named in the pre-registration §4, including a dedicated 1000G A1 spectrum, which closes the plot gap noted in Pass 9.
+
+### State after this pass
+
+- Open `[BLOCKING]`: 26 (Track 3 claim, pre-release), 31 (procedure part), 32, 35, 36, 37.
+- Open `[WORDING]`: 30, 38.
+- `VAL_DEV`: executed. `VAULT_FINAL`: sealed.
+- Next audit: verification of Steers 31, 32, 35–38 and of the re-issued `AUDIT 3` pre-registration, before any `VAULT_FINAL` read.

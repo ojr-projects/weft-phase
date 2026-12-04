@@ -21,18 +21,23 @@ import gzip
 import json
 import sys
 import time
+import traceback
 from pathlib import Path
 import numpy as np
 
 from audit3_vault_core import (
+    ALL_TRANSITIVE_CORE_SCRIPTS,
     DATA_DIR,
+    DEFAULT_LOCK_FILE,
     REPO_ROOT,
     RES_DIR,
     STAGED_DIR,
     ProvenanceLedger,
     build_split_masks,
+    enforce_preflight_safeguards,
     get_target_chroms,
     load_hg_split,
+    open_unique_raw_log,
     sha256_file,
 )
 from cp0_g03_dyads_and_acf import write_staged_coords
@@ -61,6 +66,7 @@ class _TeeStream:
 def _load_bw_rep_vault(bw_path: Path, win_ok: dict[str, np.ndarray], lens: dict[str, int], ledger: ProvenanceLedger):
     import pyBigWig
 
+    bw_entry = ledger.record_input_before_read(bw_path, "gse296340_interphase_bigwig")
     bw = pyBigWig.open(str(bw_path))
     bw_chroms = bw.chroms()
     res: dict[str, tuple[np.ndarray, np.ndarray]] = {}
@@ -95,16 +101,17 @@ def _load_bw_rep_vault(bw_path: Path, win_ok: dict[str, np.ndarray], lens: dict[
         res[c] = (np.array(pl, dtype=np.int64), np.array(sl, dtype=np.float64))
     bw.close()
 
-    ledger.record_input(bw_path, "gse296340_interphase_bigwig", seen_c)
+    ledger.update_input_chroms(bw_path, seen_c)
     w_all = np.concatenate(widths_samp) if widths_samp else np.array([0])
     g_all = np.concatenate(gaps_samp) if gaps_samp else np.array([0])
     frac_w1 = float(np.mean(w_all == 1))
     gap_p50 = float(np.median(g_all))
-    assert frac_w1 >= 0.95 and gap_p50 >= 100.0, f"Unexpected non-sparse bigWig format in {bw_path.name}"
+    if not (frac_w1 >= 0.95 and gap_p50 >= 100.0):
+        raise RuntimeError(f"Unexpected non-sparse bigWig format in {bw_path.name}: frac_w1={frac_w1}, gap_p50={gap_p50}")
     return res, {
         "file": bw_path.name,
-        "sha256": sha256_file(bw_path),
-        "size_bytes": bw_path.stat().st_size,
+        "sha256": bw_entry["sha256"],
+        "size_bytes": bw_entry["size_bytes"],
         "total_vault_intervals": int(n_int_tot),
         "frac_width_eq_1": round(frac_w1, 4),
         "nn_spacing_p50": gap_p50,
@@ -132,13 +139,29 @@ def _measure_ww_phase(seqs: dict[str, str], dyads_by_c: dict[str, np.ndarray], s
 def main() -> None:
     ap = argparse.ArgumentParser(description="AUDIT 3 (VAULT_FINAL) GSE296340 Dyad Stager")
     ap.add_argument("--confirm-vault-unseal", action="store_true", help="Required safety lock before reading VAULT_FINAL")
+    ap.add_argument("--expected-head", type=str, default="", help="Required 40-char registered git HEAD hash (Steer 36)")
+    ap.add_argument("--lock-file", type=str, default=str(DEFAULT_LOCK_FILE), help="Committed AUDIT3_LOCK.json path")
     ap.add_argument("--machine", type=str, default="aws_ec2", help="Machine label ('local' or 'aws_ec2')")
     args = ap.parse_args()
-    if not args.confirm_vault_unseal:
-        raise SystemExit("REFUSED: --confirm-vault-unseal is required after Pass 10 clearance and O.J.R. authorization.")
 
-    log_path = RES_DIR / "audit3_vault_staging_raw_log.txt"
-    log_fh = open(log_path, "w", encoding="utf-8")
+    out_tsv = STAGED_DIR / "human_gse296340_interphase_vault_dyads_shiftm1.tsv.gz"
+    out_json = RES_DIR / "audit3_vault_dyads_qc.json"
+    bw1 = DATA_DIR / "tracks" / "GSM8968767_Hela-NS-chem-1_umap.bw"
+    bw2 = DATA_DIR / "tracks" / "GSM8968768_Hela-NS-chem-2_umap.bw"
+    all_scripts = [Path(__file__)] + [REPO_ROOT / s for s in ALL_TRANSITIVE_CORE_SCRIPTS]
+
+    # Steer 36: check clean tree, HEAD, script hashes, bigWig hashes, and non-existing outputs BEFORE opening ANY file
+    git_snap, _ = enforce_preflight_safeguards(
+        confirm_vault_unseal=args.confirm_vault_unseal,
+        expected_head=args.expected_head,
+        lock_file=Path(args.lock_file),
+        required_scripts=all_scripts,
+        planned_outputs=[out_tsv, out_json],
+        required_bigwigs={bw1.name: bw1, bw2.name: bw2},
+    )
+
+    log_path, _ = open_unique_raw_log(RES_DIR, "audit3_vault_staging_raw_log", args.machine, "stage")
+    log_fh = open(log_path, "x", encoding="utf-8")
     orig_out, orig_err = sys.stdout, sys.stderr
     sys.stdout = _TeeStream(orig_out, log_fh)
     sys.stderr = _TeeStream(orig_err, log_fh)
@@ -147,16 +170,11 @@ def main() -> None:
         ledger = ProvenanceLedger(
             machine_label=args.machine,
             target_split="VAULT_FINAL",
-            scripts=[
-                Path(__file__),
-                REPO_ROOT / "pilot" / "audit3_vault_core.py",
-                REPO_ROOT / "pilot" / "cp0_g03_dyads_and_acf.py",
-                REPO_ROOT / "pilot" / "dsp_core.py",
-                REPO_ROOT / "pilot" / "sandbox_phase_mc.py",
-                REPO_ROOT / "pilot" / "sandbox_v03_retroviral_causal.py",
-            ],
+            scripts=all_scripts,
+            git_snapshot=git_snap,
+            cli_argv=sys.argv,
         )
-        print(f"=== AUDIT 3 VAULT_FINAL DYAD STAGING START | utc={ledger.started_utc} | head={ledger.git['git_head']} | clean={ledger.git['git_is_clean']} ===", flush=True)
+        ledger.print_header_to_log()
 
         hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
         if not hg38_fa.exists():
@@ -166,10 +184,9 @@ def main() -> None:
             rmsk_gz = DATA_DIR / "ref" / "hg38_rmsk.txt.gz"
         umap_gz = DATA_DIR / "ref" / "hg38_k50.umap.bed.gz"
         trf_gz = DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz"
-        bw1 = DATA_DIR / "tracks" / "GSM8968767_Hela-NS-chem-1_umap.bw"
-        bw2 = DATA_DIR / "tracks" / "GSM8968768_Hela-NS-chem-2_umap.bw"
         for fp in (hg38_fa, rmsk_gz, umap_gz, trf_gz, bw1, bw2):
-            assert fp.exists(), f"Missing required input: {fp.name}"
+            if not fp.exists():
+                raise FileNotFoundError(f"Missing required input: {fp}")
 
         print("1. Loading hg38 VAULT_FINAL sequences & whole-147bp validity masks...", flush=True)
         vault_seqs, vault_lens = load_hg_split(hg38_fa, "VAULT_FINAL", ledger, "reference_fasta_hg38")
@@ -221,7 +238,8 @@ def main() -> None:
                 assert cw in VAULT_SET, f"NON-VAULT CHROM WRITTEN: {cw}"
                 chroms_written.add(cw)
                 n_lines += 1
-        assert chroms_written == VAULT_SET and n_lines == n_thin_m1
+        if chroms_written != VAULT_SET or n_lines != n_thin_m1:
+            raise RuntimeError(f"Staging verification failed: chroms={sorted(chroms_written)}, n_lines={n_lines}, expected={n_thin_m1}")
 
         phi0 = _measure_ww_phase(vault_seqs, {c: thinned_0[c][0] for c in VAULT_LIST}, shift=0)
         phim1 = _measure_ww_phase(vault_seqs, {c: thinned_m1[c][0] for c in VAULT_LIST}, shift=0)
@@ -251,11 +269,14 @@ def main() -> None:
             "runtime_sec": round(time.time() - t0, 1),
             "provenance": ledger.to_dict(),
         }
-        out_json = RES_DIR / "audit3_vault_dyads_qc.json"
-        out_json.write_text(json.dumps(qc, indent=2) + "\n")
+        with open(out_json, "x", encoding="utf-8") as jfh:
+            jfh.write(json.dumps(qc, indent=2) + "\n")
         ledger.record_output(out_json, "staged_vault_dyads_qc_json")
         ledger.print_to_log()
         print(f"=== FINISHED AUDIT 3 STAGING in {qc['runtime_sec']}s | qc_sha256={sha256_file(out_json)} ===", flush=True)
+    except BaseException:
+        traceback.print_exc()
+        raise
     finally:
         sys.stdout, sys.stderr = orig_out, orig_err
         log_fh.close()

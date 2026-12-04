@@ -34,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 import zlib
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -42,7 +43,9 @@ import numpy as np
 from pyliftover import LiftOver
 
 from audit3_vault_core import (
+    ALL_TRANSITIVE_CORE_SCRIPTS,
     DATA_DIR,
+    DEFAULT_LOCK_FILE,
     REPO_ROOT,
     RES_DIR,
     STAGED_DIR,
@@ -51,9 +54,11 @@ from audit3_vault_core import (
     ProvenanceLedger,
     build_split_masks,
     compute_dyad_ww_and_ctx64_split,
+    enforce_preflight_safeguards,
     get_target_chroms,
     load_hg_split,
     load_split_dyads,
+    open_unique_raw_log,
     precompute_dyad_4mer_split,
     record_mouse_dev_inputs,
     record_signature_table_inputs,
@@ -214,6 +219,8 @@ def parse_track1_mutations_split(
     n_p_hits = 0
     seen_p = set()
     maf_gz = DATA_DIR / "shared" / "pcawg" / "final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"
+    if ledger is not None:
+        ledger.record_input_before_read(maf_gz, "track1_pcawg_maf")
     with gzip.open(maf_gz, "rt", encoding="ascii", errors="ignore") as fh:
         hdr = fh.readline().rstrip("\n").split("\t")
         ic, ip, ivt = hdr.index("Chromosome"), hdr.index("Start_position"), hdr.index("Variant_Type")
@@ -246,13 +253,15 @@ def parse_track1_mutations_split(
                     raw_by_arm_c[a][c].append((pos0, did, rb))
             n_p_hits += 1
     if ledger is not None:
-        ledger.record_input(maf_gz, "track1_pcawg_maf", seen_p)
+        ledger.update_input_chroms(maf_gz, seen_p)
     print(f"   PCAWG {target_split} streamed in {time.time()-t0:.1f}s ({n_p_hits:,} assigned SNVs)", flush=True)
 
     t1 = time.time()
     n_np_hits = 0
     seen_np = set()
     np_gz = DATA_DIR / "shared" / "nonpcawg" / "WGS_Other.20180413.simple.gz"
+    if ledger is not None:
+        ledger.record_input_before_read(np_gz, "track1_nonpcawg_simple")
     with gzip.open(np_gz, "rt", encoding="ascii", errors="ignore") as fh:
         for line in fh:
             p = line.rstrip("\n").split("\t")
@@ -282,7 +291,7 @@ def parse_track1_mutations_split(
                     raw_by_arm_c[a][c].append((pos0, did, rb))
             n_np_hits += 1
     if ledger is not None:
-        ledger.record_input(np_gz, "track1_nonpcawg_simple", seen_np)
+        ledger.update_input_chroms(np_gz, seen_np)
     print(f"   nonPCAWG {target_split} streamed in {time.time()-t1:.1f}s ({n_np_hits:,} assigned SNVs)", flush=True)
 
     out: dict[str, dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]] = {}
@@ -620,6 +629,8 @@ def load_integration_arm_split(
     raw_by_c: dict[str, set[int]] = {c: set() for c in tgt_list}
     n_lines = 0
     for fp in files:
+        if ledger is not None:
+            ledger.record_input_before_read(fp, f"track2_{center_mode}")
         seen_f = set()
         op = gzip.open if fp.suffix == ".gz" else open
         with op(fp, "rt", encoding="ascii", errors="ignore") as fh:
@@ -638,7 +649,7 @@ def load_integration_arm_split(
                 pos = s if center_mode == "pfv_2bp" else (s + 1 if center_mode == "mlv_4bp" else s)
                 raw_by_c[c].add(pos)
         if ledger is not None:
-            ledger.record_input(fp, f"track2_{center_mode}", seen_f)
+            ledger.update_input_chroms(fp, seen_f)
 
     by_c_hg38: dict[str, list[np.ndarray]] = {c: [] for c in tgt_list}
     if build == "hg38":
@@ -1080,7 +1091,8 @@ def _run_track1_vault(hg38_v, base_masks, dy_int, fast_lo, mouse_tmpl_m5, ledger
         "arms": arms_out,
         "plot_curves": curves,
     }
-    out_p.write_text(json.dumps(out, indent=2) + "\n")
+    with open(out_p, "x", encoding="utf-8") as ofh:
+        ofh.write(json.dumps(out, indent=2) + "\n")
     ledger.record_output(out_p, "audit3_track1_json")
     return out
 
@@ -1157,13 +1169,22 @@ def _run_track2_vault(hg38_v, win_ok, dy_int, fast_lo, mouse_tmpls, m4_int, m4_h
         "direct_pfv_cell_vs_naked": direct_pfv,
         "plot_curves": curves,
     }
-    out_p.write_text(json.dumps(out, indent=2) + "\n")
+    with open(out_p, "x", encoding="utf-8") as ofh:
+        ofh.write(json.dumps(out, indent=2) + "\n")
     ledger.record_output(out_p, "audit3_track2_json")
     return out
 
 
-def _load_bed_vault(path: Path, shift_start: int, ledger: ProvenanceLedger, role: str) -> dict[str, np.ndarray]:
-    tgt_set, tgt_list = get_target_chroms("VAULT_FINAL")
+def _load_bed_split(
+    path: Path,
+    shift_start: int,
+    target_split: str,
+    ledger: ProvenanceLedger | None = None,
+    role: str = "track4_bed",
+) -> dict[str, np.ndarray]:
+    tgt_set, tgt_list = get_target_chroms(target_split)
+    if ledger is not None:
+        ledger.record_input_before_read(path, role)
     by_c: dict[str, list[int]] = {c: [] for c in tgt_list}
     seen_c: dict[str, int] = defaultdict(int)
     sz_mb = path.stat().st_size / 1e6
@@ -1174,28 +1195,37 @@ def _load_bed_vault(path: Path, shift_start: int, ledger: ProvenanceLedger, role
                 continue
             p = line.split("\t")
             c = p[0]
-            if c not in tgt_set:  # VERY FIRST GUARD
+            if (target_split == "DEV" and is_vault_final("human", c)) or c not in tgt_set:  # VERY FIRST GUARD
                 continue
             seen_c[c] += 1
             if stride > 1 and (seen_c[c] % stride) != 0:
                 continue
             by_c[c].append(int(p[1]) + shift_start)
-    ledger.record_input(path, role, set(seen_c.keys()))
+    if ledger is not None:
+        ledger.update_input_chroms(path, set(seen_c.keys()))
     return {c: np.array(v, dtype=np.int64) for c, v in by_c.items()}
 
 
-def _stream_cfdna_region_vault(source: str, c: str, rng_s: str, tgt_set: set[str], label: str) -> tuple[str, np.ndarray, set[str], int]:
-    if c not in tgt_set:
+def _stream_cfdna_region_split(
+    source_path: str,
+    c: str,
+    rng_s: str,
+    tgt_set: set[str],
+    target_split: str,
+    label: str,
+) -> tuple[str, np.ndarray, set[str], int]:
+    if (target_split == "DEV" and is_vault_final("human", c)) or c not in tgt_set:
         return c, np.empty(0, dtype=np.int64), set(), 0
-    proc = subprocess.Popen([TABIX_BIN, source, f"{c}:{rng_s}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=str(T4_DIR))
-    assert proc.stdout is not None
+    proc = subprocess.Popen([TABIX_BIN, source_path, f"{c}:{rng_s}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if proc.stdout is None:
+        raise RuntimeError(f"tabix stdout pipe missing for {label} {c}:{rng_s}")
     out_c: list[int] = []
     seen_c: set[str] = set()
     n_lines = 0
     i_s = 0
     for line in proc.stdout:
         p = line.split("\t")
-        if p[0] not in tgt_set:  # VERY FIRST PER-LINE GUARD
+        if (target_split == "DEV" and is_vault_final("human", p[0])) or p[0] not in tgt_set:  # VERY FIRST PER-LINE GUARD
             continue
         seen_c.add(p[0])
         n_lines += 1
@@ -1213,35 +1243,55 @@ def _stream_cfdna_region_vault(source: str, c: str, rng_s: str, tgt_set: set[str
     return c, np.array(out_c, dtype=np.int64), seen_c, n_lines
 
 
-def _load_cfdna_short_vault_tabix(source: str, is_local: bool, ledger: ProvenanceLedger, label: str, role: str) -> dict[str, np.ndarray]:
-    tgt_set, tgt_list = get_target_chroms("VAULT_FINAL")
+def _load_cfdna_short_split(
+    bgz_path: Path,
+    regions: list[tuple[str, str]],
+    target_split: str,
+    ledger: ProvenanceLedger | None = None,
+    role: str = "track4_cfdna_bgz",
+) -> dict[str, np.ndarray]:
+    """Steer 36 compliant local-only cfDNA loader: requires BOTH local .bgz AND .tbi and hashes BOTH before read."""
+    tgt_set, tgt_list = get_target_chroms(target_split)
+    tbi_path = Path(str(bgz_path) + ".tbi")
+    if not bgz_path.exists():
+        raise FileNotFoundError(f"REFUSED[MISSING_LOCAL_CFDNA]: download local copy before running AUDIT 3: {bgz_path}")
+    if not tbi_path.exists():
+        raise FileNotFoundError(f"REFUSED[MISSING_LOCAL_TBI]: download local tabix index before running AUDIT 3: {tbi_path}")
+    if ledger is not None:
+        ledger.record_input_before_read(bgz_path, role)
+        ledger.record_input_before_read(tbi_path, f"{role}_tbi_index")
     short_5p: dict[str, np.ndarray] = {c: np.empty(0, dtype=np.int64) for c in tgt_list}
     seen_c: set[str] = set()
-    n_lines = 0
-    T4_DIR.mkdir(parents=True, exist_ok=True)
-    if not is_local:
-        # Fetch .tbi index once sequentially before parallel workers start
-        probe = subprocess.run([TABIX_BIN, source, "chr2:20000000-20000100"], capture_output=True, text=True, cwd=str(T4_DIR))
-        if probe.returncode != 0:
-            raise RuntimeError(f"tabix index fetch failed on {label}: {probe.stderr}")
-    with ThreadPoolExecutor(max_workers=5) as ex:
-        futs = [ex.submit(_stream_cfdna_region_vault, source, c, rng_s, tgt_set, label) for c, rng_s in VAULT_CFDNA_REGIONS]
+    with ThreadPoolExecutor(max_workers=min(5, max(1, len(regions)))) as ex:
+        futs = [
+            ex.submit(_stream_cfdna_region_split, str(bgz_path), c, rng_s, tgt_set, target_split, bgz_path.name)
+            for c, rng_s in regions
+        ]
         for fut in futs:
-            c, arr, sc, nl = fut.result()
-            short_5p[c] = arr
-            seen_c |= sc
-            n_lines += nl
-    if is_local:
-        ledger.record_input(Path(source), role, seen_c)
-    else:
-        ledger.record_remote_input(label, source, role, seen_c, n_lines)
+            c, arr, sc, _ = fut.result()
+            if c in tgt_set:
+                short_5p[c] = arr
+                seen_c |= sc
+    if ledger is not None:
+        ledger.update_input_chroms(bgz_path, seen_c)
+        ledger.update_input_chroms(tbi_path, seen_c)
     return short_5p
 
 
-def _load_1000g_vault_rare_noncpg(vcf_paths: list[Path], hg38_v: dict[str, str], ledger: ProvenanceLedger) -> dict[str, np.ndarray]:
-    tgt_set, tgt_list = get_target_chroms("VAULT_FINAL")
+def _load_1000g_rare_noncpg_split(
+    vcf_paths: list[Path],
+    hg38_split: dict[str, str],
+    target_split: str,
+    ledger: ProvenanceLedger | None = None,
+) -> dict[str, np.ndarray]:
+    tgt_set, tgt_list = get_target_chroms(target_split)
     out: dict[str, list[int]] = {c: [] for c in tgt_list}
     for vp in vcf_paths:
+        if ledger is not None:
+            ledger.record_input_before_read(vp, f"track4_1000g_nygc_{target_split.lower()}_vcf")
+            tbi = Path(str(vp) + ".tbi")
+            if tbi.exists():
+                ledger.record_input_before_read(tbi, f"track4_1000g_nygc_{target_split.lower()}_vcf_tbi")
         seen_c = set()
         with gzip.open(vp, "rt", encoding="ascii", errors="ignore") as fh:
             for line in fh:
@@ -1249,7 +1299,7 @@ def _load_1000g_vault_rare_noncpg(vcf_paths: list[Path], hg38_v: dict[str, str],
                     continue
                 p = line.split("\t", 8)
                 c = p[0] if p[0].startswith("chr") else ("chr" + p[0])
-                if c not in tgt_set:  # VERY FIRST GUARD
+                if (target_split == "DEV" and is_vault_final("human", c)) or c not in tgt_set:  # VERY FIRST GUARD
                     continue
                 if p[6] not in ("PASS", "."):
                     continue
@@ -1266,14 +1316,15 @@ def _load_1000g_vault_rare_noncpg(vcf_paths: list[Path], hg38_v: dict[str, str],
                 if not (2 <= ac <= 5):
                     continue
                 pos0 = int(p[1]) - 1
-                s_c = hg38_v[c]
+                s_c = hg38_split[c]
                 if pos0 < 2 or pos0 >= len(s_c) - 2:
                     continue
                 is_cpg = (ref == "C" and alt == "T" and s_c[pos0 + 1] == "G") or (ref == "G" and alt == "A" and s_c[pos0 - 1] == "C")
                 if not is_cpg:
                     seen_c.add(c)
                     out[c].append(pos0)
-        ledger.record_input(vp, "track4_1000g_nygc_vault_vcf", seen_c)
+        if ledger is not None:
+            ledger.update_input_chroms(vp, seen_c)
     return {c: np.array(v, dtype=np.int64) for c, v in out.items()}
 
 
@@ -1306,10 +1357,13 @@ def _run_track4_vault(hg38_v, win_ok, dy_int, fast_lo, mouse_tmpls, m4_int, m4_h
             flush=True,
         )
 
-    _run_t4("UV_CPD_Cellular_GSE119249", "4a_UV", _load_bed_vault(T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz", 0, ledger, "track4_uv_cpd_cell"), True, True, 6.0, 0.0, 6001, need_mb=True)
-    _run_t4("UV_CPD_NakedDNA_GSE119249", "4a_Naked", _load_bed_vault(T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz", 0, ledger, "track4_uv_cpd_naked"), True, True, 6.0, 0.0, 6002, need_mb=True)
-    f_gm = sorted(T4_DIR.glob("GSM2585717*.bed.gz"))[0]
-    _run_t4("UV_CPD_GM12878_GSE98025", "4a_UV", _load_bed_vault(f_gm, 4, ledger, "track4_uv_cpd_gm12878"), True, True, 6.0, 0.0, 6010 + zlib.crc32(b"UV_CPD_GM12878_GSE98025") % 500)
+    _run_t4("UV_CPD_Cellular_GSE119249", "4a_UV", _load_bed_split(T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz", 0, "VAULT_FINAL", ledger, "track4_uv_cpd_cell"), True, True, 6.0, 0.0, 6001, need_mb=True)
+    _run_t4("UV_CPD_NakedDNA_GSE119249", "4a_Naked", _load_bed_split(T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz", 0, "VAULT_FINAL", ledger, "track4_uv_cpd_naked"), True, True, 6.0, 0.0, 6002, need_mb=True)
+    gm_list = sorted(T4_DIR.glob("GSM2585717*.bed.gz"))
+    if not gm_list:
+        raise FileNotFoundError(f"Missing GSM2585717*.bed.gz under {T4_DIR}")
+    f_gm = gm_list[0]
+    _run_t4("UV_CPD_GM12878_GSE98025", "4a_UV", _load_bed_split(f_gm, 4, "VAULT_FINAL", ledger, "track4_uv_cpd_gm12878"), True, True, 6.0, 0.0, 6010 + zlib.crc32(b"UV_CPD_GM12878_GSE98025") % 500)
 
     zc1, nc1, oc2, ec2, phc = mb_store["UV_CPD_Cellular_GSE119249"]
     zn1, nn1, on2, en2, _ = mb_store["UV_CPD_NakedDNA_GSE119249"]
@@ -1323,21 +1377,18 @@ def _run_track4_vault(hg38_v, win_ok, dy_int, fast_lo, mouse_tmpls, m4_int, m4_h
     d1, d2 = direct_uv["UV_CPD_Cell_vs_Naked_GSE119249"]["A1_M6_rank12"], direct_uv["UV_CPD_Cell_vs_Naked_GSE119249"]["A2_HeLa_chem_dev_dir_0"]
     print(f"   [DIRECT UV CPD Cell vs Naked] A1 diff={d1['amp_diff_cell_minus_naked']:+.4f} CI={d1['amp_diff_boot95_ci']} p={d1['p_FWER_cell_vs_naked_swap_1000']} | A2 A_rot_diff={d2['A_rot_diff_cell_minus_naked']:+.4f} CI={d2['A_rot_diff_boot95_ci']} p={d2['p_FWER_cell_vs_naked_swap_1000']}", flush=True)
 
-    # Primary IH02 cfDNA + 2 O.J.R.-authorized Snyder-2016 deep healthy donors (IH01, BH01)
-    cf_ih02 = _load_cfdna_short_vault_tabix(str(T4_DIR / "EE86275.hg38.frag.tsv.bgz"), True, ledger, "EE86275.hg38.frag.tsv.bgz", "track4_cfdna_ih02_bgz")
+    # Primary IH02 cfDNA + 2 O.J.R.-authorized Snyder-2016 deep healthy donors (IH01, BH01) — local pre-downloaded & pre-hashed ONLY (Steer 36)
+    cf_ih02 = _load_cfdna_short_split(T4_DIR / "EE86275.hg38.frag.tsv.bgz", VAULT_CFDNA_REGIONS, "VAULT_FINAL", ledger, "track4_cfdna_ih02_bgz")
     _run_t4("cfDNA_Short_100_150_5pEnd", "4c_cfDNA", cf_ih02, False, False, 6.0, 0.0, 6201)
-    for arm_nm, eid, url, seed_d in CFDNA_EXTRA_DONORS:
+    for arm_nm, eid, _, seed_d in CFDNA_EXTRA_DONORS:
         local_bgz = T4_DIR / f"{eid}.hg38.frag.tsv.bgz"
-        if local_bgz.exists():
-            cf_x = _load_cfdna_short_vault_tabix(str(local_bgz), True, ledger, local_bgz.name, f"track4_cfdna_{eid.lower()}_bgz")
-        else:
-            cf_x = _load_cfdna_short_vault_tabix(url, False, ledger, f"remote_finaledb_{eid}", f"track4_cfdna_{eid.lower()}_remote")
+        cf_x = _load_cfdna_short_split(local_bgz, VAULT_CFDNA_REGIONS, "VAULT_FINAL", ledger, f"track4_cfdna_{eid.lower()}_bgz")
         _run_t4(arm_nm, "4c_cfDNA_extra_donor", cf_x, False, False, 6.0, 0.0, seed_d)
 
     # Separate A1-only sequence-level germline cell: 1000G chr16 + chr20 Rare_AC2_5_nonCpG
     vcf16 = T4_DIR / "1kGP_high_coverage_Illumina.chr16.filtered.SNV_INDEL_SV_phased_panel.vcf.gz"
     vcf20 = T4_DIR / "1kGP_high_coverage_Illumina.chr20.filtered.SNV_INDEL_SV_phased_panel.vcf.gz"
-    g_rare_non = _load_1000g_vault_rare_noncpg([vcf16, vcf20], hg38_v, ledger)
+    g_rare_non = _load_1000g_rare_noncpg_split([vcf16, vcf20], hg38_v, "VAULT_FINAL", ledger)
     _, vault_list = get_target_chroms("VAULT_FINAL")
     dy_16_20 = {c: (dy_int[c] if c in ("chr16", "chr20") else np.empty(0, dtype=np.int64)) for c in vault_list}
     m4_16_20 = precompute_dyad_4mer_split(hg38_v, dy_16_20, "VAULT_FINAL")
@@ -1354,7 +1405,8 @@ def _run_track4_vault(hg38_v, win_ok, dy_int, fast_lo, mouse_tmpls, m4_int, m4_h
         "direct_uv_cell_vs_naked": direct_uv,
         "plot_curves": curves,
     }
-    out_p.write_text(json.dumps(out, indent=2) + "\n")
+    with open(out_p, "x", encoding="utf-8") as ofh:
+        ofh.write(json.dumps(out, indent=2) + "\n")
     ledger.record_output(out_p, "audit3_track4_json")
     return out
 
@@ -1367,24 +1419,191 @@ def _sign_of(deg: float) -> str:
     return "OUT" if abs(wrap_deg(deg)) < 90.0 else "IN"
 
 
-_RUNNER_SCRIPTS = [
-    Path(__file__),
-    REPO_ROOT / "pilot" / "audit3_vault_core.py",
-    REPO_ROOT / "pilot" / "cp0_g03_human_somatic_and_splits.py",
-    REPO_ROOT / "pilot" / "dsp_core.py",
-    REPO_ROOT / "pilot" / "sandbox_phase_mc.py",
-    REPO_ROOT / "pilot" / "sandbox_v01_pancancer_atlas.py",
-    REPO_ROOT / "pilot" / "sandbox_v03_retroviral_causal.py",
-]
+_RUNNER_SCRIPTS = [Path(__file__)] + [REPO_ROOT / s for s in ALL_TRANSITIVE_CORE_SCRIPTS]
 
 
-def evaluate_vault_summary(machine_label: str = "local") -> None:
-    """Evaluate all 15 pre-registered AUDIT 3 arms against locked DEV reference values
-    (plus descriptive VAL_DEV comparison) and write results/audit3_vault_summary.json
-    plus raw unedited provenance log results/audit3_vault_summary_raw_log.txt.
+def evaluate_summary_from_dicts(
+    dev_t1: dict,
+    dev_t2_raw: dict,
+    dev_t4: dict,
+    dev_1kg: dict,
+    val_sum: dict,
+    vt1: dict,
+    vt2: dict,
+    vt4: dict,
+) -> dict:
+    """Pure deterministic evaluator (testable on fixed PASS/FAIL fixtures in Steer 37 parity suite)."""
+    dev_t2 = dev_t2_raw["arms"]
+    val_by_arm = {r["arm"]: r for r in val_sum["tier1_arms"] + val_sum["tier2_arms"]}
+
+    def _eval_std(name, track, group, exp_s, dev_phi, dev_amp, v_a2, v_a1_phi, v_a1_joint, v_n_a2):
+        vp = float(v_a2["phi_rate_deg"])
+        va = float(v_a2["approx_rel_rate_amp_f0"])
+        pv = float(v_a2["p_FWER_shift_1000"])
+        rnb = float(v_a2["R_nb_S1_mut"])
+        dlo = float(v_a2["Delta_nb_boot95_ci"][0])
+        alo = float(v_a2["A_rot_dev_dir_boot95_ci"][0])
+        dphi = abs(wrap_deg(vp - dev_phi))
+        ar = va / max(dev_amp, 1e-9)
+        ci = pv <= 0.05
+        cii = (rnb >= 2.0) and (dlo > 0.0)
+        ciii = (_sign_of(vp) == exp_s) and (dphi <= 30.0) and (_sign_of(v_a1_phi) == _sign_of(vp))
+        civ = alo > 0.0
+        cv = 0.5 <= ar <= 2.0
+        return {
+            "arm": name, "track": track, "group": group, "expected_sign": exp_s, "vault_a2_n": int(v_n_a2),
+            "dev_phi_deg": round(dev_phi, 2), "vault_phi_deg": round(vp, 2), "abs_dphi_vs_dev_deg": round(dphi, 2),
+            "valdev_phi_deg": val_by_arm.get(name, {}).get("val_phi_deg"),
+            "vault_a1_phi_deg": round(v_a1_phi, 2), "vault_a1_passes_joint_gate": bool(v_a1_joint),
+            "dev_amp_f0": round(dev_amp, 4), "vault_amp_f0": round(va, 4), "amp_ratio_vault_over_dev": round(ar, 3),
+            "valdev_amp_f0": val_by_arm.get(name, {}).get("val_amp_f0"),
+            "vault_R_nb": round(rnb, 3), "vault_Delta_nb_lo95": round(dlo, 5), "vault_p_FWER": round(pv, 5),
+            "vault_A_rot_dev_dir": round(float(v_a2["A_rot_dev_dir"]), 4), "vault_A_rot_dev_dir_lo95": round(alo, 4),
+            "criteria": {"i_p_le_005": ci, "ii_Rnb_and_DeltaNb": cii, "iii_sign_and_phase30": ciii, "iv_Arot_lo95_gt0": civ, "v_amp_factor2": cv},
+            "PASS_ALL_5": bool(ci and cii and ciii and civ and cv),
+        }
+
+    def _eval_paired(name, track, group, exp_s, dev_phi, dev_amp, vc_a2, vn_a2, vc_a1_phi, vc_a1_j, vn_a1_j, d_a1, d_a2):
+        vp = float(vc_a2["phi_rate_deg"])
+        va = float(vc_a2["approx_rel_rate_amp_f0"])
+        p_sw = float(d_a2["p_FWER_cell_vs_naked_swap_1000"])
+        p_sh = float(vc_a2["p_FWER_shift_1000"])
+        rnb = float(vc_a2["R_nb_S1_mut"])
+        dlo = float(vc_a2["Delta_nb_boot95_ci"][0])
+        ard_lo = float(d_a2["A_rot_diff_boot95_ci"][0])
+        a1d_lo = float(d_a1["amp_diff_boot95_ci"][0])
+        dphi = abs(wrap_deg(vp - dev_phi))
+        ar = va / max(dev_amp, 1e-9)
+        ci = (p_sw <= 0.05) and (p_sh <= 0.05)
+        cii = (rnb >= 2.0) and (dlo > 0.0)
+        ciii = (_sign_of(vp) == exp_s) and (dphi <= 30.0) and (_sign_of(vc_a1_phi) == _sign_of(vp))
+        civ = (ard_lo > 0.0) and (a1d_lo > 0.0) and (not vn_a1_j)
+        cv = 0.5 <= ar <= 2.0
+        return {
+            "arm": name, "track": track, "group": group, "expected_sign": exp_s,
+            "vault_a2_n": int(vc_a2["n_in_window"]), "vault_naked_a2_n": int(vn_a2["n_in_window"]),
+            "dev_phi_deg": round(dev_phi, 2), "vault_phi_deg": round(vp, 2), "abs_dphi_vs_dev_deg": round(dphi, 2),
+            "valdev_phi_deg": val_by_arm.get(name, {}).get("val_phi_deg"),
+            "vault_a1_phi_deg": round(vc_a1_phi, 2), "vault_a1_passes_joint_gate": bool(vc_a1_j),
+            "vault_naked_a1_passes_joint_gate": bool(vn_a1_j),
+            "vault_naked_a2_summary": {
+                "amp_f0": vn_a2["approx_rel_rate_amp_f0"],
+                "R_nb": vn_a2["R_nb_S1_mut"],
+                "p_FWER": vn_a2["p_FWER_shift_1000"],
+                "phi_deg": vn_a2["phi_rate_deg"],
+            },
+            "dev_amp_f0": round(dev_amp, 4), "vault_amp_f0": round(va, 4), "amp_ratio_vault_over_dev": round(ar, 3),
+            "valdev_amp_f0": val_by_arm.get(name, {}).get("val_amp_f0"),
+            "vault_R_nb": round(rnb, 3), "vault_Delta_nb_lo95": round(dlo, 5),
+            "vault_p_FWER_swap": round(p_sw, 5), "vault_p_FWER_cell_shift": round(p_sh, 5),
+            "vault_A_rot_diff": round(float(d_a2["A_rot_diff_cell_minus_naked"]), 4), "vault_A_rot_diff_lo95": round(ard_lo, 4),
+            "vault_A1_amp_diff": round(float(d_a1["amp_diff_cell_minus_naked"]), 5), "vault_A1_amp_diff_lo95": round(a1d_lo, 5),
+            "criteria": {"i_p_le_005": ci, "ii_Rnb_and_DeltaNb": cii, "iii_sign_and_phase30": ciii, "iv_paired_contrast_and_nak_null": civ, "v_amp_factor2": cv},
+            "PASS_ALL_5": bool(ci and cii and ciii and civ and cv),
+        }
+
+    physical_a2_arms = []
+    for arm, grp, exp_s in [("SBS7a", "Tier1", "OUT"), ("SBS7d", "Tier1", "OUT"), ("SBS17a", "Tier1", "IN"), ("SBS17b", "Tier1", "IN"), ("SBS1", "Tier1", "OUT"), ("SBS7c", "Tier2_Replicated", "OUT")]:
+        da2 = dev_t1[arm]["A2_HeLa_chem_shiftm1"]
+        va = vt1["arms"][arm]
+        physical_a2_arms.append(_eval_std(arm, 1, grp, exp_s, float(da2["phi_rate_deg"]), float(da2["approx_rel_rate_amp_f0"]), va["A2_HeLa_chem_shiftm1"], float(va["A1_off_dyad_mouseMC"]["rank12"]["phi_pred_rate_deg"]), bool(va["A1_off_dyad_mouseMC"]["rank12"]["passes_joint_A1_gate"]), int(va["A2_HeLa_chem_shiftm1"]["n_mut_in_window_obs"])))
+
+    physical_a2_arms.append(_eval_paired(
+        "PFV_Cellular_WT_vs_NakedDNA", 2, "Tier1", "IN",
+        float(dev_t2["PFV_Cellular_WT_hg38"]["A2_HeLa_chem_shiftm1"]["phi_rate_deg"]),
+        float(dev_t2["PFV_Cellular_WT_hg38"]["A2_HeLa_chem_shiftm1"]["approx_rel_rate_amp_f0"]),
+        vt2["arms"]["PFV_Cellular_WT_hg38"]["A2_HeLa_chem_shiftm1"],
+        vt2["arms"]["PFV_InVitro_NakedDNA_hg38"]["A2_HeLa_chem_shiftm1"],
+        float(vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]["rank12"]["phi_pred_rate_deg"]),
+        bool(vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]["rank12"]["passes_joint_A1_gate"]),
+        bool(vt2["arms"]["PFV_InVitro_NakedDNA_hg38"]["A1_mapfree_mouseMC"]["M12"]["rank12"]["passes_joint_A1_gate"]),
+        vt2["direct_pfv_cell_vs_naked"]["A1_M12_rank12"],
+        vt2["direct_pfv_cell_vs_naked"]["A2_HeLa_chem_dev_dir_180"],
+    ))
+    da2_m = dev_t2["MLV_K562_WT"]["A2_HeLa_chem_shiftm1"]
+    va_m = vt2["arms"]["MLV_K562_WT"]
+    physical_a2_arms.append(_eval_std("MLV_K562_WT", 2, "Tier1", "IN", float(da2_m["phi_rate_deg"]), float(da2_m["approx_rel_rate_amp_f0"]), va_m["A2_HeLa_chem_shiftm1"], float(va_m["A1_mapfree_mouseMC"]["M12"]["rank12"]["phi_pred_rate_deg"]), bool(va_m["A1_mapfree_mouseMC"]["M12"]["rank12"]["passes_joint_A1_gate"]), int(va_m["A2_HeLa_chem_shiftm1"]["n_in_window"])))
+
+    physical_a2_arms.append(_eval_paired(
+        "UV_CPD_Cellular_vs_NakedDNA_GSE119249", 4, "Tier1", "OUT",
+        float(dev_t4["UV_CPD_Cellular_GSE119249"]["A2_chem_overlay"]["phi_rate_deg"]),
+        float(dev_t4["UV_CPD_Cellular_GSE119249"]["A2_chem_overlay"]["approx_rel_rate_amp_f0"]),
+        vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A2_chem_overlay"],
+        vt4["arms"]["UV_CPD_NakedDNA_GSE119249"]["A2_chem_overlay"],
+        float(vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]),
+        bool(vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]),
+        bool(vt4["arms"]["UV_CPD_NakedDNA_GSE119249"]["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]),
+        vt4["direct_uv_cell_vs_naked"]["UV_CPD_Cell_vs_Naked_GSE119249"]["A1_M6_rank12"],
+        vt4["direct_uv_cell_vs_naked"]["UV_CPD_Cell_vs_Naked_GSE119249"]["A2_HeLa_chem_dev_dir_0"],
+    ))
+    for arm in ("UV_CPD_GM12878_GSE98025", "cfDNA_Short_100_150_5pEnd"):
+        da2 = dev_t4[arm]["A2_chem_overlay"]
+        va = vt4["arms"][arm]
+        physical_a2_arms.append(_eval_std(arm, 4, "Tier1", "OUT", float(da2["phi_rate_deg"]), float(da2["approx_rel_rate_amp_f0"]), va["A2_chem_overlay"], float(va["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]), bool(va["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]), int(va["A2_chem_overlay"]["n_in_window"])))
+
+    shl_v = vt2["direct_pfv_cell_vs_naked"]["SHL35_cell_minus_naked"]
+    shl_d = dev_t2_raw["direct_pfv_cell_vs_naked"]["SHL35_cell_minus_naked"]
+    docking_arm = {
+        "arm": "SHL35_Docking_PFV_WT_vs_Naked", "track": 2, "group": "Tier2_Replicated",
+        "dev_excess_diff": shl_d["excess_diff"], "dev_boot95_ci": shl_d["boot95_ci"],
+        "vault_excess_diff": shl_v["excess_diff"], "vault_boot95_ci": shl_v["boot95_ci"],
+        "vault_p_boot_prop_gt0": shl_v["p_boot_prop_diff_gt0"],
+        "PASS_PRE_REG_RULE": bool(shl_v["boot95_ci"][0] > 0.0),
+    }
+
+    # Separate A1-only sequence-level germline arm (Steer 32/33c)
+    g1_v = vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]["rank12"]
+    g1_a2 = vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A2_chem_overlay"]
+    g1_d = dev_1kg["Rare_AC2_5_nonCpG"]["A1_M5"]["rank12"]
+    germline_a1_arm = {
+        "arm": "1000G_Rare_AC2_5_nonCpG_A1_M5_chr16_chr20",
+        "claim_class": "A1_only_sequence_level_periodicity (NOT a physical dyad overlay claim)",
+        "expected_sign": "IN",
+        "dev_a1_n": int(dev_1kg["Rare_AC2_5_nonCpG"]["A1_M5"]["n_a1_pairs"]),
+        "vault_a1_n": int(vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]["n_a1_pairs"]),
+        "dev_a1_z": g1_d["snr_z_f0"], "vault_a1_z": g1_v["snr_z_f0"],
+        "vault_a1_R_nb": g1_v["R_nb"], "vault_a1_p_FWER": g1_v["p_FWER_mb_flip_1000"], "vault_a1_p_f0": g1_v["p_f0_mb_flip_1000"],
+        "dev_a1_phi_deg": g1_d["phi_pred_rate_deg"], "vault_a1_phi_deg": g1_v["phi_pred_rate_deg"],
+        "vault_a2_HeLa_descriptive": {"n": g1_a2["n_in_window"], "R_nb": g1_a2["R_nb_S1_mut"], "p_FWER": g1_a2["p_FWER_shift_1000"], "phi_deg": g1_a2["phi_rate_deg"]},
+        "PASS_A1_ONLY_RULE": bool(g1_v["p_FWER_mb_flip_1000"] <= 0.05 and g1_v["R_nb"] >= 2.0 and _sign_of(g1_v["phi_pred_rate_deg"]) == "IN"),
+    }
+
+    # +2 O.J.R.-authorized Snyder-2016 deep healthy cfDNA donors evaluated on VAULT_FINAL against
+    # frozen 0cce49b DEV IH02 cfDNA_Short_100_150_5pEnd reference (neither donor analyzed on DEV/VAL_DEV)
+    cfdna_extra_arms = []
+    da2_ih02 = dev_t4["cfDNA_Short_100_150_5pEnd"]["A2_chem_overlay"]
+    for arm_nm, eid, _, _ in CFDNA_EXTRA_DONORS:
+        va = vt4["arms"][arm_nm]
+        cfdna_extra_arms.append(_eval_std(arm_nm, 4, "OJR_Extension_cfDNA_Donor", "OUT", float(da2_ih02["phi_rate_deg"]), float(da2_ih02["approx_rel_rate_amp_f0"]), va["A2_chem_overlay"], float(va["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]), bool(va["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]), int(va["A2_chem_overlay"]["n_in_window"])))
+
+    t1_phys = [r for r in physical_a2_arms if r["group"] == "Tier1"]
+    t2_phys = [r for r in physical_a2_arms if r["group"] != "Tier1"]
+    n_t1_pass = sum(1 for r in t1_phys if r["PASS_ALL_5"])
+    n_t2_pass = sum(1 for r in t2_phys if r["PASS_ALL_5"])
+    n_a2_pass = n_t1_pass + n_t2_pass
+    n_cf_pass = sum(1 for r in cfdna_extra_arms if r["PASS_ALL_5"])
+    return {
+        "audit": "AUDIT_3_VAULT_FINAL_SINGLE_SHOT_SUMMARY",
+        "split": "VAULT_FINAL_ONLY (chr2, chr8, chr10, chr16, chr20)",
+        "tier1_pass_count": f"{n_t1_pass}/{len(t1_phys)}",
+        "tier2_a2_pass_count": f"{n_t2_pass}/{len(t2_phys)}",
+        "physical_a2_pass_count": f"{n_a2_pass}/{len(physical_a2_arms)}",
+        "shl35_docking_passed": docking_arm["PASS_PRE_REG_RULE"],
+        "germline_a1_only_passed": germline_a1_arm["PASS_A1_ONLY_RULE"],
+        "ojr_extension_cfdna_extra_pass_count": f"{n_cf_pass}/{len(cfdna_extra_arms)}",
+        "physical_a2_arms": physical_a2_arms,
+        "shl35_docking_arm": docking_arm,
+        "separate_germline_a1_only_arm": germline_a1_arm,
+        "ojr_extension_cfdna_donors": cfdna_extra_arms,
+    }
+
+
+def evaluate_vault_summary(machine_label: str, git_snap: dict) -> None:
+    """Evaluate all 15 pre-registered AUDIT 3 arms and write results/audit3_vault_summary.json
+    plus unique exclusive raw provenance log (Steers 31 & 36).
     """
-    log_path = RES_DIR / "audit3_vault_summary_raw_log.txt"
-    log_fh = open(log_path, "w", encoding="utf-8")
+    log_path, _ = open_unique_raw_log(RES_DIR, "audit3_vault_summary_raw_log", machine_label, "summarize")
+    log_fh = open(log_path, "x", encoding="utf-8")
     orig_out, orig_err = sys.stdout, sys.stderr
     sys.stdout = _RawTeeStream(orig_out, log_fh)
     sys.stderr = _RawTeeStream(orig_err, log_fh)
@@ -1393,8 +1612,11 @@ def evaluate_vault_summary(machine_label: str = "local") -> None:
             machine_label=machine_label,
             target_split="VAULT_FINAL",
             scripts=_RUNNER_SCRIPTS,
+            git_snapshot=git_snap,
+            cli_argv=sys.argv,
+            tabix_bin=TABIX_BIN,
         )
-        print(f"=== AUDIT 3 VAULT_FINAL SUMMARIZER START | utc={ledger.started_utc} | head={ledger.git['git_head']} | clean={ledger.git['git_is_clean']} ===", flush=True)
+        ledger.print_header_to_log()
         in_paths = [
             (RES_DIR / "sandbox_v01_pancancer_atlas.json", "dev_ref_track1"),
             (RES_DIR / "sandbox_v03_retroviral_causal.json", "dev_ref_track2"),
@@ -1406,180 +1628,33 @@ def evaluate_vault_summary(machine_label: str = "local") -> None:
             (RES_DIR / "audit3_vault_track4.json", "vault_track4_json"),
         ]
         for fp, role in in_paths:
-            ledger.record_input(fp, role, [])
+            ledger.record_input_before_read(fp, role)
 
-        dev_t1 = json.loads((RES_DIR / "sandbox_v01_pancancer_atlas.json").read_text())["arms"]
-        dev_t2_raw = json.loads((RES_DIR / "sandbox_v03_retroviral_causal.json").read_text())
-        dev_t2 = dev_t2_raw["arms"]
-        dev_t4 = json.loads((RES_DIR / "sandbox_v05_track4_atlas.json").read_text())["arms"]
-        dev_1kg = json.loads((RES_DIR / "sandbox_v05c_germline_1kgp.json").read_text())["arms"]
-        val_sum = json.loads((RES_DIR / "audit2_valdev_summary.json").read_text())
-        val_by_arm = {r["arm"]: r for r in val_sum["tier1_arms"] + val_sum["tier2_arms"]}
-
-        vt1 = json.loads((RES_DIR / "audit3_vault_track1.json").read_text())
-        vt2 = json.loads((RES_DIR / "audit3_vault_track2.json").read_text())
-        vt4 = json.loads((RES_DIR / "audit3_vault_track4.json").read_text())
-
-        def _eval_std(name, track, group, exp_s, dev_phi, dev_amp, v_a2, v_a1_phi, v_a1_joint, v_n_a2):
-            vp = float(v_a2["phi_rate_deg"])
-            va = float(v_a2["approx_rel_rate_amp_f0"])
-            pv = float(v_a2["p_FWER_shift_1000"])
-            rnb = float(v_a2["R_nb_S1_mut"])
-            dlo = float(v_a2["Delta_nb_boot95_ci"][0])
-            alo = float(v_a2["A_rot_dev_dir_boot95_ci"][0])
-            dphi = abs(wrap_deg(vp - dev_phi))
-            ar = va / max(dev_amp, 1e-9)
-            ci = pv <= 0.05
-            cii = (rnb >= 2.0) and (dlo > 0.0)
-            ciii = (_sign_of(vp) == exp_s) and (dphi <= 30.0) and (_sign_of(v_a1_phi) == _sign_of(vp))
-            civ = alo > 0.0
-            cv = 0.5 <= ar <= 2.0
-            return {
-                "arm": name, "track": track, "group": group, "expected_sign": exp_s, "vault_a2_n": int(v_n_a2),
-                "dev_phi_deg": round(dev_phi, 2), "vault_phi_deg": round(vp, 2), "abs_dphi_vs_dev_deg": round(dphi, 2),
-                "valdev_phi_deg": val_by_arm.get(name, {}).get("val_phi_deg"),
-                "vault_a1_phi_deg": round(v_a1_phi, 2), "vault_a1_passes_joint_gate": bool(v_a1_joint),
-                "dev_amp_f0": round(dev_amp, 4), "vault_amp_f0": round(va, 4), "amp_ratio_vault_over_dev": round(ar, 3),
-                "valdev_amp_f0": val_by_arm.get(name, {}).get("val_amp_f0"),
-                "vault_R_nb": round(rnb, 3), "vault_Delta_nb_lo95": round(dlo, 5), "vault_p_FWER": round(pv, 5),
-                "vault_A_rot_dev_dir": round(float(v_a2["A_rot_dev_dir"]), 4), "vault_A_rot_dev_dir_lo95": round(alo, 4),
-                "criteria": {"i_p_le_005": ci, "ii_Rnb_and_DeltaNb": cii, "iii_sign_and_phase30": ciii, "iv_Arot_lo95_gt0": civ, "v_amp_factor2": cv},
-                "PASS_ALL_5": bool(ci and cii and ciii and civ and cv),
-            }
-
-        def _eval_paired(name, track, group, exp_s, dev_phi, dev_amp, vc_a2, vn_a2, vc_a1_phi, vc_a1_j, vn_a1_j, d_a1, d_a2):
-            vp = float(vc_a2["phi_rate_deg"])
-            va = float(vc_a2["approx_rel_rate_amp_f0"])
-            p_sw = float(d_a2["p_FWER_cell_vs_naked_swap_1000"])
-            p_sh = float(vc_a2["p_FWER_shift_1000"])
-            rnb = float(vc_a2["R_nb_S1_mut"])
-            dlo = float(vc_a2["Delta_nb_boot95_ci"][0])
-            ard_lo = float(d_a2["A_rot_diff_boot95_ci"][0])
-            a1d_lo = float(d_a1["amp_diff_boot95_ci"][0])
-            dphi = abs(wrap_deg(vp - dev_phi))
-            ar = va / max(dev_amp, 1e-9)
-            ci = (p_sw <= 0.05) and (p_sh <= 0.05)
-            cii = (rnb >= 2.0) and (dlo > 0.0)
-            ciii = (_sign_of(vp) == exp_s) and (dphi <= 30.0) and (_sign_of(vc_a1_phi) == _sign_of(vp))
-            civ = (ard_lo > 0.0) and (a1d_lo > 0.0) and (not vn_a1_j)
-            cv = 0.5 <= ar <= 2.0
-            return {
-                "arm": name, "track": track, "group": group, "expected_sign": exp_s,
-                "vault_a2_n": int(vc_a2["n_in_window"]), "vault_naked_a2_n": int(vn_a2["n_in_window"]),
-                "dev_phi_deg": round(dev_phi, 2), "vault_phi_deg": round(vp, 2), "abs_dphi_vs_dev_deg": round(dphi, 2),
-                "valdev_phi_deg": val_by_arm.get(name, {}).get("val_phi_deg"),
-                "vault_a1_phi_deg": round(vc_a1_phi, 2), "vault_a1_passes_joint_gate": bool(vc_a1_j),
-                "vault_naked_a1_passes_joint_gate": bool(vn_a1_j),
-                "vault_naked_a2_summary": {
-                    "amp_f0": vn_a2["approx_rel_rate_amp_f0"],
-                    "R_nb": vn_a2["R_nb_S1_mut"],
-                    "p_FWER": vn_a2["p_FWER_shift_1000"],
-                    "phi_deg": vn_a2["phi_rate_deg"],
-                },
-                "dev_amp_f0": round(dev_amp, 4), "vault_amp_f0": round(va, 4), "amp_ratio_vault_over_dev": round(ar, 3),
-                "valdev_amp_f0": val_by_arm.get(name, {}).get("val_amp_f0"),
-                "vault_R_nb": round(rnb, 3), "vault_Delta_nb_lo95": round(dlo, 5),
-                "vault_p_FWER_swap": round(p_sw, 5), "vault_p_FWER_cell_shift": round(p_sh, 5),
-                "vault_A_rot_diff": round(float(d_a2["A_rot_diff_cell_minus_naked"]), 4), "vault_A_rot_diff_lo95": round(ard_lo, 4),
-                "vault_A1_amp_diff": round(float(d_a1["amp_diff_cell_minus_naked"]), 5), "vault_A1_amp_diff_lo95": round(a1d_lo, 5),
-                "criteria": {"i_p_le_005": ci, "ii_Rnb_and_DeltaNb": cii, "iii_sign_and_phase30": ciii, "iv_paired_contrast_and_nak_null": civ, "v_amp_factor2": cv},
-                "PASS_ALL_5": bool(ci and cii and ciii and civ and cv),
-            }
-
-        physical_a2_arms = []
-        for arm, grp, exp_s in [("SBS7a", "Tier1", "OUT"), ("SBS7d", "Tier1", "OUT"), ("SBS17a", "Tier1", "IN"), ("SBS17b", "Tier1", "IN"), ("SBS1", "Tier1", "OUT"), ("SBS7c", "Tier2_Replicated", "OUT")]:
-            da2 = dev_t1[arm]["A2_HeLa_chem_shiftm1"]
-            va = vt1["arms"][arm]
-            physical_a2_arms.append(_eval_std(arm, 1, grp, exp_s, float(da2["phi_rate_deg"]), float(da2["approx_rel_rate_amp_f0"]), va["A2_HeLa_chem_shiftm1"], float(va["A1_off_dyad_mouseMC"]["rank12"]["phi_pred_rate_deg"]), bool(va["A1_off_dyad_mouseMC"]["rank12"]["passes_joint_A1_gate"]), int(va["A2_HeLa_chem_shiftm1"]["n_mut_in_window_obs"])))
-
-        physical_a2_arms.append(_eval_paired(
-            "PFV_Cellular_WT_vs_NakedDNA", 2, "Tier1", "IN",
-            float(dev_t2["PFV_Cellular_WT_hg38"]["A2_HeLa_chem_shiftm1"]["phi_rate_deg"]),
-            float(dev_t2["PFV_Cellular_WT_hg38"]["A2_HeLa_chem_shiftm1"]["approx_rel_rate_amp_f0"]),
-            vt2["arms"]["PFV_Cellular_WT_hg38"]["A2_HeLa_chem_shiftm1"],
-            vt2["arms"]["PFV_InVitro_NakedDNA_hg38"]["A2_HeLa_chem_shiftm1"],
-            float(vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]["rank12"]["phi_pred_rate_deg"]),
-            bool(vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]["rank12"]["passes_joint_A1_gate"]),
-            bool(vt2["arms"]["PFV_InVitro_NakedDNA_hg38"]["A1_mapfree_mouseMC"]["M12"]["rank12"]["passes_joint_A1_gate"]),
-            vt2["direct_pfv_cell_vs_naked"]["A1_M12_rank12"],
-            vt2["direct_pfv_cell_vs_naked"]["A2_HeLa_chem_dev_dir_180"],
-        ))
-        da2_m = dev_t2["MLV_K562_WT"]["A2_HeLa_chem_shiftm1"]
-        va_m = vt2["arms"]["MLV_K562_WT"]
-        physical_a2_arms.append(_eval_std("MLV_K562_WT", 2, "Tier1", "IN", float(da2_m["phi_rate_deg"]), float(da2_m["approx_rel_rate_amp_f0"]), va_m["A2_HeLa_chem_shiftm1"], float(va_m["A1_mapfree_mouseMC"]["M12"]["rank12"]["phi_pred_rate_deg"]), bool(va_m["A1_mapfree_mouseMC"]["M12"]["rank12"]["passes_joint_A1_gate"]), int(va_m["A2_HeLa_chem_shiftm1"]["n_in_window"])))
-
-        physical_a2_arms.append(_eval_paired(
-            "UV_CPD_Cellular_vs_NakedDNA_GSE119249", 4, "Tier1", "OUT",
-            float(dev_t4["UV_CPD_Cellular_GSE119249"]["A2_chem_overlay"]["phi_rate_deg"]),
-            float(dev_t4["UV_CPD_Cellular_GSE119249"]["A2_chem_overlay"]["approx_rel_rate_amp_f0"]),
-            vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A2_chem_overlay"],
-            vt4["arms"]["UV_CPD_NakedDNA_GSE119249"]["A2_chem_overlay"],
-            float(vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]),
-            bool(vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]),
-            bool(vt4["arms"]["UV_CPD_NakedDNA_GSE119249"]["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]),
-            vt4["direct_uv_cell_vs_naked"]["UV_CPD_Cell_vs_Naked_GSE119249"]["A1_M6_rank12"],
-            vt4["direct_uv_cell_vs_naked"]["UV_CPD_Cell_vs_Naked_GSE119249"]["A2_HeLa_chem_dev_dir_0"],
-        ))
-        for arm in ("UV_CPD_GM12878_GSE98025", "cfDNA_Short_100_150_5pEnd"):
-            da2 = dev_t4[arm]["A2_chem_overlay"]
-            va = vt4["arms"][arm]
-            physical_a2_arms.append(_eval_std(arm, 4, "Tier1", "OUT", float(da2["phi_rate_deg"]), float(da2["approx_rel_rate_amp_f0"]), va["A2_chem_overlay"], float(va["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]), bool(va["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]), int(va["A2_chem_overlay"]["n_in_window"])))
-
-        shl_v = vt2["direct_pfv_cell_vs_naked"]["SHL35_cell_minus_naked"]
-        shl_d = dev_t2_raw["direct_pfv_cell_vs_naked"]["SHL35_cell_minus_naked"]
-        docking_arm = {
-            "arm": "SHL35_Docking_PFV_WT_vs_Naked", "track": 2, "group": "Tier2_Replicated",
-            "dev_excess_diff": shl_d["excess_diff"], "dev_boot95_ci": shl_d["boot95_ci"],
-            "vault_excess_diff": shl_v["excess_diff"], "vault_boot95_ci": shl_v["boot95_ci"],
-            "vault_p_boot_prop_gt0": shl_v["p_boot_prop_diff_gt0"],
-            "PASS_PRE_REG_RULE": bool(shl_v["boot95_ci"][0] > 0.0),
-        }
-
-        # Separate A1-only sequence-level germline arm (Steer 32/33c)
-        g1_v = vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]["rank12"]
-        g1_a2 = vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A2_chem_overlay"]
-        g1_d = dev_1kg["Rare_AC2_5_nonCpG"]["A1_M5"]["rank12"]
-        germline_a1_arm = {
-            "arm": "1000G_Rare_AC2_5_nonCpG_A1_M5_chr16_chr20",
-            "claim_class": "A1_only_sequence_level_periodicity (NOT a physical dyad overlay claim)",
-            "expected_sign": "IN",
-            "dev_a1_n": int(dev_1kg["Rare_AC2_5_nonCpG"]["A1_M5"]["n_a1_pairs"]),
-            "vault_a1_n": int(vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]["n_a1_pairs"]),
-            "dev_a1_z": g1_d["snr_z_f0"], "vault_a1_z": g1_v["snr_z_f0"],
-            "vault_a1_R_nb": g1_v["R_nb"], "vault_a1_p_FWER": g1_v["p_FWER_mb_flip_1000"], "vault_a1_p_f0": g1_v["p_f0_mb_flip_1000"],
-            "dev_a1_phi_deg": g1_d["phi_pred_rate_deg"], "vault_a1_phi_deg": g1_v["phi_pred_rate_deg"],
-            "vault_a2_HeLa_descriptive": {"n": g1_a2["n_in_window"], "R_nb": g1_a2["R_nb_S1_mut"], "p_FWER": g1_a2["p_FWER_shift_1000"], "phi_deg": g1_a2["phi_rate_deg"]},
-            "PASS_A1_ONLY_RULE": bool(g1_v["p_FWER_mb_flip_1000"] <= 0.05 and g1_v["R_nb"] >= 2.0 and _sign_of(g1_v["phi_pred_rate_deg"]) == "IN"),
-        }
-
-        # +2 O.J.R.-authorized Snyder-2016 deep healthy cfDNA donors evaluated zero-shot against
-        # frozen 0cce49b DEV IH02 cfDNA_Short_100_150_5pEnd reference (cross-donor & cross-chrom generalization)
-        cfdna_extra_arms = []
-        da2_ih02 = dev_t4["cfDNA_Short_100_150_5pEnd"]["A2_chem_overlay"]
-        for arm_nm, eid, _, _ in CFDNA_EXTRA_DONORS:
-            va = vt4["arms"][arm_nm]
-            cfdna_extra_arms.append(_eval_std(arm_nm, 4, "OJR_Extension_cfDNA_Donor", "OUT", float(da2_ih02["phi_rate_deg"]), float(da2_ih02["approx_rel_rate_amp_f0"]), va["A2_chem_overlay"], float(va["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]), bool(va["A1_mapfree_mouseMC"]["rank12"]["passes_joint_A1_gate"]), int(va["A2_chem_overlay"]["n_in_window"])))
-
-        n_a2_pass = sum(1 for r in physical_a2_arms if r["PASS_ALL_5"])
-        n_cf_pass = sum(1 for r in cfdna_extra_arms if r["PASS_ALL_5"])
-        summary = {
-            "audit": "AUDIT_3_VAULT_FINAL_SINGLE_SHOT_SUMMARY",
-            "split": "VAULT_FINAL_ONLY (chr2, chr8, chr10, chr16, chr20)",
-            "physical_a2_pass_count": f"{n_a2_pass}/{len(physical_a2_arms)}",
-            "shl35_docking_passed": docking_arm["PASS_PRE_REG_RULE"],
-            "germline_a1_only_passed": germline_a1_arm["PASS_A1_ONLY_RULE"],
-            "ojr_extension_cfdna_extra_pass_count": f"{n_cf_pass}/{len(cfdna_extra_arms)}",
-            "physical_a2_arms": physical_a2_arms,
-            "shl35_docking_arm": docking_arm,
-            "separate_germline_a1_only_arm": germline_a1_arm,
-            "ojr_extension_cfdna_donors": cfdna_extra_arms,
-        }
+        summary = evaluate_summary_from_dicts(
+            dev_t1=json.loads((RES_DIR / "sandbox_v01_pancancer_atlas.json").read_text())["arms"],
+            dev_t2_raw=json.loads((RES_DIR / "sandbox_v03_retroviral_causal.json").read_text()),
+            dev_t4=json.loads((RES_DIR / "sandbox_v05_track4_atlas.json").read_text())["arms"],
+            dev_1kg=json.loads((RES_DIR / "sandbox_v05c_germline_1kgp.json").read_text())["arms"],
+            val_sum=json.loads((RES_DIR / "audit2_valdev_summary.json").read_text()),
+            vt1=json.loads((RES_DIR / "audit3_vault_track1.json").read_text()),
+            vt2=json.loads((RES_DIR / "audit3_vault_track2.json").read_text()),
+            vt4=json.loads((RES_DIR / "audit3_vault_track4.json").read_text()),
+        )
         out_p = RES_DIR / "audit3_vault_summary.json"
-        out_p.write_text(json.dumps(summary, indent=2) + "\n")
+        with open(out_p, "x", encoding="utf-8") as ofh:
+            ofh.write(json.dumps(summary, indent=2) + "\n")
         ledger.record_output(out_p, "audit3_vault_summary_json")
         ledger.print_to_log()
         print(f"\n=== AUDIT 3 VAULT_FINAL SUMMARY WRITTEN -> {out_p.name} (sha256={sha256_file(out_p)}) ===", flush=True)
-        print(f"Physical A2 arms: {summary['physical_a2_pass_count']} | SHL3.5: {summary['shl35_docking_passed']} | Germline A1-only: {summary['germline_a1_only_passed']} | +2 cfDNA donors: {summary['ojr_extension_cfdna_extra_pass_count']}", flush=True)
+        print(
+            f"Tier-1 A2: {summary['tier1_pass_count']} | Tier-2 A2 (SBS7c): {summary['tier2_a2_pass_count']} | "
+            f"SHL3.5: {summary['shl35_docking_passed']} | Germline A1-only: {summary['germline_a1_only_passed']} | "
+            f"+2 cfDNA donors: {summary['ojr_extension_cfdna_extra_pass_count']}",
+            flush=True,
+        )
+    except BaseException:
+        traceback.print_exc()
+        raise
     finally:
         sys.stdout, sys.stderr = orig_out, orig_err
         log_fh.close()
@@ -1588,19 +1663,42 @@ def evaluate_vault_summary(machine_label: str = "local") -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="AUDIT 3 (VAULT_FINAL) Single-Shot Confirmatory Runner (NO plotting)")
     ap.add_argument("--confirm-vault-unseal", action="store_true", help="Required safety lock before reading VAULT_FINAL")
+    ap.add_argument("--expected-head", type=str, default="", help="Required 40-char registered git HEAD hash (Steer 36)")
+    ap.add_argument("--lock-file", type=str, default=str(DEFAULT_LOCK_FILE), help="Committed AUDIT3_LOCK.json path")
     ap.add_argument("--tracks", type=str, default="", help="Comma-separated tracks: e.g. '1,2' or '4'")
     ap.add_argument("--machine", type=str, default="local", help="Machine tag ('local' or 'aws_ec2')")
     ap.add_argument("--summarize", action="store_true", help="Evaluate all VAULT_FINAL JSONs against DEV references (no plotting)")
     args = ap.parse_args()
-    if not args.confirm_vault_unseal:
-        raise SystemExit("REFUSED: --confirm-vault-unseal is required after Pass 10 clearance and O.J.R. authorization.")
     if not args.tracks and not args.summarize:
         ap.error("Specify --tracks (e.g. '1,2' or '4') and/or --summarize.")
 
-    if args.tracks:
-        tracks = {int(x.strip()) for x in args.tracks.split(",") if x.strip()}
-        log_path = RES_DIR / f"audit3_vault_raw_log_{args.machine}.txt"
-        log_fh = open(log_path, "w", encoding="utf-8")
+    tracks: set[int] = {int(x.strip()) for x in args.tracks.split(",") if x.strip()} if args.tracks else set()
+    planned_outputs: list[Path] = []
+    if 1 in tracks:
+        planned_outputs.append(RES_DIR / "audit3_vault_track1.json")
+    if 2 in tracks:
+        planned_outputs.append(RES_DIR / "audit3_vault_track2.json")
+    if 4 in tracks:
+        planned_outputs.append(RES_DIR / "audit3_vault_track4.json")
+    if args.summarize:
+        planned_outputs.append(RES_DIR / "audit3_vault_summary.json")
+
+    # Steer 36: check clean tree, HEAD, script hashes, and non-existing outputs BEFORE opening ANY file
+    git_snap, _ = enforce_preflight_safeguards(
+        confirm_vault_unseal=args.confirm_vault_unseal,
+        expected_head=args.expected_head,
+        lock_file=Path(args.lock_file),
+        required_scripts=_RUNNER_SCRIPTS,
+        planned_outputs=planned_outputs,
+    )
+
+    if tracks:
+        tag = "t" + "".join(str(t) for t in sorted(tracks))
+        log_path, stamp = open_unique_raw_log(RES_DIR, "audit3_vault_raw_log", args.machine, tag)
+        m_out = RES_DIR / f"audit3_vault_manifest_{stamp}.json"
+        if m_out.exists():
+            raise SystemExit(f"REFUSED[OUTPUT_EXISTS]: manifest already exists: {m_out}")
+        log_fh = open(log_path, "x", encoding="utf-8")
         orig_out, orig_err = sys.stdout, sys.stderr
         sys.stdout = _RawTeeStream(orig_out, log_fh)
         sys.stderr = _RawTeeStream(orig_err, log_fh)
@@ -1610,8 +1708,11 @@ def main() -> None:
                 machine_label=args.machine,
                 target_split="VAULT_FINAL",
                 scripts=_RUNNER_SCRIPTS,
+                git_snapshot=git_snap,
+                cli_argv=sys.argv,
+                tabix_bin=TABIX_BIN,
             )
-            print(f"=== AUDIT 3 VAULT_FINAL RUN START | machine={args.machine} | tracks={sorted(tracks)} | utc={ledger.started_utc} | head={ledger.git['git_head']} | clean={ledger.git['git_is_clean']} ===", flush=True)
+            ledger.print_header_to_log()
             hg38_fa, rmsk_gz, umap_gz, trf_gz, chain_gz = _resolve_ref_paths()
             record_mouse_dev_inputs(ledger)
 
@@ -1645,17 +1746,20 @@ def main() -> None:
                 if 4 in tracks:
                     _run_track4_vault(hg38_v, win_ok, dy_int, fast_lo, mouse_tmpls, m4_int, m4_half, sc_int, sc_half, ledger)
 
-            m_out = RES_DIR / f"audit3_vault_manifest_{args.machine}.json"
-            m_out.write_text(json.dumps(ledger.to_dict(), indent=2) + "\n")
-            ledger.record_output(m_out, f"audit3_manifest_{args.machine}")
+            with open(m_out, "x", encoding="utf-8") as mfh:
+                mfh.write(json.dumps(ledger.to_dict(), indent=2) + "\n")
+            ledger.record_output(m_out, f"audit3_manifest_{stamp}")
             ledger.print_to_log()
             print(f"=== FINISHED tracks={sorted(tracks)} on {args.machine} in {time.time()-t_start:.1f}s | manifest_sha256={sha256_file(m_out)} ===", flush=True)
+        except BaseException:
+            traceback.print_exc()
+            raise
         finally:
             sys.stdout, sys.stderr = orig_out, orig_err
             log_fh.close()
 
     if args.summarize:
-        evaluate_vault_summary(args.machine)
+        evaluate_vault_summary(args.machine, git_snap)
 
 
 if __name__ == "__main__":

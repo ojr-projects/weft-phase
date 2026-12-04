@@ -21,11 +21,16 @@ from __future__ import annotations
 import bisect
 import gzip
 import hashlib
+import json
+import os
+import shutil
 import subprocess
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
+import scipy
 
 from dsp_core import (
     ALL_FREQS,
@@ -68,6 +73,44 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 STAGED_DIR = DATA_DIR / "staged"
 RES_DIR = REPO_ROOT / "results"
+DEFAULT_LOCK_FILE = REPO_ROOT / "splits" / "AUDIT3_LOCK.json"
+
+# Complete transitive closure of local pilot/*.py modules imported by AUDIT 3 staging/runner/plotter (Steer 36)
+ALL_TRANSITIVE_CORE_SCRIPTS: list[str] = [
+    "pilot/audit3_vault_core.py",
+    "pilot/cp0_g03_dyads_and_acf.py",
+    "pilot/cp0_g03_human_somatic_and_splits.py",
+    "pilot/cp1_g10_positive_control.py",
+    "pilot/cp1_g1a_claimA_somatic.py",
+    "pilot/cp1_g1a_steer19_and_kmer_diag.py",
+    "pilot/dsp_core.py",
+    "pilot/sandbox_phase_mc.py",
+    "pilot/sandbox_v01_pancancer_atlas.py",
+    "pilot/sandbox_v03_retroviral_causal.py",
+]
+
+
+def collect_tool_versions(tabix_bin: str | None = None) -> dict[str, str]:
+    """Capture runtime software & binary versions for Steer 36 provenance."""
+    vers: dict[str, str] = {
+        "python": sys.version.split()[0],
+        "numpy": getattr(np, "__version__", "unknown"),
+        "scipy": getattr(scipy, "__version__", "unknown"),
+    }
+    for mod_name in ("matplotlib", "pyliftover", "pyBigWig"):
+        try:
+            m = __import__(mod_name)
+            vers[mod_name] = str(getattr(m, "__version__", "installed"))
+        except Exception:
+            vers[mod_name] = "not_installed"
+    tb = tabix_bin or shutil.which("tabix") or "/home/oliver/micromamba/envs/modtools/bin/tabix"
+    try:
+        r = subprocess.run([tb, "--version"], capture_output=True, text=True, check=False)
+        first = (r.stdout or r.stderr).splitlines()
+        vers["tabix"] = first[0].strip() if first else f"rc={r.returncode}"
+    except Exception as exc:
+        vers["tabix"] = f"unavailable({exc})"
+    return vers
 
 
 def get_target_chroms(target_split: str) -> tuple[set[str], list[str]]:
@@ -106,40 +149,186 @@ def repo_rel(path: Path) -> str:
             return f"external/{path.name}"
 
 
-def git_state_snapshot() -> dict:
-    def _run(cmd: list[str]) -> str:
-        try:
-            r = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, check=False)
-            return r.stdout.strip() if r.returncode == 0 else f"UNAVAILABLE({r.returncode})"
-        except Exception as exc:
-            return f"ERROR({exc})"
+def git_state_snapshot(repo_root: Path | None = None) -> dict:
+    root = repo_root or REPO_ROOT
 
-    head = _run(["git", "rev-parse", "HEAD"])
-    short = _run(["git", "rev-parse", "--short", "HEAD"])
-    status = _run(["git", "status", "--porcelain"])
+    def _run(cmd: list[str]) -> tuple[int, str]:
+        try:
+            r = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, check=False)
+            return r.returncode, r.stdout.strip()
+        except Exception as exc:
+            return -1, f"ERROR({exc})"
+
+    rc_h, head = _run(["git", "rev-parse", "HEAD"])
+    rc_s, short = _run(["git", "rev-parse", "--short", "HEAD"])
+    rc_st, status = _run(["git", "status", "--porcelain"])
     return {
-        "git_head": head,
-        "git_head_short": short,
-        "git_dirty_files": [ln for ln in status.splitlines() if ln.strip()],
-        "git_is_clean": status == "",
+        "git_head": head if rc_h == 0 else f"UNAVAILABLE({rc_h})",
+        "git_head_short": short if rc_s == 0 else f"UNAVAILABLE({rc_s})",
+        "git_dirty_files": [ln for ln in status.splitlines() if ln.strip()] if rc_st == 0 else [f"STATUS_ERROR({rc_st})"],
+        "git_is_clean": (rc_h == 0 and rc_st == 0 and status == ""),
     }
 
 
-class ProvenanceLedger:
-    """Steer 31 airtight runtime provenance ledger: scripts, inputs (+ decompressed masks), outputs."""
+def open_unique_raw_log(res_dir: Path, prefix: str, machine: str, tag: str) -> tuple[Path, str]:
+    """Generate a unique per-invocation raw log path + stamp and verify non-existence (never overwrites)."""
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = f"{machine}_{tag}_{ts}_pid{os.getpid()}"
+    p = res_dir / f"{prefix}_{stamp}.txt"
+    if p.exists():
+        raise SystemExit(f"REFUSED[OUTPUT_EXISTS]: raw log {p} already exists")
+    return p, stamp
 
-    def __init__(self, machine_label: str, target_split: str, scripts: list[Path]):
+
+def enforce_preflight_safeguards(
+    *,
+    confirm_vault_unseal: bool,
+    expected_head: str,
+    lock_file: Path,
+    required_scripts: list[Path],
+    planned_outputs: list[Path],
+    required_bigwigs: dict[str, Path] | None = None,
+    repo_root: Path | None = None,
+) -> tuple[dict, dict]:
+    """Steer 36 hard-refusal preflight gate. MUST run BEFORE opening any log, output, or VAULT_FINAL file.
+
+    Refuses (non-zero SystemExit) unless ALL of the following hold:
+      1. --confirm-vault-unseal is passed.
+      2. Working tree is strictly clean (checked BEFORE any file is opened for writing).
+      3. Lockfile exists and parses cleanly.
+      4. HEAD equals --expected-head (40-char commit hash) AND code_commit in lockfile is an ancestor
+         of HEAD with zero diff under pilot/.
+      5. Every required script exists on disk AND matches its registered SHA256 in the lockfile.
+      6. Every required bigWig (for staging) exists on disk AND matches its registered SHA256 BEFORE opening.
+      7. No planned output file already exists on disk (no overwrite permitted).
+    """
+    root = repo_root or REPO_ROOT
+    if not confirm_vault_unseal:
+        raise SystemExit("REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization.")
+
+    git_snap = git_state_snapshot(root)
+    if not git_snap["git_is_clean"]:
+        raise SystemExit(f"REFUSED[DIRTY_WORKTREE]: git tree is not clean before run: {git_snap['git_dirty_files']}")
+
+    if not lock_file.exists():
+        raise SystemExit(f"REFUSED[MISSING_LOCKFILE]: required lockfile not found: {lock_file}")
+    try:
+        lock = json.loads(lock_file.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"REFUSED[INVALID_LOCKFILE]: cannot parse {lock_file}: {exc}")
+
+    if not expected_head or len(expected_head) != 40 or any(ch not in "0123456789abcdef" for ch in expected_head.lower()):
+        raise SystemExit(f"REFUSED[INVALID_EXPECTED_HEAD]: --expected-head must be a 40-char git commit hash, got {expected_head!r}")
+    if git_snap["git_head"] != expected_head.lower():
+        raise SystemExit(f"REFUSED[HEAD_MISMATCH]: current HEAD={git_snap['git_head']} != --expected-head={expected_head.lower()}")
+
+    code_commit = str(lock.get("code_commit", "")).lower()
+    if len(code_commit) != 40:
+        raise SystemExit(f"REFUSED[INVALID_LOCK_CODE_COMMIT]: lockfile code_commit invalid: {code_commit!r}")
+    anc = subprocess.run(["git", "merge-base", "--is-ancestor", code_commit, git_snap["git_head"]], cwd=str(root), capture_output=True, text=True)
+    if anc.returncode != 0:
+        raise SystemExit(f"REFUSED[CODE_COMMIT_NOT_ANCESTOR]: lock code_commit={code_commit} is not an ancestor of HEAD={git_snap['git_head']}")
+    pdiff = subprocess.run(["git", "diff", "--name-only", f"{code_commit}..{git_snap['git_head']}", "--", "pilot/"], cwd=str(root), capture_output=True, text=True)
+    if pdiff.returncode != 0 or pdiff.stdout.strip() != "":
+        raise SystemExit(f"REFUSED[PILOT_CODE_DRIFT]: pilot/ differs between code_commit={code_commit} and HEAD={git_snap['git_head']}: {pdiff.stdout.strip()}")
+
+    reg_scripts = lock.get("script_sha256s", {})
+    for sp in required_scripts:
+        if not sp.exists():
+            raise SystemExit(f"REFUSED[MISSING_SCRIPT]: required script missing: {sp}")
+        try:
+            rel = str(sp.resolve().relative_to(root.resolve()))
+        except ValueError:
+            rel = repo_rel(sp)
+        if rel not in reg_scripts:
+            raise SystemExit(f"REFUSED[UNREGISTERED_SCRIPT]: {rel} is not listed in {lock_file.name}")
+        actual = sha256_file(sp)
+        if actual != reg_scripts[rel]:
+            raise SystemExit(f"REFUSED[SCRIPT_HASH_MISMATCH]: {rel} actual={actual} != registered={reg_scripts[rel]}")
+
+    if required_bigwigs:
+        reg_bws = lock.get("bigwig_sha256s", {})
+        for bw_name, bw_path in required_bigwigs.items():
+            if not bw_path.exists():
+                raise SystemExit(f"REFUSED[MISSING_BIGWIG]: required bigWig missing: {bw_path}")
+            if bw_name not in reg_bws:
+                raise SystemExit(f"REFUSED[UNREGISTERED_BIGWIG]: {bw_name} not in {lock_file.name}")
+            actual_bw = sha256_file(bw_path)
+            if actual_bw != reg_bws[bw_name]:
+                raise SystemExit(f"REFUSED[BIGWIG_HASH_MISMATCH]: {bw_name} actual={actual_bw} != registered={reg_bws[bw_name]}")
+
+    for out_p in planned_outputs:
+        if out_p.exists():
+            raise SystemExit(f"REFUSED[OUTPUT_EXISTS]: planned output already exists (no overwrite permitted): {out_p}")
+
+    return git_snap, lock
+
+
+class ProvenanceLedger:
+    """Steers 31 & 36 airtight runtime provenance ledger: scripts, tool versions, inputs (hashed BEFORE read), outputs."""
+
+    def __init__(
+        self,
+        machine_label: str,
+        target_split: str,
+        scripts: list[Path],
+        git_snapshot: dict | None = None,
+        cli_argv: list[str] | None = None,
+        tabix_bin: str | None = None,
+    ):
         self.machine_label = machine_label
         self.target_split = target_split
         self.started_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        self.git = git_state_snapshot()
+        self.git = git_snapshot if git_snapshot is not None else git_state_snapshot()
+        self.cli_argv = list(cli_argv) if cli_argv is not None else list(sys.argv)
+        self.tool_versions = collect_tool_versions(tabix_bin)
         self.scripts: dict[str, dict] = {}
         self.inputs: dict[str, dict] = {}
         self.outputs: dict[str, dict] = {}
         for sp in scripts:
-            if sp.exists():
-                rel = repo_rel(sp)
-                self.scripts[rel] = {"path": rel, "size_bytes": sp.stat().st_size, "sha256": sha256_file(sp)}
+            if not sp.exists():
+                raise FileNotFoundError(f"Missing required script in ProvenanceLedger: {sp}")
+            rel = repo_rel(sp)
+            self.scripts[rel] = {"path": rel, "size_bytes": sp.stat().st_size, "sha256": sha256_file(sp)}
+
+    def record_input_before_read(
+        self,
+        path: Path,
+        role: str,
+        hash_decompressed: bool = False,
+    ) -> dict:
+        """Hash an input file BEFORE opening/reading it (Steer 36). Hard-fails if missing."""
+        if not path.exists():
+            raise FileNotFoundError(f"Missing required input before read ({role}): {path}")
+        rel = repo_rel(path)
+        if rel not in self.inputs:
+            entry = {
+                "path": rel,
+                "role": role,
+                "machine": self.machine_label,
+                "hashed_before_read_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "size_bytes": path.stat().st_size,
+                "sha256": sha256_file(path),
+                "chroms_kept_after_guard": [],
+            }
+            if hash_decompressed and path.name.endswith(".gz"):
+                entry["decompressed_sha256"] = sha256_gzip_decompressed(path)
+            self.inputs[rel] = entry
+        return self.inputs[rel]
+
+    def update_input_chroms(self, path: Path, chroms_used: set[str] | list[str]) -> None:
+        rel = repo_rel(path)
+        ch_list = sorted(set(chroms_used))
+        if self.target_split == "DEV":
+            if any(is_vault_final("human", c) for c in ch_list):
+                raise RuntimeError(f"VAULT_FINAL chrom in DEV mode: {ch_list}")
+        elif self.target_split == "VAULT_FINAL":
+            if not all(is_vault_final("human", c) for c in ch_list):
+                raise RuntimeError(f"Non-VAULT_FINAL chrom in VAULT_FINAL mode: {ch_list}")
+        if rel not in self.inputs:
+            raise KeyError(f"update_input_chroms called before record_input_before_read for {rel}")
+        prev = set(self.inputs[rel]["chroms_kept_after_guard"])
+        self.inputs[rel]["chroms_kept_after_guard"] = sorted(prev | set(ch_list))
 
     def record_input(
         self,
@@ -148,39 +337,13 @@ class ProvenanceLedger:
         chroms_used: set[str] | list[str] | None = None,
         hash_decompressed: bool = False,
     ) -> None:
-        rel = repo_rel(path)
-        ch_list = sorted(set(chroms_used)) if chroms_used is not None else []
-        if self.target_split == "DEV":
-            assert not any(is_vault_final("human", c) for c in ch_list), f"VAULT_FINAL chrom in DEV mode: {ch_list}"
-        elif self.target_split == "VAULT_FINAL":
-            assert all(is_vault_final("human", c) for c in ch_list), f"Non-VAULT_FINAL chrom in VAULT_FINAL mode: {ch_list}"
-        if rel not in self.inputs:
-            entry = {
-                "path": rel,
-                "role": role,
-                "machine": self.machine_label,
-                "size_bytes": path.stat().st_size,
-                "sha256": sha256_file(path),
-                "chroms_kept_after_guard": ch_list,
-            }
-            if hash_decompressed and path.name.endswith(".gz"):
-                entry["decompressed_sha256"] = sha256_gzip_decompressed(path)
-            self.inputs[rel] = entry
-        else:
-            prev = set(self.inputs[rel]["chroms_kept_after_guard"])
-            self.inputs[rel]["chroms_kept_after_guard"] = sorted(prev | set(ch_list))
-
-    def record_remote_input(self, label: str, url: str, role: str, chroms_used: set[str] | list[str], n_lines: int) -> None:
-        self.inputs[label] = {
-            "path": label,
-            "source_url": url,
-            "role": role,
-            "machine": self.machine_label,
-            "n_lines_streamed": int(n_lines),
-            "chroms_kept_after_guard": sorted(set(chroms_used)),
-        }
+        self.record_input_before_read(path, role, hash_decompressed=hash_decompressed)
+        if chroms_used is not None:
+            self.update_input_chroms(path, chroms_used)
 
     def record_output(self, path: Path, role: str) -> None:
+        if not path.exists():
+            raise FileNotFoundError(f"Output file missing when recording provenance: {path}")
         rel = repo_rel(path)
         self.outputs[rel] = {
             "path": rel,
@@ -196,56 +359,68 @@ class ProvenanceLedger:
             "target_split": self.target_split,
             "started_utc": self.started_utc,
             "finished_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "cli_argv": self.cli_argv,
             "git": self.git,
+            "tool_versions": self.tool_versions,
             "scripts": [self.scripts[k] for k in sorted(self.scripts)],
             "inputs": [self.inputs[k] for k in sorted(self.inputs)],
             "outputs": [self.outputs[k] for k in sorted(self.outputs)],
         }
 
+    def print_header_to_log(self) -> None:
+        """Emit startup provenance header immediately after opening the raw log (Steer 36)."""
+        print(
+            f"=== STEER 36 PROVENANCE HEADER (machine={self.machine_label} | split={self.target_split} | "
+            f"started={self.started_utc}) ===",
+            flush=True,
+        )
+        print(f"GIT_HEAD={self.git['git_head']} | GIT_CLEAN={self.git['git_is_clean']} | DIRTY={self.git['git_dirty_files']}", flush=True)
+        print(f"CLI_ARGV={self.cli_argv}", flush=True)
+        print(f"TOOL_VERSIONS={json.dumps(self.tool_versions, sort_keys=True)}", flush=True)
+        for k in sorted(self.scripts):
+            s = self.scripts[k]
+            print(f"SCRIPT  sha256={s['sha256']}  bytes={s['size_bytes']}  path={s['path']}", flush=True)
+        print("=== END PROVENANCE HEADER ===\n", flush=True)
+
     def print_to_log(self) -> None:
-        """Emit complete Steer 31 provenance (commit, script/input/output SHA256s) directly into the raw log."""
+        """Emit complete Steers 31 & 36 final provenance (commit, tools, script/input/output SHA256s) into the raw log."""
         d = self.to_dict()
         print(
-            f"\n--- STEER 31 RUNTIME PROVENANCE ({d['machine']} | {d['target_split']} | "
+            f"\n--- STEER 31/36 FINAL PROVENANCE ({d['machine']} | {d['target_split']} | "
             f"started={d['started_utc']} | finished={d['finished_utc']}) ---",
             flush=True,
         )
         print(f"GIT_HEAD={d['git']['git_head']} | GIT_CLEAN={d['git']['git_is_clean']} | DIRTY={d['git']['git_dirty_files']}", flush=True)
+        print(f"TOOL_VERSIONS={json.dumps(d['tool_versions'], sort_keys=True)}", flush=True)
         for s in d["scripts"]:
             print(f"SCRIPT  sha256={s['sha256']}  bytes={s['size_bytes']}  path={s['path']}", flush=True)
         for inp in d["inputs"]:
-            if "sha256" in inp:
-                decomp = f"  decomp_sha256={inp['decompressed_sha256']}" if "decompressed_sha256" in inp else ""
-                print(
-                    f"INPUT   sha256={inp['sha256']}{decomp}  bytes={inp['size_bytes']}  role={inp['role']}  "
-                    f"chroms={inp['chroms_kept_after_guard']}  path={inp['path']}",
-                    flush=True,
-                )
-            else:
-                print(
-                    f"REMOTE  lines={inp['n_lines_streamed']}  role={inp['role']}  "
-                    f"chroms={inp['chroms_kept_after_guard']}  path={inp['path']}  url={inp['source_url']}",
-                    flush=True,
-                )
+            decomp = f"  decomp_sha256={inp['decompressed_sha256']}" if "decompressed_sha256" in inp else ""
+            print(
+                f"INPUT   sha256={inp['sha256']}{decomp}  bytes={inp['size_bytes']}  role={inp['role']}  "
+                f"hashed_before={inp['hashed_before_read_utc']}  chroms={inp['chroms_kept_after_guard']}  path={inp['path']}",
+                flush=True,
+            )
         for out in d["outputs"]:
             print(f"OUTPUT  sha256={out['sha256']}  bytes={out['size_bytes']}  role={out['role']}  path={out['path']}", flush=True)
-        print("--- END STEER 31 RUNTIME PROVENANCE ---", flush=True)
+        print("--- END STEER 31/36 FINAL PROVENANCE ---", flush=True)
 
 
 def record_mouse_dev_inputs(ledger: ProvenanceLedger) -> None:
-    """Explicitly hash mouse DEV template inputs into the runtime manifest (Steer 31f)."""
+    """Explicitly hash mouse DEV template inputs BEFORE template fitting (Steers 31f & 36)."""
     for rel, role in [
         ("data/ref/mm9_dev.fa.gz", "mouse_dev_reference_fasta"),
         ("data/staged/mouse_gse82127_chem_dev_matched_dyads.tsv.gz", "mouse_dev_template_dyads"),
         ("data/staged/mouse_gse82127_chem_dev_matched_ctrls.tsv.gz", "mouse_dev_template_ctrls"),
     ]:
         fp = REPO_ROOT / rel
-        assert fp.exists(), f"Missing required mouse DEV input for provenance ledger: {rel}"
-        ledger.record_input(fp, role, [])
+        if not fp.exists():
+            raise FileNotFoundError(f"Missing required mouse DEV input for provenance ledger: {rel}")
+        ledger.record_input_before_read(fp, role)
 
 
 def record_signature_table_inputs(ledger: ProvenanceLedger) -> None:
-    """Explicitly hash PCAWG & nonPCAWG signature lookup tables into the runtime manifest (Steer 31f)."""
+    """Explicitly hash PCAWG & nonPCAWG signature lookup tables BEFORE use (Steers 31f & 36)."""
     for rel, role in [
         ("data/shared/pcawg/pcawg_sample_sheet.tsv", "track1_pcawg_sample_sheet"),
         ("data/shared/pcawg/SigProfilier_PCAWG_WGS_probabilities_SBS.csv", "track1_pcawg_sig_probs"),
@@ -253,8 +428,9 @@ def record_signature_table_inputs(ledger: ProvenanceLedger) -> None:
         ("data/shared/nonpcawg/nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv", "track1_nonpcawg_exposures"),
     ]:
         fp = REPO_ROOT / rel
-        assert fp.exists(), f"Missing required signature table for provenance ledger: {rel}"
-        ledger.record_input(fp, role, [])
+        if not fp.exists():
+            raise FileNotFoundError(f"Missing required signature table for provenance ledger: {rel}")
+        ledger.record_input_before_read(fp, role)
 
 
 def load_hg_split(
@@ -264,6 +440,8 @@ def load_hg_split(
     role: str = "reference_fasta",
 ) -> tuple[dict[str, str], dict[str, int]]:
     tgt_set, tgt_list = get_target_chroms(target_split)
+    if ledger is not None:
+        ledger.record_input_before_read(fa_gz, role)
     seqs: dict[str, list[str]] = {}
     lens: dict[str, int] = {}
     cur = None
@@ -285,9 +463,10 @@ def load_hg_split(
                 if keep_cur:
                     seqs[cur].append(s.upper())
     out_seqs = {k: "".join(v) for k, v in seqs.items()}
-    assert set(out_seqs.keys()) == tgt_set, f"Expected {sorted(tgt_set)}, got {sorted(out_seqs.keys())}"
+    if set(out_seqs.keys()) != tgt_set:
+        raise RuntimeError(f"Expected {sorted(tgt_set)}, got {sorted(out_seqs.keys())}")
     if ledger is not None:
-        ledger.record_input(fa_gz, role, set(out_seqs.keys()))
+        ledger.update_input_chroms(fa_gz, set(out_seqs.keys()))
     return out_seqs, {c: lens[c] for c in tgt_list}
 
 
@@ -301,6 +480,10 @@ def build_split_masks(
     ledger: ProvenanceLedger | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
     tgt_set, tgt_list = get_target_chroms(target_split)
+    if ledger is not None:
+        ledger.record_input_before_read(umap_gz, "mask_umap_k50", hash_decompressed=True)
+        ledger.record_input_before_read(rmsk_gz, "mask_rmsk", hash_decompressed=True)
+        ledger.record_input_before_read(trf_gz, "mask_trf", hash_decompressed=True)
     base = {c: np.zeros(split_lens[c], dtype=np.bool_) for c in tgt_list}
     seen_u, seen_r, seen_t = set(), set(), set()
 
@@ -340,9 +523,9 @@ def build_split_masks(
             base[c][max(0, int(p[2])) : min(split_lens[c], int(p[3]))] = False
 
     if ledger is not None:
-        ledger.record_input(umap_gz, "mask_umap_k50", seen_u, hash_decompressed=True)
-        ledger.record_input(rmsk_gz, "mask_rmsk", seen_r, hash_decompressed=True)
-        ledger.record_input(trf_gz, "mask_trf", seen_t, hash_decompressed=True)
+        ledger.update_input_chroms(umap_gz, seen_u)
+        ledger.update_input_chroms(rmsk_gz, seen_r)
+        ledger.update_input_chroms(trf_gz, seen_t)
 
     win_ok = {c: whole_window_valid_mask(hg38_split[c], base[c], half_w=73) for c in tgt_list}
     return base, win_ok
@@ -356,6 +539,8 @@ def load_split_dyads(
     ledger: ProvenanceLedger | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, int]]:
     tgt_set, tgt_list = get_target_chroms(target_split)
+    if ledger is not None:
+        ledger.record_input_before_read(tsv_gz, f"staged_{target_split.lower()}_dyads")
     raw_by_c: dict[str, list[int]] = {c: [] for c in tgt_list}
     with gzip.open(tsv_gz, "rt", encoding="ascii") as fh:
         next(fh)
@@ -379,7 +564,7 @@ def load_split_dyads(
         n_after += int(dy.size)
         out[c] = dy
     if ledger is not None:
-        ledger.record_input(tsv_gz, f"staged_{target_split.lower()}_dyads", set(tgt_list))
+        ledger.update_input_chroms(tsv_gz, set(tgt_list))
     return out, {"n_dyads_before_mask": n_before, "n_dyads_after_whole147_mask": n_after}
 
 
@@ -388,6 +573,8 @@ class FastChainLiftOverSplit:
 
     def __init__(self, chain_gz: Path, target_split: str, ledger: ProvenanceLedger | None = None):
         tgt_set, tgt_list = get_target_chroms(target_split)
+        if ledger is not None:
+            ledger.record_input_before_read(chain_gz, "liftover_chain_hg19_to_hg38")
         blocks_by_c: dict[str, list[tuple[int, int, str, int, int, int]]] = defaultdict(list)
         seen_c = set()
         with gzip.open(chain_gz, "rt", encoding="ascii", errors="ignore") as fh:
@@ -431,7 +618,7 @@ class FastChainLiftOverSplit:
                         keep_chain = False
 
         if ledger is not None:
-            ledger.record_input(chain_gz, "liftover_chain_hg19_to_hg38", seen_c)
+            ledger.update_input_chroms(chain_gz, seen_c)
 
         self.chrom_list = list(tgt_list)
         self.c_to_i = {c: i for i, c in enumerate(self.chrom_list)}
