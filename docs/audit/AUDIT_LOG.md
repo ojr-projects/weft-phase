@@ -900,3 +900,127 @@ Steers 21–23 and 28 block opening `VAL_DEV` at all. Steers 24–27 block the n
 - `VAL_DEV` and `VAULT_FINAL`: sealed, untouched as far as read.
 - The auditor has not edited `AUDIT_STATE.md` or any pipeline file, has rerun no pipeline script, and has committed nothing. New auditor file: `docs/audit/pass8_null_pooled_check.py`.
 - Next audit: `AUDIT 2` (`VAL_DEV` replication), beginning with verification of the Steer 28 amendment and of Steer 26.
+
+---
+
+## Pass 9 — `AUDIT 2` (`VAL_DEV` single-shot replication), commit `766b81a` (2026-12-04)
+
+**Verdict.** The reported outcome stands: 10 of 12 Tier-1 arms and 3 of 9 Tier-2 arms meet the registered rule, and the two Tier-1 failures (`HIV1_293T_WT`, `cfDNA_Mono_160_175_Midpoint`) are withdrawn without rescue. No frozen file was modified and there is no evidence that `VAULT_FINAL` was touched. However, the committed material does not prove the three process claims the handoff makes ("executed once, zero re-runs", "0 `VAULT_FINAL` chromosomes read", "pre-registration before any `VAL_DEV` read"), and several statements in the handoff go beyond the results. `AUDIT 2` is accepted as a replication result with those limits recorded. **`AUDIT 3` (`VAULT_FINAL` unseal) is NOT cleared** until Steers 31 and 32 are closed and O.J.R. authorises.
+
+### Scope declaration
+
+- Read by me in full: `docs/audit/HANDOFF_AUDIT_2.md`, `docs/AUDIT2_PREREGISTRATION.md` (at `f718b07`), `results/audit2_valdev_run_log.txt`, `results/fig_audit2_valdev_replication.png`, `results/fig_audit2_valdev_curves.png`.
+- Delegated to three opus-class agents (read-only; their reports are model output and are marked as such below):
+  - Agent A (code): `pilot/audit2_stage_valdev.py`, `pilot/audit2_valdev_core.py`, `pilot/audit2_valdev_runner.py` in full, and the matching frozen DEV code paths in part; git and bytecode inspection.
+  - Agent B (verdict recomputation from `results/audit2_valdev_track{1,2,3_f2,4}.json`, `audit2_valdev_summary.json` and the frozen DEV JSONs). **This agent was stopped by the model provider's safeguards before finishing. Its report arrived truncated and was not reviewed. I did not redo its work. Every item below that rests on it is marked "(Agent B, unreviewed)".**
+  - Agent C (seal and provenance): `results/audit2_valdev_input_manifest.json` (all 97 rows), `results/audit2_valdev_dyads_qc.json`, the staging script, parts of runner/core, the `f718b07..766b81a` diffs of `AUDIT_STATE.md` and `LAB_NOTEBOOK.md`, file times and hashes.
+- Not read by me: the three `audit2_*` scripts, the five result JSONs, the manifest, the QC JSON, `LAB_NOTEBOOK.md`, `AUDIT_STATE.md` beyond its head. Not read by anyone: `docs/META_PLAN.md`, `dsp_core.py` internals (`s1_coeffs`, `narrowband_metrics`), frozen figure code.
+- Data: no `VAULT_FINAL` chromosome data was read. No new statistic was computed on `VAL_DEV` event data. Agent C took a chromosome census of the staged `VAL_DEV` dyad table and hashed 84 local inputs.
+- The EC2 machine (Track 4, and apparently the dyad staging) cannot be inspected at all.
+
+### Prior steers
+
+- **Steer 28 `[BLOCKING]` — `VERIFIED_CLOSED` with two defects carried into Steer 32.**
+  - `git diff 0cce49b..f718b07 -- pilot results` is empty; the pre-registration is unchanged since `f718b07`.
+  - Items (a), (b), (c), (d), (f), (g) are present as required.
+  - (e) partial: the cfDNA region rule was not written down. The runner hard-codes windows chosen after the pre-registration (chr4/6/12/18 at 20–40 Mb, chr14 at 25–45 Mb, chr21 at 15–45 Mb; 130 Mb). No sign of outcome selection, but not pre-specified.
+  - (e) wrong accession: the pre-registration names bigWig `GSM8968597`. That accession appears nowhere else in the repo. DEV and `VAL_DEV` both used `GSM8968767` and `GSM8968768`.
+  - (h) not met as written: see Steer 31.
+- **Steer 26 `[BLOCKING]` (Track 3 claim) — still OPEN**, explicitly deferred by the builder. No Track 3 claim is carried forward, so this does not affect the `AUDIT 2` result. It must close before any release text mentions Track 3.
+- **Steer 30 `[WORDING]` — still OPEN** (docstrings deferred; items d, e, j not yet in the handoff).
+
+### Frozen code and seal
+
+- `git diff 0cce49b..766b81a -- pilot results splits` shows 13 added files and none modified (Agents A and C, independently). Blob hashes of the frozen scripts are identical at both commits.
+- The runner imports most estimators from the frozen files. The shift null, liftOver, and the A1/A2 drivers for each track are re-implemented copies, not calls. Agent A compared each copy with its original and found no changed threshold, band, radius, shift range, block size, cap, mask, control scheme, k-mer order or bootstrap unit. Agent C's AST diff of the null cache and liftOver agrees. There is no committed parity test of the copies on DEV.
+- Differences from the frozen DEV run that are real but do not change a verdict:
+  - random seeds differ for Tracks 1–3 and for two Track 4 caches;
+  - the dyad score threshold is the pooled median of the split, which gives 3.03 on `VAL_DEV` against 3.74 on DEV (same rule, different cut; derived from scores, not outcomes);
+  - `A_rot` is projected on the registered 0°/180° axis; DEV projected on the A1 phase. Both versions were computed and every Tier-1 arm passes on either;
+  - Track 3 drops a descriptive shift null and some minimum-N guards.
+- Guards: every per-chromosome reader has the vault / `VAL_DEV` guard as its first statement. Whole-genome files are streamed and vault rows are dropped at the guard, as on DEV.
+- Staged `VAL_DEV` dyad table: only chr4, 6, 12, 14, 18, 21 (627,865 rows); hash matches the QC JSON. The −1 bp shift is hard-coded before the symmetry check, not selected from it.
+- All 84 local manifest entries re-hash to the recorded values.
+
+### Results against the registered rule
+
+- From the run log (read by me): each of the 12 Tier-1 lines and 9 Tier-2 lines is consistent with the handoff verdict under criteria (i)–(v).
+- Recomputation from the per-track JSONs reproduces all 21 verdicts and the bonus-arm failure, and the DEV reference values match the frozen DEV JSONs (Agent B, unreviewed).
+- The evaluator implements the criteria as registered, reads DEV values from the frozen JSONs, and skips no criterion for any gating arm (Agent A).
+- Both figures were inspected. They agree with the tables: the ten passing Tier-1 arms sit inside the ±30° band and the 0.5×–2× band; `HIV1_293T_WT` shows a visible amplitude drop (0.66×).
+
+### Findings
+
+1. **Process claims not supported by the committed evidence.**
+   - The runner, core and staging scripts were run uncommitted. The run log's `HEAD=f718b07` does not identify the code that ran. The runner was last edited 20 s before the first run.
+   - The runner was edited again at 15:31 and `--summarize` was re-run; the log ends at 15:24 and does not record this. Cached bytecode from 15:12 shows only the figure function changed, so the verdicts are very likely the same. "Zero re-runs" is still not accurate as written.
+   - The per-machine manifests were deleted before the commit. Only the merged manifest survives.
+   - The run log is an assembled, sanitised composite (three "PART" banners not printed by the runner, no stderr). The EC2 part records no code hash. Nothing ties `audit2_valdev_track4.json` to the committed code.
+   - The dyad staging appears to have run off the local machine: the bigWigs it requires are not on this machine, and the table and its QC file appeared 0.4 s apart (Agent C, inference). This is not disclosed, the staging output is not in the log, and the bigWigs are not in the manifest.
+   - Seven Track 4 inputs exist only on EC2 and cannot be checked.
+   - The repeat-mask and tandem-repeat files differ in hash between the two machines. "Gzip header timestamp" is plausible but no decompressed hash is recorded, so it is unverified. Tracks 1–3 and Track 4 therefore used mask files not shown to be identical.
+   - Net: no evidence of a second analysis run or of an early `VAL_DEV` read, and none can be excluded.
+2. **Vault counters are checks that cannot fail.** `vault_final_chroms_processed` is filled after the guard has dropped vault rows, and the manifest and QC totals are literal `0`. "0 `VAULT_FINAL` chromosomes read" should read "vault rows were skipped at the guard in every reader"; whole-genome files were streamed through them.
+3. **F1 is reported inconsistently and the flag is not meaningful.** The summary sets `antiphase_falsification_recurs: true` for `SBS2` because its A1 phase (+87.5°, p = 0.544) falls 2.5° on the OUT side of the class boundary while A2 is at +158° (p = 0.034, `R_nb` 1.59). A null A1 has no sign. The DEV anti-phase `A_rot` did not recur (`+0.071 [−0.047, +0.185]`). `SBS13` gives no trigger. Accurate statement: anti-phase did not recur; A1 detects no 10-bp signal for APOBEC on `VAL_DEV`; F1 is indeterminate.
+4. **The naked PFV control is not null in A2.** Naked PFV on `VAL_DEV`: A2 p = 0.004, `R_nb` 3.6, phase +170.5° (same IN phase as the cellular arm), amplitude 0.026 against 0.009 on DEV. The paired contrast still passes by a wide margin (lower bound of the `A_rot` difference +0.96). Naked A1 has p = 0.048 and fails only on `R_nb` = 0.70. "Naked null" and "A1 cleanly rejects BOTH naked controls" overstate this. The supported claim is "cellular far exceeds naked". Additional detail (amplitude ratio 2.85× with non-overlapping intervals; naked CPD `A_rot` interval excluding zero in the opposite direction) is from Agent B, unreviewed.
+5. **The 1000G germline arm passes an A1-only rule.** It meets the registered Tier-2 rule (p = 0.001, `R_nb` 3.47, 177.3°). Its A2 on HeLa dyads is null (`R_nb` 0.8, p = 0.318, phase +138.8°). It shows a sequence-level IN-phase periodicity around rare non-CpG variants against matched controls. It shows nothing about position relative to nucleosome dyads. The effect also shrank from DEV (z 4.9 → 3.4, `R_nb` 9.6 → 3.5), as expected for the best of 16 DEV cells. Listing it among "13 replicated arms" beside A2 arms overstates it.
+6. **Two handoff numbers have no source (Agent B, unreviewed).** `MLV_K562_WT` `A_rot` lower bound is given as +1.351; the JSON value is reported as 1.278. `cfDNA_Short` is given as +0.451; the JSON value is reported as 0.436. Both arms pass either way.
+7. **Track 3 A1 p-values (Agent B, unreviewed).** The A1 p is a maximum over the 13 ON-band frequencies while z is at f0 only, so `SPI1` shows z = 1.1 with p = 0.001 and passes the A1 joint gate with no f0 signal. F2 is decided on A2 and is unaffected (0 of 3, 0 of 5). This belongs with Steer 26.
+8. **A1 joint gate not reported for Tier-2 arms** in the handoff table, though the pre-registration says "reported for every arm".
+9. **F2 and F3 are reported correctly.** No TF replicates. Naked 6-4PP recurs as an A2 hit (`R_nb` 11.3, p = 0.001) with A1 null, so the "consistent with" rule for A2 without a naked control is now fixed.
+
+### New steers
+
+- **Steer 31 `[BLOCKING]` — Provenance record for `AUDIT 2`, and a provenance procedure for `AUDIT 3`.**
+  - For `AUDIT 2` (document only; do not re-run anything on `VAL_DEV`): correct the handoff, `AUDIT_STATE.md` and notebook to state (a) the scripts were uncommitted at run time; (b) the summarizer was re-run at 15:31 after a figure-code edit; (c) where and when the dyad staging ran, with its stdout if it still exists; (d) the per-machine manifests were deleted (restore them if they still exist); (e) the vault counters are constants; (f) the manifest omits the bigWigs, mouse inputs and signature tables. Record decompressed SHA256 of the two repeat files on both machines if the EC2 copies still exist.
+  - For `AUDIT 3`: the runner, staging and evaluator code must be committed before any `VAULT_FINAL` read, and the pre-registration must name that commit. Each machine must write, at run time, the commit hash, a hash of every script, a hash of every input and a hash of every output, into a raw unedited log that is committed as-is (a sanitised copy may be added beside it). No file under `pilot/` or `results/` may change between the run and the commit. Plot code must be a separate script so figures can be redone without touching the runner. All staging must be logged the same way.
+- **Steer 32 `[BLOCKING]` — `AUDIT 3` pre-registration must fix every choice that `AUDIT 2` left open.** Commit it before any `VAULT_FINAL` read. It must state:
+  - the correct bigWig accessions;
+  - the dyad threshold rule (pooled median within the split, as on DEV and `VAL_DEV`);
+  - the cfDNA region rule in coordinates;
+  - the seeds;
+  - the `A_rot` axis (registered 0°/180°);
+  - the reference values for criteria (iii) and (v) (DEV, `VAL_DEV`, or both) per arm;
+  - the 1000G cell (chromosomes, M, cap) and that it is an A1-only, sequence-level claim;
+  - that F1 is dropped or redefined so it cannot be triggered by a non-significant A1 phase;
+  - a rule for the paired arms' naked A2 (report naked A2 p, `R_nb` and amplitude; the claim is the paired difference);
+  - a parity test of every re-implemented function against its frozen original on DEV, committed with its output.
+  - Only the 13 arms proposed in handoff §6 may be carried; no withdrawn arm returns.
+- **Steer 33 `[WORDING]` — Correct the handoff and state file.**
+  - (a) F1: replace the "Transparency Note" with the statement in finding 3, and reconcile the summary flag.
+  - (b) Replace "Naked null" and "A1 cleanly rejects BOTH naked controls" with the numbers in finding 4.
+  - (c) Describe the 1000G arm as in finding 5 and separate it from the A2 arms in the carried-forward list.
+  - (d) Check and correct the two `A_rot` values in finding 6.
+  - (e) Add the A1 joint-gate result for Tier-2 arms.
+  - (f) Replace "0 `VAULT_FINAL` chromosomes read" and "executed ONCE (frozen, zero re-runs)" with what the evidence supports.
+  - (g) Fix |Δφ| rounding (`SBS7a` 2.2°, `SBS17a` 6.8°, `SBS17b` 0.5°) and the "ZERO hard-coded numbers" docstring (figure captions hard-code N, φ and the size ratio).
+- **Steer 34 `[WORDING]` — Add to Steer 26.** Report A1 `p_f0` and the peak period beside the band-maximum p for Track 3, on DEV and `VAL_DEV`, and do not describe a band-edge maximum as an f0 hit. Builder to confirm or refute finding 7 from the JSONs.
+
+### Sign-off
+
+- `AUDIT 2` result accepted: Tier 1 10/12, Tier 2 3/9, F2 no replication, F3 recurs, F1 indeterminate.
+- The per-JSON recomputation behind that acceptance comes from an agent report that was cut off and not reviewed. O.J.R. may wish to have it repeated.
+- Single-shot execution, ordering against the pre-registration, and the EC2 run are accepted on the builder's statement plus the absence of contrary evidence. They are not independently proven.
+- `VAULT_FINAL`: no evidence of any read. Remains sealed.
+- `AUDIT 3` not cleared. Required first: Steers 31 and 32 closed and verified; O.J.R. authorisation. Steers 26, 30, 33, 34 must close before release text.
+
+### Stipulation-S1 plot pointers for O.J.R.
+
+- `results/fig_audit2_valdev_curves.png`
+  - Panel A: `SBS7a` (OUT) and `SBS17b` (IN) `VAL_DEV` curves lie on the DEV curves peak for peak, in opposite phase. Aligns.
+  - Panel B: PFV cellular shows the ±36 bp spikes and 10-bp ripple on both splits; naked PFV is nearly flat but not zero. `HIV1_293T_WT` is irregular, matching its failure on `R_nb`.
+  - Panel C: cellular CPD and GM12878 ripple at the OUT phase; the purple naked 6-4PP curve also ripples (F3). The curves are noisy and sit on a broad hump; judge the ripple, not the hump.
+  - Panel D: cfDNA short 5′ ends align with DEV. The mono-midpoint curve is dominated by a broad central peak with little 10-bp ripple, matching its failure.
+- `results/fig_audit2_valdev_replication.png`
+  - Panel A: phase agreement, all gating arms inside ±30°.
+  - Panel B: amplitude agreement; `HIV1_293T_WT` and `PFV` sit furthest below the 1:1 line.
+  - Panel C: scoreboard. Note it plots amplitude, while both Tier-1 failures are on `R_nb` / `Δ_nb`, which the bars do not show.
+- No plot exists for the 1000G arm, the F1 arms or the F2 TFs on `VAL_DEV`. Any align / not-align statement about those rests on numbers only.
+
+### State after this pass
+
+- Closed: Steer 28.
+- Open `[BLOCKING]`: 26 (Track 3 claim), 31, 32.
+- Open `[WORDING]`: 30, 33, 34.
+- `VAL_DEV`: executed. `VAULT_FINAL`: sealed.
+- Next audit: verification of Steers 31–33 and of the `AUDIT 3` pre-registration, before any `VAULT_FINAL` read.

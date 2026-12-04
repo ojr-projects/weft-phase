@@ -1,0 +1,48 @@
+{
+  "test": "STEER_32_AUDIT3_DEV_PARITY_TEST_VS_FROZEN_0CCE49B",
+  "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL strictly sealed)",
+  "all_checks_passed": true,
+  "runtime_sec": 332.7,
+  "checks": {
+    "fasta_masks_dyads_exact": true,
+    "n_dyads_dev": 1227165,
+    "fast_liftover_5000_exact": {
+      "passed": true,
+      "n_lifted": 4863
+    },
+    "dyad_ww_ctx64_4mer_exact": {
+      "passed": true,
+      "ww_max_abs_diff": 0.0,
+      "ctx64_max_abs_diff": 0,
+      "m4_exact": true
+    },
+    "exact_oe_shift_cache_k3_and_k4half_exact": {
+      "passed": true,
+      "B_k3": 286,
+      "B_k4half": 286
+    },
+    "track1_sbs17b_a1_and_a2_exact": {
+      "passed": true,
+      "a1_rank12_identical": true,
+      "a2_r_obs_max_abs_diff": 0.0,
+      "a2_R_nb": 25.559,
+      "a2_amp_f0": 0.3717,
+      "a2_phi_deg": 178.5,
+      "a2_p_FWER": 0.001
+    },
+    "track2_pfv_load_a1_a2_exact": {
+      "passed": true,
+      "a1_identical": true,
+      "a2_r_obs_max_abs_diff": 0.0,
+      "a2_R_nb": 6.034,
+      "a2_amp_f0": 0.2782,
+      "a2_p_FWER": 0.001,
+      "shl35_excess": 2.578
+    },
+    "track4_filter_thin_and_a1_exact": {
+      "passed": true,
+      "n_thinned": 33702,
+      "a1_identical": true
+    }
+  }
+}
