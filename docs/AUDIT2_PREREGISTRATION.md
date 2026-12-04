@@ -1,102 +1,100 @@
-# `AUDIT 2` (`VAL_DEV`) Confirmatory Pre-Registration — `WEFT-Phase`
+# `AUDIT 2` (`VAL_DEV`) Confirmatory Pre-Registration — `WEFT-Phase` (Steer 28 Amended)
 
-> **Governance Lock (Steer 28 `[BLOCKING]`):** Committed **strictly BEFORE any `VAL_DEV` chromosome read, download, or dyad-table staging**.
-> **Authorization Gate:** Staging `VAL_DEV` dyad tables (`human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz`, etc.) is itself a `VAL_DEV` read and **MUST NOT begin** until (1) Claude Fable verifies Pass 8 (Steers 21–29) and (2) **O.J.R. explicitly authorizes opening `VAL_DEV`**.
-> **Single-Run Rule:** Every arm listed below is executed **exactly ONCE** on `VAL_DEV` (`chr4, chr6, chr12, chr14, chr18, chr21`; `728,422,829 bp`, exact ratio `0.4953 × DEV`) using the frozen code commit below, with **zero re-tuning, zero threshold changes, zero control-scheme edits, and zero post-hoc arm promotion**.
+> **Governance Lock (Steer 28 `[BLOCKING]` — Amended Per Pass 8 `(a)–(h)`):** Committed **strictly BEFORE any `VAL_DEV` chromosome read, download, or dyad-table staging**, with **`git diff 0cce49b..<this commit> -- pilot results` verified EMPTY**.
+> **Authorization Gate:** Authorized by **O.J.R.** on 2026-12-04 after Claude Fable Pass 8 (`docs/audit/AUDIT_LOG.md` lines 741–902) conditionally cleared `0cce49b` for `AUDIT 2` pending this document-only amendment.
+> **Single-Run Rule:** Every arm listed below is executed **exactly ONCE** on `VAL_DEV` (`chr4, chr6, chr12, chr14, chr18, chr21`; `728,422,829 bp`, exact ratio `0.4953 × DEV`) by a dedicated read-only `VAL_DEV` runner calling the frozen `0cce49b` functions, with **zero re-tuning, zero threshold changes, zero control-scheme edits, and zero post-hoc arm promotion**.
 > **Vault Seal:** `VAULT_FINAL` (`chr2, chr8, chr10, chr16, chr20`) remains physically sealed and untouched throughout `AUDIT 2`.
 
 ---
 
-## 1. Frozen Code & Post-Steer-21–23 Statistic Specification
+## 1. Frozen Code, Exact Runner Choices (`Steer 28e, h`) & Post-Steer-21–23 Statistic Specification
 
-- **Frozen Code Commit Hash (`DEV` Verified Baseline):** `0cce49b` (`0cce49bb8092f860fb1d359a16c46ffc4e81367d`) *(locked in the immediately preceding code/results commit; zero code edits permitted between Pass 8 verification and `VAL_DEV` execution except adding the read-only `VAL_DEV` runner that calls these exact frozen functions).*
-- **Shared Core & Track Scripts Frozen:**
-  - `pilot/sandbox_phase_mc.py` (`ExactOEShiftNullCache`, `filter_dyads_whole_window`, `circular_phase_ci_deg`, `compare_paired_cell_vs_naked_a1`, `compare_paired_cell_vs_naked_a2`, derived `DPSS0_COS_NORM_146 = 5.729740` and `DPSS0_COS_NORM_147 = 5.748470`)
-  - `pilot/cp1_g1a_claimA_somatic.py` (`run_a2_overlay` with exact `O_perm / E_perm` shift null)
-  - `pilot/sandbox_v01_pancancer_atlas.py` (Track 1 `A1` with mask-matched local controls + both all-DEV 100% map-free & disjoint off-dyad `A1`, exact `O_perm / E_perm` `A2`)
-  - `pilot/sandbox_v03_retroviral_causal.py` (Track 2 exact `O_perm / E_perm` `A2`, direct `PFV WT vs. Naked` macro-block swap & bootstrap, formal `SHL ±3.5` excess metric & bootstrap CI)
-  - `pilot/sandbox_v04_pioneer_tfs.py` (Track 3 `Bound/Unbound` macro-block swap, empirical `MDE_80`, `PFV_Cellular_WT_PosCtrl`)
-  - `pilot/sandbox_v05_damage_dsb_cfdna_germline.py` & `pilot/sandbox_v05c_germline_1kgp.py` (Track 4 exact `O_perm / E_perm` `A2`, direct `UV_CPD` & `UV_64PP` cellular-vs-naked swap & bootstrap, center-3mer-matched `cfDNA` midpoints, 16-cell Bonferroni germline evaluation)
-- **Universal Mouse Template (Zero Human Map in `A1`):** Kirchhoff rank-12 template fitted **strictly on Mouse `DEV`** (`GSE82127` chemical dyads, never re-fitted on `VAL_DEV`) at the track's frozen central mask radius (`M = 5` bp for Track 1 & germline; `M = 6` bp for Track 4 UV & cfDNA; `M = 12` bp for Track 2 integrases; `M = 15` bp for Track 3 TFs).
-- **Whole-147bp Validity & Coordinate Scope:** All results apply strictly to unique, non-repeat, non-TRF `hg38` DNA (`umap k50 == 1.0`, `~rmsk`, `~TRF`; ~`56.2%` of `DEV` autosome bases removed by base mask and `69.2%` removed by whole-147bp mask). Both events/controls AND `GSE296340` (`-1 bp` symmetry-corrected) dyads are filtered by the exact same whole-147bp mask (`Steer 22b`).
-- **A1 Statistic Version (Post-Steers 21 & 23):**
-  - Event-minus-control paired differences on mask-matched local controls (`±500 bp, ≥200 bp` away; unused local `TTAA` for `piggyBat`; `±2.5 kb, ≥500 bp` score-matched for Track 3).
-  - Cluster-preserving permutation null (`1,000` donor sign-flips in Track 1; `1,000` 10-kb macro-block flips/swaps in Tracks 2–4).
-  - **Joint A1 Gate:** `p_FWER <= 0.05 AND R_nb >= 2.0` (with single-frequency `p_f0`, `snr_z_f0`, `φ̂_A1`, and 1,000-resample circular bootstrap 95% CI reported at the same frequency `f0 = 1/10.3 bp⁻¹`).
-  - Real-genome `DEV` pseudo-event calibration (`results/sandbox_v07_null_and_power_audit.json`, 200 disjoint replicates per design): `A1` joint-gate false-positive rate `= 0.010–0.035` across all 7 tested designs.
-- **A2 Statistic Version (Post-Steers 21, 22 & 23):**
-  - Context-normalized rate `r(d) = O(d) / E(d)` (`3-mer` in Track 1, `4-mer` in Tracks 2 & 4, `Bound/Unbound` ratio in Track 3) on whole-147bp-masked `GSE296340` (`-1 bp`) `VAL_DEV` dyads.
-  - **Exact `O_perm / E_perm` Block-Shift Null (`1,000` perms):** Every permuted vector passes through the exact same `k`-mer expectation `E_perm[r]` via `ExactOEShiftNullCache` (`5 Mb` super-blocks × `K = 16` shifts in `±[250, 500] bp`). Real-genome `DEV` pseudo-event calibration (`200` disjoint reps): `p_FWER <= 0.05` rejection rate `= 0.035`, joint rejection `= 0.025`.
-  - Phase scoring: **1-bit sign agreement** (`Minor-OUT`: `|φ| < 90°` vs. `Minor-IN`: `|φ| >= 90°`) plus circular bootstrap 95% CIs on both `φ̂_A1` and `φ̂_A2`; `"p < 0.001"` reported whenever the `1,000`-perm floor (`1/1001`) is hit.
-- **Direct Paired Cellular vs. Naked Contrast (`Steer 22d`):** Variance-stabilized 10-kb macro-block label-swap permutation (`1,000` perms) + `1,000` macro-block bootstrap 95% CI on `A1` amplitude difference, `A2` relative amplitude difference, and `A2 A_rot` difference.
+- **Frozen Code Commit Hash (`DEV` Verified Baseline):** `0cce49b` (`0cce49bb8092f860fb1d359a16c46ffc4e81367d`). Zero files under `pilot/` (existing frozen scripts) or `results/` (`DEV` outputs) are modified between `0cce49b` and `AUDIT 2`.
+- **Shared Core & Track Scripts Frozen (`0cce49b`):**
+  - `pilot/sandbox_phase_mc.py` (`ExactOEShiftNullCache`, `filter_dyads_whole_window`, `circular_phase_ci_deg`, `compare_paired_cell_vs_naked_a1`, `compare_paired_cell_vs_naked_a2`, derived `DPSS0_COS_NORM_146 = 5.729740` and `DPSS0_COS_NORM_147 = 5.748470`).
+  - `pilot/cp1_g1a_claimA_somatic.py` (`run_a2_overlay` using `ExactOEShiftNullCache`).
+  - `pilot/sandbox_v01_pancancer_atlas.py`, `pilot/sandbox_v03_retroviral_causal.py`, `pilot/sandbox_v04_pioneer_tfs.py`, `pilot/sandbox_v05_damage_dsb_cfdna_germline.py`, `pilot/sandbox_v05c_germline_1kgp.py`.
+- **Null Implementations Across Tracks (`Steer 28d`):**
+  - `cp1_g1a`, `v0.1`, `v0.3`, `v0.5`, and `v0.5c` use the **expectation-normalised displacement null** (`ExactOEShiftNullCache`: `5 Mb` super-blocks in `cp1_g1a/v0.1/v0.3/v0.5`, `1 Mb` super-blocks in `v0.5c`; `K = 16` shifts in `±[250, 500] bp`, passing every permuted count vector through shifted-dyad `k`-mer expectation `E_perm[r]`).
+  - `v0.4` (`Track 3`) does **not** use `ExactOEShiftNullCache`; it uses its own variance-stabilized 10-kb macro-block `Bound ↔ Unbound` label-swap permutation passing every permuted `Pb / Pu` through the identical ratio normalization.
+  - `v0.6` (not part of `AUDIT 2`) uses its own 200-shift `O_perm / E_perm_k` null at `k = 3, 5, 7`.
+- **Locked `VAL_DEV` Runner & Staging Choices (`Steer 28e`):**
+  1. **Target `VAL_DEV` Chromosomes:** Strictly `{"chr4", "chr6", "chr12", "chr14", "chr18", "chr21"}` (`728,422,829 bp`). Every parser and loop guards with `if is_vault_final("human", c) or c not in VAL_DEV_SETS["human"]: continue` as its first statement.
+  2. **`VAL_DEV` Human Chemical Dyads Staging:** `data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz` is staged directly from the exact same `GSE296340` interphase bigWig (`GSM8968597` / `cp0_g03_dyads_and_acf.py` peak-calling path), with the identical **`-1 bp` coordinate symmetry correction**, identical **whole-147bp validity mask** (`umap k50 == 1.0`, `~rmsk`, `~TRF`), and identical **`D_min = 200 bp` spacing** as `DEV`. Dyad `0°/180°` WW-SS symmetry and SHA256 hash are logged in `results/audit2_valdev_input_manifest.json`.
+  3. **Universal Mouse Template (Zero Human Map in `A1`):** Kirchhoff rank-12 templates (`M = 5, 6, 12, 15 bp`) are fitted **strictly on Mouse `DEV`** (`mm9_dev.fa.gz` + `mouse_gse82127_chem_dev_matched_dyads/ctrls`), never on `VAL_DEV` or human data.
+  4. **Track 4 `cfDNA` (`EE86275.hg38.frag.tsv.bgz`):** Queried via `tabix` strictly on the six `VAL_DEV` chromosomes (`chr4, chr6, chr12, chr14, chr18, chr21`), using the identical `100–150 bp` 5′-end and `160–175 bp` center-3mer-matched midpoint rules as `v0.5`.
+  5. **Track 4 `1000G` Germline (Tier-2 Arm #8 ONLY):** Uses the two `VAL_DEV` NYGC 30× phased VCFs matching `DEV`'s 2-chromosome (`chr19+chr22`) scope: `1kGP_high_coverage_Illumina.chr18.filtered.SNV_INDEL_SV_phased_panel.vcf.gz` and `1kGP_high_coverage_Illumina.chr21.filtered.SNV_INDEL_SV_phased_panel.vcf.gz` (`127.1 Mb`), evaluating ONLY the single pre-registered cell (`Rare_AC2_5_nonCpG`, rank-12 `A1 M5`, frozen cap `max_n_a1 = 80,000`).
+  6. **Off-Machine Provenance & Seal Verification (`Steer 28h`):** For any arm run off the local workstation (AWS EC2), we commit **`results/audit2_valdev_input_manifest.json`** (listing every input file, byte size, SHA256 hash, and chromosome audit confirming zero `VAULT_FINAL` chromosomes read) AND **`results/audit2_valdev_run_log.txt`** (complete stdout/stderr run log with timestamps and commit hash).
+- **Whole-147bp Validity & Scope:** Unique, non-repeat, non-TRF `hg38` DNA (`~56.2%` of `DEV` autosome bases removed by base mask; `69.2%` removed by whole-147bp mask).
+- **Real-Genome Null Calibration (`DEV`):** `sandbox_v07_null_and_power_audit.json` (`200` disjoint replicates of `454–694` `A1` / `240` `A2` events: `A1` joint `0.010–0.035`, `A2` `0.035`) plus Claude Fable's independent high-`N` pooled check (`docs/audit/pass8_null_pooled_check.py`, `N = 104,079–416,317` `A1` pairs / `35,774–144,189` `A2` events: max `A1 z = 1.19`, smallest `p = 0.16`; pooled `A2 p = 0.95`, amp `0.0006–0.0008`).
 
 ---
 
 ## 2. Binding Pass Rule for Confirmatory Arms (Single Run, Zero Re-Tuning)
 
 Every confirmatory Tier-1 arm (and any Tier-2 arm tested for replication) MUST clear **ALL FOUR** numeric criteria plus the amplitude consistency check on `VAL_DEV` in a single pre-registered run:
-1. **(i) Corrected Null Significance:** `A2` exact `O_perm/E_perm` shift `p_FWER <= 0.05` (or paired cellular-vs-naked swap `p_FWER <= 0.05` for paired contrast arms).
+1. **(i) Corrected Null Significance:** `A2` expectation-normalised displacement shift `p_FWER <= 0.05` (or paired cellular-vs-naked swap `p_FWER <= 0.05` for paired contrast arms).
 2. **(ii) Narrowband Specificity:** `R_nb >= 2.0` AND cluster-bootstrap 95% lower bound of `Δ_nb > 0`.
-3. **(iii) Phase Sign & Agreement:** `VAL_DEV` `A2` phase sign (`0°` OUT vs. `180°` IN) matches the pre-registered `DEV` sign AND `|φ̂_VAL_DEV - φ̂_DEV| <= 30°` (and `A1 ↔ A2` sign matches).
-4. **(iv) Directed Rotational Projection:** Cluster-bootstrap 95% lower bound of `A_rot > 0` in the pre-registered `DEV` direction (for paired cellular-vs-naked arms, 95% lower bound of `A_rot_cell - A_rot_naked > 0` and `A1` `amp_cell - amp_naked > 0`, with naked `A1` remaining non-significant under the joint gate).
-5. **(v) Amplitude Consistency (Fable Pass 7 Proposal, Adopted):** `VAL_DEV` relative cosine amplitude `amp_f0` lies within a **factor of 2** of the `DEV` amplitude (`0.5 × amp_DEV <= amp_VAL_DEV <= 2.0 × amp_DEV`).
+3. **(iii) Phase Sign & Agreement (`Steer 28f`):** `VAL_DEV` `A2` phase sign (`0°` OUT vs. `180°` IN) matches the pre-registered `DEV` sign, `|φ̂_VAL_DEV - φ̂_DEV| <= 30°`, AND `A1 ↔ A2` sign matches. **Plainly stated:** the `A1` joint gate (`p_FWER ≤ 0.05 & R_nb ≥ 2.0`) is **reported for every arm, not required for criterion (iii)** (noting that on `DEV` all 5 HIV arms fail the `A1` joint gate at `M = 12` bp while passing at `M = 15` bp).
+4. **(iv) Directed Rotational Projection:** Cluster-bootstrap 95% lower bound of `A_rot > 0` (in raw `S1` units; `amp_f0` is normalized by `DPSS0_COS_NORM`) in the pre-registered `DEV` direction; for paired cellular-vs-naked arms, 95% lower bound of `A_rot_cell - A_rot_naked > 0` and `A1` `amp_cell - amp_naked > 0`, with naked `A1` non-significant under the joint gate.
+5. **(v) Amplitude Consistency (Fable Pass 7 Proposal, Adopted):** `VAL_DEV` relative cosine amplitude `amp_f0` lies within a **factor of 2** of `DEV` `amp_f0` (`0.5 × amp_DEV <= amp_VAL_DEV <= 2.0 × amp_DEV`).
 
-*Note on Power Calibration:* Expected `VAL_DEV` sample sizes scale by the exact `hg38` autosome length ratio `VAL_DEV / DEV = 728,422,829 / 1,470,666,594 = 0.4953` (`splits/human_chrom_splits.tsv`). Empirical power per arm is anchored directly to the injected 10.3-bp real-genome power grid in `results/sandbox_v07_null_and_power_audit.json` using the exact registered `R_nb = max_ON / max_SB` formula (`A2` `power_joint_all4`: `amp=0.02`: `N=10k→6.5%, 20k→12.5%, 50k→43.5%, 100k→85.5%, 200k→97.5%`; `amp=0.05`: `N=5k→26.5%, 10k→70.0%, 20k→88.5%, 50k+→100%`; `amp=0.10`: `N=2k→45.5%, 5k→85.0%, 10k+→100%`).
+*Important Power Caveat (`Steer 28a`):* Expected `VAL_DEV` sample sizes scale by `VAL_DEV / DEV = 728,422,829 / 1,470,666,594 = 0.4953`. The `v0.7` `A2` power grid (`results/sandbox_v07_null_and_power_audit.json`) is a **synthetic multinomial upper bound** on a smooth baseline that **omits both the `Δ_nb` cluster-bootstrap lower-bound criterion and the factor-of-2 amplitude rule** (and lacks broadband sideband power present in real profiles such as `HIV1_293T_WT`), while the `v0.7` `A1` power grid is an **analytic Gaussian simulation**. Each arm's actual `DEV` `R_nb` and `Δ_nb` bootstrap lower bound are therefore tabulated alongside its upper-bound power below so criterion `(ii)` risk is completely transparent.
 
 ---
 
 ## 3. Tier 1 — Confirmatory Arms (12 Arms; Failure Withdraws Claim for That Arm)
 
-*(Exact arm list from Claude Fable Pass 7 Specification, `docs/audit/AUDIT_LOG.md` lines 688–706; `SBS7a+7b` excluded because non-independent of `SBS7a`; `cfDNA` explicitly restricted to across-chromosome replication within 1 healthy individual `IH02`.)*
+*(Exact Pass 7 list, `docs/audit/AUDIT_LOG.md` lines 688–706; `SBS7a+7b` excluded because non-independent of `SBS7a`; `cfDNA` explicitly restricted to across-chromosome replication within 1 healthy individual `IH02`.)*
 
-| # | Track | Arm | Expected Sign | `DEV` A2 `N` | `DEV` Amp / Contrast (`A_rot`) | `E[VAL_DEV A2 N]` (`0.495×`) | Pre-Registered `VAL_DEV` Power |
-|---:|:---:|---|:---:|---:|---|---:|:---:|
-| 1 | 1 | `SBS7a` | `0°` (OUT) | `869,345` | `amp_f0 = 0.168` (`peak = 0.189`, `A_rot = +0.962`) | `~430,600` | **`>99%`** |
-| 2 | 1 | `SBS7d` | `0°` (OUT) | `13,265` | `amp_f0 = 0.211` (`peak = 0.216`, `A_rot = +1.215`) | `~6,570` | **`>99%`** |
-| 3 | 1 | `SBS17a` | `180°` (IN) | `24,951` | `amp_f0 = 0.359` (`A_rot = +2.061`) | `~12,360` | **`>99%`** |
-| 4 | 1 | `SBS17b` | `180°` (IN) | `73,342` | `amp_f0 = 0.371` (`peak = 0.372`, `A_rot = +2.134`) | `~36,330` | **`>99%`** |
-| 5 | 1 | `SBS1` | `0°` (OUT) | `85,418` | `amp_f0 = 0.077` (`peak = 0.088`, `A_rot = +0.430`) | `~42,310` | **`>99%`** |
-| 6 | 2 | `PFV_Cellular_WT` vs. `PFV_InVitro_NakedDNA` | `180°` Cell; Naked null | `12,126` / `204,213` | `A1 diff = +0.391`; `A2 amp_f0 = 0.278 vs 0.009`; `A_rot diff = +1.545` (`CI > 0`) | `~6,006` / `~101,150` | **`>99%`** |
-| 7 | 2 | `MLV_K562_WT` *(cross-cell overlay)* | `180°` (IN) | `13,405` | `amp_f0 = 0.254` (`A_rot = +1.449`) | `~6,640` | **`>99%`** |
-| 8 | 2 | `HIV1_293T_WT` *(cross-cell overlay)* | `180°` (IN) | `41,012` | `amp_f0 = 0.152` (`A_rot = +0.850`) | `~20,310` | **`>99%`** |
-| 9 | 4 | `UV_CPD_Cellular` vs. `NakedDNA` (`GSE119249`) | `0°` Cell; Naked `A1` null | `480,287` / `455,508` | `A1 diff = +0.122`; `A2 amp_f0 = 0.0755 vs 0.0086`; `A_rot diff = +0.480` (`p < 0.001`) | `~237,900` / `~225,600` | **`>99%`** |
-| 10 | 4 | `UV_CPD_GM12878` (`GSE98025`) | `0°` (OUT) | `199,770` | `amp_f0 = 0.051` (`A_rot = +0.285`) | `~98,950` | **`>99%`** |
-| 11 | 4 | `cfDNA_Short_100_150_5pEnd` *(1 donor `IH02`)* | `0°` (OUT) | `105,232` | `amp_f0 = 0.093` (`R_nb = 16.8`, `A_rot = +0.529`) | `~52,120` | **`>99%`** |
-| 12 | 4 | `cfDNA_Mono_160_175_Midpoint` *(1 donor `IH02`, center-matched)* | `180°` (IN) | `84,507` | `amp_f0 = 0.038` (`R_nb = 9.8`, `A_rot = +0.215`) | `~41,860` | **`~90–95%`** |
+| # | Track | Arm | Expected Sign | `DEV` A2 `N` | `DEV` `amp_f0` / Contrast (`A_rot` raw) | `DEV` `R_nb` (`Δ_nb` lo95) | `E[VAL_DEV A2 N]` | Power / Criterion `(ii)` Risk Assessment (`Steer 28a`) |
+|---:|:---:|---|:---:|---:|---|---|---:|---|
+| 1 | 1 | `SBS7a` | `0°` (OUT) | `869,345` | `amp_f0 = 0.168` (`A_rot = +0.962`) | `39.3` (`+1.1083`) | `~430,600` | High (`>99%` synth UB; huge `R_nb` & `Δ_nb` margin) |
+| 2 | 1 | `SBS7d` | `0°` (OUT) | `13,265` | `amp_f0 = 0.211` (`A_rot = +1.215`) | `28.2` (`+1.1548`) | `~6,570` | High (`>99%` synth UB; large `R_nb` & `Δ_nb` margin) |
+| 3 | 1 | `SBS17a` | `180°` (IN) | `24,951` | `amp_f0 = 0.359` (`A_rot = +2.061`) | `34.5` (`+3.5211`) | `~12,360` | High (`>99%` synth UB; large `R_nb` & `Δ_nb` margin) |
+| 4 | 1 | `SBS17b` | `180°` (IN) | `73,342` | `amp_f0 = 0.371` (`A_rot = +2.134`) | `25.0` (`+3.8402`) | `~36,330` | High (`>99%` synth UB; large `R_nb` & `Δ_nb` margin) |
+| 5 | 1 | `SBS1` | `0°` (OUT) | `85,418` | `amp_f0 = 0.077` (`A_rot = +0.430`) | `12.0` (`+0.1706`) | `~42,310` | High (`>99%` synth UB; clear `R_nb` & `Δ_nb` margin) |
+| 6 | 2 | `PFV_Cellular_WT` vs. `PFV_NakedDNA` | `180°` Cell; Naked null | `12,126` / `204,213` | `A1 diff=+0.391`; `A2 amp_f0=0.278 vs 0.009`; `A_rot diff=+1.545` | `6.0` (`+1.7153`) vs `0.2` (`-0.0280`) | `~6,006` / `~101,150` | High (`>99%` synth UB; strong `Δ_nb` margin) |
+| 7 | 2 | `MLV_K562_WT` *(cross-cell)* | `180°` (IN) | `13,405` | `amp_f0 = 0.254` (`A_rot = +1.449`) | `45.2` (`+1.6058`) | `~6,640` | High (`>99%` synth UB; huge `R_nb` & `Δ_nb` margin) |
+| 8 | 2 | `HIV1_293T_WT` *(cross-cell)* | `180°` (IN) | `41,012` | `amp_f0 = 0.152` (`A_rot = +0.850`) | **`2.63`** (`+0.3172`) | `~20,310` | **Moderate / At risk on `(ii)`:** `DEV R_nb = 2.63` vs. threshold `2.0` (broadband sideband shape; synth UB `>99%` overstates real power — may fail `(ii)` at half `N`, which withdraws claim) |
+| 9 | 4 | `UV_CPD_Cellular` vs. `NakedDNA` (`GSE119249`) | `0°` Cell; Naked `A1` null | `480,287` / `455,508` | `A1 diff=+0.122`; `A2 amp_f0=0.0755 vs 0.0086`; `A_rot diff=+0.480` | `112.9` (`+0.1799`) vs `2.4` (`-0.0017`) | `~237,900` / `~225,600` | High (`>99%` synth UB; huge `R_nb` & `Δ_nb` margin) |
+| 10 | 4 | `UV_CPD_GM12878` (`GSE98025`) | `0°` (OUT) | `199,770` | `amp_f0 = 0.051` (`A_rot = +0.285`) | `18.9` (`+0.0574`) | `~98,950` | High (`>99%` synth UB; large `R_nb` & `Δ_nb` margin) |
+| 11 | 4 | `cfDNA_Short_100_150_5pEnd` *(1 donor `IH02`)* | `0°` (OUT) | `105,232` | `amp_f0 = 0.093` (`A_rot = +0.529`) | `16.8` (`+0.2981`) | `~52,120` | High (`>99%` synth UB; large `R_nb` & `Δ_nb` margin) |
+| 12 | 4 | `cfDNA_Mono_160_175_Midpoint` *(1 donor `IH02`, center-matched)* | `180°` (IN) | `84,507` | `amp_f0 = 0.038` (`A_rot = +0.215`) | `9.8` (`+0.0164`) | `~41,860` | High-to-moderate (`~90–95%` synth UB; modest `Δ_nb` lo `+0.0164`) |
 
-*(Caveat for Arms 7, 8, 10, 11, 12 lacking paired naked-DNA controls: `A2` overlay replication is framed strictly as **"consistent with"** nucleosome rotational geometry unless corroborated by a naked-DNA control; `cfDNA` Arms 11–12 test cross-chromosome consistency within 1 healthy plasma sample `IH02`, not across individuals.)*
+*(Arms 7, 8, 10, 11, 12 lack paired naked-DNA controls and are framed strictly as **"consistent with"** nucleosome geometry; `cfDNA` Arms 11–12 test cross-chromosome consistency within 1 individual `IH02`.)*
 
 ---
 
 ## 4. Tier 2 — Registered Lower-Power / Secondary Arms (9 Arms; Report Either Way, No Upgrade Unless All 4 Criteria Pass)
 
-*(Exact arm list from Claude Fable Pass 7 lines 708–713. Note: post-Steer-22a exact `O_perm/E_perm` and whole-147bp-masked dyads confirm `9/19` Track 1 arms pass all 4 registered criteria on `DEV`; `SBS4_LungNonPCAWG`, `SBS40`, `SBS12`, and `SBS4_LiverICGC` pass `(i, iii, iv)` and `R_nb ≥ 2` but still fail criterion `(ii)` because donor-bootstrap `Delta_nb` lower 95% CI `≤ 0`, keeping them in Tier 2 per Pass 7!)*
+*(Exact Pass 7 list, lines 708–713. On `DEV`, `9/19` Track 1 arms pass all 4 criteria; `SBS4_LungNonPCAWG`, `SBS40`, `SBS12`, and `SBS4_LiverICGC` fail `(ii)` because donor-bootstrap `Δ_nb` lower 95% CI `≤ 0`.)*
 
-| # | Track | Arm | Expected Sign | `DEV` Metric (`N`, Amp / Contrast) | `E[VAL_DEV N]` | Pre-Registered `VAL_DEV` Power |
-|---:|:---:|---|:---:|---|---:|:---:|
-| 1 | 1 | `SBS7c` | `0°` (OUT) | `A2 N = 21,758`, `amp_f0 = 0.092` (`peak = 0.096`), `p < 0.001` | `~10,780` | `~95–98%` |
-| 2 | 1 | `SBS18` | `180°` (IN) | `A2 N = 16,550`, `amp_f0 = 0.081`, `p < 0.001` | `~8,200` | `~85–92%` |
-| 3 | 1 | `SBS5` | `180°` (IN) | `A2 N = 308,779`, `amp_f0 = 0.019` (`peak = 0.022`), `p < 0.001` | `~152,900` | `~90%` |
-| 4 | 1 | `SBS4_LungNonPCAWG` | `0°` (OUT) | `A2 N = 36,694`, `amp_f0 = 0.042`, `p < 0.001` *(fails `(ii)` `Δ_nb` lo = `-0.008`)* | `~18,170` | `~70–80%` |
-| 5 | 1 | `SBS40` | `180°` (IN) | `A2 N = 112,333`, `amp_f0 = 0.022` (`peak = 0.026`), `p < 0.001` *(fails `(ii)` `Δ_nb` lo = `-0.008`)* | `~55,640` | `~55–65%` *(underpowered)* |
-| 6 | 1 | `SBS12` | `180°` (IN) | `A2 N = 4,156`, `amp_f0 = 0.099` (`peak = 0.107`), `p = 0.002` *(fails `(ii)` `Δ_nb` lo = `-0.063`)* | `~2,060` | `~45%` *(underpowered)* |
-| 7 | 1 | `SBS4_LiverICGC` | `0°` (OUT) | `A2 N = 2,927`, `amp_f0 = 0.103` (`peak = 0.111`), `p = 0.008` *(fails `(ii)` `Δ_nb` lo = `-0.188`)* | `~1,450` | `~35%` *(underpowered)* |
-| 8 | 4 | `1000G Rare AC=2–5 non-CpG` *(1 cell ONLY: rank-12 `A1 M5`, `chr18+chr21` matching `DEV chr19+chr22`)* | `180°` (IN) | `DEV chr19+22 A1 N = 73,002`, `z = 4.9`, `R_nb = 9.6`, `p < 0.001`, `p_Bonf = 0.016` | `~84,000` (`127.1 Mb` = `1.16×` `chr19+22`) | **`>90%`** *(pass = `p_FWER ≤ 0.05` & `R_nb ≥ 2.0` & sign `180°`)* |
-| 9 | 2 | `SHL ±3.5 Docking Contrast` (`PFV Cellular WT` vs. `PFV Naked`) | `excess_diff > 0` | `DEV excess_diff = +2.673`, `95% CI [2.351, 2.973]`, `p < 0.001` | `~6,006` / `~101,150` | **`>99%`** *(pass = 95% CI lower bound `> 0` & `p_boot <= 0.05`)* |
+| # | Track | Arm | Expected Sign | `DEV` Metric (`N`, `amp_f0` / Contrast) | `DEV` `R_nb` (`Δ_nb` lo95) | `E[VAL_DEV N]` | Power / Risk Assessment (`Steer 28a, c`) |
+|---:|:---:|---|:---:|---|---|---:|---|
+| 1 | 1 | `SBS7c` | `0°` (OUT) | `A2 N = 21,758`, `amp_f0 = 0.092`, `p < 0.001` | `8.1` (`+0.1290`) | `~10,780` | High-moderate (`~95%` synth UB) |
+| 2 | 1 | `SBS18` | `180°` (IN) | `A2 N = 16,550`, `amp_f0 = 0.081`, `p < 0.001` | `3.6` (`+0.0043`) | `~8,200` | Moderate / marginal `(ii)` (`Δ_nb` lo `+0.0043`; synth UB `~85%`) |
+| 3 | 1 | `SBS5` | `180°` (IN) | `A2 N = 308,779`, `amp_f0 = 0.019`, `p < 0.001` | `5.2` (`+0.0037`) | `~152,900` | Moderate / marginal `(ii)` (`Δ_nb` lo `+0.0037`; synth UB `~90%`) |
+| 4 | 1 | `SBS4_LungNonPCAWG` | `0°` (OUT) | `A2 N = 36,694`, `amp_f0 = 0.042`, `p < 0.001` | `4.3` (`-0.0082`, fails `(ii)`) | `~18,170` | Underpowered on `(ii)` (synth UB `~70%`) |
+| 5 | 1 | `SBS40` | `180°` (IN) | `A2 N = 112,333`, `amp_f0 = 0.022`, `p < 0.001` | `2.1` (`-0.0081`, fails `(ii)`) | `~55,640` | Underpowered on `(ii)` (synth UB `~55–65%`) |
+| 6 | 1 | `SBS12` | `180°` (IN) | `A2 N = 4,156`, `amp_f0 = 0.099`, `p = 0.002` | `7.3` (`-0.0633`, fails `(ii)`) | `~2,060` | Underpowered (synth UB `~45%`) |
+| 7 | 1 | `SBS4_LiverICGC` | `0°` (OUT) | `A2 N = 2,927`, `amp_f0 = 0.103`, `p = 0.008` | `3.1` (`-0.1878`, fails `(ii)`) | `~1,450` | Underpowered (synth UB `~35%`) |
+| 8 | 4 | `1000G Rare AC=2–5 non-CpG` *(1 cell ONLY: rank-12 `A1 M5`, `chr18+chr21` VCFs, cap `max_n_a1=80,000`)* | `180°` (IN) | `DEV chr19+22 A1 N = 73,002`, `z = 4.9`, `p < 0.001`, `p_Bonf = 0.016` | `A1 R_nb = 9.6` (`A2` `1.74` NS) | `<= 80,000` (hard cap in `v0.5c`!) | **Conditional (`Steer 28c`):** `~85–90%` ONLY if true effect equals the `DEV` estimate of the best of 16 cells (winner's-curse attenuation likely; pass = `p_FWER ≤ 0.05 & R_nb ≥ 2.0 & 180°`) |
+| 9 | 2 | `SHL ±3.5 Docking Contrast` (`PFV Cellular WT` vs. `PFV Naked`) | `excess_diff > 0` | `DEV excess_diff = +2.673`, `95% CI [2.351, 2.973]` | bootstrap sign prop `p < 0.001` *(window inspected on `DEV`)* | `~6,006` / `~101,150` | High (`SE` scales `~1.4×` → `z ~ 11`; pass = 95% CI lo `> 0`) |
 
-*(Bonus descriptive check on `VAL_DEV`, non-gating: `HIV1_HeLa_All_Matched` cell-type-matched overlay (`DEV A2 N = 864`, `amp = 0.206`, `E[VAL_DEV N] ≈ 428`, underpowered) will be reported alongside Tier 2 without claim promotion.)*
+*(Bonus descriptive check on `VAL_DEV`, non-gating — `Steer 28g`: `HIV1_HeLa_All_Matched`, which pools 2 untreated + 6 knockdown HeLa libraries [`SON`, `SRRM2`, double; `DEV A2 N = 864`, `amp_f0 = 0.206`, phase `-138°`, `Δ_nb` lo `-0.130`, `E[VAL_DEV N] ≈ 428`], will be reported descriptively alongside Tier 2 without claim promotion.)*
 
 ---
 
 ## 5. Pre-Registered Falsification Tests (3 Tests — Binding Interpretation Rules)
 
-*(Exact tests from Claude Fable Pass 7 lines 714–717):*
+*(Exact Pass 7 list, lines 714–717; Track 3 corrected per `Steer 28b`):*
 
 | # | Track | Falsification Arm(s) | `DEV` Observation | `E[VAL_DEV A2 N]` | Binding `VAL_DEV` Decision Rule |
 |---:|:---:|---|---|---:|---|
 | F1 | 1 | `SBS2` & `SBS13` (APOBEC) | Anti-phase `A_rot` (`-0.124`, `-0.107`; `A1` `p = 0.14/0.33` near `0°`, `A2` near `180°`) | `~19,060` / `~19,730` | If anti-phase `A_rot` (`95% CI < 0` in `A1` direction, or `A2 p <= 0.05` at `180°` opposite `A1`) recurs on `VAL_DEV`, report explicitly as a falsification of universal `A1` sign prediction for APOBEC/replication-fork mutagens. |
-| F2 | 3 | `NRF1`, `MAX`, `SPI1` *(plus `SOX2`, `FOXA1` tracked)* | `A2 B/U` `R_nb ≥ 2, p ≤ 0.05` on `DEV` (`SPI1 R=2.1, MAX R=2.3, NRF1 R=2.9, SOX2 R=2.0`; `DEV MDE_80 = 5.2%–18.9%`) | `~1,880` / `~12,060` / `~15,120` (`E[MDE_80] ≈ 26.9% / 7.8% / 7.4%`) | If any of `NRF1`, `MAX`, `SPI1` passes the joint `A2 B/U` gate (`R_nb >= 2.0, p_FWER <= 0.05`) with the same phase (`|Δφ| <= 30°`) on `VAL_DEV`, **withdraw the Track 3 negative boundary for that TF** and report it as a replicated TF phasing hit. |
-| F3 | 4 | `UV_64PP_NakedDNA` (`GSE98025`) & `UV_CPD_NakedDNA` (`GSE119249`) | `A2` hits on naked DNA (`6-4PP amp = 0.048, R_nb = 14.5, p < 0.001`; `CPD amp = 0.009, R_nb = 2.4, p = 0.019`) | `~219,700` / `~225,600` | If naked-DNA `A2` hits (`p <= 0.05, R_nb >= 2`) recur on `VAL_DEV`, permanently lock the wording rule that **`A2` without a paired naked-DNA control is strictly "consistent with" — never standalone proof of — nucleosome mechanics**. |
+| F2 | 3 | `NRF1`, `MAX`, `SPI1` *(plus `SOX2`, `FOXA1` tracked)* | **3 of 20 TFs** pass `A2 B/U` on `DEV` (`SPI1 R=2.10, MAX R=2.26, NRF1 R=2.91`; **`SOX2 R=1.961` FAILS `< 2.0`**; pioneer split `1/13` vs `2/6`). `v0.4` `MDE_80` is analytic, p-criterion only. | `~1,880` / `~12,060` / `~15,120` | **Power note (`Steer 28b`):** Each TF has only `~25%` chance of clearing the joint gate on `VAL_DEV` even if its `DEV` effect is fully real; therefore **non-replication does NOT establish a negative boundary**. If any of `NRF1`, `MAX`, `SPI1` passes the joint `A2 B/U` gate (`R_nb >= 2.0, p_FWER <= 0.05`) at the same phase (`|Δφ| <= 30°`), report it as a replicated TF phasing hit. |
+| F3 | 4 | `UV_64PP_NakedDNA` (`GSE98025`) & `UV_CPD_NakedDNA` (`GSE119249`) | `A2` hits on naked DNA (`6-4PP amp_f0 = 0.048, R_nb = 14.5, p < 0.001`; `CPD amp_f0 = 0.009, R_nb = 2.4, p = 0.019`) | `~219,700` / `~225,600` | If naked-DNA `A2` hits (`p <= 0.05, R_nb >= 2`) recur on `VAL_DEV`, permanently lock the wording rule that **`A2` without a paired naked-DNA control is strictly "consistent with" — never standalone proof of — nucleosome mechanics**. |
 
 ---
 
