@@ -492,3 +492,246 @@ All numbers from `pass6_cp1_check.py human`.
 - Claim (B): kill confirmed. The kill report can be written now; Steer 20h applies to its wording.
 - `VAULT_FINAL` and `VAL_DEV` untouched. The auditor has not edited `AUDIT_STATE.md` and has committed nothing.
 - Next audit: Pass 7, verification of Steers 18–20.
+
+---
+
+## Pass 7 — `AUDIT 1` (`DEV` candidate freeze, SANDBOX v0.1–v0.6) (2026-12-04)
+
+- Auditor: Claude Fable. Frozen candidate `029ea55`; handoff `5bd1a38` (`docs/audit/HANDOFF_AUDIT_1.md`). Steers 18–20 verified at `b306b21`.
+- **Verdict in one paragraph.** The held-out seal is intact: I found no path by which `VAL_DEV` or `VAULT_FINAL` data were read. The engine arithmetic and sign conventions are right. A core of strong arms is real on `DEV` (UV signatures `SBS7a/7d`, `SBS17a/17b`, `SBS1`; PFV/MLV/HIV integration against naked DNA; UV CPD cellular against naked; cfDNA). But the handoff claims more than the scripts measured in every track, three of the pipeline's own safeguards cannot fail or do not test the statistic in use, and the `A2` "physical confirmation" fires on deproteinized DNA. **Not cleared to open `VAL_DEV` at `029ea55`.** `VAL_DEV` can be spent once; the statistic and the arm list must be fixed first. Clearance path and the exact arm list are in "Sign-off" below.
+
+### Scope declaration
+
+- **Read in full by me:** `docs/audit/HANDOFF_AUDIT_1.md`; `LAB_NOTEBOOK.md`; `pilot/sandbox_phase_mc.py`; `pilot/sandbox_v01_pancancer_atlas.py`; `results/sandbox_v01_mc_null_calibration.json`; `results/sandbox_v02_single_window_theory.json`; `KILL_REPORT.md`; the Steer 18–20 diagnostics (`pilot/cp1_g10_ta_exclusion_diag.py`, `pilot/cp1_g1a_steer19_and_kmer_diag.py`, their JSONs, and the diff `9d76cc6..b306b21` of the two `cp1` scripts).
+- **Read in part by me:** `pilot/sandbox_v02_single_window_theory.py` (fold structure, by grep); per-arm scalars of `results/sandbox_v01_pancancer_atlas.json`, `sandbox_v05_track4_atlas.json`, `sandbox_v06_kmer_mask_robustness.json`; `AUDIT_STATE.md`; `ROADMAP.md`; `splits/human_chrom_splits.tsv`; guard and I/O greps over every `pilot/sandbox_v0*.py`; chromosome census of `data/staged/*shiftm1*` and of `data/tracks`.
+- **All six Stipulation-S1 figures viewed by me.**
+- **Read by delegated review agents, not by me** (three independent read-only reviews; I cross-checked their headline numbers against the JSONs and the checks reproduced): `pilot/sandbox_v03_retroviral_causal.py`, `pilot/sandbox_v04_pioneer_tfs.py`, `pilot/sandbox_v05_damage_dsb_cfdna_germline.py`, `pilot/sandbox_v05c_germline_1kgp.py`, `pilot/sandbox_v06_kmer_and_mask_robustness.py`, and `results/sandbox_v03_*.json`, `sandbox_v04_*.json`, `sandbox_v05c_*.json`. Findings below that rest on those reviews are marked (R).
+- **Not read by anyone:** any raw input file (integration BEDs, UniBind BEDs, damage maps, cfDNA fragments, VCFs), so no coordinate convention in Tracks 2–4 is verified against deposited data; `pilot/sandbox_v06_plot_germline_and_kmer.py` beyond greps; `splits/SPLIT_PROTOCOL.md`; `dsp_core.py` beyond the parts read in earlier passes. Track 4 raw inputs were not found under `data/tracks` in this checkout (R), so their location and contents are unverified.
+- **Not run:** no pipeline script was rerun. No held-out chromosome was read by me or by the reviewers.
+- Items marked (inference) are reasoning or recalled literature, not something a script measured.
+
+### Pass 6 steers (verified first, at `b306b21`)
+
+- **Steer 18 → `VERIFIED_CLOSED (Fable)`.** `ROADMAP.md`, `AUDIT_STATE.md` and `HANDOFF_CP1.md` now record `G1.0` as NOT MET on `TA-AT` and that the run continued past a registered halt. `cp1_g10_ta_exclusion_diag.py` and its JSON are committed and reproduce the ±3.5 spikes and the exclusion sweep. The original `cp1` result JSONs, splits and `dsp_core.py` are untouched. O.J.R.'s acceptance of the deviation is not recorded anywhere; that is O.J.R.'s to add, not a builder defect.
+- **Steer 19 → `VERIFIED_CLOSED (Fable)`.** Cause recorded (1-based export). New staged tables `human_gse296340_{interphase,metaphase,shared}_dev_dyads_shiftm1.tsv.gz` with hashes, `DEV` chromosomes only. Gating arm reported both ways: shift 0 `R_nb` 25.39, `φ_dyad` 144.9°, error −0.93°; shift −1 `R_nb` 25.56, `φ_dyad` 179.96°, error −1.06°. O.J.R.'s approval of the new staged tables is likewise not recorded.
+- **Steer 20 → `VERIFIED_CLOSED (Fable)`**, with one part carried forward: 20b (the block-shift null is normalised differently from the observed statistic) recurs in the sandbox scripts and is now part of Steer 22.
+
+### Seal compliance (`VAL_DEV`, `VAULT_FINAL`)
+
+- Every `sandbox_v0*.py` that touches genomic data guards with `is_held_out` (blocks both held-out splits) or with `is_vault_final` plus a `DEV` whitelist. The plot-only script reads JSON.
+- No held-out chromosome name is hard-coded. No sandbox script writes a derived cache. `data/staged/*shiftm1*` holds `DEV` chromosomes only. cfDNA is read by `tabix` on hard-coded `DEV` regions. 1000G is chr19 + chr22 (both `DEV`). LiftOver chains are guarded on source and target (R).
+- Raw downloads under `data/tracks` naturally contain all chromosomes; nothing derived from them does.
+- **Caveat (Steer 29a):** the handoff says the guard is the first line of every loop. It is not, literally: several shared loaders guard with `is_vault_final` only and exclude `VAL_DEV` through a whitelist; `load_cfdna_dev_tabix` has no per-line check; `compute_dyad_ww_and_ctx64` is safe only because its input is `DEV`-keyed (R). No leak today.
+- **Seal: intact as far as read.**
+
+### Engine: rank-12 masked GLS, signs, null calibration
+
+- **Math and signs: correct.** The masked 16-dinucleotide GLS, the rank-12 template `w = Σ⁺μ/(μᴴΣ⁺μ)`, `λ = 2μᴴΣ⁺μ`, and the `+angle` (A1) / `−angle` (A2) pair are mutually consistent. Window parity is right in v0.3 (R). `snr_z` is the correct sign-flip standardisation (R).
+- **The "exact 0.0000000000°" oracle is true by construction.** It fits a noise-free cosine by least squares. It would pass with most bugs that matter.
+- **The chr22 "exchangeable null" cannot fail informatively and does not test the statistic in use.** It makes 1,000 random half-splits of 10,000 tiled windows and normalises by the pooled variance of those same windows. FWER 0.043–0.055 follows from the construction. The tracks use something else: paired event-minus-control differences with donor or macro-block sign flips, then a max over the ON band. That statistic has no real-genome null anywhere in the repo.
+- **What the data say about A1's specificity:** rank-12 A1 is p ≤ 0.05 in 18 of 19 Track 1 arms, including `SBS3` (z 2.1), `SBS2`, `SBS9`, `SBS22` and `MMRd`, which the notebook calls flat. A1 gives p = 0.001 with `R_nb` 0.26 on TOP2 and `R_nb` 0.46 on SPO11 (R): it responds to broadband composition differences, not only to a 10-bp line. Naked-DNA arms do come out null on A1 (PFV p 0.45; CPD p 0.235), so it can fail; naked 6-4PP is p 0.017.
+- **Track 1's A1 differs from the generic A1.** It keeps only mutations more than 73 bp from HeLa dyads (so it is not "100% human-map-free"), and its control positions are not mask-filtered while events are. Neither asymmetry is measured.
+- `p` is a max over 13 ON frequencies; `z`, phase and amplitude are at `F0` only. For piggyBat the peak is at 10.6 bp, so "z 2.5, p 0.001" describes two frequencies (R). Every "p = 0.001" is the floor of 1,000 permutations.
+
+### v0.2: single-window ceiling and slope leakage
+
+- **The formula is right.** `AUROC* = 1 − ½·exp(−λ/4)` is the energy-detector result for χ²₂ against noncentral χ²₂(λ); I checked the algebra.
+- **It is not a ceiling.** It is the prediction for one Gaussian fixed-template statistic. Observed rank-12 AUROC is above it on mouse MNase (0.5247 vs 0.5044) and below it on mouse chemical (0.546 vs 0.559) and yeast (0.568 vs 0.603). The script's own Markov LLR reaches 0.62–0.87. "Mathematically unreachable" does not hold.
+- **Slope leakage: a fair post-hoc diagnostic.** `R(30)−R(5)` alone scores 0.537 and `−R(1)` 0.566 on MNase, against 0.5205 for `M_acf_asym_WW` and 0.506 for the symmetric no-slope variant. Most of `M_acf`'s edge is non-periodic. This explains the Claim (B) kill; it does not reverse it. `KILL_REPORT.md` is scoped correctly.
+- Any Markov-LLR single-window claim is a new claim. It needs registration and the standard positional-nucleosome baselines (inference: it is close to existing models).
+
+### The phase "prediction" carries one bit (all tracks)
+
+- Events and dyads are unoriented, so every profile is even in offset and every phase is forced to 0° or 180° (R; and Steer 19 used the same fact). Strong arms sit within about 12° of one or the other; null arms scatter.
+- Under the project's own model, A1's phase and A2's phase are estimators of one quantity over the same events (R). The agreement is a consistency check, not a blind prediction against an independent measurement.
+- So "error 0–3°" means "the sign matched". Chance is 50% per arm. Track 2 has no dynamic range at all: every cellular arm is at 180°.
+- **Sign mismatches with both sides significant, none flagged in the handoff:** `SBS2` (A2 `A_rot` CI [−0.226, −0.037], error −179°), `SBS13` (CI [−0.285, −0.087], `R_nb` 1.89, p 0.003, error −172°), TOP2 VP16 (−178.5°), SPO11 (−164.6°), naked 6-4PP (+178.6°).
+- Track 1 does contain both signs (UV/`SBS1` at 0°, `SBS17`/`SBS18`/`SBS5` at 180°). That contrast is the real content of the A1↔A2 claim: about one bit per arm, 5 mismatches against roughly 25 matches across tracks.
+
+### A2 is not a clean chromatin measurement
+
+- **A2 fires on deproteinized DNA.** Naked 6-4PP: `R_nb` 14.47, p 0.001, phase 179°. Naked CPD: `R_nb` 2.44, p 0.024, which passes the project's joint gate. Naked PFV: p 0.027, `A_rot` CI [−0.079, −0.004], with `r(d)` reaching 1.43 within ±6 bp of the dyad (R). I confirmed the UV numbers in the JSON.
+- So the k-mer expectation plus dyad-shift null does not separate sequence-encoded preference from chromatin. Every A2 arm without a paired naked control inherits this: all of Track 1, cfDNA, germline.
+- **The A2 p-value is for a different statistic.** In v0.3 (reused by v0.5) the observed curve is divided by the context expectation `E(d)`; the permuted curves are divided by a flat mean (R). Same defect as Steer 20b. v0.4 has its own flat form.
+- **`E(d)` is built on a different dyad population** in v0.3: events are whole-window mask-filtered, the dyads behind the 4-mer profile are not (R).
+- **The 6-4PP "Cell/Naked `R_nb` 23.2" is mostly the naked arm inverted.** Cellular 6-4PP alone is `R_nb` 0.21, amplitude 0.010; naked is 0.048; the ratio's 0.056 is about 85% naked. No p, no CI.
+- The CPD ratio is different and sound in direction: cellular amplitude 0.078 against naked 0.009.
+
+### Track 1 (19 arms, 7-mer / M15)
+
+All 19 arms against the four registered criteria, from the committed JSON. (i) A2 p ≤ 0.05; (ii) `R_nb` ≥ 2 and `Δ_nb` donor-bootstrap lower bound > 0; (iii) |phase error| ≤ 30°; (iv) `A_rot` CI excludes 0.
+
+| Arm | A2 n | `R_nb` | p | `Δ_nb` lower | Phase err | Amp | (i) (ii) (iii) (iv) |
+|---|---|---|---|---|---|---|---|
+| SBS7a | 869,345 | 39.3 | .001 | 1.107 | −4.5° | 0.189 | ✓ ✓ ✓ ✓ |
+| SBS7a+7b | 1,194,326 | 53.7 | .001 | 0.997 | 0.8° | 0.178 | ✓ ✓ ✓ ✓ |
+| SBS7c | 21,758 | 8.1 | .001 | 0.123 | 11.9° | 0.096 | ✓ ✓ ✓ ✓ |
+| SBS7d | 13,265 | 28.2 | .001 | 1.172 | −1.3° | 0.216 | ✓ ✓ ✓ ✓ |
+| SBS17b | 73,342 | 25.0 | .001 | 3.873 | −0.9° | 0.372 | ✓ ✓ ✓ ✓ |
+| SBS17a | 24,951 | 34.5 | .001 | 3.554 | 3.9° | 0.359 | ✓ ✓ ✓ ✓ |
+| SBS1 | 85,418 | 12.0 | .001 | 0.167 | 8.4° | 0.088 | ✓ ✓ ✓ ✓ |
+| SBS18 | 16,550 | 3.6 | .001 | 0.006 | −8.0° | 0.081 | ✓ ✓ ✓ ✓ (marginal ii) |
+| SBS5 | 308,779 | 5.2 | .001 | 0.004 | 9.3° | 0.022 | ✓ ✓ ✓ ✓ (marginal ii) |
+| SBS4 Liver | 2,927 | 3.1 | .013 | −0.195 | −22.5° | 0.111 | ✓ ✗ ✓ ✓ |
+| SBS4 Lung | 36,694 | 4.3 | .001 | −0.008 | −1.1° | 0.042 | ✓ ✗ ✓ ✓ |
+| SBS40 | 112,333 | 2.1 | .001 | −0.009 | −16.7° | 0.026 | ✓ ✗ ✓ ✓ |
+| SBS12 | 4,156 | 7.3 | .002 | −0.043 | −8.3° | 0.107 | ✓ ✗ ✓ ✓ |
+| SBS13 | 39,831 | 1.9 | .003 | −0.027 | −172.2° | 0.033 | ✓ ✗ ✗ anti-phase |
+| SBS2 | 38,480 | 0.7 | .075 | −0.043 | −179.2° | 0.024 | ✗ ✗ ✗ anti-phase |
+| SBS9 | 5,824 | 1.8 | .268 | −0.196 | 77.5° | 0.046 | ✗ ✗ ✗ ✗ |
+| SBS22 | 12,481 | 0.5 | .812 | −0.112 | −27.4° | 0.017 | ✗ ✗ ✓ ✗ |
+| SBS3 | 59,945 | 0.6 | .102 | −0.030 | −7.3° | 0.018 | ✗ ✗ ✓ ✗ |
+| MMRd pool | 36,005 | 1.0 | .429 | −0.022 | 10.3° | 0.016 | ✗ ✗ ✓ ✗ |
+
+- **9 of 19 pass as registered, not 13.** Four of the "13/13" fail (ii). The handoff applies `R_nb` and p only and does not say the criterion was relaxed.
+- **`SBS2` and `SBS13` are not "cleanly flat".** Both have `A_rot` intervals wholly below zero, against the A1 sign. That is either an APOBEC signal with the opposite rotational preference or a failure of the prediction; either way it must be reported.
+- **Three of five pre-declared null controls came out positive and were relabelled.** The v0.1 docstring lists `SBS5`, `SBS40`, `SBS3`, `SBS12`, `MMRd_pool` as "Expected FLAT / NULL Controls". `SBS5`, `SBS40` and `SBS12` then appear as "newly discovered" and the flat list becomes a different set. `SBS5` and `SBS40` have amplitude 0.02–0.03 and no naked or sequence-only control.
+- **"8/8 strengthen under 7-mer" is false.** `SBS4_Lung` `R_nb` falls 4.51 → 3.73 → 3.65 (I confirmed in the JSON). Amplitudes are flat from k=3 to k=7, between −7% and +16%. `SBS7a` `R_nb` rises 4.3× while amplitude falls 6%: the sideband dropped, the signal did not grow. The supportable claim is "amplitude and phase stable under 5- and 7-mer conditioning", which is a good result. The step has no null, no CI, no flat-signature control, and 8 of 13 arms chosen without a recorded rule (R).
+- The M15 result (rank-12 p at the floor in all 8) is literally true and uncorrected across 8 × 3 × 3 cells (R).
+- "Causal" is not supported for Track 1: tumour mutations, HeLa dyads, no intervention.
+
+### Track 2 (PFV / HIV / MLV vs naked DNA, SHL ±3.5) (R, numbers spot-checked)
+
+- **Holds:** the cellular-vs-naked PFV contrast. A1 amplitude 0.42 vs 0.005 with the naked arm at 2.9× more pairs; A2 `R_nb` 5.90 vs 0.29; `A_rot` +1.58 [1.43, 1.74] vs −0.04. Same build, mask, thinning and centring for both. Dedup is real. MLV (`R_nb` 46) and HIV-1 arms are strong.
+- **"240×" is not a computed quantity.** z 24.15 / 0.150 is 161×; 240 comes from rounding the denominator to 0.1. The available ratios span 21× to 281×, and the naked amplitude is below one noise s.d., so no ratio is estimable. The quoted N (542,721) belongs to A2; the z comes from 94,866 A1 pairs.
+- **The SHL ±3.5 "twin docking spikes" have no statistic.** They are two array indices read off the PFV curve; the HIV, MLV and naked numbers in the figure are string literals. The curve values do check out (PFV 3.58 / 3.07; HIV 1.89 / 1.81 at asymmetric bins; MLV 1.67 / 1.73; naked 0.92 / 0.91), and a double-counting artefact is excluded (dyad gaps ≥ 200 bp). The spike is one bin wide, chosen after inspection, one of 146.
+- **piggyBat pools three wild-type and three terminal-repeat-mutant samples** under one label, and "unused-TTAA controls" is not implemented. Its phase error is 29.05° against a 30° band.
+- **A cell-matched arm is unused.** HeLa HIV-1 samples are on disk; every arm is overlaid on HeLa dyads from other cell types, with no caveat.
+- **The TSD-centring QC is uncommitted** and quoted with three different ranges. A palindrome correlation cannot detect a symmetric ±2 bp edge-vs-centre error, which would leave the phase at 180° and cut the amplitude to about 0.3 (inference).
+- "9/9" is literally true on the rank-12 channel.
+
+### Track 3 (20-TF negative boundary) (R)
+
+- **The negative claim is not supported as worded.** By the project's own joint gate, three TFs pass A2 bound/unbound: NRF1 (`R_nb` 2.91, p 0.022), MAX (2.26, p 0.002), SPI1 (2.10, p 0.010); SOX2 misses at 1.96, p 0.004. FOXA1 A1 rank-12 M15 is `R_nb` 3.98, p 0.001.
+- "A1 z ≤ 2.1" holds only for rank-12 M15. WW-SS gives CTCF 4.70 and FOXA1 2.76.
+- A2 swap p ≤ 0.05 in 10 of 20 TFs, explained after the fact as core/edge shape with no test of that explanation.
+- **No power.** No MDE, no positive control, no injected signal. A null without power is not a boundary.
+- Controls are not 1:1, not GC-matched (the docstring says they are), and "unbound" means absent from the downloaded BEDs. Bound sites come from many cell types; the dyads are HeLa.
+- No committed script selects or downloads the 201 UniBind BEDs.
+- "100% intrinsic" rests on five phase pairs with no standard errors; POU5F1 (17.5° apart) is omitted.
+
+### Track 4 (UV, cfDNA, germline) (R, numbers spot-checked)
+
+- **Holds: UV CPD cellular vs naked on A1.** N-matched (76,181 vs 76,063 pairs), same mask and controls; amplitude 0.139 vs 0.017; p 0.001 vs 0.235. This is the cleanest causal contrast in the candidate.
+- **Three UV ranges in the handoff are not in the committed JSON.** "z 10.7–11.8", "`R_nb` 112.9–135.8", "error 0.0–3.1°": the favourable ends come from an earlier run with no artefact. Across cellular CPD arms A2 `R_nb` is 112.9, 18.9 and 2.66, not a tight range. The TOP2 "core 0.929 < edge 1.122" has no script or JSON field.
+- **Repair "damping" is one sample per time point with no test.** At 24 h A1 is still p 0.001 while A2 is null with phase −117°.
+- **cfDNA: real, one sample.** Both arms pass (short ends `R_nb` 16.8 at +5°; mono midpoints 9.8 at −176°). The two arms are linked by fragment geometry, so they are not two independent opposite-phase findings. Fragment midpoints land at 180°, so they are not a dyad proxy as labelled (inference). The midpoint arm has no dinucleotide-matched control. No nuclease control.
+- **Germline "opposite phases" is not established.**
+  - At least 16 A1 cells and 4 A2 cells in v0.5c, plus 5 germline arms in v0.5, with no correction.
+  - Rare CpG, the leg that makes it "opposite": z 1.97 (p 0.019) at M5 and 2.39 (p 0.005) at M10; WW-SS z 0.2–0.4; A2 `R_nb` 0.87, p 0.30. Bonferroni over 16 gives 0.08.
+  - No germline arm passes the A2 gate. Rare non-CpG is the best: A1 z 4.9 / 4.2, A2 `R_nb` 1.74, p 0.026.
+  - No interval on any phase. Phase s.e. at z ≈ 2 is about 20°, and a noise arm lands "opposite" half the time.
+  - The handoff quotes M10 for CpG and M5 for non-CpG. The AC 2–5 bin was chosen after the AC=1 design returned nothing; the two AC=1 arms vanished without note, and the v0.5 figure legend still says "AC=1 singletons".
+  - Two chromosomes, one of them chr19.
+
+### New steers
+
+Steers 21–23 and 28 block opening `VAL_DEV` at all. Steers 24–27 block the named claims and arms.
+
+**Steer 21 `[BLOCKING]` — No null calibrates the statistics actually used; two checks cannot fail.**
+- The chr22 half-split null and the noise-free phase oracle pass by construction. The A1 event-minus-control statistic and the A2 overlay have no real-genome null.
+- **Required, on `DEV`, from a committed script:**
+  - (a) Pseudo-event null for A1: random sites drawn under the same mask, thinning, donor/block structure and control-matching as real events, at least 200 replicates per design (Track 1 `run_a1_mapfree_mc` including its off-dyad selection; generic `run_a1_generic_mc`). Report the rejection rate at 0.05 and the null distributions of `snr_z` and `R_nb`.
+  - (b) The same pseudo-events through A2.
+  - (c) Injected 10.3-bp signals at amplitudes 0.02, 0.05, 0.10 to give power, at `DEV` N and at expected `VAL_DEV` N.
+  - (d) Mask-filter the Track 1 A1 controls like the events, or show by (a) that the asymmetry is harmless.
+  - (e) Reword the "exact" oracle and "exchangeable null FWER" claims to what they test.
+
+**Steer 22 `[BLOCKING]` — A2: mis-specified null, mismatched expectation, and hits on naked DNA.**
+- **Required:**
+  - (a) Pass every permuted count vector through the same `E(d)` normalisation as the observed one, in v0.1, v0.3, v0.4, v0.5, v0.6 and the `cp1` script. Check every sibling; do not fix one.
+  - (b) Build `E(d)` on dyads filtered by the same whole-window mask as the events.
+  - (c) State in the handoff that A2 gives significant hits on naked 6-4PP, naked CPD and naked PFV, and withdraw "physical confirmation" for arms with no naked control; call those "consistent with".
+  - (d) For paired arms, test cellular against naked directly with a permutation p and a CI on the amplitude difference. Withdraw the 6-4PP "Cell/Naked 23.2" as evidence of a cellular signal.
+
+**Steer 23 `[BLOCKING]` — Phase agreement is a sign match, and A1 significance alone is not evidence of a 10-bp signal.**
+- **Required:**
+  - (a) Score A1↔A2 as sign agreement, with a bootstrap interval on each phase, and report matches and mismatches over all arms in all tracks, including `SBS2`, `SBS13`, TOP2, SPO11 and naked 6-4PP.
+  - (b) Drop "blind prediction" and "error 0.0°" language; say the two phases estimate one quantity.
+  - (c) Gate A1 jointly on p ≤ 0.05 and `R_nb` ≥ 2, and report z, phase and p at the same frequency.
+  - (d) Report "p < 0.001" where the permutation floor is hit, and the number of tests per track.
+
+**Steer 24 `[BLOCKING]` — Track 1 claims exceed the registered criteria.**
+- **Required:** publish the 19-arm table above (or the builder's own from the JSON) in the handoff; state 9 of 19 pass as registered and name the four that fail (ii); report `SBS2` and `SBS13` as anti-phase; restore the pre-declared null list and record which of them came out positive; replace "8/8 strengthen" with the amplitude/phase stability statement and show `SBS4_Lung`; add a null and at least two flat signatures to the k-mer step, or label it descriptive; record the rule that chose the 8 arms.
+
+**Steer 25 `[BLOCKING]` — Track 2: "240×", SHL ±3.5, piggyBat, centring.**
+- **Required:** replace "240×" with the amplitude and `A_rot` contrast and a lower bound; commit an SHL metric with a permutation null and write it to the JSON for all arms, or reduce the claim to "a one-bin excess seen on `DEV`, to be tested"; split piggyBat wild-type from mutant and implement or delete "unused-TTAA"; commit the centring QC with a per-arm offset scan (−3 to +3 bp, strand-split); run or justify omitting the HeLa HIV-1 arm, and state the cross-cell-type overlay.
+
+**Steer 26 `[BLOCKING]` — Track 3: the negative boundary is unsupported.**
+- **Required:** report NRF1, MAX, SPI1 (and SOX2, FOXA1) as gate-passing or near-passing; give an MDE per TF and one positive control through the same code; fix or correct the control description (1:1, GC, definition of unbound); commit the BED selection script; drop "100% intrinsic". Until then the claim is "no strong rotational signal detected in 17 of 20 TFs at unknown power".
+
+**Steer 27 `[BLOCKING]` — Track 4: un-archived numbers, germline, repair.**
+- **Required:** every number in the handoff must come from a committed JSON, so remove or regenerate the UV ranges and the TOP2 core/edge figure; withdraw "opposite-phase germline" and report the full cell table with a correction; report the AC=1 arms as run and empty and fix the legend; reword repair damping as one sample per time point; label cfDNA as one sample, drop "dyad proxy", and add the matched control to the midpoint arm.
+
+**Steer 28 `[BLOCKING]` — Pre-register `AUDIT 2` before any `VAL_DEV` read.**
+- **Required:** one committed file naming the arms, the statistic versions (post Steers 21–23), thresholds, expected sign, expected `VAL_DEV` N and power per arm, the commit hash of the code, and a single-run rule. The list in "Sign-off" is my specification. Staging `VAL_DEV` dyad tables is itself a `VAL_DEV` read and needs O.J.R.'s authorisation.
+
+**Steer 29 `[WORDING]`.**
+- (a) Guard placement: say "guard or `DEV` whitelist before any data use", and add `is_held_out` to the shared loaders.
+- (b) v0.2: "model-predicted AUROC for a fixed-template Gaussian detector", not "exact Bayes ceiling" or "mathematically unreachable"; note the data exceed it on MNase. The slope result is post hoc and does not reopen Claim (B).
+- (c) "100% human-map-free" for Track 1 A1; "causal" outside the naked-DNA contrasts.
+- (d) Legacy key `phi_pred_A1_M12_MC_deg` holds M5, M6 or M12; rename. Remove the silent `0.0` default for a missing A1 phase.
+- (e) The constant 5.7555 appears in five scripts with no derivation.
+- (f) Report A1 N and A2 N separately with each statistic, and liftOver losses separately from mask losses.
+- (g) State that all results concern unique, non-repeat DNA (60–75% of sites removed).
+- (h) Remove hard-coded numbers and name branches from plot code (v0.3 SHL literals, `"Naked" in arm`, the `R_nb` cap at 50, "all N/N strengthen").
+- (i) `R_nb` is a ratio to a sideband floor; compare amplitudes when comparing effect sizes.
+
+### Sign-off: `AUDIT 2` clearance and what should replicate
+
+- **Not cleared at `029ea55`.** Reason: Steers 21, 22, 23 and 28 change the statistic and the arm list, and `VAL_DEV` cannot be reused.
+- **Path:** fix those four on `DEV`, commit the pre-registration, and submit for a short verification pass. If they verify, `AUDIT 2` is cleared for the list below without a further full audit. Steers 24–27 can be fixed in parallel; an arm whose steer is open stays off the confirmatory list.
+- O.J.R. may override any of this.
+
+**Pass rule for every confirmatory arm (all four, one run, no re-tuning):** (i) A2 p ≤ 0.05 under the corrected null; (ii) `R_nb` ≥ 2.0 and `Δ_nb` bootstrap lower bound > 0; (iii) phase sign equal to the `DEV` sign, |error| ≤ 30°; (iv) `A_rot` 95% lower bound > 0 in the `DEV` direction. In addition, my proposal: the `VAL_DEV` amplitude lies within a factor of two of the `DEV` amplitude. `VAL_DEV` is roughly half the sequence of `DEV` (my arithmetic from chromosome lengths), so each arm needs its power stated beforehand.
+
+**Tier 1 — confirmatory. A failure withdraws the claim for that arm.**
+
+| Track | Arm | Expected sign | `DEV` amplitude or contrast |
+|---|---|---|---|
+| 1 | SBS7a | 0° | 0.189 |
+| 1 | SBS7d | 0° | 0.216 |
+| 1 | SBS17a | 180° | 0.359 |
+| 1 | SBS17b | 180° | 0.372 |
+| 1 | SBS1 | 0° | 0.088 |
+| 2 | PFV cellular WT vs PFV naked | 180° cellular; naked null | `A_rot` 1.58 vs −0.04; CI on the difference > 0 |
+| 2 | MLV K562 | 180° | `A_rot` 1.44 |
+| 2 | HIV-1 293T WT | 180° | `A_rot` 0.86 |
+| 4 | UV CPD cellular vs naked (`GSE119249`) | 0° cellular; naked null on A1 | A1 amplitude 0.139 vs 0.017; CI on the difference > 0; A2 cell-vs-naked permutation p ≤ 0.05 |
+| 4 | UV CPD GM12878 | 0° | 0.051 |
+| 4 | cfDNA short 5′ ends | 0° | `R_nb` 16.8 |
+| 4 | cfDNA mono midpoints | 180° | `R_nb` 9.8 |
+
+- `SBS7a+7b` is left out because it is not independent of `SBS7a`.
+- cfDNA replication is across chromosomes of one sample, not across individuals. Say so in any claim.
+
+**Tier 2 — registered, expected to be underpowered. Report the outcome either way; no upgrade unless all four criteria pass.**
+- `SBS7c`, `SBS18`, `SBS5` (pass on `DEV`, the last two marginally).
+- `SBS4_Lung`, `SBS40`, `SBS12`, `SBS4_Liver` (fail (ii) on `DEV`).
+- Rare non-CpG germline, one cell only: rank-12 A1 at M5, sign 180°, p ≤ 0.05 and `R_nb` ≥ 2.
+- SHL ±3.5: the committed metric from Steer 25, PFV cellular against PFV naked.
+
+**Falsification tests — register the expected outcome now.**
+- `SBS2`, `SBS13`: does the anti-phase `A_rot` recur? If yes, it is a finding against the A1 sign prediction.
+- NRF1, MAX, SPI1: do they pass the joint gate again? If yes, the Track 3 negative boundary is withdrawn for them.
+- Naked 6-4PP and naked CPD A2: do the hits recur? If yes, A2 without a naked control stays "consistent with" permanently.
+
+**Not for `VAL_DEV` as claims:** opposite-phase germline, CpG germline arms, TOP2, SPO11, 24 h repair damping, 6-4PP cell/naked ratio, the v0.2 ceiling, any Markov-LLR claim.
+
+### Stipulation-S1 plot pointers for O.J.R.
+
+- [`results/fig_sandbox_v01_pancancer_atlas.png`](../../results/fig_sandbox_v01_pancancer_atlas.png): **the strongest evidence in the candidate.** `SBS7a` and `SBS17b` rate curves beat with a clear 10-bp period across the window and are mirror images. In panel B the points sit in two clumps at (0°, 0°) and (180°, 180°): that is the one-bit agreement of Steer 23, not a fine-grained prediction. `SBS2` and `SBS13` are the off-diagonal points.
+- [`results/fig_sandbox_v02_single_window_theory.png`](../../results/fig_sandbox_v02_single_window_theory.png): observed points fall on both sides of the theory curve, which is why it is not a ceiling (Steer 29b).
+- [`results/fig_sandbox_v03_retroviral_causal.png`](../../results/fig_sandbox_v03_retroviral_causal.png): cellular PFV oscillates and the naked curve is near flat away from the centre: that contrast holds. The naked curve bulges to about 1.4 within ±6 bp of the dyad. The tall spikes at ±36.5 bp are single bins; the numbers printed beside them for HIV and naked DNA are typed in, not computed (Steer 25). Every cellular point in the phase panel is at 180°.
+- [`results/fig_sandbox_v04_pioneer_tfs.png`](../../results/fig_sandbox_v04_pioneer_tfs.png): spiky ratio curves with no visible 10-bp beat for most TFs. Panel B shows NRF1, MAX and SPI1, the three that pass the gate and that the text calls negative (Steer 26).
+- [`results/fig_sandbox_v05_track4_atlas.png`](../../results/fig_sandbox_v05_track4_atlas.png): UV cellular curves show a modest regular ripple on a broad hump; naked curves lack the ripple. The legend's "AC=1 singletons" is wrong (Steer 27).
+- [`results/fig_sandbox_v06_germline_and_kmer_robustness.png`](../../results/fig_sandbox_v06_germline_and_kmer_robustness.png): germline CpG bars sit at z ≈ 2.0–2.4 and common CpG is at −52°, not 0°: this does not show opposite phases. The `R_nb`-vs-k panel is on a log axis and rises because the sideband falls; the amplitudes behind it are flat, and `SBS4_Lung` goes down.
+
+### State after this pass
+
+- Steers 1–7, 9–20: `VERIFIED_CLOSED (Fable)`. Steer 8: `[WAIVED — O.J.R.]`.
+- **Open:** Steers 21–28 `[BLOCKING]`, Steer 29 `[WORDING]`.
+- `AUDIT 2`: not cleared. Clears on verification of Steers 21, 22, 23 and 28, for arms whose track steer (24–27) is closed.
+- `VAL_DEV` and `VAULT_FINAL`: sealed, untouched as far as read.
+- The auditor has not edited `AUDIT_STATE.md` or any pipeline file, has rerun no pipeline script, and has committed nothing.
+- Next audit: Pass 8, verification of Steers 21–29 and of the `AUDIT 2` pre-registration.
