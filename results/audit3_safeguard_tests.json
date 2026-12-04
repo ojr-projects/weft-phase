@@ -1,0 +1,120 @@
+{
+  "test": "STEER_36_AUDIT3_SAFEGUARD_REFUSAL_TESTS",
+  "git": {
+    "git_head": "f0fc7190647285ed369ba32d372cd18e8b0c81a1",
+    "git_head_short": "f0fc719",
+    "git_dirty_files": [
+      "M results/audit3_dev_parity_test.json",
+      "?? results/audit3_dev_parity_raw_log.txt"
+    ],
+    "git_is_clean": false
+  },
+  "tool_versions": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pyliftover": "0.4.1",
+    "pyBigWig": "0.3.30",
+    "tabix": "tabix (htslib) 1.24"
+  },
+  "script_sha256s": {
+    "pilot/audit3_safeguard_tests.py": "f7e6904d8da3856693f90e08f0cf1540e69ddafea96967729392176ab2cf40b7",
+    "pilot/audit3_stage_vault.py": "d0fb9d053611e0ec691c559d2a783f0dfe458442612ae6a196ccb57b685e5cec",
+    "pilot/audit3_vault_runner.py": "371d4572501c1b105fd11e897a8cf37c2835772d8f4f3a1cc014f1fe0eceadd0",
+    "pilot/audit3_plot_figures.py": "93ffe9bbcfc06d5351d45d091ff7bda8ed0e34703d543a75fe7f1959ca7b4b0c",
+    "pilot/audit3_dev_parity_test.py": "6e44988421b51b8a5dae49209b0bd3983378eb011021d7e4746179063d921bf7",
+    "pilot/audit3_vault_core.py": "d872a2a75956dfb2a78dffe3eba1cd6e985d052db989035129bdfc9aea014a09",
+    "pilot/cp0_g03_dyads_and_acf.py": "da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4",
+    "pilot/cp0_g03_human_somatic_and_splits.py": "9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca",
+    "pilot/cp1_g10_positive_control.py": "35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab",
+    "pilot/cp1_g1a_claimA_somatic.py": "a0f0ddda4d80b525d46ed9724608e0972bc47b510a134d6c245b70e3033f1ee2",
+    "pilot/cp1_g1a_steer19_and_kmer_diag.py": "241815ccb33af4bbdd9f7890e9724ddff8936c949ddece56bb1b5aa8e324f4be",
+    "pilot/dsp_core.py": "4eb506ac718d353efd8b84f46cf08c6efa50bdc3dd5d4e88389fe123fee02d2a",
+    "pilot/sandbox_phase_mc.py": "3b1a78043d129e14497ec7a221ba43697fa121082903aa7b39f5a6b9f1aaaba3",
+    "pilot/sandbox_v01_pancancer_atlas.py": "65a7a0092016b43722ff45d673cb3abaea5ca47ae104fa546c347e7c419ed325",
+    "pilot/sandbox_v03_retroviral_causal.py": "dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d"
+  },
+  "n_tests_passed": 15,
+  "all_refusals_verified": true,
+  "tests": {
+    "cli_stage_no_unseal": {
+      "returncode": 1,
+      "refused": true,
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+    },
+    "cli_runner_tracks_no_unseal": {
+      "returncode": 1,
+      "refused": true,
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+    },
+    "cli_runner_summarize_no_unseal": {
+      "returncode": 1,
+      "refused": true,
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+    },
+    "clean_tree_passes_with_git_is_clean_true": {
+      "passed": true,
+      "git_is_clean": true,
+      "git_head": "7e97accd24db0e732e7226a0ffa678bd47e214b2"
+    },
+    "preflight_no_unseal_flag": {
+      "refused": true,
+      "expected_tag": "REFUSED[NO_UNSEAL_FLAG]",
+      "observed_message": "REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization."
+    },
+    "dirty_worktree_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[DIRTY_WORKTREE]",
+      "observed_message": "REFUSED[DIRTY_WORKTREE]: git tree is not clean before run: ['?? results/']"
+    },
+    "head_mismatch_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[HEAD_MISMATCH]",
+      "observed_message": "REFUSED[HEAD_MISMATCH]: current HEAD=7e97accd24db0e732e7226a0ffa678bd47e214b2 != --expected-head=0000000000000000000000000000000000000000"
+    },
+    "script_hash_mismatch_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[SCRIPT_HASH_MISMATCH]",
+      "observed_message": "REFUSED[SCRIPT_HASH_MISMATCH]: pilot/dummy_runner.py actual=ad64355106bb158b020ecf9702be48f7730fc091dd4bb6a2f092b40393495b3d != registered=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "bigwig_hash_mismatch_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[BIGWIG_HASH_MISMATCH]",
+      "observed_message": "REFUSED[BIGWIG_HASH_MISMATCH]: GSM8968767_Hela-NS-chem-1_umap.bw actual=225cdf60bdf49f265e4be2096551cfe32921f55566c63971111a99ae6c81fe46 != registered=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "output_exists_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[OUTPUT_EXISTS]",
+      "observed_message": "REFUSED[OUTPUT_EXISTS]: planned output already exists (no overwrite permitted): /tmp/audit3_safeguard_test_t99i16tv/data/existing_output.json"
+    },
+    "pilot_code_drift_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[PILOT_CODE_DRIFT]",
+      "observed_message": "REFUSED[PILOT_CODE_DRIFT]: pilot/ differs between code_commit=7118f466b171691c6cf4ef697579583dcd8a83e1 and HEAD=331d09e10cb565ce8bc0e10bbd7d5c2814121bd1: pilot/dummy_runner.py"
+    },
+    "missing_script_hard_fails": {
+      "refused": true,
+      "expected_tag": "Missing required script",
+      "observed_message": "Missing required script in ProvenanceLedger: /tmp/audit3_safeguard_test_t99i16tv/pilot/does_not_exist.py"
+    },
+    "missing_local_cfdna_bgz_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[MISSING_LOCAL_CFDNA]",
+      "observed_message": "REFUSED[MISSING_LOCAL_CFDNA]: download local copy before running AUDIT 3: /tmp/audit3_safeguard_test_t99i16tv/data/EE86274.hg38.frag.tsv.bgz"
+    },
+    "missing_local_cfdna_tbi_refused": {
+      "refused": true,
+      "expected_tag": "REFUSED[MISSING_LOCAL_TBI]",
+      "observed_message": "REFUSED[MISSING_LOCAL_TBI]: download local tabix index before running AUDIT 3: /tmp/audit3_safeguard_test_t99i16tv/data/EE86274.hg38.frag.tsv.bgz.tbi"
+    },
+    "unique_log_and_traceback_capture": {
+      "passed": true,
+      "distinct_names": [
+        "raw_log_local_t1_20261204T195626Z_pid167876.txt",
+        "raw_log_local_t2_20261204T195626Z_pid167876.txt"
+      ],
+      "traceback_captured": true
+    }
+  }
+}

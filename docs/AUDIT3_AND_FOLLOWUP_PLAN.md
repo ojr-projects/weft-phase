@@ -1,7 +1,7 @@
 # `AUDIT 3` Multi-Donor `cfDNA` Plan & Paper-2 Diagnostic Follow-Up Notes
 
 > **Status:** **AUTHORIZED BY O.J.R. (2026-12-04 — Explicit Scope Extension for `AUDIT 3` `VAULT_FINAL`)**
-> **Governance Seal:** `VAULT_FINAL` (`chr2, chr8, chr10, chr16, chr20`) remains strictly sealed until Claude Fable Pass 10 clears Steers 31 & 32 and O.J.R. signs off unsealing.
+> **Governance Seal:** `VAULT_FINAL` (`chr2, chr8, chr10, chr16, chr20`) remains strictly sealed until Claude Fable Pass 11 clears Steers 31, 32, 35–38 and O.J.R. signs off unsealing.
 
 ---
 
@@ -18,8 +18,8 @@ On `DEV` and held-out `VAL_DEV`, `cfDNA_Short_100_150_5pEnd` replicated cleanly 
 ### Exact Execution & Statistical Framing Protocol (Post-Pass 9 Approval Only)
 1. **Arm Scope:** Test **`cfDNA_Short_100_150_5pEnd` ONLY** (`100–150 bp` fragments, `MAPQ >= 30`, `5′` cleavage end, `M = 6 bp` masked rank-12 `A1` with central 3-mer matched controls, 4-mer conditioned exact `O/E` `A2` on `-1 bp` HeLa dyads). Do **not** resurrect withdrawn `cfDNA_Mono_160_175_Midpoint`.
 2. **Split & Tabix Discipline:**
-   - **Step A (Schema & Live URL Verification on `DEV` `chr1`):** Verify identical FinaleDB `hg38` TSV schema (`chrom, start, end, MAPQ, strand`) and live `.tbi` index for `IH01` (`EE86274`, `4.74 GB`) and `BH01` (`EE86217`, `5.31 GB`) on a tiny `DEV` `chr1` probe.
-   - **Step B (Pre-Register `AUDIT 3`):** Lock exact `IH01` + `BH01` + `IH02` `VAULT_FINAL` (`chr2, chr8, chr10, chr16, chr20`) regions, stride, seeds, and zero-shot cross-donor reference (`IH02` frozen `0cce49b` `DEV` `φ̂_DEV = +5.36°`, `amp_f0_DEV = 0.0928`, `OUT = 0°`) in `docs/AUDIT3_PREREGISTRATION.md` BEFORE touching `VAULT_FINAL`.
+   - **Step A (Steer 35 Disclosure — Aborted `DEV` Streaming Attempts):** Two `DEV` remote-`tabix` streaming attempts (`16:06–16:20 UTC` and `16:33–16:39 UTC` on 2026-12-04) via uncommitted `pilot/audit3_pre_cfdna_dev_donors.py` were cancelled on `chr1` of `EE86274` due to `~30 KB/s` home-link throttling (zero `DEV` results ever computed or seen; `EE86274` `10 kb` speed test returned `4,026` raw lines via `wc -l`). Neither `IH01` nor `BH01` has been analyzed on `DEV` or `VAL_DEV`.
+   - **Step B (Pre-Register `AUDIT 3`):** Lock exact `IH01` + `BH01` + `IH02` `VAULT_FINAL` (`chr2, chr8, chr10, chr16, chr20`) regions, stride, seeds, local pre-download & pre-read `.bgz`+`.tbi` hashing (Steer 36), and reference (`IH02` frozen `0cce49b` `DEV` `φ̂_DEV = +5.36°`, `amp_f0_DEV = 0.0928`, `OUT = 0°`) in `docs/AUDIT3_PREREGISTRATION.md` BEFORE touching `VAULT_FINAL`.
    - **Step C (Single-Shot `AUDIT 3` on `VAULT_FINAL`):** Run `IH02`, `IH01`, and `BH01` **ONCE** on `VAULT_FINAL` (`20 Mb` windows across all 5 `VAULT_FINAL` chroms = `100 Mb`, matching `DEV`/`VAL_DEV` sampling density).
 3. **Honest Statistical Claim Boundary:**
    - **Pass rule:** Per-donor independent replication — each of the 3 donors (`IH02`, `IH01`, `BH01`) evaluated independently against all 5 confirmatory criteria `(i)–(v)` on `VAULT_FINAL`.
