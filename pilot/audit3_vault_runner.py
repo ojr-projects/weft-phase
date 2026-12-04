@@ -183,7 +183,11 @@ def verify_fast_lo_split(fast_lo: FastChainLiftOverSplit, chain_gz: Path, check_
         elif f_ok[i] and not py_valid_plus:
             n_fast_only += 1
     print(f"   FastChainLiftOverSplit parity ({check_chrom}): {n_agree}/{n_both} exact, py_only={n_py_only}, fast_only={n_fast_only}", flush=True)
-    assert n_both > 250 and n_agree == n_both and n_py_only == 0 and n_fast_only == 0, "FastChainLiftOverSplit mismatch!"
+    if not (n_both > 250 and n_agree == n_both and n_py_only == 0 and n_fast_only == 0):
+        raise RuntimeError(
+            f"FastChainLiftOverSplit parity mismatch on {check_chrom}: "
+            f"n_agree={n_agree}/{n_both}, py_only={n_py_only}, fast_only={n_fast_only}"
+        )
     return {"chrom": check_chrom, "n_agree": n_agree, "n_both": n_both, "py_only": n_py_only, "fast_only": n_fast_only}
 
 
@@ -1359,10 +1363,9 @@ def _run_track4_vault(hg38_v, win_ok, dy_int, fast_lo, mouse_tmpls, m4_int, m4_h
 
     _run_t4("UV_CPD_Cellular_GSE119249", "4a_UV", _load_bed_split(T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz", 0, "VAULT_FINAL", ledger, "track4_uv_cpd_cell"), True, True, 6.0, 0.0, 6001, need_mb=True)
     _run_t4("UV_CPD_NakedDNA_GSE119249", "4a_Naked", _load_bed_split(T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz", 0, "VAULT_FINAL", ledger, "track4_uv_cpd_naked"), True, True, 6.0, 0.0, 6002, need_mb=True)
-    gm_list = sorted(T4_DIR.glob("GSM2585717*.bed.gz"))
-    if not gm_list:
-        raise FileNotFoundError(f"Missing GSM2585717*.bed.gz under {T4_DIR}")
-    f_gm = gm_list[0]
+    f_gm = T4_DIR / "GSM2585717_GCPDA36.1.cu.bo.hg19.coToBa.coToBe.unSo.coBeToSiFr.slBeb6.coToFiRa10.soBe.coBeToFa.gePyDi.soBe.bed.gz"
+    if not f_gm.exists():
+        raise FileNotFoundError(f"Missing required GM12878 UV CPD BED: {f_gm}")
     _run_t4("UV_CPD_GM12878_GSE98025", "4a_UV", _load_bed_split(f_gm, 4, "VAULT_FINAL", ledger, "track4_uv_cpd_gm12878"), True, True, 6.0, 0.0, 6010 + zlib.crc32(b"UV_CPD_GM12878_GSE98025") % 500)
 
     zc1, nc1, oc2, ec2, phc = mb_store["UV_CPD_Cellular_GSE119249"]
@@ -1598,9 +1601,9 @@ def evaluate_summary_from_dicts(
     }
 
 
-def evaluate_vault_summary(machine_label: str, git_snap: dict) -> None:
+def evaluate_vault_summary(machine_label: str, git_snap: dict, lock_sha: str) -> None:
     """Evaluate all 15 pre-registered AUDIT 3 arms and write results/audit3_vault_summary.json
-    plus unique exclusive raw provenance log (Steers 31 & 36).
+    plus unique exclusive raw provenance log (Steers 31, 36, 39).
     """
     log_path, _ = open_unique_raw_log(RES_DIR, "audit3_vault_summary_raw_log", machine_label, "summarize")
     log_fh = open(log_path, "x", encoding="utf-8")
@@ -1615,6 +1618,7 @@ def evaluate_vault_summary(machine_label: str, git_snap: dict) -> None:
             git_snapshot=git_snap,
             cli_argv=sys.argv,
             tabix_bin=TABIX_BIN,
+            lock_file_sha256=lock_sha,
         )
         ledger.print_header_to_log()
         in_paths = [
@@ -1660,11 +1664,58 @@ def evaluate_vault_summary(machine_label: str, git_snap: dict) -> None:
         log_fh.close()
 
 
+def _collect_preflight_inputs_for_tracks(tracks: set[int]) -> tuple[list[Path], list[Path]]:
+    """Explicit list of EVERY required input + mask for the requested tracks, checked BEFORE any vault read (Steer 39b)."""
+    hg38_fa, rmsk_gz, umap_gz, trf_gz, chain_gz = _resolve_ref_paths()
+    req_in: list[Path] = [
+        hg38_fa,
+        chain_gz,
+        REPO_ROOT / "data/ref/mm9_dev.fa.gz",
+        REPO_ROOT / "data/staged/mouse_gse82127_chem_dev_matched_dyads.tsv.gz",
+        REPO_ROOT / "data/staged/mouse_gse82127_chem_dev_matched_ctrls.tsv.gz",
+    ]
+    if 1 in tracks:
+        req_in.extend([
+            DATA_DIR / "shared/pcawg/hg19.fa.gz",
+            DATA_DIR / "shared/pcawg/final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz",
+            DATA_DIR / "shared/nonpcawg/WGS_Other.20180413.simple.gz",
+            REPO_ROOT / "data/shared/pcawg/pcawg_sample_sheet.tsv",
+            REPO_ROOT / "data/shared/pcawg/SigProfilier_PCAWG_WGS_probabilities_SBS.csv",
+            REPO_ROOT / "data/shared/nonpcawg/sigProfiler_SBS_signatures_2019_05_22.csv",
+            REPO_ROOT / "data/shared/nonpcawg/nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv",
+        ])
+    if 2 in tracks:
+        req_in.extend([
+            T2_DIR / "gse97973/GSM2584469_PFV_4comp_WT_HT1080_Feb2016_hg38_2bp.bed.gz",
+            T2_DIR / "gse97973/GSM2584471_PFV_4comp_WT_MRC5_July2016_PL7_2bp_hg38.bed.gz",
+            T2_DIR / "gse97973/GSM2584473_PFV_4comp_WT_293T_July2016_PL5_2bp_hg38.bed.gz",
+            T2_DIR / "gse97973/GSM2584475_PFV_4comp_WT_HepG2_July2016_PL9_2bp_hg38.bed.gz",
+            T2_DIR / "gse97973/GSM2584477_PFV_2comp_WT_HT1080_PL1_PL3_PL4_PL14_P1_P7_SeptOct2015_hg38_2bp.bed.gz",
+            T2_DIR / "gse97973/GSM2584479_PFV_2comp_WT_MRC5_July2016_PL1_PL13_combined_2bp_hg38.bed.gz",
+            T2_DIR / "gse97973/GSM2584468_PFV_invitro_BfaI_Sept2015_hg38_2bp.bed.gz",
+            T2_DIR / "mlv_k562_LaFave_et_al.bed",
+        ])
+    if 4 in tracks:
+        req_in.extend([
+            T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz",
+            T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz",
+            T4_DIR / "GSM2585717_GCPDA36.1.cu.bo.hg19.coToBa.coToBe.unSo.coBeToSiFr.slBeb6.coToFiRa10.soBe.coBeToFa.gePyDi.soBe.bed.gz",
+            T4_DIR / "EE86275.hg38.frag.tsv.bgz",
+            T4_DIR / "EE86275.hg38.frag.tsv.bgz.tbi",
+            T4_DIR / "EE86274.hg38.frag.tsv.bgz",
+            T4_DIR / "EE86274.hg38.frag.tsv.bgz.tbi",
+            T4_DIR / "EE86217.hg38.frag.tsv.bgz",
+            T4_DIR / "EE86217.hg38.frag.tsv.bgz.tbi",
+            T4_DIR / "1kGP_high_coverage_Illumina.chr16.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
+            T4_DIR / "1kGP_high_coverage_Illumina.chr20.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
+        ])
+    return req_in, [umap_gz, rmsk_gz, trf_gz]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="AUDIT 3 (VAULT_FINAL) Single-Shot Confirmatory Runner (NO plotting)")
     ap.add_argument("--confirm-vault-unseal", action="store_true", help="Required safety lock before reading VAULT_FINAL")
-    ap.add_argument("--expected-head", type=str, default="", help="Required 40-char registered git HEAD hash (Steer 36)")
-    ap.add_argument("--lock-file", type=str, default=str(DEFAULT_LOCK_FILE), help="Committed AUDIT3_LOCK.json path")
+    ap.add_argument("--expected-head", type=str, default="", help="Required 40-char registered git HEAD hash (Steer 36/39)")
     ap.add_argument("--tracks", type=str, default="", help="Comma-separated tracks: e.g. '1,2' or '4'")
     ap.add_argument("--machine", type=str, default="local", help="Machine tag ('local' or 'aws_ec2')")
     ap.add_argument("--summarize", action="store_true", help="Evaluate all VAULT_FINAL JSONs against DEV references (no plotting)")
@@ -1683,13 +1734,42 @@ def main() -> None:
     if args.summarize:
         planned_outputs.append(RES_DIR / "audit3_vault_summary.json")
 
-    # Steer 36: check clean tree, HEAD, script hashes, and non-existing outputs BEFORE opening ANY file
-    git_snap, _ = enforce_preflight_safeguards(
+    req_inputs: list[Path] = []
+    req_masks: list[Path] = []
+    dyads_qc_check: tuple[Path, Path] | None = None
+    ref_jsons: list[tuple[Path, str]] | None = None
+
+    if tracks:
+        req_inputs, req_masks = _collect_preflight_inputs_for_tracks(tracks)
+        dyads_qc_check = (VAULT_DYADS_PATH, RES_DIR / "audit3_vault_dyads_qc.json")
+    if args.summarize:
+        ref_jsons = [
+            (RES_DIR / "sandbox_v01_pancancer_atlas.json", "0cce49b"),
+            (RES_DIR / "sandbox_v03_retroviral_causal.json", "0cce49b"),
+            (RES_DIR / "sandbox_v05_track4_atlas.json", "0cce49b"),
+            (RES_DIR / "sandbox_v05c_germline_1kgp.json", "0cce49b"),
+            (RES_DIR / "audit2_valdev_summary.json", "766b81a"),
+        ]
+        if not tracks:
+            req_inputs.extend([
+                RES_DIR / "audit3_vault_track1.json",
+                RES_DIR / "audit3_vault_track2.json",
+                RES_DIR / "audit3_vault_track4.json",
+            ])
+
+    # Steers 36 & 39: hard-bound to splits/AUDIT3_LOCK.json; check clean tree, HEAD, script hashes,
+    # all required track inputs + decompressed masks + staged dyads QC hash + ref JSON blobs, and non-existing outputs BEFORE opening ANY file
+    git_snap, _, lock_sha = enforce_preflight_safeguards(
         confirm_vault_unseal=args.confirm_vault_unseal,
         expected_head=args.expected_head,
-        lock_file=Path(args.lock_file),
+        lock_file=DEFAULT_LOCK_FILE,
         required_scripts=_RUNNER_SCRIPTS,
         planned_outputs=planned_outputs,
+        required_inputs=req_inputs if req_inputs else None,
+        require_registered_input_hashes=bool(tracks),
+        required_decompressed_masks=req_masks if req_masks else None,
+        staged_dyads_qc_check=dyads_qc_check,
+        required_ref_jsons=ref_jsons,
     )
 
     if tracks:
@@ -1711,6 +1791,7 @@ def main() -> None:
                 git_snapshot=git_snap,
                 cli_argv=sys.argv,
                 tabix_bin=TABIX_BIN,
+                lock_file_sha256=lock_sha,
             )
             ledger.print_header_to_log()
             hg38_fa, rmsk_gz, umap_gz, trf_gz, chain_gz = _resolve_ref_paths()
@@ -1759,7 +1840,7 @@ def main() -> None:
             log_fh.close()
 
     if args.summarize:
-        evaluate_vault_summary(args.machine, git_snap)
+        evaluate_vault_summary(args.machine, git_snap, lock_sha)
 
 
 if __name__ == "__main__":

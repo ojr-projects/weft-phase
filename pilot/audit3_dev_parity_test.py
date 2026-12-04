@@ -36,7 +36,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 
@@ -50,6 +52,7 @@ from audit3_vault_core import (
     FastChainLiftOverSplit,
     ProvenanceLedger,
     build_split_masks,
+    collect_interpreter_flags,
     collect_tool_versions,
     compute_dyad_ww_and_ctx64_split,
     git_state_snapshot,
@@ -329,8 +332,10 @@ def _run_track4_loader_tests(hg38_dev: dict[str, str], git_snap: dict) -> dict:
 
 def main() -> None:
     t0 = time.time()
-    # Capture git state BEFORE opening raw log so clean checkout records git_is_clean == True (Steers 36 & 37)
+    started_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Capture git state BEFORE opening raw log so clean checkout records git_is_clean == True (Steers 36, 37, 40b)
     git_snap = git_state_snapshot(REPO_ROOT)
+    interp_flags = collect_interpreter_flags()
     tool_vers = collect_tool_versions(TABIX_BIN)
     all_scripts = [
         Path(__file__),
@@ -341,326 +346,339 @@ def main() -> None:
     ] + [REPO_ROOT / s for s in ALL_TRANSITIVE_CORE_SCRIPTS]
     script_hashes = {str(p.resolve().relative_to(REPO_ROOT.resolve())): sha256_file(p) for p in all_scripts}
 
-    log_lines: list[str] = []
+    log_path = RES_DIR / "audit3_dev_parity_raw_log.txt"
+    log_fh = open(log_path, "w", encoding="utf-8")
 
     def _log(s: str) -> None:
         print(s, flush=True)
-        log_lines.append(s)
+        log_fh.write(s + "\n")
+        log_fh.flush()
 
-    dev_set = set(DEV_SETS["human"])
-    dev_list = sorted(dev_set)
-    _log("=== STEER 37 EXPANDED DEV PARITY TEST: AUDIT 3 vs. FROZEN 0cce49b ===")
-    _log(f"GIT_HEAD={git_snap['git_head']} | GIT_CLEAN={git_snap['git_is_clean']} | DIRTY={git_snap['git_dirty_files']}")
-    _log(f"TOOL_VERSIONS={json.dumps(tool_vers, sort_keys=True)}")
+    try:
+        dev_set = set(DEV_SETS["human"])
+        dev_list = sorted(dev_set)
+        _log(f"=== STEER 37 EXPANDED DEV PARITY TEST: AUDIT 3 vs. FROZEN 0cce49b (started={started_utc}) ===")
+        _log(f"GIT_HEAD={git_snap['git_head']} | GIT_CLEAN={git_snap['git_is_clean']} | DIRTY={git_snap['git_dirty_files']}")
+        _log(f"INTERPRETER_FLAGS={json.dumps(interp_flags, sort_keys=True)}")
+        _log(f"TOOL_VERSIONS={json.dumps(tool_vers, sort_keys=True)}")
 
-    hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
-    hg19_fa = DATA_DIR / "shared" / "pcawg" / "hg19.fa.gz"
-    rmsk_gz = DATA_DIR / "shared" / "hg38_rmsk.txt.gz"
-    umap_gz = DATA_DIR / "ref" / "hg38_k50.umap.bed.gz"
-    trf_gz = DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz"
-    chain_gz = DATA_DIR / "ref" / "hg19ToHg38.over.chain.gz"
-    dy_path = STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz"
+        hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
+        hg19_fa = DATA_DIR / "shared" / "pcawg" / "hg19.fa.gz"
+        rmsk_gz = DATA_DIR / "shared" / "hg38_rmsk.txt.gz"
+        umap_gz = DATA_DIR / "ref" / "hg38_k50.umap.bed.gz"
+        trf_gz = DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz"
+        chain_gz = DATA_DIR / "ref" / "hg19ToHg38.over.chain.gz"
+        dy_path = STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz"
 
-    checks: dict[str, dict] = {}
+        checks: dict[str, dict] = {}
 
-    _log("1. Checking FASTA, whole-147bp masks, & DEV dyads parity...")
-    hg38_f, lens_f = load_hg_autosomes(hg38_fa, keep_chroms=dev_set)
-    hg38_a, lens_a = load_hg_split(hg38_fa, "DEV")
-    n_seq_mm = sum(1 for c in dev_list if hg38_f.get(c) != hg38_a.get(c))
-    _require(set(hg38_f.keys()) == set(hg38_a.keys()) == dev_set and n_seq_mm == 0, f"FASTA mismatch: {n_seq_mm}")
-    hg38_f = hg38_a
-    gc.collect()
+        _log("1. Checking FASTA, whole-147bp masks, & DEV dyads parity...")
+        hg38_f, lens_f = load_hg_autosomes(hg38_fa, keep_chroms=dev_set)
+        hg38_a, lens_a = load_hg_split(hg38_fa, "DEV")
+        n_seq_mm = sum(1 for c in dev_list if hg38_f.get(c) != hg38_a.get(c))
+        _require(set(hg38_f.keys()) == set(hg38_a.keys()) == dev_set and n_seq_mm == 0, f"FASTA mismatch: {n_seq_mm}")
+        hg38_f = hg38_a
+        gc.collect()
 
-    base_f = build_chrom_mask_arrays({c: lens_f[c] for c in dev_set}, umap_gz, rmsk_gz, trf_gz)
-    base_a, win_a = build_split_masks(hg38_a, lens_a, "DEV", umap_gz, rmsk_gz, trf_gz)
-    n_base_mm = sum(int(np.sum(base_f[c] != base_a[c])) for c in dev_list)
-    _require(n_base_mm == 0, f"Base mask mismatch: {n_base_mm}")
-    win_f = build_whole_window_masks(hg38_a, base_f)
-    n_win_mm = sum(int(np.sum(win_f[c] != win_a[c])) for c in dev_list)
-    _require(n_win_mm == 0, f"Whole-147bp mask mismatch: {n_win_mm}")
-    base_f, win_f = base_a, win_a
-    gc.collect()
+        base_f = build_chrom_mask_arrays({c: lens_f[c] for c in dev_set}, umap_gz, rmsk_gz, trf_gz)
+        base_a, win_a = build_split_masks(hg38_a, lens_a, "DEV", umap_gz, rmsk_gz, trf_gz)
+        n_base_mm = sum(int(np.sum(base_f[c] != base_a[c])) for c in dev_list)
+        _require(n_base_mm == 0, f"Base mask mismatch: {n_base_mm}")
+        win_f = build_whole_window_masks(hg38_a, base_f)
+        n_win_mm = sum(int(np.sum(win_f[c] != win_a[c])) for c in dev_list)
+        _require(n_win_mm == 0, f"Whole-147bp mask mismatch: {n_win_mm}")
+        base_f, win_f = base_a, win_a
+        gc.collect()
 
-    dy_f, meta_f = filter_dyads_whole_window(load_staged_tsv(dy_path, "human"), win_f, "human")
-    dy_a, meta_a = load_split_dyads(dy_path, win_a, "DEV")
-    n_dy_mm = sum(0 if np.array_equal(dy_f[c], dy_a[c]) else 1 for c in dev_list)
-    _require(meta_f == meta_a and n_dy_mm == 0, f"Dyad mismatch: {meta_f} vs {meta_a}")
-    checks["1_fasta_masks_dyads"] = {
-        "n_seq_chrom_mismatches": n_seq_mm,
-        "n_base_mask_bp_mismatches": n_base_mm,
-        "n_whole147_mask_bp_mismatches": n_win_mm,
-        "n_dyad_chrom_mismatches": n_dy_mm,
-        "n_dyads_dev": meta_a["n_dyads_after_whole147_mask"],
-    }
+        dy_f, meta_f = filter_dyads_whole_window(load_staged_tsv(dy_path, "human"), win_f, "human")
+        dy_a, meta_a = load_split_dyads(dy_path, win_a, "DEV")
+        n_dy_mm = sum(0 if np.array_equal(dy_f[c], dy_a[c]) else 1 for c in dev_list)
+        _require(meta_f == meta_a and n_dy_mm == 0, f"Dyad mismatch: {meta_f} vs {meta_a}")
+        checks["1_fasta_masks_dyads"] = {
+            "n_seq_chrom_mismatches": n_seq_mm,
+            "n_base_mask_bp_mismatches": n_base_mm,
+            "n_whole147_mask_bp_mismatches": n_win_mm,
+            "n_dyad_chrom_mismatches": n_dy_mm,
+            "n_dyads_dev": meta_a["n_dyads_after_whole147_mask"],
+        }
 
-    _log("2. Checking FastChainLiftOverSplit vs frozen FastChainLiftOver (5,000 chr22 coords)...")
-    lo_f = FastChainLiftOver(chain_gz, dev_set)
-    lo_a = FastChainLiftOverSplit(chain_gz, "DEV")
-    pts = np.random.default_rng(777).integers(16_000_000, 50_000_000, size=5000, dtype=np.int64)
-    ok_f, ci_f, pos_f = lo_f.lift_batch("chr22", pts)
-    ok_a, ci_a, pos_a = lo_a.lift_batch("chr22", pts)
-    n_lo_mm = int(np.sum(ok_f != ok_a)) + int(np.sum(ci_f[ok_f] != ci_a[ok_a])) + int(np.sum(pos_f[ok_f] != pos_a[ok_a]))
-    _require(n_lo_mm == 0, f"LiftOver mismatches: {n_lo_mm}")
-    checks["2_fast_liftover_5000"] = {"n_lifted": int(ok_f.sum()), "n_mismatches": n_lo_mm}
+        _log("2. Checking FastChainLiftOverSplit vs frozen FastChainLiftOver (5,000 chr22 coords)...")
+        lo_f = FastChainLiftOver(chain_gz, dev_set)
+        lo_a = FastChainLiftOverSplit(chain_gz, "DEV")
+        pts = np.random.default_rng(777).integers(16_000_000, 50_000_000, size=5000, dtype=np.int64)
+        ok_f, ci_f, pos_f = lo_f.lift_batch("chr22", pts)
+        ok_a, ci_a, pos_a = lo_a.lift_batch("chr22", pts)
+        n_lo_mm = int(np.sum(ok_f != ok_a)) + int(np.sum(ci_f[ok_f] != ci_a[ok_a])) + int(np.sum(pos_f[ok_f] != pos_a[ok_a]))
+        _require(n_lo_mm == 0, f"LiftOver mismatches: {n_lo_mm}")
+        checks["2_fast_liftover_5000"] = {"n_lifted": int(ok_f.sum()), "n_mismatches": n_lo_mm}
 
-    _log("3. Checking compute_dyad_ww_and_ctx64 & precompute_dyad_4mer...")
-    info_f = compute_dyad_ww_and_ctx64(hg38_f, dy_f)
-    info_a = compute_dyad_ww_and_ctx64_split(hg38_a, dy_a, "DEV")
-    ww_diff = float(np.max(np.abs(info_f[0] - info_a[0])))
-    ctx_diff = int(np.max(np.abs(info_f[4] - info_a[4])))
-    phi_dy_diff = abs(float(info_f[3]) - float(info_a[3]))
-    m4i_f, m4h_f, _ = precompute_dyad_4mer_and_ttaa(hg38_f, dy_f)
-    m4i_a, m4h_a = precompute_dyad_4mer_split(hg38_a, dy_a, "DEV")
-    m4i_diff = int(np.max(np.abs(m4i_f - m4i_a)))
-    m4h_diff = int(np.max(np.abs(m4h_f - m4h_a)))
-    _require(ww_diff < 1e-14 and ctx_diff == 0 and phi_dy_diff < 1e-12 and m4i_diff == 0 and m4h_diff == 0, "Dyad context/4mer mismatch")
-    checks["3_dyad_ww_ctx64_4mer"] = {
-        "ww_max_abs_diff": ww_diff,
-        "ctx64_max_abs_diff": ctx_diff,
-        "phi_dyad_abs_diff_deg": phi_dy_diff,
-        "m4_int_max_abs_diff": m4i_diff,
-        "m4_half_max_abs_diff": m4h_diff,
-    }
+        _log("3. Checking compute_dyad_ww_and_ctx64 & precompute_dyad_4mer...")
+        info_f = compute_dyad_ww_and_ctx64(hg38_f, dy_f)
+        info_a = compute_dyad_ww_and_ctx64_split(hg38_a, dy_a, "DEV")
+        ww_diff = float(np.max(np.abs(info_f[0] - info_a[0])))
+        ctx_diff = int(np.max(np.abs(info_f[4] - info_a[4])))
+        phi_dy_diff = abs(float(info_f[3]) - float(info_a[3]))
+        m4i_f, m4h_f, _ = precompute_dyad_4mer_and_ttaa(hg38_f, dy_f)
+        m4i_a, m4h_a = precompute_dyad_4mer_split(hg38_a, dy_a, "DEV")
+        m4i_diff = int(np.max(np.abs(m4i_f - m4i_a)))
+        m4h_diff = int(np.max(np.abs(m4h_f - m4h_a)))
+        _require(ww_diff < 1e-14 and ctx_diff == 0 and phi_dy_diff < 1e-12 and m4i_diff == 0 and m4h_diff == 0, "Dyad context/4mer mismatch")
+        checks["3_dyad_ww_ctx64_4mer"] = {
+            "ww_max_abs_diff": ww_diff,
+            "ctx64_max_abs_diff": ctx_diff,
+            "phi_dyad_abs_diff_deg": phi_dy_diff,
+            "m4_int_max_abs_diff": m4i_diff,
+            "m4_half_max_abs_diff": m4h_diff,
+        }
 
-    _log("4. Checking ALL THREE ExactOEShiftNullCacheSplit modes (k=3, k=4 int, k=4 half)...")
-    sc3_f = ExactOEShiftNullCache(hg38_f, dy_f, organism="human", k_mer=3, is_half=False, k_shifts=16, block_bp=5_000_000, seed=3201)
-    sc3_a = ExactOEShiftNullCacheSplit(hg38_a, dy_a, "DEV", k_mer=3, is_half=False, k_shifts=16, block_bp=5_000_000, seed=3201)
-    d3_obs, d3_blk = int(np.max(np.abs(sc3_f.M_obs - sc3_a.M_obs))), int(np.max(np.abs(sc3_f.M_blk - sc3_a.M_blk)))
-    _require(d3_obs == 0 and d3_blk == 0, f"k=3 shift cache diff: {d3_obs}, {d3_blk}")
-    del sc3_f
+        _log("4. Checking ALL THREE ExactOEShiftNullCacheSplit modes (k=3, k=4 int, k=4 half)...")
+        sc3_f = ExactOEShiftNullCache(hg38_f, dy_f, organism="human", k_mer=3, is_half=False, k_shifts=16, block_bp=5_000_000, seed=3201)
+        sc3_a = ExactOEShiftNullCacheSplit(hg38_a, dy_a, "DEV", k_mer=3, is_half=False, k_shifts=16, block_bp=5_000_000, seed=3201)
+        d3_obs, d3_blk = int(np.max(np.abs(sc3_f.M_obs - sc3_a.M_obs))), int(np.max(np.abs(sc3_f.M_blk - sc3_a.M_blk)))
+        _require(d3_obs == 0 and d3_blk == 0, f"k=3 shift cache diff: {d3_obs}, {d3_blk}")
+        del sc3_f
 
-    sc4i_f = ExactOEShiftNullCache(hg38_f, dy_f, organism="human", k_mer=4, is_half=False, k_shifts=16, block_bp=5_000_000, seed=4050)
-    sc4i_a = ExactOEShiftNullCacheSplit(hg38_a, dy_a, "DEV", k_mer=4, is_half=False, k_shifts=16, block_bp=5_000_000, seed=4050)
-    d4i_obs, d4i_blk = int(np.max(np.abs(sc4i_f.M_obs - sc4i_a.M_obs))), int(np.max(np.abs(sc4i_f.M_blk - sc4i_a.M_blk)))
-    _require(d4i_obs == 0 and d4i_blk == 0, f"k=4 int shift cache diff: {d4i_obs}, {d4i_blk}")
-    del sc4i_f
+        sc4i_f = ExactOEShiftNullCache(hg38_f, dy_f, organism="human", k_mer=4, is_half=False, k_shifts=16, block_bp=5_000_000, seed=4050)
+        sc4i_a = ExactOEShiftNullCacheSplit(hg38_a, dy_a, "DEV", k_mer=4, is_half=False, k_shifts=16, block_bp=5_000_000, seed=4050)
+        d4i_obs, d4i_blk = int(np.max(np.abs(sc4i_f.M_obs - sc4i_a.M_obs))), int(np.max(np.abs(sc4i_f.M_blk - sc4i_a.M_blk)))
+        _require(d4i_obs == 0 and d4i_blk == 0, f"k=4 int shift cache diff: {d4i_obs}, {d4i_blk}")
+        del sc4i_f
 
-    sc4h_f = ExactOEShiftNullCache(hg38_f, dy_f, organism="human", k_mer=4, is_half=True, k_shifts=16, block_bp=5_000_000, seed=4051)
-    sc4h_a = ExactOEShiftNullCacheSplit(hg38_a, dy_a, "DEV", k_mer=4, is_half=True, k_shifts=16, block_bp=5_000_000, seed=4051)
-    d4h_obs, d4h_blk = int(np.max(np.abs(sc4h_f.M_obs - sc4h_a.M_obs))), int(np.max(np.abs(sc4h_f.M_blk - sc4h_a.M_blk)))
-    _require(d4h_obs == 0 and d4h_blk == 0, f"k=4 half shift cache diff: {d4h_obs}, {d4h_blk}")
-    del sc4h_f
-    gc.collect()
-    checks["4_exact_oe_shift_caches_all_3"] = {
-        "k3": {"B": sc3_a.B, "M_obs_max_abs_diff": d3_obs, "M_blk_max_abs_diff": d3_blk},
-        "k4_int": {"B": sc4i_a.B, "M_obs_max_abs_diff": d4i_obs, "M_blk_max_abs_diff": d4i_blk},
-        "k4_half": {"B": sc4h_a.B, "M_obs_max_abs_diff": d4h_obs, "M_blk_max_abs_diff": d4h_blk},
-    }
+        sc4h_f = ExactOEShiftNullCache(hg38_f, dy_f, organism="human", k_mer=4, is_half=True, k_shifts=16, block_bp=5_000_000, seed=4051)
+        sc4h_a = ExactOEShiftNullCacheSplit(hg38_a, dy_a, "DEV", k_mer=4, is_half=True, k_shifts=16, block_bp=5_000_000, seed=4051)
+        d4h_obs, d4h_blk = int(np.max(np.abs(sc4h_f.M_obs - sc4h_a.M_obs))), int(np.max(np.abs(sc4h_f.M_blk - sc4h_a.M_blk)))
+        _require(d4h_obs == 0 and d4h_blk == 0, f"k=4 half shift cache diff: {d4h_obs}, {d4h_blk}")
+        del sc4h_f
+        gc.collect()
+        checks["4_exact_oe_shift_caches_all_3"] = {
+            "k3": {"B": sc3_a.B, "M_obs_max_abs_diff": d3_obs, "M_blk_max_abs_diff": d3_blk},
+            "k4_int": {"B": sc4i_a.B, "M_obs_max_abs_diff": d4i_obs, "M_blk_max_abs_diff": d4i_blk},
+            "k4_half": {"B": sc4h_a.B, "M_obs_max_abs_diff": d4h_obs, "M_blk_max_abs_diff": d4h_blk},
+        }
 
-    _log("5. Checking Track 1 FULL vault-path loader + A1 + A2 + A_rot vs frozen sandbox_v01 SBS17b...")
-    mouse_tmpls = fit_universal_mouse_templates((5.0, 6.0, 12.0, 15.0))
-    P_m5 = build_masked_gls_matrix(T_STEP_146, ALL_FREQS, mask_radius=5.0, taper="dpss")
-    hg19_dev, _ = load_hg_split(hg19_fa, "DEV")
-    pcawg_lut, nonp_lut, _, aliquot_to_sp = build_signature_lookups()
-    muts_17b, qc_17b = parse_track1_mutations_split(hg19_dev, hg38_a, base_a, lo_a, pcawg_lut, nonp_lut, aliquot_to_sp, "DEV", ["SBS17b"])
-    del hg19_dev, pcawg_lut, nonp_lut
-    gc.collect()
+        _log("5. Checking Track 1 FULL vault-path loader + A1 + A2 + A_rot vs frozen sandbox_v01 SBS17b...")
+        mouse_tmpls = fit_universal_mouse_templates((5.0, 6.0, 12.0, 15.0))
+        P_m5 = build_masked_gls_matrix(T_STEP_146, ALL_FREQS, mask_radius=5.0, taper="dpss")
+        hg19_dev, _ = load_hg_split(hg19_fa, "DEV")
+        pcawg_lut, nonp_lut, _, aliquot_to_sp = build_signature_lookups()
+        muts_17b, qc_17b = parse_track1_mutations_split(hg19_dev, hg38_a, base_a, lo_a, pcawg_lut, nonp_lut, aliquot_to_sp, "DEV", ["SBS17b"])
+        del hg19_dev, pcawg_lut, nonp_lut
+        gc.collect()
 
-    m_dict_17b = muts_17b["SBS17b"]
-    dc_17b: dict[int, int] = defaultdict(int)
-    n_mut_17b = 0
-    for c in dev_list:
-        _, md, _ = m_dict_17b[c]
-        n_mut_17b += int(md.size)
-        if md.size:
-            u, cnt = np.unique(md, return_counts=True)
-            for ui, civ in zip(u, cnt):
-                dc_17b[int(ui)] += int(civ)
-    local_dids = sorted(dc_17b.keys())
-    g_to_l = {g: i for i, g in enumerate(local_dids)}
-    sig_by_c = {c: (m_dict_17b[c][0], np.fromiter((g_to_l[int(x)] for x in m_dict_17b[c][1]), dtype=np.int32, count=m_dict_17b[c][1].size)) for c in dev_list}
+        m_dict_17b = muts_17b["SBS17b"]
+        dc_17b: dict[int, int] = defaultdict(int)
+        n_mut_17b = 0
+        for c in dev_list:
+            _, md, _ = m_dict_17b[c]
+            n_mut_17b += int(md.size)
+            if md.size:
+                u, cnt = np.unique(md, return_counts=True)
+                for ui, civ in zip(u, cnt):
+                    dc_17b[int(ui)] += int(civ)
+        local_dids = sorted(dc_17b.keys())
+        g_to_l = {g: i for i, g in enumerate(local_dids)}
+        sig_by_c = {c: (m_dict_17b[c][0], np.fromiter((g_to_l[int(x)] for x in m_dict_17b[c][1]), dtype=np.int32, count=m_dict_17b[c][1].size)) for c in dev_list}
 
-    # In frozen sandbox_v01_pancancer_atlas.py, SBS17b is at ARMS index ai=7 -> A1 seed=3107, A2 seed=3207
-    a1_t1 = run_a1_track1_split(hg38_a, m_dict_17b, dy_a, mouse_tmpls[5.0], P_m5, base_a, "DEV", off_dyad_only=True, seed=3107)
-    a2_t1, r_t1 = run_a2_track1_split(hg38_a, dy_a, sig_by_c, len(local_dids), float(a1_t1["rank12"]["phi_pred_rate_deg"]), 180.0, info_a, sc3_a, "DEV", seed=3207)
+        # In frozen sandbox_v01_pancancer_atlas.py, SBS17b is at ARMS index ai=7 -> A1 seed=3107, A2 seed=3207
+        a1_t1 = run_a1_track1_split(hg38_a, m_dict_17b, dy_a, mouse_tmpls[5.0], P_m5, base_a, "DEV", off_dyad_only=True, seed=3107)
+        a2_t1, r_t1 = run_a2_track1_split(hg38_a, dy_a, sig_by_c, len(local_dids), float(a1_t1["rank12"]["phi_pred_rate_deg"]), 180.0, info_a, sc3_a, "DEV", seed=3207)
 
-    frozen_v01_17b = json.loads((RES_DIR / "sandbox_v01_pancancer_atlas.json").read_text())["arms"]["SBS17b"]
-    f_a1_17b = frozen_v01_17b["A1_mapfree_mouseMC"]["rank12"]
-    f_a2_17b = frozen_v01_17b["A2_HeLa_chem_shiftm1"]
-    # Verify A_rot_dev_dir on 180° registered axis analytically from r_t1
-    z_r_chk = s1_coeffs(detrend_quad(r_t1[None, :] - 1.0, T_BASE_147), T_BASE_147, ALL_FREQS, detrend=False)[0]
-    arot_180_analytic = float(np.real(z_r_chk[F0_IDX] * np.exp(1j * np.radians(180.0))))
-    arot_180_diff = abs(float(a2_t1["A_rot_dev_dir"]) - round(arot_180_analytic, 5))
+        frozen_v01_17b = json.loads((RES_DIR / "sandbox_v01_pancancer_atlas.json").read_text())["arms"]["SBS17b"]
+        f_a1_17b = frozen_v01_17b["A1_mapfree_mouseMC"]["rank12"]
+        f_a2_17b = frozen_v01_17b["A2_HeLa_chem_shiftm1"]
+        # Verify A_rot_dev_dir on 180° registered axis analytically from r_t1
+        z_r_chk = s1_coeffs(detrend_quad(r_t1[None, :] - 1.0, T_BASE_147), T_BASE_147, ALL_FREQS, detrend=False)[0]
+        arot_180_analytic = float(np.real(z_r_chk[F0_IDX] * np.exp(1j * np.radians(180.0))))
+        arot_180_diff = abs(float(a2_t1["A_rot_dev_dir"]) - round(arot_180_analytic, 5))
 
-    t1_diffs = {
-        "n_mut_diff": abs(n_mut_17b - int(frozen_v01_17b["n_mut_dev_thinned"])),
-        "n_donors_diff": abs(len(local_dids) - int(frozen_v01_17b["n_donors_nonzero"])),
-        "a1_R_nb_abs_diff": abs(float(a1_t1["rank12"]["R_nb"]) - float(f_a1_17b["R_nb"])),
-        "a1_snr_z_abs_diff": abs(float(a1_t1["rank12"]["snr_z_f0"]) - float(f_a1_17b["snr_z_f0"])),
-        "a1_phi_abs_diff_deg": abs(float(a1_t1["rank12"]["phi_pred_rate_deg"]) - float(f_a1_17b["phi_pred_rate_deg"])),
-        "a2_n_in_window_diff": abs(int(a2_t1["n_mut_in_window_obs"]) - int(f_a2_17b["n_mut_in_window_obs"])),
-        "a2_R_nb_abs_diff": abs(float(a2_t1["R_nb_S1_mut"]) - float(f_a2_17b["R_nb_S1_mut"])),
-        "a2_amp_f0_abs_diff": abs(float(a2_t1["approx_rel_rate_amp_f0"]) - float(f_a2_17b["approx_rel_rate_amp_f0"])),
-        "a2_phi_abs_diff_deg": abs(float(a2_t1["phi_rate_deg"]) - float(f_a2_17b["phi_rate_deg"])),
-        "a2_Delta_nb_ci_max_abs_diff": float(np.max(np.abs(np.array(a2_t1["Delta_nb_boot95_ci"]) - np.array(f_a2_17b["Delta_nb_donor_boot95_ci"])))),
-        "a2_A_rot_vs_A1_abs_diff": abs(float(a2_t1["A_rot_vs_split_A1"]) - round(float(f_a2_17b["A_rot_off_dyad"]), 5)),
-        "a2_A_rot_180_analytic_abs_diff": arot_180_diff,
-        "a2_A_rot_180_ci95": a2_t1["A_rot_dev_dir_boot95_ci"],
-        "observed_vs_frozen": {
-            "R_nb": [a2_t1["R_nb_S1_mut"], f_a2_17b["R_nb_S1_mut"]],
-            "amp_f0": [a2_t1["approx_rel_rate_amp_f0"], f_a2_17b["approx_rel_rate_amp_f0"]],
-            "phi_deg": [a2_t1["phi_rate_deg"], f_a2_17b["phi_rate_deg"]],
-        },
-    }
-    _require(
-        t1_diffs["n_mut_diff"] == 0
-        and t1_diffs["n_donors_diff"] == 0
-        and t1_diffs["a2_n_in_window_diff"] == 0
-        and t1_diffs["a2_R_nb_abs_diff"] == 0.0
-        and t1_diffs["a2_amp_f0_abs_diff"] == 0.0
-        and t1_diffs["a2_phi_abs_diff_deg"] == 0.0
-        and t1_diffs["a1_R_nb_abs_diff"] == 0.0
-        and t1_diffs["a1_phi_abs_diff_deg"] == 0.0
-        and t1_diffs["a2_Delta_nb_ci_max_abs_diff"] == 0.0
-        and t1_diffs["a2_A_rot_180_analytic_abs_diff"] < 1e-5
-        and a2_t1["A_rot_dev_dir_boot95_ci"][0] > 1.9,
-        f"Track 1 SBS17b parity failed: {t1_diffs}",
-    )
-    checks["5_track1_full_vault_loader_sbs17b_vs_sandbox_v01"] = t1_diffs
-    _log(f"   SBS17b exact reproduction: R_nb={a2_t1['R_nb_S1_mut']} (frozen {f_a2_17b['R_nb_S1_mut']}), amp={a2_t1['approx_rel_rate_amp_f0']} (frozen {f_a2_17b['approx_rel_rate_amp_f0']}), phi={a2_t1['phi_rate_deg']}° (frozen {f_a2_17b['phi_rate_deg']}°)")
+        t1_diffs = {
+            "n_mut_diff": abs(n_mut_17b - int(frozen_v01_17b["n_mut_dev_thinned"])),
+            "n_donors_diff": abs(len(local_dids) - int(frozen_v01_17b["n_donors_nonzero"])),
+            "a1_R_nb_abs_diff": abs(float(a1_t1["rank12"]["R_nb"]) - float(f_a1_17b["R_nb"])),
+            "a1_snr_z_abs_diff": abs(float(a1_t1["rank12"]["snr_z_f0"]) - float(f_a1_17b["snr_z_f0"])),
+            "a1_phi_abs_diff_deg": abs(float(a1_t1["rank12"]["phi_pred_rate_deg"]) - float(f_a1_17b["phi_pred_rate_deg"])),
+            "a2_n_in_window_diff": abs(int(a2_t1["n_mut_in_window_obs"]) - int(f_a2_17b["n_mut_in_window_obs"])),
+            "a2_R_nb_abs_diff": abs(float(a2_t1["R_nb_S1_mut"]) - float(f_a2_17b["R_nb_S1_mut"])),
+            "a2_amp_f0_abs_diff": abs(float(a2_t1["approx_rel_rate_amp_f0"]) - float(f_a2_17b["approx_rel_rate_amp_f0"])),
+            "a2_phi_abs_diff_deg": abs(float(a2_t1["phi_rate_deg"]) - float(f_a2_17b["phi_rate_deg"])),
+            "a2_Delta_nb_ci_max_abs_diff": float(np.max(np.abs(np.array(a2_t1["Delta_nb_boot95_ci"]) - np.array(f_a2_17b["Delta_nb_donor_boot95_ci"])))),
+            "a2_A_rot_vs_A1_abs_diff": abs(float(a2_t1["A_rot_vs_split_A1"]) - round(float(f_a2_17b["A_rot_off_dyad"]), 5)),
+            "a2_A_rot_180_analytic_abs_diff": arot_180_diff,
+            "a2_A_rot_180_ci95": a2_t1["A_rot_dev_dir_boot95_ci"],
+            "observed_vs_frozen": {
+                "R_nb": [a2_t1["R_nb_S1_mut"], f_a2_17b["R_nb_S1_mut"]],
+                "amp_f0": [a2_t1["approx_rel_rate_amp_f0"], f_a2_17b["approx_rel_rate_amp_f0"]],
+                "phi_deg": [a2_t1["phi_rate_deg"], f_a2_17b["phi_rate_deg"]],
+            },
+        }
+        _require(
+            t1_diffs["n_mut_diff"] == 0
+            and t1_diffs["n_donors_diff"] == 0
+            and t1_diffs["a2_n_in_window_diff"] == 0
+            and t1_diffs["a2_R_nb_abs_diff"] == 0.0
+            and t1_diffs["a2_amp_f0_abs_diff"] == 0.0
+            and t1_diffs["a2_phi_abs_diff_deg"] == 0.0
+            and t1_diffs["a1_R_nb_abs_diff"] == 0.0
+            and t1_diffs["a1_phi_abs_diff_deg"] == 0.0
+            and t1_diffs["a2_Delta_nb_ci_max_abs_diff"] == 0.0
+            and t1_diffs["a2_A_rot_180_analytic_abs_diff"] < 1e-5
+            and a2_t1["A_rot_dev_dir_boot95_ci"][0] > 1.9,
+            f"Track 1 SBS17b parity failed: {t1_diffs}",
+        )
+        checks["5_track1_full_vault_loader_sbs17b_vs_sandbox_v01"] = t1_diffs
+        _log(f"   SBS17b exact reproduction: R_nb={a2_t1['R_nb_S1_mut']} (frozen {f_a2_17b['R_nb_S1_mut']}), amp={a2_t1['approx_rel_rate_amp_f0']} (frozen {f_a2_17b['approx_rel_rate_amp_f0']}), phi={a2_t1['phi_rate_deg']}° (frozen {f_a2_17b['phi_rate_deg']}°)")
 
-    _log("6. Checking Track 2 PFV_WT + PFV_Naked + MLV (hg19->hg38 LiftOver) + Paired Contrasts vs frozen sandbox_v03...")
-    pfv_wt_files = sorted((T2_DIR / "gse97973").glob("GSM*_PFV_*_WT_*.bed.gz"))
-    pfv_nk_files = [T2_DIR / "gse97973" / "GSM2584468_PFV_invitro_BfaI_Sept2015_hg38_2bp.bed.gz"]
-    mlv_files = [T2_DIR / "mlv_k562_LaFave_et_al.bed"]
+        _log("6. Checking Track 2 PFV_WT + PFV_Naked + MLV (hg19->hg38 LiftOver) + Paired Contrasts vs frozen sandbox_v03...")
+        pfv_wt_files = sorted((T2_DIR / "gse97973").glob("GSM*_PFV_*_WT_*.bed.gz"))
+        pfv_nk_files = [T2_DIR / "gse97973" / "GSM2584468_PFV_invitro_BfaI_Sept2015_hg38_2bp.bed.gz"]
+        mlv_files = [T2_DIR / "mlv_k562_LaFave_et_al.bed"]
 
-    pos_wt_f, meta_wt_f = load_integration_arm(pfv_wt_files, "hg38", "pfv_2bp", hg38_f, win_f, lo_f, seed=4000)
-    pos_wt_a, meta_wt_a = load_integration_arm_split(pfv_wt_files, "hg38", "pfv_2bp", hg38_a, win_a, lo_a, "DEV", seed=4000)
-    pos_nk_f, meta_nk_f = load_integration_arm(pfv_nk_files, "hg38", "pfv_2bp", hg38_f, win_f, lo_f, seed=4002)
-    pos_nk_a, meta_nk_a = load_integration_arm_split(pfv_nk_files, "hg38", "pfv_2bp", hg38_a, win_a, lo_a, "DEV", seed=4002)
-    pos_mlv_f, meta_mlv_f = load_integration_arm(mlv_files, "hg19", "mlv_4bp", hg38_f, win_f, lo_f, seed=4009)
-    pos_mlv_a, meta_mlv_a = load_integration_arm_split(mlv_files, "hg19", "mlv_4bp", hg38_a, win_a, lo_a, "DEV", seed=4009)
+        pos_wt_f, meta_wt_f = load_integration_arm(pfv_wt_files, "hg38", "pfv_2bp", hg38_f, win_f, lo_f, seed=4000)
+        pos_wt_a, meta_wt_a = load_integration_arm_split(pfv_wt_files, "hg38", "pfv_2bp", hg38_a, win_a, lo_a, "DEV", seed=4000)
+        pos_nk_f, meta_nk_f = load_integration_arm(pfv_nk_files, "hg38", "pfv_2bp", hg38_f, win_f, lo_f, seed=4002)
+        pos_nk_a, meta_nk_a = load_integration_arm_split(pfv_nk_files, "hg38", "pfv_2bp", hg38_a, win_a, lo_a, "DEV", seed=4002)
+        pos_mlv_f, meta_mlv_f = load_integration_arm(mlv_files, "hg19", "mlv_4bp", hg38_f, win_f, lo_f, seed=4009)
+        pos_mlv_a, meta_mlv_a = load_integration_arm_split(mlv_files, "hg19", "mlv_4bp", hg38_a, win_a, lo_a, "DEV", seed=4009)
 
-    n_t2_mm = (
-        sum(0 if np.array_equal(pos_wt_f[c], pos_wt_a[c]) else 1 for c in dev_list)
-        + sum(0 if np.array_equal(pos_nk_f[c], pos_nk_a[c]) else 1 for c in dev_list)
-        + sum(0 if np.array_equal(pos_mlv_f[c], pos_mlv_a[c]) else 1 for c in dev_list)
-    )
-    _require(n_t2_mm == 0 and meta_mlv_f["n_thinned_200bp"] == meta_mlv_a["n_thinned_200bp"], f"Track 2 loader mismatch: {n_t2_mm}")
+        n_t2_mm = (
+            sum(0 if np.array_equal(pos_wt_f[c], pos_wt_a[c]) else 1 for c in dev_list)
+            + sum(0 if np.array_equal(pos_nk_f[c], pos_nk_a[c]) else 1 for c in dev_list)
+            + sum(0 if np.array_equal(pos_mlv_f[c], pos_mlv_a[c]) else 1 for c in dev_list)
+        )
+        _require(n_t2_mm == 0 and meta_mlv_f["n_thinned_200bp"] == meta_mlv_a["n_thinned_200bp"], f"Track 2 loader mismatch: {n_t2_mm}")
 
-    a1_wt_f = run_a1_integration_mc("PFV_WT", pos_wt_f, True, False, hg38_f, win_f, mouse_tmpls, seed=4100)
-    a1_wt_a, zc1, nc1 = run_a1_track2_split(pos_wt_a, True, hg38_a, win_a, mouse_tmpls, "DEV", seed=4100, return_mb=True)
-    a1_nk_a, zn1, nn1 = run_a1_track2_split(pos_nk_a, True, hg38_a, win_a, mouse_tmpls, "DEV", seed=4102, return_mb=True)
-    _require(a1_wt_f == a1_wt_a, "PFV_WT Track 2 A1 mismatch")
+        a1_wt_f = run_a1_integration_mc("PFV_WT", pos_wt_f, True, False, hg38_f, win_f, mouse_tmpls, seed=4100)
+        a1_wt_a, zc1, nc1 = run_a1_track2_split(pos_wt_a, True, hg38_a, win_a, mouse_tmpls, "DEV", seed=4100, return_mb=True)
+        a1_nk_a, zn1, nn1 = run_a1_track2_split(pos_nk_a, True, hg38_a, win_a, mouse_tmpls, "DEV", seed=4102, return_mb=True)
+        _require(a1_wt_f == a1_wt_a, "PFV_WT Track 2 A1 mismatch")
 
-    phi_wt = a1_wt_a["M12"]["rank12"]["phi_pred_rate_deg"]
-    phi_nk = a1_nk_a["M12"]["rank12"]["phi_pred_rate_deg"]
-    a2_wt_f, r_wt_f = run_a2_integration_overlay("PFV_WT", pos_wt_f, True, False, hg38_f, dy_f, m4i_f, m4h_f, np.zeros(146, dtype=np.int64), phi_wt, seed=4200, shift_cache=sc4h_a, a1_mask_M_bp=12.0)
-    a2_wt_a, r_wt_a, oc2, ec2 = run_a2_generic_split("PFV_WT", pos_wt_a, True, hg38_a, dy_a, m4i_a, m4h_a, phi_wt, 180.0, sc4h_a, "DEV", seed=4200, a1_mask_M_bp=12.0, return_mb=True)
-    a2_nk_a, _, on2, en2 = run_a2_generic_split("PFV_Naked", pos_nk_a, True, hg38_a, dy_a, m4i_a, m4h_a, phi_nk, 180.0, sc4h_a, "DEV", seed=4202, a1_mask_M_bp=12.0, return_mb=True)
-    r_wt_diff = float(np.max(np.abs(r_wt_f - r_wt_a)))
-    _require(
-        r_wt_diff < 1e-12
-        and a2_wt_f["R_nb_S1_mut"] == a2_wt_a["R_nb_S1_mut"]
-        and a2_wt_f["approx_rel_rate_amp_f0"] == a2_wt_a["approx_rel_rate_amp_f0"]
-        and a2_wt_f["Delta_nb_boot95_ci"] == a2_wt_a["Delta_nb_boot95_ci"]
-        and a2_wt_f["p_FWER_shift_1000"] == a2_wt_a["p_FWER_shift_1000"],
-        "PFV_WT A2 mismatch",
-    )
-    # Direct paired cell-vs-naked contrasts (exact same calls as runner!)
-    pair_a1 = compare_paired_cell_vs_naked_a1(zc1, nc1, zn1, nn1, n_perm=1000, n_boot=1000, seed=4301)
-    pair_a2 = compare_paired_cell_vs_naked_a2(oc2, ec2, on2, en2, T_STEP_146, 180.0, n_perm=1000, n_boot=1000, seed=4302)
-    all_mbs = sorted(set(oc2.keys()) | set(on2.keys()))
-    z0 = np.zeros(146, dtype=np.float64)
-    Oc_m, On_m = np.vstack([oc2.get(m, z0) for m in all_mbs]), np.vstack([on2.get(m, z0) for m in all_mbs])
-    ec_s, en_s = ec2 / max(float(ec2.sum()), 1e-9), en2 / max(float(en2.sum()), 1e-9)
-    shl_diff = float(_compute_shl35_metric(Oc_m.sum(0) / np.maximum(Oc_m.sum() * ec_s, 1e-9), T_STEP_146)[3] - _compute_shl35_metric(On_m.sum(0) / np.maximum(On_m.sum() * en_s, 1e-9), T_STEP_146)[3])
-    frozen_v03 = json.loads((RES_DIR / "sandbox_v03_retroviral_causal.json").read_text())["direct_pfv_cell_vs_naked"]
-    shl_abs_diff = abs(round(shl_diff, 4) - float(frozen_v03["SHL35_cell_minus_naked"]["excess_diff"]))
-    _require(
-        pair_a1["amp_diff_boot95_ci"][0] > 0.0
-        and pair_a2["A_rot_diff_boot95_ci"][0] > 0.0
-        and pair_a2["p_FWER_cell_vs_naked_swap_1000"] <= 0.005
-        and shl_abs_diff < 1e-4,
-        f"Paired PFV contrast mismatch: shl_abs_diff={shl_abs_diff}, pair_a2={pair_a2}",
-    )
-    checks["6_track2_pfv_mlv_liftover_and_paired_contrasts"] = {
-        "n_loader_chrom_mismatches_pfv_wt_nak_mlv": n_t2_mm,
-        "mlv_hg19_to_hg38_n_thinned": meta_mlv_a["n_thinned_200bp"],
-        "pfv_wt_a2_r_obs_max_abs_diff": r_wt_diff,
-        "pfv_wt_A_rot_180_ci95": a2_wt_a["A_rot_dev_dir_boot95_ci"],
-        "paired_a1_amp_diff_ci95": pair_a1["amp_diff_boot95_ci"],
-        "paired_a2_A_rot_diff_180_ci95": pair_a2["A_rot_diff_boot95_ci"],
-        "paired_a2_swap_p": pair_a2["p_FWER_cell_vs_naked_swap_1000"],
-        "shl35_excess_diff_vs_frozen_v03_abs_diff": shl_abs_diff,
-    }
+        phi_wt = a1_wt_a["M12"]["rank12"]["phi_pred_rate_deg"]
+        phi_nk = a1_nk_a["M12"]["rank12"]["phi_pred_rate_deg"]
+        a2_wt_f, r_wt_f = run_a2_integration_overlay("PFV_WT", pos_wt_f, True, False, hg38_f, dy_f, m4i_f, m4h_f, np.zeros(146, dtype=np.int64), phi_wt, seed=4200, shift_cache=sc4h_a, a1_mask_M_bp=12.0)
+        a2_wt_a, r_wt_a, oc2, ec2 = run_a2_generic_split("PFV_WT", pos_wt_a, True, hg38_a, dy_a, m4i_a, m4h_a, phi_wt, 180.0, sc4h_a, "DEV", seed=4200, a1_mask_M_bp=12.0, return_mb=True)
+        a2_nk_a, _, on2, en2 = run_a2_generic_split("PFV_Naked", pos_nk_a, True, hg38_a, dy_a, m4i_a, m4h_a, phi_nk, 180.0, sc4h_a, "DEV", seed=4202, a1_mask_M_bp=12.0, return_mb=True)
+        r_wt_diff = float(np.max(np.abs(r_wt_f - r_wt_a)))
+        _require(
+            r_wt_diff < 1e-12
+            and a2_wt_f["R_nb_S1_mut"] == a2_wt_a["R_nb_S1_mut"]
+            and a2_wt_f["approx_rel_rate_amp_f0"] == a2_wt_a["approx_rel_rate_amp_f0"]
+            and a2_wt_f["Delta_nb_boot95_ci"] == a2_wt_a["Delta_nb_boot95_ci"]
+            and a2_wt_f["p_FWER_shift_1000"] == a2_wt_a["p_FWER_shift_1000"],
+            "PFV_WT A2 mismatch",
+        )
+        # Direct paired cell-vs-naked contrasts (exact same calls as runner!)
+        pair_a1 = compare_paired_cell_vs_naked_a1(zc1, nc1, zn1, nn1, n_perm=1000, n_boot=1000, seed=4301)
+        pair_a2 = compare_paired_cell_vs_naked_a2(oc2, ec2, on2, en2, T_STEP_146, 180.0, n_perm=1000, n_boot=1000, seed=4302)
+        all_mbs = sorted(set(oc2.keys()) | set(on2.keys()))
+        z0 = np.zeros(146, dtype=np.float64)
+        Oc_m, On_m = np.vstack([oc2.get(m, z0) for m in all_mbs]), np.vstack([on2.get(m, z0) for m in all_mbs])
+        ec_s, en_s = ec2 / max(float(ec2.sum()), 1e-9), en2 / max(float(en2.sum()), 1e-9)
+        shl_diff = float(_compute_shl35_metric(Oc_m.sum(0) / np.maximum(Oc_m.sum() * ec_s, 1e-9), T_STEP_146)[3] - _compute_shl35_metric(On_m.sum(0) / np.maximum(On_m.sum() * en_s, 1e-9), T_STEP_146)[3])
+        frozen_v03 = json.loads((RES_DIR / "sandbox_v03_retroviral_causal.json").read_text())["direct_pfv_cell_vs_naked"]
+        shl_abs_diff = abs(round(shl_diff, 4) - float(frozen_v03["SHL35_cell_minus_naked"]["excess_diff"]))
+        _require(
+            pair_a1["amp_diff_boot95_ci"][0] > 0.0
+            and pair_a2["A_rot_diff_boot95_ci"][0] > 0.0
+            and pair_a2["p_FWER_cell_vs_naked_swap_1000"] <= 0.005
+            and shl_abs_diff < 1e-4,
+            f"Paired PFV contrast mismatch: shl_abs_diff={shl_abs_diff}, pair_a2={pair_a2}",
+        )
+        checks["6_track2_pfv_mlv_liftover_and_paired_contrasts"] = {
+            "n_loader_chrom_mismatches_pfv_wt_nak_mlv": n_t2_mm,
+            "mlv_hg19_to_hg38_n_thinned": meta_mlv_a["n_thinned_200bp"],
+            "pfv_wt_a2_r_obs_max_abs_diff": r_wt_diff,
+            "pfv_wt_A_rot_180_ci95": a2_wt_a["A_rot_dev_dir_boot95_ci"],
+            "paired_a1_amp_diff_ci95": pair_a1["amp_diff_boot95_ci"],
+            "paired_a2_A_rot_diff_180_ci95": pair_a2["A_rot_diff_boot95_ci"],
+            "paired_a2_swap_p": pair_a2["p_FWER_cell_vs_naked_swap_1000"],
+            "shl35_excess_diff_vs_frozen_v03_abs_diff": shl_abs_diff,
+        }
 
-    _log("7. Checking Track 4 LiftOver filter/thin, integer-offset A1 (M=5 & M=6), & integer-offset A2 (k=4 int, 0° axis)...")
-    # Extract raw hg19 MLV coords to exercise filter_and_thin_split WITH LiftOver (UV path!)
-    raw_mlv_hg19: dict[str, list[int]] = {c: [] for c in dev_list}
-    with open(mlv_files[0], "rt", encoding="ascii", errors="ignore") as fh:
-        for line in fh:
-            if line.startswith(("track", "browser", "#")):
-                continue
-            p = line.rstrip("\n").split("\t")
-            if len(p) >= 3 and p[0] in dev_set:
-                raw_mlv_hg19[p[0]].append(int(p[1]) + 1)
-    raw_mlv_arr = {c: np.array(v, dtype=np.int64) for c, v in raw_mlv_hg19.items()}
-    ft_lo_f, c_lo_f = filter_and_thin_dev(raw_mlv_arr, "human", hg38_f, win_f, lo_f, seed=6001)
-    ft_lo_a, c_lo_a = filter_and_thin_split(raw_mlv_arr, hg38_a, win_a, lo_a, "DEV", seed=6001)
-    n_ft_lo_mm = sum(0 if np.array_equal(ft_lo_f[c], ft_lo_a[c]) else 1 for c in dev_list)
-    _require(n_ft_lo_mm == 0 and c_lo_f["n_thinned_200bp"] == c_lo_a["n_thinned_200bp"], f"Track 4 LiftOver filter/thin mismatch: {n_ft_lo_mm}")
+        _log("7. Checking Track 4 LiftOver filter/thin, integer-offset A1 (M=5 & M=6), & integer-offset A2 (k=4 int, 0° axis)...")
+        # Extract raw hg19 MLV coords to exercise filter_and_thin_split WITH LiftOver (UV path!)
+        raw_mlv_hg19: dict[str, list[int]] = {c: [] for c in dev_list}
+        with open(mlv_files[0], "rt", encoding="ascii", errors="ignore") as fh:
+            for line in fh:
+                if line.startswith(("track", "browser", "#")):
+                    continue
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 3 and p[0] in dev_set:
+                    raw_mlv_hg19[p[0]].append(int(p[1]) + 1)
+        raw_mlv_arr = {c: np.array(v, dtype=np.int64) for c, v in raw_mlv_hg19.items()}
+        ft_lo_f, c_lo_f = filter_and_thin_dev(raw_mlv_arr, "human", hg38_f, win_f, lo_f, seed=6001)
+        ft_lo_a, c_lo_a = filter_and_thin_split(raw_mlv_arr, hg38_a, win_a, lo_a, "DEV", seed=6001)
+        n_ft_lo_mm = sum(0 if np.array_equal(ft_lo_f[c], ft_lo_a[c]) else 1 for c in dev_list)
+        _require(n_ft_lo_mm == 0 and c_lo_f["n_thinned_200bp"] == c_lo_a["n_thinned_200bp"], f"Track 4 LiftOver filter/thin mismatch: {n_ft_lo_mm}")
 
-    # Integer-offset A1 (is_half=False) at M=5 (1000G path + return_spectrum) AND M=6 (cfDNA path)
-    a1_m5_f = run_a1_generic_mc("T4_int_M5", "human", ft_lo_f, False, 5.0, hg38_f, win_f, mouse_tmpls[5.0], match_dinuc_at_center=True, seed=6701)
-    a1_m5_a = run_a1_track4_split(ft_lo_a, False, 5.0, hg38_a, win_a, mouse_tmpls[5.0], True, "DEV", seed=6701, return_spectrum=True)
-    # Strip the two extra spectrum arrays from rank12 before exact dict comparison
-    a1_m5_a_cmp = copy.deepcopy(a1_m5_a)
-    spec_len = len(a1_m5_a_cmp["rank12"].pop("s1_spectrum_all_freqs"))
-    freq_len = len(a1_m5_a_cmp["rank12"].pop("all_freqs_bp_inv"))
-    _require(a1_m5_f == a1_m5_a_cmp and spec_len == freq_len == ALL_FREQS.size, "Track 4 integer M=5 A1 mismatch")
+        # Integer-offset A1 (is_half=False) at M=5 (1000G path + return_spectrum) AND M=6 (cfDNA path)
+        a1_m5_f = run_a1_generic_mc("T4_int_M5", "human", ft_lo_f, False, 5.0, hg38_f, win_f, mouse_tmpls[5.0], match_dinuc_at_center=True, seed=6701)
+        a1_m5_a = run_a1_track4_split(ft_lo_a, False, 5.0, hg38_a, win_a, mouse_tmpls[5.0], True, "DEV", seed=6701, return_spectrum=True)
+        # Strip the two extra spectrum arrays from rank12 before exact dict comparison
+        a1_m5_a_cmp = copy.deepcopy(a1_m5_a)
+        spec_len = len(a1_m5_a_cmp["rank12"].pop("s1_spectrum_all_freqs"))
+        freq_len = len(a1_m5_a_cmp["rank12"].pop("all_freqs_bp_inv"))
+        _require(a1_m5_f == a1_m5_a_cmp and spec_len == freq_len == ALL_FREQS.size, "Track 4 integer M=5 A1 mismatch")
 
-    a1_m6_f = run_a1_generic_mc("T4_int_M6", "human", ft_lo_f, False, 6.0, hg38_f, win_f, mouse_tmpls[6.0], match_dinuc_at_center=True, seed=6301)
-    a1_m6_a = run_a1_track4_split(ft_lo_a, False, 6.0, hg38_a, win_a, mouse_tmpls[6.0], True, "DEV", seed=6301)
-    _require(a1_m6_f == a1_m6_a, "Track 4 integer M=6 A1 mismatch")
+        a1_m6_f = run_a1_generic_mc("T4_int_M6", "human", ft_lo_f, False, 6.0, hg38_f, win_f, mouse_tmpls[6.0], match_dinuc_at_center=True, seed=6301)
+        a1_m6_a = run_a1_track4_split(ft_lo_a, False, 6.0, hg38_a, win_a, mouse_tmpls[6.0], True, "DEV", seed=6301)
+        _require(a1_m6_f == a1_m6_a, "Track 4 integer M=6 A1 mismatch")
 
-    # Integer-offset A2 (is_half=False) with k=4 integer shift cache (sc4i_a) + 0° axis A_rot check
-    phi_m6 = a1_m6_a["rank12"]["phi_pred_rate_deg"]
-    a2_int_f, r_int_f = run_a2_integration_overlay("T4_int_A2", ft_lo_f, False, False, hg38_f, dy_f, m4i_f, m4h_f, np.zeros(146, dtype=np.int64), phi_m6, seed=6401, shift_cache=sc4i_a, a1_mask_M_bp=6.0)
-    a2_int_a, r_int_a = run_a2_generic_split("T4_int_A2", ft_lo_a, False, hg38_a, dy_a, m4i_a, m4h_a, phi_m6, 0.0, sc4i_a, "DEV", seed=6401, a1_mask_M_bp=6.0)
-    r_int_diff = float(np.max(np.abs(r_int_f - r_int_a)))
-    z_ri = s1_coeffs(detrend_quad(r_int_a[None, :] - 1.0, T_BASE_147), T_BASE_147, ALL_FREQS, detrend=False)[0]
-    arot_0_diff = abs(float(a2_int_a["A_rot_dev_dir"]) - round(float(np.real(z_ri[F0_IDX])), 4))
-    _require(
-        r_int_diff < 1e-12
-        and a2_int_f["R_nb_S1_mut"] == a2_int_a["R_nb_S1_mut"]
-        and a2_int_f["approx_rel_rate_amp_f0"] == a2_int_a["approx_rel_rate_amp_f0"]
-        and a2_int_f["p_FWER_shift_1000"] == a2_int_a["p_FWER_shift_1000"]
-        and a2_int_f["Delta_nb_boot95_ci"] == a2_int_a["Delta_nb_boot95_ci"]
-        and arot_0_diff < 1e-5,
-        f"Track 4 integer A2 mismatch: r_int_diff={r_int_diff}, arot_0_diff={arot_0_diff}",
-    )
-    checks["7_track4_liftover_and_integer_a1_a2_m5_m6"] = {
-        "liftover_filter_thin_chrom_mismatches": n_ft_lo_mm,
-        "liftover_filter_thin_n": c_lo_a["n_thinned_200bp"],
-        "a1_int_M5_dict_diff_count": 0,
-        "a1_int_M5_spectrum_len": spec_len,
-        "a1_int_M6_dict_diff_count": 0,
-        "a2_int_k4_r_obs_max_abs_diff": r_int_diff,
-        "a2_int_A_rot_0deg_analytic_abs_diff": arot_0_diff,
-        "a2_int_A_rot_0deg_ci95": a2_int_a["A_rot_dev_dir_boot95_ci"],
-    }
+        # Integer-offset A2 (is_half=False) with k=4 integer shift cache (sc4i_a) + 0° axis A_rot check
+        phi_m6 = a1_m6_a["rank12"]["phi_pred_rate_deg"]
+        a2_int_f, r_int_f = run_a2_integration_overlay("T4_int_A2", ft_lo_f, False, False, hg38_f, dy_f, m4i_f, m4h_f, np.zeros(146, dtype=np.int64), phi_m6, seed=6401, shift_cache=sc4i_a, a1_mask_M_bp=6.0)
+        a2_int_a, r_int_a = run_a2_generic_split("T4_int_A2", ft_lo_a, False, hg38_a, dy_a, m4i_a, m4h_a, phi_m6, 0.0, sc4i_a, "DEV", seed=6401, a1_mask_M_bp=6.0)
+        r_int_diff = float(np.max(np.abs(r_int_f - r_int_a)))
+        z_ri = s1_coeffs(detrend_quad(r_int_a[None, :] - 1.0, T_BASE_147), T_BASE_147, ALL_FREQS, detrend=False)[0]
+        arot_0_diff = abs(float(a2_int_a["A_rot_dev_dir"]) - round(float(np.real(z_ri[F0_IDX])), 4))
+        _require(
+            r_int_diff < 1e-12
+            and a2_int_f["R_nb_S1_mut"] == a2_int_a["R_nb_S1_mut"]
+            and a2_int_f["approx_rel_rate_amp_f0"] == a2_int_a["approx_rel_rate_amp_f0"]
+            and a2_int_f["p_FWER_shift_1000"] == a2_int_a["p_FWER_shift_1000"]
+            and a2_int_f["Delta_nb_boot95_ci"] == a2_int_a["Delta_nb_boot95_ci"]
+            and arot_0_diff < 1e-5,
+            f"Track 4 integer A2 mismatch: r_int_diff={r_int_diff}, arot_0_diff={arot_0_diff}",
+        )
+        checks["7_track4_liftover_and_integer_a1_a2_m5_m6"] = {
+            "liftover_filter_thin_chrom_mismatches": n_ft_lo_mm,
+            "liftover_filter_thin_n": c_lo_a["n_thinned_200bp"],
+            "a1_int_M5_dict_diff_count": 0,
+            "a1_int_M5_spectrum_len": spec_len,
+            "a1_int_M6_dict_diff_count": 0,
+            "a2_int_k4_r_obs_max_abs_diff": r_int_diff,
+            "a2_int_A_rot_0deg_analytic_abs_diff": arot_0_diff,
+            "a2_int_A_rot_0deg_ci95": a2_int_a["A_rot_dev_dir_boot95_ci"],
+        }
 
-    _log("8. Checking Track 4 file loaders (BED.gz, bgzip+tabix cfDNA + .tbi hash, 1000G VCF CpG/AC filter)...")
-    checks["8_track4_file_loaders_and_vault_guards"] = _run_track4_loader_tests(hg38_a, git_snap)
+        _log("8. Checking Track 4 file loaders (BED.gz, bgzip+tabix cfDNA + .tbi hash, 1000G VCF CpG/AC filter)...")
+        checks["8_track4_file_loaders_and_vault_guards"] = _run_track4_loader_tests(hg38_a, git_snap)
 
-    _log("9. Checking evaluator (evaluate_summary_from_dicts) on fixed all-PASS + 14 single-criterion FAIL fixtures...")
-    checks["9_evaluator_pass_and_14_fail_cases"] = _run_evaluator_unit_tests()
+        _log("9. Checking evaluator (evaluate_summary_from_dicts) on fixed all-PASS + 14 single-criterion FAIL fixtures...")
+        checks["9_evaluator_pass_and_14_fail_cases"] = _run_evaluator_unit_tests()
 
-    out = {
-        "test": "STEER_37_EXPANDED_AUDIT3_DEV_PARITY_TEST_VS_FROZEN_0CCE49B",
-        "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL strictly sealed)",
-        "git": git_snap,
-        "tool_versions": tool_vers,
-        "script_sha256s": script_hashes,
-        "all_checks_passed": True,
-        "runtime_sec": round(time.time() - t0, 1),
-        "checks": checks,
-    }
-    out_p = RES_DIR / "audit3_dev_parity_test.json"
-    out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    _log(f"=== ALL 9 EXPANDED STEER 37 DEV PARITY GROUPS PASSED in {out['runtime_sec']}s -> {out_p.name} (sha256={sha256_file(out_p)}) ===")
-    (RES_DIR / "audit3_dev_parity_raw_log.txt").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+        finished_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out = {
+            "test": "STEER_37_EXPANDED_AUDIT3_DEV_PARITY_TEST_VS_FROZEN_0CCE49B",
+            "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL strictly sealed)",
+            "started_utc": started_utc,
+            "finished_utc": finished_utc,
+            "git": git_snap,
+            "interpreter_flags": interp_flags,
+            "tool_versions": tool_vers,
+            "script_sha256s": script_hashes,
+            "all_checks_passed": True,
+            "runtime_sec": round(time.time() - t0, 1),
+            "checks": checks,
+        }
+        out_p = RES_DIR / "audit3_dev_parity_test.json"
+        out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+        _log(f"=== ALL 9 EXPANDED STEER 37 DEV PARITY GROUPS PASSED in {out['runtime_sec']}s -> {out_p.name} (sha256={sha256_file(out_p)}) ===")
+    except BaseException:
+        traceback.print_exc(file=log_fh)
+        log_fh.flush()
+        raise
+    finally:
+        log_fh.close()
 
 
 if __name__ == "__main__":

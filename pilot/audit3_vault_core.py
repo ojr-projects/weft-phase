@@ -90,6 +90,17 @@ ALL_TRANSITIVE_CORE_SCRIPTS: list[str] = [
 ]
 
 
+def collect_interpreter_flags() -> dict:
+    """Capture Python interpreter flags (e.g. -O optimize level) and working directory (Steer 39c / 40)."""
+    return {
+        "optimize": int(sys.flags.optimize),
+        "ignore_environment": int(sys.flags.ignore_environment),
+        "isolated": int(sys.flags.isolated),
+        "dont_write_bytecode": int(sys.flags.dont_write_bytecode),
+        "cwd": os.getcwd(),
+    }
+
+
 def collect_tool_versions(tabix_bin: str | None = None) -> dict[str, str]:
     """Capture runtime software & binary versions for Steer 36 provenance."""
     vers: dict[str, str] = {
@@ -188,23 +199,34 @@ def enforce_preflight_safeguards(
     required_scripts: list[Path],
     planned_outputs: list[Path],
     required_bigwigs: dict[str, Path] | None = None,
+    required_inputs: list[Path] | None = None,
+    require_registered_input_hashes: bool = True,
+    required_decompressed_masks: list[Path] | None = None,
+    staged_dyads_qc_check: tuple[Path, Path] | None = None,
+    required_ref_jsons: list[tuple[Path, str]] | None = None,
     repo_root: Path | None = None,
-) -> tuple[dict, dict]:
-    """Steer 36 hard-refusal preflight gate. MUST run BEFORE opening any log, output, or VAULT_FINAL file.
+) -> tuple[dict, dict, str]:
+    """Steers 36 & 39 hard-refusal preflight gate. MUST run BEFORE opening any log, output, or VAULT_FINAL file.
 
     Refuses (non-zero SystemExit) unless ALL of the following hold:
       1. --confirm-vault-unseal is passed.
       2. Working tree is strictly clean (checked BEFORE any file is opened for writing).
-      3. Lockfile exists and parses cleanly.
+      3. Committed lockfile (splits/AUDIT3_LOCK.json) exists, parses cleanly, and its SHA256 is returned.
       4. HEAD equals --expected-head (40-char commit hash) AND code_commit in lockfile is an ancestor
          of HEAD with zero diff under pilot/.
       5. Every required script exists on disk AND matches its registered SHA256 in the lockfile.
       6. Every required bigWig (for staging) exists on disk AND matches its registered SHA256 BEFORE opening.
-      7. No planned output file already exists on disk (no overwrite permitted).
+      7. Every required input for the requested tracks exists on disk BEFORE any vault read AND matches
+         its pre-registered SHA256 (plain in `input_sha256s` or decompressed in `mask_decompressed_sha256s`).
+      8. When `staged_dyads_qc_check=(dyads_tsv, qc_json)` is given, both exist AND dyads SHA256 matches
+         `qc_json["output_sha256"]` BEFORE any vault read.
+      9. When `required_ref_jsons` is given (`--summarize`), every DEV/VAL_DEV reference JSON matches BOTH
+         its lockfile SHA256 AND its exact git blob at `0cce49b` / `766b81a`.
+     10. No planned output file already exists on disk (no overwrite permitted).
     """
     root = repo_root or REPO_ROOT
     if not confirm_vault_unseal:
-        raise SystemExit("REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 11 clearance and O.J.R. authorization.")
+        raise SystemExit("REFUSED[NO_UNSEAL_FLAG]: --confirm-vault-unseal is required after Pass 12 clearance and O.J.R. authorization.")
 
     git_snap = git_state_snapshot(root)
     if not git_snap["git_is_clean"]:
@@ -212,6 +234,7 @@ def enforce_preflight_safeguards(
 
     if not lock_file.exists():
         raise SystemExit(f"REFUSED[MISSING_LOCKFILE]: required lockfile not found: {lock_file}")
+    lock_sha = sha256_file(lock_file)
     try:
         lock = json.loads(lock_file.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -257,15 +280,72 @@ def enforce_preflight_safeguards(
             if actual_bw != reg_bws[bw_name]:
                 raise SystemExit(f"REFUSED[BIGWIG_HASH_MISMATCH]: {bw_name} actual={actual_bw} != registered={reg_bws[bw_name]}")
 
+    if required_inputs:
+        reg_in = lock.get("input_sha256s", {})
+        for inp_p in required_inputs:
+            if not inp_p.exists():
+                raise SystemExit(f"REFUSED[MISSING_INPUT]: required input missing before run: {inp_p}")
+            if inp_p.name in reg_in:
+                actual_in = sha256_file(inp_p)
+                if actual_in != reg_in[inp_p.name]:
+                    raise SystemExit(f"REFUSED[INPUT_HASH_MISMATCH]: {inp_p.name} actual={actual_in} != registered={reg_in[inp_p.name]}")
+            elif require_registered_input_hashes:
+                raise SystemExit(f"REFUSED[UNREGISTERED_INPUT]: {inp_p.name} is not listed in {lock_file.name} input_sha256s")
+
+    if required_decompressed_masks:
+        reg_masks = lock.get("mask_decompressed_sha256s", {})
+        for mp in required_decompressed_masks:
+            if not mp.exists():
+                raise SystemExit(f"REFUSED[MISSING_INPUT]: required mask missing before run: {mp}")
+            if mp.name not in reg_masks:
+                raise SystemExit(f"REFUSED[UNREGISTERED_MASK]: {mp.name} not in {lock_file.name} mask_decompressed_sha256s")
+            actual_m = sha256_gzip_decompressed(mp)
+            if actual_m != reg_masks[mp.name]:
+                raise SystemExit(f"REFUSED[INPUT_HASH_MISMATCH]: decompressed {mp.name} actual={actual_m} != registered={reg_masks[mp.name]}")
+
+    if staged_dyads_qc_check is not None:
+        dy_p, qc_p = staged_dyads_qc_check
+        if not dy_p.exists():
+            raise SystemExit(f"REFUSED[MISSING_INPUT]: staged VAULT_FINAL dyads missing: {dy_p}")
+        if not qc_p.exists():
+            raise SystemExit(f"REFUSED[MISSING_INPUT]: staged VAULT_FINAL dyads QC record missing: {qc_p}")
+        try:
+            qc_obj = json.loads(qc_p.read_text(encoding="utf-8"))
+            exp_dy_sha = str(qc_obj["output_sha256"])
+        except Exception as exc:
+            raise SystemExit(f"REFUSED[INVALID_DYADS_QC]: cannot read output_sha256 from {qc_p}: {exc}")
+        act_dy_sha = sha256_file(dy_p)
+        if act_dy_sha != exp_dy_sha:
+            raise SystemExit(f"REFUSED[STAGED_DYADS_HASH_MISMATCH]: {dy_p.name} actual={act_dy_sha} != qc_record={exp_dy_sha}")
+
+    if required_ref_jsons:
+        reg_refs = lock.get("reference_json_sha256s", {})
+        for rp, git_rev in required_ref_jsons:
+            if not rp.exists():
+                raise SystemExit(f"REFUSED[MISSING_INPUT]: required reference JSON missing: {rp}")
+            try:
+                rel_r = str(rp.resolve().relative_to(root.resolve()))
+            except ValueError:
+                rel_r = repo_rel(rp)
+            if rel_r not in reg_refs:
+                raise SystemExit(f"REFUSED[UNREGISTERED_REF_JSON]: {rel_r} not in {lock_file.name} reference_json_sha256s")
+            disk_bytes = rp.read_bytes()
+            disk_sha = hashlib.sha256(disk_bytes).hexdigest()
+            if disk_sha != reg_refs[rel_r]:
+                raise SystemExit(f"REFUSED[REF_JSON_HASH_MISMATCH]: {rel_r} actual={disk_sha} != registered={reg_refs[rel_r]}")
+            blob = subprocess.run(["git", "show", f"{git_rev}:{rel_r}"], cwd=str(root), capture_output=True)
+            if blob.returncode != 0 or blob.stdout != disk_bytes:
+                raise SystemExit(f"REFUSED[REF_JSON_BLOB_MISMATCH]: {rel_r} does not equal git blob at {git_rev}")
+
     for out_p in planned_outputs:
         if out_p.exists():
             raise SystemExit(f"REFUSED[OUTPUT_EXISTS]: planned output already exists (no overwrite permitted): {out_p}")
 
-    return git_snap, lock
+    return git_snap, lock, lock_sha
 
 
 class ProvenanceLedger:
-    """Steers 31 & 36 airtight runtime provenance ledger: scripts, tool versions, inputs (hashed BEFORE read), outputs."""
+    """Steers 31, 36 & 39 airtight runtime provenance ledger: scripts, tool versions, interpreter flags, lock hash, inputs (hashed BEFORE read), outputs."""
 
     def __init__(
         self,
@@ -275,13 +355,16 @@ class ProvenanceLedger:
         git_snapshot: dict | None = None,
         cli_argv: list[str] | None = None,
         tabix_bin: str | None = None,
+        lock_file_sha256: str | None = None,
     ):
         self.machine_label = machine_label
         self.target_split = target_split
         self.started_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.git = git_snapshot if git_snapshot is not None else git_state_snapshot()
         self.cli_argv = list(cli_argv) if cli_argv is not None else list(sys.argv)
+        self.interpreter_flags = collect_interpreter_flags()
         self.tool_versions = collect_tool_versions(tabix_bin)
+        self.lock_file_sha256 = lock_file_sha256
         self.scripts: dict[str, dict] = {}
         self.inputs: dict[str, dict] = {}
         self.outputs: dict[str, dict] = {}
@@ -360,6 +443,8 @@ class ProvenanceLedger:
             "started_utc": self.started_utc,
             "finished_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "cli_argv": self.cli_argv,
+            "interpreter_flags": self.interpreter_flags,
+            "lock_file_sha256": self.lock_file_sha256,
             "git": self.git,
             "tool_versions": self.tool_versions,
             "scripts": [self.scripts[k] for k in sorted(self.scripts)],
@@ -368,14 +453,16 @@ class ProvenanceLedger:
         }
 
     def print_header_to_log(self) -> None:
-        """Emit startup provenance header immediately after opening the raw log (Steer 36)."""
+        """Emit startup provenance header immediately after opening the raw log (Steers 36 & 39c)."""
         print(
-            f"=== STEER 36 PROVENANCE HEADER (machine={self.machine_label} | split={self.target_split} | "
+            f"=== STEER 36/39 PROVENANCE HEADER (machine={self.machine_label} | split={self.target_split} | "
             f"started={self.started_utc}) ===",
             flush=True,
         )
         print(f"GIT_HEAD={self.git['git_head']} | GIT_CLEAN={self.git['git_is_clean']} | DIRTY={self.git['git_dirty_files']}", flush=True)
+        print(f"LOCK_FILE_SHA256={self.lock_file_sha256}", flush=True)
         print(f"CLI_ARGV={self.cli_argv}", flush=True)
+        print(f"INTERPRETER_FLAGS={json.dumps(self.interpreter_flags, sort_keys=True)}", flush=True)
         print(f"TOOL_VERSIONS={json.dumps(self.tool_versions, sort_keys=True)}", flush=True)
         for k in sorted(self.scripts):
             s = self.scripts[k]
@@ -383,14 +470,16 @@ class ProvenanceLedger:
         print("=== END PROVENANCE HEADER ===\n", flush=True)
 
     def print_to_log(self) -> None:
-        """Emit complete Steers 31 & 36 final provenance (commit, tools, script/input/output SHA256s) into the raw log."""
+        """Emit complete Steers 31/36/39 final provenance into the raw log."""
         d = self.to_dict()
         print(
-            f"\n--- STEER 31/36 FINAL PROVENANCE ({d['machine']} | {d['target_split']} | "
+            f"\n--- STEER 31/36/39 FINAL PROVENANCE ({d['machine']} | {d['target_split']} | "
             f"started={d['started_utc']} | finished={d['finished_utc']}) ---",
             flush=True,
         )
         print(f"GIT_HEAD={d['git']['git_head']} | GIT_CLEAN={d['git']['git_is_clean']} | DIRTY={d['git']['git_dirty_files']}", flush=True)
+        print(f"LOCK_FILE_SHA256={d['lock_file_sha256']}", flush=True)
+        print(f"INTERPRETER_FLAGS={json.dumps(d['interpreter_flags'], sort_keys=True)}", flush=True)
         print(f"TOOL_VERSIONS={json.dumps(d['tool_versions'], sort_keys=True)}", flush=True)
         for s in d["scripts"]:
             print(f"SCRIPT  sha256={s['sha256']}  bytes={s['size_bytes']}  path={s['path']}", flush=True)

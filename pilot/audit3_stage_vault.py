@@ -139,25 +139,35 @@ def _measure_ww_phase(seqs: dict[str, str], dyads_by_c: dict[str, np.ndarray], s
 def main() -> None:
     ap = argparse.ArgumentParser(description="AUDIT 3 (VAULT_FINAL) GSE296340 Dyad Stager")
     ap.add_argument("--confirm-vault-unseal", action="store_true", help="Required safety lock before reading VAULT_FINAL")
-    ap.add_argument("--expected-head", type=str, default="", help="Required 40-char registered git HEAD hash (Steer 36)")
-    ap.add_argument("--lock-file", type=str, default=str(DEFAULT_LOCK_FILE), help="Committed AUDIT3_LOCK.json path")
+    ap.add_argument("--expected-head", type=str, default="", help="Required 40-char registered git HEAD hash (Steer 36/39)")
     ap.add_argument("--machine", type=str, default="aws_ec2", help="Machine label ('local' or 'aws_ec2')")
     args = ap.parse_args()
 
     out_tsv = STAGED_DIR / "human_gse296340_interphase_vault_dyads_shiftm1.tsv.gz"
     out_json = RES_DIR / "audit3_vault_dyads_qc.json"
+    hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
+    if not hg38_fa.exists():
+        hg38_fa = DATA_DIR / "ref" / "hg38.fa.gz"
+    rmsk_gz = DATA_DIR / "shared" / "hg38_rmsk.txt.gz"
+    if not rmsk_gz.exists():
+        rmsk_gz = DATA_DIR / "ref" / "hg38_rmsk.txt.gz"
+    umap_gz = DATA_DIR / "ref" / "hg38_k50.umap.bed.gz"
+    trf_gz = DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz"
     bw1 = DATA_DIR / "tracks" / "GSM8968767_Hela-NS-chem-1_umap.bw"
     bw2 = DATA_DIR / "tracks" / "GSM8968768_Hela-NS-chem-2_umap.bw"
     all_scripts = [Path(__file__)] + [REPO_ROOT / s for s in ALL_TRANSITIVE_CORE_SCRIPTS]
 
-    # Steer 36: check clean tree, HEAD, script hashes, bigWig hashes, and non-existing outputs BEFORE opening ANY file
-    git_snap, _ = enforce_preflight_safeguards(
+    # Steers 36 & 39: hard-bound to splits/AUDIT3_LOCK.json; verify clean tree, HEAD, script hashes,
+    # bigWig hashes, hg38 + decompressed mask hashes, and non-existing outputs BEFORE opening ANY file
+    git_snap, _, lock_sha = enforce_preflight_safeguards(
         confirm_vault_unseal=args.confirm_vault_unseal,
         expected_head=args.expected_head,
-        lock_file=Path(args.lock_file),
+        lock_file=DEFAULT_LOCK_FILE,
         required_scripts=all_scripts,
         planned_outputs=[out_tsv, out_json],
         required_bigwigs={bw1.name: bw1, bw2.name: bw2},
+        required_inputs=[hg38_fa],
+        required_decompressed_masks=[umap_gz, rmsk_gz, trf_gz],
     )
 
     log_path, _ = open_unique_raw_log(RES_DIR, "audit3_vault_staging_raw_log", args.machine, "stage")
@@ -173,20 +183,9 @@ def main() -> None:
             scripts=all_scripts,
             git_snapshot=git_snap,
             cli_argv=sys.argv,
+            lock_file_sha256=lock_sha,
         )
         ledger.print_header_to_log()
-
-        hg38_fa = DATA_DIR / "shared" / "hg38.fa.gz"
-        if not hg38_fa.exists():
-            hg38_fa = DATA_DIR / "ref" / "hg38.fa.gz"
-        rmsk_gz = DATA_DIR / "shared" / "hg38_rmsk.txt.gz"
-        if not rmsk_gz.exists():
-            rmsk_gz = DATA_DIR / "ref" / "hg38_rmsk.txt.gz"
-        umap_gz = DATA_DIR / "ref" / "hg38_k50.umap.bed.gz"
-        trf_gz = DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz"
-        for fp in (hg38_fa, rmsk_gz, umap_gz, trf_gz, bw1, bw2):
-            if not fp.exists():
-                raise FileNotFoundError(f"Missing required input: {fp}")
 
         print("1. Loading hg38 VAULT_FINAL sequences & whole-147bp validity masks...", flush=True)
         vault_seqs, vault_lens = load_hg_split(hg38_fa, "VAULT_FINAL", ledger, "reference_fasta_hg38")
@@ -235,7 +234,8 @@ def main() -> None:
             next(fh)
             for line in fh:
                 cw = line.split("\t", 1)[0]
-                assert cw in VAULT_SET, f"NON-VAULT CHROM WRITTEN: {cw}"
+                if cw not in VAULT_SET:
+                    raise RuntimeError(f"NON-VAULT CHROM WRITTEN: {cw}")
                 chroms_written.add(cw)
                 n_lines += 1
         if chroms_written != VAULT_SET or n_lines != n_thin_m1:

@@ -1128,3 +1128,94 @@ Because Steers 36 and 37 change code, a new code commit and a new pre-registrati
 - Open `[WORDING]`: 30, 38.
 - `VAL_DEV`: executed. `VAULT_FINAL`: sealed.
 - Next audit: verification of Steers 31, 32, 35–38 and of the re-issued `AUDIT 3` pre-registration, before any `VAULT_FINAL` read.
+
+---
+
+## Pass 11 — Verification of Pass 10 Steers 31, 32, 35–38, commits `f0fc719` / `ed60759` (2026-12-04)
+
+**Verdict.** Steers 32, 35, 37 and 38 are closed. Steer 36, and with it the procedure part of Steer 31, is **not** closed. **`AUDIT 3` (`VAULT_FINAL` unseal) is NOT cleared.** What remains is small and is all in the safeguard layer, not in the statistics: one run-path check that is switched off by the registered `-O` flag, required inputs that are only checked after vault rows have been read, and registered values that can be swapped from the command line. One narrow code revision (Steer 39) should finish it. There is no evidence that `VAULT_FINAL` has been read on the local machine.
+
+### Scope declaration
+
+- Read by me in full: `docs/audit/HANDOFF_PRE_AUDIT_3.md`, `docs/AUDIT3_PREREGISTRATION.md` (re-issued), `splits/AUDIT3_LOCK.json`, `results/audit3_dev_parity_test.json`, `results/audit3_dev_parity_raw_log.txt`, `results/audit3_safeguard_tests.json`, `results/audit3_safeguard_tests_raw_log.txt`, the `2cf2da1..HEAD` changes to `LAB_NOTEBOOK.md` (Entry 7), `docs/AUDIT3_AND_FOLLOWUP_PLAN.md` and `docs/audit/HANDOFF_AUDIT_2.md`, and the steer table of `AUDIT_STATE.md`.
+- Checked by me with read-only commands: git history, reflog, diffs, hashes, file times, file names under `data/`, and grep of the safeguard code (the three blocking findings were confirmed this way).
+- Delegated to one opus-class agent (read-only; model output): `pilot/audit3_vault_core.py`, `audit3_vault_runner.py`, `audit3_stage_vault.py`, `audit3_safeguard_tests.py`, `audit3_dev_parity_test.py` in full; the `9cdd80c..f0fc719` diff; import closure by AST; bytecode comparison; seal metadata.
+- Not read by me: the `audit3_*` scripts beyond grep. Not read by anyone: `pilot/dsp_core.py`, the `cp0_*`/`cp1_*` modules, most of the frozen `sandbox_*` modules, `docs/META_PLAN.md`.
+- Data: no `VAULT_FINAL` or `VAL_DEV` data was read and no repo script was run.
+- The EC2 machine cannot be inspected. No Track 4 input, no bigWig and no 1000G VCF is on the local machine, so staging and Track 4 must run on EC2.
+
+### Frozen files and seal
+
+- `git diff --diff-filter=MDR 0cce49b..HEAD -- pilot results splits` is empty for files that existed at `0cce49b`.
+- Since Pass 10 the only new files are the `audit3_*` scripts, their bytecode, four test outputs and the lock file. No vault-named file, no vault-chromosome file and no new-donor fragment file exists locally.
+- The 15 script hashes in the lock equal the committed blobs at `f0fc719` and at HEAD. The static import closure of the runner and stager (11 modules each) is fully inside the lock (agent).
+- The code changes from `9cdd80c` to `f0fc719` leave every statistic, seed, arm list, region and evaluator rule identical (agent, function-by-function AST comparison). The changes are hashing order, exclusive-create writes, removal of remote cfDNA streaming, and loader generalisation for the DEV tests.
+- My Pass 10 entry was committed unchanged.
+
+### Prior steers
+
+- **Steer 35 `[BLOCKING]` — `VERIFIED_CLOSED`.**
+  - The two aborted DEV runs are described with times in the pre-registration, notebook and plan. "Zero-shot" is gone from all claim text. A list of uncommitted scripts since `766b81a` is in notebook Entry 7.
+  - File times fit the account: index download 16:11, directory change at 16:40, no output file.
+  - That no `IH01`/`BH01` result was computed or seen is the builder's statement. It cannot be proven. I accept it; O.J.R. chose the disclosure path.
+  - Process note: the cached bytecode I cited in Pass 10 has been deleted. It is disclosed, but material under audit should not be removed.
+- **Steer 38 `[WORDING]` — `VERIFIED_CLOSED`.** Seed offsets, the CpG correction, the no-rescue rule, four separate tallies, stride and cap, and the machine plan are all in the re-issued pre-registration.
+- **Steer 37 `[BLOCKING]` — `VERIFIED_CLOSED`, with residual gaps accepted and recorded.**
+  - The parity test ran on the committed code. `f0fc719` was amended twice; its author date is 19:21 and its commit date 19:46. The run began about 19:46 on a clean tree. Every `-O` bytecode file it used matches a fresh compile of the committed source (agent).
+  - Track 1 now goes through the vault loader path and reproduces the frozen DEV record for `SBS17b` exactly (24.981, 0.3713, 178.63°, 73,342 in window).
+  - Covered exactly against frozen functions: all three shift caches; integer-offset A1 at M = 5 and 6; integer-offset A2; MLV liftOver loading; `PFV` paired contrasts and SHL.
+  - Accepted gaps: the BED, cfDNA and 1000G loaders were tested on small constructed files, not real data, because the real inputs are not on this machine; `A_rot` on the registered axis is recomputed from the tested function's own output, so it would not catch a wrong axis in the arm table (I checked the axes in the pre-registration against the code in Pass 10); the all-vault A1 variant is not tested; the evaluator has no boundary-value cases. These lower confidence a little. They do not block.
+  - `verify_fast_lo_split` is untested and is carried into Steer 39.
+- **Steer 32 `[BLOCKING]` — `VERIFIED_CLOSED`.** The pre-registration is complete and matches the code, and the parity requirement is met as above.
+- **Steer 36 `[BLOCKING]` — NOT closed.** Much of it is done and sound; three defects remain (findings 1–3).
+  - Sound: the preflight runs before any file is opened for writing on every entry point; each refusal is an unconditional exit; the tree-clean check now works; logs and manifests have unique names and are created exclusively; the header is written first; tracebacks are captured; every input is hashed before it is read; the 15 tests call the real function and include a passing control.
+- **Steer 31 `[BLOCKING]`, procedure part — NOT closed**, pending Steer 36.
+- Steers 26 and 30 remain open, deferred to pre-release by agreement.
+
+### Findings
+
+1. **The liftOver check in the vault run cannot fail.** `audit3_vault_runner.py:186` is a Python `assert`. The pre-registration runs every step with `python -O`, which removes asserts. The comparison of the fast liftOver against the reference library on a vault chromosome therefore prints its counts but never stops the run. Track 1 non-PCAWG, MLV and both UV arms depend on liftOver. The function also has no parity test.
+2. **Missing inputs are detected only after vault rows have been read.** The cfDNA, GM12878, VCF and BED files are checked inside Track 4, after the vault sequence, masks and dyads are loaded and the UV arms computed. None of those inputs is on any machine I can see, and the download step is prose. A missing or misnamed file would crash the run with vault results already in the log and force a second attempt. No expected hash is registered for the inputs still to be downloaded, and the staged vault dyad table is not checked against its QC record when copied between machines.
+3. **Registered values can be replaced at run time.**
+   - `--lock-file` accepts any path, including untracked files under the ignored `data/` directory.
+   - `--expected-head` is typed by the operator, and the commit it should equal (`PREREG_COMMIT`) is not named anywhere. The real ties are that `pilot/` must equal `f0fc719` and the script hashes must match the lock.
+   - The DEV reference JSONs that supply criteria (iii) and (v) are hashed but compared with nothing. Step 6 runs at a commit made after vault results exist.
+   - All of this would show in the logs afterwards. It should be refused beforehand.
+4. **Test and record weaknesses (not blocking).**
+   - The "raw" logs of both test suites are built in memory and written at the end, so a failed attempt leaves nothing. Two earlier parity attempts on the pre-amend commits (`2d78b86`, `abb7f53`) happened; the seed and rounding edits made between them are not disclosed.
+   - The traceback-capture test writes the traceback itself and does not go through the production error path, so it cannot fail. Ten refusal reasons have no test, including a modified tracked file and a missing bigWig.
+   - The test outputs do not record that `-O` was used, the time, or the working directory. Some output fields are literals reached only after the checks pass.
+   - The safeguard tests ran before the lock file existed and in a tree with uncommitted files (which the output records honestly).
+
+### New steers
+
+- **Steer 39 `[BLOCKING]` — Close the three remaining safeguard defects.**
+  - (a) Replace the `assert` at `audit3_vault_runner.py:186` with an unconditional refusal, and remove every other `assert` from the run path. Add a parity or refusal test that calls `verify_fast_lo_split` on DEV and shows it stops on a forced mismatch.
+  - (b) The preflight must check, before any vault row is read, that every input needed for the requested tracks exists. For inputs that can be hashed in advance (all cfDNA files and indexes, UV tables, VCFs, shared references), register the expected SHA256 in the lock and refuse on mismatch. Downloading and hashing these files is allowed before unseal; reading their rows is not. On the second machine, refuse unless the staged vault dyad table matches the hash in its QC record.
+  - (c) Remove `--lock-file`. Log the lock's own hash. Refuse unless the DEV and `VAL_DEV` reference JSONs equal their blobs at `0cce49b` / `766b81a`. Record the interpreter flags in every log.
+  - (d) Add tests for: a modified tracked file, a missing input under (b), a hash mismatch under (b), and traceback capture through the real error path.
+  - The next pass can be limited to the diff from `f0fc719`, the new lock, and a re-run of the two test suites on the final commit. The statistics do not need re-review if that diff leaves them untouched.
+- **Steer 40 `[WORDING]` — Record keeping.**
+  - (a) Disclose the amend history of the code commit and the earlier parity attempts, with what changed between them.
+  - (b) Stop calling the test logs "raw"; or write them line by line as the run proceeds.
+  - (c) The unseal authorisation must name the exact commit to be passed as `--expected-head`. O.J.R. should state that hash when authorising.
+  - (d) Do not delete material that an open steer refers to.
+
+### Sign-off
+
+- `VERIFIED_CLOSED`: Steers 32, 35, 37, 38.
+- Not closed: Steer 36; Steer 31 (procedure part).
+- `AUDIT 3` not cleared. Required first: Steer 39 closed and verified; then O.J.R. authorisation naming the commit.
+- `VAULT_FINAL`: no evidence of any read on the local machine. EC2 unverifiable. Remains sealed.
+
+### Stipulation-S1 plot pointers for O.J.R.
+
+- No result plots exist or are due in this pass.
+- The `AUDIT 3` figures are fixed in the pre-registration §4 step 6: replication scoreboard, phasing curves including the three cfDNA donors against DEV, and the 1000G A1 spectrum.
+
+### State after this pass
+
+- Open `[BLOCKING]`: 26 (Track 3 claim, pre-release), 31 (procedure part), 36, 39.
+- Open `[WORDING]`: 30, 40.
+- `VAL_DEV`: executed. `VAULT_FINAL`: sealed.
+- Next audit: verification of Steer 39 (diff from `f0fc719` only, plus re-run test outputs), before any `VAULT_FINAL` read.
