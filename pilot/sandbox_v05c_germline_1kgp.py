@@ -27,7 +27,7 @@ from cp0_g03_human_somatic_and_splits import build_chrom_mask_arrays, load_hg_au
 from cp1_g10_positive_control import load_staged_tsv
 from cp1_g1a_steer19_and_kmer_diag import build_whole_window_masks
 from dsp_core import DEV_SETS
-from sandbox_phase_mc import is_held_out
+from sandbox_phase_mc import ExactOEShiftNullCache, filter_dyads_whole_window, is_held_out
 from sandbox_v03_retroviral_causal import (
     fit_universal_mouse_templates,
     precompute_dyad_4mer_and_ttaa,
@@ -115,33 +115,42 @@ def main() -> None:
         if c not in win_h:
             win_h[c] = np.empty(0, dtype=np.bool_)
     dy_h_all = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
-    dy_h = {c: (dy_h_all[c] if c in sub_chroms else np.empty(0, dtype=np.int64)) for c in dev_h}
+    dy_h_sub = {c: (dy_h_all[c] if c in sub_chroms else np.empty(0, dtype=np.int64)) for c in dev_h}
+    dy_h, dy_mask_meta = filter_dyads_whole_window(dy_h_sub, win_h, organism="human")
     m4_int_h, m4_half_h, m_ttaa_h = precompute_dyad_4mer_and_ttaa(hg38_dev, dy_h)
+    shift_cache_g = ExactOEShiftNullCache(hg38_dev, dy_h, organism="human", k_mer=4, is_half=False, k_shifts=16, block_bp=1_000_000, seed=6650)
 
     print("3. Streaming 1000G NYGC 30x DEV chr19 + chr22 VCFs...", flush=True)
     raw = load_1000g_rare_and_common([T4_DIR / "1kGP_chr19.vcf.gz", T4_DIR / "1kGP_chr22.vcf.gz"], hg38_dev)
 
     arms_out = {}
+    n_a1_cells = 16  # 4 arms x 2 masks x 2 channels (Steer 27 multiple-testing denominator)
     for bi, bname in enumerate(("Rare_AC2_5_CpG", "Rare_AC2_5_nonCpG", "Common_AF5pct_CpG", "Common_AF5pct_nonCpG")):
         pos_by_c, cnts = filter_and_thin_dev(raw[bname], "human", hg38_dev, win_h, None, seed=6600 + bi)
         a1_m5 = run_a1_generic_mc(bname + "_M5", "human", pos_by_c, False, 5.0, hg38_dev, win_h, mouse_tmpls[5.0], match_dinuc_at_center=True, seed=6700 + bi)
         a1_m10 = run_a1_generic_mc(bname + "_M10", "human", pos_by_c, False, 10.0, hg38_dev, win_h, mouse_tmpls[10.0], match_dinuc_at_center=True, seed=6800 + bi)
-        phi_p = a1_m5.get("rank12", {}).get("phi_pred_rate_deg", 0.0)
-        a2, _ = run_a2_integration_overlay(bname, pos_by_c, False, False, hg38_dev, dy_h, m4_int_h, m4_half_h, m_ttaa_h, phi_p, seed=6900 + bi)
+        for d_m in (a1_m5, a1_m10):
+            for ch in ("WW-SS", "rank12"):
+                if ch in d_m:
+                    d_m[ch]["p_bonf_16cells"] = round(min(1.0, d_m[ch]["p_FWER_mb_flip_1000"] * n_a1_cells), 5)
+        phi_p = a1_m5.get("rank12", {}).get("phi_pred_rate_deg", None)
+        a2, _ = run_a2_integration_overlay(bname, pos_by_c, False, False, hg38_dev, dy_h, m4_int_h, m4_half_h, m_ttaa_h, phi_p, seed=6900 + bi, shift_cache=shift_cache_g, a1_mask_M_bp=5.0)
         arms_out[bname] = {"counts": cnts, "A1_M5": a1_m5, "A1_M10": a1_m10, "A2_HeLa_chem": a2}
         ww5, mc5 = a1_m5.get("WW-SS", {}), a1_m5.get("rank12", {})
         mc10 = a1_m10.get("rank12", {})
         print(
             f"   [1000G_{bname:20s}] N_thin={cnts['n_thinned_200bp']:7,d} | "
-            f"A1 M5 z(WW={ww5.get('snr_z_f0',0):4.1f}, MC={mc5.get('snr_z_f0',0):4.1f}, p={mc5.get('p_FWER_mb_flip_1000',1):.3f}) φ5={mc5.get('phi_pred_rate_deg',0):+6.1f}° | "
-            f"M10 z_MC={mc10.get('snr_z_f0',0):4.1f} (p={mc10.get('p_FWER_mb_flip_1000',1):.3f}) | "
-            f"A2 n={a2.get('n_in_window',0):6,d} R_nb={a2.get('R_nb_S1_mut',0):5.1f} p={a2.get('p_FWER_shift_1000',1):.3f} φ={a2.get('phi_rate_deg',0):+6.1f}° (err={a2.get('phase_err_deg',0):+6.1f}°)",
+            f"A1 M5 z(WW={ww5.get('snr_z_f0',0):4.1f}, MC={mc5.get('snr_z_f0',0):4.1f}, Rnb={mc5.get('R_nb',0):4.1f}, p={mc5.get('p_FWER_mb_flip_1000',1):.3f}, pB={mc5.get('p_bonf_16cells',1):.3f}) φ5={mc5.get('phi_pred_rate_deg',0):+6.1f}° | "
+            f"M10 z_MC={mc10.get('snr_z_f0',0):4.1f} (pB={mc10.get('p_bonf_16cells',1):.3f}) | "
+            f"A2 n={a2.get('n_in_window',0):6,d} R_nb={a2.get('R_nb_S1_mut',0):5.1f} p={a2.get('p_FWER_shift_1000',1):.3f} φ={a2.get('phi_rate_deg',0):+6.1f}°",
             flush=True,
         )
 
     out_obj = {
         "experiment": "SANDBOX_v05c_Track4d_1000G_Germline_Rare_vs_Common",
-        "split": "DEV_ONLY (chr19 + chr22; VAL_DEV and VAULT_FINAL sealed)",
+        "split": "DEV_ONLY (chr19 + chr22; VAL_DEV and VAULT_FINAL sealed; unique non-repeat whole-147bp DNA only)",
+        "n_a1_cells_tested": n_a1_cells,
+        "dyad_whole147_mask_counts": dy_mask_meta,
         "runtime_sec": round(time.time() - t0, 1),
         "arms": arms_out,
     }

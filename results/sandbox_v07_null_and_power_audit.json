@@ -1,0 +1,820 @@
+{
+  "experiment": "SANDBOX_v07_Steer21_RealGenome_PseudoEvent_Null_and_Injected_Power",
+  "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)",
+  "runtime_sec": 398.7,
+  "dyad_whole147_mask_counts": {
+    "n_dyads_before_mask": 1227165,
+    "n_dyads_after_whole147_mask": 1227165
+  },
+  "pseudo_event_pool_meta": {
+    "n_disjoint_pseudo_events": 138826,
+    "n_off_dyad_gt73bp": 90767,
+    "n_mask_matched_controls": 138826
+  },
+  "A1_real_genome_pseudo_event_null_200disjoint": {
+    "Track1_donor_offdyad_masked_ctrl_M5_rank12": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 453.8,
+      "reject_rate_pFWER_le_005": 0.07,
+      "reject_rate_pf0_le_005": 0.05,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.02,
+      "snr_z_null": {
+        "mean": 0.8986,
+        "median": 0.8649,
+        "p90": 1.5735,
+        "p95": 1.7082,
+        "p99": 1.9744
+      },
+      "R_nb_null": {
+        "mean": 0.681,
+        "median": 0.4887,
+        "p90": 1.2766,
+        "p95": 1.875,
+        "p99": 4.2746
+      }
+    },
+    "Track1_donor_offdyad_masked_ctrl_M5_WWSS": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 453.8,
+      "reject_rate_pFWER_le_005": 0.03,
+      "reject_rate_pf0_le_005": 0.025,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.01,
+      "snr_z_null": {
+        "mean": 0.8832,
+        "median": 0.822,
+        "p90": 1.4927,
+        "p95": 1.5942,
+        "p99": 1.8312
+      },
+      "R_nb_null": {
+        "mean": 0.5863,
+        "median": 0.4832,
+        "p90": 1.2055,
+        "p95": 1.6472,
+        "p99": 1.9257
+      }
+    },
+    "Track1_donor_allDEV_masked_ctrl_M5_rank12": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 694.1,
+      "reject_rate_pFWER_le_005": 0.05,
+      "reject_rate_pf0_le_005": 0.05,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.03,
+      "snr_z_null": {
+        "mean": 0.8982,
+        "median": 0.8595,
+        "p90": 1.4997,
+        "p95": 1.732,
+        "p99": 2.101
+      },
+      "R_nb_null": {
+        "mean": 0.6488,
+        "median": 0.4417,
+        "p90": 1.2861,
+        "p95": 1.7535,
+        "p99": 3.0543
+      }
+    },
+    "Track1_donor_offdyad_LEGACY_unmasked_ctrl_M5_rank12": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 453.8,
+      "reject_rate_pFWER_le_005": 0.065,
+      "reject_rate_pf0_le_005": 0.06,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.02,
+      "snr_z_null": {
+        "mean": 0.8996,
+        "median": 0.8517,
+        "p90": 1.5681,
+        "p95": 1.7596,
+        "p99": 2.1045
+      },
+      "R_nb_null": {
+        "mean": 0.6567,
+        "median": 0.4658,
+        "p90": 1.271,
+        "p95": 1.9241,
+        "p99": 3.3573
+      }
+    },
+    "Generic_macroblock_M5_rank12": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 694.1,
+      "reject_rate_pFWER_le_005": 0.055,
+      "reject_rate_pf0_le_005": 0.05,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.025,
+      "snr_z_null": {
+        "mean": 0.8937,
+        "median": 0.8514,
+        "p90": 1.4792,
+        "p95": 1.6975,
+        "p99": 2.0663
+      },
+      "R_nb_null": {
+        "mean": 0.6488,
+        "median": 0.4417,
+        "p90": 1.2861,
+        "p95": 1.7535,
+        "p99": 3.0543
+      }
+    },
+    "Generic_macroblock_M6_rank12": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 694.1,
+      "reject_rate_pFWER_le_005": 0.06,
+      "reject_rate_pf0_le_005": 0.055,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.035,
+      "snr_z_null": {
+        "mean": 0.8914,
+        "median": 0.8308,
+        "p90": 1.544,
+        "p95": 1.7782,
+        "p99": 2.2153
+      },
+      "R_nb_null": {
+        "mean": 0.6484,
+        "median": 0.4426,
+        "p90": 1.3768,
+        "p95": 2.1135,
+        "p99": 3.5851
+      }
+    },
+    "Generic_macroblock_M12_rank12": {
+      "n_disjoint_replicates": 200,
+      "mean_n_per_replicate": 694.1,
+      "reject_rate_pFWER_le_005": 0.05,
+      "reject_rate_pf0_le_005": 0.045,
+      "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.01,
+      "snr_z_null": {
+        "mean": 0.9002,
+        "median": 0.8264,
+        "p90": 1.5157,
+        "p95": 1.7051,
+        "p99": 2.239
+      },
+      "R_nb_null": {
+        "mean": 0.6359,
+        "median": 0.4841,
+        "p90": 1.3521,
+        "p95": 1.6999,
+        "p99": 2.2654
+      }
+    }
+  },
+  "A2_real_genome_pseudo_event_null_200disjoint": {
+    "n_disjoint_replicates": 200,
+    "mean_n_in_window": 240.3,
+    "reject_rate_pFWER_le_005": 0.035,
+    "reject_rate_pf0_le_005": 0.035,
+    "reject_rate_joint_pFWER_le_005_and_Rnb_ge_2": 0.025,
+    "R_nb_null": {
+      "mean": 0.7685,
+      "median": 0.5179,
+      "p90": 1.4857,
+      "p95": 2.2396,
+      "p99": 5.0417
+    },
+    "Delta_nb_null": {
+      "mean": -0.6777,
+      "median": -0.6986,
+      "p90": 0.6776,
+      "p95": 1.2768,
+      "p99": 3.1387
+    },
+    "amp_f0_null": {
+      "mean": 0.1285,
+      "median": 0.1172,
+      "p90": 0.2152,
+      "p95": 0.2369,
+      "p99": 0.3137
+    },
+    "A_rot_null": {
+      "mean": 0.0178,
+      "median": 0.0396,
+      "p90": 0.7177,
+      "p95": 0.9647,
+      "p99": 1.2325
+    }
+  },
+  "A2_injected_10p3bp_power_curves": {
+    "amp=0.02": {
+      "N=2000": {
+        "power_p_le_005": 0.1,
+        "power_joint_all4": 0.04,
+        "median_R_nb": 0.49,
+        "phase_se_deg": 81.97
+      },
+      "N=5000": {
+        "power_p_le_005": 0.115,
+        "power_joint_all4": 0.03,
+        "median_R_nb": 0.6,
+        "phase_se_deg": 60.18
+      },
+      "N=10000": {
+        "power_p_le_005": 0.205,
+        "power_joint_all4": 0.065,
+        "median_R_nb": 0.75,
+        "phase_se_deg": 52.48
+      },
+      "N=20000": {
+        "power_p_le_005": 0.345,
+        "power_joint_all4": 0.125,
+        "median_R_nb": 1.03,
+        "phase_se_deg": 39.05
+      },
+      "N=50000": {
+        "power_p_le_005": 0.715,
+        "power_joint_all4": 0.435,
+        "median_R_nb": 1.95,
+        "phase_se_deg": 20.5
+      },
+      "N=100000": {
+        "power_p_le_005": 0.95,
+        "power_joint_all4": 0.855,
+        "median_R_nb": 3.81,
+        "phase_se_deg": 12.93
+      },
+      "N=200000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 0.975,
+        "median_R_nb": 7.43,
+        "phase_se_deg": 9.96
+      }
+    },
+    "amp=0.05": {
+      "N=2000": {
+        "power_p_le_005": 0.17,
+        "power_joint_all4": 0.05,
+        "median_R_nb": 0.79,
+        "phase_se_deg": 52.28
+      },
+      "N=5000": {
+        "power_p_le_005": 0.505,
+        "power_joint_all4": 0.265,
+        "median_R_nb": 1.35,
+        "phase_se_deg": 25.72
+      },
+      "N=10000": {
+        "power_p_le_005": 0.81,
+        "power_joint_all4": 0.7,
+        "median_R_nb": 2.95,
+        "phase_se_deg": 17.27
+      },
+      "N=20000": {
+        "power_p_le_005": 0.99,
+        "power_joint_all4": 0.885,
+        "median_R_nb": 4.87,
+        "phase_se_deg": 11.1
+      },
+      "N=50000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 10.62,
+        "phase_se_deg": 6.87
+      },
+      "N=100000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 19.35,
+        "phase_se_deg": 5.29
+      },
+      "N=200000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 38.48,
+        "phase_se_deg": 3.88
+      }
+    },
+    "amp=0.10": {
+      "N=2000": {
+        "power_p_le_005": 0.755,
+        "power_joint_all4": 0.455,
+        "median_R_nb": 2.01,
+        "phase_se_deg": 19.22
+      },
+      "N=5000": {
+        "power_p_le_005": 0.96,
+        "power_joint_all4": 0.85,
+        "median_R_nb": 4.45,
+        "phase_se_deg": 12.56
+      },
+      "N=10000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 9.27,
+        "phase_se_deg": 8.1
+      },
+      "N=20000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 16.26,
+        "phase_se_deg": 6.23
+      },
+      "N=50000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 38.18,
+        "phase_se_deg": 3.53
+      },
+      "N=100000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 65.67,
+        "phase_se_deg": 2.68
+      },
+      "N=200000": {
+        "power_p_le_005": 1.0,
+        "power_joint_all4": 1.0,
+        "median_R_nb": 97.65,
+        "phase_se_deg": 1.79
+      }
+    }
+  },
+  "A1_injected_10p3bp_power_curves": {
+    "M5": {
+      "rank12": {
+        "amp=0.02": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.2
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.28
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.4
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.64
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.9
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.02,
+            "expected_snr_z": 1.27
+          }
+        },
+        "amp=0.05": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.5
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.71
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.008,
+            "expected_snr_z": 1.01
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.062,
+            "expected_snr_z": 1.59
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.226,
+            "expected_snr_z": 2.25
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.622,
+            "expected_snr_z": 3.18
+          }
+        },
+        "amp=0.10": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.014,
+            "expected_snr_z": 1.01
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.04,
+            "expected_snr_z": 1.42
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.124,
+            "expected_snr_z": 2.01
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.628,
+            "expected_snr_z": 3.18
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.96,
+            "expected_snr_z": 4.5
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 1.0,
+            "expected_snr_z": 6.37
+          }
+        }
+      },
+      "WW-SS": {
+        "amp=0.02": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.13
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.19
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.27
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.42
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.6
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.018,
+            "expected_snr_z": 0.84
+          }
+        },
+        "amp=0.05": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.33
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.47
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.01,
+            "expected_snr_z": 0.67
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.024,
+            "expected_snr_z": 1.06
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.026,
+            "expected_snr_z": 1.49
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.166,
+            "expected_snr_z": 2.11
+          }
+        },
+        "amp=0.10": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.67
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.008,
+            "expected_snr_z": 0.94
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.028,
+            "expected_snr_z": 1.34
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.162,
+            "expected_snr_z": 2.11
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.532,
+            "expected_snr_z": 2.99
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.92,
+            "expected_snr_z": 4.22
+          }
+        }
+      }
+    },
+    "M12": {
+      "rank12": {
+        "amp=0.02": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.24
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.33
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.47
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.75
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.01,
+            "expected_snr_z": 1.06
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.05,
+            "expected_snr_z": 1.49
+          }
+        },
+        "amp=0.05": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.59
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.006,
+            "expected_snr_z": 0.84
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.012,
+            "expected_snr_z": 1.18
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.114,
+            "expected_snr_z": 1.87
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.374,
+            "expected_snr_z": 2.64
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.878,
+            "expected_snr_z": 3.74
+          }
+        },
+        "amp=0.10": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.032,
+            "expected_snr_z": 1.18
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.064,
+            "expected_snr_z": 1.67
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.204,
+            "expected_snr_z": 2.36
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.824,
+            "expected_snr_z": 3.74
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.996,
+            "expected_snr_z": 5.28
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 1.0,
+            "expected_snr_z": 7.47
+          }
+        }
+      },
+      "WW-SS": {
+        "amp=0.02": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.17
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.25
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.35
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.006,
+            "expected_snr_z": 0.55
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.008,
+            "expected_snr_z": 0.78
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.018,
+            "expected_snr_z": 1.1
+          }
+        },
+        "amp=0.05": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.43
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.61
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.008,
+            "expected_snr_z": 0.87
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.038,
+            "expected_snr_z": 1.37
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.14,
+            "expected_snr_z": 1.94
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.444,
+            "expected_snr_z": 2.75
+          }
+        },
+        "amp=0.10": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.87
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.016,
+            "expected_snr_z": 1.23
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.084,
+            "expected_snr_z": 1.74
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.458,
+            "expected_snr_z": 2.75
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.87,
+            "expected_snr_z": 3.88
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 1.0,
+            "expected_snr_z": 5.49
+          }
+        }
+      }
+    },
+    "M15": {
+      "rank12": {
+        "amp=0.02": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.006,
+            "expected_snr_z": 0.23
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.33
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.46
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.01,
+            "expected_snr_z": 0.73
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.022,
+            "expected_snr_z": 1.03
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.042,
+            "expected_snr_z": 1.46
+          }
+        },
+        "amp=0.05": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.58
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.81
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.024,
+            "expected_snr_z": 1.15
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.08,
+            "expected_snr_z": 1.82
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.376,
+            "expected_snr_z": 2.58
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.804,
+            "expected_snr_z": 3.64
+          }
+        },
+        "amp=0.10": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.012,
+            "expected_snr_z": 1.15
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.058,
+            "expected_snr_z": 1.63
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.248,
+            "expected_snr_z": 2.3
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.842,
+            "expected_snr_z": 3.64
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.998,
+            "expected_snr_z": 5.15
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 1.0,
+            "expected_snr_z": 7.28
+          }
+        }
+      },
+      "WW-SS": {
+        "amp=0.02": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.16
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.23
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.32
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.51
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.0,
+            "expected_snr_z": 0.72
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.01,
+            "expected_snr_z": 1.02
+          }
+        },
+        "amp=0.05": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.004,
+            "expected_snr_z": 0.4
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.57
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.002,
+            "expected_snr_z": 0.81
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.016,
+            "expected_snr_z": 1.28
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.092,
+            "expected_snr_z": 1.81
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.36,
+            "expected_snr_z": 2.56
+          }
+        },
+        "amp=0.10": {
+          "N=5000": {
+            "power_joint_p005_Rnb2_sign": 0.008,
+            "expected_snr_z": 0.81
+          },
+          "N=10000": {
+            "power_joint_p005_Rnb2_sign": 0.012,
+            "expected_snr_z": 1.15
+          },
+          "N=20000": {
+            "power_joint_p005_Rnb2_sign": 0.04,
+            "expected_snr_z": 1.62
+          },
+          "N=50000": {
+            "power_joint_p005_Rnb2_sign": 0.33,
+            "expected_snr_z": 2.56
+          },
+          "N=100000": {
+            "power_joint_p005_Rnb2_sign": 0.782,
+            "expected_snr_z": 3.62
+          },
+          "N=200000": {
+            "power_joint_p005_Rnb2_sign": 0.994,
+            "expected_snr_z": 5.12
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1172 @@
+{
+  "experiment": "SANDBOX_v04_Track3_UniBind_BED_Selection_Manifest",
+  "total_tfs": 20,
+  "total_bed_files": 201,
+  "tfs": {
+    "FOXA1": {
+      "jaspar_ref_id": "MA0148.5",
+      "role": "Pioneer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "EXP033300.LNCaP_prostate_carcinoma.FOXA1.MA0148.4.damo.bed",
+          "bytes": 10431260,
+          "sha256": "e25099ed28913e0ab6b340a50a883e76f1d4933bfbe98b45dd3c8f748d0be0bb"
+        },
+        {
+          "name": "EXP033301.LNCaP_prostate_carcinoma.FOXA1.MA0148.4.damo.bed",
+          "bytes": 9322492,
+          "sha256": "5d4a0a20d392103a337929de5c013877996093d069770cd13df9433d34cda62f"
+        },
+        {
+          "name": "GSE56086.VCaP_prostate_carcinoma_ETOH.FOXA1.MA0148.4.damo.bed",
+          "bytes": 9904962,
+          "sha256": "4b93a2ab39233e8357467461e8ff7ad1ee4ac23594327dd984b27227daefd532"
+        },
+        {
+          "name": "GSE56086.VCaP_prostate_carcinoma_R1881.FOXA1.MA0148.4.damo.bed",
+          "bytes": 10159953,
+          "sha256": "00e4dc168c51e305ffd666efb14aebb6365a98ea4400e2090c2773a43b07e415"
+        },
+        {
+          "name": "GSE83860.LNCaP_prostate_carcinoma_DHT_TNFA.FOXA1.MA0148.4.damo.bed",
+          "bytes": 9911953,
+          "sha256": "63c2638f8b1b720a970fcec54908cf100fb8286779eb599f59e59febd270042f"
+        },
+        {
+          "name": "GSE83860.LNCaP_prostate_carcinoma_TNFA.FOXA1.MA0148.4.damo.bed",
+          "bytes": 10487953,
+          "sha256": "ba359efc735aa8bbb84f5f437ec6cc6ee0adbeb4c803a6a2bc8cbac02cca495e"
+        }
+      ]
+    },
+    "FOXA2": {
+      "jaspar_ref_id": "MA0047.4",
+      "role": "Pioneer",
+      "n_bed_files": 8,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BNI.HepG2_hepatoblastoma.FOXA2.MA0047.3.damo.bed",
+          "bytes": 4241232,
+          "sha256": "50f8893fc8879bcb5015e5e3d1c0fa7cb0dd8e095748297c6782cd0c3d0eb3b8"
+        },
+        {
+          "name": "ERP004003.pancreatic_islets.FOXA2.MA0047.3.damo.bed",
+          "bytes": 7140487,
+          "sha256": "5e772afd5876e70554084627a238a6624be4de51ccb0e61cec8b19c4245dd5ef"
+        },
+        {
+          "name": "ERP004206.H9.FOXA2.MA0047.3.damo.bed",
+          "bytes": 6377277,
+          "sha256": "67d1101ca4d750a631e218653f30096c5da55d447c332a48e2acefad1e7bdd17"
+        },
+        {
+          "name": "EXP049289.KerCT_keratenocytes.FOXA2.MA0047.3.damo.bed",
+          "bytes": 5473441,
+          "sha256": "91549c779aa2bd69320a80c3ef53d934ef6ff483baca42539ff4094c1e4dc09c"
+        },
+        {
+          "name": "EXP049294.BJ_fibroblasts.FOXA2.MA0047.3.damo.bed",
+          "bytes": 3351954,
+          "sha256": "5a0e264ba515a5c69f571811b193d63689add59618d83cede1b07b5effaa4015"
+        },
+        {
+          "name": "EXP049298.BJ_fibroblasts.FOXA2.MA0047.3.damo.bed",
+          "bytes": 2999359,
+          "sha256": "1123f6d0f7bb8b7f18be5f38cffdf73a5eb70e0cb13264c2d3393847e5a45029"
+        },
+        {
+          "name": "EXP049299.BJ_fibroblasts.FOXA2.MA0047.3.damo.bed",
+          "bytes": 5671954,
+          "sha256": "fb3ea794926d1505412a19d62d6fd1effea9a25096ff0edd535854fa575e423e"
+        },
+        {
+          "name": "EXP049303.BJ_fibroblasts.FOXA2.MA0047.3.damo.bed",
+          "bytes": 3983954,
+          "sha256": "e66a66b5ace2923cec58bfcf31e86fc332894af6b16bec6b195f4d97bde07e6a"
+        }
+      ]
+    },
+    "GATA3": {
+      "jaspar_ref_id": "MA0037.5",
+      "role": "Pioneer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BMX.T47D_invasive_ductal_carcinoma.GATA3.MA0037.3.damo.bed",
+          "bytes": 1588254,
+          "sha256": "d035ab1dfab2d78ee949f0ac651e3df5e7c95c8507119557d9a5272156e7aa44"
+        },
+        {
+          "name": "ENCSR000BST.MCF7_Invasive_ductal_breast_carcinoma.GATA3.MA0037.3.damo.bed",
+          "bytes": 2963520,
+          "sha256": "c37e3744af921db912eaba696cecb3c75fb775a427476df7a32325c618fa19eb"
+        },
+        {
+          "name": "ENCSR000BTH.SK-N-SH_neuroblastoma.GATA3.MA0037.3.damo.bed",
+          "bytes": 4369076,
+          "sha256": "c9961a92d212da4b4e9e865f85bdb0db29903cbe3d8b866bb7e834d69956d4c2"
+        },
+        {
+          "name": "ENCSR423RTK.MCF7_Invasive_ductal_breast_carcinoma.GATA3.MA0037.3.damo.bed",
+          "bytes": 1657091,
+          "sha256": "f658dbddab1343c5e051b8ac794198bb1ab6304f63762bac2d40513a038c7e77"
+        },
+        {
+          "name": "EXP035435.MDA-MB-231_breast_adenocarcinoma.GATA3.MA0037.3.damo.bed",
+          "bytes": 4717631,
+          "sha256": "659aa1d936e4a831ef075c51b6e1ea09279fd20d25aec653afc9de8ddef0d105"
+        },
+        {
+          "name": "EXP035436.MDA-MB-231_breast_adenocarcinoma.GATA3.MA0037.3.damo.bed",
+          "bytes": 3221526,
+          "sha256": "651ba592a0667e2f91d8d6b46251f23a77f4a327af67089348aee9b74e9cefe4"
+        }
+      ]
+    },
+    "ESR1": {
+      "jaspar_ref_id": "MA0112.4",
+      "role": "Pioneer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ERP000783.MCF7_Invasive_ductal_breast_carcinoma.ESR1.MA0112.3.damo.bed",
+          "bytes": 3627961,
+          "sha256": "5f314aa784b3cd2c58ee155100434c3218072da81fa13e568d6604a09ed1a87b"
+        },
+        {
+          "name": "ERP003844.MCF7_Invasive_ductal_breast_carcinoma.ESR1.MA0112.3.damo.bed",
+          "bytes": 3067691,
+          "sha256": "b224105aa9951aad0effad7d69388db6f69d1cefebdca789a9d2bd6a6e37bfc2"
+        },
+        {
+          "name": "EXP030928.MCF7_Invasive_ductal_breast_carcinoma.ESR1.MA0112.3.damo.bed",
+          "bytes": 3167675,
+          "sha256": "20d6dc25cfd4cade0060986fdfaf0837d1c85871bc836a0b6dbba22f32a32115"
+        },
+        {
+          "name": "EXP036907.U2OS_osteosarcoma.ESR1.MA0112.3.damo.bed",
+          "bytes": 3318760,
+          "sha256": "0a357e7534fb3a03ae420383f466919b3f94fa36d472ed81b394dbc44b89527e"
+        },
+        {
+          "name": "EXP038796.breast_tumour_metastasis.ESR1.MA0112.3.damo.bed",
+          "bytes": 2281753,
+          "sha256": "4685765de561ad20216ef044f6eb7c7aec73cd7255dab16e1b7a44893ecbf46e"
+        },
+        {
+          "name": "EXP048609.MCF7_Invasive_ductal_breast_carcinoma.ESR1.MA0112.3.damo.bed",
+          "bytes": 5343239,
+          "sha256": "1f18c05763ebd552ee49b9f069f5a4d7081ba5203b4efc059bcc0aca00a3b8b9"
+        }
+      ]
+    },
+    "SPI1": {
+      "jaspar_ref_id": "MA0080.7",
+      "role": "Pioneer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ERP004110.LCL_lymphoblastoid_cell_line.SPI1.MA0080.5.damo.bed",
+          "bytes": 8207954,
+          "sha256": "63fab02aaf4a70c9511dc08ee1264c5692bb8335de2db18e569bff2713ec4208"
+        },
+        {
+          "name": "EXP049120.THP-1_acute_monocytic_leukemia.SPI1.MA0080.5.damo.bed",
+          "bytes": 5489681,
+          "sha256": "6ac7ff3565bc46c63de1b4ca8066449ff392b3af7fff4416ad5c978c30f4e406"
+        },
+        {
+          "name": "EXP049121.THP-1_acute_monocytic_leukemia.SPI1.MA0080.5.damo.bed",
+          "bytes": 5000716,
+          "sha256": "f52814a33570b8499ab161ef77450c2db0919c58df1e5ee508fb044a5f0200f7"
+        },
+        {
+          "name": "GSE66594.macrophages_IFNG.SPI1.MA0080.5.damo.bed",
+          "bytes": 8370053,
+          "sha256": "27144d41738e4cdb6904dd51bab53c2c23221cbdf57e72c9bd977e29eadabaf1"
+        },
+        {
+          "name": "GSE66594.macrophages_IL4.SPI1.MA0080.5.damo.bed",
+          "bytes": 9295954,
+          "sha256": "3deb99479e0784a52d77d2fa1a0cc7cbb815d3db0c9545b784644aaf8610e221"
+        },
+        {
+          "name": "GSE70660.CD34_cells_ADULT.SPI1.MA0080.5.damo.bed",
+          "bytes": 7775954,
+          "sha256": "cd5069d7f3734a9b4307fd7c03c16a7931a8c453546c7bfbff00c6c016e5c2b5"
+        }
+      ]
+    },
+    "NR3C1": {
+      "jaspar_ref_id": "MA0113.4",
+      "role": "Pioneer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BHF.A549_lung_carcinoma.NR3C1.MA0113.3.damo.bed",
+          "bytes": 2805235,
+          "sha256": "ef85122f3c503e7eacab25634ce218580baf82b3f44fcd51e13d1e59dba58a0f"
+        },
+        {
+          "name": "ENCSR000BJR.A549_lung_carcinoma.NR3C1.MA0113.3.damo.bed",
+          "bytes": 2424229,
+          "sha256": "cfbe57c9281003ef6ca2409663f96a254ff06dd538c909ceb3bdea00a18110b7"
+        },
+        {
+          "name": "EXP049655.HASM2_Human_airway_smooth_muscle_2.NR3C1.MA0113.3.damo.bed",
+          "bytes": 2447544,
+          "sha256": "7c7bf7285440f53bd064e562de955b0984ec09abe23c0ef3732b08f408e7263c"
+        },
+        {
+          "name": "EXP049656.HASM2_Human_airway_smooth_muscle_2.NR3C1.MA0113.3.damo.bed",
+          "bytes": 2336686,
+          "sha256": "ac728cfafab3eac00d6fcd8dd60cb79772cdda68499245ea6eb45cc2345c35ae"
+        },
+        {
+          "name": "EXP049657.HASM2_Human_airway_smooth_muscle_2.NR3C1.MA0113.3.damo.bed",
+          "bytes": 2366172,
+          "sha256": "baaf18ec6ee1d60db178ec4c2db6ac5db698bd055858d800cfd6235812e0a0d1"
+        },
+        {
+          "name": "EXP049658.HASM2_Human_airway_smooth_muscle_2.NR3C1.MA0113.3.damo.bed",
+          "bytes": 2576584,
+          "sha256": "50939ab0a90124e93a60aedb071c7545f2b24fe0075215a585ebb95c0e6a599b"
+        }
+      ]
+    },
+    "CEBPA": {
+      "jaspar_ref_id": "MA0102.5",
+      "role": "Pioneer",
+      "n_bed_files": 15,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "EXP000946.U937_adult_acute_monocytic_leukemia.CEBPA.MA0019.1.damo.bed",
+          "bytes": 3051239,
+          "sha256": "29d370c0019769db1297b2adbdc8cb2a9a56d43f3d268a0390070d8171a990cf"
+        },
+        {
+          "name": "EXP000946.U937_adult_acute_monocytic_leukemia.CEBPA.MA0102.4.damo.bed",
+          "bytes": 3297794,
+          "sha256": "8c72d5b765dafe3b5ad6c3225e7786e5cceef53af4370e7afb6b665c2ab50125"
+        },
+        {
+          "name": "EXP030935.HepG2_hepatoblastoma.CEBPA.MA0019.1.damo.bed",
+          "bytes": 2748403,
+          "sha256": "8fa4e75bb1bfc0505383b46c291f1dcabeaf43eb55210ca5c0def60b295d9a0b"
+        },
+        {
+          "name": "EXP030935.HepG2_hepatoblastoma.CEBPA.MA0102.4.damo.bed",
+          "bytes": 2766502,
+          "sha256": "1d7c288224868843e074c916abd76ee66c492db4d43a4b44c4f2b108d073378a"
+        },
+        {
+          "name": "EXP037965.MV-4-11_Childhood_acute_monocytic_leukemia.CEBPA.MA0019.1.damo.bed",
+          "bytes": 2305169,
+          "sha256": "ec2aeb52aa9fc3f07321c656189c9967911855f1a6de948d65eba4f61a24417e"
+        },
+        {
+          "name": "EXP037965.MV-4-11_Childhood_acute_monocytic_leukemia.CEBPA.MA0102.4.damo.bed",
+          "bytes": 2061561,
+          "sha256": "bb2014013b4cb3e7ad81efd4b5bfdfc3f89d09a1ee2fb22fa58cabbd5b79350b"
+        },
+        {
+          "name": "EXP040183.HepG2_hepatoblastoma.CEBPA.MA0019.1.damo.bed",
+          "bytes": 2980813,
+          "sha256": "a7d1d2de601b6af4f71d2dd623bad3b0035e04763312ce999ab50bcfe8d7a79c"
+        },
+        {
+          "name": "EXP040183.HepG2_hepatoblastoma.CEBPA.MA0102.4.damo.bed",
+          "bytes": 2449725,
+          "sha256": "9bbeecc68b24ed5f4e80f122c717715dc43cad8a0f6dc38b139fec2d9ae30428"
+        },
+        {
+          "name": "EXP047678.Kasumi-1_acute_myeloblastic_leukemia.CEBPA.MA0019.1.damo.bed",
+          "bytes": 2281591,
+          "sha256": "1accc74a24f5a16d9c2a2d667c0a70db8a797369c694103a579b3a603cc2d51f"
+        },
+        {
+          "name": "EXP047678.Kasumi-1_acute_myeloblastic_leukemia.CEBPA.MA0102.4.damo.bed",
+          "bytes": 2432598,
+          "sha256": "bef46619412338ddc924270fba407e237fd47a27d4780f1228b37f1c100c17f9"
+        },
+        {
+          "name": "EXP053322.MOLM-13acute_monocytic_leukemiaAML_Homo_sapiens.CEBPA.MA0019.1.damo.bed",
+          "bytes": 3945457,
+          "sha256": "e87331796407076db64f38fd2a5a6f4d3be8003f522bb9a7410401d9ecbbeeb8"
+        },
+        {
+          "name": "EXP053324.U937_adult_acute_monocytic_leukemia.CEBPA.MA0019.1.damo.bed",
+          "bytes": 4809336,
+          "sha256": "3146ec3cf076c45ec67de7d9c36a81e84b75d90c4a114cb207189138141021a4"
+        },
+        {
+          "name": "EXP053324.U937_adult_acute_monocytic_leukemia.CEBPA.MA0102.4.damo.bed",
+          "bytes": 5363110,
+          "sha256": "62bafb2235783e221bfe80b69af74ab5f7f844f4e6d50490395655c73ebd5a88"
+        },
+        {
+          "name": "EXP058118.Kasumi-1_acute_myeloblastic_leukemia.CEBPA.MA0019.1.damo.bed",
+          "bytes": 3150711,
+          "sha256": "4706fa177cdd92501a87329068b999b3291663809a140bd22b248bf6e70c3316"
+        },
+        {
+          "name": "EXP058118.Kasumi-1_acute_myeloblastic_leukemia.CEBPA.MA0102.4.damo.bed",
+          "bytes": 3332444,
+          "sha256": "3a68f1b37d017c234c9cc96e63e9603908d76fd7b2bd62b38a50cc53d97d9641"
+        }
+      ]
+    },
+    "CEBPB": {
+      "jaspar_ref_id": "MA0466.4",
+      "role": "Pioneer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000EDA.HeLa_S3_cervical_adenocarcinoma.CEBPB.MA0466.2.damo.bed",
+          "bytes": 4507610,
+          "sha256": "26b08de681bbb3ac958072b6ac2944804e751a69e10bbf7047cc4c134da37828"
+        },
+        {
+          "name": "ENCSR000EEE.HepG2_hepatoblastoma.CEBPB.MA0466.2.damo.bed",
+          "bytes": 5839458,
+          "sha256": "e93a44ba27a56c51ab40584de91ccadcd40d64284468d0626a629bf4a2801403"
+        },
+        {
+          "name": "ENCSR000EFM.IMR90_lung_fibroblasts.CEBPB.MA0466.2.damo.bed",
+          "bytes": 7767954,
+          "sha256": "42931d8a3336bd3e5932b8a90328dfc2133334e85b3fb77ff875b591fdc01d40"
+        },
+        {
+          "name": "EXP053279.JB6_Human_anaplastic_large_cell_lymphoma.CEBPB.MA0466.2.damo.bed",
+          "bytes": 5366177,
+          "sha256": "2e78b3a514f04da92f5ea48de21b90ebfe51254815d700c89f006efc926c7bf2"
+        },
+        {
+          "name": "EXP053284.SU-DHL-1_Anaplastic_large_cell_lymphoma.CEBPB.MA0466.2.damo.bed",
+          "bytes": 5273295,
+          "sha256": "5cc85eae40f6ae2a7e8509389f27ffbe6c9fec003d6aef52a5f6ff3f4ff93d47"
+        },
+        {
+          "name": "GSE31939.LS180_colon_cancer_125.CEBPB.MA0466.2.damo.bed",
+          "bytes": 5555385,
+          "sha256": "a6d083340629dc5765f61b7ba5d7ce5d2af622d88d7b675628e92ab05b89a498"
+        }
+      ]
+    },
+    "POU5F1": {
+      "jaspar_ref_id": "MA1115.2",
+      "role": "Pioneer",
+      "n_bed_files": 17,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "EXP032064.HUES64_embryonic_stem_cells.POU5F1.MA0142.1.damo.bed",
+          "bytes": 819287,
+          "sha256": "598345e490db9d2153ce43b6c7e0ee6c63bcf108b896ac37bf45fae54e0ec395"
+        },
+        {
+          "name": "EXP032064.HUES64_embryonic_stem_cells.POU5F1.MA1115.1.damo.bed",
+          "bytes": 599606,
+          "sha256": "8a04f44a56055451fd539b361a5f5fc40c376a2dd059f2274d0a07c78fd4783c"
+        },
+        {
+          "name": "EXP036730.HUES64_embryonic_stem_cells.POU5F1.MA0142.1.damo.bed",
+          "bytes": 463895,
+          "sha256": "838f4619fb78786aea265d22146da7f1ba9223969b1dd3a339ee7cfe843af5aa"
+        },
+        {
+          "name": "EXP036730.HUES64_embryonic_stem_cells.POU5F1.MA1115.1.damo.bed",
+          "bytes": 301500,
+          "sha256": "2f28e95e9ddd4183d80a4a5d867ecccc36b9822418d7184ba49f122c65893d58"
+        },
+        {
+          "name": "EXP047914.WA09_embryonic_stem_cells.POU5F1.MA0142.1.damo.bed",
+          "bytes": 567824,
+          "sha256": "b4b35b4859ec60c4238465900eed43e00de73509fbc7468516907d4f4e9af258"
+        },
+        {
+          "name": "EXP047914.WA09_embryonic_stem_cells.POU5F1.MA1115.1.damo.bed",
+          "bytes": 458907,
+          "sha256": "df47c0f453f759435f55f7320236fb2908d52123dc7aab7100b4ddae00462c3a"
+        },
+        {
+          "name": "EXP048951.MRC-5_fetal_lung_fibroblasts.POU5F1.MA0142.1.damo.bed",
+          "bytes": 611476,
+          "sha256": "753922a465f4dd5421fee0b2c0712e36da3a4b0a661859edd6ef0ec82caee5f7"
+        },
+        {
+          "name": "EXP048951.MRC-5_fetal_lung_fibroblasts.POU5F1.MA1115.1.damo.bed",
+          "bytes": 514575,
+          "sha256": "81db78f6211c8edf4f4515ce626380f24de187caa5fc765fa4cf3c01092f9154"
+        },
+        {
+          "name": "EXP048953.iPSC_induced_pluripotent_stem_cells.POU5F1.MA0142.1.damo.bed",
+          "bytes": 467396,
+          "sha256": "f58f357cbd5da9f5c5724c2b9e3bfbb9a25bf61918e690680d915146ed2c4df3"
+        },
+        {
+          "name": "EXP048953.iPSC_induced_pluripotent_stem_cells.POU5F1.MA1115.1.damo.bed",
+          "bytes": 320195,
+          "sha256": "931b0887f817d96382394c1620ac379a86963d36e15faa78539bd54f831bd778"
+        },
+        {
+          "name": "EXP057925.HUES8_Embryonic_stem_cell_blastocyst_stage.POU5F1.MA0142.1.damo.bed",
+          "bytes": 1801306,
+          "sha256": "b1bd99e1d6a68bab9175b55206e468f638e73b06a607a468a5e1bfd428f94855"
+        },
+        {
+          "name": "EXP057925.HUES8_Embryonic_stem_cell_blastocyst_stage.POU5F1.MA1115.1.damo.bed",
+          "bytes": 1204315,
+          "sha256": "edae115adc0746c0a5f14e4dd18a7cb71b2bee049668aea5b38f2b583b31a86f"
+        },
+        {
+          "name": "EXP057927.HUES8_Embryonic_stem_cell_blastocyst_stage.POU5F1.MA0142.1.damo.bed",
+          "bytes": 2654196,
+          "sha256": "eece70b44f225edc7d28c1d30d31e1669a84bb218b4a1aa3036b2dcc5255ff22"
+        },
+        {
+          "name": "EXP057927.HUES8_Embryonic_stem_cell_blastocyst_stage.POU5F1.MA1115.1.damo.bed",
+          "bytes": 1562771,
+          "sha256": "5c15cff58c9b1ae90b8d64c64cc7715c1b73ad645c56a83a8bccdd51ba4efc40"
+        },
+        {
+          "name": "GSE56567.hiPSC.POU5F1.MA1115.1.damo.bed",
+          "bytes": 812285,
+          "sha256": "c6ee253e131d143d550a60c07ca8b2af7b1515cbdc4af494b6a4d4fd920164af"
+        },
+        {
+          "name": "GSE69646.hESC-1_Embryonic_stem_cells_NAIVE.POU5F1.MA1115.1.damo.bed",
+          "bytes": 1902626,
+          "sha256": "09ec0bd4a6fe356c4567a06e1679c7c5b1af4a1f7d21ebd6d3b98b06ab11f2ba"
+        },
+        {
+          "name": "GSE69646.hESC-1_Embryonic_stem_cells_PRIMED.POU5F1.MA1115.1.damo.bed",
+          "bytes": 893784,
+          "sha256": "1d0a05ffcdcb8e3a9b83f84a0404e23d2aedc6fdad46a303ab277221a9dd6120"
+        }
+      ]
+    },
+    "SOX2": {
+      "jaspar_ref_id": "MA0143.5",
+      "role": "Pioneer",
+      "n_bed_files": 21,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "EXP032066.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+          "bytes": 241594,
+          "sha256": "182bfc481e8af3f6fc5f472183018e22591e754c37e73c9d913a695782736c44"
+        },
+        {
+          "name": "EXP032066.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+          "bytes": 206793,
+          "sha256": "14acf05e9927a194d3de4829230c4fc4a53750ddf666fd84a1e76e3fdd54afca"
+        },
+        {
+          "name": "EXP036751.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+          "bytes": 311984,
+          "sha256": "a5ef68dd76b8d9476673f3fde67abe5ac3e359dc33ba4f6113c0949d7dbd7e79"
+        },
+        {
+          "name": "EXP036751.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+          "bytes": 273638,
+          "sha256": "5a3e7adc2f636f4684c667d88ddc901ccd177c98058076909f004a37483a785a"
+        },
+        {
+          "name": "EXP036753.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+          "bytes": 293676,
+          "sha256": "dea2dd28d7f59407ecbcdad509fc24ecf55375f8c07b7e441bdaac6677088dd1"
+        },
+        {
+          "name": "EXP036753.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+          "bytes": 245938,
+          "sha256": "2799781471a839af6e6559c2130a1c5576b605403ffccb4db09d4c37ac0a2ce5"
+        },
+        {
+          "name": "EXP036809.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+          "bytes": 435186,
+          "sha256": "ad1cf5534ae82053e246e8196de636d2257d9f81276e49c6c7afc312fac85bce"
+        },
+        {
+          "name": "EXP036809.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+          "bytes": 387664,
+          "sha256": "b128a662ac8d718c6f26940bc7307657cf307ed5a741af70636bc3247d8b9642"
+        },
+        {
+          "name": "EXP048946.MRC-5_fetal_lung_fibroblasts.SOX2.MA0142.1.damo.bed",
+          "bytes": 145275,
+          "sha256": "ed0fb2206b77e4de4f6cd4cf21c548a8b06703c1e636bbf94f53ca96893bd012"
+        },
+        {
+          "name": "EXP048946.MRC-5_fetal_lung_fibroblasts.SOX2.MA0143.4.damo.bed",
+          "bytes": 50876,
+          "sha256": "6b6348fe50a379ce99f7155b6cd135e7481172a4e09cdfcb204718b77b52388e"
+        },
+        {
+          "name": "EXP048955.MRC-5_fetal_lung_fibroblasts.SOX2.MA0142.1.damo.bed",
+          "bytes": 270746,
+          "sha256": "87e59abdef6a05e8e224f0f9719bc2ce5beb80f41ec5537ff614140dcfd29c8b"
+        },
+        {
+          "name": "EXP048955.MRC-5_fetal_lung_fibroblasts.SOX2.MA0143.4.damo.bed",
+          "bytes": 261314,
+          "sha256": "d3a4cdcad98b953831d8a77925891320d7cf334110a54c0f9fdf7719cbd6bca5"
+        },
+        {
+          "name": "GSE18292.hESC-1_Embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+          "bytes": 613442,
+          "sha256": "1448981350cd6a752d6d60ae980ac203e05e749cbd6a6c6e8742e4d097fa008b"
+        },
+        {
+          "name": "GSE36570.BJ_fibroblasts.SOX2.MA0143.4.damo.bed",
+          "bytes": 3643244,
+          "sha256": "5cf9d46a4c8e672fec78aad9f019265d790eddda8fe1fbf157fd267ddf4cf146"
+        },
+        {
+          "name": "GSE46837.KYSE70_esophageal_squamous_carcinoma.SOX2.MA0143.4.damo.bed",
+          "bytes": 230072,
+          "sha256": "f85361e1990b6f1d3b58214e7efd4a5d51ae6b6c4ff9d6c197f967c62ffe51d4"
+        },
+        {
+          "name": "GSE46837.TT_hereditary_thyroid_gland_medullary_carcinoma.SOX2.MA0143.4.damo.bed",
+          "bytes": 350108,
+          "sha256": "b3cb9a04b5e95dfaea6ea050c547a938413b5ba92aa9906a65fe0a6716099669"
+        },
+        {
+          "name": "GSE49404.RENVM_SHSOX2.SOX2.MA0143.4.damo.bed",
+          "bytes": 94830,
+          "sha256": "cc500518579a0ee848ec87be6ba39e53e931bb17d012462253a60880d0d1d929"
+        },
+        {
+          "name": "GSE56567.hiPSC.SOX2.MA0143.4.damo.bed",
+          "bytes": 2124962,
+          "sha256": "31413d9c59cd12bbf8a49fabcebb9ef024fc1b0b7ba84336789fc69db08631a5"
+        },
+        {
+          "name": "GSE67282.glioma.SOX2.MA0143.4.damo.bed",
+          "bytes": 147824,
+          "sha256": "9590f8e1a83d1fdd0c5b62dbba3783b985e5d28053c7d436327b50c8b8b02d2a"
+        },
+        {
+          "name": "GSE67282.hiPSC_KDP53_INHI.SOX2.MA0143.4.damo.bed",
+          "bytes": 241242,
+          "sha256": "474039ba81e5f43bd3074f1a0907de48d451e462479cd6328e94d9d010825f72"
+        },
+        {
+          "name": "GSE69479.hNSC_neural_stem_cells.SOX2.MA0143.4.damo.bed",
+          "bytes": 2984917,
+          "sha256": "0978c8d9f9560ce8a866eff48ed621f9106276922080ea76c9ed533682acb2d0"
+        }
+      ]
+    },
+    "KLF4": {
+      "jaspar_ref_id": "MA0039.5",
+      "role": "Pioneer",
+      "n_bed_files": 8,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR265WJC.MCF7_Invasive_ductal_breast_carcinoma.KLF4.MA0039.4.damo.bed",
+          "bytes": 95117,
+          "sha256": "3912d3579b60a52df9068a8a4094e68b9de33fb13326b769292f018be06a918a"
+        },
+        {
+          "name": "EXP038480.U87_glioblastoma.KLF4.MA0039.4.damo.bed",
+          "bytes": 15343,
+          "sha256": "87bbbb0f16e8ecf09a2cd210f4abd1680eea1bcc3d030aa744d6f36dda5d1129"
+        },
+        {
+          "name": "EXP047912.WA09_embryonic_stem_cells.KLF4.MA0039.4.damo.bed",
+          "bytes": 210315,
+          "sha256": "9ac12b42b1240308badc50cdb236d0b7053caa02195a119db830c90d666be664"
+        },
+        {
+          "name": "EXP047913.WA09_embryonic_stem_cells.KLF4.MA0039.4.damo.bed",
+          "bytes": 67409,
+          "sha256": "14467dc91580252a39c641c5434272086f4a345a873ea487851a5b495b14ef9a"
+        },
+        {
+          "name": "GSE36570.BJ_fibroblasts.KLF4.MA0039.4.damo.bed",
+          "bytes": 2197823,
+          "sha256": "be2569a7e222fae1b8a8cbf1a239269dfed8720ab2f20aeba57c21f1461531d6"
+        },
+        {
+          "name": "GSE41561.MCF7_Invasive_ductal_breast_carcinoma.KLF4.MA0039.4.damo.bed",
+          "bytes": 309836,
+          "sha256": "9786f8646c2415bf180e0b160a347507cbde22bd5505a2c3602427d502b6ecb3"
+        },
+        {
+          "name": "GSE56567.hiPSC.KLF4.MA0039.4.damo.bed",
+          "bytes": 297195,
+          "sha256": "3e554592e002175c39e8b40b411d3b1b0ddfa2b9967e92b8734ee087b3da6cb2"
+        },
+        {
+          "name": "GSE57702.keratinocytes.KLF4.MA0039.4.damo.bed",
+          "bytes": 1514651,
+          "sha256": "78d0a98b07ef6543caaa43fa3fe69b05b2672397a0ac7318496d2a5c82a8e4ef"
+        }
+      ]
+    },
+    "TP53": {
+      "jaspar_ref_id": "MA0106.3",
+      "role": "Pioneer",
+      "n_bed_files": 25,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "EXP030850.lymphoblastoid_cells.TP53.MA0106.3.damo.bed",
+          "bytes": 1248598,
+          "sha256": "b131d5bc633a0f7d9338e0cecfad81b2d97cee08e54d58f0ceb820d5358dbc15"
+        },
+        {
+          "name": "EXP036826.MCF7_Invasive_ductal_breast_carcinoma.TP53.MA0106.3.damo.bed",
+          "bytes": 278554,
+          "sha256": "2e7b7a078e1f6102065328d042389dab3ffde32d19462475e86cf08aebfc4aae"
+        },
+        {
+          "name": "EXP036829.MCF7_Invasive_ductal_breast_carcinoma.TP53.MA0106.3.damo.bed",
+          "bytes": 195911,
+          "sha256": "e1091ecba06c8da858eb101fae7cbd2d7f1a93d7c5f94bfb812b60795cf305a1"
+        },
+        {
+          "name": "EXP036830.MCF7_Invasive_ductal_breast_carcinoma.TP53.MA0106.3.damo.bed",
+          "bytes": 932331,
+          "sha256": "988ba27650d071381435fe5a4c8b02d8f34bf81dc188699cdd297c74988c8d79"
+        },
+        {
+          "name": "EXP037747.HCT-116_colon_carcinoma.TP53.MA0106.3.damo.bed",
+          "bytes": 459893,
+          "sha256": "3bc85e9b455d0f817354ec56eb805b00d6bf24661b44ff30ecb2f956e4ef6a1f"
+        },
+        {
+          "name": "EXP037749.MCF7_Invasive_ductal_breast_carcinoma.TP53.MA0106.3.damo.bed",
+          "bytes": 1623902,
+          "sha256": "6bd31c0616e189fd9e5f1314f4af9b6744a3c428fd52ab5c92b729bf44fc2cd0"
+        },
+        {
+          "name": "EXP037751.SJSA-1osteosarcoma.TP53.MA0106.3.damo.bed",
+          "bytes": 582432,
+          "sha256": "50b0ef69292e83e1d78307033f5125c972fac0fd21f83a444785dbc71e34951c"
+        },
+        {
+          "name": "EXP048267.PHA-simulated_human_T-lynphocytes.TP53.MA0106.3.damo.bed",
+          "bytes": 257557,
+          "sha256": "a5522a543942e7323b0f1735925a87fef824f63291074c1c6ce722bb70a14d40"
+        },
+        {
+          "name": "EXP048270.PHA-simulated_human_T-lynphocytes.TP53.MA0106.3.damo.bed",
+          "bytes": 220571,
+          "sha256": "b08d6901849540f38ef97933177b40473c746149594b116277155f5a95f9fca5"
+        },
+        {
+          "name": "EXP048271.PHA-simulated_human_T-lynphocytes.TP53.MA0106.3.damo.bed",
+          "bytes": 167206,
+          "sha256": "c699aefed3fc360fbd18656865f6e5b7cbc3f251002706dceceb2c6ed55b7058"
+        },
+        {
+          "name": "EXP048277.PHA-simulated_human_T-lynphocytes.TP53.MA0106.3.damo.bed",
+          "bytes": 453821,
+          "sha256": "f9c8478b2c6d73870ae4e0fccc6df0322c2d69a73f62ea2a9185737113c1ba92"
+        },
+        {
+          "name": "EXP048593.IMR90_lung_fibroblasts.TP53.MA0106.3.damo.bed",
+          "bytes": 252600,
+          "sha256": "00b73b6c9d8307fedb12cb494811725ff84bd2d313a8536af5404282447b3f18"
+        },
+        {
+          "name": "EXP051015.UO31.TP53.MA0106.3.damo.bed",
+          "bytes": 166947,
+          "sha256": "ffb0b6179e79e02f338503ce141169a4a0f61a58b84bc15b579e636a9d09accd"
+        },
+        {
+          "name": "EXP051016.A498.TP53.MA0106.3.damo.bed",
+          "bytes": 171973,
+          "sha256": "78e8304f96afdd95b45a682f4aaf2902b80c0b6ba5a1a11b4110d6d9b607cb1b"
+        },
+        {
+          "name": "EXP054820.IMR90_lung_fibroblasts.TP53.MA0106.3.damo.bed",
+          "bytes": 231139,
+          "sha256": "19eaecf5747322b85ea63a5b4a2cf6d7dcf082a05e64698d5f5caad340fd6cbd"
+        },
+        {
+          "name": "EXP057963.MCF10A_breast_epithelial_cells.TP53.MA0106.3.damo.bed",
+          "bytes": 219237,
+          "sha256": "145778de9c5d16376ff8e9168cf4e6cf788a9d262c60c0520be759b3a882db4a"
+        },
+        {
+          "name": "EXP057964.MCF10A_breast_epithelial_cells.TP53.MA0106.3.damo.bed",
+          "bytes": 918321,
+          "sha256": "91445d1926962b5164b72ce094e3d961a485a4d5d024f5bd38e1e3e79a7a6a7e"
+        },
+        {
+          "name": "GSE15780.SaOS2_osteosarcoma.TP53.MA0106.3.damo.bed",
+          "bytes": 1108612,
+          "sha256": "41b9f78b0cdb189c73c94c90c3a18f3698ddee9c378241b7a2d78e37c845088e"
+        },
+        {
+          "name": "GSE39912.hESC-1_Embryonic_stem_cells_DAMAGED.TP53.MA0106.3.damo.bed",
+          "bytes": 564628,
+          "sha256": "72c47fadf0b48f46f2e31d7a0b7c7d5f139f87b3a3936d2d1f94887ae17b70cf"
+        },
+        {
+          "name": "GSE46641.U2OS_osteosarcoma_NUT.TP53.MA0106.3.damo.bed",
+          "bytes": 684877,
+          "sha256": "120a224e267efb2d2e2581c4ee3972f8f0e0f93685ad4661a1d2108679ebf3a3"
+        },
+        {
+          "name": "GSE55727.GM00011_fetal_skin_fibroblasts.TP53.MA0106.3.damo.bed",
+          "bytes": 263645,
+          "sha256": "df1b2e85b68b180964ccd11dc1f152fe4c2c312591d16d1e3c1d48a15c9551dc"
+        },
+        {
+          "name": "GSE55727.GM06170_fetal_skin_fibroblasts.TP53.MA0106.3.damo.bed",
+          "bytes": 679918,
+          "sha256": "c924d02edc4a2bbdcec04134533d24cb4c617ecebfb41edec385461ec3d2ebd5"
+        },
+        {
+          "name": "GSE56674.keratinocytes_ADRIA.TP53.MA0106.3.damo.bed",
+          "bytes": 381397,
+          "sha256": "3b64d2d84df8aef19e60476f1dec4995ce325815b98156aa238fc2664df7efb5"
+        },
+        {
+          "name": "GSE56674.keratinocytes_CISP.TP53.MA0106.3.damo.bed",
+          "bytes": 689769,
+          "sha256": "5bb61cc1421cd26997c55c63a82117c2b5e42b04b567fe0ec2642c26c231cd34"
+        },
+        {
+          "name": "GSE58740.IMR90_lung_fibroblasts_NUT3A.TP53.MA0106.3.damo.bed",
+          "bytes": 196552,
+          "sha256": "f59f8926471520984da4ebab5a5e779b41a0d4de50af11283e66b5b7b1137db5"
+        }
+      ]
+    },
+    "ASCL1": {
+      "jaspar_ref_id": "MA1100.3",
+      "role": "Pioneer",
+      "n_bed_files": 10,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "EXP030567.fibroblasts.ASCL1.MA1100.2.damo.bed",
+          "bytes": 1941682,
+          "sha256": "c96a9bf8658f7e188d9e70547e27ced2869487cb0e0c52c395be7bdcc0ab7d0c"
+        },
+        {
+          "name": "EXP030567.fibroblasts.ASCL1.MA1631.1.damo.bed",
+          "bytes": 2058557,
+          "sha256": "1db9f31bc7c86dd064e1df7e7edb24111f40203a9fe11434acdf722fde050910"
+        },
+        {
+          "name": "EXP037901.G523NS_glioblastoma.ASCL1.MA1100.2.damo.bed",
+          "bytes": 80270,
+          "sha256": "72e8bea4e5ca86e2c9133dc122220c48bdcc757d84e6fd273c89a76843f0c73d"
+        },
+        {
+          "name": "EXP037901.G523NS_glioblastoma.ASCL1.MA1631.1.damo.bed",
+          "bytes": 71272,
+          "sha256": "9f6690d2ff84398fef8d2efe659f12b2ff73690e1009290761224801ea5fc954"
+        },
+        {
+          "name": "GSE61197.SCLC_ASCLP.ASCL1.MA1100.2.damo.bed",
+          "bytes": 1478347,
+          "sha256": "c62071478b0b5e0061de1d6db08d1d46d86ef1406730b363c55c88ec373b2ad0"
+        },
+        {
+          "name": "GSE61197.SCLC_ASCLP_NE.ASCL1.MA1100.2.damo.bed",
+          "bytes": 474028,
+          "sha256": "b77c35dce5153f5676c07860e9c71b4b9e7244dc2b6064b52d670da7af66da0c"
+        },
+        {
+          "name": "GSE69394.NCI-H128_small_cell_lung_carcinoma.ASCL1.MA1100.2.damo.bed",
+          "bytes": 289392,
+          "sha256": "ad69812665ce5529eee637293709542d4fa307c983b463284df3e13348af0f0d"
+        },
+        {
+          "name": "GSE69394.NCI-H2107_small_cell_lung_carcinoma.ASCL1.MA1100.2.damo.bed",
+          "bytes": 1068829,
+          "sha256": "24ff72c171b354e8f4c3f5798af17002227b6713cb5967c577e6d5554517526b"
+        },
+        {
+          "name": "GSE69394.NCI-H82_small_cell_lung_carcinoma.ASCL1.MA1100.2.damo.bed",
+          "bytes": 1071079,
+          "sha256": "00de8b2518cf2440101816be1b3e85c593f90166df499eaced2f73901928050c"
+        },
+        {
+          "name": "GSE69394.NCI-H889_small_cell_lung_carcinoma.ASCL1.MA1100.2.damo.bed",
+          "bytes": 1525281,
+          "sha256": "e1ff2acb954fd7c187b14928df25101e10f10e7d9bcbc8dd13a7bb0cfbd7f156"
+        }
+      ]
+    },
+    "CTCF": {
+      "jaspar_ref_id": "MA0139.2",
+      "role": "Organizer",
+      "n_bed_files": 6,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000DKX.GM12891_male_B-_cells_lymphoblastoid_cell_line.CTCF.MA0139.1.damo.bed",
+          "bytes": 4567954,
+          "sha256": "82a6b3575cbc93aa0375ce1e2774b63fb881aec6c6cf11d1136b41684dab6ea1"
+        },
+        {
+          "name": "ENCSR000DKY.GM12892_female_B-cells_lymphoblastoid_cell_line.CTCF.MA0139.1.damo.bed",
+          "bytes": 6736089,
+          "sha256": "93274ea55bbc7658cd1cb9782e296476a26f80a35b06127fce673d4e9ce10f8a"
+        },
+        {
+          "name": "ENCSR000DLE.GM19239_male_B-cells_lymphoblastoid_cell_line.CTCF.MA0139.1.damo.bed",
+          "bytes": 5617691,
+          "sha256": "bb4bba0d4158950e988606352d656329d2adc74408be5a9139fc4e8c85414ba3"
+        },
+        {
+          "name": "ENCSR000DLF.GM19240_B_cells_Lymphoblastoid_Cell_Lines.CTCF.MA0139.1.damo.bed",
+          "bytes": 4311954,
+          "sha256": "bc7057be1ca36b59e017a8d81dd04571bd6565cfead5baadf5b111c01d1b262b"
+        },
+        {
+          "name": "ENCSR000DMO.MCF7_Invasive_ductal_breast_carcinoma.CTCF.MA0139.1.damo.bed",
+          "bytes": 4719954,
+          "sha256": "b5dc5fe829a389650c47827a6ced69e1c6e16b38767e104a9164820bf0276dd3"
+        },
+        {
+          "name": "ENCSR000DMV.MCF7_Invasive_ductal_breast_carcinoma.CTCF.MA0139.1.damo.bed",
+          "bytes": 4075101,
+          "sha256": "dd46e6d305b7d3f276a996327e0031d315dc744935e6709316880907fdfd3883"
+        }
+      ]
+    },
+    "MAX": {
+      "jaspar_ref_id": "MA0058.4",
+      "role": "NonPioneer",
+      "n_bed_files": 7,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BLP.K562_myelogenous_leukemia.MAX.MA0058.3.damo.bed",
+          "bytes": 3361295,
+          "sha256": "64e66970d042fd49c82fe05b14f4371ff64c74ec176b841abc2ee39b501a1b9a"
+        },
+        {
+          "name": "ENCSR000BSJ.WA01_H1_human_embryonic_stem_cells.MAX.MA0058.3.damo.bed",
+          "bytes": 2208244,
+          "sha256": "3c8c49a2bbec5ed38e7ed6b2b5f377b3392cd9a37f0f6fb50b1fdd5c51fe1b6c"
+        },
+        {
+          "name": "ENCSR000EFV.K562_myelogenous_leukemia.MAX.MA0058.3.damo.bed",
+          "bytes": 1940657,
+          "sha256": "5c922ae25b7157bcf343b5d3ce602df55ae4c3a44d452d2f8d51f0c1df5f8c15"
+        },
+        {
+          "name": "EXP048813.MKL-1_Merkel_cell_carcinoma.MAX.MA0058.3.damo.bed",
+          "bytes": 2605276,
+          "sha256": "808464feb91c16ab57296d66a8da3357761b509e48692abeebb0135d3cc761db"
+        },
+        {
+          "name": "EXP048813.MKL-1_Merkel_cell_carcinoma.MAX.MA0059.1.damo.bed",
+          "bytes": 2499340,
+          "sha256": "f6e3dbe938eb73d9e88b4eb103fbbae821334f4ceb7480947e1970b2fe54d99a"
+        },
+        {
+          "name": "GSE36354.U-87MG.MAX.MA0058.3.damo.bed",
+          "bytes": 2504766,
+          "sha256": "0a920cd7bbd6c1c51a5e4a388e395a4ee63ba1cee4468f9c7e1db87134d0e9ae"
+        },
+        {
+          "name": "GSE41105.NCI-H2171_small_cell_lung_carcinoma.MAX.MA0058.3.damo.bed",
+          "bytes": 2823781,
+          "sha256": "4e80ce3a1fc9e1f278b105c9c5462f9ac518138796d32dbeb42726449d92fc69"
+        }
+      ]
+    },
+    "YY1": {
+      "jaspar_ref_id": "MA0095.4",
+      "role": "NonPioneer",
+      "n_bed_files": 8,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BKD.WA01_H1_human_embryonic_stem_cells.YY1.MA0095.2.damo.bed",
+          "bytes": 1179488,
+          "sha256": "33234a1357788e08e4052069d260ef84ee89d50fcd144e1dc57776aeb60726a0"
+        },
+        {
+          "name": "ENCSR000BKU.K562_myelogenous_leukemia.YY1.MA0095.2.damo.bed",
+          "bytes": 1169077,
+          "sha256": "26cd680059aaa9eb560370dbfdba3e933ae9ed957ff764db40c255e74ea4ab31"
+        },
+        {
+          "name": "ENCSR000BLT.GM12892_female_B-cells_lymphoblastoid_cell_line.YY1.MA0095.2.damo.bed",
+          "bytes": 640365,
+          "sha256": "6ec442d65ef33fd484f84cf2df2d093be067dd898026d2ff8e7dd741fd595ab1"
+        },
+        {
+          "name": "ENCSR000BMH.K562_myelogenous_leukemia.YY1.MA0095.2.damo.bed",
+          "bytes": 1287640,
+          "sha256": "e888329611efb232aeedcdbaa81c1fd8b54c9c41dce2e66a9583ddd4056a2f1a"
+        },
+        {
+          "name": "ENCSR000BNP.GM12878_female_B-cells_lymphoblastoid_cell_line.YY1.MA0095.2.damo.bed",
+          "bytes": 3236205,
+          "sha256": "6c060b9fa2ac942cf420e133d52a7c9b8e815dbb8a0adbc1509c31fbd6587149"
+        },
+        {
+          "name": "ENCSR000BNT.HepG2_hepatoblastoma.YY1.MA0095.2.damo.bed",
+          "bytes": 1085312,
+          "sha256": "c482560e6573fb5c279bf2c36a0df05db45f946fb64ecd70d91f6221060a99a1"
+        },
+        {
+          "name": "ENCSR000BNX.HCT-116_colon_carcinoma.YY1.MA0095.2.damo.bed",
+          "bytes": 1524206,
+          "sha256": "c564a19cf559f105cb771dcb8538e6b6f6d9bfdbfb8a2f31c39e2f9b29625b40"
+        },
+        {
+          "name": "ENCSR000BSY.Ishikawa_endometrial_adenocarcinoma.YY1.MA0095.2.damo.bed",
+          "bytes": 1201962,
+          "sha256": "bcbf626407128479d733660b9066b362f44d720a9403ecf88886a78347c903d7"
+        }
+      ]
+    },
+    "MYC": {
+      "jaspar_ref_id": "MA0147.4",
+      "role": "NonPioneer",
+      "n_bed_files": 9,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000DOS.MCF10A_breast_epithelial_cells.MYC.MA0147.3.damo.bed",
+          "bytes": 1574573,
+          "sha256": "8766838d169b796a59d35f80dba43abdbf443fc06ca9c1d79a7260981c7c76ba"
+        },
+        {
+          "name": "EXP000986.HUVEC-C_HUVEC_umbilical_vein_endothelial_cells.MYC.MA0059.1.damo.bed",
+          "bytes": 1201368,
+          "sha256": "87b2702443303abcee7a6f0a46ec035f2336dfcf8b2525a7b3a58a36b765e2bc"
+        },
+        {
+          "name": "EXP000986.HUVEC-C_HUVEC_umbilical_vein_endothelial_cells.MYC.MA0147.3.damo.bed",
+          "bytes": 1397214,
+          "sha256": "d1ae84a3d80df0be182d85a3c69bacd29b5f89904af06125158bcf48c9f30b1c"
+        },
+        {
+          "name": "EXP031873.HeLa_cervical_adenocarcinoma.MYC.MA0059.1.damo.bed",
+          "bytes": 1474221,
+          "sha256": "338df4dd3abea09641f89089d21945c639f42b38b997cc415d67c011b4c6dd76"
+        },
+        {
+          "name": "EXP031873.HeLa_cervical_adenocarcinoma.MYC.MA0147.3.damo.bed",
+          "bytes": 1466829,
+          "sha256": "1556f364b8b1667a01437f64ce97202104ccb46fc10daabb05fd83b7714f033d"
+        },
+        {
+          "name": "EXP047290.NCI-H2171_small_cell_lung_carcinoma.MYC.MA0059.1.damo.bed",
+          "bytes": 2711010,
+          "sha256": "d97a0cb9beabf67c950791dae9c476c100dbaebb7a8b717c4004e5d36595ee3d"
+        },
+        {
+          "name": "EXP047290.NCI-H2171_small_cell_lung_carcinoma.MYC.MA0147.3.damo.bed",
+          "bytes": 2704687,
+          "sha256": "35b50943512a6fb085e158200290ad9d55e1f7b351d5e8dd67b3c1f06b3459e3"
+        },
+        {
+          "name": "GSE36354.NCI-H2171_small_cell_lung_carcinoma.MYC.MA0147.3.damo.bed",
+          "bytes": 2405128,
+          "sha256": "edfa7bd3d671cd255c72de3a498b729b70f71c4dd8790fc69d083aaf4550f950"
+        },
+        {
+          "name": "GSE85488.CD34_cells.MYC.MA0147.3.damo.bed",
+          "bytes": 1992719,
+          "sha256": "dfaae88e64f07893fb603e11342360396b6201c709ed111f4485fb65dbbf2bdf"
+        }
+      ]
+    },
+    "CREB1": {
+      "jaspar_ref_id": "MA0018.5",
+      "role": "NonPioneer",
+      "n_bed_files": 8,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BSN.WA01_H1_human_embryonic_stem_cells.CREB1.MA0018.4.damo.bed",
+          "bytes": 1448334,
+          "sha256": "e4d5f85bd878bd9c421629a3241ffc7abf10fa2f40200d2c3410c69a46586c59"
+        },
+        {
+          "name": "ENCSR000BUF.GM12878_female_B-cells_lymphoblastoid_cell_line.CREB1.MA0018.4.damo.bed",
+          "bytes": 1598756,
+          "sha256": "1a123b12d7848f3500cd21a47223b4d8e81f632e7ff252ed9f7f81a79379e07e"
+        },
+        {
+          "name": "ENCSR000BVL.HepG2_hepatoblastoma.CREB1.MA0018.4.damo.bed",
+          "bytes": 930105,
+          "sha256": "85bc988cc730b508385e72d3b263726ca82e4e3e824eda3e38f1803bc29810dc"
+        },
+        {
+          "name": "ENCSR112ALD.HepG2_hepatoblastoma.CREB1.MA0018.4.damo.bed",
+          "bytes": 1688485,
+          "sha256": "fdd2f98843fa06c55159a636afbc64fd5ff75786fdf3602c274d915e4f1ce7bb"
+        },
+        {
+          "name": "ENCSR620DUQ.MCF7_Invasive_ductal_breast_carcinoma.CREB1.MA0018.4.damo.bed",
+          "bytes": 1602710,
+          "sha256": "ac024b78684fc299868518986392decdba5ca181d02d11b8a2249ad1dfb84daf"
+        },
+        {
+          "name": "ENCSR897JAS.MCF7_Invasive_ductal_breast_carcinoma.CREB1.MA0018.4.damo.bed",
+          "bytes": 1784974,
+          "sha256": "babd334daea966cd1731b52227232afab3a2ebe2acc86aaa916051691f149f0a"
+        },
+        {
+          "name": "GSE63034.LNCaP-abl_Prostate_carcinoma.CREB1.MA0018.4.damo.bed",
+          "bytes": 987686,
+          "sha256": "00e0e09a8ed4f0852d07bf04c7dc3f16af789942c7c2f080816a7a34710d18c2"
+        },
+        {
+          "name": "GSE63034.LNCaP_prostate_carcinoma.CREB1.MA0018.4.damo.bed",
+          "bytes": 781133,
+          "sha256": "de31828e6efe6a3aa1de0c36333c6ad73f9b5245c7e15e2a69170f9e14e28393"
+        }
+      ]
+    },
+    "SP1": {
+      "jaspar_ref_id": "MA0079.5",
+      "role": "NonPioneer",
+      "n_bed_files": 8,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR000BPE.A549_lung_carcinoma.SP1.MA0079.4.damo.bed",
+          "bytes": 1372661,
+          "sha256": "37c05d588cc5b460d4b406b2c9763779d1b21dbf5e342d30fcafdf3107bc02af"
+        },
+        {
+          "name": "ERP007114.HEK293T_embryonic_kidney.SP1.MA0079.4.damo.bed",
+          "bytes": 575466,
+          "sha256": "cae8b034e25207536708ce36cb1b3318a9a544138bad2b82c3899592637a7982"
+        },
+        {
+          "name": "EXP035873.HEK293_embryonic_kidney.SP1.MA0079.4.damo.bed",
+          "bytes": 967912,
+          "sha256": "cfa65d3182484868d5a5ce9c8159aab80e0783c72ad8cf6a27b2aa9fb9532e9f"
+        },
+        {
+          "name": "EXP036140.HCT-116_colon_carcinoma.SP1.MA0079.4.damo.bed",
+          "bytes": 1835167,
+          "sha256": "62dae8b4287739313d0b1b2826e369534f3f9909d84ca58892c4918011ae1732"
+        },
+        {
+          "name": "EXP036142.HCT-116_colon_carcinoma.SP1.MA0079.4.damo.bed",
+          "bytes": 698901,
+          "sha256": "2dc73b2a7704c45ae15eb225d9e49d5c83d5e917df5a99d7b7136231771095ae"
+        },
+        {
+          "name": "EXP036143.HCT-116_colon_carcinoma.SP1.MA0079.4.damo.bed",
+          "bytes": 1450044,
+          "sha256": "1c5a8faf25696999de5b7e2c69fcb548c623e213b7a314412fe9adfc7bcf35cc"
+        },
+        {
+          "name": "EXP036144.HCT-116_colon_carcinoma.SP1.MA0079.4.damo.bed",
+          "bytes": 1746201,
+          "sha256": "5f8c7dc13d8b9ab2baa9878f4c3cbefde6eb20a36f7645a6977b4cc289621253"
+        },
+        {
+          "name": "EXP036810.HUES64_embryonic_stem_cells.SP1.MA0079.4.damo.bed",
+          "bytes": 623693,
+          "sha256": "7563227404a95b638e2a077753c9866030f079467dfcb9280d12986c8c1de55f"
+        }
+      ]
+    },
+    "NRF1": {
+      "jaspar_ref_id": "MA0506.3",
+      "role": "NonPioneer",
+      "n_bed_files": 15,
+      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "files": [
+        {
+          "name": "ENCSR135ANT.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 210675,
+          "sha256": "dceef2446eceb6aa9c51ec95857f8e65a3a558a0d55fb0994f031f245f535139"
+        },
+        {
+          "name": "ENCSR494TDU.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+          "bytes": 633616,
+          "sha256": "f2582159c0bcb0a2c27dc5088f0ee8245bc86fb9bcda933e51276a92b96f18d4"
+        },
+        {
+          "name": "ENCSR837EYC.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+          "bytes": 843771,
+          "sha256": "235415add301ffbe2b8026827e539e8042c096eca12fb1435ef508de40b9925b"
+        },
+        {
+          "name": "ENCSR853ADA.HepG2_hepatoblastoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 628456,
+          "sha256": "641dd6439a69016920592c2b4703c75243d526dff6fb1b15d2e8e52aad0df2b6"
+        },
+        {
+          "name": "ENCSR998AJK.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+          "bytes": 660510,
+          "sha256": "162875f989b77875a2b30c5bf334dded13e2161db464c42a5356008145c5da49"
+        },
+        {
+          "name": "EXP038536.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+          "bytes": 742488,
+          "sha256": "ad23c6cae98b6610a6eb81a37e3399c6cac724b0238263ca38e17c40f6d676ef"
+        },
+        {
+          "name": "EXP038537.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+          "bytes": 444143,
+          "sha256": "a898fff8ba8a95cd2c7423775a5e19e7e3fcd84930c1b541afd5bd13c796c029"
+        },
+        {
+          "name": "EXP038538.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+          "bytes": 680869,
+          "sha256": "dc9f839569a941ee573236d9b8a74a541ea29360806b624cfa21a9d9e36d641f"
+        },
+        {
+          "name": "EXP038544.HepG2_hepatoblastoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 408746,
+          "sha256": "7e38e7131fab7af1269dd4e1276c5eab1aea998f45ad491600e141b4b1e19479"
+        },
+        {
+          "name": "EXP038568.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 484550,
+          "sha256": "f50e782182bce3b3fa1d27d94bb4e85c272ca352f90ffa7de8ba81a1500dfbc3"
+        },
+        {
+          "name": "EXP038569.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 243740,
+          "sha256": "4cfd0c453f1df8a52b69c693701be5aa0de764a617b54a8ec88787c1d86cdeb6"
+        },
+        {
+          "name": "GSE53133.Namalwa_Burkitt_lymphoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 257725,
+          "sha256": "0cdb3828bf648c313884e63806cfe025249dc00f2a1fa2c89bf6b8d30631a5f6"
+        },
+        {
+          "name": "GSE59935.T47D_invasive_ductal_carcinoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 492331,
+          "sha256": "f8d9c846037807eb3b662fcf7d3f809c5f88b945cb8fa81a50716033c83cc02c"
+        },
+        {
+          "name": "GSE67867.HCC1954_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+          "bytes": 712165,
+          "sha256": "8a555046412b1fc29ff09b74d0193ab795bedf7b13c9a226deeec6f11cb1734e"
+        },
+        {
+          "name": "GSE67867.HMEC-1.NRF1.MA0506.1.damo.bed",
+          "bytes": 786213,
+          "sha256": "94de2d6f2b4f0b31b227fb66dc9cc08544cb4ea011fb0a5b9317ff49e8590434"
+        }
+      ]
+    }
+  }
+}

@@ -34,7 +34,16 @@ from cp0_g03_human_somatic_and_splits import build_chrom_mask_arrays, load_hg_au
 from cp1_g10_positive_control import load_staged_tsv
 from cp1_g1a_steer19_and_kmer_diag import build_whole_window_masks
 from dsp_core import ALL_FREQS, DEV_SETS, N_ON, _BASE_LUT as BASE_ENC, encode_seqs, narrowband_metrics, s1_coeffs
-from sandbox_phase_mc import F0_IDX, T_STEP_146, build_masked_gls_matrix, is_held_out, wrap_deg
+from sandbox_phase_mc import (
+    DPSS0_COS_NORM_147,
+    ExactOEShiftNullCache,
+    F0_IDX,
+    T_STEP_146,
+    build_masked_gls_matrix,
+    filter_dyads_whole_window,
+    is_held_out,
+    wrap_deg,
+)
 from sandbox_v01_pancancer_atlas import (
     FastChainLiftOver,
     build_signature_lookups,
@@ -48,6 +57,11 @@ DATA_DIR = REPO_ROOT / "data"
 STAGED_DIR = DATA_DIR / "staged"
 RES_DIR = REPO_ROOT / "results"
 
+# Deterministic 8+2 arm panel (Steer 24):
+# - 8 focal periodic arms spanning all mechanism classes (UV SBS7a, Bulky SBS4_LungNonPCAWG, 5-FU/Ox SBS17b,
+#   ROS SBS18, 5mC Deam SBS1, LiverUnk SBS12, Clock SBS5 & SBS40), plus
+# - 2 pre-declared flat negative controls (HRD SBS3, MMRd_pool) to prove the 3/5/7-mer & M=5/10/15 pipeline
+#   does NOT hallucinate signal on flat arms!
 TEST_ARMS = [
     "SBS1",
     "SBS7a",
@@ -57,7 +71,13 @@ TEST_ARMS = [
     "SBS12",
     "SBS5",
     "SBS40",
+    "SBS3",
+    "MMRd_pool",
 ]
+ARM_SELECTION_RULE = (
+    "8 focal periodic signatures across all mechanism classes (SBS1, SBS7a, SBS4_LungNonPCAWG, SBS17b, SBS18, "
+    "SBS12, SBS5, SBS40) + 2 pre-declared flat negative controls (SBS3 HRD, MMRd_pool) = 10 arms (Steer 24)."
+)
 
 
 def precompute_dyad_kmer_mats(
@@ -109,13 +129,22 @@ def eval_a2_kmer_conditioning(
     hg38_dev: dict[str, str],
     dyads_by_c: dict[str, np.ndarray],
     kmer_probs: dict[int, np.ndarray],
-    phi_pred_m10: float,
+    kmer_probs_shifted: dict[int, np.ndarray],
+    phi_pred_m10: float | None,
     ks: tuple[int, ...] = (3, 5, 7),
+    n_perm_shift: int = 200,
+    seed: int = 7501,
 ) -> dict:
-    """Compute exact 3-mer, 5-mer, and 7-mer conditioned O/E R_nb and phase on HeLa chemical dyads."""
+    """Compute exact 3-mer, 5-mer, and 7-mer conditioned O/E R_nb, amplitude, phase, AND exact
+    O_perm/E_perm block-shift permutation p_FWER (n_perm=200) at k=3, 5, 7 (Steers 22a & 24)!
+    """
+    rng = np.random.default_rng([2026, 12, 4, seed])
     O = np.zeros(147, dtype=np.float64)
     obs_k = {k: np.zeros(4 ** k, dtype=np.float64) for k in ks}
+    O_perm = np.zeros((n_perm_shift, 147), dtype=np.float64)
+    obs_k_perm = {k: np.zeros((n_perm_shift, 4 ** k), dtype=np.float64) for k in ks}
     max_r = max(ks) // 2
+
     for c in sorted(DEV_SETS["human"]):
         if is_held_out("human", c):  # VERY FIRST GUARD
             continue
@@ -125,34 +154,70 @@ def eval_a2_kmer_conditioning(
             continue
         sb = np.frombuffer(hg38_dev[c].encode("ascii"), dtype=np.uint8)
         L_c = sb.size
+        # Precompute exact k-mer codes for every mutation point on chrom c once
+        ok_b = (pts >= max_r) & (pts < L_c - max_r)
+        pts = pts[ok_b]
+        if pts.size == 0:
+            continue
+        pt_codes: dict[int, np.ndarray] = {}
+        for k in ks:
+            rk = k // 2
+            idx = np.zeros(pts.size, dtype=np.int64)
+            ok_k = np.ones(pts.size, dtype=np.bool_)
+            for j in range(-rk, rk + 1):
+                bj = BASE_ENC[sb[pts + j]]
+                ok_k &= (bj < 4)
+                idx = (idx << 2) | np.minimum(bj, 3).astype(np.int64)
+            pt_codes[k] = np.where(ok_k, idx, -1)
+
+        # Observed overlay
         ix = np.searchsorted(dy, pts)
         for ci_a in (ix - 1, ix):
             ok = (ci_a >= 0) & (ci_a < dy.size)
             if not np.any(ok):
                 continue
-            p_v = pts[ok]
-            diff = p_v - dy[ci_a[ok]]
+            ok_idx = np.flatnonzero(ok)
+            diff = pts[ok_idx] - dy[ci_a[ok]]
             inw = (diff >= -73) & (diff <= 73)
             if not np.any(inw):
                 continue
             O += np.bincount(diff[inw] + 73, minlength=147)
-            ph = p_v[inw]
-            ph = ph[(ph >= max_r) & (ph < L_c - max_r)]
-            if ph.size == 0:
-                continue
+            hit_i = ok_idx[inw]
             for k in ks:
-                rk = k // 2
-                idx = np.zeros(ph.size, dtype=np.int64)
-                ok_k = np.ones(ph.size, dtype=np.bool_)
-                for j in range(-rk, rk + 1):
-                    bj = BASE_ENC[sb[ph + j]]
-                    ok_k &= (bj < 4)
-                    idx = (idx << 2) | np.minimum(bj, 3).astype(np.int64)
-                if np.any(ok_k):
-                    obs_k[k] += np.bincount(idx[ok_k], minlength=4 ** k)
+                ck = pt_codes[k][hit_i]
+                ck = ck[ck >= 0]
+                if ck.size:
+                    obs_k[k] += np.bincount(ck, minlength=4 ** k)
+
+        # Exact block-shift null (10-kb macro-blocks shifted +/-250..500 bp): recompute BOTH O_perm[r] AND obs_k_perm[r]!
+        dy_mb = dy // 10_000
+        _, dy_mb_inv = np.unique(dy_mb, return_inverse=True)
+        n_mb_c = int(dy_mb_inv.max()) + 1
+        sh_mat = rng.integers(250, 501, size=(n_perm_shift, n_mb_c)) * rng.choice(
+            np.array([-1, 1], dtype=np.int64), size=(n_perm_shift, n_mb_c)
+        )
+        for r_i in range(n_perm_shift):
+            dy_s = np.sort(dy + sh_mat[r_i, dy_mb_inv])
+            ix_s = np.searchsorted(dy_s, pts)
+            for ci_a in (ix_s - 1, ix_s):
+                ok = (ci_a >= 0) & (ci_a < dy_s.size)
+                if not np.any(ok):
+                    continue
+                ok_idx = np.flatnonzero(ok)
+                diff = pts[ok_idx] - dy_s[ci_a[ok]]
+                inw = (diff >= -73) & (diff <= 73)
+                if not np.any(inw):
+                    continue
+                O_perm[r_i] += np.bincount(diff[inw] + 73, minlength=147)
+                hit_i = ok_idx[inw]
+                for k in ks:
+                    ck = pt_codes[k][hit_i]
+                    ck = ck[ck >= 0]
+                    if ck.size:
+                        obs_k_perm[k][r_i] += np.bincount(ck, minlength=4 ** k)
 
     d_coords = np.arange(-73.0, 74.0, 1.0)
-    out = {"n_in_window": int(O.sum())}
+    out = {"n_in_window": int(O.sum()), "n_perm_shift": n_perm_shift}
     for k in ks:
         E_k = obs_k[k] @ kmer_probs[k]
         r_k = O / np.maximum(E_k, 1.0)
@@ -160,11 +225,20 @@ def eval_a2_kmer_conditioning(
         s1_k = np.abs(z_k) ** 2
         rnb_k, _ = narrowband_metrics(s1_k[:N_ON], s1_k[N_ON:])
         phi_k = wrap_deg(float(-np.degrees(np.angle(z_k[F0_IDX]))))
-        amp_k = float(np.sqrt(np.max(s1_k[:N_ON])) / 5.7555)
+        amp_k = float(np.sqrt(np.max(s1_k[:N_ON])) / DPSS0_COS_NORM_147)
+        # Exact O_perm / E_perm permutation p_FWER and p_f0 using shifted-dyad k-mer expectation (Steers 22a & 24)
+        E_perm_k = obs_k_perm[k] @ kmer_probs_shifted[k]
+        r_perm_k = O_perm / np.maximum(E_perm_k, 1.0) - 1.0
+        s1_perm_k = np.abs(s1_coeffs(r_perm_k, d_coords, ALL_FREQS, detrend=True)) ** 2
+        obs_max_on = float(np.max(s1_k[:N_ON]))
+        p_fwer_k = float((1 + np.sum(np.max(s1_perm_k[:, :N_ON], axis=1) >= obs_max_on)) / (n_perm_shift + 1))
+        p_f0_k = float((1 + np.sum(s1_perm_k[:, F0_IDX] >= float(s1_k[F0_IDX]))) / (n_perm_shift + 1))
         out[f"k{k}mer"] = {
             "R_nb": round(rnb_k, 3),
+            "p_FWER_shift_200": round(p_fwer_k, 5),
+            "p_f0_shift_200": round(p_f0_k, 5),
             "phi_rate_deg": round(phi_k, 2),
-            "err_vs_A1_M10_deg": round(wrap_deg(phi_k - phi_pred_m10), 2),
+            "err_vs_A1_M10_deg": round(wrap_deg(phi_k - phi_pred_m10), 2) if phi_pred_m10 is not None else None,
             "approx_rel_amp": round(amp_k, 4),
         }
     return out
@@ -189,17 +263,37 @@ def main() -> None:
     )
     win_h = build_whole_window_masks(hg38_dev, base_h)
     lo_hg = FastChainLiftOver(DATA_DIR / "ref" / "hg19ToHg38.over.chain.gz", dev_h)
-    dy_h = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
+    dy_h_raw = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
+    dy_h, dy_h_qc = filter_dyads_whole_window(dy_h_raw, win_h, "human")
+    print(f"   Whole-147bp masked HeLa dyads (Steer 22b): {dy_h_qc['n_dyads_after_whole147_mask']:,}/{dy_h_qc['n_dyads_before_mask']:,}", flush=True)
 
-    print("3. Precomputing exact 3-mer, 5-mer, and 7-mer position matrices on DEV HeLa chemical dyads...", flush=True)
+    print("3. Precomputing exact 3-mer, 5-mer, and 7-mer position matrices on DEV HeLa dyads + shifted-dyad background...", flush=True)
     k_mats = precompute_dyad_kmer_mats(hg38_dev, dy_h, ks=(3, 5, 7))
     k_probs = {k: m.astype(np.float64) / np.maximum(m.sum(axis=1, keepdims=True), 1.0) for k, m in k_mats.items()}
+    # Build shifted-dyad background k-mer expectation (random 10-kb block shifts +/-250..500 bp) for exact O_perm/E_perm null
+    rng_sh = np.random.default_rng([2026, 12, 4, 7777])
+    dy_h_shift = {}
+    for c in sorted(dev_h):
+        if is_held_out("human", c):
+            continue
+        dyc = dy_h[c]
+        if dyc.size == 0:
+            dy_h_shift[c] = dyc
+            continue
+        _, inv = np.unique(dyc // 10_000, return_inverse=True)
+        sh = rng_sh.integers(250, 501, size=int(inv.max()) + 1) * rng_sh.choice(np.array([-1, 1], dtype=np.int64), size=int(inv.max()) + 1)
+        ds = dyc + sh[inv]
+        L_c = hg38_lens[c]
+        ds = np.sort(ds[(ds >= 80) & (ds < L_c - 80)])
+        dy_h_shift[c] = ds
+    k_mats_sh = precompute_dyad_kmer_mats(hg38_dev, dy_h_shift, ks=(3, 5, 7))
+    k_probs_sh = {k: m.astype(np.float64) / np.maximum(m.sum(axis=1, keepdims=True), 1.0) for k, m in k_mats_sh.items()}
 
     print("4. Loading PCAWG + deduplicated nonPCAWG DEV SNVs...", flush=True)
     pcawg_lut, nonp_lut, _, aliquot_to_sp = build_signature_lookups()
     all_muts = parse_all_dev_mutations(hg19_dev, hg38_dev, base_h, lo_hg, pcawg_lut, nonp_lut, aliquot_to_sp)
 
-    print("5. Running M=5/10/15 bp A1 mask stress test + 3/5/7-mer A2 conditioning across 8 key signatures...", flush=True)
+    print(f"5. Running M=5/10/15 bp A1 mask stress test + 3/5/7-mer A2 exact-O/E shift null across {len(TEST_ARMS)} arms...", flush=True)
     res_arms = {}
     for ai, arm in enumerate(TEST_ARMS):
         arm_d = all_muts[arm]
@@ -222,11 +316,16 @@ def main() -> None:
             a1_by_m[f"M{int(M)}"] = run_a1_mapfree_mc(
                 arm, hg38_dev, arm_filt, dy_h, mouse_tmpls[M], Ps_m[M],
                 max_n_a1=120000, seed=7000 + ai * 20 + int(M),
+                masks_hg38=win_h, off_dyad_only=True,
             )
-        phi_m10 = a1_by_m["M10"].get("rank12", {}).get("phi_pred_rate_deg", 0.0)
-        a2_km = eval_a2_kmer_conditioning(arm_filt, hg38_dev, dy_h, k_probs, phi_m10, ks=(3, 5, 7))
+        phi_m10 = a1_by_m["M10"].get("rank12", {}).get("phi_pred_rate_deg", None)
+        a2_km = eval_a2_kmer_conditioning(
+            arm_filt, hg38_dev, dy_h, k_probs, k_probs_sh, phi_m10,
+            ks=(3, 5, 7), n_perm_shift=200, seed=7500 + ai,
+        )
         res_arms[arm] = {
             "n_dev_whole147_thinned": n_tot,
+            "is_flat_control": arm in ("SBS3", "MMRd_pool"),
             "A1_mask_sensitivity": a1_by_m,
             "A2_kmer_conditioning": a2_km,
         }
@@ -236,16 +335,21 @@ def main() -> None:
         p15 = a1_by_m["M15"]["rank12"]["p_FWER_donor_flip_1000"]
         ph10 = a1_by_m["M10"]["rank12"]["phi_pred_rate_deg"]
         r3, r5, r7 = a2_km["k3mer"]["R_nb"], a2_km["k5mer"]["R_nb"], a2_km["k7mer"]["R_nb"]
+        a3, a7 = a2_km["k3mer"]["approx_rel_amp"], a2_km["k7mer"]["approx_rel_amp"]
+        p7 = a2_km["k7mer"]["p_FWER_shift_200"]
         ph7 = a2_km["k7mer"]["phi_rate_deg"]
         print(
             f"   [{arm:18s}] N={n_tot:7,d} | A1 MC z(M5={z5:5.1f}, M10={z10:5.1f}, M15={z15:5.1f}, p15={p15:.3f}) φ10={ph10:+6.1f}° | "
-            f"A2 R_nb(3m={r3:5.1f}, 5m={r5:5.1f}, 7m={r7:5.1f}) φ7={ph7:+6.1f}° (err={wrap_deg(ph7-ph10):+5.1f}°)",
+            f"A2 R_nb(3m={r3:5.1f}, 5m={r5:5.1f}, 7m={r7:5.1f}, p7={p7:.3f}) amp({a3:.3f}->{a7:.3f}) φ7={ph7:+6.1f}°",
             flush=True,
         )
 
     out_obj = {
         "experiment": "SANDBOX_v06_Track1_kmer_3_5_7_and_Mask_5_10_15_Robustness",
         "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)",
+        "selection_rule": ARM_SELECTION_RULE,
+        "dyad_whole147_qc": dy_h_qc,
+        "dpss0_cos_norm_147": round(DPSS0_COS_NORM_147, 6),
         "runtime_sec": round(time.time() - t0, 1),
         "arms": res_arms,
     }

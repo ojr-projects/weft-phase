@@ -14,7 +14,8 @@ non-PCAWG 1,720 donors = 3,671 WGS tumors; 145 overlapping samples strictly remo
 Compares:
   1. 1-channel WW-SS (zero-parameter baseline, masked GLS M=5 bp to block central motif leakage)
   2. WEFT-Phase-MC (Kirchhoff rank-12 multi-dinucleotide & 3-ch physical templates trained ONLY
-     on MOUSE GSE82127 chemical dyads DEV M=5 bp -> 100% HUMAN-MAP-FREE in A1!)
+     on MOUSE GSE82127 chemical dyads DEV M=5 bp; evaluated BOTH on all DEV SNVs [100% human-map-free]
+     AND on strictly off-dyad >73 bp SNVs [disjoint from HeLa A2 windows, using HeLa map only for exclusion])
 against blind physical human nucleosome overlays (A2) on:
   - GSE296340 HeLa S3 H4S47C 1-bp chemical dyads (shift=-1 bp symmetry-corrected)
   - GSE36979 GM12878/LCL paired-end MNase dyads (blood-matched comparator for SBS9!)
@@ -31,6 +32,7 @@ from __future__ import annotations
 
 import bisect
 import csv
+import gc
 import gzip
 import json
 import sys
@@ -51,12 +53,17 @@ from cp1_g1a_claimA_somatic import (
     compute_dyad_ww_and_ctx64,
     run_a2_overlay,
 )
+from cp1_g1a_steer19_and_kmer_diag import build_whole_window_masks
 from dsp_core import ALL_FREQS, DEV_SETS, F0, N_ON, _BASE_LUT as BASE_ENC, channel_signals, encode_seqs, narrowband_metrics
 from sandbox_phase_mc import (
+    DPSS0_COS_NORM_147,
+    ExactOEShiftNullCache,
     F0_IDX,
     T_STEP_146,
     build_masked_gls_matrix,
+    circular_phase_ci_deg,
     dinuc16_gls_batch,
+    filter_dyads_whole_window,
     fit_rank12_template,
     is_held_out,
     wrap_deg,
@@ -347,8 +354,11 @@ def parse_all_dev_mutations(
     pcawg_lut: dict,
     nonp_lut: dict,
     aliquot_to_sp: dict[str, str],
-) -> dict[str, dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]]:
-    """Stream PCAWG + nonPCAWG once on DEV chroms, liftOver hg19->hg38, mask, and 200-bp donor-thin."""
+    return_qc: bool = False,
+):
+    """Stream PCAWG + nonPCAWG once on DEV chroms, liftOver hg19->hg38, mask, and 200-bp donor-thin.
+    When return_qc=True, also returns per-arm filtering stage counts separating LiftOver vs mask loss (Steer 29f).
+    """
     dev_set = set(DEV_SETS["human"])
     c_list = fast_lo.chrom_list
     raw_by_arm_c: dict[str, dict[str, list[tuple[int, int, str]]]] = {
@@ -440,14 +450,17 @@ def parse_all_dev_mutations(
     # 3. Vectorized LiftOver + hg38 ref-base verify + mask + 200 bp within-donor thinning per arm
     t2 = time.time()
     out: dict[str, dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]] = {}
+    qc_by_arm: dict[str, dict[str, int]] = {}
     for a in ARM_NAMES:
         by_c_lists: dict[str, tuple[list[np.ndarray], list[np.ndarray]]] = {c: ([], []) for c in c_list}
+        n_raw_19 = n_lifted = n_inb = n_masked = n_refok = 0
         for c in c_list:
             if is_held_out("human", c):  # VERY FIRST GUARD
                 continue
             recs = raw_by_arm_c[a][c]
             if not recs:
                 continue
+            n_raw_19 += len(recs)
             pos19 = np.fromiter((r[0] for r in recs), dtype=np.int64, count=len(recs))
             dids = np.fromiter((r[1] for r in recs), dtype=np.int32, count=len(recs))
             rbs = np.fromiter((ord(r[2]) for r in recs), dtype=np.uint8, count=len(recs))
@@ -458,6 +471,7 @@ def parse_all_dev_mutations(
             q_pos = q_pos[ok]
             dids = dids[ok]
             rbs = rbs[ok]
+            n_lifted += int(q_pos.size)
             for ti, tc in enumerate(c_list):
                 m_t = q_ci == ti
                 if not np.any(m_t):
@@ -469,22 +483,26 @@ def parse_all_dev_mutations(
                 msk = masks_hg38[tc]
                 inb = (tp >= 75) & (tp < len(s38) - 75)
                 tp, td, tr = tp[inb], td[inb], tr[inb]
+                n_inb += int(tp.size)
                 if tp.size == 0:
                     continue
                 valid_m = msk[tp]
                 tp, td, tr = tp[valid_m], td[valid_m], tr[valid_m]
+                n_masked += int(tp.size)
                 if tp.size == 0:
                     continue
                 # Verify exact hg38 reference base match
                 s_bytes = np.frombuffer(s38.encode("ascii"), dtype=np.uint8)
                 ref_ok = s_bytes[tp] == tr
                 tp, td = tp[ref_ok], td[ref_ok]
+                n_refok += int(tp.size)
                 if tp.size:
                     by_c_lists[tc][0].append(tp)
                     by_c_lists[tc][1].append(td)
 
         # Thin within (donor, chrom) at >= 200 bp and build final dict matching run_a2_overlay schema
         arm_dict: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        n_thinned = 0
         for tc in c_list:
             if not by_c_lists[tc][0]:
                 arm_dict[tc] = (np.empty(0, np.int64), np.empty(0, np.int32), np.empty(0, np.uint8))
@@ -518,8 +536,20 @@ def parse_all_dev_mutations(
             tp, td = tp[ok_tri], td[ok_tri]
             tri64 = (b0[ok_tri].astype(np.uint8) * 16 + b1[ok_tri].astype(np.uint8) * 4 + b2[ok_tri].astype(np.uint8))
             arm_dict[tc] = (tp, td, tri64)
+            n_thinned += int(tp.size)
         out[a] = arm_dict
+        qc_by_arm[a] = {
+            "n_raw_dev_hg19": int(n_raw_19),
+            "n_lifted_hg38_plus": int(n_lifted),
+            "liftover_retention": round(n_lifted / max(n_raw_19, 1), 4),
+            "n_after_base_mask": int(n_masked),
+            "mask_retention_post_liftover": round(n_masked / max(n_inb, 1), 4),
+            "n_after_ref_match": int(n_refok),
+            "n_after_200bp_thin": int(n_thinned),
+        }
     print(f"   Vectorized liftOver + masking + 200-bp thinning done in {time.time()-t2:.1f}s", flush=True)
+    if return_qc:
+        return out, qc_by_arm
     return out
 
 
@@ -527,19 +557,21 @@ def run_a1_mapfree_mc(
     arm_name: str,
     hg_seqs: dict[str, str],
     muts_by_c: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]],
-    dyads_by_c: dict[str, np.ndarray],
+    dyads_by_c: dict[str, np.ndarray] | None,
     mouse_tmpl_m5: dict,
     P_dpss_m5: np.ndarray,
     max_n_a1: int = 120000,
     seed: int = 3001,
+    masks_hg38: dict[str, np.ndarray] | None = None,
+    off_dyad_only: bool = True,
 ) -> dict:
-    """100% HUMAN-MAP-FREE A1 rotational phase prediction on strictly off-dyad (>73 bp) mutations,
-    comparing 1-ch WW-SS (M=5 bp) vs WEFT-Phase-MC rank-12 & 3-ch (mouse-trained M=5 bp),
-    with local trinucleotide-matched control subtraction (+/-500 bp, >=200 bp away) and
-    1,000 donor-cluster sign-flip permutations!
+    """A1 rotational phase prediction using universal mouse-trained Kirchhoff rank-12 & 3-ch templates
+    (M=5 bp cleavage-excluded) with local trinucleotide-matched control subtraction (+/-500 bp, >=200 bp away,
+    strictly filtered by masks_hg38 identically to events — Steer 21d) and 1,000 donor-cluster sign-flip perms.
+    - off_dyad_only=False (dyads_by_c ignored): 100% human-map-free across all DEV events (Steer 29c).
+    - off_dyad_only=True: restricts to strictly off-dyad (>73 bp from GSE296340 dyads) events for disjoint A1 vs A2.
     """
     rng = np.random.default_rng([2026, 12, 3, seed])
-    # Collect off-dyad (>73 bp from GSE296340 dyads) mutations across DEV chroms
     all_c, all_p, all_d, all_t = [], [], [], []
     for c in sorted(DEV_SETS["human"]):
         if is_held_out("human", c):  # VERY FIRST GUARD
@@ -547,32 +579,33 @@ def run_a1_mapfree_mc(
         mp, md, mt = muts_by_c[c]
         if mp.size == 0:
             continue
-        dy = dyads_by_c[c]
-        if dy.size > 0:
-            idx = np.searchsorted(dy, mp)
-            dl = np.where(idx > 0, mp - dy[np.maximum(idx - 1, 0)], 10**9)
-            dr = np.where(idx < dy.size, dy[np.minimum(idx, dy.size - 1)] - mp, 10**9)
-            off = np.minimum(dl, dr) > 73
-        else:
-            off = np.ones(mp.size, dtype=np.bool_)
-        mp, md, mt = mp[off], md[off], mt[off]
+        if off_dyad_only and dyads_by_c is not None:
+            dy = dyads_by_c[c]
+            if dy.size > 0:
+                idx = np.searchsorted(dy, mp)
+                dl = np.where(idx > 0, mp - dy[np.maximum(idx - 1, 0)], 10**9)
+                dr = np.where(idx < dy.size, dy[np.minimum(idx, dy.size - 1)] - mp, 10**9)
+                off = np.minimum(dl, dr) > 73
+            else:
+                off = np.ones(mp.size, dtype=np.bool_)
+            mp, md, mt = mp[off], md[off], mt[off]
         if mp.size:
             all_c.append(np.full(mp.size, c, dtype=object))
             all_p.append(mp)
             all_d.append(md)
             all_t.append(mt)
     if not all_p:
-        return {"n_off_dyad": 0}
+        return {"n_off_dyad_total": 0, "n_eligible_a1": 0, "n_paired_a1": 0}
 
     c_arr = np.concatenate(all_c)
     p_arr = np.concatenate(all_p)
     d_arr = np.concatenate(all_d)
     t_arr = np.concatenate(all_t)
-    n_off_total = int(p_arr.size)
+    n_elig_total = int(p_arr.size)
 
     # Deterministic subsample if > max_n_a1 (keeps donor proportionality exact!)
-    if n_off_total > max_n_a1:
-        sub_i = rng.choice(n_off_total, size=max_n_a1, replace=False)
+    if n_elig_total > max_n_a1:
+        sub_i = rng.choice(n_elig_total, size=max_n_a1, replace=False)
         sub_i.sort()
         c_arr, p_arr, d_arr, t_arr = c_arr[sub_i], p_arr[sub_i], d_arr[sub_i], t_arr[sub_i]
 
@@ -604,17 +637,19 @@ def run_a1_mapfree_mc(
         s = hg_seqs[c]
         L_c = len(s)
         s_bytes = np.frombuffer(s.encode("ascii"), dtype=np.uint8)
+        msk_c = masks_hg38[c] if masks_hg38 is not None else None
 
-        # Find 1 local trinucleotide-matched control position in +/-500 bp (>=200 bp) per mutation
+        # Find 1 local trinucleotide-matched & mask-matched control position in +/-500 bp (>=200 bp) per mutation (Steer 21d)
         ctrl_p = np.full(ps.size, -1, dtype=np.int64)
         for i_k in range(ps.size):
             p0 = int(ps[i_k])
             t0_tri = int(ts[i_k])
             lo_b = max(75, p0 - 500)
             hi_b = min(L_c - 75, p0 + 501)
-            # Vectorized candidate check around p0 (only ~600 bases)
             cand = p0 + offsets
             cand = cand[(cand >= lo_b) & (cand < hi_b)]
+            if msk_c is not None and cand.size > 0:
+                cand = cand[msk_c[cand]]
             if cand.size == 0:
                 continue
             b0 = BASE_ENC[s_bytes[cand - 1]]
@@ -643,24 +678,24 @@ def run_a1_mapfree_mc(
                 np.add.at(donor_z[m], d_b, zp)
 
     n_pairs = int(donor_n.sum())
-    res = {"n_off_dyad_total": n_off_total, "n_paired_a1": n_pairs, "n_donors_a1": int(np.sum(donor_n > 0))}
+    res = {
+        "off_dyad_filter_used": bool(off_dyad_only and dyads_by_c is not None),
+        "controls_mask_filtered": bool(masks_hg38 is not None),
+        "n_off_dyad_total": n_elig_total,
+        "n_eligible_a1": n_elig_total,
+        "n_paired_a1": n_pairs,
+        "n_donors_a1": int(np.sum(donor_n > 0)),
+    }
     n_perm = 1000
     signs = rng.choice(np.array([-1.0, 1.0]), size=(n_perm, D))
+    # Donor bootstrap weights for circular phase 95% CI (Steer 23a)
+    n_boot = 1000
+    boot_w = np.zeros((n_boot, D), dtype=np.float64)
+    if D > 0:
+        b_idx = rng.integers(0, D, size=(n_boot, D))
+        for bi in range(n_boot):
+            boot_w[bi] = np.bincount(b_idx[bi], minlength=D)
 
-    # Exact sign convention (verified at 0°, +45°, +90°, 180°, -90°, -135°):
-    #   For a nucleosome dyad at x=0 with signal s_dyad(t) = cos(2*pi*f0*t - phi_dyad),
-    #   GLS yields mu_dyad = exp(-i * phi_dyad).
-    #   An event occurring at signed offset d_event relative to the dyad (so rate r(d) peaks at
-    #   2*pi*f0*d = phi_event => A2 s1_coeffs gives Z_rate ~ exp(-i*phi_event), phi_rate = -angle(Z_rate) = +phi_event)
-    #   sees flanking DNA in its own frame t' = x - d_event as s_mut(t') = s_dyad(t' + d_event)
-    #   = cos(2*pi*f0*t' - (phi_dyad - phi_event)), whose GLS coefficient is:
-    #     Z_flank = a * exp(-i*(phi_dyad - phi_event)) = a * mu_dyad * exp(+i * phi_event).
-    #   Because w_opt^H mu_dyad == +1.0, projecting with w_opt^H gives:
-    #     w_opt^H Z_flank = a * exp(+i * phi_event)  =>  +angle(w_opt^H Z_flank) == +phi_event!
-    #   Verify all 3 regimes:
-    #     - phi_event = 0°   (Minor-OUT): w^H Z_flank = +a     => +angle =   0° (exact)
-    #     - phi_event = +90° (right +2.6bp): w^H Z_flank = +i*a => +angle = +90° (exact; -angle would be -90° WRONG!)
-    #     - phi_event = 180° (Minor-IN):  w^H Z_flank = -a     => +angle = 180° (exact)
     for m in ("WW-SS", "3ch", "rank12"):
         zm = donor_z[m]  # (D, F)
         z_bar = zm.sum(axis=0) / max(n_pairs, 1)
@@ -668,21 +703,33 @@ def run_a1_mapfree_mc(
         r_nb, d_nb = narrowband_metrics(s1_spec[:N_ON], s1_spec[N_ON:])
         p_star = float(1.0 / ALL_FREQS[int(np.argmax(s1_spec[:N_ON]))])
         phi_pred_direct = wrap_deg(float(np.degrees(np.angle(z_bar[F0_IDX]))))
-        # Donor-cluster sign-flip permutation p-value & z-score at f0
+        # Donor-cluster sign-flip permutation p-value (both FWER across on-band and exact single-freq p_f0 — Steer 23c)
         p_sum = signs @ zm  # (n_perm, F)
         p_s1 = np.abs(p_sum / max(n_pairs, 1)) ** 2
         obs_max_on = float(np.max(s1_spec[:N_ON]))
         p_max_on = np.max(p_s1[:, :N_ON], axis=1)
         p_fwer = float((1 + np.sum(p_max_on >= obs_max_on)) / (n_perm + 1))
-        # Donor-cluster complex SNR z = |z_bar(f0)| / SE_donor(|z_bar(f0)|)
+        p_f0 = float((1 + np.sum(p_s1[:, F0_IDX] >= float(s1_spec[F0_IDX]))) / (n_perm + 1))
+        # Circular phase 95% CI from donor-cluster bootstrap (Steer 23a)
+        if D >= 2:
+            z_boot_f0 = boot_w @ zm[:, F0_IDX]
+            phi_boot = np.array([wrap_deg(float(np.degrees(np.angle(zv)))) for zv in z_boot_f0])
+            ci_95, ci_se = circular_phase_ci_deg(phi_pred_direct, phi_boot)
+        else:
+            ci_95, ci_se = [-180.0, 180.0], 180.0
         var_don = float(np.sum(np.abs(zm[:, F0_IDX]) ** 2)) / max(n_pairs ** 2, 1.0)
         snr_z = float(abs(z_bar[F0_IDX]) / np.sqrt(max(var_don, 1e-18)))
         res[m] = {
             "P_star_bp": round(p_star, 3),
             "R_nb": round(r_nb, 3),
             "p_FWER_donor_flip_1000": round(p_fwer, 5),
+            "p_f0_donor_flip_1000": round(p_f0, 5),
+            "passes_joint_A1_gate": bool(p_fwer <= 0.05 and r_nb >= 2.0),
             "snr_z_f0": round(snr_z, 3),
             "phi_pred_rate_deg": round(phi_pred_direct, 2),
+            "phi_pred_ci95_deg": ci_95,
+            "phi_pred_se_deg": ci_se,
+            "sign_pred": "OUT" if abs(phi_pred_direct) < 90.0 else "IN",
             "amp_norm_f0": round(float(abs(z_bar[F0_IDX])), 5),
         }
     return res
@@ -805,53 +852,68 @@ def make_atlas_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None:
     ax_b.set_xticklabels(["0°\n(Minor-OUT)", "90°", "180°\n(Minor-IN)"])
     ax_b.set_yticks([0, 90, 180])
     ax_b.set_yticklabels(["0° (OUT)", "90°", "180° (IN)"])
-    ax_b.set_xlabel("Map-Free Predicted Phase φ̂_pred from WEFT-Phase-MC (ZERO Human Map!)")
+    ax_b.set_xlabel("Disjoint-Off-Dyad A1 Phase φ̂_A1 (Mouse-Trained WEFT-Phase-MC)")
     ax_b.set_ylabel("Observed Physical Phase φ̂_rate on HeLa Chemical Dyads")
-    ax_b.set_title("B. Zero-Human-Map Phase Prediction (A1) vs. Physical Chemical Dyads (A2)\n(All arms with A2 R_nb≥2, p≤0.05 or A1 z≥3)", fontsize=9.6)
+    ax_b.set_title("B. Disjoint A1 Phase vs. Exact-O/E Physical Chemical Dyads (A2)\n(All arms with A2 R_nb≥2, p≤0.05 or A1 joint gate)", fontsize=9.5)
     ax_b.legend(fontsize=7.8, loc="upper left")
 
-    # Panel C: Full 19-Arm Pan-Cancer Atlas — A1 Map-Free SNR (1-ch WW-SS vs Rank-12 WEFT-Phase-MC) & A2 Signed Projection
+    # Panel C: Full 19-Arm Pan-Cancer Atlas — A1 Map-Free SNR (1-ch WW-SS vs Rank-12 WEFT-Phase-MC) & A2 Relative Amplitude
     arms_ok = [a for a, _ in ARMS if a in results["arms"] and "A2_HeLa_chem_shiftm1" in results["arms"][a]]
     xc = np.arange(len(arms_ok))
     w = 0.27
     z_ww = [results["arms"][a]["A1_mapfree_mouseMC"]["WW-SS"]["snr_z_f0"] for a in arms_ok]
     z_mc = [results["arms"][a]["A1_mapfree_mouseMC"]["rank12"]["snr_z_f0"] for a in arms_ok]
-    a2_rnb = [min(results["arms"][a]["A2_HeLa_chem_shiftm1"]["R_nb_S1_mut"], 60.0) for a in arms_ok]
+    raw_rnb = [results["arms"][a]["A2_HeLa_chem_shiftm1"]["R_nb_S1_mut"] for a in arms_ok]
+    rnb_cap = max(float(np.percentile(raw_rnb, 85)) * 1.5, max(z_mc) * 1.5, 20.0)
+    a2_rnb = [min(r, rnb_cap) for r in raw_rnb]
 
-    ax_c.bar(xc - w, z_ww, width=w, color="#aec7e8", edgecolor="#1f77b4", lw=0.7, label="A1 Map-Free SNR z (1-ch WW-SS, M=5 bp)")
-    ax_c.bar(xc, z_mc, width=w, color="#1f77b4", label="A1 Map-Free SNR z (WEFT-Phase-MC Rank-12, mouse-trained M=5 bp)")
-    ax_c.bar(xc + w, a2_rnb, width=w, color="#ff7f0e", alpha=0.85, label="A2 Physical HeLa Chem Narrowband R_nb (capped at 60)")
-    ax_c.axhline(2.0, color="#d62728", lw=0.9, ls="--", label="Significance reference (z=2 / R_nb=2)")
-    # Annotate observed phase above bars
+    ax_c.bar(xc - w, z_ww, width=w, color="#aec7e8", edgecolor="#1f77b4", lw=0.7, label="A1 Disjoint-Off-Dyad SNR z (1-ch WW-SS, M=5 bp)")
+    ax_c.bar(xc, z_mc, width=w, color="#1f77b4", label="A1 Disjoint-Off-Dyad SNR z (WEFT-Phase-MC Rank-12, mouse-trained M=5 bp)")
+    ax_c.bar(xc + w, a2_rnb, width=w, color="#ff7f0e", alpha=0.85, label=f"A2 Physical HeLa Chem Exact-O/E R_nb (display cap {rnb_cap:.0f})")
+    ax_c.axhline(2.0, color="#d62728", lw=0.9, ls="--", label="Reference threshold (z=2 / R_nb=2)")
+    # Annotate observed phase & relative amplitude above significant arms (and flag anti-phase mismatches!)
     for i, a in enumerate(arms_ok):
         a2 = results["arms"][a]["A2_HeLa_chem_shiftm1"]
-        if a2["R_nb_S1_mut"] >= 2.0 and a2["p_FWER_block_shift_1000"] <= 0.05:
-            phi_s = f"{a2['phi_rate_deg']:.0f}°"
-            top_y = max(z_ww[i], z_mc[i], a2_rnb[i]) + 1.0
-            ax_c.text(i, top_y, phi_s, ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#222222")
+        a1m = results["arms"][a]["A1_mapfree_mouseMC"]["rank12"]
+        if (a2["R_nb_S1_mut"] >= 2.0 and a2["p_FWER_block_shift_1000"] <= 0.05) or a1m.get("passes_joint_A1_gate"):
+            amp_pct = 100.0 * results["arms"][a]["approx_rel_rate_amp_A2"]
+            phi_s = f"{a2['phi_rate_deg']:.0f}°\n({amp_pct:.1f}%)"
+            if not results["arms"][a]["sign_agree_A1_A2"] and a1m.get("passes_joint_A1_gate"):
+                phi_s += "!"
+            top_y = max(z_ww[i], z_mc[i], a2_rnb[i]) + 0.8
+            ax_c.text(i, top_y, phi_s, ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#222222")
     ax_c.set_xticks(xc)
     ax_c.set_xticklabels([f"{a}\n({dict(ARMS)[a].split()[0]})" for a in arms_ok], fontsize=7.4, rotation=22, ha="right")
-    ax_c.set_ylabel("Map-Free A1 Donor-Cluster SNR z / Physical A2 R_nb")
-    ax_c.set_ylim(0, max(max(z_mc), max(a2_rnb)) + 7.5)
-    ax_c.set_title("C. Complete 19-Arm Pan-Cancer Rotational Phase Atlas (DEV Only): Map-Free WEFT-Phase-MC vs. 1-ch WW-SS vs. Physical Chemical Dyad R_nb", fontsize=9.6)
-    ax_c.legend(fontsize=8.0, loc="upper right", ncol=2)
+    ax_c.set_ylabel("A1 Donor-Cluster SNR z / Physical A2 R_nb")
+    ax_c.set_ylim(0, max(max(z_mc), max(a2_rnb)) + 8.5)
+    ax_c.set_title("C. Complete 19-Arm Pan-Cancer Rotational Phase Atlas (DEV Only): Disjoint A1 WEFT-Phase-MC vs. 1-ch WW-SS vs. Exact-O/E Physical A2", fontsize=9.5)
+    ax_c.legend(fontsize=7.8, loc="upper right", ncol=2)
 
     # Compute dynamic summary ranges for honest Panel A & Panel C figure legend (zero hard-coded stale numbers)
     sbs5_rnb = results["arms"]["SBS5"]["A2_HeLa_chem_shiftm1"]["R_nb_S1_mut"]
-    sbs5_amp = 100.0 * results["arms"]["SBS5"]["approx_rel_rate_amp_A2"]
-    flat_arms = [a for a in ("SBS3", "MMRd_pool", "SBS2", "SBS13", "SBS9", "SBS22") if a in results["arms"]]
-    flat_rnbs = [results["arms"][a]["A2_HeLa_chem_shiftm1"]["R_nb_S1_mut"] for a in flat_arms]
-    mod_arms = [a for a in ("SBS5", "SBS40", "SBS12") if a in results["arms"]]
-    mod_rnbs = [results["arms"][a]["A2_HeLa_chem_shiftm1"]["R_nb_S1_mut"] for a in mod_arms]
-    mod_errs = [abs(results["arms"][a]["phase_err_MC_deg"]) for a in mod_arms]
-    mod_pmax = max(results["arms"][a]["A2_HeLa_chem_shiftm1"]["p_FWER_block_shift_1000"] for a in mod_arms)
+    sbs5_amp = 100.0 * results["arms"]["SBS5"]["A2_HeLa_chem_shiftm1"]["approx_rel_rate_amp_f0"]
+    n_pass4 = sum(
+        1 for a in arms_ok
+        if results["arms"][a]["A2_HeLa_chem_shiftm1"]["criteria_numeric"]["all_numeric_i_to_iv_pass"]
+    )
+    fail_ii_arms = [
+        a for a in arms_ok
+        if results["arms"][a]["A2_HeLa_chem_shiftm1"]["criteria_numeric"]["i_block_shift_p_le_005"]
+        and not results["arms"][a]["A2_HeLa_chem_shiftm1"]["criteria_numeric"]["ii_Rnb_ge2_and_DeltaNb_lo95_gt0"]
+        and results["arms"][a]["A2_HeLa_chem_shiftm1"]["criteria_numeric"]["iii_phase_err_le_30deg"]
+        and results["arms"][a]["A2_HeLa_chem_shiftm1"]["criteria_numeric"]["iv_Arot_lo95_gt0"]
+    ]
+    apobec_note = ", ".join(
+        f"{a} (A1={results['arms'][a]['A1_mapfree_mouseMC']['rank12']['phi_pred_rate_deg']:+.0f}°, A2={results['arms'][a]['A2_HeLa_chem_shiftm1']['phi_rate_deg']:+.0f}°)"
+        for a in ("SBS2", "SBS13") if a in results["arms"]
+    )
 
     fig.subplots_adjust(left=0.055, right=0.985, top=0.94, bottom=0.23)
     paras = [
-        "Figure Legend (Plain Language — SANDBOX v0.1, Track 1 Pan-Cancer Atlas, DEV Chromosomes Only, 0 MB Download): Evaluates 19 open-access cancer mutational signature arms across 3,671 deduplicated whole-genome tumors (PCAWG ICGC-open + non-PCAWG, P≥0.70, umap k50=1.0, non-repeat, 200-bp donor-thinned; VAL_DEV & VAULT_FINAL sealed).",
-        f"Panel A (Opposite-Phase Proof): Directly overlays context-normalized mutation rate r(d) = O(d)/E(d) around symmetry-corrected HeLa S3 1-bp chemical nucleosome dyads (GSE296340, −1 bp). UV light mutations (SBS7a, orange) oscillate strongly in exact OPPOSITE phase (~0°, peaking where DNA's minor groove faces OUTWARD away from histones) compared to 5-FU/oxidative mutations (SBS17b, blue, ~180°, peaking on A/T-rich minor-groove-IN WW peaks), while ubiquitous clock signature SBS5 (grey) shows only a weak minor-groove-in oscillation (R_nb={sbs5_rnb:.1f}, ~{sbs5_amp:.1f}% amplitude).",
-        "Panel B (100% Human-Map-Free Phase Prediction): Compares rotational phase predicted SOLELY from flanking reference DNA around off-dyad mutations (>73 bp from any dyad) using our Kirchhoff rank-12 WEFT-Phase-MC template (trained strictly on MOUSE chemical dyads with central steps inside ±5 bp masked -> zero human nucleosome data used!) against actual observed mutation-rate phase on human HeLa chemical dyads. Opposite-phase mutagens cluster tightly at (0°, 0°) and (180°, 180°) along the y=x identity line.",
-        f"Panel C (Full 19-Arm Atlas): Compares map-free donor-cluster SNR z of baseline 1-channel WW-SS (light blue) vs rank-12 WEFT-Phase-MC (dark blue) alongside physical chemical-dyad narrowband R_nb (orange; observed phase printed above significant arms). Genuine flat/non-periodic arms (HRD SBS3, MMRd_pool, APOBEC SBS2/13, blood SBS9, and SBS22) remain near noise (A2 R_nb = {min(flat_rnbs):.1f}–{max(flat_rnbs):.1f}), whereas clock signatures SBS5/SBS40 and liver-enriched SBS12 show modest but genuine minor-groove-in periodicity (A2 R_nb = {min(mod_rnbs):.1f}–{max(mod_rnbs):.1f}, p ≤ {mod_pmax:.3f}) matching map-free A1 predictions within {min(mod_errs):.0f}–{max(mod_errs):.0f}°.",
+        "Figure Legend (Plain Language — SANDBOX v0.1, Track 1 Pan-Cancer Atlas, DEV Chromosomes Only, 0 MB Download): Evaluates all 19 open-access cancer mutational signature arms across 3,671 deduplicated whole-genome tumors (PCAWG ICGC-open + non-PCAWG, P≥0.70, umap k50=1.0, non-repeat, non-TRF, 200-bp donor-thinned; VAL_DEV & VAULT_FINAL sealed). Both A1 (all-DEV 100% map-free & disjoint off-dyad >73 bp) and exact O_perm/E_perm A2 are evaluated on whole-147bp-masked GSE296340 (-1 bp) dyads.",
+        f"Panel A (Opposite-Phase Overlay): Context-normalized mutation rate r(d) = O(d)/E(d) around symmetry-corrected HeLa S3 1-bp chemical dyads. UV SBS7a (orange) oscillates near ~0° (minor-groove-OUT) in opposite phase to 5-FU/oxidative SBS17b (blue, ~180° minor-groove-IN), while clock SBS5 (grey) shows a weaker minor-groove-in oscillation (R_nb={sbs5_rnb:.1f}, ~{sbs5_amp:.1f}% amp_f0).",
+        "Panel B (Disjoint A1 vs. Physical A2 Phase): Compares rotational phase estimated solely from flanking reference DNA (mouse-trained Kirchhoff rank-12 WEFT-Phase-MC, |t|>5 bp masked, mask-matched local controls) against observed physical mutation-rate phase on HeLa chemical dyads (1-bit sign agreement OUT vs IN is the primary honest test; circular 95% CIs are archived in JSON).",
+        f"Panel C (Full 19-Arm Atlas): Across all 19 arms, {n_pass4}/19 clear all 4 registered criteria ((i) exact-O/E shift p_FWER≤0.05, (ii) R_nb≥2 & Δ_nb boot 95% lo>0, (iii) |Δφ|≤30°, (iv) A_rot boot 95% lo>0); {len(fail_ii_arms)} additional arms ({', '.join(fail_ii_arms)}) clear (i,iii,iv) and R_nb≥2 but fail (ii) (Δ_nb lo≤0). Observed phase and amp_f0 are printed above significant arms; '!' flags A1↔A2 anti-phase mismatches ({apobec_note}).",
     ]
     cap = "\n".join(textwrap.fill(p, width=222) for p in paras)
     fig.text(
@@ -919,17 +981,47 @@ def main() -> None:
 
     print("3. Building 19-arm Pan-Cancer posterior lookups & streaming DEV somatic mutations...", flush=True)
     pcawg_lut, nonp_lut, _, aliquot_to_sp = build_signature_lookups()
-    muts_all = parse_all_dev_mutations(hg19_dev, hg38_dev, masks_hg38, fast_lo, pcawg_lut, nonp_lut, aliquot_to_sp)
-    del hg19_dev  # free RAM
+    muts_all, mut_filter_qc = parse_all_dev_mutations(
+        hg19_dev, hg38_dev, masks_hg38, fast_lo, pcawg_lut, nonp_lut, aliquot_to_sp, return_qc=True,
+    )
+    del hg19_dev, pcawg_lut, nonp_lut, fast_lo, py_lo
+    gc.collect()
 
-    print("4. Loading symmetry-corrected GSE296340 (-1 bp) HeLa chemical & GSE36979 LCL MNase dyads...", flush=True)
-    dy_int = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
-    dy_mn = load_staged_tsv(STAGED_DIR / "human_gse36979_mnase_dev_dyads.tsv.gz", "human")
+    print("4. Building whole-147bp masks, filtering GSE296340 (-1 bp) & GSE36979 dyads (Steer 22b), & building Exact O/E shift caches (Steer 22a)...", flush=True)
+    win_hg38 = build_whole_window_masks(hg38_dev, masks_hg38)
+    tot_bp_dev = sum(int(hg38_lens[c]) for c in dev_set)
+    base_bp_dev = sum(int(masks_hg38[c].sum()) for c in dev_set)
+    win_bp_dev = sum(int(win_hg38[c].sum()) for c in dev_set)
+    mask_coverage_dev = {
+        "total_dev_autosome_bp": tot_bp_dev,
+        "base_mask_pass_bp": base_bp_dev,
+        "base_mask_pass_frac": round(base_bp_dev / max(tot_bp_dev, 1), 4),
+        "whole147_mask_pass_bp": win_bp_dev,
+        "whole147_mask_pass_frac": round(win_bp_dev / max(tot_bp_dev, 1), 4),
+    }
+    print(
+        f"   DEV hg38 mask coverage (Steer 29f): base={mask_coverage_dev['base_mask_pass_frac']:.3f}, "
+        f"whole-147bp={mask_coverage_dev['whole147_mask_pass_frac']:.3f}",
+        flush=True,
+    )
+    dy_int_raw = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
+    dy_mn_raw = load_staged_tsv(STAGED_DIR / "human_gse36979_mnase_dev_dyads.tsv.gz", "human")
+    dy_int, dy_int_qc = filter_dyads_whole_window(dy_int_raw, win_hg38, "human")
+    dy_mn, dy_mn_qc = filter_dyads_whole_window(dy_mn_raw, win_hg38, "human")
+    del win_hg38, dy_int_raw, dy_mn_raw
+    gc.collect()
+    print(
+        f"   Whole-147bp masked dyads: HeLa chem={dy_int_qc['n_dyads_after_whole147_mask']:,}/{dy_int_qc['n_dyads_before_mask']:,}, "
+        f"LCL MNase={dy_mn_qc['n_dyads_after_whole147_mask']:,}/{dy_mn_qc['n_dyads_before_mask']:,}",
+        flush=True,
+    )
     info_int = compute_dyad_ww_and_ctx64(hg38_dev, dy_int)
     info_mn = compute_dyad_ww_and_ctx64(hg38_dev, dy_mn)
     print(f"   Dyad WW-SS phi(f0): HeLa chem(-1bp)={info_int[3]}°, LCL MNase={info_mn[3]}°", flush=True)
+    exact_cache_int = ExactOEShiftNullCache(hg38_dev, dy_int, organism="human", k_mer=3, k_shifts=16, seed=3201)
+    exact_cache_mn = ExactOEShiftNullCache(hg38_dev, dy_mn, organism="human", k_mer=3, k_shifts=16, seed=3301)
 
-    print("5. Running Map-Free A1 (WW-SS vs 3ch vs Rank-12) + Physical A2 across all 19 arms...", flush=True)
+    print("5. Running Map-Free A1 (all-DEV & disjoint off-dyad) + Exact-O/E Physical A2 across all 19 arms...", flush=True)
     arms_out = {}
     curves_for_plot = {}
     ww_dyad_curve = info_int[0]
@@ -953,7 +1045,15 @@ def main() -> None:
             print(f"   [{arm:18s}] SKIPPED (n_mut_dev={n_mut})", flush=True)
             continue
 
-        a1 = run_a1_mapfree_mc(arm, hg38_dev, m_dict, dy_int, mouse_tmpl_m5, P_dpss_m5, seed=3100 + ai)
+        # Run BOTH disjoint off-dyad A1 AND 100% human-map-free all-DEV A1 (Steer 21d + Steer 29c)
+        a1 = run_a1_mapfree_mc(
+            arm, hg38_dev, m_dict, dy_int, mouse_tmpl_m5, P_dpss_m5,
+            seed=3100 + ai, masks_hg38=masks_hg38, off_dyad_only=True,
+        )
+        a1_all = run_a1_mapfree_mc(
+            arm, hg38_dev, m_dict, None, mouse_tmpl_m5, P_dpss_m5,
+            seed=3500 + ai, masks_hg38=masks_hg38, off_dyad_only=False,
+        )
         # Build compact per-arm sig_data schema expected by run_a2_overlay: {"donors": [...], "by_chrom": {c: (pos, local_did)}}
         local_dids = sorted(dc.keys())
         g_to_l = {g: i for i, g in enumerate(local_dids)}
@@ -964,9 +1064,6 @@ def main() -> None:
                 for c in sorted(DEV_SETS["human"])
             },
         }
-        # Convert direct predicted rate phase to phi_mut_flank_WW convention expected by run_a2_overlay:
-        # run_a2_overlay computes phi_pred = wrap(phi_dyad_WW - phi_mut_flank_WW).
-        # Passing phi_mut_flank = wrap(info_int[3] - a1["rank12"]["phi_pred_rate_deg"]) makes phi_pred == a1["rank12"]["phi_pred_rate_deg"]!
         phi_flank_mc = wrap_deg(info_int[3] - a1["rank12"]["phi_pred_rate_deg"])
         phi_flank_ww = wrap_deg(info_int[3] - a1["WW-SS"]["phi_pred_rate_deg"])
 
@@ -974,34 +1071,58 @@ def main() -> None:
             f"{arm}_HeLaChem_shiftm1", hg38_dev, dy_int, sig_data,
             phi_flank_mc, phi_flank_ww, info_int,
             n_perm=1000, n_boot=1000, seed=3200 + ai, is_gating=False,
+            shift_cache=exact_cache_int,
         )
         r_chem.pop("per_donor_descriptive", None)
 
-        # Also run LCL MNase overlay (especially informative for blood SBS9 & cross-cell replication!)
         phi_flank_mc_mn = wrap_deg(info_mn[3] - a1["rank12"]["phi_pred_rate_deg"])
         phi_flank_ww_mn = wrap_deg(info_mn[3] - a1["WW-SS"]["phi_pred_rate_deg"])
         r_mn, _ = run_a2_overlay(
             f"{arm}_LCL_MNase", hg38_dev, dy_mn, sig_data,
             phi_flank_mc_mn, phi_flank_ww_mn, info_mn,
-            n_perm=500, n_boot=500, seed=3300 + ai, is_gating=False,
+            n_perm=1000, n_boot=1000, seed=3300 + ai, is_gating=False,
+            shift_cache=exact_cache_mn,
         )
         r_mn.pop("per_donor_descriptive", None)
 
-        # Compute exact phase errors for BOTH WW-SS and Rank-12 map-free predictions
+        # Compute exact phase errors, 1-bit sign agreement, and registered 4-criterion flags (Steers 23 & 24)
         err_mc = wrap_deg(r_chem["phi_rate_deg"] - a1["rank12"]["phi_pred_rate_deg"])
+        err_mc_all = wrap_deg(r_chem["phi_rate_deg"] - a1_all["rank12"]["phi_pred_rate_deg"])
         err_ww = wrap_deg(r_chem["phi_rate_deg"] - a1["WW-SS"]["phi_pred_rate_deg"])
-        amp_rel = float(np.sqrt(np.max(pd_chem["s1_mut"][:N_ON])) / 5.7555)  # approx cosine rel amplitude
+        sign_a2 = "OUT" if abs(r_chem["phi_rate_deg"]) < 90.0 else "IN"
+        sign_agree = (a1["rank12"]["sign_pred"] == sign_a2)
+        sign_agree_all = (a1_all["rank12"]["sign_pred"] == sign_a2)
+        amp_rel = float(np.sqrt(np.max(pd_chem["s1_mut"][:N_ON])) / DPSS0_COS_NORM_147)
+        crit_reg = r_chem["criteria_numeric"]
+        flag_i = bool(crit_reg["i_block_shift_p_le_005"])
+        flag_ii = bool(crit_reg["ii_Rnb_ge2_and_DeltaNb_lo95_gt0"])
+        flag_iii = bool(crit_reg["iii_phase_err_le_30deg"])
+        flag_iv = bool(crit_reg["iv_Arot_lo95_gt0"])
+        passes_reg4 = bool(crit_reg["all_numeric_i_to_iv_pass"])
 
         arms_out[arm] = {
             "group": grp,
             "n_mut_dev_thinned": int(n_mut),
+            "filtering_qc": mut_filter_qc[arm],
             "n_donors_nonzero": int(arr_d.size),
             "kish_N_donors_eff": round(kish, 2),
             "A1_mapfree_mouseMC": a1,
+            "A1_all_DEV_mapfree": a1_all,
             "A2_HeLa_chem_shiftm1": r_chem,
             "A2_LCL_MNase": r_mn,
             "phase_err_MC_deg": round(err_mc, 2),
+            "phase_err_MC_allDEV_deg": round(err_mc_all, 2),
             "phase_err_WW_deg": round(err_ww, 2),
+            "sign_A2": sign_a2,
+            "sign_agree_A1_A2": sign_agree,
+            "sign_agree_A1_allDEV_A2": sign_agree_all,
+            "registered_pass_flags": {
+                "i_block_shift_p_le_005": flag_i,
+                "ii_Rnb_ge2_and_DeltaNb_lo95_gt0": flag_ii,
+                "iii_phase_err_le_30deg": flag_iii,
+                "iv_Arot_lo95_gt0": flag_iv,
+                "passes_all_4": passes_reg4,
+            },
             "approx_rel_rate_amp_A2": round(amp_rel, 4),
         }
         if arm in ("SBS7a", "SBS17b", "SBS5", "SBS18", "SBS4_LiverICGC"):
@@ -1009,9 +1130,11 @@ def main() -> None:
 
         print(
             f"   [{arm:18s}] N={n_mut:8,d} (Neff={kish:5.1f}) | "
-            f"A1 z(WW={a1['WW-SS']['snr_z_f0']:4.1f}, MC={a1['rank12']['snr_z_f0']:4.1f}) φ_MC={a1['rank12']['phi_pred_rate_deg']:+6.1f}° | "
-            f"A2 Chem R_nb={r_chem['R_nb_S1_mut']:5.1f} p={r_chem['p_FWER_block_shift_1000']:.3f} φ={r_chem['phi_rate_deg']:+6.1f}° (err_MC={err_mc:+5.1f}°) | "
-            f"MNase R_nb={r_mn['R_nb_S1_mut']:5.1f} φ={r_mn['phi_rate_deg']:+6.1f}°",
+            f"A1 z(WW={a1['WW-SS']['snr_z_f0']:4.1f}, MC={a1['rank12']['snr_z_f0']:4.1f}, p={a1['rank12']['p_FWER_donor_flip_1000']:.3f}) "
+            f"φ_MC={a1['rank12']['phi_pred_rate_deg']:+6.1f}° (all={a1_all['rank12']['phi_pred_rate_deg']:+6.1f}°) | "
+            f"A2 Chem R_nb={r_chem['R_nb_S1_mut']:5.1f} p={r_chem['p_FWER_block_shift_1000']:.3f} φ={r_chem['phi_rate_deg']:+6.1f}° "
+            f"(err={err_mc:+5.1f}°, pass4={int(passes_reg4)}) | "
+            f"MNase R_nb={r_mn['R_nb_S1_mut']:5.1f} p={r_mn['p_FWER_block_shift_1000']:.3f} φ={r_mn['phi_rate_deg']:+6.1f}°",
             flush=True,
         )
 
@@ -1019,6 +1142,9 @@ def main() -> None:
         "experiment": "SANDBOX_v01_Track1_PanCancer_19Arm_Rotational_Atlas",
         "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)",
         "runtime_sec": round(time.time() - t_start, 1),
+        "mask_coverage_dev": mask_coverage_dev,
+        "dyad_whole147_qc": {"HeLa_chem_shiftm1": dy_int_qc, "LCL_MNase": dy_mn_qc},
+        "dpss0_cos_norm_147": round(DPSS0_COS_NORM_147, 6),
         "mouse_universal_template_M5": {
             "phi_dyad_ww_deg": mouse_tmpl_m5["phi_dyad_ww_deg"],
             "lambda_ww": round(mouse_tmpl_m5["lambda_ww"], 5),

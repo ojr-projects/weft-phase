@@ -50,8 +50,12 @@ def canon_mut_key(tri: str, ref: str, alt: str) -> tuple[str, str] | None:
     return f"{ref.translate(COMP)}>{alt.translate(COMP)}", tri.translate(COMP)[::-1]
 
 
+def _is_held_out_human(chrom: str) -> bool:
+    return is_vault_final("human", chrom) or (chrom in VAL_DEV_SETS["human"])
+
+
 def load_hg_autosomes(fa_gz: Path, keep_chroms: set[str] | None = None) -> tuple[dict[str, str], dict[str, int]]:
-    """Read FASTA autosome lengths (all chroms) and sequences (only keep_chroms, NEVER VAULT_FINAL)."""
+    """Read FASTA autosome lengths (all chroms) and sequences (only keep_chroms, NEVER held-out splits)."""
     seqs: dict[str, list[str]] = {}
     lens: dict[str, int] = {}
     cur = None
@@ -62,8 +66,8 @@ def load_hg_autosomes(fa_gz: Path, keep_chroms: set[str] | None = None) -> tuple
                 name = line[1:].split()[0]
                 cur = name
                 lens[cur] = 0
-                # VAULT_FINAL exclusion guard on sequence loading
-                if is_vault_final("human", name):
+                # Strict held-out exclusion guard (blocks BOTH VAULT_FINAL and VAL_DEV during DEV/AUDIT 1)
+                if _is_held_out_human(name):
                     keep_cur = False
                 elif keep_chroms is None or name in keep_chroms:
                     keep_cur = True
@@ -96,7 +100,7 @@ def build_chrom_mask_arrays(
             if len(parts) < 3:
                 continue
             c = parts[0]
-            if is_vault_final("human", c) or c not in dev_set:
+            if _is_held_out_human(c) or c not in dev_set:
                 continue
             s, e = int(parts[1]), int(parts[2])
             masks[c][max(0, s):min(dev_lens[c], e)] = True
@@ -108,7 +112,7 @@ def build_chrom_mask_arrays(
             if len(parts) < 8:
                 continue
             c = parts[5]
-            if is_vault_final("human", c) or c not in dev_set:
+            if _is_held_out_human(c) or c not in dev_set:
                 continue
             s, e = int(parts[6]), int(parts[7])
             masks[c][max(0, s):min(dev_lens[c], e)] = False
@@ -121,7 +125,7 @@ def build_chrom_mask_arrays(
                 if len(parts) < 4:
                     continue
                 c = parts[1]
-                if is_vault_final("human", c) or c not in dev_set:
+                if _is_held_out_human(c) or c not in dev_set:
                     continue
                 s, e = int(parts[2]), int(parts[3])
                 masks[c][max(0, s):min(dev_lens[c], e)] = False
@@ -344,8 +348,8 @@ def main() -> None:
         if not res or len(res) != 1:
             return
         c38, p38, strand38, _ = res[0]
-        # First-line VAULT_FINAL exclusion on lifted coordinate too!
-        if is_vault_final("human", c38) or c38 not in dev_set:
+        # First-line held-out exclusion on lifted coordinate too (blocks VAULT_FINAL & VAL_DEV)!
+        if _is_held_out_human(c38) or c38 not in dev_set:
             return
         if p38 < 0 or p38 >= len(hg38_dev_seqs[c38]):
             return
@@ -379,7 +383,7 @@ def main() -> None:
             parts = line.split("\t")
             c_raw = parts[i_chr]
             chrom = c_raw if c_raw.startswith("chr") else f"chr{c_raw}"
-            if is_vault_final("human", chrom):  # VERY FIRST STATEMENT
+            if _is_held_out_human(chrom):  # VERY FIRST STATEMENT (blocks VAULT_FINAL & VAL_DEV)
                 continue
             if chrom not in dev_set:
                 continue
@@ -411,7 +415,7 @@ def main() -> None:
                 continue
             c_raw = parts[5]
             chrom = c_raw if c_raw.startswith("chr") else f"chr{c_raw}"
-            if is_vault_final("human", chrom):  # VERY FIRST STATEMENT
+            if _is_held_out_human(chrom):  # VERY FIRST STATEMENT (blocks VAULT_FINAL & VAL_DEV)
                 continue
             if chrom not in dev_set:
                 continue

@@ -54,10 +54,18 @@ from cp1_g1a_claimA_somatic import compute_dyad_ww_and_ctx64
 from cp1_g1a_steer19_and_kmer_diag import build_whole_window_masks
 from dsp_core import ALL_FREQS, DEV_SETS, F0, N_ON, _BASE_LUT as BASE_ENC, encode_seqs, narrowband_metrics, s1_coeffs
 from sandbox_phase_mc import (
+    DPSS0_COS_NORM_146,
+    DPSS0_COS_NORM_147,
     F0_IDX,
+    T_BASE_147,
     T_STEP_146,
+    ExactOEShiftNullCache,
     build_masked_gls_matrix,
+    circular_phase_ci_deg,
+    compare_paired_cell_vs_naked_a1,
+    compare_paired_cell_vs_naked_a2,
     dinuc16_gls_batch,
+    filter_dyads_whole_window,
     fit_rank12_template,
     is_held_out,
     wrap_deg,
@@ -197,7 +205,7 @@ def filter_and_thin_dev(
                     by_c_tgt[tc].append(q_pos[m])
 
     thinned = {}
-    n_val = n_thin = 0
+    n_after_lo = n_val = n_thin = 0
     for c in sorted(dev_set):
         if is_held_out(organism, c):  # VERY FIRST GUARD
             continue
@@ -205,6 +213,7 @@ def filter_and_thin_dev(
             thinned[c] = np.empty(0, np.int64)
             continue
         arr = np.unique(np.concatenate(by_c_tgt[c]))
+        n_after_lo += int(arr.size)
         L_c = len(seqs_dev[c])
         arr = arr[(arr >= 80) & (arr < L_c - 80)]
         arr = arr[win_ok[c][arr] & win_ok[c][arr + 1]]
@@ -212,7 +221,7 @@ def filter_and_thin_dev(
         arr_t = greedy_thin_positions(arr, min_dist=200, seed=seed + zlib.crc32(c.encode()) % 10000)
         n_thin += int(arr_t.size)
         thinned[c] = arr_t
-    return thinned, {"n_raw_dev": n_raw, "n_valid_whole147bp": n_val, "n_thinned_200bp": n_thin}
+    return thinned, {"n_raw_dev": n_raw, "n_after_liftover_pre_mask": n_after_lo, "n_valid_whole147bp": n_val, "n_thinned_200bp": n_thin}
 
 
 def load_bed_positions(path: Path, shift_start: int = 0, max_lines_per_chrom: int = 400000) -> dict[str, np.ndarray]:
@@ -321,6 +330,8 @@ def load_cfdna_dev_tabix(bgz_path: Path) -> tuple[dict[str, np.ndarray], dict[st
         i_s = i_m = 0
         for line in proc.stdout:
             p = line.split("\t")
+            if is_held_out("human", p[0]):  # VERY FIRST PER-LINE GUARD (Steer 29a)
+                continue
             if int(p[3]) < 30:
                 continue
             s, e = int(p[1]), int(p[2])
@@ -442,10 +453,11 @@ def run_a1_generic_mc(
     match_dinuc_at_center: bool = False,
     max_n_a1: int = 80000,
     seed: int = 6001,
-) -> dict:
-    """100% map-free A1 rotational phase prediction (mouse-trained Kirchhoff rank-12 masked-GLS at mask_M)
-    with local whole-147bp-valid controls (+/-500 bp, >=200 bp away; optionally matching central 2-mer/3-mer)
-    and 1,000 10-kb macro-block sign-flip permutations!
+    return_mb: bool = False,
+):
+    """Map-free A1 rotational phase estimation (mouse-trained Kirchhoff rank-12 masked-GLS at mask_M)
+    with local whole-147bp-valid controls (+/-500 bp, >=200 bp away; optionally matching central 2-mer/3-mer),
+    1,000 10-kb macro-block sign-flip permutations (p_FWER & p_f0), and circular bootstrap phase CIs!
     """
     rng = np.random.default_rng([2026, 12, 4, seed])
     chroms = sorted(DEV_SETS[organism])
@@ -459,7 +471,8 @@ def run_a1_generic_mc(
             all_c.append(np.full(pa.size, c_to_i[c], dtype=np.int16))
             all_p.append(pa)
     if not all_p:
-        return {"n_a1_pairs": 0}
+        empty = {"n_a1_pairs": 0}
+        return (empty, {}, {}) if return_mb else empty
     c_arr = np.concatenate(all_c)
     p_arr = np.concatenate(all_p)
     if p_arr.size > max_n_a1:
@@ -471,6 +484,7 @@ def run_a1_generic_mc(
     F = ALL_FREQS.size
 
     mb_map: dict[int, int] = {}
+    mb_ids_list: list[int] = []
     mb_n: list[float] = []
     mb_z = {"WW-SS": [], "rank12": []}
 
@@ -479,6 +493,7 @@ def run_a1_generic_mc(
         if bi is None:
             bi = len(mb_n)
             mb_map[mb_id] = bi
+            mb_ids_list.append(mb_id)
             mb_n.append(0.0)
             mb_z["WW-SS"].append(np.zeros(F, dtype=np.complex128))
             mb_z["rank12"].append(np.zeros(F, dtype=np.complex128))
@@ -542,10 +557,11 @@ def run_a1_generic_mc(
 
     B = len(mb_n)
     n_pairs = int(sum(mb_n))
-    out = {"n_a1_pairs": n_pairs, "n_macroblocks": B, "mask_M_bp": mask_M}
+    out = {"n_a1_pairs": n_pairs, "n_macroblocks": B, "mask_M_bp": mask_M, "center_kmer_matched": match_dinuc_at_center}
     if B < 10 or n_pairs < 50:
-        return out
+        return (out, {}, {}) if return_mb else out
     signs = rng.choice(np.array([-1.0, 1.0]), size=(1000, B))
+    mb_n_arr = np.array(mb_n, dtype=np.float64)
     for m_name in ("WW-SS", "rank12"):
         Z_mb = np.vstack(mb_z[m_name])
         z_bar = Z_mb.sum(axis=0) / n_pairs
@@ -555,16 +571,31 @@ def run_a1_generic_mc(
         phi_pred = wrap_deg(float(np.degrees(np.angle(z_bar[F0_IDX]))))
         p_s1 = np.abs((signs @ Z_mb) / n_pairs) ** 2
         p_fwer = float((1 + np.sum(np.max(p_s1[:, :N_ON], axis=1) >= float(np.max(s1_spec[:N_ON])))) / 1001.0)
+        p_f0 = float((1 + np.sum(p_s1[:, F0_IDX] >= float(s1_spec[F0_IDX]))) / 1001.0)
         var_mb = float(np.sum(np.abs(Z_mb[:, F0_IDX]) ** 2)) / (n_pairs ** 2)
         snr_z = float(abs(z_bar[F0_IDX]) / np.sqrt(max(var_mb, 1e-18)))
+        z0_col = Z_mb[:, F0_IDX]
+        phi_b = np.empty(1000, dtype=np.float64)
+        for bi in range(1000):
+            ix = rng.integers(0, B, size=B)
+            phi_b[bi] = np.degrees(np.angle(z0_col[ix].sum() / max(mb_n_arr[ix].sum(), 1.0)))
+        phi_ci, phi_se = circular_phase_ci_deg(phi_pred, phi_b)
         out[m_name] = {
             "P_star_bp": round(p_star, 3),
             "R_nb": round(r_nb, 3),
             "p_FWER_mb_flip_1000": round(p_fwer, 5),
+            "p_f0_mb_flip_1000": round(p_f0, 5),
+            "passes_joint_A1_gate": bool(p_fwer <= 0.05 and r_nb >= 2.0),
             "snr_z_f0": round(snr_z, 3),
             "phi_pred_rate_deg": round(phi_pred, 2),
+            "phi_pred_boot95_ci_deg": phi_ci,
+            "phi_pred_se_deg": phi_se,
             "amp_norm_f0": round(float(abs(z_bar[F0_IDX])), 5),
         }
+    if return_mb:
+        mb_z_dict = {mb_ids_list[i]: mb_z["rank12"][i] for i in range(B)}
+        mb_n_dict = {mb_ids_list[i]: mb_n[i] for i in range(B)}
+        return out, mb_z_dict, mb_n_dict
     return out
 
 
@@ -585,8 +616,9 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
         if arm in curves and arm in results["arms"]:
             a2 = results["arms"][arm]["A2_chem_overlay"]
             dx = T_STEP_146 if is_h else np.arange(-73.0, 74.0)
+            p_s = "<0.001" if a2["p_FWER_shift_1000"] <= 0.001 else f"={a2['p_FWER_shift_1000']:.3f}"
             ax_a.plot(dx, curves[arm], color=col, lw=lw, alpha=0.90,
-                      label=f"{lbl_p}: R_nb={a2['R_nb_S1_mut']:.1f}, p={a2['p_FWER_shift_1000']:.3f}, φ={a2['phi_rate_deg']}°")
+                      label=f"{lbl_p}: R_nb={a2['R_nb_S1_mut']:.1f}, p{p_s}, φ={a2['phi_rate_deg']}°")
     ww_c = ww_dyad - ww_dyad.mean()
     ww_sc = 1.0 + 0.08 * (ww_c / max(np.max(np.abs(ww_c)), 1e-9))
     ax_a.plot(T_STEP_146, ww_sc, color="#2ca02c", lw=0.9, ls="--", alpha=0.7, label="GSE296340 WW-SS (−1 bp, scaled)")
@@ -610,10 +642,11 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
         a1 = info["A1_mapfree_mouseMC"].get("rank12", {})
         a2 = info["A2_chem_overlay"]
         grp = info["subarm"]
+        is_nak = bool(info.get("is_naked_control", False))
         if a1 and a2.get("n_in_window", 0) >= 50:
-            if (a2.get("R_nb_S1_mut", 0) >= 2.0 and a2.get("p_FWER_shift_1000", 1) <= 0.05) or a1.get("snr_z_f0", 0) >= 3.0 or "Naked" in arm:
+            if (a2.get("R_nb_S1_mut", 0) >= 2.0 and a2.get("p_FWER_shift_1000", 1) <= 0.05) or a1.get("snr_z_f0", 0) >= 3.0 or is_nak:
                 xp, yp = _unw(a1["phi_pred_rate_deg"]), _unw(a2["phi_rate_deg"])
-                mk = "X" if "Naked" in arm else "o"
+                mk = "X" if is_nak else "o"
                 ax_b.scatter([xp], [yp], color=grp_cols.get(grp, "#333333"), marker=mk, s=(90 if mk == "X" else 64), edgecolor="k", lw=0.7, zorder=5)
                 pts_b.append((arm, xp, yp, grp_cols.get(grp, "#333333")))
     # Clean non-overlapping label placement in Panel B (100% inside axis limits!)
@@ -630,25 +663,29 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
             .replace("SPO11_Meiotic_DSB_Mouse", "SPO11 Mouse DSB")
         )
         if xp > 120:
-            tx = min(185, max(125, xp - 35))
+            tx = min(195, max(125, xp - 35))
             side_list = used_y_right
         elif yp > 120:
-            tx = max(-25, min(110, xp + (55 if xp < 20 else 60)))
+            tx = max(55, min(115, xp + 65))
             side_list = used_y_right
         else:
             side = -1 if (idx_s % 2 == 0) else 1
-            tx = -28 if side < 0 else 78
+            tx = -34 if side < 0 else 84
             side_list = used_y_left if side < 0 else used_y_right
         ty = yp
         if abs(xp) < 30 and abs(yp) < 30:
-            ty = -56 + 22 * len(side_list)
+            ty = -52 + 28 * len(side_list)
         for py_u in sorted(side_list):
-            if abs(ty - py_u) < 20:
-                ty = py_u + 22
-        ty = max(-64, min(252, ty))
+            if abs(ty - py_u) < 26:
+                ty = py_u + 26
+        ty = max(-62, min(244, ty))
         side_list.append(ty)
-        ax_b.annotate(short, xy=(xp, yp), xytext=(tx, ty), fontsize=7.0, fontweight="bold", color=col,
-                      ha="center", va="center", arrowprops=dict(arrowstyle="-", color=col, lw=0.65, alpha=0.8))
+        ax_b.annotate(
+            short, xy=(xp, yp), xytext=(tx, ty), fontsize=6.8, fontweight="bold", color=col,
+            ha="center", va="center",
+            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.84),
+            arrowprops=dict(arrowstyle="-", color=col, lw=0.65, alpha=0.8),
+        )
     ax_b.axhline(0, color="#aaaaaa", lw=0.5, ls=":")
     ax_b.axhline(180, color="#aaaaaa", lw=0.5, ls=":")
     ax_b.axvline(0, color="#aaaaaa", lw=0.5, ls=":")
@@ -659,45 +696,50 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     ax_b.set_xticklabels(["0°\n(Minor-OUT)", "90°", "180°\n(Minor-IN)"])
     ax_b.set_yticks([0, 90, 180])
     ax_b.set_yticklabels(["0° (OUT)", "90°", "180° (IN)"])
-    ax_b.set_xlabel("Map-Free Predicted Phase φ̂_pred (Mouse-Trained WEFT-Phase-MC)")
+    ax_b.set_xlabel("Map-Free A1 Phase φ̂_A1 (Mouse-Trained WEFT-Phase-MC)")
     ax_b.set_ylabel("Observed Physical Phase φ̂_rate on Chemical Dyads")
-    ax_b.set_title("B. Zero-Human-Map Phase Prediction (A1) vs. Physical Chemical Dyads (A2)\n(X = Paired In Vitro Naked DNA Controls)", fontsize=9.3)
+    ax_b.set_title("B. Zero-Human-Map A1 Phase vs. Physical Chemical Dyads (A2)\n(X = Paired In Vitro Naked DNA Controls)", fontsize=9.3)
     ax_b.legend(fontsize=7.6, loc="upper left")
 
-    # Panel C: Full 17-Arm Track 4 Atlas Bar Chart
+    # Panel C: Full Track 4 Atlas Bar Chart (dynamic display cap — Steer 29h)
     arms_ok = [a for a, info in results["arms"].items() if "rank12" in info["A1_mapfree_mouseMC"]]
     xc = np.arange(len(arms_ok))
     w = 0.27
-    z_ww = [min(results["arms"][a]["A1_mapfree_mouseMC"]["WW-SS"]["snr_z_f0"], 50.0) for a in arms_ok]
-    z_mc = [min(results["arms"][a]["A1_mapfree_mouseMC"]["rank12"]["snr_z_f0"], 50.0) for a in arms_ok]
-    rnb_a2 = [min(results["arms"][a]["A2_chem_overlay"].get("R_nb_S1_mut", 0.0), 50.0) for a in arms_ok]
+    raw_z_ww = [results["arms"][a]["A1_mapfree_mouseMC"]["WW-SS"]["snr_z_f0"] for a in arms_ok]
+    raw_z_mc = [results["arms"][a]["A1_mapfree_mouseMC"]["rank12"]["snr_z_f0"] for a in arms_ok]
+    raw_rnb_a2 = [results["arms"][a]["A2_chem_overlay"].get("R_nb_S1_mut", 0.0) for a in arms_ok]
+    disp_cap = max(float(np.percentile(raw_rnb_a2, 90)) * 2.0, max(raw_z_ww + raw_z_mc, default=10.0) * 1.15, 25.0)
+    z_ww = [min(v, disp_cap) for v in raw_z_ww]
+    z_mc = [min(v, disp_cap) for v in raw_z_mc]
+    rnb_a2 = [min(v, disp_cap) for v in raw_rnb_a2]
 
-    ax_c.bar(xc - w, z_ww, width=w, color="#aec7e8", edgecolor="#1f77b4", lw=0.7, label="A1 Map-Free SNR z (1-ch WW-SS, capped at 50)")
-    ax_c.bar(xc, z_mc, width=w, color="#1f77b4", label="A1 Map-Free SNR z (WEFT-Phase-MC Rank-12, mouse-trained, capped at 50)")
-    ax_c.bar(xc + w, rnb_a2, width=w, color="#ff7f0e", alpha=0.85, label="A2 Physical Chemical Dyad Narrowband R_nb (4-mer conditioned, capped at 50)")
-    ax_c.axhline(2.0, color="#d62728", lw=0.9, ls="--", label="Significance reference (z=2 / R_nb=2)")
+    ax_c.bar(xc - w, z_ww, width=w, color="#aec7e8", edgecolor="#1f77b4", lw=0.7, label=f"A1 Map-Free SNR z (1-ch WW-SS, display cap {disp_cap:.0f})")
+    ax_c.bar(xc, z_mc, width=w, color="#1f77b4", label="A1 Map-Free SNR z (WEFT-Phase-MC Rank-12, mouse-trained)")
+    ax_c.bar(xc + w, rnb_a2, width=w, color="#ff7f0e", alpha=0.85, label=f"A2 Exact-O/E Physical Dyad R_nb (4-mer conditioned, display cap {disp_cap:.0f})")
+    ax_c.axhline(2.0, color="#d62728", lw=0.9, ls="--", label="Reference threshold (z=2 / R_nb=2)")
     for i, a in enumerate(arms_ok):
         a2 = results["arms"][a]["A2_chem_overlay"]
         top_y = max(z_ww[i], z_mc[i], rnb_a2[i]) + 0.9
         if a2.get("R_nb_S1_mut", 0) >= 2.0 and a2.get("p_FWER_shift_1000", 1) <= 0.05:
-            ax_c.text(i, top_y, f"{a2['phi_rate_deg']:.0f}°", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
-        elif "Naked" in a:
+            amp_pct = 100.0 * a2.get("approx_rel_rate_amp_f0", 0.0)
+            ax_c.text(i, top_y, f"{a2['phi_rate_deg']:.0f}°\n({amp_pct:.1f}%)", ha="center", va="bottom", fontsize=6.8, fontweight="bold")
+        elif results["arms"][a].get("is_naked_control", False):
             ax_c.text(i, top_y, "NAKED", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#d62728")
     ax_c.set_xticks(xc)
     ax_c.set_xticklabels([a.replace("_GSE119249", "\n(119249)").replace("_GSE98025", "\n(98025)").replace("_", "\n") for a in arms_ok], fontsize=6.8)
     ax_c.set_ylabel("Map-Free A1 Macro-Block SNR z / Physical A2 R_nb")
-    ax_c.set_ylim(0, max(max(z_mc, default=5.0), max(rnb_a2, default=5.0), 12.0) + 12.0)
+    ax_c.set_ylim(0, max(max(z_ww + z_mc, default=5.0), max(rnb_a2, default=5.0), 12.0) + 10.5)
     ax_c.set_title("C. Complete Track 4 Chromatin-Mechanics Atlas (DEV Only): UV Damage/Repair | 1-bp DSBs (TOP2 & SPO11) | Plasma cfDNA | Unmappable Germline", fontsize=9.4)
     ax_c.legend(fontsize=7.8, loc="upper right", ncol=2)
 
     fig.subplots_adjust(left=0.055, right=0.985, top=0.94, bottom=0.22)
     paras = [
-        "Figure Legend (Plain Language — SANDBOX v0.5, Track 4 Damage/Repair, 1-bp DSBs, Plasma cfDNA & Germline Atlas, DEV Chromosomes Only): Tests 100% human-map-free rotational phasing (A1, mouse-trained Kirchhoff rank-12 WEFT-Phase-MC with central motif/end-motif masked) and blind 1-bp chemical nucleosome dyad overlays (A2: GSE296340 HeLa −1 bp for human arms; GSE82127 mouse chemical for mouse SPO11; exact 4-mer context conditioning; VAL_DEV & VAULT_FINAL sealed).",
-        "Sub-arms: (4a) UV CPD formation in living cells vs paired in vitro naked human DNA (GSE119249), plus NHF1 0h vs 24h post-UV NER repair time-course & GM12878 CPD vs 6-4PP contrast (GSE98025); (4b) 1-bp TOP2 covalent cleavage complexes (GSE136943 RPE-1 VP16 vs untreated, exact 4-bp staggered DSB centers, |t|>12 bp masked) and mouse meiotic SPO11-oligo DSBs (GSE84689); (4c) healthy human plasma cfDNA short (100–150 bp) 5' cleavage ends and mononucleosomal (160–175 bp) midpoints (FinaleDB IH02, native hg38, DEV-only tabix); (4d) unmappable human germline chromatin — 1000G NYGC 30x DEV chr19+chr22 AC=1 singletons (CpG vs non-CpG), CEPH paternal-sperm vs maternal-oocyte phased dnSNVs, and denovo-db WGS.",
+        "Figure Legend (Plain Language — SANDBOX v0.5c, Track 4 Damage/Repair, 1-bp DSBs, Plasma cfDNA & Germline Atlas, DEV Unique Non-Repeat DNA Only): Tests map-free rotational phasing (A1: mouse-trained Kirchhoff rank-12 WEFT-Phase-MC with central motif masked) and chemical dyad overlays (A2: whole-147bp-masked GSE296340 HeLa −1 bp for human arms, GSE82127 mouse chemical for mouse SPO11; exact 4-mer O_perm/E_perm shift null per Steer 22a/b; VAL_DEV & VAULT_FINAL sealed). Note: A2 overlays without a paired naked control (cfDNA, germline) are consistent with — not standalone proof of — chromatin mechanics.",
+        "Sub-arms: (4a) UV CPD in living cells vs paired in vitro naked human DNA (GSE119249, direct cell-vs-naked swap p & CI reported in JSON), plus NHF1 0h vs 24h post-UV (1 sample per time point) & GM12878 CPD vs 6-4PP (GSE98025); (4b) 1-bp TOP2 staggered DSBs (GSE136943, |t|>12 bp masked) & mouse meiotic SPO11 DSBs (GSE84689; mouse umap+~TRF); (4c) single-donor healthy plasma cfDNA (FinaleDB IH02, native hg38, DEV-only tabix, short 5' ends & center-3mer-matched mononucleosome midpoints); (4d) germline — 1000G phased NYGC chr19+chr22 AC=1 arms ran empty (phased panel starts at AC=2; rare AC=2–5 tested separately in v0.5c), CEPH phased dnSNVs, and denovo-db WGS.",
     ]
     cap = "\n".join(textwrap.fill(p, width=224) for p in paras)
     fig.text(
-        0.012, 0.010, cap, fontsize=8.3, linespacing=1.28, va="bottom", ha="left",
+        0.012, 0.010, cap, fontsize=8.1, linespacing=1.26, va="bottom", ha="left",
         bbox=dict(boxstyle="round,pad=0.55", facecolor="#f7f7f7", edgecolor="#cccccc", lw=0.8),
     )
     out = RES_DIR / "fig_sandbox_v05_track4_atlas.png"
@@ -713,10 +755,10 @@ def main() -> None:
         return
 
     t0 = time.time()
-    print("1. Fitting universal MOUSE DEV templates at M=5, M=6, and M=12 bp (100% human-map-free!)...", flush=True)
+    print("1. Fitting universal MOUSE DEV templates at M=5, M=6, and M=12 bp...", flush=True)
     mouse_tmpls = fit_universal_mouse_templates((5.0, 6.0, 12.0))
 
-    print("2. Loading hg38 DEV sequences, whole-147bp masks, LiftOver, and GSE296340 (-1 bp) dyads...", flush=True)
+    print("2. Loading hg38 DEV sequences, whole-147bp masks, LiftOver, whole-147bp-masked GSE296340 (-1 bp) dyads & Exact O/E shift caches...", flush=True)
     dev_h = set(DEV_SETS["human"])
     hg38_dev, hg38_lens = load_hg_autosomes(DATA_DIR / "shared" / "hg38.fa.gz", keep_chroms=dev_h)
     trf_gz = DATA_DIR / "ref" / "hg38_simpleRepeat.txt.gz"
@@ -728,11 +770,13 @@ def main() -> None:
     )
     win_h = build_whole_window_masks(hg38_dev, base_h)
     lo_hg = FastChainLiftOver(DATA_DIR / "ref" / "hg19ToHg38.over.chain.gz", dev_h)
-    dy_h = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
+    dy_h_raw = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
+    dy_h, dy_h_mask_meta = filter_dyads_whole_window(dy_h_raw, win_h, organism="human")
     m4_int_h, m4_half_h, m_ttaa_h = precompute_dyad_4mer_and_ttaa(hg38_dev, dy_h)
+    shift_cache_int_h = ExactOEShiftNullCache(hg38_dev, dy_h, organism="human", k_mer=4, is_half=False, k_shifts=16, block_bp=5_000_000, seed=6050)
+    shift_cache_half_h = ExactOEShiftNullCache(hg38_dev, dy_h, organism="human", k_mer=4, is_half=True, k_shifts=16, block_bp=5_000_000, seed=6051)
     ww_dyad_curve = compute_dyad_ww_and_ctx64(hg38_dev, dy_h)[0]
 
-    # Pre-find GSE98025 downloaded filenames dynamically
     def _find_gsm(prefix: str) -> Path | None:
         hits = sorted(T4_DIR.glob(f"{prefix}*.bed.gz"))
         return hits[0] if hits else None
@@ -740,25 +784,50 @@ def main() -> None:
     print("3. Parsing & evaluating Human Track 4 arms (4a UV, 4b TOP2, 4c cfDNA, 4d Germline)...", flush=True)
     arms_out = {}
     curves_plot = {}
+    mb_store = {}
+    paired_names = {"UV_CPD_Cellular_GSE119249", "UV_CPD_NakedDNA_GSE119249", "UV_64PP_Cellular_GSE98025", "UV_64PP_NakedDNA_GSE98025"}
 
     def _run_human_arm(name: str, subarm: str, raw_by_c: dict[str, np.ndarray], needs_lo: bool, is_half: bool, mask_M: float, match_2mer: bool, seed: int):
+        is_nak = (subarm == "4a_Naked")
         pos_by_c, counts = filter_and_thin_dev(raw_by_c, "human", hg38_dev, win_h, lo_hg if needs_lo else None, seed=seed)
         if counts["n_thinned_200bp"] < 200:
-            print(f"   [{name:28s}] SKIPPED (N_thin={counts['n_thinned_200bp']})", flush=True)
+            arms_out[name] = {
+                "subarm": subarm, "organism": "human", "is_half_int": is_half, "is_naked_control": is_nak,
+                "mask_M_bp": mask_M, "status": "RUN_AND_EMPTY_BELOW_MIN_N_200", "counts": counts,
+                "A1_mapfree_mouseMC": {"n_a1_pairs": 0}, "A2_chem_overlay": {"n_in_window": 0},
+            }
+            print(f"   [{name:28s}] LOGGED EMPTY (N_thin={counts['n_thinned_200bp']})", flush=True)
             return
-        a1 = run_a1_generic_mc(name, "human", pos_by_c, is_half, mask_M, hg38_dev, win_h, mouse_tmpls[mask_M], match_dinuc_at_center=match_2mer, seed=seed + 100)
-        phi_p = a1.get("rank12", {}).get("phi_pred_rate_deg", 0.0)
-        a2, r_obs = run_a2_integration_overlay(name, pos_by_c, is_half, False, hg38_dev, dy_h, m4_int_h, m4_half_h, m_ttaa_h, phi_p, seed=seed + 200)
+        need_mb = name in paired_names
+        if need_mb:
+            a1, mb_z1, mb_n1 = run_a1_generic_mc(name, "human", pos_by_c, is_half, mask_M, hg38_dev, win_h, mouse_tmpls[mask_M], match_dinuc_at_center=match_2mer, seed=seed + 100, return_mb=True)
+        else:
+            a1 = run_a1_generic_mc(name, "human", pos_by_c, is_half, mask_M, hg38_dev, win_h, mouse_tmpls[mask_M], match_dinuc_at_center=match_2mer, seed=seed + 100)
+        phi_p = a1.get("rank12", {}).get("phi_pred_rate_deg", None)
+        sc_use = shift_cache_half_h if is_half else shift_cache_int_h
+        if need_mb:
+            a2, r_obs, mb_o2, e_d2 = run_a2_integration_overlay(name, pos_by_c, is_half, False, hg38_dev, dy_h, m4_int_h, m4_half_h, m_ttaa_h, phi_p, seed=seed + 200, shift_cache=sc_use, a1_mask_M_bp=mask_M, return_mb=True)
+            mb_store[name] = (mb_z1, mb_n1, mb_o2, e_d2, phi_p)
+        else:
+            a2, r_obs = run_a2_integration_overlay(name, pos_by_c, is_half, False, hg38_dev, dy_h, m4_int_h, m4_half_h, m_ttaa_h, phi_p, seed=seed + 200, shift_cache=sc_use, a1_mask_M_bp=mask_M)
+        # Archive core-vs-edge envelope ratio directly in JSON for every arm (Steer 27!)
+        mid_i = r_obs.size // 2
+        core_m = float(np.mean(r_obs[mid_i - 30 : mid_i + 31]))
+        edge_m = float(np.mean(np.concatenate([r_obs[:18], r_obs[-18:]])))
+        a2["core_mean_r"] = round(core_m, 4)
+        a2["edge_mean_r"] = round(edge_m, 4)
+        a2["core_vs_edge_ratio"] = round(core_m / max(edge_m, 1e-6), 4)
+
         arms_out[name] = {
-            "subarm": subarm, "organism": "human", "is_half_int": is_half, "mask_M_bp": mask_M,
-            "counts": counts, "A1_mapfree_mouseMC": a1, "A2_chem_overlay": a2,
+            "subarm": subarm, "organism": "human", "is_half_int": is_half, "is_naked_control": is_nak,
+            "mask_M_bp": mask_M, "counts": counts, "A1_mapfree_mouseMC": a1, "A2_chem_overlay": a2,
         }
         curves_plot[name] = [round(float(x), 6) for x in r_obs]
         ww, mc = a1.get("WW-SS", {}), a1.get("rank12", {})
         print(
             f"   [{name:28s}] N_thin={counts['n_thinned_200bp']:7,d} | "
-            f"A1(M={mask_M:.0f}) z(WW={ww.get('snr_z_f0',0):5.1f}, MC={mc.get('snr_z_f0',0):5.1f}, p={mc.get('p_FWER_mb_flip_1000',1):.3f}) φ_MC={mc.get('phi_pred_rate_deg',0):+6.1f}° | "
-            f"A2 n={a2.get('n_in_window',0):7,d} R_nb={a2.get('R_nb_S1_mut',0):5.1f} p={a2.get('p_FWER_shift_1000',1):.3f} φ={a2.get('phi_rate_deg',0):+6.1f}° (err={a2.get('phase_err_deg',0):+6.1f}°)",
+            f"A1(M={mask_M:.0f}) z(WW={ww.get('snr_z_f0',0):5.1f}, MC={mc.get('snr_z_f0',0):5.1f}, Rnb={mc.get('R_nb',0):4.1f}, p={mc.get('p_FWER_mb_flip_1000',1):.3f}) φ={mc.get('phi_pred_rate_deg',0):+6.1f}° | "
+            f"A2 n={a2.get('n_in_window',0):7,d} amp={a2.get('approx_rel_rate_amp_f0',0):.3f} R_nb={a2.get('R_nb_S1_mut',0):5.1f} p={a2.get('p_FWER_shift_1000',1):.3f} φ={a2.get('phi_rate_deg',0):+6.1f}°",
             flush=True,
         )
 
@@ -780,12 +849,12 @@ def main() -> None:
     _run_human_arm("TOP2_CCseq_VP16_RPE1", "4b_DSB", load_top2_staggered_dsbs(T4_DIR / "GSE136943_RPE1_Asyn_VP16.FullMap.txt.gz", min_reads=2), True, True, 12.0, False, 6101)
     _run_human_arm("TOP2_CCseq_Untreated_RPE1", "4b_DSB", load_top2_staggered_dsbs(T4_DIR / "GSE136943_RPE1_Asyn_UT.FullMap.txt.gz", min_reads=2), True, True, 12.0, False, 6102)
 
-    # 4c: Plasma cfDNA IH02 (native hg38, strictly DEV tabix!)
+    # 4c: Single-donor Plasma cfDNA IH02 (native hg38, strictly DEV tabix; BOTH arms center-matched per Steer 27!)
     cf_short, cf_mono = load_cfdna_dev_tabix(T4_DIR / "EE86275.hg38.frag.tsv.bgz")
     _run_human_arm("cfDNA_Short_100_150_5pEnd", "4c_cfDNA", cf_short, False, False, 6.0, True, 6201)
-    _run_human_arm("cfDNA_Mono_160_175_Midpoint", "4c_cfDNA", cf_mono, False, False, 6.0, False, 6202)
+    _run_human_arm("cfDNA_Mono_160_175_Midpoint", "4c_cfDNA", cf_mono, False, False, 6.0, True, 6202)
 
-    # 4d: Unmappable Germline Chromatin (1000G chr19+chr22 AC=1, CEPH Paternal Sperm vs Maternal Oocyte, denovo-db WGS!)
+    # 4d: Germline (1000G AC=1 logged explicitly as empty in phased NYGC VCFs; CEPH; denovo-db WGS!)
     g_cpg, g_non = load_1000g_ac1_singletons([T4_DIR / "1kGP_chr22.vcf.gz", T4_DIR / "1kGP_chr19.vcf.gz"], hg38_dev)
     _run_human_arm("Germline_1000G_AC1_CpG", "4d_Germline", g_cpg, False, False, 5.0, True, 6301)
     _run_human_arm("Germline_1000G_AC1_nonCpG", "4d_Germline", g_non, False, False, 5.0, True, 6302)
@@ -794,11 +863,28 @@ def main() -> None:
     _run_human_arm("Germline_CEPH_Maternal_Oocyte", "4d_Germline", c_mat, True, False, 5.0, True, 6304)
     _run_human_arm("Germline_denovoDB_WGS", "4d_Germline", ddb_wgs, True, False, 5.0, True, 6305)
 
-    # 4b (Mouse): SPO11-oligo meiotic DSBs (mm10 -> mm9, overlaid on mouse GSE82127 chemical dyads!)
-    print("4. Evaluating Mouse 1-bp Meiotic SPO11-oligo DSBs (mm10 -> mm9 on GSE82127 chemical dyads)...", flush=True)
+    # Direct statistical Cellular vs. Paired Naked DNA tests (Steer 22d!)
+    direct_uv = {}
+    for p_name, k_cell, k_nak, s_id in [
+        ("UV_CPD_Cell_vs_Naked_GSE119249", "UV_CPD_Cellular_GSE119249", "UV_CPD_NakedDNA_GSE119249", 6501),
+        ("UV_64PP_Cell_vs_Naked_GSE98025", "UV_64PP_Cellular_GSE98025", "UV_64PP_NakedDNA_GSE98025", 6511),
+    ]:
+        if k_cell in mb_store and k_nak in mb_store:
+            zc1, nc1, oc2, ec2, phc = mb_store[k_cell]
+            zn1, nn1, on2, en2, _ = mb_store[k_nak]
+            if phc is None:
+                raise ValueError(f"Missing A1 cellular phase for paired contrast {p_name}")
+            direct_uv[p_name] = {
+                "A1_M6_rank12": compare_paired_cell_vs_naked_a1(zc1, nc1, zn1, nn1, n_perm=1000, n_boot=1000, seed=s_id),
+                "A2_HeLa_chem": compare_paired_cell_vs_naked_a2(oc2, ec2, on2, en2, T_STEP_146, float(phc), n_perm=1000, n_boot=1000, seed=s_id + 1),
+            }
+            d1, d2 = direct_uv[p_name]["A1_M6_rank12"], direct_uv[p_name]["A2_HeLa_chem"]
+            print(f"   [DIRECT {p_name:32s}] A1 amp diff={d1['amp_diff_cell_minus_naked']:+.4f} CI={d1['amp_diff_boot95_ci']} p={d1['p_FWER_cell_vs_naked_swap_1000']} | A2 amp_c={d2['amp_cell_f0']:.4f} amp_n={d2['amp_naked_f0']:.4f} A_rot_diff={d2['A_rot_diff_cell_minus_naked']:+.4f} CI={d2['A_rot_diff_boot95_ci']} p={d2['p_FWER_cell_vs_naked_swap_1000']}", flush=True)
+
+    # 4b (Mouse): SPO11-oligo meiotic DSBs (mm10 -> mm9, whole-window-masked mouse dyads + exact O_perm/E_perm!)
+    print("4. Evaluating Mouse 1-bp Meiotic SPO11-oligo DSBs (mm10 -> mm9 on whole-147bp-masked GSE82127 chemical dyads)...", flush=True)
     dev_m = set(DEV_SETS["mouse"])
     mm_seqs, mm_lens = load_fasta_with_lens(DATA_DIR / "ref" / "mm9_dev.fa.gz", "mouse", dev_m)
-    # Build mouse whole-147bp mask (umap k50 == 1.0 & ~simpleRepeat)
     base_m = {c: np.zeros(mm_lens[c], dtype=np.bool_) for c in dev_m}
     with gzip.open(DATA_DIR / "ref" / "mm9_k50.umap.bed.gz", "rt", encoding="ascii", errors="ignore") as fh:
         for line in fh:
@@ -819,29 +905,13 @@ def main() -> None:
     spo_pos, spo_cnt = filter_and_thin_dev(spo_raw, "mouse", mm_seqs, win_m, lo_mm, seed=6401)
     a1_spo = run_a1_generic_mc("SPO11_Meiotic_DSB_Mouse", "mouse", spo_pos, False, 6.0, mm_seqs, win_m, mouse_tmpls[6.0], match_dinuc_at_center=True, seed=6402)
     a1_spo_m12 = run_a1_generic_mc("SPO11_Meiotic_DSB_Mouse_M12", "mouse", spo_pos, False, 12.0, mm_seqs, win_m, mouse_tmpls[12.0], match_dinuc_at_center=True, seed=6412)
-    # Mouse A2 overlay on GSE82127 chemical dyads
-    dy_m = load_staged_tsv(STAGED_DIR / "mouse_gse82127_chem_dev_matched_dyads.tsv.gz", "mouse")
-    # Precompute mouse 4-mer matrix
-    m4_m = np.zeros((256, 147), dtype=np.int64)
-    for c in sorted(dev_m):
-        if is_held_out("mouse", c): continue
-        dy = dy_m[c]
-        s = mm_seqs[c]
-        dy = dy[(dy >= 76) & (dy < len(s) - 76)]
-        for st in range(0, dy.size, 40000):
-            codes = encode_seqs([s[int(p) - 74 : int(p) + 76] for p in dy[st : st + 40000]])
-            b0, b1, b2, b3 = codes[:, :-3], codes[:, 1:-2], codes[:, 2:-1], codes[:, 3:]
-            ok = (b0 < 4) & (b1 < 4) & (b2 < 4) & (b3 < 4)
-            k4 = np.where(ok, b0.astype(np.int32)*64 + b1.astype(np.int32)*16 + b2.astype(np.int32)*4 + b3.astype(np.int32), -1)
-            for j in range(147):
-                col = k4[:, j]; col = col[col >= 0]
-                if col.size: m4_m[:, j] += np.bincount(col, minlength=256)
-    # Run mouse A2 overlay inline (same logic, mouse DEV chroms)
-    phi_spo_p = a1_spo.get("rank12", {}).get("phi_pred_rate_deg", 0.0)
-    rng_s = np.random.default_rng(6403)
+
+    dy_m_raw = load_staged_tsv(STAGED_DIR / "mouse_gse82127_chem_dev_matched_dyads.tsv.gz", "mouse")
+    dy_m, _ = filter_dyads_whole_window(dy_m_raw, win_m, organism="mouse")
+    shift_cache_m = ExactOEShiftNullCache(mm_seqs, dy_m, organism="mouse", k_mer=4, is_half=False, k_shifts=16, block_bp=5_000_000, seed=6450)
+    phi_spo_p = a1_spo.get("rank12", {}).get("phi_pred_rate_deg", None)
     O_spo = np.zeros(147, dtype=np.float64)
     obs4_spo = np.zeros(256, dtype=np.float64)
-    O_perm_spo = np.zeros((1000, 147), dtype=np.float64)
     for c in sorted(dev_m):
         if is_held_out("mouse", c): continue
         dy, pts = dy_m[c], spo_pos[c]
@@ -859,76 +929,45 @@ def main() -> None:
                 o4 = (b0<4)&(b1<4)&(b2<4)&(b3<4)
                 if np.any(o4):
                     obs4_spo += np.bincount(b0[o4].astype(np.int64)*64+b1[o4].astype(np.int64)*16+b2[o4].astype(np.int64)*4+b3[o4].astype(np.int64), minlength=256)
-        u_mb, inv_mb = np.unique(dy // 10_000, return_inverse=True)
-        shm = rng_s.integers(250, 501, size=(1000, u_mb.size)) * rng_s.choice(np.array([-1, 1], dtype=np.int64), size=(1000, u_mb.size))
-        for r_i in range(1000):
-            dys = np.sort(dy + shm[r_i, inv_mb])
-            jx = np.searchsorted(dys, pts)
-            for m_ok, jd in ((jx > 0, jx - 1), (jx < dys.size, jx)):
-                df = pts[m_ok] - dys[jd[m_ok]]
-                hw = df[(df >= -73) & (df <= 73)]
-                if hw.size: O_perm_spo[r_i] += np.bincount(hw + 73, minlength=147)
-    P4_m = m4_m.astype(np.float64) / np.maximum(m4_m.sum(axis=1, keepdims=True), 1.0)
-    E_spo = obs4_spo @ P4_m
+    E_spo = obs4_spo @ shift_cache_m.P_obs
     r_spo = O_spo / np.maximum(E_spo, 1.0)
-    z_spo = s1_coeffs((r_spo - 1.0)[None, :], np.arange(-73.0, 74.0), ALL_FREQS, detrend=True)[0]
+    z_spo = s1_coeffs((r_spo - 1.0)[None, :], T_BASE_147, ALL_FREQS, detrend=True)[0]
     s1_spo = np.abs(z_spo) ** 2
-    rnb_spo, _ = narrowband_metrics(s1_spo[:N_ON], s1_spo[N_ON:])
+    rnb_spo, dnb_spo = narrowband_metrics(s1_spo[:N_ON], s1_spo[N_ON:])
     phi_spo = wrap_deg(float(-np.degrees(np.angle(z_spo[F0_IDX]))))
-    s1_p_spo = np.abs(s1_coeffs(O_perm_spo / np.maximum(O_perm_spo.mean(axis=1, keepdims=True), 1.0) - 1.0, np.arange(-73.0, 74.0), ALL_FREQS, detrend=True)) ** 2
-    pf_spo = float((1 + np.sum(np.max(s1_p_spo[:, :N_ON], axis=1) >= float(np.max(s1_spo[:N_ON])))) / 1001.0)
+    sh_spo = shift_cache_m.run_exact_shift_perms(spo_pos, obs4_spo, float(np.max(s1_spo[:N_ON])), float(s1_spo[F0_IDX]), n_perm=1000, seed=6460)
     a2_spo = {
         "n_in_window": int(O_spo.sum()),
         "R_nb_S1_mut": round(rnb_spo, 3),
-        "p_FWER_shift_1000": round(pf_spo, 5),
+        "Delta_nb": round(dnb_spo, 5),
+        "p_FWER_shift_1000": sh_spo["p_FWER_shift_1000"],
+        "p_f0_shift_1000": sh_spo["p_f0_shift_1000"],
+        "approx_rel_rate_amp_f0": round(float(abs(z_spo[F0_IDX]) / DPSS0_COS_NORM_147), 4),
         "phi_rate_deg": round(phi_spo, 2),
-        "phi_pred_A1_MC_deg": round(phi_spo_p, 2),
-        "phase_err_deg": round(wrap_deg(phi_spo - phi_spo_p), 2),
+        "A1_mask_M_bp": 6.0,
+        "phi_pred_A1_MC_deg": round(phi_spo_p, 2) if phi_spo_p is not None else None,
+        "phase_err_deg": round(wrap_deg(phi_spo - phi_spo_p), 2) if phi_spo_p is not None else None,
     }
     arms_out["SPO11_Meiotic_DSB_Mouse"] = {
-        "subarm": "4b_DSB", "organism": "mouse", "is_half_int": False, "mask_M_bp": 6.0,
+        "subarm": "4b_DSB", "organism": "mouse", "is_half_int": False, "is_naked_control": False, "mask_M_bp": 6.0,
         "counts": spo_cnt, "A1_mapfree_mouseMC": a1_spo, "A1_mapfree_mouseMC_M12_sensitivity": a1_spo_m12, "A2_chem_overlay": a2_spo,
     }
     curves_plot["SPO11_Meiotic_DSB_Mouse"] = [round(float(x), 6) for x in r_spo]
-
-    # Paired Cellular / In-Vitro Naked DNA A2 ratios (cancels intrinsic UV photochemistry bias!)
-    paired_uv = {}
-    for p_name, k_cell, k_nak in [
-        ("UV_CPD_Cell_over_Naked_GSE119249", "UV_CPD_Cellular_GSE119249", "UV_CPD_NakedDNA_GSE119249"),
-        ("UV_64PP_Cell_over_Naked_GSE98025", "UV_64PP_Cellular_GSE98025", "UV_64PP_NakedDNA_GSE98025"),
-    ]:
-        if k_cell in curves_plot and k_nak in curves_plot:
-            rc = np.array(curves_plot[k_cell], dtype=np.float64)
-            rn = np.array(curves_plot[k_nak], dtype=np.float64)
-            rat = rc / np.maximum(rn, 1e-6)
-            rat = rat / np.mean(rat)
-            z_r = s1_coeffs((rat - 1.0)[None, :], T_STEP_146, ALL_FREQS, detrend=True)[0]
-            s1_r = np.abs(z_r) ** 2
-            rnb_r, _ = narrowband_metrics(s1_r[:N_ON], s1_r[N_ON:])
-            phi_r = wrap_deg(float(-np.degrees(np.angle(z_r[F0_IDX]))))
-            phi_a1_c = arms_out[k_cell]["A1_mapfree_mouseMC"]["rank12"]["phi_pred_rate_deg"]
-            paired_uv[p_name] = {
-                "R_nb_Cell_over_Naked": round(rnb_r, 3),
-                "phi_rate_Cell_over_Naked_deg": round(phi_r, 2),
-                "phi_pred_A1_Cell_MC_deg": round(phi_a1_c, 2),
-                "phase_err_deg": round(wrap_deg(phi_r - phi_a1_c), 2),
-                "approx_rel_amp": round(float(np.sqrt(np.max(s1_r[:N_ON])) / 5.7555), 4),
-            }
-            print(f"   [PAIRED {p_name:32s}] R_nb={rnb_r:6.2f} φ={phi_r:+6.1f}° (vs A1 Cell {phi_a1_c:+6.1f}°, err={wrap_deg(phi_r-phi_a1_c):+5.1f}°)", flush=True)
     ww_s, mc_s = a1_spo.get("WW-SS", {}), a1_spo.get("rank12", {})
     print(
         f"   [{'SPO11_Meiotic_DSB_Mouse':28s}] N_thin={spo_cnt['n_thinned_200bp']:7,d} | "
-        f"A1(M=6) z(WW={ww_s.get('snr_z_f0',0):5.1f}, MC={mc_s.get('snr_z_f0',0):5.1f}, p={mc_s.get('p_FWER_mb_flip_1000',1):.3f}) φ_MC={mc_s.get('phi_pred_rate_deg',0):+6.1f}° | "
-        f"A2(mm9) n={a2_spo['n_in_window']:7,d} R_nb={a2_spo['R_nb_S1_mut']:5.1f} p={a2_spo['p_FWER_shift_1000']:.3f} φ={a2_spo['phi_rate_deg']:+6.1f}° (err={a2_spo['phase_err_deg']:+6.1f}°)",
+        f"A1(M=6) z(WW={ww_s.get('snr_z_f0',0):5.1f}, MC={mc_s.get('snr_z_f0',0):5.1f}, Rnb={mc_s.get('R_nb',0):4.2f}, p={mc_s.get('p_FWER_mb_flip_1000',1):.3f}) φ={mc_s.get('phi_pred_rate_deg',0):+6.1f}° | "
+        f"A2(mm9) n={a2_spo['n_in_window']:7,d} R_nb={a2_spo['R_nb_S1_mut']:5.1f} p={a2_spo['p_FWER_shift_1000']:.3f} φ={a2_spo['phi_rate_deg']:+6.1f}°",
         flush=True,
     )
 
     out_obj = {
-        "experiment": "SANDBOX_v05b_Track4_Damage_Repair_DSB_cfDNA_Germline_Atlas",
-        "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)",
+        "experiment": "SANDBOX_v05c_Track4_Damage_Repair_DSB_cfDNA_Germline_Atlas",
+        "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed; unique non-repeat whole-147bp DNA only)",
         "runtime_sec": round(time.time() - t0, 1),
+        "dyad_whole147_mask_counts_human": dy_h_mask_meta,
         "arms": arms_out,
-        "paired_cellular_vs_naked": paired_uv,
+        "direct_cellular_vs_naked": direct_uv,
         "plot_curves": curves_plot,
         "ww_dyad_curve": [round(float(x), 6) for x in ww_dyad_curve],
     }

@@ -489,11 +489,11 @@ def make_figure(res_chem: dict, res_mn: dict, res_yeast: dict) -> None:
     ax.set_title("A. Smoking-Gun Audit of M_acf on Full Mouse DEV\n(Non-periodic R(30)−R(5) beats M_acf on MNase!)", fontsize=9.2)
     ax.legend(fontsize=7.6, loc="upper right")
 
-    # Panel B: Exact Bayes Rotational Scaling Law (Phase-Unknown vs Phase-Known)
+    # Panel B: Model-Predicted Rotational Scaling Law (Fixed-Template Gaussian Detector — Steer 29b)
     ax = axes[1]
     lams = np.linspace(0.0, 2.0, 200)
-    ax.plot(lams, [bayes_known_auroc(l) for l in lams], color="#7f7f7f", lw=1.6, ls="--", label="Exact Bayes Phase-KNOWN: Φ(√(λ/2))")
-    ax.plot(lams, [bayes_rot_auroc(l) for l in lams], color="#1f77b4", lw=2.0, label="Exact Bayes Phase-UNKNOWN: 1 − ½ exp(−λ/4)")
+    ax.plot(lams, [bayes_known_auroc(l) for l in lams], color="#7f7f7f", lw=1.6, ls="--", label="Fixed-Template Gaussian (Phase-KNOWN): Φ(√(λ/2))")
+    ax.plot(lams, [bayes_rot_auroc(l) for l in lams], color="#1f77b4", lw=2.0, label="Fixed-Template Gaussian (Phase-UNKNOWN): 1 − ½ exp(−λ/4)")
     pts = [
         (
             "Mouse MNase (0.525)\n[coherent λ jitter-attenuated]",
@@ -540,7 +540,7 @@ def make_figure(res_chem: dict, res_mn: dict, res_yeast: dict) -> None:
     ax.set_ylabel("5-Fold / 4-Fold CV Held-Out AUROC")
     ax.set_xlim(-0.05, max(1.6, res_yeast["theoretical_ceilings_M0"]["lambda_12"] + 0.25))
     ax.set_ylim(0.49, 0.92)
-    ax.set_title("B. Exact Bayes Rotational Ceiling & Squaring Loss\n(Circles = phase-unknown OOF; Triangles = phase-known; MNase λ jitter-attenuated)", fontsize=8.8)
+    ax.set_title("B. Model-Predicted AUROC (Fixed-Template Gaussian Detector)\n(Circles = phase-unknown OOF; Triangles = phase-known; MNase exceeds coherent-λ curve)", fontsize=8.6)
     ax.legend(fontsize=7.3, loc="upper left", framealpha=0.92)
 
     # Panel C: Full Signal-Component Decomposition (Mouse Chem & MNase)
@@ -581,8 +581,8 @@ def make_figure(res_chem: dict, res_mn: dict, res_yeast: dict) -> None:
     fig.tight_layout(rect=[0.0, 0.25, 1.0, 1.0], w_pad=2.0)
     paras = [
         "Figure Legend (Plain Language — SANDBOX v0.2, DEV Chromosomes Only): Complete information-theoretic audit of single-window (147 bp) nucleosome prediction on full Mouse ESC DEV (GSE82127: 837,983 chemical pairs & 388,674 same-cell MNase pairs, 5-fold chromosome-block CV) plus Yeast chemical DEV (GSE36063: 3,644 pairs, 4-fold CV). VAL_DEV and VAULT_FINAL remain strictly untouched.",
-        "Panel A (Smoking-Gun Audit of M_acf): In CP1, simple lag autocorrelation M_acf = mean(R10,R20,R30) − mean(R5,R15,R25) beat S_cross on MNase. Panel A proves ~80% of that gain was NOT 10.3 bp periodicity: because lags {10,20,30} have mean 20 while {5,15,25} have mean 15, M_acf leaks non-periodic short-range poly(dA:dT) exclusion — a purely non-periodic slope R(30)−R(5) beats M_acf! Balancing the lag slope (Sym no-5) collapses M_acf down to S_cross, while narrowband fixed-frequency |Z(f0)|²/SB (and AR(5)-whitened |Z(f0)|²/SB) achieves ~3× S_cross's pure rotational gain.",
-        "Panel B (Hard Bayes Ceiling & Noncoherent Squaring Loss): Curves show exact Neyman-Pearson theoretical AUROC ceilings when rotational phase is KNOWN (grey dashed) vs UNKNOWN (blue solid, 1 − 0.5·exp(−λ/4)). Not knowing phase crushes mammalian single-window rotational AUROC from ~0.70 down to ~0.52–0.55 (making +0.02 over incumbents mathematically unreachable on mouse MNase), whereas yeast's stronger wave escapes higher along the theoretical curve. Note that on Mouse MNase, ±2.55 bp positional jitter attenuates the coherent ensemble mean λ (to 0.035, accurately predicting phase-known 0.552), while shift-invariant incoherent |wᴴZ|² retains unattenuated per-window energy (0.525, hence sitting above the coherent curve). Panel C: Decomposing a 1st-order dinucleotide Markov model shows >90% of single-window nucleosome information comes from 2-mer composition (poly-dA:dT exclusion) and translational/edge profiles — lifting jitter-invariant phase-marginalized (±5 bp) AUROC to >0.62 (MNase) and >0.68 (chemical).",
+        "Panel A (Post-Hoc Diagnostic Audit of M_acf): In CP1, simple lag autocorrelation M_acf = mean(R10,R20,R30) − mean(R5,R15,R25) beat S_cross on MNase. Panel A shows ~80% of that gain was non-periodic short-range poly(dA:dT) exclusion (pure slope R(30)−R(5) beats M_acf on MNase; balancing lag slope in Sym no-5 collapses M_acf to S_cross). Note: this post-hoc diagnostic explains M_acf without reopening Claim B.",
+        "Panel B (Model-Predicted AUROC for a Fixed-Template Gaussian Detector & Squaring Loss): Curves show model-predicted AUROC for a fixed-template Gaussian detector when rotational phase is KNOWN (grey dashed) vs UNKNOWN (blue solid, 1 − 0.5·exp(−λ/4)). Not knowing phase reduces mammalian single-window rotational AUROC from ~0.70 to ~0.52–0.55, whereas yeast's stronger wave reaches higher along the curve. On Mouse MNase, positional jitter attenuates coherent ensemble λ (0.035, matching phase-known 0.552), while shift-invariant |wᴴZ|² retains per-window energy (0.525, exceeding the coherent-λ curve). Panel C: Decomposing a 1st-order dinucleotide Markov model shows >90% of single-window nucleosome information comes from 2-mer composition (poly-dA:dT exclusion) and translational/edge profiles — lifting jitter-invariant phase-marginalized (±5 bp) AUROC to >0.62 (MNase) and >0.68 (chemical).",
     ]
     cap = "\n".join(textwrap.fill(p, width=222) for p in paras)
     fig.text(

@@ -43,6 +43,7 @@ from dsp_core import (
     F0,
     N_ON,
     ON_FREQS,
+    VAL_DEV_SETS,
     channel_signals,
     encode_seqs,
     is_vault_final,
@@ -71,7 +72,7 @@ def load_somatic_dev(path: Path) -> dict[str, dict[str, tuple[np.ndarray, np.nda
         for line in fh:
             p = line.rstrip("\n").split("\t")
             sig, c, pos0, donor = p[0], p[1], int(p[2]), p[3]
-            if is_vault_final("human", c):  # VERY FIRST GUARD
+            if is_vault_final("human", c) or (c in VAL_DEV_SETS["human"]):  # VERY FIRST GUARD (Steer 29a)
                 continue
             if sig not in by_sig_raw or c not in by_sig_raw[sig]:
                 continue
@@ -109,7 +110,7 @@ def compute_dyad_ww_and_ctx64(
     n_tot = 0
     bs = 40000
     for c in sorted(dyads_by_c.keys()):
-        if is_vault_final("human", c):  # VERY FIRST GUARD (Steer 20i)
+        if is_vault_final("human", c) or (c in VAL_DEV_SETS["human"]):  # VERY FIRST GUARD (Steer 29a)
             continue
         pos_a = dyads_by_c[c]
         if pos_a.size == 0:
@@ -176,7 +177,7 @@ def run_a1_flank_periodicity(
     ww_ctrl_sum = np.zeros(146, dtype=np.float64)
 
     for c in sorted(DEV_SETS["human"]):
-        if is_vault_final("human", c):  # VERY FIRST GUARD (Steer 20i)
+        if is_vault_final("human", c) or (c in VAL_DEV_SETS["human"]):  # VERY FIRST GUARD (Steer 29a)
             continue
         pos_a, don_a = sig_data["by_chrom"][c]
         if pos_a.size == 0:
@@ -321,6 +322,8 @@ def _count_offsets_by_donor(
         lut[ch[0]] = v
 
     for c, dy in dyads_by_c.items():
+        if is_vault_final("human", c) or (c in VAL_DEV_SETS["human"]):  # VERY FIRST GUARD (Steer 29a)
+            continue
         if dy.size == 0:
             continue
         pos_m, don_m = sig_by_c[c]
@@ -363,10 +366,13 @@ def run_a2_overlay(
     n_boot: int = 1000,
     seed: int = 1201,
     is_gating: bool = True,
+    shift_cache=None,
 ) -> tuple[dict, dict]:
-    """Run G1.A(A2) context-normalized mutation rate overlay, 1,000 macro-block dyad-shift perms,
-    and 1,000 donor-cluster bootstraps.
+    """Run G1.A(A2) context-normalized mutation rate overlay, 1,000 exact O_perm/E_perm
+    macro-block dyad-shift perms (Steer 22a), and 1,000 donor-cluster bootstraps (incl. phase CI, Steer 23a).
     """
+    from sandbox_phase_mc import DPSS0_COS_NORM_147, ExactOEShiftNullCache, circular_phase_ci_deg
+
     rng = np.random.default_rng([2026, 12, 3, seed])
     ww_mean, _, _, phi_dyad_deg, m_ctx = dyad_ww_info
     n_donors = len(sig_data["donors"])
@@ -391,6 +397,8 @@ def run_a2_overlay(
     p_star = float(1.0 / ON_FREQS[int(np.argmax(s1_mut[:N_ON]))])
     r_nb, d_nb = narrowband_metrics(s1_mut[:N_ON], s1_mut[N_ON:])
     obs_max_on = float(s1_mut[:N_ON].max())
+    obs_s1_f0 = float(s1_mut[f0_idx])
+    amp_f0 = float(abs(z_rate[f0_idx]) / DPSS0_COS_NORM_147)
 
     phi_rate_deg = wrap_deg(float(np.degrees(-np.angle(z_rate[f0_idx]))))
     phi_pred_off_deg = wrap_deg(phi_dyad_deg - phi_flank_off_deg)
@@ -400,55 +408,24 @@ def run_a2_overlay(
     a_rot_off = float(np.real(z_rate[f0_idx] * np.exp(1j * np.radians(phi_pred_off_deg))))
     a_rot_all = float(np.real(z_rate[f0_idx] * np.exp(1j * np.radians(phi_pred_all_deg))))
 
-    # Run 1,000 macro-block dyad-shift permutations (delta in +/- [250, 500] bp) using flat expectation
-    # O/(total/147) (see cp1_g1a_steer19_and_kmer_diag.py for 5-shift E_shift_exact flatness & masked-share verification)
-    chrom_lens = {c: len(dev_seqs[c]) for c in dyads_by_c}
-    mb_info = {}
-    for c, dy in dyads_by_c.items():
-        if is_vault_final("human", c):  # VERY FIRST GUARD (Steer 20i)
-            continue
-        if dy.size == 0:
-            mb_info[c] = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64), 0)
-            continue
-        mbs = dy // 10_000
-        u_m, inv_m = np.unique(mbs, return_inverse=True)
-        mb_info[c] = (dy, inv_m, int(u_m.size))
+    # Steer 22a: Exact O_perm[r] / E_perm[r] normalization on every shifted dyad permutation!
+    if shift_cache is None:
+        shift_cache = ExactOEShiftNullCache(dev_seqs, dyads_by_c, organism="human", k_mer=3, is_half=False, k_shifts=16, block_bp=5_000_000, seed=seed + 500)
+    pts_by_c = {c: v[0] for c, v in sig_data["by_chrom"].items()}
+    sh_res = shift_cache.run_exact_shift_perms(pts_by_c, C_don.sum(axis=0), obs_max_on, obs_s1_f0, n_perm=n_perm, seed=seed + 700)
+    p_fwer_shift = float(sh_res["p_FWER_shift_1000"])
+    p_f0_shift = float(sh_res["p_f0_shift_1000"])
+    mean_sh_cnt = float(sh_res["mean_shifted_in_win"])
 
-    # Build tapered DFT basis once for fast 1,000-shift evaluation
+    # 1,000 donor-cluster bootstraps for Delta_nb, A_rot, amp_f0, and circular phi_rate (Steer 23a)
     from dsp_core import _basis, detrend_quad
-    B_on = _basis(d_grid, ON_FREQS, nw=1.0)
-
-    ge_perm = 0
-    shift_mut_counts = np.empty(n_perm, dtype=np.int64)
-    for pi in range(n_perm):
-        sh_dyads = {}
-        for c, (dy, inv_m, n_mb) in mb_info.items():
-            if n_mb == 0:
-                sh_dyads[c] = dy
-                continue
-            sgns = rng.choice([-1, 1], size=n_mb)
-            sh = sgns * rng.integers(250, 501, size=n_mb)
-            d_sh = np.clip(dy + sh[inv_m], 74, chrom_lens[c] - 75)
-            d_sh.sort()
-            sh_dyads[c] = d_sh
-        O_sh_d, _ = _count_offsets_by_donor(sh_dyads, sig_data["by_chrom"], n_donors, need_ctx=False)
-        O_sh = O_sh_d.sum(axis=0)
-        tot_sh = int(O_sh.sum())
-        shift_mut_counts[pi] = tot_sh
-        if tot_sh > 0:
-            y_sh = O_sh / (tot_sh / 147.0) - 1.0
-            y_sh_dt = detrend_quad(y_sh[None, :], d_grid)
-            s1_sh = np.abs((y_sh_dt @ B_on)[0]) ** 2
-            if float(s1_sh.max()) >= obs_max_on:
-                ge_perm += 1
-    p_fwer_shift = float((ge_perm + 1) / (n_perm + 1))
-
-    # 1,000 donor-cluster bootstraps for Delta_nb, A_rot, and phi_rate
     B_all = _basis(d_grid, ALL_FREQS, nw=1.0)
     active_d = np.flatnonzero(O_don.sum(axis=1) > 0)
     n_act = active_d.size
     b_dnb = np.empty(n_boot, dtype=np.float64)
     b_arot = np.empty(n_boot, dtype=np.float64)
+    b_amp = np.empty(n_boot, dtype=np.float64)
+    b_phi = np.empty(n_boot, dtype=np.float64)
     if n_act > 0:
         W_d = rng.multinomial(n_act, np.full(n_act, 1.0 / n_act), size=n_boot).astype(np.float64)
         bO = W_d @ O_don[active_d]  # (n_boot, 147)
@@ -459,12 +436,18 @@ def run_a2_overlay(
         bS1 = np.abs(bZ) ** 2
         b_dnb = bS1[:, :N_ON].max(axis=1) - np.abs(bS1[:, N_ON:]).max(axis=1)
         b_arot = np.real(bZ[:, f0_idx] * np.exp(1j * np.radians(phi_pred_off_deg)))
+        b_amp = np.abs(bZ[:, f0_idx]) / DPSS0_COS_NORM_147
+        b_phi = np.degrees(-np.angle(bZ[:, f0_idx]))
     else:
         b_dnb[:] = 0.0
         b_arot[:] = 0.0
+        b_amp[:] = 0.0
+        b_phi[:] = phi_rate_deg
 
     dnb_ci = [float(np.percentile(b_dnb, 2.5)), float(np.percentile(b_dnb, 97.5))]
     arot_ci = [float(np.percentile(b_arot, 2.5)), float(np.percentile(b_arot, 97.5))]
+    amp_ci = [round(float(np.percentile(b_amp, 2.5)), 4), round(float(np.percentile(b_amp, 97.5)), 4)]
+    phi_ci, phi_se = circular_phase_ci_deg(phi_rate_deg, b_phi)
 
     # Per-donor summary for top donors (essential for descriptive SBS28!)
     per_donor = []
@@ -500,19 +483,23 @@ def run_a2_overlay(
         "gating": is_gating,
         "n_donors_active_in_window": int(n_act),
         "n_mut_in_window_obs": n_in_win_obs,
-        "shifted_in_window_mut_count_mean": round(float(shift_mut_counts.mean()), 1),
-        "shifted_in_window_mut_count_p05_p95": [int(np.percentile(shift_mut_counts, 5)), int(np.percentile(shift_mut_counts, 95))],
-        "obs_to_shift_mut_ratio": round(n_in_win_obs / max(float(shift_mut_counts.mean()), 1.0), 4),
+        "shifted_in_window_mut_count_mean": round(mean_sh_cnt, 1),
+        "obs_to_shift_mut_ratio": round(n_in_win_obs / max(mean_sh_cnt, 1.0), 4),
         "P_star_bp": round(p_star, 4),
         "S1_mut_max_ON": round(obs_max_on, 6),
         "R_nb_S1_mut": round(float(r_nb), 3),
         "Delta_nb_S1_mut": round(float(d_nb), 6),
         "Delta_nb_donor_boot95_ci": [round(dnb_ci[0], 6), round(dnb_ci[1], 6)],
         "p_FWER_block_shift_1000": round(p_fwer_shift, 5),
+        "p_f0_block_shift_1000": round(p_f0_shift, 5),
+        "approx_rel_rate_amp_f0": round(amp_f0, 4),
+        "approx_rel_rate_amp_boot95_ci": amp_ci,
         "phi_dyad_WW_deg": round(phi_dyad_deg, 2),
         "phi_pred_off_dyad_deg": round(phi_pred_off_deg, 2),
         "phi_pred_all_dev_deg": round(phi_pred_all_deg, 2),
         "phi_rate_deg": round(phi_rate_deg, 2),
+        "phi_rate_boot95_ci_deg": phi_ci,
+        "phi_rate_se_deg": phi_se,
         "phase_err_off_dyad_deg": round(phase_err_off_deg, 2),
         "phase_err_all_dev_deg": round(phase_err_all_deg, 2),
         "A_rot_off_dyad": round(a_rot_off, 6),

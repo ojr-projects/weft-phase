@@ -35,6 +35,7 @@ from dsp_core import (
     F0,
     N_ON,
     ON_FREQS,
+    VAL_DEV_SETS,
     channel_signals,
     encode_seqs,
     is_vault_final,
@@ -55,7 +56,7 @@ def load_staged_tsv(path: Path, organism: str) -> dict[str, np.ndarray]:
         for line in fh:
             p = line.split("\t")
             c = p[0]
-            if is_vault_final(organism, c):  # VERY FIRST GUARD
+            if is_vault_final(organism, c) or (c in VAL_DEV_SETS[organism]):  # VERY FIRST GUARD (Steer 29a)
                 continue
             if c not in by_c:
                 continue
@@ -111,7 +112,7 @@ def _eval_dataset_g10(
 
     bs = 40000
     for c in chroms:
-        if is_vault_final(organism, c):  # VERY FIRST GUARD (Steer 20i)
+        if is_vault_final(organism, c) or (c in VAL_DEV_SETS[organism]):  # VERY FIRST GUARD (Steer 29a)
             continue
         s = dev_seqs[c]
         ci = c_to_i[c]
