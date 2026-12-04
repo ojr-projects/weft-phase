@@ -131,3 +131,26 @@
      - Track 3: committed 201-BED UniBind manifest, added per-TF analytic p-only `MDE_80` (`4.2%–18.9%`), ran `PFV_Cellular_WT_PosCtrl` through `run_a1_tf_mc` & `run_a2_tf_overlay` (`A1 M15 z=22.6, R_nb=3.6, p<0.001; A2 amp=20.5%, R_nb=3.3, p<0.001`), and recorded `3/20` TFs passing `A2 B/U` (`SPI1 R=2.10, MAX R=2.26, NRF1 R=2.91`; `SOX2 R=1.961` fails `< 2.0`; pioneer split `1/13` vs `2/6`; `FOXA1` passes rank-12 M15 `A1`, `SOX2` passes WW-SS M15 `A1`; zero TFs pass `A1` and `A2` together; no negative boundary claimed).
      - Track 4: logged empty `AC=1` arms explicitly, added center-3mer-matched controls to `cfDNA` midpoints (`A1 z=4.0, A2 R_nb=9.8, p<0.001` held!), ran 16-cell Bonferroni correction on `1000G` germline (`v0.5c`: only `Rare_AC2_5_nonCpG` clears Bonferroni + `R_nb≥2`; `"opposite-phase germline"` withdrawn), and regenerated all 6 Stipulation-S1 figures.
   4. **Steer 28 Pre-Registration:** Committed `docs/AUDIT2_PREREGISTRATION.md` locking all 12 Tier-1, 9 Tier-2, and 3 Falsification tests before any `VAL_DEV` read.
+
+
+---
+
+## Entry 5 — `AUDIT 2` (`VAL_DEV`) Single-Shot Confirmatory Replication (`2026-12-04`)
+
+- **Pre-Registration Lock:** Committed Steer 28 `(a)–(h)` document-only amendment at **`f718b07`** (`git diff 0cce49b..f718b07 -- pilot results` verified empty) before any `VAL_DEV` chromosome was read.
+- **Frozen `0cce49b` Integrity:** ZERO modifications to any frozen `0cce49b` script under `pilot/` or `DEV` file under `results/`. All `VAL_DEV` execution lives strictly in new scripts `pilot/audit2_stage_valdev.py`, `pilot/audit2_valdev_core.py`, and `pilot/audit2_valdev_runner.py`, calling frozen `0cce49b` primitives verbatim.
+- **`VAL_DEV` Dyads Staged (`results/audit2_valdev_dyads_qc.json`):** `627,865` whole-147bp-valid symmetry-corrected (`-1 bp`) HeLa S3 chemical dyads across `chr4, chr6, chr12, chr14, chr18, chr21` (`WW-SS` `φ = 179.77°` vs `144.73°` raw; SHA256 `e31503f4...`; `0` `VAULT_FINAL` chroms).
+- **Single-Shot Replication Results (`results/audit2_valdev_summary.json`, zero re-tuning):**
+  - **Tier 1 Confirmatory (`10 / 12` PASS ALL 5 CRITERIA):**
+    - **PASS (10):** `SBS7a` (`0.93×, Δφ=2.1°`), `SBS7d` (`0.97×, Δφ=2.1°`), `SBS17a` (`0.93×, Δφ=6.7°`), `SBS17b` (`0.94×, Δφ=0.6°`), `SBS1` (`0.87×, Δφ=12.6°`), `PFV_Cellular_WT_vs_NakedDNA` (`0.83×, Δφ=8.7°, A1/A2 swap p=0.001, naked A1 null`), `MLV_K562_WT` (`1.02×, Δφ=3.9°`), `UV_CPD_Cellular_vs_NakedDNA_GSE119249` (`0.90×, Δφ=2.4°, A1/A2 swap p=0.001, naked A1 p=0.986`), `UV_CPD_GM12878_GSE98025` (`0.97×, Δφ=1.2°`), `cfDNA_Short_100_150_5pEnd` (`0.96×, Δφ=13.3°`).
+    - **FAIL / Withdrawn (2, strictly on criterion `(ii)`):** `HIV1_293T_WT` (`R_nb=1.52, Δ_nb lo95=-0.0904`, exact broadband risk pre-flagged in Steer 28a) and `cfDNA_Mono_160_175_Midpoint` (`R_nb=2.68, Δ_nb lo95=-0.0132`).
+  - **Tier 2 Secondary (`3 / 9` PASS):**
+    - `SBS7c` (all 5 pass: `0.99×, R_nb=17.1, p=0.001, φ=-7.0°`),
+    - **`1000G_Rare_AC2_5_nonCpG` (`chr18+chr21`, 1 single pre-registered cell):** map-free `A1 M5 rank-12` replicates (`N=75,861, z=3.43, R_nb=3.47, p_FWER=0.001, φ=+177.3°` IN; HeLa `A2` null `p=0.318`),
+    - **`SHL ±3.5` Docking Contrast (`PFV WT vs Naked`):** replicates (`+2.094, 95% CI [+1.749, +2.425], p=0.001`).
+    - 6 lower-power Track 1 Tier-2 arms (`SBS18, SBS5, SBS4_LungNonPCAWG, SBS40, SBS12, SBS4_LiverICGC`) fail `(ii)` or `(i)` at half `N` and remain unpromoted. Bonus descriptive `HIV1_HeLa_All_Matched` fails (`N=341, p=0.683`).
+  - **Falsification Tests (F1–F3):**
+    - **F1 (`SBS2`/`SBS13`):** `SBS2` triggers binary sign-class mismatch (`A1 +87.5° OUT` noise `p=0.544` vs `A2 +158.1° IN p=0.034`, continuous `Δφ=70.6°, A_rot=+0.071 [-0.047, +0.185]`); `SBS13` null (`A1 p=0.086, A2 p=0.246`). Confirms `A1` does not reliably phase APOBEC signatures.
+    - **F2 (Track 3 TFs):** `0/3` (`0/5`) replicate `A2 B/U` (`R_nb=0.09–1.23`); zero TF claims promoted.
+    - **F3 (Naked UV):** `UV_64PP_NakedDNA` recurs in `A2` (`amp=0.0457, R_nb=11.3, p=0.001`) while staying null in `A1` (`R_nb=0.18, p=0.091`), permanently locking the `"consistent with"` wording rule for unpaired `A2` arms.
+- **Provenance & Internal Audit:** 97 input files SHA256-audited (`results/audit2_valdev_input_manifest.json`, `0` `VAULT_FINAL` chroms), sanitized run log (`results/audit2_valdev_run_log.txt`), 2 Stipulation-S1 figures (`fig_audit2_valdev_replication.png`, `fig_audit2_valdev_curves.png`), and fresh internal integrity review (`0` bugs found). Submitted for Claude Fable `AUDIT 2` verification (`docs/audit/HANDOFF_AUDIT_2.md`).

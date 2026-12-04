@@ -1,0 +1,58 @@
+{
+  "stage": "AUDIT_2_VAL_DEV_DYAD_STAGING",
+  "split": "VAL_DEV_ONLY (chr4, chr6, chr12, chr14, chr18, chr21; VAULT_FINAL sealed)",
+  "chroms_written": [
+    "chr12",
+    "chr14",
+    "chr18",
+    "chr21",
+    "chr4",
+    "chr6"
+  ],
+  "vault_final_chroms_seen": 0,
+  "val_dev_autosome_bp": 728422829,
+  "base_mask_pass_frac": 0.4593,
+  "whole147_mask_pass_frac": 0.3292,
+  "bigwig_reps": [
+    {
+      "file": "GSM8968767_Hela-NS-chem-1_umap.bw",
+      "sha256": "3c20c6e3b8bfa148ad330ccc77ef158536d877a7d13834ae2177e4521df097e3",
+      "size_bytes": 148851675,
+      "total_valdev_intervals": 3584996,
+      "frac_width_eq_1": 1.0,
+      "nn_spacing_p50": 176.0,
+      "n_valdev_whole147bp_valid_calls": 1240895
+    },
+    {
+      "file": "GSM8968768_Hela-NS-chem-2_umap.bw",
+      "sha256": "2e1f127a9c45baa79a97d6d2d55c693198e1cd70cf3bb1dbb24f77fac0ae7246",
+      "size_bytes": 228287740,
+      "total_valdev_intervals": 3515043,
+      "frac_width_eq_1": 1.0,
+      "nn_spacing_p50": 174.0,
+      "n_valdev_whole147bp_valid_calls": 1177536
+    }
+  ],
+  "pooled_median_score": 3.03,
+  "frac_ge_median": 0.5017,
+  "d_min_bp": 200,
+  "n_thinned_shift0": 629737,
+  "n_thinned_shiftm1_whole147_valid": 627865,
+  "per_chrom_counts": {
+    "chr12": 131584,
+    "chr14": 91844,
+    "chr18": 83197,
+    "chr21": 36239,
+    "chr4": 128543,
+    "chr6": 156458
+  },
+  "ww_ss_symmetry_phi_deg": {
+    "shift_0_raw": 144.73,
+    "shift_m1_adopted": 179.77,
+    "shift_m2_check": -145.19
+  },
+  "output_file": "data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz",
+  "output_size_bytes": 3741383,
+  "output_sha256": "e31503f4e5d8985432f74a5fcd4ce7f758ad076eedf9bc2be4f34a6ef831a9e8",
+  "runtime_sec": 57.6
+}

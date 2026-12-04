@@ -1,0 +1,1550 @@
+{
+  "audit": "AUDIT_2_VAL_DEV_INPUT_MANIFEST",
+  "split": "VAL_DEV_ONLY (chr4, chr6, chr12, chr14, chr18, chr21)",
+  "vault_final_chroms_processed_total": 0,
+  "n_input_files_audited": 97,
+  "inputs": [
+    {
+      "path": "data/ref/hg19ToHg38.over.chain.gz",
+      "role": "liftover_chain_hg19_to_hg38",
+      "machine": "aws_ec2",
+      "size_bytes": 227698,
+      "sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/ref/hg19ToHg38.over.chain.gz",
+      "role": "liftover_chain_hg19_to_hg38",
+      "machine": "local",
+      "size_bytes": 227698,
+      "sha256": "5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/ref/hg38_k50.umap.bed.gz",
+      "role": "mask_umap_k50",
+      "machine": "aws_ec2",
+      "size_bytes": 7969055,
+      "sha256": "f9f292039e36ff5088317e289b3d8193d29035a86d1f0e8941eea06ea393700c",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/ref/hg38_k50.umap.bed.gz",
+      "role": "mask_umap_k50",
+      "machine": "local",
+      "size_bytes": 7969055,
+      "sha256": "f9f292039e36ff5088317e289b3d8193d29035a86d1f0e8941eea06ea393700c",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/ref/hg38_simpleRepeat.txt.gz",
+      "role": "mask_trf",
+      "machine": "aws_ec2",
+      "size_bytes": 29804554,
+      "sha256": "74587ecdfef09c7c097f3c9c72b1b3dd983eb38f185694bd36eb66d6539e5871",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/ref/hg38_simpleRepeat.txt.gz",
+      "role": "mask_trf",
+      "machine": "local",
+      "size_bytes": 29804554,
+      "sha256": "cd8a0d52fcdd254333572e1fd05ce9dea6a5b20396df188d917baae1967c4d3b",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/hg38.fa.gz",
+      "role": "reference_fasta_hg38",
+      "machine": "aws_ec2",
+      "size_bytes": 983659424,
+      "sha256": "c1dd87068c254eb53d944f71e51d1311964fce8de24d6fc0effc9c61c01527d4",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/hg38.fa.gz",
+      "role": "reference_fasta_hg38",
+      "machine": "local",
+      "size_bytes": 983659424,
+      "sha256": "c1dd87068c254eb53d944f71e51d1311964fce8de24d6fc0effc9c61c01527d4",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/hg38_rmsk.txt.gz",
+      "role": "mask_rmsk",
+      "machine": "aws_ec2",
+      "size_bytes": 155633856,
+      "sha256": "36a5ea0d3f5527b74efb07aa9d8d76d3125f2696d5e2518b6adc74642331cb33",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/hg38_rmsk.txt.gz",
+      "role": "mask_rmsk",
+      "machine": "local",
+      "size_bytes": 155633856,
+      "sha256": "db60e6aa7ac175f8f5465cd01b48b550e67e1fb0fd828608d8343481867bb276",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/nonpcawg/WGS_Other.20180413.simple.gz",
+      "role": "track1_nonpcawg_simple",
+      "machine": "local",
+      "size_bytes": 227361275,
+      "sha256": "38a5bb23ecfb19695b0ed606cfaba640770794fdf799b512877311b9b557e540",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/pcawg/final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz",
+      "role": "track1_pcawg_maf",
+      "machine": "local",
+      "size_bytes": 925418964,
+      "sha256": "64727fff8463e04385e92e9c5f175ba0b1ed3022d5b31d0b079a4a38a71710bd",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/shared/pcawg/hg19.fa.gz",
+      "role": "reference_fasta_hg19",
+      "machine": "local",
+      "size_bytes": 948731419,
+      "sha256": "ac73947d38df63ccb00724520a5c31d880c1ca423702ca7ccb7e6c2182a362d9",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz",
+      "role": "staged_valdev_dyads",
+      "machine": "aws_ec2",
+      "size_bytes": 3741383,
+      "sha256": "e31503f4e5d8985432f74a5fcd4ce7f758ad076eedf9bc2be4f34a6ef831a9e8",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz",
+      "role": "staged_valdev_dyads",
+      "machine": "local",
+      "size_bytes": 3741383,
+      "sha256": "e31503f4e5d8985432f74a5fcd4ce7f758ad076eedf9bc2be4f34a6ef831a9e8",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212858_HeLa_NT_1.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 33221,
+      "sha256": "fbdc211f5d7de57c07e9ddd84b395c52aab96b228b247e1010873c46b3ac2d8c",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212859_HeLa_NT_2.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 35657,
+      "sha256": "985a4356753a71697191260ad1bb999e5201299557509ee6f17d5366c987b1c6",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212860_HeLa_SON_1.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 17866,
+      "sha256": "7ab585d8d7d794bcf5de1bc537cabcb0d5e4bdb75710a380ad28169ff618824f",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212861_HeLa_SON_2.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 18846,
+      "sha256": "0ccf2397ed9560693c8278f5b7872b2cbbe68f0b281eaff070b70f0952c3022e",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212862_HeLa_SRRM2_1.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 41061,
+      "sha256": "e1fcb9c88dbca28aea57598fdcb66f5cef5769424f7f53ff9cfc02ccdc3e125b",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212863_HeLa_SRRM2_2.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 25706,
+      "sha256": "e2ca65ab5ffab9cc3d4fcd4a4164757004cf7e9e3a3b6e45de87ca54ee0d6b26",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212864_HeLa_SON_SRRM2_1.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 27524,
+      "sha256": "63fed0f214457405519c09369cdb99f317b8aa3b48e5a08a851a057d4ee1a3d3",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse264150/GSM8212865_HeLa_SON_SRRM2_2.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 35142,
+      "sha256": "aa08da44aae414bfa8618dccd81e2faa4c4f9e68fd37a0f4857e9111acd40ef8",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse279615/GSM8576907_1.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 5247591,
+      "sha256": "97f3e3f635fa44277d60fd3fb49a06d555a460a5ae1e39cfa213deeb5a8bc9b4",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse279615/GSM8576908_2.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 4546888,
+      "sha256": "26b91a3cc10f26256f20c915860d3997b1630a51fb0e4a779e251d8e400acfab",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse279615/GSM8576911_5.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 3726792,
+      "sha256": "7d1cff52f2848beabacfe7af896a9e418ef7d9fefd2e0fb3737e498c55feb048",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse279615/GSM8576912_6.bed.gz",
+      "role": "track2_hiv_1bp",
+      "machine": "local",
+      "size_bytes": 4560033,
+      "sha256": "6160326c367416a2e4cc89b6b37ff7c0460822d38dab3b7ac9cde5858c8ac623",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584468_PFV_invitro_BfaI_Sept2015_hg38_2bp.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 67541332,
+      "sha256": "cc5ec9099b36529324d01b0af870007a080638fc0628969205bde8e864e23a69",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584469_PFV_4comp_WT_HT1080_Feb2016_hg38_2bp.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 1249831,
+      "sha256": "d75340e713b5428a756dc6d94c8f96a1db00d3b18ad0b08d16867095c054ee12",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584471_PFV_4comp_WT_MRC5_July2016_PL7_2bp_hg38.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 649154,
+      "sha256": "f42d687eff30b5b0f53759f0cd541002cf7e1c08f3d344129dd96b20de43eec6",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584473_PFV_4comp_WT_293T_July2016_PL5_2bp_hg38.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 323842,
+      "sha256": "0bb5fcb7576408c9ed751cf6e514c2a8df3807ffc48010f7ff875dbb4fe8b7cc",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584475_PFV_4comp_WT_HepG2_July2016_PL9_2bp_hg38.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 502936,
+      "sha256": "e4c9ec38bcad597c08cb52f0c4adfb96c99a50ee110992081c3558962341e8cc",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584477_PFV_2comp_WT_HT1080_PL1_PL3_PL4_PL14_P1_P7_SeptOct2015_hg38_2bp.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 952091,
+      "sha256": "763ab524025b546f1b5d70c232d14a7590abf1554c6c53f38be2822c5727b7f0",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/gse97973/GSM2584479_PFV_2comp_WT_MRC5_July2016_PL1_PL13_combined_2bp_hg38.bed.gz",
+      "role": "track2_pfv_2bp",
+      "machine": "local",
+      "size_bytes": 98410,
+      "sha256": "a234deeb4e098e70ff3743848dafbc7f1841d6ec4655d6bd291c3386de89a2e5",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track2_integrations/mlv_k562_LaFave_et_al.bed",
+      "role": "track2_mlv_4bp",
+      "machine": "local",
+      "size_bytes": 20800881,
+      "sha256": "e899ee57c03215c420b6b7f91a53d64f0328cc4da807290f99601b4172e2d2b7",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/FOXA1/EXP033300.LNCaP_prostate_carcinoma.FOXA1.MA0148.4.damo.bed",
+      "role": "track3_unibind_FOXA1",
+      "machine": "local",
+      "size_bytes": 10431260,
+      "sha256": "e25099ed28913e0ab6b340a50a883e76f1d4933bfbe98b45dd3c8f748d0be0bb",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/FOXA1/EXP033301.LNCaP_prostate_carcinoma.FOXA1.MA0148.4.damo.bed",
+      "role": "track3_unibind_FOXA1",
+      "machine": "local",
+      "size_bytes": 9322492,
+      "sha256": "5d4a0a20d392103a337929de5c013877996093d069770cd13df9433d34cda62f",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/FOXA1/GSE56086.VCaP_prostate_carcinoma_ETOH.FOXA1.MA0148.4.damo.bed",
+      "role": "track3_unibind_FOXA1",
+      "machine": "local",
+      "size_bytes": 9904962,
+      "sha256": "4b93a2ab39233e8357467461e8ff7ad1ee4ac23594327dd984b27227daefd532",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/FOXA1/GSE56086.VCaP_prostate_carcinoma_R1881.FOXA1.MA0148.4.damo.bed",
+      "role": "track3_unibind_FOXA1",
+      "machine": "local",
+      "size_bytes": 10159953,
+      "sha256": "00e4dc168c51e305ffd666efb14aebb6365a98ea4400e2090c2773a43b07e415",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/FOXA1/GSE83860.LNCaP_prostate_carcinoma_DHT_TNFA.FOXA1.MA0148.4.damo.bed",
+      "role": "track3_unibind_FOXA1",
+      "machine": "local",
+      "size_bytes": 9911953,
+      "sha256": "63c2638f8b1b720a970fcec54908cf100fb8286779eb599f59e59febd270042f",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/FOXA1/GSE83860.LNCaP_prostate_carcinoma_TNFA.FOXA1.MA0148.4.damo.bed",
+      "role": "track3_unibind_FOXA1",
+      "machine": "local",
+      "size_bytes": 10487953,
+      "sha256": "ba359efc735aa8bbb84f5f437ec6cc6ee0adbeb4c803a6a2bc8cbac02cca495e",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/ENCSR000BLP.K562_myelogenous_leukemia.MAX.MA0058.3.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 3361295,
+      "sha256": "64e66970d042fd49c82fe05b14f4371ff64c74ec176b841abc2ee39b501a1b9a",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/ENCSR000BSJ.WA01_H1_human_embryonic_stem_cells.MAX.MA0058.3.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 2208244,
+      "sha256": "3c8c49a2bbec5ed38e7ed6b2b5f377b3392cd9a37f0f6fb50b1fdd5c51fe1b6c",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/ENCSR000EFV.K562_myelogenous_leukemia.MAX.MA0058.3.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 1940657,
+      "sha256": "5c922ae25b7157bcf343b5d3ce602df55ae4c3a44d452d2f8d51f0c1df5f8c15",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/EXP048813.MKL-1_Merkel_cell_carcinoma.MAX.MA0058.3.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 2605276,
+      "sha256": "808464feb91c16ab57296d66a8da3357761b509e48692abeebb0135d3cc761db",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/EXP048813.MKL-1_Merkel_cell_carcinoma.MAX.MA0059.1.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 2499340,
+      "sha256": "f6e3dbe938eb73d9e88b4eb103fbbae821334f4ceb7480947e1970b2fe54d99a",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/GSE36354.U-87MG.MAX.MA0058.3.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 2504766,
+      "sha256": "0a920cd7bbd6c1c51a5e4a388e395a4ee63ba1cee4468f9c7e1db87134d0e9ae",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/MAX/GSE41105.NCI-H2171_small_cell_lung_carcinoma.MAX.MA0058.3.damo.bed",
+      "role": "track3_unibind_MAX",
+      "machine": "local",
+      "size_bytes": 2823781,
+      "sha256": "4e80ce3a1fc9e1f278b105c9c5462f9ac518138796d32dbeb42726449d92fc69",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/ENCSR135ANT.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 210675,
+      "sha256": "dceef2446eceb6aa9c51ec95857f8e65a3a558a0d55fb0994f031f245f535139",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/ENCSR494TDU.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 633616,
+      "sha256": "f2582159c0bcb0a2c27dc5088f0ee8245bc86fb9bcda933e51276a92b96f18d4",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/ENCSR837EYC.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 843771,
+      "sha256": "235415add301ffbe2b8026827e539e8042c096eca12fb1435ef508de40b9925b",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/ENCSR853ADA.HepG2_hepatoblastoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 628456,
+      "sha256": "641dd6439a69016920592c2b4703c75243d526dff6fb1b15d2e8e52aad0df2b6",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/ENCSR998AJK.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 660510,
+      "sha256": "162875f989b77875a2b30c5bf334dded13e2161db464c42a5356008145c5da49",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/EXP038536.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 742488,
+      "sha256": "ad23c6cae98b6610a6eb81a37e3399c6cac724b0238263ca38e17c40f6d676ef",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/EXP038537.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 444143,
+      "sha256": "a898fff8ba8a95cd2c7423775a5e19e7e3fcd84930c1b541afd5bd13c796c029",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/EXP038538.K562_myelogenous_leukemia.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 680869,
+      "sha256": "dc9f839569a941ee573236d9b8a74a541ea29360806b624cfa21a9d9e36d641f",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/EXP038544.HepG2_hepatoblastoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 408746,
+      "sha256": "7e38e7131fab7af1269dd4e1276c5eab1aea998f45ad491600e141b4b1e19479",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/EXP038568.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 484550,
+      "sha256": "f50e782182bce3b3fa1d27d94bb4e85c272ca352f90ffa7de8ba81a1500dfbc3",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/EXP038569.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 243740,
+      "sha256": "4cfd0c453f1df8a52b69c693701be5aa0de764a617b54a8ec88787c1d86cdeb6",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/GSE53133.Namalwa_Burkitt_lymphoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 257725,
+      "sha256": "0cdb3828bf648c313884e63806cfe025249dc00f2a1fa2c89bf6b8d30631a5f6",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/GSE59935.T47D_invasive_ductal_carcinoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 492331,
+      "sha256": "f8d9c846037807eb3b662fcf7d3f809c5f88b945cb8fa81a50716033c83cc02c",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/GSE67867.HCC1954_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 712165,
+      "sha256": "8a555046412b1fc29ff09b74d0193ab795bedf7b13c9a226deeec6f11cb1734e",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/NRF1/GSE67867.HMEC-1.NRF1.MA0506.1.damo.bed",
+      "role": "track3_unibind_NRF1",
+      "machine": "local",
+      "size_bytes": 786213,
+      "sha256": "94de2d6f2b4f0b31b227fb66dc9cc08544cb4ea011fb0a5b9317ff49e8590434",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP032066.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 241594,
+      "sha256": "182bfc481e8af3f6fc5f472183018e22591e754c37e73c9d913a695782736c44",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP032066.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 206793,
+      "sha256": "14acf05e9927a194d3de4829230c4fc4a53750ddf666fd84a1e76e3fdd54afca",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP036751.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 311984,
+      "sha256": "a5ef68dd76b8d9476673f3fde67abe5ac3e359dc33ba4f6113c0949d7dbd7e79",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP036751.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 273638,
+      "sha256": "5a3e7adc2f636f4684c667d88ddc901ccd177c98058076909f004a37483a785a",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP036753.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 293676,
+      "sha256": "dea2dd28d7f59407ecbcdad509fc24ecf55375f8c07b7e441bdaac6677088dd1",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP036753.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 245938,
+      "sha256": "2799781471a839af6e6559c2130a1c5576b605403ffccb4db09d4c37ac0a2ce5",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP036809.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 435186,
+      "sha256": "ad1cf5534ae82053e246e8196de636d2257d9f81276e49c6c7afc312fac85bce",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP036809.HUES64_embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 387664,
+      "sha256": "b128a662ac8d718c6f26940bc7307657cf307ed5a741af70636bc3247d8b9642",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP048946.MRC-5_fetal_lung_fibroblasts.SOX2.MA0142.1.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 145275,
+      "sha256": "ed0fb2206b77e4de4f6cd4cf21c548a8b06703c1e636bbf94f53ca96893bd012",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP048946.MRC-5_fetal_lung_fibroblasts.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 50876,
+      "sha256": "6b6348fe50a379ce99f7155b6cd135e7481172a4e09cdfcb204718b77b52388e",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP048955.MRC-5_fetal_lung_fibroblasts.SOX2.MA0142.1.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 270746,
+      "sha256": "87e59abdef6a05e8e224f0f9719bc2ce5beb80f41ec5537ff614140dcfd29c8b",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/EXP048955.MRC-5_fetal_lung_fibroblasts.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 261314,
+      "sha256": "d3a4cdcad98b953831d8a77925891320d7cf334110a54c0f9fdf7719cbd6bca5",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE18292.hESC-1_Embryonic_stem_cells.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 613442,
+      "sha256": "1448981350cd6a752d6d60ae980ac203e05e749cbd6a6c6e8742e4d097fa008b",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE36570.BJ_fibroblasts.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 3643244,
+      "sha256": "5cf9d46a4c8e672fec78aad9f019265d790eddda8fe1fbf157fd267ddf4cf146",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE46837.KYSE70_esophageal_squamous_carcinoma.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 230072,
+      "sha256": "f85361e1990b6f1d3b58214e7efd4a5d51ae6b6c4ff9d6c197f967c62ffe51d4",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE46837.TT_hereditary_thyroid_gland_medullary_carcinoma.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 350108,
+      "sha256": "b3cb9a04b5e95dfaea6ea050c547a938413b5ba92aa9906a65fe0a6716099669",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE49404.RENVM_SHSOX2.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 94830,
+      "sha256": "cc500518579a0ee848ec87be6ba39e53e931bb17d012462253a60880d0d1d929",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE56567.hiPSC.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 2124962,
+      "sha256": "31413d9c59cd12bbf8a49fabcebb9ef024fc1b0b7ba84336789fc69db08631a5",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE67282.glioma.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 147824,
+      "sha256": "9590f8e1a83d1fdd0c5b62dbba3783b985e5d28053c7d436327b50c8b8b02d2a",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE67282.hiPSC_KDP53_INHI.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 241242,
+      "sha256": "474039ba81e5f43bd3074f1a0907de48d451e462479cd6328e94d9d010825f72",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SOX2/GSE69479.hNSC_neural_stem_cells.SOX2.MA0143.4.damo.bed",
+      "role": "track3_unibind_SOX2",
+      "machine": "local",
+      "size_bytes": 2984917,
+      "sha256": "0978c8d9f9560ce8a866eff48ed621f9106276922080ea76c9ed533682acb2d0",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SPI1/ERP004110.LCL_lymphoblastoid_cell_line.SPI1.MA0080.5.damo.bed",
+      "role": "track3_unibind_SPI1",
+      "machine": "local",
+      "size_bytes": 8207954,
+      "sha256": "63fab02aaf4a70c9511dc08ee1264c5692bb8335de2db18e569bff2713ec4208",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SPI1/EXP049120.THP-1_acute_monocytic_leukemia.SPI1.MA0080.5.damo.bed",
+      "role": "track3_unibind_SPI1",
+      "machine": "local",
+      "size_bytes": 5489681,
+      "sha256": "6ac7ff3565bc46c63de1b4ca8066449ff392b3af7fff4416ad5c978c30f4e406",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SPI1/EXP049121.THP-1_acute_monocytic_leukemia.SPI1.MA0080.5.damo.bed",
+      "role": "track3_unibind_SPI1",
+      "machine": "local",
+      "size_bytes": 5000716,
+      "sha256": "f52814a33570b8499ab161ef77450c2db0919c58df1e5ee508fb044a5f0200f7",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SPI1/GSE66594.macrophages_IFNG.SPI1.MA0080.5.damo.bed",
+      "role": "track3_unibind_SPI1",
+      "machine": "local",
+      "size_bytes": 8370053,
+      "sha256": "27144d41738e4cdb6904dd51bab53c2c23221cbdf57e72c9bd977e29eadabaf1",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SPI1/GSE66594.macrophages_IL4.SPI1.MA0080.5.damo.bed",
+      "role": "track3_unibind_SPI1",
+      "machine": "local",
+      "size_bytes": 9295954,
+      "sha256": "3deb99479e0784a52d77d2fa1a0cc7cbb815d3db0c9545b784644aaf8610e221",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track3_tfs/unibind/SPI1/GSE70660.CD34_cells_ADULT.SPI1.MA0080.5.damo.bed",
+      "role": "track3_unibind_SPI1",
+      "machine": "local",
+      "size_bytes": 7775954,
+      "sha256": "cd5069d7f3734a9b4307fd7c03c16a7931a8c453546c7bfbff00c6c016e5c2b5",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/1kGP_high_coverage_Illumina.chr18.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
+      "role": "track4_1000g_nygc_valdev_vcf",
+      "machine": "aws_ec2",
+      "size_bytes": 834387264,
+      "sha256": "337c1b1711f52fb5865bf607957ca3be297651dc3f72332e2e5c8b07d83d26d7",
+      "chroms_processed": [
+        "chr18"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/1kGP_high_coverage_Illumina.chr21.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
+      "role": "track4_1000g_nygc_valdev_vcf",
+      "machine": "aws_ec2",
+      "size_bytes": 427136458,
+      "sha256": "a925c112a1085faf01332bef0707b7f0304079fbd974a82de402d248037ea48b",
+      "chroms_processed": [
+        "chr21"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/EE86275.hg38.frag.tsv.bgz",
+      "role": "track4_cfdna_ih02_bgz",
+      "machine": "aws_ec2",
+      "size_bytes": 2570392725,
+      "sha256": "3c5d9b5d4bccb10d084e1bb41efac65b7850aced78af1cf815a6c66f808f1b38",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/GSE119249_CPDs_UV_cellular.bed.gz",
+      "role": "track4_uv_cpd_cell",
+      "machine": "aws_ec2",
+      "size_bytes": 1081986237,
+      "sha256": "f9207bfb8b982848bdf67802572d889b27d4498a1f98d54f6936971b502ba73b",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/GSE119249_CPDs_UV_naked.bed.gz",
+      "role": "track4_uv_cpd_naked",
+      "machine": "aws_ec2",
+      "size_bytes": 541203301,
+      "sha256": "5b813a415a284ecbe7092f74d885fc1f4c5f085c37a6a0c524e85ad0ae53b189",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/GSM2585711_G-6-4A22.1.cu.bo.hg19.coToBa.coToBe.unSo.coBeToSiFr.slBeb6.coToFiRa10.soBe.coBeToFa.gePyDi.soBe.bed.gz",
+      "role": "track4_uv_64pp_naked_f3",
+      "machine": "aws_ec2",
+      "size_bytes": 176435228,
+      "sha256": "3e253df0ac8a321b4631a89215d35205297eb190cb4766740249077a8f7e5337",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    },
+    {
+      "path": "data/tracks/track4/GSM2585717_GCPDA36.1.cu.bo.hg19.coToBa.coToBe.unSo.coBeToSiFr.slBeb6.coToFiRa10.soBe.coBeToFa.gePyDi.soBe.bed.gz",
+      "role": "track4_uv_cpd_gm12878",
+      "machine": "aws_ec2",
+      "size_bytes": 281821412,
+      "sha256": "b1795ce4682846af685c59ba679f10ba81750ef8a3d011c205fac94110c9ac3a",
+      "chroms_processed": [
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21",
+        "chr4",
+        "chr6"
+      ],
+      "vault_final_chroms_processed": 0
+    }
+  ]
+}
