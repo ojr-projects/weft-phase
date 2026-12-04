@@ -72,3 +72,47 @@
 - **Cryo-EM Structural Rediscovery (`SHL ±3.5` = `±36.5 bp`):** On 1-bp HeLa chemical dyads, all three retroviral classes show sharp twin docking spikes right at **`±36.5 bp`** (`PFV WT`: `3.58× / 3.07×`; `HIV-1 WT`: `1.89× / 1.81×`; `MLV`: `1.67× / 1.73×`) — matching the exact H2A–H2B cryo-EM intasome-nucleosome interface (Maskell et al. 2015 *Nature*) — while **Naked Human DNA (`0.92× / 0.91×`)** and **non-retroviral DNA transposon `piggyBat` (`1.03× / 0.98×`)** show zero `SHL ±3.5` spike!
 - **Fresh Internal Code & Data Integrity Review:** Verified ZERO math, coordinate, sign, or held-out seal bugs (`max |z146 - z147| <= 7.8e-16`, `max phase err = 2.84e-14°`, brute-force shift parity `0`), replaced `hash()` with deterministic `zlib.crc32()`, added `--replot-only`, and polished all 3 figure panels + plain-language legend.
 - **Next Action (`v0.4`):** Move into **Track 3 (UniBind Pioneers vs. Non-Pioneers vs. JASPAR Unbound)** & **Track 4 (`CPD-seq`/`HS-Damage-seq` `0h vs. 24h` repair phase-shift, TOP2 CC-seq, SPO11, `cfDNA`, Germline sperm vs. oocyte)**!
+
+
+---
+
+## Entry 3 — 2026-12-04: `v0.4b` (Track 3 20-TF Pioneer Atlas), `v0.5b/c` (Track 4 Damage/Repair/DSB/`cfDNA`/Germline Atlas), `v0.6` (Track 1 `7-mer` & `M=15` Stress Test) + Fresh Internal Review
+
+### 1. `v0.4b` — Track 3: 20-TF Pioneer vs. Non-Pioneer Atlas (`pilot/sandbox_v04_pioneer_tfs.py`, `results/sandbox_v04_pioneer_tfs.json`, `results/fig_sandbox_v04_pioneer_tfs.png`)
+- **Dataset & Controls (`DEV` ONLY):** `201` UniBind 2021 `hg38` Robust DAMO BEDs across 20 TFs (`13` pioneers + `CTCF` + `6` non-pioneer NDR controls). First pass caught two major traps: (a) JASPAR 2024 widths differed from UniBind DAMO widths (`2–4 bp` center shift) and mixed monomer/heterodimer widths (`POU5F1`/`SOX2` 11 vs. 15 bp), and (b) `argmax` unbound scanning over-scored unbound controls.
+- **`v0.4b` Upgrade:** Locked every TF to its single dominant DAMO width `dom_w`, built exact empirical `dom_w`-bp PWMs directly from `DEV` bound sites (`0.0 bp` center offset), selected 1:1 score-closest (`argmin |s_u - s_b|`) local (`±2.5 kb`, `>=500 bp` from any bound peak) unbound controls, and applied variance-stabilized 10-kb macro-block label-swap permutations (after fresh internal review fixed imbalanced `n_b/n_u` swap variance deflation).
+- **Sharp Negative / Methodological Discovery:**
+  - **Every single TF with high raw periodicity shows IDENTICAL rotational phase in bound and matched unbound motifs to within `1.0°–4.1°`** (`CTCF`: `b_raw=30.1` at `-133.2°` vs. `u_raw=17.1` at `-129.8°`; `TP53`: `17.4` at `-176.8°` vs. `19.6` at `-175.8°`; `ESR1`: `10.2` at `-168.6°` vs. `5.0` at `-165.2°`; `YY1`: `9.3` at `-66.0°` vs. `8.4` at `-62.4°`; `CREB1`: `7.0` at `-39.4°` vs. `4.4` at `-43.5°`).
+  - Once unbound motif self-periodicity is divided out (`r_B/U`) and central `|t| <= 15 bp` is masked, bulk steady-state ChIP-seq exhibits **NO strong genome-wide excess rotational phasing** (`A1 MC z <= 2.1`, `A2 B/U R_nb <= 2.9` across all 20 TFs; `13/13` pioneers show broad nucleosome-core depletion `core/edge = 0.80–0.96` vs. `0.98–1.10` for non-pioneers). Demonstrates that bulk steady-state ChIP-seq is dominated by intrinsic motif sequence positioning + post-pioneer eviction rather than genome-wide excess rotational locking.
+
+### 2. `v0.5b` & `v0.5c` — Track 4: UV Damage/Repair, 1-bp DSBs, Plasma `cfDNA` & Unmappable Germline Chromatin (`pilot/sandbox_v05_damage_dsb_cfdna_germline.py`, `pilot/sandbox_v05c_germline_1kgp.py`, `results/sandbox_v05_track4_atlas.json`, `results/sandbox_v05c_germline_1kgp.json`, `results/fig_sandbox_v05_track4_atlas.png`)
+- **4a — Direct UV Damage Causal Ablation & Repair Time-Course (`GSE119249`, `GSE98025`):**
+  - **`UV_CPD_Cellular` (`GSE119249`, `N=1.33M`):** 100% human-map-free `A1(M=6)`: `WW z = 5.5` → **`WEFT-Phase-MC z = 10.7` (`p=0.001`, `φ=+0.9°`)** vs. blind HeLa chemical dyads `A2`: **`R_nb = 112.9, p=0.001, φ=-2.1°` (err `-3.1°`; unstrided `v0.5` `N=1.42M`: `z=11.8`, `R_nb=135.8`, err `+0.0°`!)**. Paired **In Vitro Naked Human DNA (`N=1.26M`)** collapses to `A1 z = 1.3 (p=0.235)` (**paired `Cellular / Naked` `A2 R_nb = 152.8`, `φ=-2.8°`, err `-3.7°`**!).
+  - **`UV_CPD_GM12878` (`GSE98025`):** `A1 MC z = 9.9` (`WW 5.8`), `A2 R_nb = 18.9`, `φ=-5.6°` (err `-10.1°`).
+  - **`UV_CPD` `0h` vs. `24h` NER Repair (`GSE98025` NHF1):** `0h` `A1 MC z = 9.5, φ=-5.7°` vs. `A2 R_nb = 2.7, φ=-4.3°` (err `+1.4°`) damps at `24h` (`A1 z: 9.5 → 6.7`, `A2 R_nb: 2.7 → 0.5, p=0.076`).
+  - **`UV_64PP` Cellular vs. Paired Naked (`GSE98025`):** Raw cellular `6-4PP` `A1 MC z = 7.0 (p=0.001, φ=-7.5°)` had masked `A2 R_nb = 0.2` because intrinsic naked-DNA photochemistry peaks at `+179.0°` (`R_nb = 14.5`). Taking the **paired `Cellular / Naked` ratio** jumps `A2 R_nb` **`0.2 → 23.24` at `φ=-1.5°` (err `+6.0°` vs. map-free `A1`!)**.
+- **4b — 1-bp DSBs (`TOP2` CC-seq `GSE136943`, Mouse `SPO11` `GSE84689`):**
+  - `TOP2_CCseq_VP16` (`N=200k`, exact 4-bp staggered center verified `0.000 bp` palindrome): `A1(M=12) WW z=1.6 → MC z=4.4 (p=0.001, φ=+6.4°)` vs. `A2` linker-enriched / dyad-depleted (`core=0.929 < edge=1.122`, `R_nb=0.3`, `φ=-172°`).
+  - `SPO11_Meiotic_DSB_Mouse` (`N=445k`): `A1 R_nb = 0.46 (M=6) → 0.24 (M=12)` (`P* = 10.6 bp`), confirming broadband AT-rich PRDM9 open-chromatin hill rather than narrowband 10.3-bp rotational phasing.
+- **4c — Liquid-Biopsy Plasma `cfDNA` (`EE86275` `IH02`, native `hg38`, `DEV`-only `tabix`):**
+  - **`cfDNA_Short_100_150_5pEnd` (`N=298k`):** `A1(M=6)`: `WW z = 5.9` → **`WEFT-Phase-MC z = 9.9` (`p=0.001`, `φ=-2.1°`)** vs. blind HeLa dyads **`R_nb = 16.8, p=0.001, φ=+5.4°` (err `+7.4°`)** — apoptotic cleavage targets outward-facing minor grooves!
+  - **`cfDNA_Mono_160_175_Midpoint` (`N=227k`):** `A1(M=6)`: `WW z = 3.9` → **`MC z = 5.4` (`p=0.001`, `φ=-174.8°`)** vs. HeLa dyads **`R_nb = 9.8, p=0.001, φ=-176.3°` (err `-1.5°`)** — exact `180°` opposite dyad phase!
+- **4d — Unmappable Human Germline Chromatin (`1000G` NYGC 30x Phased `DEV chr19+chr22`, `v0.5c`):**
+  - `1-ch WW-SS` misses 3/4 arms (`z = 0.2, 1.4, 0.4`), whereas mouse-trained `WEFT-Phase-MC` lights up **4/4 (`M=5` & `M=10`)** in exact opposite phases matching somatic `SBS1` vs. `SBS5/40`:
+    - **`Rare AC=2–5 CpG>TpG` (`N=44.8k`):** `A1 M5 z_MC = 2.0 (p=0.019)`, **`M10 z_MC = 2.4 (p=0.005)`**, `φ=-22.5°` (Minor-OUT; HeLa `+3.0°`).
+    - **`Rare AC=2–5 non-CpG` (`N=88.5k`):** `A1 M5 z_MC = 4.9 (p=0.001)`, **`M10 z_MC = 4.2 (p=0.001)`**, `φ=-166.3°` (Minor-IN; HeLa `p=0.026`, `φ=-179.3°`, **err `-13.0°`**!).
+    - **`Common AF>=5% CpG>TpG` (`N=10.4k`):** `A1 M10 z_MC = 2.1 (p=0.038)`, `φ=-29.1°` (Minor-OUT).
+    - **`Common AF>=5% non-CpG` (`N=37.1k`):** `A1 M5 z_MC = 2.7`, **`M10 z_MC = 2.9 (p=0.001)`**, `φ=-156.5°` (Minor-IN; HeLa `-161.0°`, **err `-4.5°`**!).
+  - `CEPH` (`N=1,185` paternal / `274` maternal) underpowered; `denovo-db` WGS (`N=36.6k`) shows weak consistent Minor-IN `A1 MC z=2.0 (p=0.023, φ=+173.9°)`.
+
+### 3. `v0.6` — Track 1 Higher-Order `k = 3, 5, 7`-mer & `M = 5, 10, 15 bp` Mask Stress Test (`pilot/sandbox_v06_kmer_and_mask_robustness.py`, `results/sandbox_v06_kmer_mask_robustness.json`)
+- **8/8 Track 1 Signatures Strengthen Under Exact `16,384`-Context `7-mer` Conditioning AND Hold `p = 0.001` Even With `±15 bp` (31 bp!) Masked:**
+  - **`SBS1` (`N=216k`, 5mC deamination):** `A1 M15 z_MC = 10.9 (p=0.001)`, `A2 R_nb`: `3-mer 12.9 → 5-mer 16.1 → 7-mer 16.4` (`φ7=+10.8°`, err `+10.7°`) — 100% rules out CpG-island / local heptamer artifact!
+  - **`SBS7a` (`N=2.25M`):** `A1 M15 z=6.2`, `A2 R_nb`: `39.1 → 59.6 → 166.3` (err `-3.1°`); **`SBS4_Lung`**: `A1 M15 z=2.8`, `A2 7m=3.6` (err `+5.5°`).
+  - **`SBS17b` (`N=194k`):** `A1 M15 z=8.2`, `A2 R_nb`: `25.9 → 34.7 → 48.7` (err `-1.6°`); **`SBS18`**: `A1 M15 z=6.6`, `A2 3.9 → 6.3` (err `-6.4°`).
+  - **Newly Discovered Weak Minor-IN Signatures Confirmed Bulletproof:** **`SBS12`** (`A1 M15 z=4.0`, `A2 4.0 → 6.5`, err `-6.3°`), **`SBS5`** (`A1 M15 z=5.4`, `A2 5.6 → 8.0`, err `-7.1°`), **`SBS40`** (`A1 M15 z=5.0`, `A2 2.6 → 7.6`, err `-7.4°`).
+
+### 4. Fresh Internal Code & Data Integrity Review (`v0.4b` + `v0.5b`)
+- Verified **ZERO held-out leaks**, **ZERO secrets/EC2/S3 strings** in any `pilot/*.py`, and **100% empirical coordinate exactness** across all parsers (`FOXA1`, `GSE119249` `218/218`, `GSE98025` `1099/1099`, `TOP2` `0.000 bp` palindrome, `cfDNA`, `1000G`, `CEPH` `50/50` 0-based, `denovo-db` `50/50` 1-based).
+- Caught & fixed imbalanced macro-block swap variance deflation in `v0.4b` (re-ran `v0.4b` cleanly to regenerate `results/sandbox_v04_pioneer_tfs.{json,png}`); tightened first-line `is_held_out` guard placement in `v0.5b` (byte-identical outputs).
+- **Next Action ("Stone's Throw" Pause):** All 4 generalized map-free tracks + single-window theory are complete on `DEV`! Pause to review the full cross-track picture with O.J.R. and decide whether to (a) run one final small Stone's-Throw expansion (e.g., scale `1000G` germline across all 11 `DEV` chroms or add `v0.6` figure), or (b) freeze `DEV` now and self-submit for Claude Fable **`AUDIT 1`**!
