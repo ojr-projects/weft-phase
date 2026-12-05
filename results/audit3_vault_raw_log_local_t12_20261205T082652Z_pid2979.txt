@@ -1,0 +1,90 @@
+=== STEER 36/39 PROVENANCE HEADER (machine=local | split=VAULT_FINAL | started=2026-12-05T08:26:52Z) ===
+GIT_HEAD=88bf5a5b2f42c28d2bbf57f6d29c1acb2a40d1ce | GIT_CLEAN=True | DIRTY=[]
+LOCK_FILE_SHA256=eab2d7cc667fe91aaf0ff104d5e87331a316ebd69d2f76d97b1a5b22dde0d1e5
+CLI_ARGV=['pilot/audit3_vault_runner.py', '--confirm-vault-unseal', '--expected-head', '88bf5a5b2f42c28d2bbf57f6d29c1acb2a40d1ce', '--tracks', '1,2', '--machine', 'local']
+INTERPRETER_FLAGS={"cwd": "/home/oliver/code/weft-phase", "dont_write_bytecode": 0, "ignore_environment": 0, "isolated": 0, "optimize": 1}
+TOOL_VERSIONS={"matplotlib": "3.11.2", "numpy": "2.5.5", "pyBigWig": "0.3.30", "pyliftover": "0.4.1", "python": "3.12.16", "scipy": "1.18.1", "tabix": "tabix (htslib) 1.24"}
+SCRIPT  sha256=e19f7b03b3b9264d62ab65578250e2de11d0563813c6d42fc5e6c69bccb47130  bytes=53022  path=pilot/audit3_vault_core.py
+SCRIPT  sha256=b2bb1091bd46d42da2e50a7cd665a77a4aeff0dcc2c72eaaef029508f98296a9  bytes=92700  path=pilot/audit3_vault_runner.py
+SCRIPT  sha256=da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4  bytes=47191  path=pilot/cp0_g03_dyads_and_acf.py
+SCRIPT  sha256=9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca  bytes=22133  path=pilot/cp0_g03_human_somatic_and_splits.py
+SCRIPT  sha256=35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab  bytes=17684  path=pilot/cp1_g10_positive_control.py
+SCRIPT  sha256=a0f0ddda4d80b525d46ed9724608e0972bc47b510a134d6c245b70e3033f1ee2  bytes=31614  path=pilot/cp1_g1a_claimA_somatic.py
+SCRIPT  sha256=241815ccb33af4bbdd9f7890e9724ddff8936c949ddece56bb1b5aa8e324f4be  bytes=28457  path=pilot/cp1_g1a_steer19_and_kmer_diag.py
+SCRIPT  sha256=4eb506ac718d353efd8b84f46cf08c6efa50bdc3dd5d4e88389fe123fee02d2a  bytes=24000  path=pilot/dsp_core.py
+SCRIPT  sha256=3b1a78043d129e14497ec7a221ba43697fa121082903aa7b39f5a6b9f1aaaba3  bytes=38113  path=pilot/sandbox_phase_mc.py
+SCRIPT  sha256=65a7a0092016b43722ff45d673cb3abaea5ca47ae104fa546c347e7c419ed325  bytes=57836  path=pilot/sandbox_v01_pancancer_atlas.py
+SCRIPT  sha256=dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d  bytes=52605  path=pilot/sandbox_v03_retroviral_causal.py
+=== END PROVENANCE HEADER ===
+
+1. Fitting universal MOUSE DEV templates at radii [5.0, 12.0, 15.0]...
+   Mouse universal DEV template (M=5 bp): phi_WW=-179.77286298446217°, lambda_ww=0.1426, lambda_12=0.3243 (2.27x)
+   Mouse universal DEV template (M=12 bp): phi_WW=-179.8511270332878°, lambda_ww=0.2413, lambda_12=0.4466 (1.85x)
+   Mouse universal DEV template (M=15 bp): phi_WW=-179.84386429148506°, lambda_ww=0.2098, lambda_12=0.4245 (2.02x)
+2. Loading hg38 VAULT_FINAL sequences, whole-147bp masks, LiftOver, & VAULT_FINAL (-1 bp) HeLa dyads...
+   VAULT_FINAL whole-147bp-masked dyads: 612,876 / 612,876
+   FastChainLiftOverSplit parity (chr20): 458/458 exact, py_only=0, fast_only=0
+
+=== TRACK 1 (VAULT_FINAL): 6 Carried-Forward Pan-Cancer Arms ===
+   Lookup built: PCAWG entries=148,521, nonPCAWG entries=97,442 (skipped 145 PCAWG overlaps)
+   PCAWG VAULT_FINAL streamed in 33.0s (3,472,876 assigned SNVs)
+   nonPCAWG VAULT_FINAL streamed in 19.4s (5,096,673 assigned SNVs)
+   VAULT_FINAL HeLa dyads WW-SS phi(f0) = -179.80666609084108°
+   [SBS7a     ] N=1,734,592 (A2=483,604) | A1 z= 6.9 φ=  +2.1° (p=0.001) | A2 amp=0.1616 R_nb= 43.7 Δ_lo=+1.0032 p=0.001 φ=  +1.7° A_rot_lo=+0.898
+   [SBS7d     ] N= 25,350 (A2= 7,022) | A1 z= 5.1 φ=  +9.8° (p=0.001) | A2 amp=0.2164 R_nb= 25.2 Δ_lo=+1.0361 p=0.001 φ=  -2.6° A_rot_lo=+1.054
+   [SBS17a    ] N= 51,791 (A2=15,282) | A1 z= 8.0 φ=-179.4° (p=0.001) | A2 amp=0.3778 R_nb= 36.8 Δ_lo=+3.9812 p=0.001 φ=+178.8° A_rot_lo=+2.025
+   [SBS17b    ] N=151,481 (A2=43,507) | A1 z= 8.3 φ=+179.8° (p=0.001) | A2 amp=0.3848 R_nb= 35.9 Δ_lo=+4.2638 p=0.001 φ=+180.0° A_rot_lo=+2.075
+   [SBS1      ] N=163,704 (A2=48,354) | A1 z= 7.8 φ=  +1.7° (p=0.001) | A2 amp=0.0859 R_nb= 13.9 Δ_lo=+0.1848 p=0.001 φ=  +6.5° A_rot_lo=+0.404
+   [SBS7c     ] N= 45,809 (A2=11,664) | A1 z= 4.6 φ=  +1.4° (p=0.001) | A2 amp=0.0776 R_nb=  4.9 Δ_lo=+0.0107 p=0.001 φ= +11.6° A_rot_lo=+0.298
+
+=== TRACK 2 (VAULT_FINAL): PFV WT vs Naked (+ SHL ±3.5) & MLV_K562_WT ===
+   [PFV_Cellular_WT_hg38      ] N_thin= 17,756 | A1 M12 z=18.7 R_nb= 3.7 p=0.001 φ=+175.7° | A2 n=  6,497 amp=0.3053 R_nb=  8.9 Δ_lo=+1.9373 p=0.001 φ=+179.2° SHL3.5=+2.160
+   [PFV_InVitro_NakedDNA_hg38 ] N_thin=262,157 | A1 M12 z= 1.0 R_nb= 1.5 p=0.269 φ= +30.9° | A2 n= 98,256 amp=0.0083 R_nb=  0.5 Δ_lo=-0.0205 p=0.254 φ=+166.2° SHL3.5=-0.058
+   [MLV_K562_WT               ] N_thin= 13,386 | A1 M12 z= 7.8 R_nb= 3.2 p=0.001 φ=+179.9° | A2 n=  5,606 amp=0.2161 R_nb= 11.6 Δ_lo=+0.8488 p=0.001 φ=-174.8° SHL3.5=+0.778
+   [DIRECT PFV WT vs NAKED] A1 diff=+0.4353 CI=[0.39925, 0.46741] p=0.001 | A2 A_rot_diff=+1.7030 CI=[1.4958, 1.9211] p=0.001 | SHL3.5 diff=+2.218 CI=[1.8603, 2.5972]
+
+--- STEER 31/36/39 FINAL PROVENANCE (local | VAULT_FINAL | started=2026-12-05T08:26:52Z | finished=2026-12-05T08:33:42Z) ---
+GIT_HEAD=88bf5a5b2f42c28d2bbf57f6d29c1acb2a40d1ce | GIT_CLEAN=True | DIRTY=[]
+LOCK_FILE_SHA256=eab2d7cc667fe91aaf0ff104d5e87331a316ebd69d2f76d97b1a5b22dde0d1e5
+INTERPRETER_FLAGS={"cwd": "/home/oliver/code/weft-phase", "dont_write_bytecode": 0, "ignore_environment": 0, "isolated": 0, "optimize": 1}
+TOOL_VERSIONS={"matplotlib": "3.11.2", "numpy": "2.5.5", "pyBigWig": "0.3.30", "pyliftover": "0.4.1", "python": "3.12.16", "scipy": "1.18.1", "tabix": "tabix (htslib) 1.24"}
+SCRIPT  sha256=e19f7b03b3b9264d62ab65578250e2de11d0563813c6d42fc5e6c69bccb47130  bytes=53022  path=pilot/audit3_vault_core.py
+SCRIPT  sha256=b2bb1091bd46d42da2e50a7cd665a77a4aeff0dcc2c72eaaef029508f98296a9  bytes=92700  path=pilot/audit3_vault_runner.py
+SCRIPT  sha256=da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4  bytes=47191  path=pilot/cp0_g03_dyads_and_acf.py
+SCRIPT  sha256=9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca  bytes=22133  path=pilot/cp0_g03_human_somatic_and_splits.py
+SCRIPT  sha256=35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab  bytes=17684  path=pilot/cp1_g10_positive_control.py
+SCRIPT  sha256=a0f0ddda4d80b525d46ed9724608e0972bc47b510a134d6c245b70e3033f1ee2  bytes=31614  path=pilot/cp1_g1a_claimA_somatic.py
+SCRIPT  sha256=241815ccb33af4bbdd9f7890e9724ddff8936c949ddece56bb1b5aa8e324f4be  bytes=28457  path=pilot/cp1_g1a_steer19_and_kmer_diag.py
+SCRIPT  sha256=4eb506ac718d353efd8b84f46cf08c6efa50bdc3dd5d4e88389fe123fee02d2a  bytes=24000  path=pilot/dsp_core.py
+SCRIPT  sha256=3b1a78043d129e14497ec7a221ba43697fa121082903aa7b39f5a6b9f1aaaba3  bytes=38113  path=pilot/sandbox_phase_mc.py
+SCRIPT  sha256=65a7a0092016b43722ff45d673cb3abaea5ca47ae104fa546c347e7c419ed325  bytes=57836  path=pilot/sandbox_v01_pancancer_atlas.py
+SCRIPT  sha256=dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d  bytes=52605  path=pilot/sandbox_v03_retroviral_causal.py
+INPUT   sha256=5c0598e500ceb5a78c73086929e8ef993aec309bcafb595139b53d440b125a1d  bytes=227698  role=liftover_chain_hg19_to_hg38  hashed_before=2026-12-05T08:27:50Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/ref/hg19ToHg38.over.chain.gz
+INPUT   sha256=f9f292039e36ff5088317e289b3d8193d29035a86d1f0e8941eea06ea393700c  decomp_sha256=d08d225f224a775d760458b353367d707674d105d13c48411a6c56f34225659c  bytes=7969055  role=mask_umap_k50  hashed_before=2026-12-05T08:27:39Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/ref/hg38_k50.umap.bed.gz
+INPUT   sha256=cd8a0d52fcdd254333572e1fd05ce9dea6a5b20396df188d917baae1967c4d3b  decomp_sha256=33cfc4d5b4b40054a676778ba0d2ab2589543ec3a297a75017fdc836ac329e6d  bytes=29804554  role=mask_trf  hashed_before=2026-12-05T08:27:40Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/ref/hg38_simpleRepeat.txt.gz
+INPUT   sha256=37daa3438e45d5604ae7f4df8413a5501d2ac903479140331add65a2364bc93f  bytes=431933789  role=mouse_dev_reference_fasta  hashed_before=2026-12-05T08:26:52Z  chroms=[]  path=data/ref/mm9_dev.fa.gz
+INPUT   sha256=c1dd87068c254eb53d944f71e51d1311964fce8de24d6fc0effc9c61c01527d4  bytes=983659424  role=reference_fasta_hg38  hashed_before=2026-12-05T08:27:20Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/shared/hg38.fa.gz
+INPUT   sha256=db60e6aa7ac175f8f5465cd01b48b550e67e1fb0fd828608d8343481867bb276  decomp_sha256=c7935a24ce1a1ac2762a91a0f77c2c673193580cc74cbe8d5b0c6ecfa0c4769a  bytes=155633856  role=mask_rmsk  hashed_before=2026-12-05T08:27:39Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/shared/hg38_rmsk.txt.gz
+INPUT   sha256=38a5bb23ecfb19695b0ed606cfaba640770794fdf799b512877311b9b557e540  bytes=227361275  role=track1_nonpcawg_simple  hashed_before=2026-12-05T08:28:43Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/shared/nonpcawg/WGS_Other.20180413.simple.gz
+INPUT   sha256=8dcb1f15d0cee88ab892656063883c0173da5afe95094ee1a55405ac7aea6fc7  bytes=319827  role=track1_nonpcawg_exposures  hashed_before=2026-12-05T08:27:50Z  chroms=[]  path=data/shared/nonpcawg/nonPCAWG_WGS_sigProfiler_SBS_signatures_in_samples_2018_04_13.csv
+INPUT   sha256=511dc55b3afa7038eec76f694242ee9ae35f007cb4433dfbbd0c59a47bb04e40  bytes=60316  role=track1_nonpcawg_sig_matrix  hashed_before=2026-12-05T08:27:50Z  chroms=[]  path=data/shared/nonpcawg/sigProfiler_SBS_signatures_2019_05_22.csv
+INPUT   sha256=4c4939f000611b59d69d15e9df0e6de4674e0bacf15d0ae134a48809e4e924e1  bytes=49756159  role=track1_pcawg_sig_probs  hashed_before=2026-12-05T08:27:50Z  chroms=[]  path=data/shared/pcawg/SigProfilier_PCAWG_WGS_probabilities_SBS.csv
+INPUT   sha256=64727fff8463e04385e92e9c5f175ba0b1ed3022d5b31d0b079a4a38a71710bd  bytes=925418964  role=track1_pcawg_maf  hashed_before=2026-12-05T08:28:10Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/shared/pcawg/final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz
+INPUT   sha256=ac73947d38df63ccb00724520a5c31d880c1ca423702ca7ccb7e6c2182a362d9  bytes=948731419  role=reference_fasta_hg19  hashed_before=2026-12-05T08:27:50Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/shared/pcawg/hg19.fa.gz
+INPUT   sha256=0dc9871196e5c4587b2b562d94e1c62305adc2daf7f9439a7ad759f17bec7572  bytes=1486947  role=track1_pcawg_sample_sheet  hashed_before=2026-12-05T08:27:50Z  chroms=[]  path=data/shared/pcawg/pcawg_sample_sheet.tsv
+INPUT   sha256=23e5fbb23b60d2199eafbafb5728e205be18d1841aae13518e3b65686d84e22b  bytes=3668598  role=staged_vault_final_dyads  hashed_before=2026-12-05T08:27:49Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/staged/human_gse296340_interphase_vault_dyads_shiftm1.tsv.gz
+INPUT   sha256=b20659770261ac1d13a1f4197a4f98b8e56a90469990d644db73e9b954e9ca2d  bytes=3230936  role=mouse_dev_template_ctrls  hashed_before=2026-12-05T08:26:52Z  chroms=[]  path=data/staged/mouse_gse82127_chem_dev_matched_ctrls.tsv.gz
+INPUT   sha256=0b4d282e853add215ff86be1aefe6abb282a2ea409038c98c50392b32fb3e561  bytes=5130740  role=mouse_dev_template_dyads  hashed_before=2026-12-05T08:26:52Z  chroms=[]  path=data/staged/mouse_gse82127_chem_dev_matched_dyads.tsv.gz
+INPUT   sha256=cc5ec9099b36529324d01b0af870007a080638fc0628969205bde8e864e23a69  bytes=67541332  role=track2_pfv_2bp  hashed_before=2026-12-05T08:32:12Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584468_PFV_invitro_BfaI_Sept2015_hg38_2bp.bed.gz
+INPUT   sha256=d75340e713b5428a756dc6d94c8f96a1db00d3b18ad0b08d16867095c054ee12  bytes=1249831  role=track2_pfv_2bp  hashed_before=2026-12-05T08:31:55Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584469_PFV_4comp_WT_HT1080_Feb2016_hg38_2bp.bed.gz
+INPUT   sha256=f42d687eff30b5b0f53759f0cd541002cf7e1c08f3d344129dd96b20de43eec6  bytes=649154  role=track2_pfv_2bp  hashed_before=2026-12-05T08:31:55Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584471_PFV_4comp_WT_MRC5_July2016_PL7_2bp_hg38.bed.gz
+INPUT   sha256=0bb5fcb7576408c9ed751cf6e514c2a8df3807ffc48010f7ff875dbb4fe8b7cc  bytes=323842  role=track2_pfv_2bp  hashed_before=2026-12-05T08:31:55Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584473_PFV_4comp_WT_293T_July2016_PL5_2bp_hg38.bed.gz
+INPUT   sha256=e4c9ec38bcad597c08cb52f0c4adfb96c99a50ee110992081c3558962341e8cc  bytes=502936  role=track2_pfv_2bp  hashed_before=2026-12-05T08:31:55Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584475_PFV_4comp_WT_HepG2_July2016_PL9_2bp_hg38.bed.gz
+INPUT   sha256=763ab524025b546f1b5d70c232d14a7590abf1554c6c53f38be2822c5727b7f0  bytes=952091  role=track2_pfv_2bp  hashed_before=2026-12-05T08:31:55Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584477_PFV_2comp_WT_HT1080_PL1_PL3_PL4_PL14_P1_P7_SeptOct2015_hg38_2bp.bed.gz
+INPUT   sha256=a234deeb4e098e70ff3743848dafbc7f1841d6ec4655d6bd291c3386de89a2e5  bytes=98410  role=track2_pfv_2bp  hashed_before=2026-12-05T08:31:55Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/gse97973/GSM2584479_PFV_2comp_WT_MRC5_July2016_PL1_PL13_combined_2bp_hg38.bed.gz
+INPUT   sha256=e899ee57c03215c420b6b7f91a53d64f0328cc4da807290f99601b4172e2d2b7  bytes=20800881  role=track2_mlv_4bp  hashed_before=2026-12-05T08:32:47Z  chroms=['chr10', 'chr16', 'chr2', 'chr20', 'chr8']  path=data/tracks/track2_integrations/mlv_k562_LaFave_et_al.bed
+OUTPUT  sha256=a4f463c78995715a53d4ce65a809cf1386ba31c8a055cdfb79d2ccd78d12dc27  bytes=13899  role=audit3_manifest_local_t12_20261205T082652Z_pid2979  path=results/audit3_vault_manifest_local_t12_20261205T082652Z_pid2979.json
+OUTPUT  sha256=2438da0b4eaf829d37edec1d20e4e9534a2c90f95a92090d983b10f328ecd590  bytes=43232  role=audit3_track1_json  path=results/audit3_vault_track1.json
+OUTPUT  sha256=9d8d94b807eab6075f8f38267537493ff04ae37f679378c134b99f0db1960236  bytes=20376  role=audit3_track2_json  path=results/audit3_vault_track2.json
+--- END STEER 31/36 FINAL PROVENANCE ---
+=== FINISHED tracks=[1, 2] on local in 410.5s | manifest_sha256=a4f463c78995715a53d4ce65a809cf1386ba31c8a055cdfb79d2ccd78d12dc27 ===
