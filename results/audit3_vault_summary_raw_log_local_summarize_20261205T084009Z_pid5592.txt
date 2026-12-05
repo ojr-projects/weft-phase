@@ -1,0 +1,49 @@
+=== STEER 36/39 PROVENANCE HEADER (machine=local | split=VAULT_FINAL | started=2026-12-05T08:40:09Z) ===
+GIT_HEAD=f895e68fd955a0ba0129717ef2ce7bde18af3fad | GIT_CLEAN=True | DIRTY=[]
+LOCK_FILE_SHA256=eab2d7cc667fe91aaf0ff104d5e87331a316ebd69d2f76d97b1a5b22dde0d1e5
+CLI_ARGV=['pilot/audit3_vault_runner.py', '--confirm-vault-unseal', '--expected-head', 'f895e68fd955a0ba0129717ef2ce7bde18af3fad', '--summarize', '--machine', 'local']
+INTERPRETER_FLAGS={"cwd": "/home/oliver/code/weft-phase", "dont_write_bytecode": 0, "ignore_environment": 0, "isolated": 0, "optimize": 1}
+TOOL_VERSIONS={"matplotlib": "3.11.2", "numpy": "2.5.5", "pyBigWig": "0.3.30", "pyliftover": "0.4.1", "python": "3.12.16", "scipy": "1.18.1", "tabix": "tabix (htslib) 1.24"}
+SCRIPT  sha256=e19f7b03b3b9264d62ab65578250e2de11d0563813c6d42fc5e6c69bccb47130  bytes=53022  path=pilot/audit3_vault_core.py
+SCRIPT  sha256=b2bb1091bd46d42da2e50a7cd665a77a4aeff0dcc2c72eaaef029508f98296a9  bytes=92700  path=pilot/audit3_vault_runner.py
+SCRIPT  sha256=da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4  bytes=47191  path=pilot/cp0_g03_dyads_and_acf.py
+SCRIPT  sha256=9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca  bytes=22133  path=pilot/cp0_g03_human_somatic_and_splits.py
+SCRIPT  sha256=35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab  bytes=17684  path=pilot/cp1_g10_positive_control.py
+SCRIPT  sha256=a0f0ddda4d80b525d46ed9724608e0972bc47b510a134d6c245b70e3033f1ee2  bytes=31614  path=pilot/cp1_g1a_claimA_somatic.py
+SCRIPT  sha256=241815ccb33af4bbdd9f7890e9724ddff8936c949ddece56bb1b5aa8e324f4be  bytes=28457  path=pilot/cp1_g1a_steer19_and_kmer_diag.py
+SCRIPT  sha256=4eb506ac718d353efd8b84f46cf08c6efa50bdc3dd5d4e88389fe123fee02d2a  bytes=24000  path=pilot/dsp_core.py
+SCRIPT  sha256=3b1a78043d129e14497ec7a221ba43697fa121082903aa7b39f5a6b9f1aaaba3  bytes=38113  path=pilot/sandbox_phase_mc.py
+SCRIPT  sha256=65a7a0092016b43722ff45d673cb3abaea5ca47ae104fa546c347e7c419ed325  bytes=57836  path=pilot/sandbox_v01_pancancer_atlas.py
+SCRIPT  sha256=dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d  bytes=52605  path=pilot/sandbox_v03_retroviral_causal.py
+=== END PROVENANCE HEADER ===
+
+
+--- STEER 31/36/39 FINAL PROVENANCE (local | VAULT_FINAL | started=2026-12-05T08:40:09Z | finished=2026-12-05T08:40:09Z) ---
+GIT_HEAD=f895e68fd955a0ba0129717ef2ce7bde18af3fad | GIT_CLEAN=True | DIRTY=[]
+LOCK_FILE_SHA256=eab2d7cc667fe91aaf0ff104d5e87331a316ebd69d2f76d97b1a5b22dde0d1e5
+INTERPRETER_FLAGS={"cwd": "/home/oliver/code/weft-phase", "dont_write_bytecode": 0, "ignore_environment": 0, "isolated": 0, "optimize": 1}
+TOOL_VERSIONS={"matplotlib": "3.11.2", "numpy": "2.5.5", "pyBigWig": "0.3.30", "pyliftover": "0.4.1", "python": "3.12.16", "scipy": "1.18.1", "tabix": "tabix (htslib) 1.24"}
+SCRIPT  sha256=e19f7b03b3b9264d62ab65578250e2de11d0563813c6d42fc5e6c69bccb47130  bytes=53022  path=pilot/audit3_vault_core.py
+SCRIPT  sha256=b2bb1091bd46d42da2e50a7cd665a77a4aeff0dcc2c72eaaef029508f98296a9  bytes=92700  path=pilot/audit3_vault_runner.py
+SCRIPT  sha256=da6d7c7f3d586419a7107a493e7aba3955d70af916306abdba41ed715acf73c4  bytes=47191  path=pilot/cp0_g03_dyads_and_acf.py
+SCRIPT  sha256=9caaa51f99acd609a74158fc088124d99f424254f64e3667351dfe94d87d2aca  bytes=22133  path=pilot/cp0_g03_human_somatic_and_splits.py
+SCRIPT  sha256=35ec76d79829b8bd22d56cfab1a6641a7615c15546238eed3ea712a1728728ab  bytes=17684  path=pilot/cp1_g10_positive_control.py
+SCRIPT  sha256=a0f0ddda4d80b525d46ed9724608e0972bc47b510a134d6c245b70e3033f1ee2  bytes=31614  path=pilot/cp1_g1a_claimA_somatic.py
+SCRIPT  sha256=241815ccb33af4bbdd9f7890e9724ddff8936c949ddece56bb1b5aa8e324f4be  bytes=28457  path=pilot/cp1_g1a_steer19_and_kmer_diag.py
+SCRIPT  sha256=4eb506ac718d353efd8b84f46cf08c6efa50bdc3dd5d4e88389fe123fee02d2a  bytes=24000  path=pilot/dsp_core.py
+SCRIPT  sha256=3b1a78043d129e14497ec7a221ba43697fa121082903aa7b39f5a6b9f1aaaba3  bytes=38113  path=pilot/sandbox_phase_mc.py
+SCRIPT  sha256=65a7a0092016b43722ff45d673cb3abaea5ca47ae104fa546c347e7c419ed325  bytes=57836  path=pilot/sandbox_v01_pancancer_atlas.py
+SCRIPT  sha256=dead5bfa4d2854fcc1f1ad0e5b6153e352baadc19df97795ecd2c15833261a9d  bytes=52605  path=pilot/sandbox_v03_retroviral_causal.py
+INPUT   sha256=e570c67ad7b5182aa4270b502c715a0cf4b024687289d6d2b6ed8d82981b4787  bytes=20872  role=valdev_descriptive_ref  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/audit2_valdev_summary.json
+INPUT   sha256=2438da0b4eaf829d37edec1d20e4e9534a2c90f95a92090d983b10f328ecd590  bytes=43232  role=vault_track1_json  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/audit3_vault_track1.json
+INPUT   sha256=9d8d94b807eab6075f8f38267537493ff04ae37f679378c134b99f0db1960236  bytes=20376  role=vault_track2_json  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/audit3_vault_track2.json
+INPUT   sha256=b7dba1fe12928e40fde0f493767d207dd2cfe89fad489a30836bf7f7d7feb54f  bytes=40730  role=vault_track4_json  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/audit3_vault_track4.json
+INPUT   sha256=aabe824a1d0b547bb94110ddcb3d2602efe5b4ac6e1e93ce935319290b604b4c  bytes=151526  role=dev_ref_track1  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/sandbox_v01_pancancer_atlas.json
+INPUT   sha256=08604cd10084325cab61ee73cc22e3493da2d856abc444f378004ecd8e80b7c5  bytes=75639  role=dev_ref_track2  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/sandbox_v03_retroviral_causal.json
+INPUT   sha256=bce0f53a7e1667f33a1b7758624325221ee854e4459e1c94f33c4ab593d54a71  bytes=80912  role=dev_ref_track4  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/sandbox_v05_track4_atlas.json
+INPUT   sha256=fb7c12419e0005b1c85418e6fd28b265fff9c1905f5c743ee44958043a7aa802  bytes=14651  role=dev_ref_1000g  hashed_before=2026-12-05T08:40:09Z  chroms=[]  path=results/sandbox_v05c_germline_1kgp.json
+OUTPUT  sha256=7e2c52434a0b6f044e5401b019ba0e96dac3ff3dd961ce6457256490745aac58  bytes=13419  role=audit3_vault_summary_json  path=results/audit3_vault_summary.json
+--- END STEER 31/36 FINAL PROVENANCE ---
+
+=== AUDIT 3 VAULT_FINAL SUMMARY WRITTEN -> audit3_vault_summary.json (sha256=7e2c52434a0b6f044e5401b019ba0e96dac3ff3dd961ce6457256490745aac58) ===
+Tier-1 A2: 10/10 | Tier-2 A2 (SBS7c): 1/1 | SHL3.5: True | Germline A1-only: True | +2 cfDNA donors: 2/2
