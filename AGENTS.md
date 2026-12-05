@@ -49,7 +49,8 @@ You are the **Implementer (Gemini Neon)**. External deep statistical/scientific 
 
 ## 5. Shell & Git Hygiene (`docs/DEV_INSIGHTS.md` §5.6–5.8)
 - Never run `pkill -f` / `kill $(pgrep -f ...)` when the pattern matches its own command line; list PIDs with `[p]attern` first.
-- Never `git commit -a`. Verify no staged blob exceeds `50 MB` before pushing. Run `sudo fstrim -v /` after deleting multi-GB local scratch.
+- **Never `git commit -a`.** Stage explicit file paths only (`git add -- <paths>`).
+- **Mandatory Continuous Push:** Run `git push origin main` **immediately after EVERY commit** (do NOT leave committed milestones unpushed locally waiting for O.J.R. to nudge you!). Before pushing, verify no staged blob exceeds `50 MB` and no `.pem`/`.key`/`.env` secret is tracked. Run `sudo fstrim -v /` after deleting multi-GB local scratch.
 
 ## 6. End-of-Track Deliverables
 - **If Killed at `CP1`:** Write a clean, honest 1-page `KILL_REPORT.md` documenting the exact falsification gate and stop.
