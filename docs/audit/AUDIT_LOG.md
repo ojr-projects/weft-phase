@@ -1311,3 +1311,115 @@ I will check each of these at the `AUDIT 3` audit. A breach of any one voids the
 - Open `[WORDING]`: 30, 41.
 - `VAL_DEV`: executed. `VAULT_FINAL`: sealed, cleared for a single run on O.J.R.'s authorisation.
 - Next audit: `AUDIT 3` (`VAULT_FINAL` results), beginning with the five run conditions.
+
+---
+
+## Pass 13 — `AUDIT 3` (`VAULT_FINAL`) single-shot run; Steer 41 (2026-12-05)
+
+**Verdict.** `AUDIT 3` is **accepted**. All five Pass 12 run conditions hold on the committed evidence. I recomputed every verdict from the three track JSONs and all four tallies stand: Tier 1 `10/10`, Tier 2 `SBS7c` `1/1` and `SHL ±3.5` PASS, the separate 1000G `A1`-only arm PASS, and the two extra cfDNA donors `2/2`. Under the registered rule, `10/10` is full confirmation of the Tier-1 slate. Steer 41 (a)–(d) is closed. One new `[WORDING]` steer (42) governs how these results are written up. The builder is cleared to start pre-release closure of Steers 26 and 30 and to draft the Release Trio; the release itself is not cleared until a further pass closes Steers 26, 30 and 42.
+
+### Scope declaration
+
+- Audited range: `859bfae..eb6ae29` (`eac1f29` → `88bf5a5` → `b769ee8` → `f895e68` → `eb6ae29`).
+- Read in full: `docs/audit/HANDOFF_AUDIT_3.md`; all four raw logs; `results/audit3_vault_summary.json`; `docs/audit/ec2_prehash_20261204_raw_log.txt`; the `LAB_NOTEBOOK.md` and `AUDIT_STATE.md` diffs (Entries 9–10); the `AGENTS.md` diff in `b769ee8`; the three Stipulation-S1 figures.
+- Read by script (selected fields, not every line): `results/audit3_vault_track1.json`, `track2.json`, `track4.json`, `audit3_vault_dyads_qc.json`, both manifests, `splits/AUDIT3_LOCK.json`.
+- Read in part: `pilot/audit3_vault_core.py` (git snapshot, provenance printing, refusal list); `docs/AUDIT3_PREREGISTRATION.md` (claim-wording lines only).
+- Not read: the plot curves and spectra arrays inside the track JSONs; `pilot/audit3_plot_figures.py`; `pilot/audit3_vault_runner.py` (unchanged since Pass 12); any `VAULT_FINAL` event data or the staged dyad table contents (hash only); the EC2 instance and the S3 archive (not reachable).
+- I ran no pipeline script and computed nothing on held-out event data. All numbers below come from committed JSONs and logs.
+- No agents were used this pass.
+
+### Run conditions (Pass 12)
+
+| # | Condition | Result |
+|---|---|---|
+| 1 | Authorisation names the 40-char commit; `pilot/` == `48caec5`; lock hash `eab2d7cc…` | Met. Staging log shows `--expected-head eac1f29c7ace…` and `GIT_HEAD` equal to it. `git diff 48caec5..HEAD -- pilot/` and `git diff 797d948..HEAD -- splits/` are empty. Lock file sha256 recomputed = `eab2d7cc…`. The authorisation itself is attested by the handoff, notebook Entry 10 and O.J.R.'s Pass 13 request; there is no separate signed record. |
+| 2 | Every log header: lock hash, `GIT_CLEAN=True`, `optimize: 1`; `splits/` unchanged | Met for all four headers. See Finding 1 on the end-of-run line. |
+| 3 | Exactly four invocations | Met on the evidence available. One log per step: staging (`aws_ec2`, at `eac1f29`, 65.0 s), `--tracks 4` (`aws_ec2`, at `88bf5a5`, 600.8 s), `--tracks 1,2` (`local`, at `88bf5a5`, 410.5 s), `--summarize` (`local`, at `f895e68`). |
+| 4 | No refusal, crash or re-run | No evidence of any. No extra log, manifest or output on disk or in git; reflog linear, no amends; log timestamps and commit times tile without a gap large enough for a second full run. EC2-side attempts cannot be checked after the instance was terminated (inference from timestamps only). |
+| 5 | Logs, manifests, outputs unedited; Track 2 manifest = 7 PFV + 1 MLV | Met. Each output was committed once and never touched again. sha256 of every committed JSON and manifest equals the hash printed in its run log, and the summarize log's input hashes equal the committed track JSONs. The Track 2 log lists exactly the seven locked PFV files and the MLV file. |
+
+- Frozen files: `git diff --diff-filter=MDR 0cce49b..HEAD -- pilot results splits` is empty.
+- Every `INPUT` line in all four logs matches the lock (three masks match by decompressed hash, as designed; the raw gzip hashes of `hg38_rmsk` and `hg38_simpleRepeat` differ between the two machines). Every lock entry was used by some run.
+- Both track runs report `FastChainLiftOverSplit` parity `458/458` on chr20 and `612,876 / 612,876` dyads. Staged dyad table hash `23e5fbb2…` agrees across the QC JSON, both track logs and the local file. `WW-SS` phase at shift −1 is −179.81° (shift 0: 145.15°; shift −2: −144.78°).
+- My Pass 12 entry is intact (`AUDIT_LOG.md`: insertions only).
+
+### Verdict recomputation
+
+Each arm re-scored from the track JSONs against criteria (i)–(v) and the frozen `DEV` references. All match the summary JSON and the handoff table.
+
+| Arm | p | `R_nb` | `Δ_nb` lo95 | φ (Δφ vs DEV) | amp ratio | (iv) | Result |
+|---|---|---|---|---|---|---|---|
+| SBS7a | 0.001 | 43.66 | +1.003 | +1.74° (2.87°) | 0.964 | +0.898 | PASS |
+| SBS7d | 0.001 | 25.20 | +1.036 | −2.60° (3.78°) | 1.024 | +1.054 | PASS |
+| SBS17a | 0.001 | 36.81 | +3.981 | +178.75° (5.57°) | 1.052 | +2.025 | PASS |
+| SBS17b | 0.001 | 35.90 | +4.264 | +179.99° (1.36°) | 1.036 | +2.075 | PASS |
+| SBS1 | 0.001 | 13.87 | +0.185 | +6.49° (4.10°) | 1.116 | +0.404 | PASS |
+| PFV WT vs naked (paired) | 0.001 / swap 0.001 | 8.87 | +1.937 | +179.24° (4.22°) | 1.097 | `A_rot` diff lo +1.496; A1 diff lo +0.399; naked A1 fails gate | PASS |
+| MLV_K562_WT | 0.001 | 11.55 | +0.849 | −174.80° (9.56°) | 0.852 | +1.009 | PASS |
+| UV CPD cell vs naked (paired) | 0.001 / swap 0.001 | 72.71 | +0.173 | +3.09° (5.24°) | 1.030 | `A_rot` diff lo +0.462; A1 diff lo +0.121; naked A1 fails gate | PASS |
+| UV CPD GM12878 | 0.001 | 29.40 | +0.027 | −7.20° (1.64°) | 0.814 | +0.177 | PASS |
+| cfDNA IH02 | 0.001 | 12.23 | +0.161 | +1.16° (4.20°) | 0.819 | +0.362 | PASS |
+| SBS7c (Tier 2) | 0.001 | 4.93 | +0.011 | +11.56° (4.10°) | 0.843 | +0.298 | PASS |
+| cfDNA IH01 (+donor) | 0.001 | 10.64 | +0.416 | +4.72° (0.64°) | 1.310 | +0.619 | PASS |
+| cfDNA BH01 (+donor) | 0.001 | 21.62 | +0.542 | +1.72° (3.64°) | 1.446 | +0.693 | PASS |
+
+- A1 sign class equals A2 sign class on every arm; every cellular arm also passes the A1 joint gate (reported, not required).
+- `SHL ±3.5` docking contrast: +2.218, CI [1.860, 2.597] — PASS (`DEV` +2.673, `VAL_DEV` +2.094).
+- 1000G `A1`-only (rank-12, M = 5, chr16+chr20, 73,919 pairs): p = 0.001, `R_nb` 4.28, φ +167.18° (IN), `P*` 10.44 bp — PASS. HeLa `A2` overlay is null (`R_nb` 1.21, p = 0.333), as the claim boundary requires.
+- Tallies are kept separate in the handoff, notebook, `AUDIT_STATE.md` and figure titles.
+- Paired arms report the naked `A2` p, `R_nb`, amp and φ. Unpaired arms use "consistent with". The 1000G arm is described as sequence-level only.
+
+### Prior steer: Steer 41 `[WORDING]` — `VERIFIED_CLOSED`
+
+- (a) `docs/audit/ec2_prehash_20261204_raw_log.txt` is committed. Its nine hashes equal the lock and the hashes logged by the Track 4 run. File times (21:31–21:33) precede the lock commit (21:36). The log shows no commands or source URLs; that is recorded here, not re-raised.
+- (b) Draft safeguard run before `48caec5` is disclosed in notebook Entry 9.
+- (c) The docstring's non-existent test is noted in Entry 9.
+- (d) Handoff §3 states the instance was terminated at about 08:40 UTC after copy-back and an S3 archive. The archive is not auditable from the repo.
+
+### Findings
+
+1. **The end-of-run `GIT_CLEAN=True` line is not a second check.** `ProvenanceLedger` stores one git snapshot at start (`audit3_vault_core.py:363`) and prints it again in the final block. `AGENTS.md` was edited at 08:33:28, fourteen seconds before the local track run finished at 08:33:42, and committed as `b769ee8` three seconds after. The final block still says clean. The edit is documentation only and no code reads that file, so no result is affected; the startup check is real and did run. But the handoff's "`GIT_CLEAN=True`" should be read as "clean at start".
+2. **The naked UV CPD arm is not null on `A2`.** `p_FWER` 0.039, `p_f0` 0.023, `R_nb` 3.29, φ −175.95°, and `A_rot` on the registered 0° axis is −0.070 with CI [−0.108, −0.033]. Naked DNA shows a small, significant, opposite-phase periodicity around HeLa dyads (amp 0.012 against 0.078 in cells). The registered criterion only requires the naked `A1` gate to fail, which it does, and the handoff reports the numbers honestly. The summary JSON key `iv_paired_contrast_and_nak_null` could mislead a reader. The PFV naked arm is a clean null (`R_nb` 0.50, p = 0.254).
+3. **Every passing p-value is 0.001, the floor of a 1,000-draw null.** They are bounds, not estimates.
+4. **Two arms pass criterion (ii) narrowly.** `SBS7c` `Δ_nb` lo95 = +0.011; GM12878 = +0.027. Both pass every other criterion comfortably.
+5. **cfDNA amplitude varies by donor.** `amp_f0` is 0.076 (IH02), 0.122 (IH01), 0.134 (BH01): a 1.8-fold spread on the same chromosomes, with phases within 4° of each other. Three donors support "replicates per donor", not a population estimate.
+6. **1000G arm passes on the registered template only.** The rank-12 template passes; the `WW-SS` template on the same data does not (p = 0.057, `R_nb` 1.93). The A1 z-score fell from 4.88 on `DEV` to 3.55. The phase CI [143°, −168°] contains 180°.
+7. **The summary JSON carries a merged `physical_a2_pass_count: 11/11`.** That pools Tier 1 with `SBS7c`. The handoff does not quote it.
+8. **Minor.** The docs commit `b769ee8` sits between the stage and tracks commits; the registered plan had none there. Both track runs ran at `88bf5a5` as registered. In `fig_audit3_vault_germline_a1.png` the legend covers the top of the ON-band peak; in `fig_audit3_vault_replication.png` panel B several labels overlap.
+
+No finding changes a verdict.
+
+### New steer
+
+**Steer 42 `[WORDING]` — release wording for the `AUDIT 3` results.** In the Release Trio and any summary of `AUDIT 3`:
+
+- (a) State the naked UV CPD `A2` numbers and say plainly that the naked arm shows a weak opposite-phase signal; do not call it null. The claim stays "cellular far exceeds naked".
+- (b) Write passing p-values as `p ≤ 0.001 (1,000 draws)`.
+- (c) Keep the four tallies separate; do not quote `11/11`.
+- (d) For cfDNA, give the three per-donor amplitudes and say there is no donor-level inference at D = 3.
+- (e) For 1000G, report the `WW-SS` template result beside the rank-12 result and the `DEV` → `VAULT_FINAL` z-scores.
+- (f) Add one notebook line recording Finding 1: the final provenance block repeats the start snapshot, and `AGENTS.md` was edited during the local run.
+- (g) Fix the two figure-legibility points in Finding 8 only by re-running the committed plotting script from the committed JSONs, or leave the figures as they are and say so.
+
+### Sign-off
+
+- `AUDIT 3` accepted: Tier 1 `10/10` (full confirmation under the registered rule); Tier 2 `SBS7c` `1/1`; `SHL ±3.5` PASS; 1000G `A1`-only PASS (sequence-level claim only); extra cfDNA donors `2/2`.
+- `VAULT_FINAL` is spent. No further run on it is permitted.
+- Withdrawn arms stay withdrawn; nothing in this run reopens them.
+- Cleared: pre-release closure work on Steers 26 and 30, and drafting of the 3-Artifact Release Trio.
+- Not cleared: the release itself, until a pass verifies Steers 26, 30 and 42 against the release text.
+
+### Stipulation-S1 plot pointers for O.J.R.
+
+Alignment verdicts above rest on these plots; please inspect before treating any as final.
+
+- `results/fig_audit3_vault_curves.png` — panel A: SBS7a and SBS17b in antiphase, solid (`VAULT_FINAL`) on dashed (`DEV`). Panel B: PFV peaks at ±36.5 bp, flat red naked curve. Panel C: the red naked CPD curve follows the broad dyad-centred hump but not the 10-bp ripple (Finding 2). Panel D: three donors in phase, different heights (Finding 5).
+- `results/fig_audit3_vault_replication.png` — panel A: all 13 points inside the ±30° band; panel B: all inside 0.5×–2×, the two extra donors highest relative to reference.
+- `results/fig_audit3_vault_germline_a1.png` — panel A: ON-band peak against low sidebands (peak partly hidden by the legend); panel B: a broad hump with no 10-bp ripple, consistent with the null `A2` overlay.
+
+### State after this pass
+
+- Open `[BLOCKING]`: 26 (Track 3 claim wording, `MDE_80` relabel, regenerated JSON, `p_f0`/`P*` reporting).
+- Open `[WORDING]`: 30, 42.
+- Closed this pass: 41.
+- Next audit: pre-release pass on the Release Trio and Steers 26, 30, 42.
