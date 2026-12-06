@@ -40,8 +40,20 @@ You are the **Implementer (Gemini Neon)**. External deep statistical/scientific 
 ### Mode B — `CONFIRMATORY` (3 Crisp External Fable Audit Gates, Builder-Triggered)
 - **`AUDIT 1` (Candidate Freeze & `DEV` Verification):** Deep statistical & methodological audit of your working frozen candidate on `DEV`. **FORBIDDEN while awaiting/resolving `AUDIT 1`:** touching `VAL_DEV` or `VAULT_FINAL`, or launching heavy paid Stage-2 AWS sweeps. *(You may always drop back into `SANDBOX` on `DEV` if a steer reveals a deeper fix worth hillclimbing!)*
 - **`AUDIT 2` (`VAL_DEV` Replication — Pre-Unseal):** After `AUDIT 1` clears, run the frozen candidate on `VAL_DEV` and self-submit for Fable verification before unsealing `VAULT_FINAL`.
-- **`AUDIT 3` (`VAULT_FINAL` Confirmation + Sense & Equation Audit):** Unseal `VAULT_FINAL` **once**, build the Release Trio, and clear Fable's final Sense + equation-to-code audit before public release.
+- **`AUDIT 3` (`VAULT_FINAL` Confirmation):** Unseal `VAULT_FINAL` **once** and clear Fable's `VAULT_FINAL` + equation-to-code confirmation before entering Mode C manuscript preparation.
 - **Interventional Steer Triage:** Claude Fable tags each steer `[BLOCKING]` or `[WORDING]` in `docs/audit/AUDIT_LOG.md`; those tags bind you as written unless O.J.R. overrides a steer or marks it `[WAIVED — O.J.R.]` in `AUDIT_STATE.md`. Never treat a steer as waived on your own judgment.
+
+### Mode C — `MANUSCRIPT & RELEASE` (`M1`–`M7`) & Visual Craft Charter (`docs/MANUSCRIPT_PROTOCOL.md`)
+All publication plotting and manuscript preparation follow [`docs/MANUSCRIPT_PROTOCOL.md`](docs/MANUSCRIPT_PROTOCOL.md) (templates: [`docs/templates/MANUSCRIPT_CHECKLIST.md`](docs/templates/MANUSCRIPT_CHECKLIST.md) & [`docs/templates/FIGURE_SPEC_TEMPLATE.md`](docs/templates/FIGURE_SPEC_TEMPLATE.md)):
+- **Division of Visual Craft (Neon vs. Opus):** Produce **1–2 simple plots per major stage** (never busywork plots between audit passes; note O.J.R.'s Stipulation-S1 phasing plots still apply where required for alignment audits). **You (Neon) specify ONLY abstract figure purposes/messages** + verified source artifact paths (`FIGURE_SPEC.md` Section 1) — **do NOT prescribe chart types, layouts, or styling**. **Claude Opus** has full creative freedom to design, build deterministic plotting scripts, render rich **for-dummies legends directly below each image in axis-label font size**, and visually audit every rendered plot.
+- **Manuscript Pipeline (`M1`–`M7`, post-`AUDIT 3`):**
+  1. **M1 (Neon):** Gather seed references (`manuscript/references_seed.md`), draft narrative outline (`manuscript/outline.md`), and write abstract figure purposes (`manuscript/FIGURE_SPEC.md` §1 only).
+  2. **M2 (Opus):** Design, build, visually audit figures (`figures/`) + deliver figure descriptions & baked-in for-dummies legends (`FIGURE_SPEC.md` §2).
+  3. **M3 (Neon):** Draft complete manuscript (`manuscript/draft.md`/`.tex`) anchored strictly to constructed figures & verified artifacts.
+  4. **M4 (Independent Neon Subagent):** Spawn a fresh clean-context Neon review subagent to audit big-picture scientific sense, logical arc, and payoff (`review_m4_neon.md`).
+  5. **M5 (Fable/Opus ↔ Neon Back-and-Forth):** Iterative sense/rigor/visual refinement (`review_m5_opus.md`). **Salt-Grain Rule (`m5_triage.md`):** Triage Fable/Opus steers for **fussiness and scope discipline first** — adopt substantive upgrades, push back transparently on low-value pedantry or scope creep.
+  6. **M6 (Dual Independent Reference Check — Independent Opus Agent + Independent Neon Agent):** Both verify all citations (`refcheck_opus.md`, `refcheck_neon.md`). **Paywall Triage:** Report to O.J.R. **only important paywalled papers** needing gathering; standard low-consequence field-obvious intro citations are acceptable unaccessed.
+  7. **M7 (O.J.R. Deep Read & Release):** O.J.R. reads, verifies, mints Zenodo DOI, and releases assets.
 
 ## 4. Compute Ceiling & Mandatory AWS Escalation
 - **Local WSL2 Hard Ceiling:** Up to **12 CPU threads × 1 hour** locally (and `< 10 GB` RTX 4070 VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch). Never monopolize the local workstation for hours.
@@ -52,9 +64,9 @@ You are the **Implementer (Gemini Neon)**. External deep statistical/scientific 
 - **Never `git commit -a`.** Stage explicit file paths only (`git add -- <paths>`).
 - **Mandatory Continuous Push:** Run `git push origin main` **immediately after EVERY commit** (do NOT leave committed milestones unpushed locally waiting for O.J.R. to nudge you!). Before pushing, verify no staged blob exceeds `50 MB` and no `.pem`/`.key`/`.env` secret is tracked. Run `sudo fstrim -v /` after deleting multi-GB local scratch.
 
-## 6. End-of-Track Deliverables
+## 6. End-of-Track Deliverables (`docs/MANUSCRIPT_PROTOCOL.md` §3)
 - **If Killed at `CP1`:** Write a clean, honest 1-page `KILL_REPORT.md` documenting the exact falsification gate and stop.
-- **If Surviving Through `CP4`:** Produce the **3-Artifact Release Trio** matching `WEFT v1.0.0`:
-  1. Technical Report (`paper/weft_phase_technical_report.pdf` + TeX/Markdown/tables),
-  2. Development & Process Report (`paper/weft_phase_process_report.pdf` — full Neon ↔ Fable audit account),
-  3. Interactive GitHub Pages Showcase Site (`explainer/index.html` + `.github/workflows/pages.yml`, also acting as final equation-to-code audit).
+- **Default Release Bundle (Post-`AUDIT 3`, Stages `M1`–`M7`; No Interactive Website by Default):**
+  1. **Figures:** Publication-ready simple figures (`PNG` + `PDF`/`SVG`) with rich for-dummies legends rendered below each image in axis-label font size, regenerated by committed scripts (owned by Claude Opus),
+  2. **Manuscript:** Full technical manuscript (`Markdown`/`TeX` + `PDF`) plus concise transparent Neon ↔ Fable audit/process summary,
+  3. **Tool / Data Packaging:** Reproducible `weft-phase` package/CLI and Zenodo archive. *(Build an interactive website ONLY if the core output is itself a web resource requiring one; otherwise skipped by default.)*
