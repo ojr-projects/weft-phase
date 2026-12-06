@@ -28,6 +28,16 @@ def _sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+# Exact per-TF dataset caps passed to the UniBind 2021 hg38 Robust DAMO REST API query
+# (datasets sorted descending by `total_peaks`; all DAMO BEDs within the top `cap` datasets downloaded).
+UNIBIND_DATASET_CAPS: dict[str, int] = {
+    "FOXA1": 6, "FOXA2": 8, "GATA3": 6, "ESR1": 6, "SPI1": 6,
+    "NR3C1": 6, "CEBPA": 8, "CEBPB": 6, "POU5F1": 10, "SOX2": 15,
+    "KLF4": 8, "TP53": 25, "ASCL1": 8, "CTCF": 6,
+    "MAX": 6, "YY1": 8, "MYC": 6, "CREB1": 8, "SP1": 8, "NRF1": 15,
+}
+
+
 def main() -> None:
     per_tf = {}
     tot_files = 0
@@ -35,11 +45,18 @@ def main() -> None:
         tf_dir = T3_DIR / "unibind" / tf
         beds = sorted(tf_dir.glob("*.bed")) if tf_dir.exists() else []
         tot_files += len(beds)
+        cap = UNIBIND_DATASET_CAPS[tf]
         per_tf[tf] = {
             "jaspar_ref_id": mid,
             "role": role,
+            "dataset_cap_by_total_peaks": cap,
             "n_bed_files": len(beds),
-            "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+            "selection_rule": (
+                f"Top {cap} UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` "
+                f"(https://unibind.uio.no/api/v1/datasets/?tf_name={tf}&species=Homo+sapiens&collection=Robust&page_size=200), "
+                f"collecting all DAMO BED files returned per dataset (yielded {len(beds)} BEDs), "
+                f"then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py."
+            ),
             "files": [
                 {"name": b.name, "bytes": b.stat().st_size, "sha256": _sha256(b)}
                 for b in beds
@@ -49,6 +66,7 @@ def main() -> None:
         "experiment": "SANDBOX_v04_Track3_UniBind_BED_Selection_Manifest",
         "total_tfs": len(TF_PANEL),
         "total_bed_files": tot_files,
+        "dataset_caps": UNIBIND_DATASET_CAPS,
         "tfs": per_tf,
     }
     p_out = RES_DIR / "sandbox_v04_unibind_manifest.json"

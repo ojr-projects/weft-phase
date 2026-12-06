@@ -4,13 +4,14 @@
 Evaluates 20 human TFs (13 Pioneers + CTCF translational organizer + 6 Non-Pioneer NDR controls)
 from UniBind 2021 hg38 Robust DAMO TFBSs (201 BED files; see results/sandbox_v04_unibind_manifest.json)
 against local (+/- 2.5 kb, >= 500 bp from any bound peak) empirical-PWM score-matched unbound motif
-occurrences (|Delta PWM| <= 2.0 bits, post-thinning N_u ~ 0.35-0.90 x N_b; no explicit GC matching
+occurrences (|Delta PWM| <= 2.0 bits, post-thinning N_u ~ 0.28-0.80 x N_b; no explicit GC matching
 beyond the shared +/- 2.5 kb genomic neighborhood). Note: "unbound" means absent from the downloaded
 UniBind 2021 cell/tissue BED panel (some sites may be bound in unsampled tissues).
 
-Also runs 1 positive control (PFV_Cellular_WT_hg38 vs. local +/- 2.5 kb matched controls) through the
-EXACT same run_a1_tf_mc() and run_a2_tf_overlay() pipeline and reports per-TF empirical 80%-power
-minimum detectable amplitude (MDE_80) for both A1 and A2 (Steer 26).
+Also runs 1 positive control (PFV_Cellular_WT_hg38 vs. local +/- 2.5 kb 2-mer matched controls) through
+the shared run_a1_tf_mc() and run_a2_tf_overlay() statistics functions and reports per-TF analytic
+p-criterion-only 80%-power minimum detectable amplitude (MDE_80_analytic_p_only, noncentral chi-square
+on swap-null variance; NOT an injection test for the joint R_nb+p gate — Steer 26).
 
   - 13 Pioneers: FOXA1, FOXA2, GATA3, ESR1, SPI1, NR3C1, CEBPA, CEBPB, POU5F1, SOX2, KLF4, TP53, ASCL1
   - 1 Organizer: CTCF
@@ -38,6 +39,7 @@ Writes:
 """
 from __future__ import annotations
 
+import gc
 import json
 import sys
 import textwrap
@@ -130,7 +132,7 @@ def build_empirical_pwm_from_bound(
 ) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     """Build exact empirical log2-odds PWM (4, dom_w) directly from strand-oriented DEV bound sites
     so Bound and Unbound motifs share the EXACT same motif model, width dom_w, parity, and 0.0 bp center!
-    Also returns per-chrom exact bound PWM scores for 1:1 score-matched unbound selection.
+    Also returns per-chrom exact bound PWM scores for local PWM-score-matched unbound selection.
     """
     counts = np.full((4, dom_w), 0.5, dtype=np.float64)
     left_off = (dom_w // 2 - 1) if is_half else (dom_w // 2)
@@ -349,7 +351,7 @@ def sample_matched_unbound_controls(
     win_ok: dict[str, np.ndarray],
     seed: int = 5001,
 ) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict]:
-    """EXACT 1:1 PWM-score & local-domain matched unbound controls:
+    """Local PWM-score-matched unbound controls (post-thinning N_u ~ 0.28-0.80 x N_b):
     For every bound site (pos p0, empirical PWM score sb), scan local +/- 2,500 bp (strictly >= 500 bp
     from ANY bound site of this TF and whole-147bp valid!) using the EXACT same dom_w-bp empirical PWM
     on both '+' and '-' strands, and select the unbound motif whose score is CLOSEST to sb
@@ -618,7 +620,7 @@ def run_a1_tf_mc(
                 "phi_pred_se_deg": ci_se,
                 "sign_pred": "OUT" if abs(phi_pred) < 90.0 else "IN",
                 "amp_diff_f0": round(float(abs(z_diff[F0_IDX])), 5),
-                "MDE_80_amp_diff_f0": round(mde80_a1, 5),
+                "MDE_80_analytic_p_only_amp_diff_f0": round(mde80_a1, 5),
                 "amp_bound_f0": round(float(abs(z1_bar[F0_IDX])), 5),
                 "amp_unbound_f0": round(float(abs(z0_bar[F0_IDX])), 5),
             }
@@ -637,8 +639,8 @@ def run_a2_tf_overlay(
 ) -> tuple[dict, np.ndarray, np.ndarray]:
     """Overlay strand-oriented Bound vs Matched Unbound motifs onto GSE296340 (-1 bp) HeLa chemical
     dyads. Computes exact strand-signed offsets d = strand * (center - dyad) AND Bound-over-Unbound
-    relative enrichment ratio r_B/U(d) = (O_b(d)/mean_b) / (O_u(d)/mean_u) so any intrinsic motif
-    sequence affinity cancels completely! Also runs 1,000 macro-block dyad-shift permutations.
+    relative enrichment ratio r_B/U(d) = (O_b(d)/mean_b) / (O_u(d)/mean_u), attenuating PWM-matched
+    intrinsic motif sequence affinity. Also runs 1,000 macro-block B<->U swap & dyad-shift permutations.
     """
     rng = np.random.default_rng([2026, 12, 4, seed])
     chroms = sorted(DEV_SETS["human"])
@@ -742,6 +744,7 @@ def run_a2_tf_overlay(
     z_bu = s1_coeffs((r_bu - 1.0)[None, :], d_coords, ALL_FREQS, detrend=True)[0]
     s1_bu = np.abs(z_bu) ** 2
     r_nb_bu, _ = narrowband_metrics(s1_bu[:N_ON], s1_bu[N_ON:])
+    p_star_bu = float(1.0 / ALL_FREQS[int(np.argmax(s1_bu[:N_ON]))])
     phi_bu = wrap_deg(float(-np.degrees(np.angle(z_bu[F0_IDX]))))
     err_bu = wrap_deg(phi_bu - phi_pred_mc) if phi_pred_mc is not None else None
     amp_bu = float(np.sqrt(np.max(s1_bu[:N_ON])) / cos_norm)
@@ -815,9 +818,11 @@ def run_a2_tf_overlay(
     res = {
         "n_bound_in_win": n_b,
         "n_unbound_in_win": n_u,
+        "P_star_BU_bp": round(p_star_bu, 3),
         "R_nb_Bound_over_Unbound": round(r_nb_bu, 3),
         "p_FWER_mb_swap_1000_BU": round(p_fwer_bu, 5),
         "p_f0_mb_swap_1000_BU": round(p_f0_bu, 5),
+        "passes_joint_A2_gate": bool(p_fwer_bu <= 0.05 and r_nb_bu >= 2.0),
         "phi_rate_BU_deg": round(phi_bu, 2),
         "phi_rate_BU_ci95_deg": bu_ci_95,
         "phi_rate_BU_se_deg": bu_ci_se,
@@ -827,7 +832,7 @@ def run_a2_tf_overlay(
         "sign_agree_A1_A2": bool(sign_bu == sign_a1) if sign_a1 is not None else None,
         "approx_rel_amp_BU": round(amp_bu, 4),
         "approx_rel_amp_BU_f0": round(amp_bu_f0, 4),
-        "MDE_80_rel_amp_BU": round(mde80_bu, 4),
+        "MDE_80_analytic_p_only_rel_amp_BU": round(mde80_bu, 4),
         "R_nb_raw_bound": round(r_nb_b, 3),
         "phi_raw_bound_deg": round(phi_raw_b, 2),
         "p_FWER_raw_bound": round(p_fwer_raw, 5),
@@ -847,11 +852,11 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
 
     # Pick top 3 strongest pioneers + 1 non-pioneer control for Panel A
     pioneers_ranked = sorted(
-        [(tf, results["arms"][tf]["A2_HeLa_chem_shiftm1"].get("R_nb_Bound_over_Unbound", 0.0)) for tf, _, role in TF_PANEL if role == "Pioneer" and tf in curves_bu],
+        [(tf, results["arms"][tf]["A2_HeLa_chem_shiftm1"]["R_nb_Bound_over_Unbound"]) for tf, _, role in TF_PANEL if role == "Pioneer" and tf in curves_bu],
         key=lambda x: -x[1],
     )
     nonp_ranked = sorted(
-        [(tf, results["arms"][tf]["A2_HeLa_chem_shiftm1"].get("R_nb_Bound_over_Unbound", 0.0)) for tf, _, role in TF_PANEL if role == "NonPioneer" and tf in curves_bu],
+        [(tf, results["arms"][tf]["A2_HeLa_chem_shiftm1"]["R_nb_Bound_over_Unbound"]) for tf, _, role in TF_PANEL if role == "NonPioneer" and tf in curves_bu],
         key=lambda x: -x[1],
     )
     show_a = []
@@ -865,7 +870,7 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
         r_bu = np.array(curves_bu[tf])
         dx = T_STEP_146 if r_bu.size == 146 else np.arange(-73.0, 74.0)
         ax_a.plot(dx, r_bu, color=col, lw=(1.6 if role == "Pioneer" else 1.2), alpha=(0.92 if role == "Pioneer" else 0.75),
-                  label=f"{tf} ({role}): R_nb={a2['R_nb_Bound_over_Unbound']:.1f}, p={a2['p_FWER_mb_swap_1000_BU']:.3f}, φ={a2['phi_rate_BU_deg']}°")
+                  label=f"{tf} ({role}): R_nb={a2['R_nb_Bound_over_Unbound']:.2f}, p={a2['p_FWER_mb_swap_1000_BU']:.3f}, φ={a2['phi_rate_BU_deg']}°")
     ww_c = ww_dyad - ww_dyad.mean()
     ww_sc = 1.0 + 0.08 * (ww_c / max(np.max(np.abs(ww_c)), 1e-9))
     ax_a.plot(T_STEP_146, ww_sc, color="#d62728", lw=0.9, ls="--", alpha=0.7, label="GSE296340 WW-SS (−1 bp, scaled)")
@@ -874,7 +879,7 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
     ax_a.set_xlim(-73, 73)
     ax_a.set_xlabel("Strand-signed offset from HeLa S3 chemical dyad d = strand × (center − dyad) (bp)")
     ax_a.set_ylabel("Bound / Matched-Unbound motif enrichment r_B/U(d)")
-    ax_a.set_title("A. Top Pioneer TFs vs. Top Non-Pioneer on Human Chemical Nucleosomes (DEV)\n(Bound / Local Score-Matched Unbound Ratio + Per-TF Empirical MDE_80)", fontsize=9.2)
+    ax_a.set_title("A. Top Pioneer TFs vs. Top Non-Pioneer on Human Chemical Nucleosomes (DEV)\n(Bound / Local Score-Matched Unbound Ratio + Analytic p-Only MDE_80)", fontsize=9.2)
     ax_a.legend(fontsize=7.6, loc="upper right")
 
     # Panel B: 100% Human-Map-Free A1 (|t|>15 bp masked) vs Physical A2 Phase Agreement
@@ -890,10 +895,10 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
         info = results["arms"].get(tf)
         if not info:
             continue
-        a1 = info["A1_mapfree_mouseMC"].get("M15", {}).get("rank12", {})
+        a1 = info["A1_mapfree_mouseMC"]["M15"]["rank12"]
         a2 = info["A2_HeLa_chem_shiftm1"]
-        if a1 and a2.get("n_bound_in_win", 0) >= 50:
-            if (a2.get("R_nb_Bound_over_Unbound", 0) >= 2.0 and a2.get("p_FWER_mb_swap_1000_BU", 1) <= 0.05) or a1.get("passes_joint_A1_gate"):
+        if a2["n_bound_in_win"] >= 50:
+            if a2["passes_joint_A2_gate"] or a1["passes_joint_A1_gate"]:
                 xp = _unw(a1["phi_pred_rate_deg"])
                 yp = _unw(a2["phi_rate_BU_deg"])
                 ax_b.scatter([xp], [yp], color=role_col[role], s=68, edgecolor="k", lw=0.7, zorder=5)
@@ -932,7 +937,7 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
     w = 0.27
     z_ww = [results["arms"][t]["A1_mapfree_mouseMC"]["M15"]["WW-SS"]["snr_z_f0"] for t in tfs_ok]
     z_mc = [results["arms"][t]["A1_mapfree_mouseMC"]["M15"]["rank12"]["snr_z_f0"] for t in tfs_ok]
-    raw_rnb_a2 = [results["arms"][t]["A2_HeLa_chem_shiftm1"].get("R_nb_Bound_over_Unbound", 0.0) for t in tfs_ok]
+    raw_rnb_a2 = [results["arms"][t]["A2_HeLa_chem_shiftm1"]["R_nb_Bound_over_Unbound"] for t in tfs_ok]
     rnb_cap_c = max(float(np.percentile(raw_rnb_a2, 90)) * 2.0, max(z_mc, default=5.0) * 1.4, 15.0)
     rnb_a2 = [min(r, rnb_cap_c) for r in raw_rnb_a2]
 
@@ -946,7 +951,7 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
             ax_c.axvline(i - 0.5, color="#444444", lw=1.0, ls=":")
     for i, t in enumerate(tfs_ok):
         a2 = results["arms"][t]["A2_HeLa_chem_shiftm1"]
-        if a2.get("R_nb_Bound_over_Unbound", 0) >= 2.0 and a2.get("p_FWER_mb_swap_1000_BU", 1) <= 0.05:
+        if a2["passes_joint_A2_gate"]:
             top_y = max(z_ww[i], z_mc[i], rnb_a2[i]) + 0.6
             ax_c.text(i, top_y, f"{a2['phi_rate_BU_deg']:.0f}°", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#222222")
     ax_c.set_xticks(xc)
@@ -956,33 +961,35 @@ def make_tf_figure(results: dict, curves_bu: dict, curves_u: dict, ww_dyad: np.n
     ax_c.set_title("C. Complete 20-TF + PFV Positive Control Rotational Phasing Atlas (DEV Only): 13 Pioneers | CTCF | 6 Non-Pioneers | PosCtrl", fontsize=9.5)
     ax_c.legend(fontsize=7.8, loc="upper right", ncol=2)
 
-    # Dynamic honest summary across all 20 TFs + PFV positive control (Steer 26)
+    # Dynamic honest summary across all 20 TFs + PFV positive control (Steer 26 & Steer 34)
     tf_names_only = [t for t, _, _ in TF_PANEL if t in results["arms"]]
     a2_hits = [
-        f"{t} ({results['arms'][t]['role']}, A2 R_nb={results['arms'][t]['A2_HeLa_chem_shiftm1']['R_nb_Bound_over_Unbound']:.1f}, p={results['arms'][t]['A2_HeLa_chem_shiftm1']['p_FWER_mb_swap_1000_BU']:.3f}, φ={results['arms'][t]['A2_HeLa_chem_shiftm1']['phi_rate_BU_deg']:+.0f}°)"
+        f"{t} ({results['arms'][t]['role']}, R_nb={results['arms'][t]['A2_HeLa_chem_shiftm1']['R_nb_Bound_over_Unbound']:.2f}, p={results['arms'][t]['A2_HeLa_chem_shiftm1']['p_FWER_mb_swap_1000_BU']:.3f}, φ={results['arms'][t]['A2_HeLa_chem_shiftm1']['phi_rate_BU_deg']:+.0f}°)"
         for t in tf_names_only
-        if results["arms"][t]["A2_HeLa_chem_shiftm1"].get("R_nb_Bound_over_Unbound", 0) >= 2.0
-        and results["arms"][t]["A2_HeLa_chem_shiftm1"].get("p_FWER_mb_swap_1000_BU", 1) <= 0.05
+        if results["arms"][t]["A2_HeLa_chem_shiftm1"]["passes_joint_A2_gate"]
     ]
-    a1_hits = [
-        f"{t} ({results['arms'][t]['role']}, A1 z={results['arms'][t]['A1_mapfree_mouseMC']['M15']['rank12']['snr_z_f0']:.1f}, R_nb={results['arms'][t]['A1_mapfree_mouseMC']['M15']['rank12']['R_nb']:.1f}, p={results['arms'][t]['A1_mapfree_mouseMC']['M15']['rank12']['p_FWER_mb_swap_1000']:.3f})"
-        for t in tf_names_only
-        if results["arms"][t]["A1_mapfree_mouseMC"].get("M15", {}).get("rank12", {}).get("passes_joint_A1_gate")
-    ]
-    mde_vals = [results["arms"][t]["A2_HeLa_chem_shiftm1"]["MDE_80_rel_amp_BU"] * 100.0 for t in tf_names_only if "MDE_80_rel_amp_BU" in results["arms"][t]["A2_HeLa_chem_shiftm1"]]
-    pos_r = results["arms"].get("PFV_Cellular_WT_PosCtrl", {})
+    a1_all_hits = []
+    for t in tf_names_only:
+        for mk in ("M15", "M12"):
+            for ch in ("rank12", "WW-SS"):
+                cinfo = results["arms"][t]["A1_mapfree_mouseMC"][mk][ch]
+                if cinfo["passes_joint_A1_gate"]:
+                    a1_all_hits.append(
+                        f"{t}[{mk}/{ch}](R_nb={cinfo['R_nb']:.2f}, P*={cinfo['P_star_bp']:.2f}bp, p_FWER={cinfo['p_FWER_mb_swap_1000']:.3f}, p_f0={cinfo['p_f0_mb_swap_1000']:.3f})"
+                    )
+    mde_vals = [results["arms"][t]["A2_HeLa_chem_shiftm1"]["MDE_80_analytic_p_only_rel_amp_BU"] * 100.0 for t in tf_names_only]
+    pos_r = results["arms"]["PFV_Cellular_WT_PosCtrl"]
     pos_str = (
-        f"PFV_Cellular_WT_PosCtrl passes identically through this exact v0.4b pipeline "
-        f"(A1 M15 z={pos_r['A1_mapfree_mouseMC']['M15']['rank12']['snr_z_f0']:.1f}, p={pos_r['A1_mapfree_mouseMC']['M15']['rank12']['p_FWER_mb_swap_1000']:.3f}; "
-        f"A2 B/U R_nb={pos_r['A2_HeLa_chem_shiftm1']['R_nb_Bound_over_Unbound']:.1f}, p={pos_r['A2_HeLa_chem_shiftm1']['p_FWER_mb_swap_1000_BU']:.3f}, "
-        f"amp={100*pos_r['A2_HeLa_chem_shiftm1']['approx_rel_amp_BU']:.1f}%, MDE_80={100*pos_r['A2_HeLa_chem_shiftm1']['MDE_80_rel_amp_BU']:.1f}%)."
-        if pos_r else ""
+        f"PFV_Cellular_WT_PosCtrl passes identically through run_a1_tf_mc/run_a2_tf_overlay "
+        f"(A1 M15 rank12 z={pos_r['A1_mapfree_mouseMC']['M15']['rank12']['snr_z_f0']:.1f}, p_FWER={pos_r['A1_mapfree_mouseMC']['M15']['rank12']['p_FWER_mb_swap_1000']:.3f}; "
+        f"A2 B/U R_nb={pos_r['A2_HeLa_chem_shiftm1']['R_nb_Bound_over_Unbound']:.1f}, p_FWER={pos_r['A2_HeLa_chem_shiftm1']['p_FWER_mb_swap_1000_BU']:.3f}, "
+        f"amp={100*pos_r['A2_HeLa_chem_shiftm1']['approx_rel_amp_BU']:.1f}%, analytic p-only MDE_80={100*pos_r['A2_HeLa_chem_shiftm1']['MDE_80_analytic_p_only_rel_amp_BU']:.1f}%)."
     )
 
     fig.subplots_adjust(left=0.055, right=0.985, top=0.94, bottom=0.235)
     paras = [
-        f"Figure Legend (Plain Language — SANDBOX v0.4b, Track 3 Pioneer vs. Non-Pioneer TFBS Atlas, DEV Only): Tests 20 human TFs (13 pioneers, CTCF, 6 non-pioneers) from UniBind 2021 Robust DAMO (201 BEDs; manifest archived in sandbox_v04_unibind_manifest.json; single dominant motif width W) against local (±2.5 kb, ≥500 bp from any bound peak) empirical-PWM score-matched unbound occurrences (|ΔPWM| ≤ 2.0 bits, post-thinning N_u ≈ 0.35–0.90 × N_b; no explicit GC matching beyond local ±2.5 kb neighborhood). Note: 'unbound' means absent from the downloaded UniBind BED panel and may include sites bound in unsampled tissues. Whole-147bp umap+non-rmsk+non-TRF masking enforced on events, controls, and dyads; VAL_DEV & VAULT_FINAL strictly sealed.",
-        f"Honest Summary & Positive Control: {pos_str} Across the 20 TFs (empirical A2 80%-power MDE = {min(mde_vals):.1f}%–{max(mde_vals):.1f}% relative amplitude), Track 3 is predominantly a calibrated negative/weak result with NO pioneer-vs-non-pioneer separation: A2 B/U hits (R_nb≥2, p≤0.05) = {'; '.join(a2_hits) if a2_hits else 'none'}; A1 M15 joint-gate hits (p≤0.05 & R_nb≥2) = {'; '.join(a1_hits) if a1_hits else 'none'}.",
+        f"Figure Legend (Plain Language — SANDBOX v0.4c, Track 3 Pioneer vs. Non-Pioneer TFBS Atlas, DEV Only): Tests 20 human TFs (13 pioneers, CTCF, 6 non-pioneers) from UniBind 2021 Robust DAMO (201 BEDs; true per-TF caps in sandbox_v04_unibind_manifest.json; single dominant motif width W) against local (±2.5 kb, ≥500 bp from any bound peak) empirical-PWM score-matched unbound occurrences (|ΔPWM| ≤ 2.0 bits, post-thinning N_u ≈ 0.28–0.80 × N_b; no explicit GC matching beyond local ±2.5 kb neighborhood). Note: 'unbound' means absent from the downloaded UniBind BED panel and may include sites bound in unsampled tissues. Whole-147bp umap+non-rmsk+non-TRF masking enforced on events, controls, and dyads; VAL_DEV & VAULT_FINAL strictly sealed.",
+        f"Honest Summary (Steer 26): {len(a2_hits)} of 20 TFs pass the A2 gate on DEV ({'; '.join(a2_hits)}); none passes A1 and A2 together; no negative boundary is claimed. Across all 80 tested A1 cells (20 TFs × 2 radii × 2 channels), joint-gate A1 hits = {'; '.join(a1_all_hits) if a1_all_hits else 'none'}. Analytic p-criterion-only A2 MDE_80 = {min(mde_vals):.1f}%–{max(mde_vals):.1f}% (noncentral-χ² on swap-null variance; NOT a joint-gate injection). {pos_str}",
         "Panels A–C: Panel A overlays the top 3 pioneers vs. top non-pioneer on HeLa chemical dyads; Panel B compares mouse-trained |t|>15 bp masked A1 predicted phases against physical HeLa B/U phases (purple = PFV positive control); Panel C shows A1 SNR z and physical A2 R_nb across all 20 TFs + PFV positive control.",
     ]
     cap = "\n".join(textwrap.fill(p, width=222) for p in paras)
@@ -1018,60 +1025,56 @@ def main() -> None:
         trf_gz if trf_gz.exists() else None,
     )
     win_ok = build_whole_window_masks(hg38_dev, base_masks)
+    del base_masks
+    gc.collect()
     dy_int_raw = load_staged_tsv(STAGED_DIR / "human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz", "human")
     dy_int, dy_int_qc = filter_dyads_whole_window(dy_int_raw, win_ok, "human")
     print(f"   Whole-147bp masked HeLa dyads (Steer 22b): {dy_int_qc['n_dyads_after_whole147_mask']:,}/{dy_int_qc['n_dyads_before_mask']:,}", flush=True)
     ww_dyad_curve = compute_dyad_ww_and_ctx64(hg38_dev, dy_int)[0]
 
-    posctrl_only = "--posctrl-only" in sys.argv
-    out_json = RES_DIR / "sandbox_v04_pioneer_tfs.json"
-    if posctrl_only:
-        prev = json.loads(out_json.read_text())
-        arms_out = prev["arms"]
-        curves_bu = prev["plot_curves_bu"]
-        curves_u = prev["plot_curves_u"]
-    else:
-        print("3. Running Map-Free A1 (|t|>15 bp masked) + Physical A2 (Bound/Unbound) + Empirical MDE_80 across 20 TFs + PFV Positive Control...", flush=True)
-        arms_out = {}
-        curves_bu = {}
-        curves_u = {}
-        for ti, (tf, mid, role) in enumerate(TF_PANEL):
-            t_tf = time.time()
-            bound_by_c, all_bound_by_c, dom_w, is_half, meta = load_unibind_tf_dev(tf, hg38_dev, win_ok)
-            if meta["n_thinned_200bp"] < 500:
-                print(f"   [{tf:8s} ({role:10s})] SKIPPED (n_thin={meta['n_thinned_200bp']})", flush=True)
-                continue
-            pwm_fwd, pwm_rev, bound_scores_by_c = build_empirical_pwm_from_bound(bound_by_c, hg38_codes, dom_w, is_half)
-            ctrl_by_c, ctrl_qc = sample_matched_unbound_controls(
-                tf, bound_by_c, bound_scores_by_c, all_bound_by_c, dom_w, is_half, pwm_fwd, pwm_rev,
-                hg38_codes, win_ok, seed=5000 + ti,
-            )
-            a1 = run_a1_tf_mc(tf, bound_by_c, ctrl_by_c, is_half, hg38_dev, mouse_tmpls, seed=5100 + ti)
-            phi_pred = a1.get("M15", {}).get("rank12", {}).get("phi_pred_rate_deg", None)
-            a2, r_bu, r_u = run_a2_tf_overlay(tf, bound_by_c, ctrl_by_c, is_half, dy_int, phi_pred, seed=5200 + ti)
+    print("3. Running single end-to-end Map-Free A1 (|t|>15 bp & |t|>12 bp) + Physical A2 (Bound/Unbound) + Analytic p-Only MDE_80 across 20 TFs + PFV Positive Control...", flush=True)
+    arms_out = {}
+    curves_bu = {}
+    curves_u = {}
+    for ti, (tf, mid, role) in enumerate(TF_PANEL):
+        t_tf = time.time()
+        bound_by_c, all_bound_by_c, dom_w, is_half, meta = load_unibind_tf_dev(tf, hg38_dev, win_ok)
+        if meta["n_thinned_200bp"] < 500:
+            print(f"   [{tf:8s} ({role:10s})] SKIPPED (n_thin={meta['n_thinned_200bp']})", flush=True)
+            continue
+        pwm_fwd, pwm_rev, bound_scores_by_c = build_empirical_pwm_from_bound(bound_by_c, hg38_codes, dom_w, is_half)
+        ctrl_by_c, ctrl_qc = sample_matched_unbound_controls(
+            tf, bound_by_c, bound_scores_by_c, all_bound_by_c, dom_w, is_half, pwm_fwd, pwm_rev,
+            hg38_codes, win_ok, seed=5000 + ti,
+        )
+        a1 = run_a1_tf_mc(tf, bound_by_c, ctrl_by_c, is_half, hg38_dev, mouse_tmpls, seed=5100 + ti)
+        phi_pred = a1["M15"]["rank12"]["phi_pred_rate_deg"]
+        a2, r_bu, r_u = run_a2_tf_overlay(tf, bound_by_c, ctrl_by_c, is_half, dy_int, phi_pred, seed=5200 + ti)
 
-            arms_out[tf] = {
-                "jaspar_id": mid,
-                "role": role,
-                "counts": meta,
-                "unbound_control_qc": ctrl_qc,
-                "A1_mapfree_mouseMC": a1,
-                "A2_HeLa_chem_shiftm1": a2,
-            }
-            curves_bu[tf] = [round(float(x), 6) for x in r_bu]
-            curves_u[tf] = [round(float(x), 6) for x in r_u]
+        arms_out[tf] = {
+            "jaspar_id": mid,
+            "role": role,
+            "counts": meta,
+            "unbound_control_qc": ctrl_qc,
+            "A1_mapfree_mouseMC": a1,
+            "A2_HeLa_chem_shiftm1": a2,
+        }
+        curves_bu[tf] = [round(float(x), 6) for x in r_bu]
+        curves_u[tf] = [round(float(x), 6) for x in r_u]
 
-            m15_ww = a1.get("M15", {}).get("WW-SS", {})
-            m15_mc = a1.get("M15", {}).get("rank12", {})
-            print(
-                f"   [{tf:7s} {role:10s} W={dom_w:2d}] N_b={meta['n_thinned_200bp']:6,d} N_u={ctrl_qc['n_unbound_thinned_200bp']:6,d} "
-                f"| A1 M15 z(WW={m15_ww.get('snr_z_f0',0):4.1f}, MC={m15_mc.get('snr_z_f0',0):4.1f}, Rnb={m15_mc.get('R_nb',0):4.1f}, p={m15_mc.get('p_FWER_mb_swap_1000',1):.3f}) "
-                f"φ_MC={m15_mc.get('phi_pred_rate_deg',0):+6.1f}° | "
-                f"A2 B/U n={a2.get('n_bound_in_win',0):5,d} amp={100*a2.get('approx_rel_amp_BU',0):4.1f}% (MDE80={100*a2.get('MDE_80_rel_amp_BU',0):4.1f}%) "
-                f"R_nb={a2.get('R_nb_Bound_over_Unbound',0):5.1f} p={a2.get('p_FWER_mb_swap_1000_BU',1):.3f} "
-                f"φ={a2.get('phi_rate_BU_deg',0):+6.1f}° [{time.time()-t_tf:.1f}s]",
-                flush=True,
-            )
+        m15_ww = a1["M15"]["WW-SS"]
+        m15_mc = a1["M15"]["rank12"]
+        print(
+            f"   [{tf:7s} {role:10s} W={dom_w:2d}] N_b={meta['n_thinned_200bp']:6,d} N_u={ctrl_qc['n_unbound_thinned_200bp']:6,d} "
+            f"| A1 M15 z(WW={m15_ww['snr_z_f0']:4.1f}, MC={m15_mc['snr_z_f0']:4.1f}, Rnb={m15_mc['R_nb']:4.1f}, P*={m15_mc['P_star_bp']:.2f}, p_FWER={m15_mc['p_FWER_mb_swap_1000']:.3f}, p_f0={m15_mc['p_f0_mb_swap_1000']:.3f}) "
+            f"φ_MC={m15_mc['phi_pred_rate_deg']:+6.1f}° | "
+            f"A2 B/U n={a2['n_bound_in_win']:5,d} amp={100*a2['approx_rel_amp_BU']:4.1f}% (MDE80_p={100*a2['MDE_80_analytic_p_only_rel_amp_BU']:4.1f}%) "
+            f"R_nb={a2['R_nb_Bound_over_Unbound']:5.2f} p={a2['p_FWER_mb_swap_1000_BU']:.3f} "
+            f"φ={a2['phi_rate_BU_deg']:+6.1f}° [{time.time()-t_tf:.1f}s]",
+            flush=True,
+        )
+        del bound_by_c, all_bound_by_c, bound_scores_by_c, ctrl_by_c
+        gc.collect()
 
     # Pipeline Positive Control (Steer 26): PFV_Cellular_WT_hg38 run through EXACT same run_a1_tf_mc & run_a2_tf_overlay!
     pfv_files = sorted((T2_DIR / "gse97973").glob("GSM*_PFV_*_WT_*.bed.gz"))
@@ -1127,21 +1130,55 @@ def main() -> None:
         print(
             f"   [PFV_PosCtrl     ] N_b={n_pb:6,d} N_u={n_pu:6,d} | "
             f"A1 M15 z={m15_p['snr_z_f0']:4.1f}, Rnb={m15_p['R_nb']:4.1f}, p={m15_p['p_FWER_mb_swap_1000']:.3f}, φ={m15_p['phi_pred_rate_deg']:+6.1f}° | "
-            f"A2 B/U n={a2_pos['n_bound_in_win']:5,d} amp={100*a2_pos['approx_rel_amp_BU']:4.1f}% (MDE80={100*a2_pos['MDE_80_rel_amp_BU']:4.1f}%) "
-            f"R_nb={a2_pos['R_nb_Bound_over_Unbound']:5.1f} p={a2_pos['p_FWER_mb_swap_1000_BU']:.3f} φ={a2_pos['phi_rate_BU_deg']:+6.1f}° [{time.time()-t_pos:.1f}s]",
+            f"A2 B/U n={a2_pos['n_bound_in_win']:5,d} amp={100*a2_pos['approx_rel_amp_BU']:4.1f}% (MDE80_p={100*a2_pos['MDE_80_analytic_p_only_rel_amp_BU']:4.1f}%) "
+            f"R_nb={a2_pos['R_nb_Bound_over_Unbound']:5.2f} p={a2_pos['p_FWER_mb_swap_1000_BU']:.3f} φ={a2_pos['phi_rate_BU_deg']:+6.1f}° [{time.time()-t_pos:.1f}s]",
             flush=True,
         )
 
+    tf_names_only = [t for t, _, _ in TF_PANEL if t in arms_out]
+    a2_hit_tfs = [t for t in tf_names_only if arms_out[t]["A2_HeLa_chem_shiftm1"]["passes_joint_A2_gate"]]
+    a1_all_cell_hits = []
+    for t in tf_names_only:
+        for mk in ("M15", "M12"):
+            for ch in ("rank12", "WW-SS"):
+                ci = arms_out[t]["A1_mapfree_mouseMC"][mk][ch]
+                if ci["passes_joint_A1_gate"]:
+                    a1_all_cell_hits.append({
+                        "tf": t, "role": arms_out[t]["role"], "mask": mk, "channel": ch,
+                        "R_nb": ci["R_nb"], "P_star_bp": ci["P_star_bp"],
+                        "p_FWER": ci["p_FWER_mb_swap_1000"], "p_f0": ci["p_f0_mb_swap_1000"],
+                        "snr_z_f0": ci["snr_z_f0"], "phi_deg": ci["phi_pred_rate_deg"],
+                    })
+    a1_hit_tfs_set = {x["tf"] for x in a1_all_cell_hits}
+    a1_and_a2_hits = [t for t in a2_hit_tfs if t in a1_hit_tfs_set]
+
     out_obj = {
-        "experiment": "SANDBOX_v04_Track3_Pioneer_vs_NonPioneer_TFBS_Atlas",
+        "experiment": "SANDBOX_v04c_Track3_Pioneer_vs_NonPioneer_TFBS_Atlas",
         "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)",
+        "end_to_end_single_run": True,
         "runtime_sec": round(time.time() - t0, 1),
         "dyad_whole147_qc": dy_int_qc,
         "dpss0_cos_norm_146": round(DPSS0_COS_NORM_146, 6),
         "dpss0_cos_norm_147": round(DPSS0_COS_NORM_147, 6),
+        "mde80_note": "MDE_80_analytic_p_only_* is an analytic noncentral-chi2 p-criterion-only formula on swap-null variance; NOT an injection test for the joint (p<=0.05 & R_nb>=2.0) gate.",
+        "summary_steer26": {
+            "n_tfs_tested": len(tf_names_only),
+            "n_a2_hits": len(a2_hit_tfs),
+            "a2_hit_tfs": a2_hit_tfs,
+            "pioneer_a2_hits": f"{sum(1 for t in a2_hit_tfs if arms_out[t]['role']=='Pioneer')}/{sum(1 for t in tf_names_only if arms_out[t]['role']=='Pioneer')}",
+            "nonpioneer_a2_hits": f"{sum(1 for t in a2_hit_tfs if arms_out[t]['role']=='NonPioneer')}/{sum(1 for t in tf_names_only if arms_out[t]['role']=='NonPioneer')}",
+            "sox2_a2_rnb": arms_out["SOX2"]["A2_HeLa_chem_shiftm1"]["R_nb_Bound_over_Unbound"],
+            "n_a1_cells_tested": len(tf_names_only) * 4,
+            "a1_joint_gate_hits_all_80_cells": a1_all_cell_hits,
+            "n_tfs_passing_both_a1_and_a2": len(a1_and_a2_hits),
+            "claim_statement": (
+                f"{len(a2_hit_tfs)} of {len(tf_names_only)} TFs pass the A2 gate on DEV ({', '.join(a2_hit_tfs)}); "
+                f"none passes A1 and A2 together; no negative boundary is claimed."
+            ),
+        },
         "control_definition": (
             "Local (+/-2.5 kb, >=500 bp from any bound UniBind peak) empirical-PWM score-matched unbound motifs "
-            "(|Delta PWM| <= 2.0 bits, post-thinning N_u ~ 0.35-0.90 x N_b; no explicit GC matching beyond shared +/-2.5 kb domain; "
+            "(|Delta PWM| <= 2.0 bits, post-thinning N_u ~ 0.28-0.80 x N_b; no explicit GC matching beyond shared +/-2.5 kb domain; "
             "'unbound' means absent from downloaded 201-BED UniBind panel and may include sites bound in unsampled tissues)."
         ),
         "mouse_universal_templates": {

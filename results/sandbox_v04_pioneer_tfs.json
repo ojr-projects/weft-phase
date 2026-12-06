@@ -1,14 +1,57 @@
 {
-  "experiment": "SANDBOX_v04_Track3_Pioneer_vs_NonPioneer_TFBS_Atlas",
+  "experiment": "SANDBOX_v04c_Track3_Pioneer_vs_NonPioneer_TFBS_Atlas",
   "split": "DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)",
-  "runtime_sec": 134.0,
+  "end_to_end_single_run": true,
+  "runtime_sec": 2032.9,
   "dyad_whole147_qc": {
     "n_dyads_before_mask": 1227165,
     "n_dyads_after_whole147_mask": 1227165
   },
   "dpss0_cos_norm_146": 5.72974,
   "dpss0_cos_norm_147": 5.74847,
-  "control_definition": "Local (+/-2.5 kb, >=500 bp from any bound UniBind peak) empirical-PWM score-matched unbound motifs (|Delta PWM| <= 2.0 bits, post-thinning N_u ~ 0.35-0.90 x N_b; no explicit GC matching beyond shared +/-2.5 kb domain; 'unbound' means absent from downloaded 201-BED UniBind panel and may include sites bound in unsampled tissues).",
+  "mde80_note": "MDE_80_analytic_p_only_* is an analytic noncentral-chi2 p-criterion-only formula on swap-null variance; NOT an injection test for the joint (p<=0.05 & R_nb>=2.0) gate.",
+  "summary_steer26": {
+    "n_tfs_tested": 20,
+    "n_a2_hits": 3,
+    "a2_hit_tfs": [
+      "SPI1",
+      "MAX",
+      "NRF1"
+    ],
+    "pioneer_a2_hits": "1/13",
+    "nonpioneer_a2_hits": "2/6",
+    "sox2_a2_rnb": 1.961,
+    "n_a1_cells_tested": 80,
+    "a1_joint_gate_hits_all_80_cells": [
+      {
+        "tf": "FOXA1",
+        "role": "Pioneer",
+        "mask": "M15",
+        "channel": "rank12",
+        "R_nb": 3.975,
+        "P_star_bp": 10.0,
+        "p_FWER": 0.001,
+        "p_f0": 0.01199,
+        "snr_z_f0": 2.065,
+        "phi_deg": -29.64
+      },
+      {
+        "tf": "SOX2",
+        "role": "Pioneer",
+        "mask": "M15",
+        "channel": "WW-SS",
+        "R_nb": 2.359,
+        "P_star_bp": 10.6,
+        "p_FWER": 0.001,
+        "p_f0": 0.06693,
+        "snr_z_f0": 1.677,
+        "phi_deg": -176.44
+      }
+    ],
+    "n_tfs_passing_both_a1_and_a2": 0,
+    "claim_statement": "3 of 20 TFs pass the A2 gate on DEV (SPI1, MAX, NRF1); none passes A1 and A2 together; no negative boundary is claimed."
+  },
+  "control_definition": "Local (+/-2.5 kb, >=500 bp from any bound UniBind peak) empirical-PWM score-matched unbound motifs (|Delta PWM| <= 2.0 bits, post-thinning N_u ~ 0.28-0.80 x N_b; no explicit GC matching beyond shared +/-2.5 kb domain; 'unbound' means absent from downloaded 201-BED UniBind panel and may include sites bound in unsampled tissues).",
   "mouse_universal_templates": {
     "M15": {
       "phi_dyad_ww_deg": -179.84386429148506,
@@ -67,7 +110,7 @@
             "phi_pred_se_deg": 15.42,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.04503,
-            "MDE_80_amp_diff_f0": 0.0392,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0392,
             "amp_bound_f0": 0.05404,
             "amp_unbound_f0": 0.00945
           },
@@ -86,7 +129,7 @@
             "phi_pred_se_deg": 21.65,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.0228,
-            "MDE_80_amp_diff_f0": 0.02699,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.02699,
             "amp_bound_f0": 0.03201,
             "amp_unbound_f0": 0.01063
           }
@@ -107,7 +150,7 @@
             "phi_pred_se_deg": 12.65,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.04902,
-            "MDE_80_amp_diff_f0": 0.03697,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03697,
             "amp_bound_f0": 0.06809,
             "amp_unbound_f0": 0.02183
           },
@@ -126,7 +169,7 @@
             "phi_pred_se_deg": 19.41,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02434,
-            "MDE_80_amp_diff_f0": 0.02674,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.02674,
             "amp_bound_f0": 0.03709,
             "amp_unbound_f0": 0.02008
           }
@@ -135,9 +178,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 36398,
         "n_unbound_in_win": 23068,
+        "P_star_BU_bp": 10.192,
         "R_nb_Bound_over_Unbound": 1.219,
         "p_FWER_mb_swap_1000_BU": 0.002,
         "p_f0_mb_swap_1000_BU": 0.001,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -152.4,
         "phi_rate_BU_ci95_deg": [
           -179.83,
@@ -150,7 +195,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0507,
         "approx_rel_amp_BU_f0": 0.0501,
-        "MDE_80_rel_amp_BU": 0.044,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.044,
         "R_nb_raw_bound": 1.748,
         "phi_raw_bound_deg": -147.94,
         "p_FWER_raw_bound": 0.001,
@@ -202,7 +247,7 @@
             "phi_pred_se_deg": 37.79,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01951,
-            "MDE_80_amp_diff_f0": 0.03801,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03801,
             "amp_bound_f0": 0.03052,
             "amp_unbound_f0": 0.02459
           },
@@ -221,7 +266,7 @@
             "phi_pred_se_deg": 51.1,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01005,
-            "MDE_80_amp_diff_f0": 0.02653,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.02653,
             "amp_bound_f0": 0.02046,
             "amp_unbound_f0": 0.01525
           }
@@ -242,7 +287,7 @@
             "phi_pred_se_deg": 43.67,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01589,
-            "MDE_80_amp_diff_f0": 0.0358,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0358,
             "amp_bound_f0": 0.03491,
             "amp_unbound_f0": 0.01903
           },
@@ -261,7 +306,7 @@
             "phi_pred_se_deg": 65.66,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00676,
-            "MDE_80_amp_diff_f0": 0.02606,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.02606,
             "amp_bound_f0": 0.02272,
             "amp_unbound_f0": 0.01619
           }
@@ -270,9 +315,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 38979,
         "n_unbound_in_win": 25026,
+        "P_star_BU_bp": 10.495,
         "R_nb_Bound_over_Unbound": 1.265,
         "p_FWER_mb_swap_1000_BU": 0.01698,
         "p_f0_mb_swap_1000_BU": 0.01199,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -165.49,
         "phi_rate_BU_ci95_deg": [
           153.96,
@@ -285,7 +332,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0391,
         "approx_rel_amp_BU_f0": 0.0355,
-        "MDE_80_rel_amp_BU": 0.042,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.042,
         "R_nb_raw_bound": 2.085,
         "phi_raw_bound_deg": -169.95,
         "p_FWER_raw_bound": 0.001,
@@ -337,7 +384,7 @@
             "phi_pred_se_deg": 46.08,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02228,
-            "MDE_80_amp_diff_f0": 0.04973,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04973,
             "amp_bound_f0": 0.0465,
             "amp_unbound_f0": 0.02433
           },
@@ -356,7 +403,7 @@
             "phi_pred_se_deg": 45.87,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01564,
-            "MDE_80_amp_diff_f0": 0.03412,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03412,
             "amp_bound_f0": 0.03124,
             "amp_unbound_f0": 0.01562
           }
@@ -377,7 +424,7 @@
             "phi_pred_se_deg": 18.66,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.04393,
-            "MDE_80_amp_diff_f0": 0.04604,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04604,
             "amp_bound_f0": 0.0628,
             "amp_unbound_f0": 0.02093
           },
@@ -396,7 +443,7 @@
             "phi_pred_se_deg": 42.89,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01626,
-            "MDE_80_amp_diff_f0": 0.03366,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03366,
             "amp_bound_f0": 0.02547,
             "amp_unbound_f0": 0.00924
           }
@@ -405,9 +452,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 21088,
         "n_unbound_in_win": 16290,
+        "P_star_BU_bp": 10.0,
         "R_nb_Bound_over_Unbound": 0.806,
         "p_FWER_mb_swap_1000_BU": 0.16284,
         "p_f0_mb_swap_1000_BU": 0.18881,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -144.56,
         "phi_rate_BU_ci95_deg": [
           135.14,
@@ -420,7 +469,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0363,
         "approx_rel_amp_BU_f0": 0.0301,
-        "MDE_80_rel_amp_BU": 0.0546,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0546,
         "R_nb_raw_bound": 1.093,
         "phi_raw_bound_deg": 175.94,
         "p_FWER_raw_bound": 0.001,
@@ -472,7 +521,7 @@
             "phi_pred_se_deg": 56.23,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01834,
-            "MDE_80_amp_diff_f0": 0.05285,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05285,
             "amp_bound_f0": 0.00987,
             "amp_unbound_f0": 0.00941
           },
@@ -491,7 +540,7 @@
             "phi_pred_se_deg": 88.74,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00381,
-            "MDE_80_amp_diff_f0": 0.03661,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03661,
             "amp_bound_f0": 0.00677,
             "amp_unbound_f0": 0.01057
           }
@@ -512,7 +561,7 @@
             "phi_pred_se_deg": 44.97,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02276,
-            "MDE_80_amp_diff_f0": 0.04981,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04981,
             "amp_bound_f0": 0.02338,
             "amp_unbound_f0": 0.00476
           },
@@ -531,7 +580,7 @@
             "phi_pred_se_deg": 63.37,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01006,
-            "MDE_80_amp_diff_f0": 0.03525,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03525,
             "amp_bound_f0": 0.01381,
             "amp_unbound_f0": 0.00393
           }
@@ -540,9 +589,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 21002,
         "n_unbound_in_win": 13621,
+        "P_star_BU_bp": 10.6,
         "R_nb_Bound_over_Unbound": 0.382,
         "p_FWER_mb_swap_1000_BU": 0.48152,
         "p_f0_mb_swap_1000_BU": 0.39261,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -175.86,
         "phi_rate_BU_ci95_deg": [
           67.54,
@@ -555,7 +606,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0277,
         "approx_rel_amp_BU_f0": 0.0244,
-        "MDE_80_rel_amp_BU": 0.059,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.059,
         "R_nb_raw_bound": 10.165,
         "phi_raw_bound_deg": -168.58,
         "p_FWER_raw_bound": 0.001,
@@ -607,7 +658,7 @@
             "phi_pred_se_deg": 82.86,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00729,
-            "MDE_80_amp_diff_f0": 0.04691,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04691,
             "amp_bound_f0": 0.01022,
             "amp_unbound_f0": 0.01142
           },
@@ -626,7 +677,7 @@
             "phi_pred_se_deg": 77.49,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00668,
-            "MDE_80_amp_diff_f0": 0.03399,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03399,
             "amp_bound_f0": 0.00999,
             "amp_unbound_f0": 0.01667
           }
@@ -647,7 +698,7 @@
             "phi_pred_se_deg": 76.61,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00809,
-            "MDE_80_amp_diff_f0": 0.04438,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04438,
             "amp_bound_f0": 0.02082,
             "amp_unbound_f0": 0.01875
           },
@@ -666,7 +717,7 @@
             "phi_pred_se_deg": 60.01,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00981,
-            "MDE_80_amp_diff_f0": 0.032,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.032,
             "amp_bound_f0": 0.0165,
             "amp_unbound_f0": 0.02452
           }
@@ -675,9 +726,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 30536,
         "n_unbound_in_win": 15066,
+        "P_star_BU_bp": 10.192,
         "R_nb_Bound_over_Unbound": 2.103,
         "p_FWER_mb_swap_1000_BU": 0.005,
         "p_f0_mb_swap_1000_BU": 0.002,
+        "passes_joint_A2_gate": true,
         "phi_rate_BU_deg": -75.4,
         "phi_rate_BU_ci95_deg": [
           -110.12,
@@ -690,7 +743,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0547,
         "approx_rel_amp_BU_f0": 0.0541,
-        "MDE_80_rel_amp_BU": 0.0519,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0519,
         "R_nb_raw_bound": 0.815,
         "phi_raw_bound_deg": -71.32,
         "p_FWER_raw_bound": 0.001,
@@ -742,7 +795,7 @@
             "phi_pred_se_deg": 68.72,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01392,
-            "MDE_80_amp_diff_f0": 0.05802,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05802,
             "amp_bound_f0": 0.01956,
             "amp_unbound_f0": 0.01123
           },
@@ -761,7 +814,7 @@
             "phi_pred_se_deg": 48.47,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01545,
-            "MDE_80_amp_diff_f0": 0.03954,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03954,
             "amp_bound_f0": 0.01589,
             "amp_unbound_f0": 0.00426
           }
@@ -782,7 +835,7 @@
             "phi_pred_se_deg": 51.59,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02027,
-            "MDE_80_amp_diff_f0": 0.05373,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05373,
             "amp_bound_f0": 0.02549,
             "amp_unbound_f0": 0.01084
           },
@@ -801,7 +854,7 @@
             "phi_pred_se_deg": 46.31,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.0163,
-            "MDE_80_amp_diff_f0": 0.03764,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03764,
             "amp_bound_f0": 0.02623,
             "amp_unbound_f0": 0.01454
           }
@@ -810,9 +863,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 15047,
         "n_unbound_in_win": 11990,
+        "P_star_BU_bp": 10.547,
         "R_nb_Bound_over_Unbound": 0.849,
         "p_FWER_mb_swap_1000_BU": 0.005,
         "p_f0_mb_swap_1000_BU": 0.00699,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 78.68,
         "phi_rate_BU_ci95_deg": [
           41.28,
@@ -825,7 +880,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0689,
         "approx_rel_amp_BU_f0": 0.0598,
-        "MDE_80_rel_amp_BU": 0.064,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.064,
         "R_nb_raw_bound": 0.586,
         "phi_raw_bound_deg": -75.7,
         "p_FWER_raw_bound": 0.001,
@@ -878,7 +933,7 @@
             "phi_pred_se_deg": 66.14,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01823,
-            "MDE_80_amp_diff_f0": 0.06777,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06777,
             "amp_bound_f0": 0.01905,
             "amp_unbound_f0": 0.00845
           },
@@ -897,7 +952,7 @@
             "phi_pred_se_deg": 34.02,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02782,
-            "MDE_80_amp_diff_f0": 0.0455,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0455,
             "amp_bound_f0": 0.00575,
             "amp_unbound_f0": 0.02779
           }
@@ -918,7 +973,7 @@
             "phi_pred_se_deg": 37.98,
             "sign_pred": "IN",
             "amp_diff_f0": 0.03451,
-            "MDE_80_amp_diff_f0": 0.06258,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06258,
             "amp_bound_f0": 0.02429,
             "amp_unbound_f0": 0.01189
           },
@@ -937,7 +992,7 @@
             "phi_pred_se_deg": 24.99,
             "sign_pred": "IN",
             "amp_diff_f0": 0.03436,
-            "MDE_80_amp_diff_f0": 0.0454,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0454,
             "amp_bound_f0": 0.01181,
             "amp_unbound_f0": 0.02567
           }
@@ -946,9 +1001,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 13729,
         "n_unbound_in_win": 7932,
+        "P_star_BU_bp": 10.6,
         "R_nb_Bound_over_Unbound": 0.909,
         "p_FWER_mb_swap_1000_BU": 0.11688,
         "p_f0_mb_swap_1000_BU": 0.14585,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 164.36,
         "phi_rate_BU_ci95_deg": [
           94.91,
@@ -961,7 +1018,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0515,
         "approx_rel_amp_BU_f0": 0.0424,
-        "MDE_80_rel_amp_BU": 0.0737,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0737,
         "R_nb_raw_bound": 0.144,
         "phi_raw_bound_deg": -78.23,
         "p_FWER_raw_bound": 0.06693,
@@ -1013,7 +1070,7 @@
             "phi_pred_se_deg": 87.74,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00616,
-            "MDE_80_amp_diff_f0": 0.05235,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05235,
             "amp_bound_f0": 0.01239,
             "amp_unbound_f0": 0.01087
           },
@@ -1032,7 +1089,7 @@
             "phi_pred_se_deg": 69.95,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00937,
-            "MDE_80_amp_diff_f0": 0.0369,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0369,
             "amp_bound_f0": 0.01579,
             "amp_unbound_f0": 0.0229
           }
@@ -1053,7 +1110,7 @@
             "phi_pred_se_deg": 64.98,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0141,
-            "MDE_80_amp_diff_f0": 0.04885,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04885,
             "amp_bound_f0": 0.00493,
             "amp_unbound_f0": 0.01024
           },
@@ -1072,7 +1129,7 @@
             "phi_pred_se_deg": 96.26,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00196,
-            "MDE_80_amp_diff_f0": 0.03641,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03641,
             "amp_bound_f0": 0.01198,
             "amp_unbound_f0": 0.01323
           }
@@ -1081,9 +1138,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 21516,
         "n_unbound_in_win": 11140,
+        "P_star_BU_bp": 10.443,
         "R_nb_Bound_over_Unbound": 1.007,
         "p_FWER_mb_swap_1000_BU": 0.04595,
         "p_f0_mb_swap_1000_BU": 0.03297,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -10.04,
         "phi_rate_BU_ci95_deg": [
           -53.26,
@@ -1096,7 +1155,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0511,
         "approx_rel_amp_BU_f0": 0.0486,
-        "MDE_80_rel_amp_BU": 0.0623,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0623,
         "R_nb_raw_bound": 0.194,
         "phi_raw_bound_deg": -98.53,
         "p_FWER_raw_bound": 0.00799,
@@ -1149,7 +1208,7 @@
             "phi_pred_se_deg": 39.18,
             "sign_pred": "IN",
             "amp_diff_f0": 0.04144,
-            "MDE_80_amp_diff_f0": 0.08179,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.08179,
             "amp_bound_f0": 0.06474,
             "amp_unbound_f0": 0.03178
           },
@@ -1168,7 +1227,7 @@
             "phi_pred_se_deg": 91.9,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00506,
-            "MDE_80_amp_diff_f0": 0.05708,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05708,
             "amp_bound_f0": 0.02874,
             "amp_unbound_f0": 0.02445
           }
@@ -1189,7 +1248,7 @@
             "phi_pred_se_deg": 33.0,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0456,
-            "MDE_80_amp_diff_f0": 0.07569,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.07569,
             "amp_bound_f0": 0.07103,
             "amp_unbound_f0": 0.03617
           },
@@ -1208,7 +1267,7 @@
             "phi_pred_se_deg": 74.07,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01263,
-            "MDE_80_amp_diff_f0": 0.05665,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05665,
             "amp_bound_f0": 0.03728,
             "amp_unbound_f0": 0.02675
           }
@@ -1217,9 +1276,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 8285,
         "n_unbound_in_win": 5866,
+        "P_star_BU_bp": 10.6,
         "R_nb_Bound_over_Unbound": 0.267,
         "p_FWER_mb_swap_1000_BU": 0.27772,
         "p_f0_mb_swap_1000_BU": 0.17882,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 126.43,
         "phi_rate_BU_ci95_deg": [
           57.51,
@@ -1232,7 +1293,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0527,
         "approx_rel_amp_BU_f0": 0.0504,
-        "MDE_80_rel_amp_BU": 0.0907,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0907,
         "R_nb_raw_bound": 2.991,
         "phi_raw_bound_deg": 71.8,
         "p_FWER_raw_bound": 0.001,
@@ -1285,7 +1346,7 @@
             "phi_pred_se_deg": 27.11,
             "sign_pred": "IN",
             "amp_diff_f0": 0.03647,
-            "MDE_80_amp_diff_f0": 0.05237,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05237,
             "amp_bound_f0": 0.00778,
             "amp_unbound_f0": 0.02888
           },
@@ -1304,7 +1365,7 @@
             "phi_pred_se_deg": 63.11,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01146,
-            "MDE_80_amp_diff_f0": 0.03778,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03778,
             "amp_bound_f0": 0.01634,
             "amp_unbound_f0": 0.02005
           }
@@ -1325,7 +1386,7 @@
             "phi_pred_se_deg": 23.86,
             "sign_pred": "IN",
             "amp_diff_f0": 0.03812,
-            "MDE_80_amp_diff_f0": 0.04997,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04997,
             "amp_bound_f0": 0.01614,
             "amp_unbound_f0": 0.03183
           },
@@ -1344,7 +1405,7 @@
             "phi_pred_se_deg": 32.92,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02242,
-            "MDE_80_amp_diff_f0": 0.03694,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03694,
             "amp_bound_f0": 0.01647,
             "amp_unbound_f0": 0.02873
           }
@@ -1353,9 +1414,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 17773,
         "n_unbound_in_win": 14364,
+        "P_star_BU_bp": 10.291,
         "R_nb_Bound_over_Unbound": 1.961,
         "p_FWER_mb_swap_1000_BU": 0.005,
         "p_f0_mb_swap_1000_BU": 0.004,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -74.72,
         "phi_rate_BU_ci95_deg": [
           -105.22,
@@ -1368,7 +1431,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.064,
         "approx_rel_amp_BU_f0": 0.064,
-        "MDE_80_rel_amp_BU": 0.0571,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0571,
         "R_nb_raw_bound": 1.237,
         "phi_raw_bound_deg": -118.82,
         "p_FWER_raw_bound": 0.001,
@@ -1420,7 +1483,7 @@
             "phi_pred_se_deg": 45.31,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.037,
-            "MDE_80_amp_diff_f0": 0.08137,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.08137,
             "amp_bound_f0": 0.0325,
             "amp_unbound_f0": 0.0149
           },
@@ -1439,7 +1502,7 @@
             "phi_pred_se_deg": 78.85,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00922,
-            "MDE_80_amp_diff_f0": 0.05488,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05488,
             "amp_bound_f0": 0.01076,
             "amp_unbound_f0": 0.00843
           }
@@ -1460,7 +1523,7 @@
             "phi_pred_se_deg": 31.97,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.04651,
-            "MDE_80_amp_diff_f0": 0.07571,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.07571,
             "amp_bound_f0": 0.01961,
             "amp_unbound_f0": 0.03161
           },
@@ -1479,7 +1542,7 @@
             "phi_pred_se_deg": 50.32,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01999,
-            "MDE_80_amp_diff_f0": 0.05172,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05172,
             "amp_bound_f0": 0.00523,
             "amp_unbound_f0": 0.01734
           }
@@ -1488,9 +1551,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 9113,
         "n_unbound_in_win": 6503,
+        "P_star_BU_bp": 10.6,
         "R_nb_Bound_over_Unbound": 0.773,
         "p_FWER_mb_swap_1000_BU": 0.01698,
         "p_f0_mb_swap_1000_BU": 0.03497,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -111.42,
         "phi_rate_BU_ci95_deg": [
           -170.9,
@@ -1503,7 +1568,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0853,
         "approx_rel_amp_BU_f0": 0.0699,
-        "MDE_80_rel_amp_BU": 0.0898,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0898,
         "R_nb_raw_bound": 1.448,
         "phi_raw_bound_deg": -20.92,
         "p_FWER_raw_bound": 0.001,
@@ -1555,7 +1620,7 @@
             "phi_pred_se_deg": 48.28,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.03179,
-            "MDE_80_amp_diff_f0": 0.07468,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.07468,
             "amp_bound_f0": 0.01143,
             "amp_unbound_f0": 0.04095
           },
@@ -1574,7 +1639,7 @@
             "phi_pred_se_deg": 90.43,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00448,
-            "MDE_80_amp_diff_f0": 0.04983,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04983,
             "amp_bound_f0": 0.02996,
             "amp_unbound_f0": 0.03303
           }
@@ -1595,7 +1660,7 @@
             "phi_pred_se_deg": 71.04,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01499,
-            "MDE_80_amp_diff_f0": 0.06984,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06984,
             "amp_bound_f0": 0.02073,
             "amp_unbound_f0": 0.03157
           },
@@ -1614,7 +1679,7 @@
             "phi_pred_se_deg": 62.29,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01552,
-            "MDE_80_amp_diff_f0": 0.04871,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04871,
             "amp_bound_f0": 0.03571,
             "amp_unbound_f0": 0.02501
           }
@@ -1623,9 +1688,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 9554,
         "n_unbound_in_win": 7314,
+        "P_star_BU_bp": 10.392,
         "R_nb_Bound_over_Unbound": 0.486,
         "p_FWER_mb_swap_1000_BU": 0.56643,
         "p_f0_mb_swap_1000_BU": 0.36064,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 171.61,
         "phi_rate_BU_ci95_deg": [
           45.73,
@@ -1638,7 +1705,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.036,
         "approx_rel_amp_BU_f0": 0.0355,
-        "MDE_80_rel_amp_BU": 0.0829,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0829,
         "R_nb_raw_bound": 17.442,
         "phi_raw_bound_deg": -176.77,
         "p_FWER_raw_bound": 0.001,
@@ -1691,7 +1758,7 @@
             "phi_pred_se_deg": 47.64,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02971,
-            "MDE_80_amp_diff_f0": 0.06879,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06879,
             "amp_bound_f0": 0.03463,
             "amp_unbound_f0": 0.01098
           },
@@ -1710,7 +1777,7 @@
             "phi_pred_se_deg": 52.74,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01817,
-            "MDE_80_amp_diff_f0": 0.04745,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04745,
             "amp_bound_f0": 0.02045,
             "amp_unbound_f0": 0.01012
           }
@@ -1731,7 +1798,7 @@
             "phi_pred_se_deg": 44.79,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02907,
-            "MDE_80_amp_diff_f0": 0.06388,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06388,
             "amp_bound_f0": 0.04971,
             "amp_unbound_f0": 0.02917
           },
@@ -1750,7 +1817,7 @@
             "phi_pred_se_deg": 46.59,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01961,
-            "MDE_80_amp_diff_f0": 0.04644,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04644,
             "amp_bound_f0": 0.03007,
             "amp_unbound_f0": 0.02172
           }
@@ -1759,9 +1826,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 11742,
         "n_unbound_in_win": 8153,
+        "P_star_BU_bp": 10.6,
         "R_nb_Bound_over_Unbound": 0.928,
         "p_FWER_mb_swap_1000_BU": 0.1019,
         "p_f0_mb_swap_1000_BU": 0.0979,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -61.43,
         "phi_rate_BU_ci95_deg": [
           -144.98,
@@ -1774,7 +1843,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0567,
         "approx_rel_amp_BU_f0": 0.05,
-        "MDE_80_rel_amp_BU": 0.0786,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0786,
         "R_nb_raw_bound": 0.628,
         "phi_raw_bound_deg": -15.42,
         "p_FWER_raw_bound": 0.001,
@@ -1826,7 +1895,7 @@
             "phi_pred_se_deg": 8.73,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0912,
-            "MDE_80_amp_diff_f0": 0.04734,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04734,
             "amp_bound_f0": 0.07915,
             "amp_unbound_f0": 0.015
           },
@@ -1845,7 +1914,7 @@
             "phi_pred_se_deg": 21.3,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02895,
-            "MDE_80_amp_diff_f0": 0.03216,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03216,
             "amp_bound_f0": 0.00417,
             "amp_unbound_f0": 0.02963
           }
@@ -1866,7 +1935,7 @@
             "phi_pred_se_deg": 10.32,
             "sign_pred": "IN",
             "amp_diff_f0": 0.07132,
-            "MDE_80_amp_diff_f0": 0.04542,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04542,
             "amp_bound_f0": 0.06359,
             "amp_unbound_f0": 0.01938
           },
@@ -1885,7 +1954,7 @@
             "phi_pred_se_deg": 62.78,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00876,
-            "MDE_80_amp_diff_f0": 0.03155,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03155,
             "amp_bound_f0": 0.03623,
             "amp_unbound_f0": 0.03128
           }
@@ -1894,9 +1963,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 27104,
         "n_unbound_in_win": 16361,
+        "P_star_BU_bp": 10.0,
         "R_nb_Bound_over_Unbound": 0.253,
         "p_FWER_mb_swap_1000_BU": 0.13786,
         "p_f0_mb_swap_1000_BU": 0.17682,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 146.31,
         "phi_rate_BU_ci95_deg": [
           52.68,
@@ -1909,7 +1980,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0368,
         "approx_rel_amp_BU_f0": 0.0298,
-        "MDE_80_rel_amp_BU": 0.0564,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0564,
         "R_nb_raw_bound": 30.129,
         "phi_raw_bound_deg": -133.17,
         "p_FWER_raw_bound": 0.001,
@@ -1962,7 +2033,7 @@
             "phi_pred_se_deg": 39.84,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02524,
-            "MDE_80_amp_diff_f0": 0.04822,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04822,
             "amp_bound_f0": 0.01353,
             "amp_unbound_f0": 0.01563
           },
@@ -1981,7 +2052,7 @@
             "phi_pred_se_deg": 40.03,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01733,
-            "MDE_80_amp_diff_f0": 0.03381,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03381,
             "amp_bound_f0": 0.00819,
             "amp_unbound_f0": 0.01001
           }
@@ -2002,7 +2073,7 @@
             "phi_pred_se_deg": 39.11,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02344,
-            "MDE_80_amp_diff_f0": 0.04559,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04559,
             "amp_bound_f0": 0.01972,
             "amp_unbound_f0": 0.02204
           },
@@ -2021,7 +2092,7 @@
             "phi_pred_se_deg": 40.27,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01691,
-            "MDE_80_amp_diff_f0": 0.0317,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0317,
             "amp_bound_f0": 0.00434,
             "amp_unbound_f0": 0.01754
           }
@@ -2030,9 +2101,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 24341,
         "n_unbound_in_win": 16452,
+        "P_star_BU_bp": 10.291,
         "R_nb_Bound_over_Unbound": 2.258,
         "p_FWER_mb_swap_1000_BU": 0.004,
         "p_f0_mb_swap_1000_BU": 0.003,
+        "passes_joint_A2_gate": true,
         "phi_rate_BU_deg": -59.79,
         "phi_rate_BU_ci95_deg": [
           -94.44,
@@ -2045,7 +2118,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0589,
         "approx_rel_amp_BU_f0": 0.0589,
-        "MDE_80_rel_amp_BU": 0.0553,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0553,
         "R_nb_raw_bound": 0.925,
         "phi_raw_bound_deg": 10.41,
         "p_FWER_raw_bound": 0.001,
@@ -2097,7 +2170,7 @@
             "phi_pred_se_deg": 25.18,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0463,
-            "MDE_80_amp_diff_f0": 0.06072,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06072,
             "amp_bound_f0": 0.03658,
             "amp_unbound_f0": 0.01145
           },
@@ -2116,7 +2189,7 @@
             "phi_pred_se_deg": 68.25,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01023,
-            "MDE_80_amp_diff_f0": 0.04206,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04206,
             "amp_bound_f0": 0.00928,
             "amp_unbound_f0": 0.00472
           }
@@ -2137,7 +2210,7 @@
             "phi_pred_se_deg": 26.64,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0406,
-            "MDE_80_amp_diff_f0": 0.05668,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05668,
             "amp_bound_f0": 0.03909,
             "amp_unbound_f0": 0.00162
           },
@@ -2156,7 +2229,7 @@
             "phi_pred_se_deg": 73.23,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00821,
-            "MDE_80_amp_diff_f0": 0.04023,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04023,
             "amp_bound_f0": 0.00324,
             "amp_unbound_f0": 0.00599
           }
@@ -2165,9 +2238,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 13290,
         "n_unbound_in_win": 11154,
+        "P_star_BU_bp": 10.6,
         "R_nb_Bound_over_Unbound": 0.133,
         "p_FWER_mb_swap_1000_BU": 0.81319,
         "p_f0_mb_swap_1000_BU": 0.87612,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -131.86,
         "phi_rate_BU_ci95_deg": [
           65.17,
@@ -2180,7 +2255,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.02,
         "approx_rel_amp_BU_f0": 0.0103,
-        "MDE_80_rel_amp_BU": 0.0686,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0686,
         "R_nb_raw_bound": 9.321,
         "phi_raw_bound_deg": -66.04,
         "p_FWER_raw_bound": 0.001,
@@ -2233,7 +2308,7 @@
             "phi_pred_se_deg": 28.27,
             "sign_pred": "IN",
             "amp_diff_f0": 0.03559,
-            "MDE_80_amp_diff_f0": 0.05184,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05184,
             "amp_bound_f0": 0.02308,
             "amp_unbound_f0": 0.01309
           },
@@ -2252,7 +2327,7 @@
             "phi_pred_se_deg": 65.98,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0099,
-            "MDE_80_amp_diff_f0": 0.03447,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03447,
             "amp_bound_f0": 0.00218,
             "amp_unbound_f0": 0.01201
           }
@@ -2273,7 +2348,7 @@
             "phi_pred_se_deg": 38.09,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02604,
-            "MDE_80_amp_diff_f0": 0.04758,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04758,
             "amp_bound_f0": 0.03166,
             "amp_unbound_f0": 0.01222
           },
@@ -2292,7 +2367,7 @@
             "phi_pred_se_deg": 76.34,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00641,
-            "MDE_80_amp_diff_f0": 0.03367,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.03367,
             "amp_bound_f0": 0.01405,
             "amp_unbound_f0": 0.0115
           }
@@ -2301,9 +2376,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 18420,
         "n_unbound_in_win": 15778,
+        "P_star_BU_bp": 10.192,
         "R_nb_Bound_over_Unbound": 1.199,
         "p_FWER_mb_swap_1000_BU": 0.01099,
         "p_f0_mb_swap_1000_BU": 0.005,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 17.22,
         "phi_rate_BU_ci95_deg": [
           -22.31,
@@ -2316,7 +2393,7 @@
         "sign_agree_A1_A2": false,
         "approx_rel_amp_BU": 0.0553,
         "approx_rel_amp_BU_f0": 0.0542,
-        "MDE_80_rel_amp_BU": 0.0566,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0566,
         "R_nb_raw_bound": 0.763,
         "phi_raw_bound_deg": 87.4,
         "p_FWER_raw_bound": 0.001,
@@ -2368,7 +2445,7 @@
             "phi_pred_se_deg": 69.37,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.01809,
-            "MDE_80_amp_diff_f0": 0.06679,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06679,
             "amp_bound_f0": 0.0171,
             "amp_unbound_f0": 0.00246
           },
@@ -2387,7 +2464,7 @@
             "phi_pred_se_deg": 33.94,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02661,
-            "MDE_80_amp_diff_f0": 0.04611,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04611,
             "amp_bound_f0": 0.01253,
             "amp_unbound_f0": 0.01897
           }
@@ -2408,7 +2485,7 @@
             "phi_pred_se_deg": 58.07,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02286,
-            "MDE_80_amp_diff_f0": 0.06189,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06189,
             "amp_bound_f0": 0.01564,
             "amp_unbound_f0": 0.00803
           },
@@ -2427,7 +2504,7 @@
             "phi_pred_se_deg": 34.59,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.02502,
-            "MDE_80_amp_diff_f0": 0.04404,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04404,
             "amp_bound_f0": 0.0177,
             "amp_unbound_f0": 0.0112
           }
@@ -2436,9 +2513,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 10951,
         "n_unbound_in_win": 9281,
+        "P_star_BU_bp": 10.392,
         "R_nb_Bound_over_Unbound": 1.745,
         "p_FWER_mb_swap_1000_BU": 0.22577,
         "p_f0_mb_swap_1000_BU": 0.12388,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": -0.01,
         "phi_rate_BU_ci95_deg": [
           -68.49,
@@ -2451,7 +2530,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.045,
         "approx_rel_amp_BU_f0": 0.0446,
-        "MDE_80_rel_amp_BU": 0.0744,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0744,
         "R_nb_raw_bound": 7.046,
         "phi_raw_bound_deg": -39.36,
         "p_FWER_raw_bound": 0.001,
@@ -2503,7 +2582,7 @@
             "phi_pred_se_deg": 68.71,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01584,
-            "MDE_80_amp_diff_f0": 0.0619,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0619,
             "amp_bound_f0": 0.0259,
             "amp_unbound_f0": 0.01464
           },
@@ -2522,7 +2601,7 @@
             "phi_pred_se_deg": 92.15,
             "sign_pred": "OUT",
             "amp_diff_f0": 0.00343,
-            "MDE_80_amp_diff_f0": 0.04373,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04373,
             "amp_bound_f0": 0.01601,
             "amp_unbound_f0": 0.01537
           }
@@ -2543,7 +2622,7 @@
             "phi_pred_se_deg": 78.09,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01015,
-            "MDE_80_amp_diff_f0": 0.05772,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.05772,
             "amp_bound_f0": 0.02891,
             "amp_unbound_f0": 0.01937
           },
@@ -2562,7 +2641,7 @@
             "phi_pred_se_deg": 96.46,
             "sign_pred": "IN",
             "amp_diff_f0": 0.00276,
-            "MDE_80_amp_diff_f0": 0.04061,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04061,
             "amp_bound_f0": 0.02355,
             "amp_unbound_f0": 0.02583
           }
@@ -2571,9 +2650,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 13094,
         "n_unbound_in_win": 10402,
+        "P_star_BU_bp": 10.0,
         "R_nb_Bound_over_Unbound": 0.215,
         "p_FWER_mb_swap_1000_BU": 0.30969,
         "p_f0_mb_swap_1000_BU": 0.33766,
+        "passes_joint_A2_gate": false,
         "phi_rate_BU_deg": 39.97,
         "phi_rate_BU_ci95_deg": [
           -70.16,
@@ -2586,7 +2667,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.0383,
         "approx_rel_amp_BU_f0": 0.0309,
-        "MDE_80_rel_amp_BU": 0.0702,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0702,
         "R_nb_raw_bound": 1.118,
         "phi_raw_bound_deg": -17.97,
         "p_FWER_raw_bound": 0.001,
@@ -2638,7 +2719,7 @@
             "phi_pred_se_deg": 44.72,
             "sign_pred": "IN",
             "amp_diff_f0": 0.0641,
-            "MDE_80_amp_diff_f0": 0.15055,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.15055,
             "amp_bound_f0": 0.01769,
             "amp_unbound_f0": 0.05924
           },
@@ -2657,7 +2738,7 @@
             "phi_pred_se_deg": 70.86,
             "sign_pred": "IN",
             "amp_diff_f0": 0.02404,
-            "MDE_80_amp_diff_f0": 0.09733,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.09733,
             "amp_bound_f0": 0.0151,
             "amp_unbound_f0": 0.01005
           }
@@ -2678,7 +2759,7 @@
             "phi_pred_se_deg": 37.97,
             "sign_pred": "IN",
             "amp_diff_f0": 0.07186,
-            "MDE_80_amp_diff_f0": 0.14083,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.14083,
             "amp_bound_f0": 0.01987,
             "amp_unbound_f0": 0.05765
           },
@@ -2697,7 +2778,7 @@
             "phi_pred_se_deg": 84.51,
             "sign_pred": "IN",
             "amp_diff_f0": 0.01295,
-            "MDE_80_amp_diff_f0": 0.091,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.091,
             "amp_bound_f0": 0.0147,
             "amp_unbound_f0": 0.00425
           }
@@ -2706,9 +2787,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 3792,
         "n_unbound_in_win": 1313,
+        "P_star_BU_bp": 10.291,
         "R_nb_Bound_over_Unbound": 2.912,
         "p_FWER_mb_swap_1000_BU": 0.03097,
         "p_f0_mb_swap_1000_BU": 0.02098,
+        "passes_joint_A2_gate": true,
         "phi_rate_BU_deg": 120.09,
         "phi_rate_BU_ci95_deg": [
           73.54,
@@ -2721,7 +2804,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.1629,
         "approx_rel_amp_BU_f0": 0.1629,
-        "MDE_80_rel_amp_BU": 0.189,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.189,
         "R_nb_raw_bound": 1.955,
         "phi_raw_bound_deg": 78.77,
         "p_FWER_raw_bound": 0.004,
@@ -2765,7 +2848,7 @@
             "phi_pred_se_deg": 2.59,
             "sign_pred": "IN",
             "amp_diff_f0": 0.39018,
-            "MDE_80_amp_diff_f0": 0.06119,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.06119,
             "amp_bound_f0": 0.39413,
             "amp_unbound_f0": 0.0047
           },
@@ -2784,7 +2867,7 @@
             "phi_pred_se_deg": 1.74,
             "sign_pred": "IN",
             "amp_diff_f0": 0.39391,
-            "MDE_80_amp_diff_f0": 0.04318,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04318,
             "amp_bound_f0": 0.41031,
             "amp_unbound_f0": 0.01643
           }
@@ -2805,7 +2888,7 @@
             "phi_pred_se_deg": 2.55,
             "sign_pred": "IN",
             "amp_diff_f0": 0.37316,
-            "MDE_80_amp_diff_f0": 0.0568,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.0568,
             "amp_bound_f0": 0.37793,
             "amp_unbound_f0": 0.00482
           },
@@ -2824,7 +2907,7 @@
             "phi_pred_se_deg": 1.78,
             "sign_pred": "IN",
             "amp_diff_f0": 0.38467,
-            "MDE_80_amp_diff_f0": 0.04185,
+            "MDE_80_analytic_p_only_amp_diff_f0": 0.04185,
             "amp_bound_f0": 0.3989,
             "amp_unbound_f0": 0.01425
           }
@@ -2833,9 +2916,11 @@
       "A2_HeLa_chem_shiftm1": {
         "n_bound_in_win": 12131,
         "n_unbound_in_win": 11812,
+        "P_star_BU_bp": 10.495,
         "R_nb_Bound_over_Unbound": 3.272,
         "p_FWER_mb_swap_1000_BU": 0.001,
         "p_f0_mb_swap_1000_BU": 0.001,
+        "passes_joint_A2_gate": true,
         "phi_rate_BU_deg": -174.67,
         "phi_rate_BU_ci95_deg": [
           173.78,
@@ -2848,7 +2933,7 @@
         "sign_agree_A1_A2": true,
         "approx_rel_amp_BU": 0.2049,
         "approx_rel_amp_BU_f0": 0.1915,
-        "MDE_80_rel_amp_BU": 0.0642,
+        "MDE_80_analytic_p_only_rel_amp_BU": 0.0642,
         "R_nb_raw_bound": 4.466,
         "phi_raw_bound_deg": -177.57,
         "p_FWER_raw_bound": 0.001,

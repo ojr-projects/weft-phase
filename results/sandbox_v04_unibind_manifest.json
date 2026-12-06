@@ -2,12 +2,35 @@
   "experiment": "SANDBOX_v04_Track3_UniBind_BED_Selection_Manifest",
   "total_tfs": 20,
   "total_bed_files": 201,
+  "dataset_caps": {
+    "FOXA1": 6,
+    "FOXA2": 8,
+    "GATA3": 6,
+    "ESR1": 6,
+    "SPI1": 6,
+    "NR3C1": 6,
+    "CEBPA": 8,
+    "CEBPB": 6,
+    "POU5F1": 10,
+    "SOX2": 15,
+    "KLF4": 8,
+    "TP53": 25,
+    "ASCL1": 8,
+    "CTCF": 6,
+    "MAX": 6,
+    "YY1": 8,
+    "MYC": 6,
+    "CREB1": 8,
+    "SP1": 8,
+    "NRF1": 15
+  },
   "tfs": {
     "FOXA1": {
       "jaspar_ref_id": "MA0148.5",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=FOXA1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "EXP033300.LNCaP_prostate_carcinoma.FOXA1.MA0148.4.damo.bed",
@@ -44,8 +67,9 @@
     "FOXA2": {
       "jaspar_ref_id": "MA0047.4",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 8,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=FOXA2&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 8 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BNI.HepG2_hepatoblastoma.FOXA2.MA0047.3.damo.bed",
@@ -92,8 +116,9 @@
     "GATA3": {
       "jaspar_ref_id": "MA0037.5",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=GATA3&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BMX.T47D_invasive_ductal_carcinoma.GATA3.MA0037.3.damo.bed",
@@ -130,8 +155,9 @@
     "ESR1": {
       "jaspar_ref_id": "MA0112.4",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=ESR1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ERP000783.MCF7_Invasive_ductal_breast_carcinoma.ESR1.MA0112.3.damo.bed",
@@ -168,8 +194,9 @@
     "SPI1": {
       "jaspar_ref_id": "MA0080.7",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=SPI1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ERP004110.LCL_lymphoblastoid_cell_line.SPI1.MA0080.5.damo.bed",
@@ -206,8 +233,9 @@
     "NR3C1": {
       "jaspar_ref_id": "MA0113.4",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=NR3C1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BHF.A549_lung_carcinoma.NR3C1.MA0113.3.damo.bed",
@@ -244,8 +272,9 @@
     "CEBPA": {
       "jaspar_ref_id": "MA0102.5",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 15,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=CEBPA&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 15 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "EXP000946.U937_adult_acute_monocytic_leukemia.CEBPA.MA0019.1.damo.bed",
@@ -327,8 +356,9 @@
     "CEBPB": {
       "jaspar_ref_id": "MA0466.4",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=CEBPB&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000EDA.HeLa_S3_cervical_adenocarcinoma.CEBPB.MA0466.2.damo.bed",
@@ -365,8 +395,9 @@
     "POU5F1": {
       "jaspar_ref_id": "MA1115.2",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 10,
       "n_bed_files": 17,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 10 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=POU5F1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 17 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "EXP032064.HUES64_embryonic_stem_cells.POU5F1.MA0142.1.damo.bed",
@@ -458,8 +489,9 @@
     "SOX2": {
       "jaspar_ref_id": "MA0143.5",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 15,
       "n_bed_files": 21,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 15 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=SOX2&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 21 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "EXP032066.HUES64_embryonic_stem_cells.SOX2.MA0142.1.damo.bed",
@@ -571,8 +603,9 @@
     "KLF4": {
       "jaspar_ref_id": "MA0039.5",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 8,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=KLF4&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 8 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR265WJC.MCF7_Invasive_ductal_breast_carcinoma.KLF4.MA0039.4.damo.bed",
@@ -619,8 +652,9 @@
     "TP53": {
       "jaspar_ref_id": "MA0106.3",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 25,
       "n_bed_files": 25,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 25 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=TP53&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 25 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "EXP030850.lymphoblastoid_cells.TP53.MA0106.3.damo.bed",
@@ -752,8 +786,9 @@
     "ASCL1": {
       "jaspar_ref_id": "MA1100.3",
       "role": "Pioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 10,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=ASCL1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 10 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "EXP030567.fibroblasts.ASCL1.MA1100.2.damo.bed",
@@ -810,8 +845,9 @@
     "CTCF": {
       "jaspar_ref_id": "MA0139.2",
       "role": "Organizer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 6,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=CTCF&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 6 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000DKX.GM12891_male_B-_cells_lymphoblastoid_cell_line.CTCF.MA0139.1.damo.bed",
@@ -848,8 +884,9 @@
     "MAX": {
       "jaspar_ref_id": "MA0058.4",
       "role": "NonPioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 7,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=MAX&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 7 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BLP.K562_myelogenous_leukemia.MAX.MA0058.3.damo.bed",
@@ -891,8 +928,9 @@
     "YY1": {
       "jaspar_ref_id": "MA0095.4",
       "role": "NonPioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 8,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=YY1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 8 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BKD.WA01_H1_human_embryonic_stem_cells.YY1.MA0095.2.damo.bed",
@@ -939,8 +977,9 @@
     "MYC": {
       "jaspar_ref_id": "MA0147.4",
       "role": "NonPioneer",
+      "dataset_cap_by_total_peaks": 6,
       "n_bed_files": 9,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 6 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=MYC&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 9 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000DOS.MCF10A_breast_epithelial_cells.MYC.MA0147.3.damo.bed",
@@ -992,8 +1031,9 @@
     "CREB1": {
       "jaspar_ref_id": "MA0018.5",
       "role": "NonPioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 8,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=CREB1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 8 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BSN.WA01_H1_human_embryonic_stem_cells.CREB1.MA0018.4.damo.bed",
@@ -1040,8 +1080,9 @@
     "SP1": {
       "jaspar_ref_id": "MA0079.5",
       "role": "NonPioneer",
+      "dataset_cap_by_total_peaks": 8,
       "n_bed_files": 8,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 8 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=SP1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 8 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR000BPE.A549_lung_carcinoma.SP1.MA0079.4.damo.bed",
@@ -1088,8 +1129,9 @@
     "NRF1": {
       "jaspar_ref_id": "MA0506.3",
       "role": "NonPioneer",
+      "dataset_cap_by_total_peaks": 15,
       "n_bed_files": 15,
-      "selection_rule": "Top up to 12 largest non-empty UniBind 2021 hg38 Robust DAMO BEDs returned by UniBind REST API (https://unibind.uio.no/api/v1/datasets/?tf_name=<TF>&collection=Robust&genome=hg38), subsequently locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
+      "selection_rule": "Top 15 UniBind 2021 hg38 Robust datasets sorted descending by API `total_peaks` (https://unibind.uio.no/api/v1/datasets/?tf_name=NRF1&species=Homo+sapiens&collection=Robust&page_size=200), collecting all DAMO BED files returned per dataset (yielded 15 BEDs), then locked to the TF's single dominant motif width in sandbox_v04_pioneer_tfs.py.",
       "files": [
         {
           "name": "ENCSR135ANT.MCF7_Invasive_ductal_breast_carcinoma.NRF1.MA0506.1.damo.bed",
