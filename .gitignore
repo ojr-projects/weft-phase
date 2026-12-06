@@ -222,7 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 # === WEFT Adventures: raw genomics data, large intermediates, & secrets ===
-data/
+/data/
 scratch/
 tmp/
 *.bam

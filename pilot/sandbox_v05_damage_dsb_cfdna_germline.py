@@ -9,19 +9,19 @@ macro-block sign-flip perms) AND blind physical 1-bp chemical dyad overlays (A2:
 and 1,000 macro-block dyad-shift perms):
 
   4a. Direct UV Damage vs Repair & Naked DNA Causal Ablation (GSE119249 + GSE98025):
-      - UV_CPD_Cellular_GSE119249 vs UV_CPD_NakedDNA_GSE119249 (causal control!)
-      - UV_CPD_0h_NHF1_GSE98025 vs UV_CPD_24h_NHF1_GSE98025 (direct NER repair phase-shift!)
-      - UV_CPD_GM12878_GSE98025, UV_64PP_Cellular_GSE98025 vs UV_64PP_NakedDNA_GSE98025
+      - UV_CPD_Cellular_GSE119249 vs UV_CPD_NakedDNA_GSE119249 (paired cellular vs naked control)
+      - UV_CPD_0h_NHF1_GSE98025 vs UV_CPD_24h_NHF1_GSE98025 (exploratory 1-sample-per-timepoint repair comparison)
+      - UV_CPD_GM12878_GSE98025, UV_64PP_Cellular_GSE98025 vs UV_64PP_NakedDNA_GSE98025 (6-4PP withdrawn; naked F3 control)
   4b. 1-bp DNA Double-Strand Breaks (Zero CRISPR!):
       - TOP2_CCseq_VP16_RPE1 vs TOP2_CCseq_Untreated_RPE1 (GSE136943, exact 4-bp W/C staggered DSBs)
-      - SPO11_Meiotic_DSB_Mouse (GSE84689, mm10->mm9, overlaid on mouse GSE82127 chemical dyads!)
-  4c. Plasma cfDNA Cleavage Ends & Dyad Midpoints (FinaleDB IH02 EE86275, native hg38, DEV tabix only!):
-      - cfDNA_Short_100_150_5pEnd (intra-core rotational cleavage)
-      - cfDNA_Mono_160_175_Midpoint (in vivo plasma nucleosome dyad proxy)
-  4d. Unmappable Germline Chromatin (Sperm vs Oocyte — where no 1-bp chemical map exists!):
-      - Germline_1000G_AC1_CpG & Germline_1000G_AC1_nonCpG (1000G NYGC 30x DEV chr19+chr22, hg38)
+      - SPO11_Meiotic_DSB_Mouse (GSE84689, mm10->mm9, overlaid on mouse GSE82127 chemical dyads)
+  4c. Single-Donor Healthy Plasma cfDNA (FinaleDB IH02 EE86275, native hg38, DEV tabix only):
+      - cfDNA_Short_100_150_5pEnd (intra-core rotational cleavage, consistent with nucleosome mechanics)
+      - cfDNA_Mono_160_175_Midpoint (mononucleosome midpoints vs center-3mer-matched controls; withdrawn on VAL_DEV)
+  4d. Unmappable Germline Chromatin (where no germline 1-bp chemical map exists):
+      - Germline_1000G_AC1_CpG & Germline_1000G_AC1_nonCpG (logged as run & empty: NYGC phased panel starts at AC=2; rare AC=2-5 tested in v0.5c)
       - Germline_CEPH_Paternal_Sperm vs Germline_CEPH_Maternal_Oocyte (phased trio dnSNVs)
-      - Germline_denovoDB_WGS (strictly SequenceType == 'genome', zero WES!)
+      - Germline_denovoDB_WGS (strictly SequenceType == 'genome', zero WES)
 
 STRICT INVARIANTS:
 - is_held_out() blocks BOTH VAULT_FINAL and VAL_DEV as the VERY FIRST line of every loop.
@@ -639,12 +639,13 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     grp_cols = {"4a_UV": "#ff7f0e", "4a_Naked": "#d62728", "4b_DSB": "#2ca02c", "4c_cfDNA": "#1f77b4", "4d_Germline": "#9467bd"}
     pts_b = []
     for arm, info in results["arms"].items():
-        a1 = info["A1_mapfree_mouseMC"].get("rank12", {})
+        a1_d = info["A1_mapfree_mouseMC"]
+        a1 = a1_d["rank12"] if "rank12" in a1_d else None
         a2 = info["A2_chem_overlay"]
         grp = info["subarm"]
-        is_nak = bool(info.get("is_naked_control", False))
-        if a1 and a2.get("n_in_window", 0) >= 50:
-            if (a2.get("R_nb_S1_mut", 0) >= 2.0 and a2.get("p_FWER_shift_1000", 1) <= 0.05) or a1.get("snr_z_f0", 0) >= 3.0 or is_nak:
+        is_nak = bool(info["is_naked_control"])
+        if a1 is not None and "R_nb_S1_mut" in a2 and a2["n_in_window"] >= 50:
+            if (a2["R_nb_S1_mut"] >= 2.0 and a2["p_FWER_shift_1000"] <= 0.05) or a1["snr_z_f0"] >= 3.0 or is_nak:
                 xp, yp = _unw(a1["phi_pred_rate_deg"]), _unw(a2["phi_rate_deg"])
                 mk = "X" if is_nak else "o"
                 ax_b.scatter([xp], [yp], color=grp_cols.get(grp, "#333333"), marker=mk, s=(90 if mk == "X" else 64), edgecolor="k", lw=0.7, zorder=5)
@@ -707,7 +708,10 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     w = 0.27
     raw_z_ww = [results["arms"][a]["A1_mapfree_mouseMC"]["WW-SS"]["snr_z_f0"] for a in arms_ok]
     raw_z_mc = [results["arms"][a]["A1_mapfree_mouseMC"]["rank12"]["snr_z_f0"] for a in arms_ok]
-    raw_rnb_a2 = [results["arms"][a]["A2_chem_overlay"].get("R_nb_S1_mut", 0.0) for a in arms_ok]
+    raw_rnb_a2 = [
+        (results["arms"][a]["A2_chem_overlay"]["R_nb_S1_mut"] if "R_nb_S1_mut" in results["arms"][a]["A2_chem_overlay"] else 0.0)
+        for a in arms_ok
+    ]
     disp_cap = max(float(np.percentile(raw_rnb_a2, 90)) * 2.0, max(raw_z_ww + raw_z_mc, default=10.0) * 1.15, 25.0)
     z_ww = [min(v, disp_cap) for v in raw_z_ww]
     z_mc = [min(v, disp_cap) for v in raw_z_mc]
@@ -720,10 +724,10 @@ def make_track4_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     for i, a in enumerate(arms_ok):
         a2 = results["arms"][a]["A2_chem_overlay"]
         top_y = max(z_ww[i], z_mc[i], rnb_a2[i]) + 0.9
-        if a2.get("R_nb_S1_mut", 0) >= 2.0 and a2.get("p_FWER_shift_1000", 1) <= 0.05:
-            amp_pct = 100.0 * a2.get("approx_rel_rate_amp_f0", 0.0)
+        if "R_nb_S1_mut" in a2 and a2["R_nb_S1_mut"] >= 2.0 and a2["p_FWER_shift_1000"] <= 0.05:
+            amp_pct = 100.0 * a2["approx_rel_rate_amp_f0"]
             ax_c.text(i, top_y, f"{a2['phi_rate_deg']:.0f}°\n({amp_pct:.1f}%)", ha="center", va="bottom", fontsize=6.8, fontweight="bold")
-        elif results["arms"][a].get("is_naked_control", False):
+        elif results["arms"][a]["is_naked_control"]:
             ax_c.text(i, top_y, "NAKED", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#d62728")
     ax_c.set_xticks(xc)
     ax_c.set_xticklabels([a.replace("_GSE119249", "\n(119249)").replace("_GSE98025", "\n(98025)").replace("_", "\n") for a in arms_ok], fontsize=6.8)
@@ -823,13 +827,16 @@ def main() -> None:
             "mask_M_bp": mask_M, "counts": counts, "A1_mapfree_mouseMC": a1, "A2_chem_overlay": a2,
         }
         curves_plot[name] = [round(float(x), 6) for x in r_obs]
-        ww, mc = a1.get("WW-SS", {}), a1.get("rank12", {})
-        print(
-            f"   [{name:28s}] N_thin={counts['n_thinned_200bp']:7,d} | "
-            f"A1(M={mask_M:.0f}) z(WW={ww.get('snr_z_f0',0):5.1f}, MC={mc.get('snr_z_f0',0):5.1f}, Rnb={mc.get('R_nb',0):4.1f}, p={mc.get('p_FWER_mb_flip_1000',1):.3f}) φ={mc.get('phi_pred_rate_deg',0):+6.1f}° | "
-            f"A2 n={a2.get('n_in_window',0):7,d} amp={a2.get('approx_rel_rate_amp_f0',0):.3f} R_nb={a2.get('R_nb_S1_mut',0):5.1f} p={a2.get('p_FWER_shift_1000',1):.3f} φ={a2.get('phi_rate_deg',0):+6.1f}°",
-            flush=True,
-        )
+        if "rank12" in a1 and "R_nb_S1_mut" in a2:
+            ww, mc = a1["WW-SS"], a1["rank12"]
+            print(
+                f"   [{name:28s}] N_thin={counts['n_thinned_200bp']:7,d} | "
+                f"A1(M={mask_M:.0f}) z(WW={ww['snr_z_f0']:5.1f}, MC={mc['snr_z_f0']:5.1f}, Rnb={mc['R_nb']:4.1f}, p={mc['p_FWER_mb_flip_1000']:.3f}) φ={mc['phi_pred_rate_deg']:+6.1f}° | "
+                f"A2 n={a2['n_in_window']:7,d} amp={a2['approx_rel_rate_amp_f0']:.3f} R_nb={a2['R_nb_S1_mut']:5.1f} p={a2['p_FWER_shift_1000']:.3f} φ={a2['phi_rate_deg']:+6.1f}°",
+                flush=True,
+            )
+        else:
+            print(f"   [{name:28s}] N_thin={counts['n_thinned_200bp']:7,d} | A1/A2 empty (n_in_window={a2['n_in_window']})", flush=True)
 
     # 4a: UV CPD & 6-4PP
     _run_human_arm("UV_CPD_Cellular_GSE119249", "4a_UV", load_bed_positions(T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz", 0), True, True, 6.0, True, 6001)
@@ -953,10 +960,10 @@ def main() -> None:
         "counts": spo_cnt, "A1_mapfree_mouseMC": a1_spo, "A1_mapfree_mouseMC_M12_sensitivity": a1_spo_m12, "A2_chem_overlay": a2_spo,
     }
     curves_plot["SPO11_Meiotic_DSB_Mouse"] = [round(float(x), 6) for x in r_spo]
-    ww_s, mc_s = a1_spo.get("WW-SS", {}), a1_spo.get("rank12", {})
+    ww_s, mc_s = a1_spo["WW-SS"], a1_spo["rank12"]
     print(
         f"   [{'SPO11_Meiotic_DSB_Mouse':28s}] N_thin={spo_cnt['n_thinned_200bp']:7,d} | "
-        f"A1(M=6) z(WW={ww_s.get('snr_z_f0',0):5.1f}, MC={mc_s.get('snr_z_f0',0):5.1f}, Rnb={mc_s.get('R_nb',0):4.2f}, p={mc_s.get('p_FWER_mb_flip_1000',1):.3f}) φ={mc_s.get('phi_pred_rate_deg',0):+6.1f}° | "
+        f"A1(M=6) z(WW={ww_s['snr_z_f0']:5.1f}, MC={mc_s['snr_z_f0']:5.1f}, Rnb={mc_s['R_nb']:4.2f}, p={mc_s['p_FWER_mb_flip_1000']:.3f}) φ={mc_s['phi_pred_rate_deg']:+6.1f}° | "
         f"A2(mm9) n={a2_spo['n_in_window']:7,d} R_nb={a2_spo['R_nb_S1_mut']:5.1f} p={a2_spo['p_FWER_shift_1000']:.3f} φ={a2_spo['phi_rate_deg']:+6.1f}°",
         flush=True,
     )

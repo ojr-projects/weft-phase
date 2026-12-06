@@ -136,12 +136,22 @@ def make_figure() -> None:
                   f"M15 z={m15['snr_z_f0']:.1f} (p={p15_s})\nφ₁₀={m10['phi_pred_rate_deg']:+.0f}° | 7m={k7['phi_rate_deg']:+.0f}°",
                   ha="center", va="bottom", fontsize=6.6, fontweight="bold", color="#111111")
 
-    ax_c.axvline(2.5, color="#555555", lw=1.0, ls=":")
-    ax_c.axvline(7.5, color="#555555", lw=1.0, ls=":")
+    # Derive group divider & label positions dynamically from JSON arm metadata (Steer 30h)
+    idx_out = [i for i, a in enumerate(t1_arms) if not d_kmer["arms"][a].get("is_flat_control", False) and abs(d_kmer["arms"][a]["A2_kmer_conditioning"]["k7mer"]["phi_rate_deg"]) < 90.0]
+    idx_in = [i for i, a in enumerate(t1_arms) if not d_kmer["arms"][a].get("is_flat_control", False) and abs(d_kmer["arms"][a]["A2_kmer_conditioning"]["k7mer"]["phi_rate_deg"]) >= 90.0]
+    idx_flat = [i for i, a in enumerate(t1_arms) if d_kmer["arms"][a].get("is_flat_control", False)]
+    if idx_out and idx_in:
+        ax_c.axvline(max(idx_out) + 0.5, color="#555555", lw=1.0, ls=":")
+    if idx_flat:
+        ax_c.axvline(min(idx_flat) - 0.5, color="#555555", lw=1.0, ls=":")
     max_zc = max(zm5 + zm10 + zm15)
-    ax_c.text(1.0, max_zc + 2.8, "MINOR-GROOVE-OUT (~0°)", ha="center", va="top", fontsize=8.0, fontweight="bold", color="#d62728")
-    ax_c.text(4.8, max_zc + 1.4, "MINOR-GROOVE-IN (~180°)", ha="center", va="top", fontsize=7.8, fontweight="bold", color="#1f77b4")
-    ax_c.text(8.5, 5.2, "FLAT CTRLS", ha="center", va="top", fontsize=7.8, fontweight="bold", color="#555555")
+    if idx_out:
+        ax_c.text(float(np.mean(idx_out)), max_zc + 2.8, "OUT-PHASE (~0°)", ha="center", va="top", fontsize=7.9, fontweight="bold", color="#d62728")
+    if idx_in:
+        ax_c.text(float(np.mean(idx_in)), max_zc + 1.5, "IN-PHASE (~180°)", ha="center", va="top", fontsize=7.8, fontweight="bold", color="#1f77b4")
+    if idx_flat:
+        flat_top = max(max(zm5[i], zm10[i], zm15[i]) for i in idx_flat) + 2.6
+        ax_c.text(float(np.mean(idx_flat)), flat_top, "FLAT CTRLS", ha="center", va="top", fontsize=7.8, fontweight="bold", color="#555555")
     ax_c.set_xticks(xc)
     ax_c.set_xticklabels([f"{short_t1[i]}\n(N={d_kmer['arms'][a]['n_dev_whole147_thinned']:,})" for i, a in enumerate(t1_arms)], fontsize=7.4)
     ax_c.set_ylabel("A1 Donor-Cluster SNR z (Mouse-Trained Template)")

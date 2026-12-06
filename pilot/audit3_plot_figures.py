@@ -86,6 +86,22 @@ def make_replication_figure(summary: dict, dy_qc: dict) -> None:
     xs_line = np.linspace(0.0, amp_lim + 0.02, 100)
     ax_b.plot(xs_line, xs_line, color="#444444", lw=1.2, ls="--", label="1:1 Parity (y = x)")
     ax_b.fill_between(xs_line, 0.5 * xs_line, 2.0 * xs_line, color="#ff7f0e", alpha=0.11, label="Criterion (v): 0.5×–2.0× Band")
+    # Clean non-overlapping label offsets for Panel B (Steer 42g legibility fix)
+    custom_offsets = {
+        "UV_CPD_GM12878": (10, -14),
+        "UV_CPD Cell": (-54, 16),
+        "SBS1": (-38, 28),
+        "SBS7c": (14, -14),
+        "cfDNA IH02": (18, 2),
+        "cfDNA IH01": (16, 16),
+        "cfDNA BH01": (16, 26),
+        "SBS7a": (12, -12),
+        "SBS7d": (10, -14),
+        "MLV_K562_WT": (10, -16),
+        "PFV WT": (-46, 12),
+        "SBS17a": (-52, 12),
+        "SBS17b": (-44, -18),
+    }
     for idx_r, r in enumerate(all_a2):
         is_ex = r in extra
         col = ("#1f77b4" if is_ex else "#2ca02c") if r["PASS_ALL_5"] else "#d62728"
@@ -100,9 +116,13 @@ def make_replication_figure(summary: dict, dy_qc: dict) -> None:
             .replace("cfDNA_IH01_Short_100_150_5pEnd", "cfDNA IH01")
             .replace("cfDNA_BH01_Short_100_150_5pEnd", "cfDNA BH01")
         )
-        dy_o = 10 if (idx_r % 2 == 0) else -13
-        dx_o = 8 if r["dev_amp_f0"] < 0.30 else -32
-        ax_b.annotate(lbl, (r["dev_amp_f0"], r["vault_amp_f0"]), xytext=(dx_o, dy_o), textcoords="offset points", fontsize=6.6, fontweight="bold", color=col, arrowprops=dict(arrowstyle="-", color=col, lw=0.55, alpha=0.75))
+        dx_o, dy_o = custom_offsets.get(lbl, (8 if r["dev_amp_f0"] < 0.30 else -32, 10 if (idx_r % 2 == 0) else -13))
+        ax_b.annotate(
+            lbl, (r["dev_amp_f0"], r["vault_amp_f0"]), xytext=(dx_o, dy_o), textcoords="offset points",
+            fontsize=6.7, fontweight="bold", color=col,
+            bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.80),
+            arrowprops=dict(arrowstyle="-", color=col, lw=0.65, alpha=0.8),
+        )
     ax_b.set_xlim(0.0, amp_lim)
     ax_b.set_ylim(0.0, amp_lim)
     ax_b.set_xlabel("Frozen DEV Relative Cosine Amplitude amp_f0")
@@ -269,8 +289,9 @@ def make_germline_a1_figure(summary: dict, vt4: dict) -> None:
     ax.axvspan(11.5, 13.5, color="#7f7f7f", alpha=0.12)
     ax.set_xlabel("Period (bp) [un-evaluated gaps left unplotted]")
     ax.set_ylabel("Map-Free A1 Power |Z_MC(f)|²")
+    ax.set_ylim(0.0, float(np.max(spec)) * 1.42)  # Headroom so legend never covers ON-band peak (Steer 42g)
     ax.set_title("A. Separate 1000G Sequence-Level A1 Spectrum (VAULT_FINAL chr16 + chr20)", fontsize=9.4)
-    ax.legend(fontsize=7.4, loc="upper right")
+    ax.legend(fontsize=7.3, loc="upper right", framealpha=0.94)
 
     ax2 = axes[1]
     r_a2 = vt4["plot_curves"]["Germline_1000G_Rare_AC2_5_nonCpG"]
@@ -297,13 +318,15 @@ def make_germline_a1_figure(summary: dict, vt4: dict) -> None:
 
 
 def main() -> None:
+    import sys
     summary = json.loads((RES_DIR / "audit3_vault_summary.json").read_text())
     dy_qc = json.loads((RES_DIR / "audit3_vault_dyads_qc.json").read_text())
     vt1 = json.loads((RES_DIR / "audit3_vault_track1.json").read_text())
     vt2 = json.loads((RES_DIR / "audit3_vault_track2.json").read_text())
     vt4 = json.loads((RES_DIR / "audit3_vault_track4.json").read_text())
     make_replication_figure(summary, dy_qc)
-    make_curves_figure(dy_qc, vt1, vt2, vt4)
+    if "--skip-curves" not in sys.argv:
+        make_curves_figure(dy_qc, vt1, vt2, vt4)
     make_germline_a1_figure(summary, vt4)
 
 

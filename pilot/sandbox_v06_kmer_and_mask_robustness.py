@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """SANDBOX v0.6 — Track 1 Higher-Order k-mer (3/5/7-mer) & Central Mask (M=5/10/15 bp) Robustness Audit (DEV Only).
 
-Verifies that Track 1's newly discovered pan-cancer rotational phasing signals — especially SBS1
-(5mC CpG>TpG deamination, A1 MC z=9.9), SBS5, SBS40, and SBS12, alongside canonical SBS7a, SBS17b,
-SBS18, and SBS4_LungNonPCAWG — are genuine nucleosome rotational geometry and NOT local CpG-island,
-pentamer (5-mer), or heptamer (7-mer) sequence-composition artifacts:
+Tests amplitude and phase stability across 8 focal Track 1 pan-cancer signatures (SBS1, SBS7a,
+SBS4_LungNonPCAWG, SBS17b, SBS18, SBS5, SBS40, SBS12) plus 2 pre-declared flat negative controls
+(SBS3, MMRd_pool) under wider central masks and higher-order k-mer conditioning (DEV only; Steer 30g):
 
   1. Map-Free A1 Central Mask Stress Test (M = 5, 10, 15 bp):
-     Uses 100% human-map-free mouse GSE82127 universal templates at M=5, 10, and 15 bp (masking up to
-     the entire +/-15 bp = 31-bp central region around the mutated base!). Any local 5-mer/7-mer
-     motif leakage MUST vanish by M=10..15 bp; genuine 147-bp nucleosome phasing persists!
+     Uses human-map-free mouse GSE82127 universal templates at M=5, 10, and 15 bp (masking up to
+     the +/-15 bp central region around the mutated base) to test persistence beyond local motifs.
   2. Physical A2 Higher-Order k-mer Conditioning (k = 3, 5, 7-mer):
-     Overlays DEV SNVs on symmetry-corrected HeLa S3 chemical dyads (GSE296340, -1 bp) and compares
-     exact O/E narrowband R_nb and phase under 3-mer (64), 5-mer (1,024), and 7-mer (16,384) exact
-     context expectation!
+     Overlays DEV SNVs on whole-147bp-masked symmetry-corrected HeLa S3 chemical dyads (GSE296340,
+     -1 bp) and evaluates amplitude/phase stability and 200-shift null p_FWER under 3-mer (64),
+     5-mer (1,024), and 7-mer (16,384) context expectation (noting SBS3 reaches p=0.035 at k=7
+     with R_nb=1.2, while MMRd_pool stays null across all k).
 
 STRICT INVARIANTS:
 - is_held_out("human", chrom) blocks BOTH VAL_DEV and VAULT_FINAL as line 1 of every loop.

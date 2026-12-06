@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weft-phase"
+version = "1.0.0"
+description = "Map-free nucleosome rotational phasing and expectation-normalized dyad overlay toolkit for genomic point events"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "O.J.R. & WEFT-Phase Contributors" },
+]
+keywords = [
+  "genomics",
+  "nucleosome",
+  "chromatin",
+  "rotational-phasing",
+  "spectral-analysis",
+  "cfDNA",
+  "mutational-signatures",
+  "bioinformatics",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=7.0", "matplotlib>=3.7"]
+
+[project.scripts]
+weft-phase = "weft_phase.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ojr-projects/weft-phase"
+Repository = "https://github.com/ojr-projects/weft-phase"
+
+[tool.setuptools.packages.find]
+include = ["weft_phase*"]
+
+[tool.setuptools.package-data]
+weft_phase = ["data/*.json"]
+"weft_phase.data" = ["*.json"]

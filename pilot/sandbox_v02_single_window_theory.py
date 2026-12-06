@@ -9,9 +9,9 @@ contiguous chromosome-block CV) AND Yeast DEV (GSE36063, 8 chroms, 4-fold chrom-
    - Compares S_cross, M_per, asymmetric M_acf, slope-balanced Sym(w/5) & Sym(no-5),
      pure non-periodic slope R(30)-R(5), lag-1 poly(dA:dT) -R(1), |Z(f0)|^2 / mean_SB,
      and |Z(f0)|^2 / var (plus AR(5)-whitened |Z(f0)|^2 / mean_SB).
-2. Exact Bayes-Optimal Rotational Ceiling & Noncoherent Squaring-Loss Proof:
-   - Tests AUROC*_rot(lambda) = 1 - 0.5 * exp(-lambda/4) vs phase-known Phi(sqrt(lambda/2))
-     across Mouse MNase, Mouse Chemical, and Yeast Chemical (high-SNR scaling law!).
+2. Model-Predicted AUROC for a Fixed-Template Gaussian Detector & Noncoherent Squaring-Loss Analysis:
+   - Compares AUROC_rot(lambda) = 1 - 0.5 * exp(-lambda/4) vs phase-known Phi(sqrt(lambda/2))
+     across Mouse MNase, Mouse Chemical, and Yeast Chemical (noting empirical MNase exceeds the Gaussian formula).
 3. Complete 5-Fold Chrom-Block CV Signal-Component Decomposition:
    - Pure rotational (1-ch WW-SS & Kirchhoff rank-12, full-core M=0 and cleavage-excluded M=6.5),
    - Phase-known rotational (proving squaring loss),

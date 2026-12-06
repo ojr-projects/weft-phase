@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "WEFT-Phase: Map-Free Nucleosome Rotational Geometry Across Cancer, Retroviruses, DNA Damage, and Plasma cfDNA"
+message: "If you use WEFT-Phase in your research, please cite this repository."
+type: software
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/ojr-projects/weft-phase"
+authors:
+  - name: "O.J.R."
+keywords:
+  - nucleosome positioning
+  - rotational phasing
+  - chromatin geometry
+  - mutational signatures
+  - retroviral integration
+  - cell-free DNA
+  - spectral analysis

@@ -626,7 +626,7 @@ def run_a2_integration_overlay(
     p_fwer = float(sh_res["p_FWER_shift_1000"])
     p_f0 = float(sh_res["p_f0_shift_1000"])
 
-    # Formal SHL +/-3.5 (+/-36.5 bp) docking spike metric + permutation null (Steer 25)
+    # Formal SHL +/-3.5 (+/-36.5 bp) docking spike metric (window chosen on DEV) + 1,000 macro-block bootstrap proportion (Steers 25 & 30c)
     shl_mean, shl_l, shl_r, shl_exc = _compute_shl35_metric(r_obs, d_coords)
 
     # 1,000 macro-block bootstraps for Delta_nb, A_rot, amp_f0, circular phi_rate, and SHL +/-3.5 excess (Steer 23a, 25)
@@ -764,10 +764,11 @@ def make_track2_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     used_y_l, used_y_r = [], []
     for idx_a, arm in enumerate(arm_order):
         info = results["arms"][arm]
-        a1 = info["A1_mapfree_mouseMC"].get("M12", {}).get("rank12", {})
+        a1_m12 = info["A1_mapfree_mouseMC"]["M12"]
+        a1 = a1_m12["rank12"] if "rank12" in a1_m12 else None
         a2 = info["A2_HeLa_chem_shiftm1"]
-        is_nak = bool(info.get("is_naked_control", False))
-        if a1 and a2.get("n_in_window", 0) >= 50:
+        is_nak = bool(info["is_naked_control"])
+        if a1 is not None and a2["n_in_window"] >= 50:
             xp = _unw(a1["phi_pred_rate_deg"])
             yp = _unw(a2["phi_rate_deg"])
             mk = "X" if is_nak else "o"
@@ -808,9 +809,9 @@ def make_track2_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     # Panel C: Full Track 2 Atlas — Effect-Size Amplitudes (Steer 29i!) alongside A1 SNR z
     xc = np.arange(len(arm_order))
     w = 0.27
-    z_ww = [results["arms"][a]["A1_mapfree_mouseMC"].get("M12", {}).get("WW-SS", {}).get("snr_z_f0", 0.0) for a in arm_order]
-    z_mc = [results["arms"][a]["A1_mapfree_mouseMC"].get("M12", {}).get("rank12", {}).get("snr_z_f0", 0.0) for a in arm_order]
-    rnb_a2 = [results["arms"][a]["A2_HeLa_chem_shiftm1"].get("R_nb_S1_mut", 0.0) for a in arm_order]
+    z_ww = [results["arms"][a]["A1_mapfree_mouseMC"]["M12"]["WW-SS"]["snr_z_f0"] for a in arm_order]
+    z_mc = [results["arms"][a]["A1_mapfree_mouseMC"]["M12"]["rank12"]["snr_z_f0"] for a in arm_order]
+    rnb_a2 = [results["arms"][a]["A2_HeLa_chem_shiftm1"]["R_nb_S1_mut"] for a in arm_order]
     cap_val = float(max(max(z_mc, default=10.0), 40.0))
     rnb_plot = [min(v, cap_val) for v in rnb_a2]
 
@@ -822,9 +823,9 @@ def make_track2_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
         info = results["arms"][a]
         a2 = info["A2_HeLa_chem_shiftm1"]
         top_y = max(z_ww[i], z_mc[i], rnb_plot[i]) + 1.0
-        if info.get("is_naked_control", False):
+        if info["is_naked_control"]:
             ax_c.text(i, max(top_y, 3.0), "NAKED\nCTRL", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#d62728")
-        elif a2.get("p_FWER_shift_1000", 1.0) <= 0.05 and a2.get("R_nb_S1_mut", 0.0) >= 2.0:
+        elif a2["p_FWER_shift_1000"] <= 0.05 and a2["R_nb_S1_mut"] >= 2.0:
             ax_c.text(i, top_y, f"{a2['phi_rate_deg']:.0f}°\n(amp={a2['approx_rel_rate_amp_f0']:.2f})", ha="center", va="bottom", fontsize=6.7, fontweight="bold", color="#222222")
     ax_c.set_xticks(xc)
     ax_c.set_xticklabels([a.replace("_hg38", "").replace("_", "\n") for a in arm_order], fontsize=7.0)
@@ -834,12 +835,12 @@ def make_track2_figure(results: dict, curves: dict, ww_dyad: np.ndarray) -> None
     ax_c.legend(fontsize=7.5, loc="upper left", ncol=2, framealpha=0.92)
 
     fig.subplots_adjust(left=0.055, right=0.985, top=0.94, bottom=0.23)
-    d_pfv = results.get("direct_pfv_cell_vs_naked", {})
-    a1_d = d_pfv.get("A1_M12_rank12", {})
-    a2_d = d_pfv.get("A2_HeLa_chem", {})
+    d_pfv = results["direct_pfv_cell_vs_naked"]
+    a1_d = d_pfv["A1_M12_rank12"]
+    a2_d = d_pfv["A2_HeLa_chem"]
     paras = [
         "Figure Legend (Plain Language — SANDBOX v0.3b, Track 2 Retroviral & Transposon Integration Atlas, DEV Unique Non-Repeat DNA Only): Tests 1-bp viral integrases (PFV, SimianFV, HIV-1 incl. cell-matched HeLa + HEK293T/U2OS, MLV) and piggyBat (split WT vs LE88RE100 mutant with strictly unused local TTAA controls) against paired deproteinized naked human DNA (GSM2584468). Central motifs (|t| ≤ 12/15 bp) are masked in mouse-trained A1; A2 overlays whole-147bp-masked GSE296340 (−1 bp) HeLa chemical dyads using exact O_perm/E_perm shift normalization (Steer 22a/b). Note: cross-cell-type overlay for non-HeLa lines; VAL_DEV & VAULT_FINAL sealed.",
-        f"Direct PFV Cellular WT vs. Paired Naked DNA Test (Steer 22d): In A1 (M=12, rank-12), cellular amplitude = {a1_d.get('amp_cell_f0',0):.4f} vs naked = {a1_d.get('amp_naked_f0',0):.4f} (diff = {a1_d.get('amp_diff_cell_minus_naked',0):+.4f}, 95% CI {a1_d.get('amp_diff_boot95_ci')}, swap p_FWER {'<0.001' if a1_d.get('p_FWER_cell_vs_naked_swap_1000',1)<=0.001 else a1_d.get('p_FWER_cell_vs_naked_swap_1000')}). In A2, cellular A_rot = {a2_d.get('A_rot_cell',0):+.3f} vs naked = {a2_d.get('A_rot_naked',0):+.3f} (diff = {a2_d.get('A_rot_diff_cell_minus_naked',0):+.3f}, 95% CI {a2_d.get('A_rot_diff_boot95_ci')}, swap p_FWER {'<0.001' if a2_d.get('p_FWER_cell_vs_naked_swap_1000',1)<=0.001 else a2_d.get('p_FWER_cell_vs_naked_swap_1000')}). SHL ±3.5 excess over local flank computed directly from curves for all arms (Panel A).",
+        f"Direct PFV Cellular WT vs. Paired Naked DNA Test (Steer 22d): In A1 (M=12, rank-12), cellular amplitude = {a1_d['amp_cell_f0']:.4f} vs naked = {a1_d['amp_naked_f0']:.4f} (diff = {a1_d['amp_diff_cell_minus_naked']:+.4f}, 95% CI {a1_d['amp_diff_boot95_ci']}, swap p_FWER {'<= 0.001 (1,000 draws)' if a1_d['p_FWER_cell_vs_naked_swap_1000']<=0.001 else a1_d['p_FWER_cell_vs_naked_swap_1000']}). In A2, cellular A_rot = {a2_d['A_rot_cell']:+.3f} vs naked = {a2_d['A_rot_naked']:+.3f} (diff = {a2_d['A_rot_diff_cell_minus_naked']:+.3f}, 95% CI {a2_d['A_rot_diff_boot95_ci']}, swap p_FWER {'<= 0.001 (1,000 draws)' if a2_d['p_FWER_cell_vs_naked_swap_1000']<=0.001 else a2_d['p_FWER_cell_vs_naked_swap_1000']}). SHL ±3.5 excess over local flank computed directly from curves for all arms (Panel A).",
     ]
     cap = "\n".join(textwrap.fill(p, width=228) for p in paras)
     fig.text(
@@ -942,14 +943,14 @@ def main() -> None:
             "A2_HeLa_chem_shiftm1": a2,
         }
         curves_plot[arm_name] = r_obs
-        m12_ww = a1.get("M12", {}).get("WW-SS", {})
-        m12_mc = a1.get("M12", {}).get("rank12", {})
-        shl = a2.get("shl35_docking", {})
+        m12_ww = a1["M12"]["WW-SS"]
+        m12_mc = a1["M12"]["rank12"]
+        shl = a2["shl35_docking"]
         print(
             f"   [{arm_name:26s}] N_thin={meta['n_thinned_200bp']:7,d} | "
-            f"A1 M12 z(WW={m12_ww.get('snr_z_f0',0):4.1f}, MC={m12_mc.get('snr_z_f0',0):4.1f}, Rnb={m12_mc.get('R_nb',0):4.1f}, p={m12_mc.get('p_FWER_mb_flip_1000',1):.3f}) φ={m12_mc.get('phi_pred_rate_deg',0):+6.1f}° | "
-            f"A2 n={a2.get('n_in_window',0):7,d} amp={a2.get('approx_rel_rate_amp_f0',0):.3f} R_nb={a2.get('R_nb_S1_mut',0):5.1f} p={a2.get('p_FWER_shift_1000',1):.3f} "
-            f"φ={a2.get('phi_rate_deg',0):+6.1f}° | SHL3.5 exc={shl.get('excess_over_local_flank',0):+.2f}",
+            f"A1 M12 z(WW={m12_ww['snr_z_f0']:4.1f}, MC={m12_mc['snr_z_f0']:4.1f}, Rnb={m12_mc['R_nb']:4.1f}, p={m12_mc['p_FWER_mb_flip_1000']:.3f}) φ={m12_mc['phi_pred_rate_deg']:+6.1f}° | "
+            f"A2 n={a2['n_in_window']:7,d} amp={a2['approx_rel_rate_amp_f0']:.3f} R_nb={a2['R_nb_S1_mut']:5.1f} p={a2['p_FWER_shift_1000']:.3f} "
+            f"φ={a2['phi_rate_deg']:+6.1f}° | SHL3.5 exc={shl['excess_over_local_flank']:+.2f}",
             flush=True,
         )
 
