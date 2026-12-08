@@ -5,7 +5,7 @@
 > - **Claude Opus fills Section 2** — with full creative freedom to explore visual encodings, build deterministic plotting scripts, write rich for-dummies legends (rendered directly below each image in axis-label font size), and visually audit every rendered output.
 > - **Cadence & Visual Craft:**
 >   - *Interim `SANDBOX`/`CONFIRMATORY` milestones:* 1–2 simple, focused plots (never busywork plots between audit passes).
->   - *Mode C `M2` publication composites (`WEFT v1` guiderails):* aim for dense, uncluttered **3–6+ panel full-width (`~180 mm`) composites** that earn every millimeter by mixing complementary visual idioms (schematics/diagrams, diverging heatmaps, arc/connectivity maps, calibration histograms/forest plots, quantitative curves/spectra) under one disciplined, vibrant, CVD-safe semantic palette (neutral greys/slate for baselines + 2–3 consistent hero hues across all figures) with direct on-canvas annotations.
+>   - *Mode C `M2` publication composites (`WEFT v1` guiderails):* aim for dense, uncluttered **3–6+ panel full-width (`~180 mm`) composites** that earn every millimeter by mixing complementary visual idioms (schematics/diagrams, diverging heatmaps, arc/connectivity maps, calibration histograms/forest plots, quantitative curves/spectra) under one disciplined, vibrant, CVD-safe semantic palette (neutral greys/slate for baselines + 2–3 consistent hero hues across all figures) with direct on-canvas annotations, **plus at least one major "shape of the data" panorama panel** displaying the full permitted landscape/results-set with key findings peppered onto it for context (waived only if truly inapplicable).
 > - **Mandatory `M2` Round-1 Governance Figure:** Every Mode C `M2` first-round build MUST include **`Extended Data Fig. 1` (`figures/edfig1_governance.pdf`/`.png` via `scripts/plot_edfig1_governance.py`)**, modeled on `weft-repair/figures/edfig1_governance.pdf` (swim lanes across `SANDBOX → AUDIT 1 → VAL_DEV → VAULT_FINAL → post-promotion/merge`, `assert`-parsed steer waffles from `AUDIT_LOG*.md`, branching arms & closed-claim comb, confirmatory pass/fail dot ledgers, SHA256 padlocks, and data-tier seal lanes).
 
 ---
@@ -50,6 +50,7 @@
 - **Opus Visual Audit Checklist:**
   - [ ] Rendered image inspected directly (zero clipped/overlapping labels or wasted whitespace)
   - [ ] Mode C composites: varied chart idioms matched to data + cohesive CVD-safe semantic color palette consistent across figures (or simple 1–2 panel focus for interim check-ins)
+  - [ ] At least one major "shape of the data" panorama panel in the figure suite shows the full permitted dataset/results topography with key results contextualized onto it (or explicit rarity waiver noted)
   - [ ] Rich for-dummies legend rendered directly below image at font size == axis labels
   - [ ] Plain scientific terminology across all titles, axes, ticks, and legends (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per §2.2)
   - [ ] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts
