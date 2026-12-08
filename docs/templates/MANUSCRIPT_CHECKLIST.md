@@ -13,13 +13,15 @@
 - [ ] **M2 — Visual Exploration, Main Figures, Governance ED Fig & Legends (Claude Opus)**
   - Main publication composites designed, built, and visually audited (`figures/`) following the `WEFT v1` composite density, chart-type variety, and CVD-safe semantic color guiderails.
   - **Mandatory `Extended Data Fig. 1` (`figures/edfig1_governance.pdf` + `.png` via `scripts/plot_edfig1_governance.py`)** built in round 1: swim-lane timeline (`SANDBOX/DEV → AUDIT 1 → VAL_DEV → VAULT_FINAL → merge/post-promotion`), programmatically parsed audit passes & steer waffles (`assert`-verified against `AUDIT_LOG*.md`), branching arms & closed-claim comb, pre-registered test dot ledgers, SHA256 padlocks, and data-tier seal lanes.
+  - All display labels, axis titles, and legend text on main figures use **plain scientific terminology** (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per `docs/MANUSCRIPT_PROTOCOL.md` §2.2).
   - Rich, slightly for-dummies legend rendered directly below every image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
 - [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
+  - **Prose, Tables, Typography & Terminology (`docs/MANUSCRIPT_PROTOCOL.md` §2.2):** Linear Minimap2-style prose with explicit **Main Tables + Extended/Supplementary Tables** (never peppering exhaustive matrices into body paragraphs), single body typeface (zero backtick spam), zero bold-for-emphasis in body paragraphs, and plain scientific terminology (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens in prose or main figures).
   - **Methods §X.1 Lead-In included:** concise procedural AI-hillclimbing + antagonistic Fable audit + anti-leakage framing cross-referencing `Extended Data Fig. 1` and pre-empting AI-slop / Goodharting / sandbagging pushback, cleanly separated so core Methods (§X.2+) read like a standard standalone paper.
 - [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
-  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, biological/clinical/methodological payoff, and clean Methods §X.1 framing-vs-meat boundary (`manuscript/review_m4_neon.md`).
+  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, biological/clinical/methodological payoff, clean Methods §X.1 framing-vs-meat boundary, and §2.2 prose/table/terminology compliance (`manuscript/review_m4_neon.md`).
   - Substantive structural fixes integrated.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
   - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images (including `edfig1_governance` if final tallies or wording shift); proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
@@ -34,7 +36,7 @@
 - [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
   - Any M6 citation/wording fixes folded into the converged manuscript source first.
   - Deterministic build script (`scripts/build_manuscript_pdf.py` or `.typ`/`.tex`) compiles converged text + equations + tables + references + embedded main & Extended Data figures into one single PDF (`manuscript/weft_phase_manuscript.pdf`).
-  - Claude Opus visually audits every rendered page (zero clipped figures/legends, legible math, clean page breaks, page-height limits respected).
+  - Claude Opus enforces §2.2 single-typeface typography (plain Roman + italic, sparing monospace, zero bold-for-emphasis in body prose) and visually audits every rendered page (zero clipped figures/legends, legible math, clean page breaks, page-height limits respected).
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Main Figures + `Extended Data Fig. 1` (`edfig1_governance`) (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)

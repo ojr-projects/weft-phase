@@ -51,6 +51,7 @@
   - [ ] Rendered image inspected directly (zero clipped/overlapping labels or wasted whitespace)
   - [ ] Mode C composites: varied chart idioms matched to data + cohesive CVD-safe semantic color palette consistent across figures (or simple 1–2 panel focus for interim check-ins)
   - [ ] Rich for-dummies legend rendered directly below image at font size == axis labels
+  - [ ] Plain scientific terminology across all titles, axes, ticks, and legends (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per §2.2)
   - [ ] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts
 
 ### Extended Data Fig. 1 (`edfig1_governance`) Delivery (`M2` Mandatory)
