@@ -8,19 +8,21 @@
 
 - [ ] **M1 — Literature Seed, Narrative Outline & Abstract Figure Briefs (Gemini Neon)**
   - Seed reference papers gathered (`manuscript/references_seed.md`).
-  - First-draft narrative outline completed (`manuscript/outline.md`).
-  - Abstract figure purposes/messages written (`manuscript/FIGURE_SPEC.md`, Section 1 only — zero chart-type prescriptions).
-- [ ] **M2 — Visual Exploration, Figures & Legends (Claude Opus)**
-  - Opus explores, constructs, and visually audits figures (`figures/`).
-  - Rich, slightly for-dummies legend rendered directly below each image in axis-label font size.
+  - First-draft narrative outline completed (`manuscript/outline.md`), including explicit placeholder for **Methods §X.1** (procedural AI-hillclimbing & anti-leakage governance lead-in).
+  - Abstract figure purposes/messages written (`manuscript/FIGURE_SPEC.md`, Section 1 only — zero chart-type prescriptions), including source audit logs and confirmatory JSON paths for mandatory `Extended Data Fig. 1` (`edfig1_governance`).
+- [ ] **M2 — Visual Exploration, Main Figures, Governance ED Fig & Legends (Claude Opus)**
+  - Main publication composites designed, built, and visually audited (`figures/`) following the `WEFT v1` composite density, chart-type variety, and CVD-safe semantic color guiderails.
+  - **Mandatory `Extended Data Fig. 1` (`figures/edfig1_governance.pdf` + `.png` via `scripts/plot_edfig1_governance.py`)** built in round 1: swim-lane timeline (`SANDBOX/DEV → AUDIT 1 → VAL_DEV → VAULT_FINAL → merge/post-promotion`), programmatically parsed audit passes & steer waffles (`assert`-verified against `AUDIT_LOG*.md`), branching arms & closed-claim comb, pre-registered test dot ledgers, SHA256 padlocks, and data-tier seal lanes.
+  - Rich, slightly for-dummies legend rendered directly below every image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
 - [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
+  - **Methods §X.1 Lead-In included:** concise procedural AI-hillclimbing + antagonistic Fable audit + anti-leakage framing cross-referencing `Extended Data Fig. 1` and pre-empting AI-slop / Goodharting / sandbagging pushback, cleanly separated so core Methods (§X.2+) read like a standard standalone paper.
 - [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
-  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, and whether the biological/clinical/methodological target & real-world payoff truly land (`manuscript/review_m4_neon.md`).
+  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, biological/clinical/methodological payoff, and clean Methods §X.1 framing-vs-meat boundary (`manuscript/review_m4_neon.md`).
   - Substantive structural fixes integrated.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
-  - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images; proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
+  - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images (including `edfig1_governance` if final tallies or wording shift); proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
   - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
   - Converged draft + finalized figures locked.
 - [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
@@ -29,10 +31,14 @@
   - **Paywall Triage List for O.J.R.:**
     - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `<list or NONE>`
     - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `<list>`
+- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
+  - Any M6 citation/wording fixes folded into the converged manuscript source first.
+  - Deterministic build script (`scripts/build_manuscript_pdf.py` or `.typ`/`.tex`) compiles converged text + equations + tables + references + embedded main & Extended Data figures into one single PDF (`manuscript/weft_phase_manuscript.pdf`).
+  - Claude Opus visually audits every rendered page (zero clipped figures/legends, legible math, clean page breaks, page-height limits respected).
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
-    - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
-    - [ ] Final Manuscript (`PDF` + source) + concise audit/process transparency summary
+    - [ ] Final Main Figures + `Extended Data Fig. 1` (`edfig1_governance`) (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
+    - [ ] Single Typeset Manuscript PDF (`M6.5`) + source (`Markdown`/`TeX`/`Typst`) with Methods §X.1 procedural governance lead-in
     - [ ] Tool / Data / Database Packaging (if applicable)
     - [ ] Resource Website *(ONLY if output is a resource requiring one; otherwise `N/A — skipped by default`)*
   - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released!
