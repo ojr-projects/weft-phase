@@ -225,6 +225,7 @@ def eval_a2_kmer_conditioning(
         rnb_k, _ = narrowband_metrics(s1_k[:N_ON], s1_k[N_ON:])
         phi_k = wrap_deg(float(-np.degrees(np.angle(z_k[F0_IDX]))))
         amp_k = float(np.sqrt(np.max(s1_k[:N_ON])) / DPSS0_COS_NORM_147)
+        amp_k_f0 = float(abs(z_k[F0_IDX]) / DPSS0_COS_NORM_147)
         # Exact O_perm / E_perm permutation p_FWER and p_f0 using shifted-dyad k-mer expectation (Steers 22a & 24)
         E_perm_k = obs_k_perm[k] @ kmer_probs_shifted[k]
         r_perm_k = O_perm / np.maximum(E_perm_k, 1.0) - 1.0
@@ -239,6 +240,7 @@ def eval_a2_kmer_conditioning(
             "phi_rate_deg": round(phi_k, 2),
             "err_vs_A1_M10_deg": round(wrap_deg(phi_k - phi_pred_m10), 2) if phi_pred_m10 is not None else None,
             "approx_rel_amp": round(amp_k, 4),
+            "approx_rel_amp_f0": round(amp_k_f0, 4),
         }
     return out
 

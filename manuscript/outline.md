@@ -33,7 +33,7 @@
 
 ### 2.1 Single-Window Rotational Ceilings and the Map-Free Kirchhoff Rank-12 Estimator *(Figure 1; Table 2; Supplementary Table S5)*
 - **Why Single-Window Phase-Unknown Detection Fails (Honest Early Falsification):** Explain the closed-form Bayes-optimal single-window rotational ceiling under unknown phase ($\text{AUROC}^*_{\text{rot}} = 1 - \frac{1}{2}e^{-\lambda/4}$) and the empirical 5-fold cross-validation decomposition on mouse chemical (`837,983` pairs), mouse same-cell MNase (`388,674` pairs), and yeast chemical (`3,644` pairs) development sets. Show that phase-invariant cross-spectral coherence (`S_cross`) failed to beat the lag-autocorrelation comparator on mouse MNase (`0.5182` vs. `0.5270`, killing our single-window branch honestly)—and expose the mechanism: asymmetric lag autocorrelation leaked non-periodic lag-5 poly(dA:dT) red noise (pure non-periodic slope `R(30) - R(5)` scored `0.5371`, while slope-balanced autocorrelation collapsed to `0.5058`).
-- **Why Set-Wise Map-Free Projection Succeeds:** Pooling $N$ point events converts weak per-locus rotational signal ($\lambda \approx 0.42$–$0.51$) into high set-wise SNR ($\propto N\lambda$). Combining all 16 dinucleotides via the rank-12 Kirchhoff spectral covariance matrix boosts rotational Fisher information by `1.85–2.27×` over single-channel `WW-SS` across central exclusion masks `M = 0–15 bp`, while exact weighted-GLS orthogonal projection removes $2f_0$ mask-edge spectral leakage (`< 10^{-10}` phase error on synthetic oracles).
+- **Why Set-Wise Map-Free Projection Succeeds:** Pooling $N$ point events converts weak per-locus rotational signal ($\lambda \approx 0.42$–$0.51$) into high set-wise SNR ($\propto N\lambda$). Combining all 16 dinucleotides via the rank-12 Kirchhoff spectral covariance matrix boosts rotational Fisher information by `1.85–2.28×` over single-channel `WW-SS` across central exclusion masks `M = 0–15 bp`, while exact weighted-GLS orthogonal projection removes $2f_0$ mask-edge spectral leakage (`< 10^{-10}` phase error on synthetic oracles).
 - **Real-Genome Calibration & Dyad Symmetry Audit:** Confirm calibrated Type-I error across `200` disjoint real-genome pseudo-event replicates (mean `454–694` events/rep; `240` in-window) and high-`N` pooled controls (Supplementary Table S5). Show how our `WW-SS` palindrome symmetry audit caught a silent `+1 bp` (`+35°`) offset in the preprint human HeLa chemical dyad map (`GSE296340`: raw `shift = 0` gave `+145.15°`; adopting `-1 bp` restored `-179.81°` on `612,876` locked test-set dyads).
 
 ### 2.2 Cross-Domain Rotational Panorama Across Four Biological Systems *(Figure 2; Table 1; Supplementary Tables S1–S4)*
@@ -71,14 +71,11 @@
 
 ## 4. Methods
 
-### 4.1 Procedural Derivation, Anti-Leakage Splits, and Adversarial Audit Governance *(Mandatory Methods §X.1 Lead-In, ~350–450 words; cross-references `Extended Data Fig. 1`)*
-- Concise, non-hype procedural account: PI-initiated scientific direction and prototypes → iterative mathematical/statistical hillclimbing strictly inside the isolated chromosome development set → independent read-only cross-family adversarial audits across three confirmatory gates (development freeze → validation holdout → single-shot locked test set).
-- Four numbered concrete structural controls pre-empting AI-slop / Goodharting / sandbagging skepticism:
-  1. Physical chromosome-level data seals (`51.15%` development / `25.34%` validation holdout / `23.51%` locked test set for human autosomes) with SHA256-locked scripts/inputs and OS-level single-execution lockfiles (`looked at once, then spent`).
-  2. Cross-family read-only adversarial auditing (`13` recorded audit passes, `42` numbered steers including `[BLOCKING]` halts, `[WORDING]` refinements, and `1` PI-authorized scope waiver).
-  3. Anti-sandbagging ledger of every killed branch, retired arm, withdrawn claim, and post-unblinding/pre-release provenance disclosure (`Extended Data Fig. 1`).
-  4. Real-genome null calibration, oracle-fail checks, and 15-digit deterministic software parity tests.
-- Clean handoff sentence into standalone core Methods §§4.2–4.7.
+### 4.1 Procedural Derivation and Anti-Leakage Governance *(Ultra-Brief Methods §4.1 Lead-In, ~1 short paragraph, ~80–120 words; cross-references `Extended Data Fig. 1` and `Extended Data Note 1`)*
+- One tight paragraph stating plainly that initial human-PI ideas and prototypes were refined through AI-assisted statistical hillclimbing strictly inside the isolated chromosome development set, audited read-only by an independent model family before any held-out split was unsealed, and protected against adaptive overfitting, Goodharting, and sandbagging by sealed single-shot vaults and verbatim negative/bug logs. Refers directly to `Extended Data Fig. 1` and **`Extended Data Note 1`** for the complete procedural record, then transitions immediately into standalone core Methods §§4.2–4.7.
+
+### Extended Data Note 1 — Full Procedural Derivation & Anti-Leakage Governance Record *(Compiled into single PDF at `M6.5`)*
+- Houses the full human-PI → Gemini Neon (`DEV`/`SANDBOX`) → Claude Fable read-only (`AUDIT 1 → AUDIT 2 → AUDIT 3`) arc plus the four auditable structural controls pre-empting AI-slop, Goodharting, and sandbagging skepticism (physical single-shot vaults & SHA256 locks, 13 audit passes / 42 steers [29 blocking, 13 wording, 1 waived, 1 partly waived], verbatim anti-sandbagging ledger of kills/withdrawals/provenance disclosures, and null calibration + 15-digit deterministic software parity).
 
 ### 4.2 Chromosome Splits, Whole-Window Masking, and Spatial Thinning
 ### 4.3 Masked-Support Weighted GLS and Kirchhoff Rank-12 Template Estimation (`A1`)
