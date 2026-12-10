@@ -1,0 +1,388 @@
+"""Figure 1 — Why single windows fail, how the map-free rank-12 estimator works, and calibration.
+
+Deterministic; reads only committed artifacts:
+  results/sandbox_v02_single_window_theory.json
+  results/cp1_g1b_claimB.json
+  results/sandbox_v01_mc_null_calibration.json
+  results/sandbox_v07_null_and_power_audit.json
+  results/sandbox_v06_kmer_mask_robustness.json
+  results/audit3_vault_track2.json, results/audit3_vault_track4.json
+  results/audit3_vault_dyads_qc.json
+  weft_phase/data/mouse_esc_templates_v1.json
+Writes figures/fig1_mechanism.{png,pdf}.
+"""
+from __future__ import annotations
+
+import math
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+from scipy.stats import norm
+
+import figstyle_phase as S
+
+S.setup()
+
+v02 = S.load("sandbox_v02_single_window_theory.json")
+cp1 = S.load("cp1_g1b_claimB.json")
+mc = S.load("sandbox_v01_mc_null_calibration.json")
+v07 = S.load("sandbox_v07_null_and_power_audit.json")
+v06 = S.load("sandbox_v06_kmer_mask_robustness.json")
+vt2 = S.load("audit3_vault_track2.json")
+vt4 = S.load("audit3_vault_track4.json")
+dqc = S.load("audit3_vault_dyads_qc.json")
+tpl = S.load("weft_phase/data/mouse_esc_templates_v1.json")
+
+DS = [("mouse_GSE82127_chemical", "Mouse, chemical map", "o"),
+      ("mouse_GSE82127_mnase_same_cell", "Mouse, MNase map", "s"),
+      ("yeast_GSE36063_chemical", "Yeast, chemical map", "^")]
+
+# ---------------------------------------------------------------- data checks
+for k, _, _ in DS:
+    th = v02[k]["theoretical_ceilings_M0"]
+    lam = th["lambda_12"]
+    assert abs((1 - 0.5 * math.exp(-lam / 4)) - th["bayes_AUROC_rot_rank12"]) < 2e-4, k
+    assert abs(norm.cdf(math.sqrt(lam / 2)) - th["bayes_AUROC_known_rank12"]) < 2e-4, k
+auc_mn = cp1["mouse_GSE82127_mnase_same_cell"]["part_ii_iii_5fold_cv"]["AUROC"]
+assert auc_mn["M_scross"] < auc_mn["M_acf"]  # the registered kill
+
+DIN = [a + b for a in "ACGT" for b in "ACGT"]
+WW = {"AA", "AT", "TA", "TT"}
+SS = {"CC", "CG", "GC", "GG"}
+t5 = tpl["templates"]["M5"]
+w12 = np.array(t5["w12_real"]) + 1j * np.array(t5["w12_imag"])
+wws = np.array(t5["w_ww_real"]) + 1j * np.array(t5["w_ww_imag"])
+nz = {DIN[i] for i in range(16) if abs(wws[i]) > 1e-9}
+assert nz == WW | SS, nz
+
+gains = [(0, v02["mouse_GSE82127_chemical"]["theoretical_ceilings_M0"]["fisher_gain_12_vs_ww"])]
+for key in sorted(tpl["templates"], key=lambda s: int(s[1:])):
+    gains.append((int(key[1:]), tpl["templates"][key]["fisher_gain_12_vs_ww"]))
+g_lo, g_hi = min(g for _, g in gains), max(g for _, g in gains)
+
+# rank-12 rescue examples (one set per row: label, set, WW-SS R, rank-12 R)
+s1m5 = v06["arms"]["SBS1"]["A1_mask_sensitivity"]["M5"]
+pfv12 = vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]
+g1k = vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]
+rescue = [
+    ("SBS1 (5-methylcytosine\ndeamination), M = 5 bp", "development set", s1m5["WW-SS"], s1m5["rank12"]),
+    ("PFV integration\n(cells), M = 12 bp", "locked test set", pfv12["WW-SS"], pfv12["rank12"]),
+    ("Rare non-CpG germline\nvariants, M = 5 bp", "locked test set", g1k["WW-SS"], g1k["rank12"]),
+]
+for _, _, ww, rk in rescue:
+    assert ww["R_nb"] < 2.0 <= rk["R_nb"]
+
+nulls_a1 = v07["A1_real_genome_pseudo_event_null_200disjoint"]
+nulls_a2 = v07["A2_real_genome_pseudo_event_null_200disjoint"]
+NULL_LABEL = {
+    "Track1_donor_offdyad_masked_ctrl_M5_rank12": "Map-free, rank-12, off-dyad events",
+    "Track1_donor_offdyad_masked_ctrl_M5_WWSS": "Map-free, WW/SS, off-dyad events",
+    "Track1_donor_allDEV_masked_ctrl_M5_rank12": "Map-free, rank-12, all events",
+    "Track1_donor_offdyad_LEGACY_unmasked_ctrl_M5_rank12": "Map-free, rank-12, unmasked controls",
+    "Generic_macroblock_M5_rank12": "Map-free, block-flip null, M = 5 bp",
+    "Generic_macroblock_M6_rank12": "Map-free, block-flip null, M = 6 bp",
+    "Generic_macroblock_M12_rank12": "Map-free, block-flip null, M = 12 bp",
+}
+assert set(nulls_a1) == set(NULL_LABEL), set(nulls_a1) ^ set(NULL_LABEL)
+n_rep = {v["n_disjoint_replicates"] for v in nulls_a1.values()} | {nulls_a2["n_disjoint_replicates"]}
+assert n_rep == {200}
+n_per = sorted({v["mean_n_per_replicate"] for v in nulls_a1.values()})
+oracle_max = max(max(v["max_phase_err_boxcar_deg"], v["max_phase_err_dpss_deg"])
+                 for v in mc["synthetic_phase_and_mask_oracle"].values())
+oracle_masks = sorted(int(k.split("=")[1]) for k in mc["synthetic_phase_and_mask_oracle"])
+sym = dqc["ww_ss_symmetry_phi_deg"]
+
+# ---------------------------------------------------------------- legend text
+LEG_TITLE = ("Figure 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a "
+             "frozen 16-dinucleotide template can, and the test is calibrated.")
+LEG = [
+    "How to read this figure. DNA on a nucleosome turns its minor groove away from (out) and towards (in) the "
+    "histone core every ~10.3 bp. An event type's rotational phase says where it concentrates: 0° = where the minor "
+    "groove faces out, 180° = where it faces in. Colours used in every figure: vermilion = out, blue = in, purple = "
+    "the map-free estimator (a 16-dinucleotide rank-12 template learned once from mouse embryonic stem cell "
+    "chemical maps), lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.",
+    "(a) Events (mutations, integration sites, lesions, fragment ends) are pooled; the dinucleotide content of "
+    "±73 bp around each is turned into a ~10.3-bp spectrum and projected onto the frozen template, giving a phase and "
+    "an amplitude with no nucleosome map of the studied cells. (b) Best possible accuracy (AUROC; 0.5 = chance) for "
+    "telling one nucleosome window from background, against per-window signal strength λ. With the phase known the "
+    "upper curve applies; for a new locus the phase is unknown, the signal must be squared and accuracy falls to "
+    "1 − ½·exp(−λ/4) (lower curve). Filled symbols: theory for three maps; open symbols: measured (five-fold "
+    "cross-validation). (c) On the mouse MNase map, statistics that ignore periodicity (grey) beat every periodic "
+    "statistic, so lag-autocorrelation's apparent gain (lilac) is mostly non-periodic drift. Our pre-registered "
+    f"single-window cross-spectral test lost to it ({S.num(auc_mn['M_scross'], 3)} versus "
+    f"{S.num(auc_mn['M_acf'], 3)}) and was retired.",
+    "(d) Eigenvalues of the 16 × 16 dinucleotide covariance collapse after the 12th: base-count conservation (the "
+    "base ending one dinucleotide starts the next) fixes four combinations. (e) The template's inner mechanism: each "
+    "arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS "
+    "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases. (f) This "
+    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× across the exclusion masks M used here. "
+    "(g) Three arms where WW/SS misses the narrowband criterion (selectivity R < 2, shaded) but rank-12 on the "
+    "same events clears it.",
+    f"(h) Fraction of {sorted(n_rep)[0]} disjoint pseudo-event replicates (random genomic positions, no nucleosome "
+    f"signal; mean {n_per[0]:.0f}–{n_per[-1]:.0f} events per replicate for map-free tests, "
+    f"{nulls_a2['mean_n_in_window']:.0f} in-window events for the physical overlay) called significant. Calibrated "
+    "tests sit near 5% (band = binomial 95% range); filled = P ≤ 0.05, open = P ≤ 0.05 and R ≥ 2. Replicates are "
+    "moderate in size; the independent auditor ran a separate high-N pooled check. Synthetic oracles recover injected "
+    f"phases to within {oracle_max:.2f}° at M = {oracle_masks[0]}–{oracle_masks[-1]} bp. (i) Because WW/SS is "
+    "palindromic, a correctly centred dyad map must give a WW/SS phase of ±180°. The published human HeLa chemical "
+    f"map gives {S.sg(sym['shift_0_raw'])}; a −1 bp shift restores {S.sg(sym['shift_m1_adopted'])} and −2 bp "
+    f"overshoots to {S.sg(sym['shift_m2_check'])} (1 bp ≈ 35°). The −1 bp correction is used in every physical "
+    "overlay.",
+]
+
+leg_h = S.legend_height(LEG_TITLE, LEG)
+PANEL_H = 6.32
+H = PANEL_H + leg_h + 0.10
+fig = plt.figure(figsize=(S.FIG_W, H), dpi=300)
+
+
+def ax_at(x, ytop, w, h, **kw):
+    return fig.add_axes([x / S.FIG_W, (H - ytop - h) / H, w / S.FIG_W, h / H], **kw)
+
+
+L = lambda x, y, l, t=None: S.letter(fig, H, x, y, l, t)  # noqa: E731
+
+# ---------------------------------------------------------------- (a) schematic
+L(0.05, 0.17, "a", "Rotational geometry and the map-free pipeline")
+ax = ax_at(0.12, 0.30, 2.80, 1.62)
+ax.set_xlim(-78, 78)
+ax.set_ylim(-3.35, 2.0)
+ax.axis("off")
+t = np.linspace(-73, 73, 1200)
+y = np.cos(2 * np.pi * t / 10.3)
+ax.add_patch(Rectangle((-66, -0.42), 132, 0.36, fc="#EFEFEF", ec="none"))
+ax.text(0, -0.24, "histone octamer surface", ha="center", va="center", fontsize=S.SMALL, color="#666666")
+yy = 0.55 + 0.55 * y
+ax.fill_between(t, 0.55, yy, where=y >= 0, color=S.OUT, alpha=0.85, lw=0)
+ax.fill_between(t, 0.55, yy, where=y < 0, color=S.IN, alpha=0.85, lw=0)
+ax.plot(t, yy, color=S.INK, lw=0.5)
+ax.plot([0, 0], [-0.05, 1.25], color=S.INK, lw=0.6, ls=(0, (2, 1.5)))
+ax.text(0, 1.3, "dyad", ha="center", va="bottom", fontsize=S.SMALL)
+ax.text(-73, 1.3, "−73 bp", ha="left", va="bottom", fontsize=S.SMALL, color="#555555")
+ax.text(73, 1.3, "+73 bp", ha="right", va="bottom", fontsize=S.SMALL, color="#555555")
+ax.annotate("minor groove OUT (0°)", xy=(41.2, 1.1), xytext=(46, 1.75), fontsize=S.SMALL, color=S.OUT,
+            ha="center", va="center", arrowprops=dict(arrowstyle="-", color=S.OUT, lw=0.5))
+ax.annotate("minor groove IN (180°)", xy=(-46.35, 0.02), xytext=(-46, 1.75), fontsize=S.SMALL,
+            color=S.IN, ha="center", va="center", arrowprops=dict(arrowstyle="-", color=S.IN, lw=0.5))
+ax.text(0, -0.70, "~10.3-bp helical repeat", ha="center", va="center", fontsize=S.SMALL, color="#555555")
+steps = [("pool N\nevents,\n±73 bp", S.INK), ("16 dinucleo-\ntide spectra\nat ~10.3 bp", S.INK),
+         ("project on\nfrozen mouse\nrank-12\ntemplate", S.MAPFREE), ("phase φ\n+ amplitude", S.INK)]
+xs = np.linspace(-58.5, 58.5, 4)
+for i, ((txt, col), xc) in enumerate(zip(steps, xs)):
+    ax.add_patch(Rectangle((xc - 18, -2.85), 36, 1.6, fc="white" if col == S.INK else "#F1EAF7", ec=col, lw=0.7))
+    ax.text(xc, -2.05, txt, ha="center", va="center", fontsize=S.SMALL - 0.3, color=col, linespacing=1.15)
+    if i < 3:
+        ax.add_patch(FancyArrowPatch((xc + 18.3, -2.05), (xs[i + 1] - 18.3, -2.05), arrowstyle="-|>",
+                                     mutation_scale=5, color=S.INK, lw=0.6, shrinkA=0, shrinkB=0))
+ax.text(0, -3.25, "no nucleosome map of the studied cells is needed", ha="center", va="center",
+        fontsize=S.SMALL, style="italic", color=S.MAPFREE)
+
+# ---------------------------------------------------------------- (b) ceilings
+L(3.05, 0.17, "b", "Single-window ceiling")
+ax = ax_at(3.43, 0.32, 1.40, 1.52)
+lam = np.logspace(-2.2, 0.35, 300)
+up = norm.cdf(np.sqrt(lam / 2))
+lo = 1 - 0.5 * np.exp(-lam / 4)
+ax.fill_between(lam, lo, up, color=S.MAPFREE_L, alpha=0.45, lw=0)
+ax.plot(lam, up, color=S.MAPFREE, lw=1.1)
+ax.plot(lam, lo, color=S.INK, lw=1.1)
+ax.text(0.05, 0.598, "phase known", fontsize=S.SMALL, color=S.MAPFREE, ha="center", rotation=14)
+ax.text(1.9, 0.512, "phase\nunknown", fontsize=S.SMALL, color=S.INK, ha="right", va="bottom")
+ax.text(0.30, 0.588, "squaring\nloss", fontsize=S.SMALL, color=S.MAPFREE, ha="center", style="italic")
+for k, lbl, mk in DS:
+    th = v02[k]["theoretical_ceilings_M0"]
+    au = v02[k]["AUROC_full_DEV"]
+    l12 = th["lambda_12"]
+    ax.plot([l12], [th["bayes_AUROC_known_rank12"]], mk, ms=3.6, color=S.MAPFREE, mec=S.MAPFREE)
+    ax.plot([l12], [th["bayes_AUROC_rot_rank12"]], mk, ms=3.6, color=S.INK)
+    ax.plot([l12], [au["Rank12_Rot_KnownPhase_M0"]], mk, ms=4.6, mfc="none", mec=S.MAPFREE, mew=0.7)
+    ax.plot([l12], [au["Rank12_Rot_Incoh_M0"]], mk, ms=4.6, mfc="none", mec=S.INK, mew=0.7)
+ax.set_xscale("log")
+ax.set_xlim(lam[0], lam[-1])
+ax.set_ylim(0.495, 0.78)
+ax.set_xlabel("per-window signal strength λ")
+ax.set_ylabel("best single-window AUROC")
+hs = [plt.Line2D([], [], marker=mk, ls="none", color="#555555", ms=3.4, label=lbl) for _, lbl, mk in DS]
+ax.legend(handles=hs, loc="upper left", fontsize=S.SMALL - 0.5, handletextpad=0.2, borderaxespad=0.1,
+          labelspacing=0.2)
+
+# ---------------------------------------------------------------- (c) baseline trap
+L(4.98, 0.17, "c", "Baselines leak non-periodic drift")
+ax = ax_at(6.0, 0.32, 0.93, 1.52)
+au = v02["mouse_GSE82127_mnase_same_cell"]["AUROC_full_DEV"]
+rows = [
+    ("Rank12_Rot_Incoh_M0", "rank-12, phase unknown", S.MAPFREE),
+    ("S_cross_WW", "cross-spectral coherence", S.MAPFREE),
+    ("FixedFreq_Z2_raw_box", "10.3-bp power", S.MAPFREE),
+    ("M_acf_asym_WW", "lag autocorrelation", S.WWSS),
+    ("M_acf_sym_no5_WW", "… slope-balanced", S.WWSS),
+    ("Pure_Slope_R30_m_R5_WW", "slope R(30) − R(5) only", "#666666"),
+    ("Neg_Lag1_PolyAT_WW", "poly(dA:dT) runs only", "#666666"),
+    ("Markov1_PhaseMarg_pm5bp", "dinucleotide composition", "#666666"),
+]
+yv = np.arange(len(rows))[::-1]
+for yi, (k, lbl, col) in zip(yv, rows):
+    v = au[k]
+    ax.plot([0.5, v], [yi, yi], color=col, lw=1.0)
+    ax.plot([v], [yi], "o", ms=3.2, color=col)
+    ax.text(v + 0.005, yi, f"{v:.3f}", va="center", fontsize=S.SMALL - 0.8, color=col)
+ax.set_yticks(yv)
+ax.set_yticklabels([r[1] for r in rows], fontsize=S.SMALL - 0.2)
+for tl, r in zip(ax.get_yticklabels(), rows):
+    tl.set_color(r[2])
+ax.set_xlim(0.5, 0.66)
+ax.set_xticks([0.5, 0.55, 0.6, 0.65])
+ax.set_xticklabels(["0.50", "", "0.60", ""])
+ax.set_xlabel("AUROC, mouse MNase")
+ax.axhline(4.5, color=S.GRID, lw=0.6)
+ax.axhline(2.5, color=S.GRID, lw=0.6)
+ax.tick_params(axis="y", length=0)
+ax.set_ylim(-0.6, 7.6)
+
+# ---------------------------------------------------------------- (d) eigen spectrum
+L(0.05, 2.30, "d", "Rank-12 dinucleotide covariance")
+ax = ax_at(0.55, 2.45, 1.75, 1.40)
+FLOOR = 3e-7
+for k, lbl, mk in DS:
+    th = v02[k]["theoretical_ceilings_M0"]
+    ev = np.array(list(th["top_12_eigs"]) + list(th["dropped_4_eigs"]), dtype=float)
+    assert len(ev) == 16
+    ev_plot = np.maximum(ev, FLOOR)
+    ax.plot(np.arange(1, 17), ev_plot, "-", color=S.MAPFREE, lw=0.6, alpha=0.6)
+    ax.plot(np.arange(1, 13), ev_plot[:12], mk, ms=3.0, color=S.MAPFREE)
+    ax.plot(np.arange(13, 17), ev_plot[12:], mk, ms=3.0, mfc="white", mec="#888888", mew=0.6)
+ax.axvspan(12.5, 16.6, color="#F2F2F2", lw=0)
+ax.set_yscale("log")
+ax.set_ylim(FLOOR / 2, 2e-2)
+ax.set_xlim(0.4, 16.6)
+ax.set_xticks([1, 4, 8, 12, 16])
+ax.set_xlabel("eigenvalue rank")
+ax.set_ylabel("covariance eigenvalue")
+ax.text(14.55, 6e-4, "4 conserved\ncombinations\n(≈ 0)", ha="center", fontsize=S.SMALL - 0.5, color="#666666")
+ax.text(6.0, 4e-6, "12 informative\ndirections", ha="center", fontsize=S.SMALL, color=S.MAPFREE)
+ax.text(15.3, FLOOR * 0.8, "zero, drawn\nat floor", ha="right", va="bottom", fontsize=S.SMALL - 1.2,
+        color="#888888")
+
+# ---------------------------------------------------------------- (e) template fingerprint
+L(2.62, 2.30, "e", "Template: 16 complex weights")
+ax = ax_at(2.85, 2.42, 1.62, 1.45)
+mx = np.max(np.abs(w12))
+for i, d in enumerate(DIN):
+    r_, c_ = divmod(i, 4)
+    cx, cy = c_, 3 - r_
+    ax.add_patch(Rectangle((cx - 0.5, cy - 0.5), 1, 1, fc="white", ec=S.GRID, lw=0.5))
+    for w, col, lw in ((wws[i], S.WWSS, 1.6), (w12[i], S.MAPFREE, 1.0)):
+        if abs(w) < 1e-9:
+            continue
+        v = 0.42 * w / mx
+        ax.add_patch(FancyArrowPatch((cx, cy), (cx + v.real, cy + v.imag), arrowstyle="-|>", mutation_scale=4.5,
+                                     color=col, lw=lw, shrinkA=0, shrinkB=0))
+    ax.text(cx + 0.46, cy + 0.46, d, fontsize=S.SMALL - 0.8, va="top", ha="right", color="#555555")
+ax.set_xlim(-0.55, 3.55)
+ax.set_ylim(-0.55, 3.55)
+ax.set_aspect("equal")
+ax.axis("off")
+ax.text(1.5, -0.72, "purple: rank-12   lilac: WW/SS   (M = 5 bp)", ha="center", va="top", fontsize=S.SMALL - 0.3,
+        color="#444444")
+
+# ---------------------------------------------------------------- (f) Fisher gain vs mask
+L(4.72, 2.30, "f", "Information gain over WW/SS")
+ax = ax_at(5.32, 2.45, 1.65, 1.40)
+mm = [m for m, _ in gains]
+gg = [g for _, g in gains]
+ax.axhline(1.0, color="#999999", lw=0.7, ls=(0, (3, 2)))
+ax.vlines(mm, 1.0, gg, color=S.MAPFREE, lw=1.6)
+ax.plot(mm, gg, "o", ms=4, color=S.MAPFREE)
+for m, g in gains:
+    ha, dx = ("right", -0.2) if m == 5 else (("left", 0.2) if m == 6 else ("center", 0))
+    ax.text(m + dx, g + 0.07, f"{g:.2f}×", ha=ha, va="bottom", fontsize=S.SMALL - 0.6, color=S.MAPFREE)
+ax.set_xticks(mm)
+ax.set_xlim(-1.5, 16.5)
+ax.set_ylim(0.8, 2.65)
+ax.set_xlabel("central exclusion mask M (bp)")
+ax.set_ylabel("Fisher information gain\nrank-12 / WW-SS")
+ax.text(16.3, 1.04, "no gain", fontsize=S.SMALL - 0.4, color="#888888", ha="right", va="bottom")
+
+# ---------------------------------------------------------------- (g) rescue slope
+L(0.05, 4.35, "g", "Same events: rank-12 rescues")
+ax = ax_at(0.55, 4.50, 1.70, 1.45)
+ax.axhspan(0.08, 2.0, color="#F4F4F4", lw=0)
+ax.axhline(2.0, color="#999999", lw=0.7, ls=(0, (3, 2)))
+ax.text(2.7, 1.88, "threshold R = 2", fontsize=S.SMALL - 0.6, color="#777777", ha="right", va="top")
+lab_y = [6.6, 4.6, 3.35]
+order = sorted(range(3), key=lambda i: -rescue[i][3]["R_nb"])
+short = ["SBS1, development set", "PFV in cells, locked test", "germline, locked test"]
+for slot, i in enumerate(order):
+    lbl, sset, ww, rk = rescue[i]
+    ax.plot([0, 1], [ww["R_nb"], rk["R_nb"]], color="#999999", lw=0.8)
+    ax.plot([0], [ww["R_nb"]], "o", ms=4.2, color=S.WWSS)
+    ax.plot([1], [rk["R_nb"]], "o", ms=4.2, color=S.MAPFREE)
+    ax.annotate(f"{short[i]}", xy=(1.04, rk["R_nb"]), xytext=(1.18, lab_y[slot]), fontsize=S.SMALL - 0.6,
+                va="center", arrowprops=dict(arrowstyle="-", color="#BBBBBB", lw=0.4))
+ax.text(-0.08, rescue[0][2]["R_nb"], S.num(rescue[0][2]["R_nb"]), fontsize=S.SMALL - 0.6, ha="right",
+        va="center", color="#555")
+ax.text(0.06, 1.62, f"{S.num(rescue[2][2]['R_nb'])}, {S.num(rescue[1][2]['R_nb'])}", fontsize=S.SMALL - 0.6,
+        ha="left", va="center", color="#555")
+ax.set_yscale("log")
+ax.set_ylim(0.3, 9)
+ax.set_xlim(-0.45, 2.75)
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["WW/SS", "rank-12"])
+for tl, c in zip(ax.get_xticklabels(), (S.WWSS, S.MAPFREE)):
+    tl.set_color(c)
+ax.yaxis.set_minor_formatter(plt.NullFormatter())
+ax.set_yticks([0.5, 1, 2, 5])
+ax.set_yticklabels(["0.5", "1", "2", "5"])
+ax.set_ylabel("narrowband selectivity R")
+ax.spines["bottom"].set_bounds(0, 1)
+
+# ---------------------------------------------------------------- (h) null calibration
+L(2.62, 4.35, "h", "Calibrated on real genome sequence")
+ax = ax_at(4.12, 4.50, 1.30, 1.45)
+lo_b = 0.05 - 1.96 * math.sqrt(0.05 * 0.95 / 200)
+hi_b = 0.05 + 1.96 * math.sqrt(0.05 * 0.95 / 200)
+items = [(NULL_LABEL[k], v) for k, v in nulls_a1.items()] + [("Physical overlay, shift null", nulls_a2)]
+ax.axvspan(lo_b, hi_b, color="#EEEEEE", lw=0)
+ax.axvline(0.05, color="#999999", lw=0.7, ls=(0, (3, 2)))
+for i, (lbl, v) in enumerate(items):
+    yi = len(items) - 1 - i
+    col = S.INK if lbl.startswith("Physical") else S.MAPFREE
+    ax.plot([v["reject_rate_pFWER_le_005"]], [yi], "o", ms=3.6, color=col)
+    ax.plot([v["reject_rate_joint_pFWER_le_005_and_Rnb_ge_2"]], [yi], "o", ms=3.6, mfc="white", mec=col, mew=0.7)
+ax.set_yticks(range(len(items)))
+ax.set_yticklabels([lbl for lbl, _ in items][::-1], fontsize=S.SMALL - 0.4)
+ax.tick_params(axis="y", length=0)
+ax.set_xlim(0, 0.12)
+ax.set_xticks([0, 0.05, 0.10])
+ax.set_xticklabels(["0%", "5%", "10%"])
+ax.set_xlabel("false-positive rate (200 nulls)")
+ax.set_ylim(-0.7, len(items) - 0.4)
+
+# ---------------------------------------------------------------- (i) dyad symmetry audit (polar)
+L(5.55, 4.35, "i", "Dyad-map centring audit")
+ax = fig.add_axes([5.78 / S.FIG_W, (H - 4.60 - 1.0) / H, 1.0 / S.FIG_W, 1.0 / H], projection="polar")
+ax.set_theta_zero_location("N")
+ax.set_theta_direction(-1)
+ax.set_ylim(0, 1.0)
+ax.set_yticks([])
+ax.set_xticks(np.radians([0, 90, 180, 270]))
+ax.set_xticklabels(["0°", "90°", "±180°", "−90°"], fontsize=S.SMALL - 0.6)
+ax.tick_params(pad=0)
+ax.grid(color=S.GRID, lw=0.5)
+ax.spines["polar"].set_color("#BBBBBB")
+ax.spines["polar"].set_linewidth(0.5)
+for key, col, lw in (("shift_0_raw", "#999999", 1.0), ("shift_m1_adopted", S.IN, 1.8),
+                     ("shift_m2_check", "#999999", 1.0)):
+    ax.annotate("", xy=(math.radians(sym[key]), 0.95), xytext=(0, 0),
+                arrowprops=dict(arrowstyle="-|>", color=col, lw=lw, mutation_scale=6, shrinkA=0, shrinkB=0))
+fig.text(6.95 / S.FIG_W, 1 - 5.98 / H, f"as published {S.sg(sym['shift_0_raw'])}", fontsize=S.SMALL - 0.6,
+         ha="right", color="#666666")
+fig.text(6.95 / S.FIG_W, 1 - 6.11 / H, f"−1 bp, adopted {S.sg(sym['shift_m1_adopted'])}", fontsize=S.SMALL - 0.6,
+         ha="right", color=S.IN)
+fig.text(6.95 / S.FIG_W, 1 - 6.24 / H, f"−2 bp {S.sg(sym['shift_m2_check'])}", fontsize=S.SMALL - 0.6,
+         ha="right", color="#666666")
+
+# ---------------------------------------------------------------- legend
+S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
+S.save(fig, "fig1_mechanism")
