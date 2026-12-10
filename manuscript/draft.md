@@ -314,7 +314,7 @@ Fixed-frequency relative amplitudes at 10.3 bp (matching the locked-test convent
 
 All arms evaluated once on the six validation-holdout chromosomes (chr4, chr6, chr12, chr14, chr18, chr21; 25.34% of human autosomes) using the frozen development-set estimator.
 
-| Group | Arm | In-window *N* | Physical φ | |Δφ vs. dev.| | Physical amp (*f*₀) | Amp ratio | Physical *R* | $\Delta_{\mathrm{nb}}$ lo95 | *P* (1,000 draws) | Outcome |
+| Group | Arm | In-window *N* | Physical φ | \|Δφ vs. dev.\| | Physical amp (*f*₀) | Amp ratio | Physical *R* | $\Delta_{\mathrm{nb}}$ lo95 | *P* (1,000 draws) | Outcome |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |
 | Primary (10/12) | SBS7a | 483,874 | +1.0° | 2.2° | 0.1554 | 0.93× | 34.59 | +0.927 | ≤ 0.001 | Pass → Carried |
 | Primary | SBS7d | 7,245 | −0.9° | 2.1° | 0.2058 | 0.97× | 26.86 | +0.927 | ≤ 0.001 | Pass → Carried |
