@@ -525,17 +525,7 @@ def fig_block(stem: str, label: str, defer: bool, toc_extra: str = "") -> str:
 
 
 # ------------------------------------------------------------------------------------------- document
-FONT_FILES = {
-    r"\setmainfont{Latin Modern Roman}":
-        r"\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,BoldFont=*-bold,"
-        r"BoldItalicFont=*-bolditalic]",
-    r"\setmathfont{Latin Modern Math}": r"\setmathfont{latinmodern-math.otf}",
-    r"\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]":
-        r"\setmonofont{lmmono10}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,Scale=MatchLowercase]",
-}
-# amssymb redefines symbols that unicode-math already provides (\eth ...) and halts XeLaTeX; unicode-math covers
-# every AMS symbol, so the template's amssymb is dropped at build time (template bug reported, file left untouched)
-TEMPLATE_FIXES = {r"\usepackage{amsmath,amssymb}": r"\usepackage{amsmath}"}
+# Canonical template now loads Latin Modern by OpenType filename and omits amssymb natively.
 
 # typesetting-only additions appended after the canonical template (no change to its fonts, margins or links)
 PREAMBLE_EXTRA = r"""
@@ -554,10 +544,7 @@ def preamble(title: str) -> str:
     tpl = TEMPLATE.read_text()
     assert "__TITLE__" in tpl and f"pdfauthor={{{AUTHOR}}}" in tpl
     assert "\\usepackage{lineno}" not in tpl and "\\linenumbers" not in tpl  # no margin line numbers
-    # Tectonic's bundle resolves fonts by file, not by family name: load the very same Latin Modern faces by file
-    for fam, spec in {**FONT_FILES, **TEMPLATE_FIXES}.items():
-        assert fam in tpl, fam
-        tpl = tpl.replace(fam, spec)
+    assert "lmroman10" in tpl and "latinmodern-math.otf" in tpl and "amsmath,amssymb" not in tpl and r"\usepackage{amssymb}" not in tpl
     # same page as the template's \fullpagefigure, plus a bookmark anchor placed ON the figure page (an anchor set
     # before the macro's \clearpage would itself fill a page and ship a blank one)
     geo = re.search(r"\\newgeometry\{[^}]*\}", tpl).group(0)
