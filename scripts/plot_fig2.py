@@ -164,34 +164,35 @@ assert sum(f[1] for k, f in fun.items() if k != "tf") == 21
 assert a2s["tier1_pass_count"] == "10/12" and a2s["tier2_pass_count"] == "3/9"
 
 # ------------------------------------------------------------------ legend
-LEG_TITLE = ("Figure 2 | The whole rotational landscape of four human biological systems, and the arms that "
-             "survived two sealed replications.")
+LEG_TITLE = ("Fig. 2 | The whole rotational landscape of four human biological systems, and the arms that "
+             "replicated on two disjoint sets of held-out chromosomes.")
 LEG = [
-    f"How to read this figure. (a) Every arm tested on the development set ({n_dev_chr} of {n_chr} human "
+    f"a) Every arm tested on the development set ({n_dev_chr} of {n_chr} human "
     f"autosomes, {dev_pct:.2f}% of autosomal sequence), "
     f"{len(dev)} in total, drawn on a compass of rotational phase measured on an independent human nucleosome map "
     "(HeLa chemical dyads). Angle = phase (top, 0° = minor groove out; bottom, 180° = minor groove in); distance from "
     "the centre = narrowband selectivity R (how much stronger the ~10.3-bp signal is than neighbouring periods; log "
     "scale; dashed circle R = 2). Symbol shape = biological system; filled vermilion/blue = selective (R ≥ 2 and "
-    "P ≤ 0.05), open grey = not selective. Numbered black rings = arms later confirmed on the locked test set; "
-    "small × = arms retired by the validation holdout. Transcription factors are plotted as bound-over-unbound "
+    "P ≤ 0.05), open grey = not selective. Numbered black rings = arms later confirmed on the test set; "
+    "small × = arms that did not replicate on the validation set. Transcription factors are plotted as bound-over-unbound "
     f"motif contrasts. Two germline arms with no events after filtering are not drawn ({len(empty_t4)} of 17 "
     "damage-system arms). The landscape is two-lobed: real signals pile up at 0° or 180°, controls scatter near "
     "the centre.",
-    "(b) Phase of each confirmed arm on the development set (open grey), validation holdout (small grey) and locked "
+    "b) Phase of each confirmed arm on the development set (open grey), validation set (small grey) and "
     "test set (filled, with 95% bootstrap interval), plotted as the deviation from the expected orientation (0° or "
     "180°); the purple diamond is the blind prediction of the mouse-trained map-free template on the same "
-    "locked-test events, using no human nucleosome map. Shading = the pre-registered ±30° tolerance. Largest "
-    f"locked-test drift from the development estimate: {max_dphi:.2f}°. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours. (c) Locked-test amplitude divided by the "
-    f"development amplitude (physical overlay only; pre-registered window 0.5–2×; primary arms "
+    "test-set events, using no human nucleosome map. Shading = the prespecified ±30° tolerance. Largest "
+    f"test-set drift from the development estimate: {max_dphi:.2f}°. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.",
+    f"c) Test-set amplitude divided by the "
+    f"development amplitude (physical overlay only; prespecified window 0.5–2×; primary arms "
     f"{min(amp_ratios):.3f}–{max(amp_ratios):.3f}×). Map-free amplitudes are a different quantity on a different "
     f"scale and are not shown. The two additional plasma donors IH01 and BH01 (rows {extra_rows[0]}–{extra_rows[1]}) "
     "were never analysed on the development set; "
     "their reference is donor IH02.",
-    "(d) Arms per system at each stage. Validation-holdout and locked-test counts include secondary arms; "
-    "transcription-factor sites entered the holdout only as a falsification test (0 of 5 replicated) and were "
-    "retired. Below: the four locked-test tallies, which are pre-registered separately and must not be pooled. "
-    "(e) Bulk transcription-factor sites: raw bound-site periodicity (filled) is matched by local unbound copies "
+    "d) Arms per system at each stage. Validation-set and test-set counts include secondary arms; "
+    "transcription-factor sites entered the validation set only as a negative-control test (0 of 5 replicated) and "
+    "went no further. Below: the four test-set outcome classes, which are defined separately and are not pooled.",
+    "e) Bulk transcription-factor sites: raw bound-site periodicity (filled) is matched by local unbound copies "
     "of the same motif (phase difference at right), and collapses once the unbound motif is divided out (open). "
     f"{s26['n_a2_hits']} of {s26['n_tfs_tested']} pass the physical criterion on the development set, none passes "
     "both physical and map-free criteria, none replicated, and no negative boundary is claimed. Bottom row: PFV "
@@ -261,8 +262,8 @@ for d in numbered:
 ax.text(math.radians(232), rad(2.0) + 0.14, "R = 2", fontsize=S.SMALL - 0.8, color="#777777", ha="center")
 hs = [Line2D([], [], marker=SYS[k][1], ls="none", mfc="#666666", mec="none", ms=4, label=SYS[k][0] + f" ({n_sys[k]})")
       for k in SYS]
-hs += [Line2D([], [], marker="o", ls="none", mfc="none", mec=S.INK, ms=6, mew=0.8, label="confirmed on locked test set"),
-       Line2D([], [], marker="x", ls="none", mec="#444444", ms=4, mew=0.7, label="retired by validation holdout")]
+hs += [Line2D([], [], marker="o", ls="none", mfc="none", mec=S.INK, ms=6, mew=0.8, label="confirmed on test set"),
+       Line2D([], [], marker="x", ls="none", mec="#444444", ms=4, mew=0.7, label="not replicated (validation set)")]
 fig.text(1.82 / S.FIG_W, 1 - 0.36 / H, "0°  minor groove OUT", fontsize=S.SMALL, color=S.OUT, ha="center")
 fig.text(1.82 / S.FIG_W, 1 - 3.62 / H, "180°  minor groove IN", fontsize=S.SMALL, color=S.IN, ha="center")
 fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(0.05 / S.FIG_W, 1 - 3.72 / H), fontsize=S.SMALL - 0.5,
@@ -325,11 +326,11 @@ axc.set_xlim(0.42, 2.25)
 axc.set_xticks([0.5, 1, 2])
 axc.set_xticklabels(["0.5×", "1×", "2×"])
 axc.xaxis.set_minor_formatter(plt.NullFormatter())
-axc.set_xlabel("locked test /\ndevelopment")
+axc.set_xlabel("test set /\ndevelopment")
 axc.text(2.35, -0.75, "amp.", fontsize=S.SMALL - 1.2, ha="left", va="bottom", color="#555555")
 hs = [Line2D([], [], marker="o", ls="none", mfc="white", mec="#888888", ms=3.6, label="development"),
       Line2D([], [], marker="o", ls="none", color="#9E9E9E", ms=2.4, label="validation"),
-      Line2D([], [], marker="o", ls="-", color="#444444", ms=4, lw=1.0, label="locked test ±95% CI"),
+      Line2D([], [], marker="o", ls="-", color="#444444", ms=4, lw=1.0, label="test set ±95% CI"),
       Line2D([], [], marker="D", ls="none", color=S.MAPFREE, ms=3.0, label="mouse map-free prediction")]
 fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(3.95 / S.FIG_W, 1 - 3.92 / H), ncol=2,
            fontsize=S.SMALL - 0.6, handletextpad=0.3, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
@@ -337,7 +338,7 @@ fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(3.95 / S.FIG_W, 1 - 3.9
 # ------------------------------------------------------------------ (d) funnel + four tallies
 L(0.05, 4.26, "d", "Discovery to confirmation")
 ax = ax_at(1.30, 4.62, 2.15, 0.78)
-stages = ["development\nset", "validation\nholdout", "replicated", "confirmed,\nlocked test"]
+stages = ["development\nset", "validation\nset", "replicated", "confirmed,\ntest set"]
 keys = list(SYS)
 for i, k in enumerate(keys):
     yy = len(keys) - 1 - i
@@ -376,7 +377,7 @@ for i, (lbl, val, sub) in enumerate(tallies):
     fig.text((x0 + 0.05) / S.FIG_W, 1 - (yb - 0.36) / H, val, fontsize=S.AX + 1.5, fontweight="bold", va="center")
     fig.text((x0 + 0.05) / S.FIG_W, 1 - (yb - 0.19) / H, lbl, fontsize=S.SMALL - 1.3, va="center")
     fig.text((x0 + 0.05) / S.FIG_W, 1 - (yb - 0.075) / H, sub, fontsize=S.SMALL - 1.6, va="center", color="#555555")
-fig.text(0.08 / S.FIG_W, 1 - 6.05 / H, "four locked-test tallies, kept separate (never pooled)",
+fig.text(0.08 / S.FIG_W, 1 - 6.05 / H, "four test-set outcome classes, kept separate (not pooled)",
          fontsize=S.SMALL - 0.8, style="italic", color="#555555", va="top")
 
 # ------------------------------------------------------------------ (e) TF self-periodicity collapse

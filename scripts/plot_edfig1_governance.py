@@ -185,29 +185,30 @@ for _, _, lbl, tok in COMB:
 LEG_TITLE = ("Extended Data Fig. 1 | How this study was run: every audit, every audit request, every dead end "
              "and every sealed data look, from the first scope review to the manuscript.")
 LEG = [
-    "Procedural context for Methods 4.1, not a result in its own right. Read left to right. Shaded columns are the "
-    "stages: scope review and checkpoints (CP0, CP1) before any biology; open exploration on the development set "
-    f"(DEV, {nchr['DEV']} human chromosomes, {frac['DEV']:.2f}% of autosomal sequence); an external read-only audit "
-    "(AUDIT 1) that had to say GO before the validation holdout could be opened; one locked look at the validation "
-    f"holdout (VAL_DEV, {nchr['VAL_DEV']} chromosomes, {frac['VAL_DEV']:.2f}%); hardening of the run safeguards; one "
-    f"locked look at the final test set (VAULT_FINAL, {nchr['VAULT_FINAL']} chromosomes, {frac['VAULT_FINAL']:.2f}%), "
-    "after which it is spent; then packaging and manuscript. Repository names are kept here so the logs can be "
-    "traced. Methods were developed by an AI implementer (Gemini Neon) under the direction of the human investigator; "
-    "every audit was by a separate model family (Claude Fable) that read code and results but never edited them.",
-    f"Audits and steers. Circles on the spine are the {len(passes)} audit passes (vermilion = NO-GO, black = GO, "
-    "ringed = conditional GO); the small squares under each are the auditor's numbered requests ('steers', "
-    f"{len(steers)} in total: {n_block} BLOCKING, filled, meaning work could not proceed until fixed; {n_word} "
-    "WORDING, outlined, a change to how a result may be described). Square colour = kind of problem raised (our "
-    "own grouping); a black dot marks the one steer waived in full by the investigator (Steer 8), a small ring the "
-    "one waived in part (Steer 6). Padlocks mark SHA256 freezes made before a sealed look, including the "
-    f"{n_lock}-hash pre-unseal lock ({lock_sha[:8]}…).",
-    "Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to confirmation, "
-    "dashed = exploratory or retired). Dots on each arm at a sealed look are its pre-registered tests (filled = "
-    "passed, open red = failed); every locked-test-set test passed and there was no post-unblinding code change. "
-    "The comb below the spine names what was closed at each point: red × = failed on data, orange × = claim "
-    "withdrawn or narrowed after audit, grey ring = a deviation or a check that changed wording, ! = a provenance "
-    "gap disclosed in the record. Bottom lanes: each data tier open (DEV), sealed (hatched), looked at once (white "
-    "dot) and spent (black).",
+    "Procedural context for Methods 4.1, not a result in its own right; read left to right through the shaded "
+    "stage columns, whose repository names are kept so the logs can be traced. Methods were developed by an AI "
+    "implementer (Gemini Neon) under the direction of the human investigator; every audit was by a separate model "
+    "family (Claude Fable) that read code and results but never edited them.",
+    "a) Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to "
+    "confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its pre-registered tests "
+    "(filled = passed, open red = failed); every locked-test-set test passed and there was no post-unblinding code "
+    "change.",
+    "b) Stages, audits and steers. The spine runs from scope review and checkpoints (CP0, CP1) before any biology, "
+    f"through open exploration on the development set (DEV, {nchr['DEV']} human chromosomes, {frac['DEV']:.2f}% of "
+    "autosomal sequence), an external read-only audit (AUDIT 1) that had to say GO before the validation holdout "
+    f"could be opened, one locked look at the validation holdout (VAL_DEV, {nchr['VAL_DEV']} chromosomes, "
+    f"{frac['VAL_DEV']:.2f}%), hardening of the run safeguards and one locked look at the final test set "
+    f"(VAULT_FINAL, {nchr['VAULT_FINAL']} chromosomes, {frac['VAULT_FINAL']:.2f}%), to packaging and manuscript. "
+    f"Circles are the {len(passes)} audit passes (vermilion = NO-GO, black = GO, ringed = conditional GO); the "
+    f"small squares under each are the auditor's numbered requests ('steers', {len(steers)} in total: {n_block} "
+    f"BLOCKING, filled, meaning work could not proceed until fixed; {n_word} WORDING, outlined, a change to how a "
+    "result may be described). Square colour = kind of problem raised (our own grouping); a black dot marks the one "
+    "steer waived in full by the investigator (Steer 8), a small ring the one waived in part (Steer 6). Padlocks "
+    f"mark SHA256 freezes made before a sealed look, including the {n_lock}-hash pre-unseal lock "
+    f"({lock_sha[:8]}…).",
+    "c) What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, "
+    "grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.",
+    "d) Data tiers: open (DEV), sealed (hatched), looked at once (white dot) and spent (black).",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 4.37
@@ -441,6 +442,8 @@ for kind, lbl in items:
 ax.text(99.5, KY2, f"{len(passes)} passes · {len(steers)} steers ({n_block} blocking, {n_word} wording) · "
         "1 waived, 1 partly waived", fontsize=S.SMALL - 1.6, ha="right", va="center", fontweight="bold")
 
+for let, yl in (("a", SPINE + 13.0), ("b", SPINE + 4.6), ("c", CY + 1.0), ("d", LY + 1.9)):
+    ax.text(0.35, yl, let, fontsize=S.PANEL, fontweight="bold", ha="left", va="center", zorder=6)
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
 print(f"parsed: {len(passes)} passes, {len(steers)} steers, {n_block} BLOCKING, {n_word} WORDING")
 S.save(fig, "edfig1_governance")

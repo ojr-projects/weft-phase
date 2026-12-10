@@ -59,37 +59,37 @@ def pfmt(p: float) -> str:
 # ------------------------------------------------------------------ legend text
 pa = pair_pfv["A2_HeLa_chem_dev_dir_180"]
 ca = pair_cpd["A2_HeLa_chem_dev_dir_0"]
-LEG_TITLE = ("Figure 3 | Paired naked-DNA controls show that chromatin, not DNA sequence, sets the rotational "
+LEG_TITLE = ("Fig. 3 | Paired naked-DNA controls show that chromatin, not DNA sequence, sets the rotational "
              "phase of retroviral integration and UV damage, and recover the intasome docking contacts blind.")
 LEG = [
-    "How to read this figure. Each curve is the relative event rate (1 = background expectation from the local "
+    "Each curve is the relative event rate (1 = background expectation from the local "
     "sequence) at each position around human nucleosome dyads (0 = dyad; minor groove faces out at 0, ±10.3, "
     "±20.6 bp …, in half a turn later). A wave peaking on the vermilion ticks is minor-groove-out phasing; on the "
-    "blue ticks, minor-groove-in. All curves are from the locked test set unless marked otherwise. "
-    "(a) Design: the same integrase or UV dose is applied to living cells (chromatin) and to deproteinised naked "
+    "blue ticks, minor-groove-in. All curves are from the test set unless marked otherwise.",
+    "a) Design: the same integrase or UV dose is applied to living cells (chromatin) and to deproteinised naked "
     "genomic DNA, and both are read against the same nucleosome map; a sequence preference would appear in both, a "
     "chromatin effect only in cells. The foamy-virus intasome is known structurally to grip the nucleosome at "
     "superhelix locations ±3.5, i.e. ±36.5 bp from the dyad.",
-    f"(b) PFV integration in cells (blue) follows a minor-groove-in wave ({S.sg(pfv_c[A2]['phi_rate_deg'])}, "
+    f"b) PFV integration in cells (blue) follows a minor-groove-in wave ({S.sg(pfv_c[A2]['phi_rate_deg'])}, "
     f"amplitude {pfv_c[A2]['approx_rel_rate_amp_f0']:.3f}) with twin spikes exactly at ±36.5 bp; on naked DNA "
     f"(grey) it is flat (amplitude {pfv_n[A2]['approx_rel_rate_amp_f0']:.3f}, {pfmt(pfv_n[A2]['p_FWER_shift_1000'])}). "
     f"MLV integration in K562 cells (thin blue, unpaired) shows the same phase ({S.sg(mlv[A2]['phi_rate_deg'])}). "
     "The paired swap test compares cells with naked DNA directly; $A_{\\mathrm{rot}}$ is the cells-minus-naked rotational "
-    "contrast projected on the expected phase, in raw units (not comparable with amplitude). "
-    "(c) Docking-spike excess, cells minus naked DNA, with bootstrap 95% intervals, on the three disjoint "
-    "chromosome sets; the window was fixed on the development set before the other two were opened, and P is a "
+    "contrast projected on the expected phase, in raw units (not comparable with amplitude).",
+    "c) Docking-spike excess, cells minus naked DNA, with bootstrap 95% intervals, on the three disjoint "
+    "chromosome sets; the window was fixed on the development set, and P is a "
     "bootstrap proportion. The non-retroviral piggyBat transposon (development set) shows no spike.",
-    f"(d) UV cyclobutane pyrimidine dimers (CPD) in A375 cells (vermilion) follow a minor-groove-out wave "
+    f"d) UV cyclobutane pyrimidine dimers (CPD) in A375 cells (vermilion) follow a minor-groove-out wave "
     f"({S.sg(cpd_c['A2_chem_overlay']['phi_rate_deg'])}, amplitude {cpd_c['A2_chem_overlay']['approx_rel_rate_amp_f0']:.3f}); "
     f"replicated in GM12878 cells (thin, unpaired, {S.sg(gm['A2_chem_overlay']['phi_rate_deg'])}). Naked UV-irradiated "
     "DNA (grey) is not flat: it carries a weak opposite-phase signal "
     f"(amplitude {cn['approx_rel_rate_amp_f0']:.3f}, R = {cn['R_nb_S1_mut']:.2f}, P = {cn['p_FWER_shift_1000']:.3f}, "
-    f"{S.sg(cn['phi_rate_deg'])}). The cellular wave is far stronger (paired swap test {pfmt(ca['p_FWER_cell_vs_naked_swap_1000'])}). "
-    "(e) The same results as phasors: arrow angle = phase, arrow length = amplitude (square-root scale). Cellular "
+    f"{S.sg(cn['phi_rate_deg'])}). The cellular wave is far stronger (paired swap test {pfmt(ca['p_FWER_cell_vs_naked_swap_1000'])}).",
+    "e) The same results as phasors: arrow angle = phase, arrow length = amplitude (square-root scale). Cellular "
     "and naked arrows point in opposite directions or the naked arrow is negligible.",
-    "(f) The naked-DNA warning. x = map-free sequence signal (mouse template), y = physical overlay signal (both "
+    "f) The naked-DNA warning. x = map-free sequence signal (mouse template), y = physical overlay signal (both "
     "as narrowband selectivity R; dashed lines R = 2). Naked UV (6-4) photoproducts, tested on the validation "
-    f"holdout, give a strong physical signal (R = {f3['val_a2_R_nb']:.2f}, {pfmt(f3['val_a2_p_FWER'])}, "
+    f"set, give a strong physical signal (R = {f3['val_a2_R_nb']:.2f}, {pfmt(f3['val_a2_p_FWER'])}, "
     f"{S.sg(f3['val_a2_phi_deg'])}) with no sequence signal (R = {f3['val_a1_R_nb']:.2f}): a periodic overlay on "
     "deproteinised DNA can arise without chromatin. Hence only paired arms support a causal chromatin claim; "
     "unpaired arms (MLV, GM12878) are described as consistent with chromatin phasing.",
@@ -139,7 +139,7 @@ ax.text(5.0, 0.65, "intasome grips nucleosome at\n±36.5 bp (superhelix location
         fontsize=S.SMALL - 0.8, color="#555555", va="center")
 
 # ------------------------------------------------------------------ (b) PFV curves
-L(2.12, 0.17, "b", "Retroviral integration, locked test set")
+L(2.12, 0.17, "b", "Retroviral integration, test set")
 ax = ax_at(2.45, 0.32, 2.65, 1.70)
 c_cell = np.array(vt2["plot_curves"]["PFV_Cellular_WT_hg38"])
 c_nak = np.array(vt2["plot_curves"]["PFV_InVitro_NakedDNA_hg38"])
@@ -172,7 +172,7 @@ ax = ax_at(5.75, 0.32, 1.25, 1.70)
 rows = [
     ("development", shl["dev_excess_diff"], shl["dev_boot95_ci"], S.IN),
     ("validation", shl_val["val_excess_diff"], shl_val["val_boot95_ci"], S.IN),
-    ("locked test", shl["vault_excess_diff"], shl["vault_boot95_ci"], S.IN),
+    ("test set", shl["vault_excess_diff"], shl["vault_boot95_ci"], S.IN),
     ("piggyBat\n(non-retroviral)", pb["excess_over_local_flank"], pb["excess_boot95_ci"], S.NAKED),
 ]
 for i, (lbl, v, ci, col) in enumerate(rows):
@@ -188,7 +188,7 @@ ax.set_xlabel("spike excess\n(PFV: cells − naked)")
 ax.text(3.05, 2.45, f"bootstrap\nP ≤ 0.001", fontsize=S.SMALL - 1.0, ha="right", va="center", color="#555555")
 
 # ------------------------------------------------------------------ (d) UV CPD curves
-L(0.05, 2.65, "d", "UV photolesions, locked test set")
+L(0.05, 2.65, "d", "UV photolesions, test set")
 ax = ax_at(0.45, 2.80, 2.55, 1.55)
 cc = np.array(vt4["plot_curves"]["UV_CPD_Cellular_GSE119249"])
 cnk = np.array(vt4["plot_curves"]["UV_CPD_NakedDNA_GSE119249"])
@@ -237,7 +237,7 @@ for lbl, ph, amp, col, lw, ls in vecs:
 hs = [Line2D([], [], color=c, lw=w, ls=s_, label=l) for l, _, _, c, w, s_ in vecs]
 fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(4.82 / S.FIG_W, 1 - 2.95 / H), fontsize=S.SMALL - 1.0,
            handlelength=1.3, labelspacing=0.25, borderaxespad=0)
-fig.text(4.85 / S.FIG_W, 1 - 3.95 / H, "* validation holdout", fontsize=S.SMALL - 1.4, color="#666666")
+fig.text(4.85 / S.FIG_W, 1 - 3.95 / H, "* validation set", fontsize=S.SMALL - 1.4, color="#666666")
 
 # ------------------------------------------------------------------ (f) sequence vs physical quadrant
 L(5.45, 2.65, "f", "Naked-DNA warning")

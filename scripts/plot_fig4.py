@@ -69,18 +69,18 @@ _foc = [a for a in ARMS6 if not v06["arms"][a]["is_flat_control"]]
 _ar = [v06["arms"][a]["A2_kmer_conditioning"]["k7mer"]["approx_rel_amp_f0"] /
        v06["arms"][a]["A2_kmer_conditioning"]["k3mer"]["approx_rel_amp_f0"] for a in _foc]
 assert len(_foc) == 8
-LEG_TITLE = ("Figure 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma "
+LEG_TITLE = ("Fig. 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma "
              "DNA fragment ends, and germline periodicity that only the map-free estimator can see.")
 LEG = [
-    "(a) Each row is a mutational signature on the locked test set. The relative mutation rate at the 147 positions "
+    "a) Each row is a mutational signature on the test set. The relative mutation rate at the 147 positions "
     "around human nucleosome dyads (slow dyad-centred trend removed with a 21-bp running mean) is averaged by "
     "position within the 10.3-bp helical turn and shown over two turns; each row is scaled to its own maximum "
     "(dark = more mutations; display transform only, the statistics use the unfolded spectrum). The top row is the "
     "dyad map's own WW/SS dinucleotide pattern. UV (SBS7a/c/d) and 5-methylcytosine deamination (SBS1) mutations "
     "concentrate where the minor groove faces out; SBS17a/b concentrate half a turn away, where it faces in. Right: "
-    "locked-test phase and amplitude. "
-    "Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours. "
-    "(b) Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate "
+    "test-set phase and amplitude. "
+    "Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.",
+    "b) Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate "
     "conditioned on 3-, 5- or 7-mer sequence context (left block), and the map-free estimator at three exclusion "
     "masks with the rank-12 or single-channel WW/SS template (right blocks). Circle area grows with narrowband "
     "selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right columns: largest phase "
@@ -90,12 +90,12 @@ LEG = [
     f"deficiency (SBS3) reaches P = {sbs3_k7['p_FWER_shift_200']:.3f} at 7-mers but fails selectivity "
     f"(R = {sbs3_k7['R_nb']:.2f}). SBS1 shows where rank-12 matters: WW/SS misses at M = 5 and 10 bp, rank-12 does "
     "not.",
-    "(c) Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, locked test set, each a "
+    "c) Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, test set, each a "
     f"separate replication. Phases agree within {phase_spread:.1f}° (minor groove out) while amplitudes differ "
     f"{amp_fold:.1f}-fold ({', '.join(f'{lbl} {a:.3f}' for (_, lbl, _), a in zip(don, amps))}); all P ≤ 0.001 "
     "(1,000 draws). Three donors support per-donor replication, not a population-level estimate. Inset: the three "
     "donors as phasors (angle = phase, length = amplitude).",
-    "(d) Rare (allele count 2–5) non-CpG germline variants from the 1000 Genomes Project, locked test chromosomes "
+    "d) Rare (allele count 2–5) non-CpG germline variants from the 1000 Genomes Project, test chromosomes "
     f"({germ['vault_a1_n']:,} variant–control pairs). This is a sequence-level, map-free result, not a nucleosome-map "
     "overlay. The rank-12 spectrum (purple) peaks inside the 10.0–10.6 bp band (shaded) above the flanking periods "
     "(gaps = periods not evaluated), at "
@@ -104,8 +104,8 @@ LEG = [
     f"R = {g_r12['R_nb']:.2f}, P ≤ 0.001 (1,000 draws); the single-channel WW/SS template on the same variants is "
     f"borderline and fails (R = {g_ww['R_nb']:.2f}, P = {g_ww['p_FWER_mb_flip_1000']:.3f}); z fell from "
     f"{germ['dev_a1_z']:.2f} on the development set to {germ['vault_a1_z']:.2f}. Overlaying the same variants on "
-    f"somatic HeLa dyads is null (R = {g_hela['R_nb']:.2f}, P = {g_hela['p_FWER']:.3f}). "
-    "(e) The 16 germline analyses run on the development set (z score of the 10.3-bp signal). Outlined cells pass "
+    f"somatic HeLa dyads is null (R = {g_hela['R_nb']:.2f}, P = {g_hela['p_FWER']:.3f}).",
+    "e) The 16 germline analyses run on the development set (z score of the 10.3-bp signal). Outlined cells pass "
     f"both P ≤ 0.05/16 (Bonferroni) and R ≥ 2; only the rare non-CpG class does, and only with rank-12.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
@@ -126,7 +126,7 @@ def hp(y, w=21):
 
 
 # ------------------------------------------------------------------ (a) folded heatmap
-L(0.05, 0.17, "a", "Cancer signatures in opposite phase, locked test set")
+L(0.05, 0.17, "a", "Cancer signatures in opposite phase, test set")
 ax = ax_at(1.30, 0.42, 2.15, 1.55)
 NB = 12
 rows = [("WW/SS dyad reference", S.T146, np.array(vt1["ww_dyad_curve"]), S.INK, None)]
@@ -251,7 +251,7 @@ for (d, lbl, _), a, p in zip(don, amps, phis):
 axi.text(0, 0.172, "0°", fontsize=S.SMALL - 1.4, ha="center", va="bottom")
 
 # ------------------------------------------------------------------ (d) germline spectrum
-L(2.70, 2.62, "d", "Germline variants, map-free, locked test set")
+L(2.70, 2.62, "d", "Germline variants, map-free, test set")
 ax = ax_at(3.10, 2.80, 1.75, 1.50)
 freqs = np.array(g_r12["all_freqs_bp_inv"])
 spec = np.array(g_r12["s1_spectrum_all_freqs"])

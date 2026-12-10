@@ -36,7 +36,18 @@
   - **Paywall Triage List for O.J.R.:**
     - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `None` (Neon M6 and Opus M6 agree).
     - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations:* `Luger et al. (1997)`, `Satchwell et al. (1986)`, `Thomson (1982)` (28/31 citations open-access & directly verified).
-- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)** — *build done 2026-12-10, visual page audit PENDING (not ticked): `scripts/build_manuscript_pdf.py` (Markdown → XeTeX via Tectonic; STIX Two Text/Math, DejaVu Sans Mono for paths/commands only) compiles `manuscript/weft_phase_manuscript.pdf` (38 pp., byte-identical on rebuild, zero overfull boxes, zero missing glyphs, zero float overflows; Figs 1–4 at native 180 mm after first citation in numeric order, ED Figs 1–2 after Extended Data Note 1, tables with ≥ 9 columns on rotated pages). Source fix: escaped the literal `|Δφ|` bars in the Supplementary Table S2 header, which had broken the table (13 header cells vs 11). The per-page visual inspection is blocked: this machine has no PDF rasterizer (poppler `pdftoppm`, Ghostscript, MuPDF), and fetching one was not permitted. O.J.R. should not start the M7 read until this audit is done.*
+- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)** — *rebuilt to the §2.3 standard 2026-12-10 (on `5ca17db`); visual page audit still PENDING (not ticked).*
+  - **Build:** `scripts/build_manuscript_pdf.py` reads the canonical `docs/templates/MANUSCRIPT_PREAMBLE.tex` verbatim. Fonts: Latin Modern Roman, Math and Mono. Margins are 24 mm, and figure pages use the template's 15-mm `\fullpagefigure` geometry. Leading 1.12, navy links, `pdfauthor` Oliver J. Rimington, `\preprinttitleblock` with author and date, no line numbers.
+  - **Lint gate:** the §2.3 pre-typeset gate (i)–(vi), plus section order and a stricter process-token check on Results. It is oracle-tested: 12 mutations, 12 caught.
+  - **Output:** `manuscript/weft_phase_manuscript.pdf`, 40 pp., byte-identical on rebuild, zero overfull boxes, zero missing glyphs.
+    - Figs 1–4 sit on full-width pages at the next page break after their first citation. ED Figs 1–4 open the Extended Data section before Extended Data Note 1.
+    - Tables 1–2 sit in Results.
+    - A per-page content scan (decompressed PDF streams) finds zero blank or orphan pages. This scan caught and fixed four blank pages around the tallest figures, an orphaned "Supplementary Material" heading and an orphaned table note.
+  - **Template bugs worked around at build time (template file untouched):**
+    - `amssymb` clashes with `unicode-math` (`\eth` already defined), so it is dropped;
+    - Tectonic cannot resolve `Latin Modern Roman` by family name, so the same faces are loaded by file;
+    - Latin Modern Roman has no Greek or sub/superscript digits, so these are taken from Latin Modern Math.
+  - **Still pending:** the per-page *visual* inspection. This machine has no PDF rasterizer (poppler `pdftoppm`, Ghostscript, MuPDF), and fetching one was not permitted. O.J.R. should not start the M7 read until this audit is done.
   - Any M6 citation/wording fixes folded into the converged manuscript source first.
   - Deterministic build script (`scripts/build_manuscript_pdf.py` or `.typ`/`.tex`) compiles converged text + equations + tables + references + embedded main & Extended Data figures into one single PDF (`manuscript/weft_phase_manuscript.pdf`).
   - Claude Opus enforces §2.2 single-typeface typography (plain Roman + italic, sparing monospace, zero bold-for-emphasis in body prose) and visually audits every rendered page.

@@ -108,40 +108,45 @@ oracle_masks = sorted(int(k.split("=")[1]) for k in mc["synthetic_phase_and_mask
 sym = dqc["ww_ss_symmetry_phi_deg"]
 
 # ---------------------------------------------------------------- legend text
-LEG_TITLE = ("Figure 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a "
+LEG_TITLE = ("Fig. 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a "
              "frozen 16-dinucleotide template can, and the test is calibrated.")
 LEG = [
-    "How to read this figure. DNA on a nucleosome turns its minor groove away from (out) and towards (in) the "
+    "DNA on a nucleosome turns its minor groove away from (out) and towards (in) the "
     "histone core every ~10.3 bp. An event type's rotational phase says where it concentrates: 0° = where the minor "
     "groove faces out, 180° = where it faces in. Colours used in every figure: vermilion = out, blue = in, purple = "
     "the map-free estimator (a 16-dinucleotide rank-12 template learned once from mouse embryonic stem cell "
     "chemical maps), lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.",
-    "(a) Events (mutations, integration sites, lesions, fragment ends) are pooled; the dinucleotide content of "
+    "a) Events (mutations, integration sites, lesions, fragment ends) are pooled; the dinucleotide content of "
     "±73 bp around each is turned into a ~10.3-bp spectrum and projected onto the frozen template, giving a phase and "
-    "an amplitude with no nucleosome map of the studied cells. (b) Best possible accuracy (AUROC; 0.5 = chance) for "
+    "an amplitude with no nucleosome map of the studied cells.",
+    "b) Best possible accuracy (AUROC; 0.5 = chance) for "
     "telling one nucleosome window from background, against per-window signal strength λ. With the phase known the "
     "upper curve applies; for a new locus the phase is unknown, the signal must be squared and accuracy falls to "
     "1 − ½·exp(−λ/4) (lower curve). Filled symbols: theory for three maps; open symbols: measured (five-fold "
-    "cross-validation). (c) On the mouse MNase map, statistics that ignore periodicity (grey) beat every periodic "
-    "statistic, so lag-autocorrelation's apparent gain (lilac) is mostly non-periodic drift. Our pre-registered "
+    "cross-validation).",
+    "c) On the mouse MNase map, statistics that ignore periodicity (grey) beat every periodic "
+    "statistic, so lag-autocorrelation's apparent gain (lilac) is mostly non-periodic drift. Our prespecified "
     f"single-window cross-spectral test lost to it ({S.num(auc_mn['M_scross'], 3)} versus "
-    f"{S.num(auc_mn['M_acf'], 3)}) and was retired.",
-    "(d) Eigenvalues of the 16 × 16 dinucleotide covariance collapse after the 12th: base-count conservation (the "
-    "base ending one dinucleotide starts the next) fixes four combinations. (e) The template's inner mechanism: each "
+    f"{S.num(auc_mn['M_acf'], 3)}) and was set aside.",
+    "d) Eigenvalues of the 16 × 16 dinucleotide covariance collapse after the 12th: base-count conservation (the "
+    "base ending one dinucleotide starts the next) fixes four combinations.",
+    "e) The template's inner mechanism: each "
     "arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS "
-    "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases. (f) This "
-    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 2). "
-    f"(g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the locked test set ({len(H2H) - 1} "
+    "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases.",
+    "f) This "
+    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 2).",
+    f"g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the test set ({len(H2H) - 1} "
     "physical-overlay confirmations predicted blindly plus the sequence-level germline arm), scored by the "
     "conventional single-channel WW/SS template (lilac) and by rank-12 (purple) on exactly the same events and mask. "
     "Filled = passes the map-free criterion (P ≤ 0.05 and selectivity R ≥ 2); open = fails; shaded = R < 2. "
     f"Rank-12 passes {n_r12} of {len(H2H)}, WW/SS {n_ww} of {len(H2H)}; red labels mark the arms WW/SS misses.",
-    f"(h) Fraction of {sorted(n_rep)[0]} disjoint pseudo-event replicates (random genomic positions, no nucleosome "
+    f"h) Fraction of {sorted(n_rep)[0]} disjoint pseudo-event replicates (random genomic positions, no nucleosome "
     f"signal; mean {n_per[0]:.0f}–{n_per[-1]:.0f} events per replicate for map-free tests, "
     f"{nulls_a2['mean_n_in_window']:.0f} in-window events for the physical overlay) called significant. Calibrated "
     "tests sit near 5% (band = binomial 95% range); filled = P ≤ 0.05, open = P ≤ 0.05 and R ≥ 2. Replicates are "
-    "moderate in size; the independent auditor ran a separate high-N pooled check. Synthetic oracles recover injected "
-    f"phases to within {oracle_max:.2f}° at M = {oracle_masks[0]}–{oracle_masks[-1]} bp. (i) Because WW/SS is "
+    "moderate in size; a separate high-N pooled check confirmed calibration. Synthetic oracles recover injected "
+    f"phases to within {oracle_max:.2f}° at M = {oracle_masks[0]}–{oracle_masks[-1]} bp.",
+    "i) Because WW/SS is "
     "palindromic, a correctly centred dyad map must give a WW/SS phase of ±180°. The published human HeLa chemical "
     f"map gives {S.sg(sym['shift_0_raw'])}; a −1 bp shift restores {S.sg(sym['shift_m1_adopted'])} and −2 bp "
     f"overshoots to {S.sg(sym['shift_m2_check'])} (1 bp ≈ 35°). The −1 bp correction is used in every physical "

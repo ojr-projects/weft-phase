@@ -57,29 +57,29 @@ assert len(RUG) == 13 and all(n and n > 0 for n, _ in RUG)  # 10 Tier-1 + SBS7c 
 n_rug = len(RUG)
 amp_lo, amp_hi = min(a for _, a in RUG), max(a for _, a in RUG)
 
-LEG_TITLE = ("Extended Data Fig. 2 | How many events are needed. Power to detect an injected 10.3-bp rotational "
+LEG_TITLE = ("Extended Data Fig. 2 | How many events are needed: power to detect an injected 10.3-bp rotational "
              "signal on real human sequence, for the physical overlay and for the map-free estimator with the "
              "rank-12 template or the single-channel WW/SS template.")
 LEG = [
-    "How to read this figure. Each curve is the fraction of simulated experiments that pass the study's full "
+    "Each curve is the fraction of simulated experiments that pass the study's full "
     "detection criterion (P ≤ 0.05, narrowband selectivity R ≥ 2 and the correct rotational sign; the physical "
     "overlay also needs a positive lower 95% bound on the narrowband excess). Events were drawn from real "
     "development-set chromosomes and given a 10.3-bp modulation of known size (2%, 5% or 10% of the mean rate). "
     "The horizontal axis is the number of events on a log scale; the dashed line marks 80% power. Every value is "
     "listed in Supplementary Table S5 Part B.",
-    f"(a) Physical overlay on a human nucleosome map. A 10% modulation reaches 80% power at about "
+    f"a) Physical overlay on a human nucleosome map. A 10% modulation reaches 80% power at about "
     f"{a2_10_n80:,.0f} in-window events, 5% at about {a2_05_n80:,.0f} and 2% at about {a2_02_n80:,.0f}. Ticks at the "
-    f"top: the {n_rug} physical-overlay arms confirmed on the locked test set, placed at their in-window event count "
+    f"top: the {n_rug} physical-overlay arms confirmed on the test set, placed at their in-window event count "
     f"(their amplitudes range from {100 * amp_lo:.0f}% to {100 * amp_hi:.0f}%, so they are context, not points on "
     "these curves).",
-    "(b) Map-free estimator, central mask M = 5 bp (cancer and germline point events). Purple = rank-12 template, "
+    "b) Map-free estimator, central mask M = 5 bp (cancer and germline point events). Purple = rank-12 template, "
     "lilac = WW/SS; solid = 10% signal, dashed = 5%. Because it reads rotation from sequence alone, the map-free "
     "estimator needs roughly 10–20 times more events than the physical overlay: at 10% it reaches "
     f"{r12_10['N=50000'][JOINT1]:.2f} power at 50,000 events and {r12_10['N=100000'][JOINT1]:.2f} at 100,000, "
     f"but only {r12_10['N=5000'][JOINT1]:.3f} at 5,000. Wherever either template has appreciable power, rank-12 "
     f"is ahead of WW/SS on the same simulated events (10% signal, 100,000 events: {r12_10['N=100000'][JOINT1]:.2f} versus "
     f"{ww_10['N=100000'][JOINT1]:.2f}). This is the practical payoff of weighting all 16 dinucleotides.",
-    "(c) The same comparison at the larger masks used for integration sites (M = 12 bp) and transcription-factor "
+    "c) The same comparison at the larger masks used for integration sites (M = 12 bp) and transcription-factor "
     "sites (M = 15 bp), 10% signal. The rank-12 advantage holds at every mask.",
 ]
 
@@ -127,7 +127,7 @@ for k, (xl, yl) in {"amp=0.10": (3300, 0.95), "amp=0.05": (11500, 0.52), "amp=0.
     ax.text(xl, yl, f"{int(round(float(k[4:]) * 100))}%", fontsize=S.SMALL, color=shades[k], ha="left", va="center")
 for n, amp in sorted(RUG):
     ax.plot([n, n], [1.0, 1.04], color="#555555", lw=0.8, clip_on=False, zorder=4)
-ax.text(1500 * 1.03, 1.075, f"locked-test arms (n = {n_rug})", fontsize=S.SMALL - 0.4, color="#555555",
+ax.text(1500 * 1.03, 1.075, f"test-set arms (n = {n_rug})", fontsize=S.SMALL - 0.4, color="#555555",
         va="bottom", ha="left")
 
 # ------------------------------------------------------------------ (b) map-free, M = 5 bp

@@ -20,6 +20,7 @@ Design rules enforced here
 from __future__ import annotations
 
 import json
+import re
 import textwrap
 from pathlib import Path
 
@@ -161,28 +162,70 @@ def _wrap_px(fig, text: str, width_px: float, size: float, weight: str = "normal
     return lines
 
 
+_PANEL_RE = re.compile(r"^([a-z](?:[,–-][a-z])*\))\s+(.*)$", re.S)
+
+
+def _legend_layout(fig, title: str, body: list[str], width_px: float, size: float):
+    """Lay out the §2.3 legend: bold title line(s); optional plain overview paragraph(s);
+    then one paragraph per panel opening with a bold run-in label such as ``a)`` and a
+    hanging indent. Returns [(dx_px, text, bold), ...] rows grouped per paragraph."""
+    r = fig.canvas.get_renderer()
+    paras = [[(0.0, ln, True) for ln in _wrap_px(fig, title, width_px, size, "bold")]]
+    for para in body:
+        m = _PANEL_RE.match(para)
+        if not m:
+            paras.append([(0.0, ln, False) for ln in _wrap_px(fig, para, width_px, size)])
+            continue
+        lab, rest = m.group(1), m.group(2)
+        probe = fig.text(0, 0, lab + "  ", fontsize=size, fontweight="bold")
+        ind = probe.get_window_extent(r).width
+        probe.remove()
+        rows = [(0.0, lab, True)]
+        lines = _wrap_px(fig, rest, width_px - ind, size)
+        rows.append((ind, lines[0], False))
+        rows += [(ind, ln, False) for ln in lines[1:]]
+        paras.append(rows)
+    return paras
+
+
+def _legend_walk(paras, lh: float):
+    """Yield (y_offset, dx_px, text, bold); label + first text line share a baseline."""
+    y = 0.0
+    for i, rows in enumerate(paras):
+        j = 0
+        while j < len(rows):
+            dx, t, b = rows[j]
+            if b and i > 0 and j == 0 and len(rows) > 1:  # panel label shares the line with its text
+                yield y, dx, t, True
+                j += 1
+                dx, t, b = rows[j]
+            yield y, dx, t, b
+            y += lh
+            j += 1
+        y += (0.25 if i == 0 else 0.30) * lh
+    yield y, None, None, None
+
+
 def legend_block(fig, title: str, body: list[str], top_in: float, left_in: float = 5 * MM,
                  right_in: float = 5 * MM, size: float = AX, line_h: float = 1.25) -> float:
-    """Draw a bold figure title + plain-language paragraphs below the panels.
+    """Draw the canonical baked-in legend (MANUSCRIPT_PROTOCOL §2.3) below the panels.
 
-    ``top_in`` is the distance (inches) from the figure bottom at which the block starts.
-    Returns the block height in inches so callers can size the canvas exactly.
+    Line 1: bold ``Fig. N | Title.``; optional 1–2 sentence overview; then each panel on its
+    own line opening with a bold ``a)``. ``top_in`` is the distance (inches) from the figure
+    bottom at which the block starts. Returns the block height in inches.
     """
     W, H = fig.get_size_inches()
     width_px = (W - left_in - right_in) * fig.dpi
     lh = size * line_h / 72.0
-    y = top_in
-    t_lines = _wrap_px(fig, title, width_px, size, "bold")
-    for ln in t_lines:
-        fig.text(left_in / W, y / H, ln, fontsize=size, fontweight="bold", va="top", ha="left")
-        y -= lh
-    y -= 0.25 * lh
-    for para in body:
-        for ln in _wrap_px(fig, para, width_px, size):
-            fig.text(left_in / W, y / H, ln, fontsize=size, va="top", ha="left")
-            y -= lh
-        y -= 0.35 * lh
-    return top_in - y
+    paras = _legend_layout(fig, title, body, width_px, size)
+    last = 0.0
+    for dy, dx, t, b in _legend_walk(paras, lh):
+        if t is None:
+            last = dy
+            break
+        fig.text((left_in + dx / fig.dpi) / W, (top_in - dy) / H, t, fontsize=size,
+                 fontweight="bold" if b else "normal", va="top", ha="left")
+    return last
 
 
 def legend_height(title: str, body: list[str], width_in: float = FIG_W, size: float = AX,
@@ -191,10 +234,10 @@ def legend_height(title: str, body: list[str], width_in: float = FIG_W, size: fl
     f = plt.figure(figsize=(width_in, 2.0), dpi=300)
     width_px = (width_in - left_in - right_in) * f.dpi
     lh = size * line_h / 72.0
-    n = len(_wrap_px(f, title, width_px, size, "bold"))
-    h = n * lh + 0.25 * lh
-    for para in body:
-        h += len(_wrap_px(f, para, width_px, size)) * lh + 0.35 * lh
+    h = 0.0
+    for dy, dx, t, b in _legend_walk(_legend_layout(f, title, body, width_px, size), lh):
+        if t is None:
+            h = dy
     plt.close(f)
     return h + 0.05
 
