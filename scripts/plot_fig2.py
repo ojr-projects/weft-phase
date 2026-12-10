@@ -90,7 +90,7 @@ VKEY = {  # summary arm -> (track, track-arm key, A2 key, development-atlas arm 
 }
 NICE = {
     "SBS7a": "SBS7a (UV)", "SBS7d": "SBS7d (UV)", "SBS7c": "SBS7c (UV), secondary",
-    "SBS1": "SBS1 (5mC deamination)", "SBS17a": "SBS17a (oxidative/5-FU)", "SBS17b": "SBS17b (oxidative/5-FU)",
+    "SBS1": "SBS1 (5mC deamination)", "SBS17a": "SBS17a (proposed oxidative)", "SBS17b": "SBS17b (proposed 5-FU/ROS)",
     "PFV_Cellular_WT_vs_NakedDNA": "PFV integration, cells", "MLV_K562_WT": "MLV integration, K562",
     "UV_CPD_Cellular_vs_NakedDNA_GSE119249": "UV CPD lesions, A375 cells",
     "UV_CPD_GM12878_GSE98025": "UV CPD lesions, GM12878",
@@ -182,7 +182,7 @@ LEG = [
     "test set (filled, with 95% bootstrap interval), plotted as the deviation from the expected orientation (0° or "
     "180°); the purple diamond is the blind prediction of the mouse-trained map-free template on the same "
     "locked-test events, using no human nucleosome map. Shading = the pre-registered ±30° tolerance. Largest "
-    f"locked-test drift from the development estimate: {max_dphi:.2f}°. (c) Locked-test amplitude divided by the "
+    f"locked-test drift from the development estimate: {max_dphi:.2f}°. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours. (c) Locked-test amplitude divided by the "
     f"development amplitude (physical overlay only; pre-registered window 0.5–2×; primary arms "
     f"{min(amp_ratios):.3f}–{max(amp_ratios):.3f}×). Map-free amplitudes are a different quantity on a different "
     f"scale and are not shown. The two additional plasma donors IH01 and BH01 (rows {extra_rows[0]}–{extra_rows[1]}) "

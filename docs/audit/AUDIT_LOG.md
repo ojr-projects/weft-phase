@@ -1423,3 +1423,75 @@ Alignment verdicts above rest on these plots; please inspect before treating any
 - Open `[WORDING]`: 30, 42.
 - Closed this pass: 41.
 - Next audit: pre-release pass on the Release Trio and Steers 26, 30, 42.
+
+---
+
+## Pass 14 — Pre-release closure of Steers 26, 30 and 42 against the manuscript, commit `7b17c82` (2026-12-10)
+
+**Verdict.** Steers 26, 30 and 42 are **verified closed** against the release text (`manuscript/draft.md` at `7b17c82`, main figures and Extended Data Figs 1–2 as rebuilt in this pass's commit) and the committed artifacts behind them. The M5 fixes Neon adopted in `manuscript/m5_triage.md` are present, and the new power calibration (Supplementary Table S5 Part B) matches the JSON in all 78 cells. No new numbered steer is issued. The release is cleared from the auditor's side, subject to folding in the M6 reference corrections listed under *Notes for M6* (they are citation and status facts, not audit steers).
+
+### Scope declaration
+
+- **Who ran this pass.** At O.J.R.'s request this pass was run by Claude Opus 5.5 in the auditor role, in the same session that wrote the M5 editorial review (`manuscript/review_m5_opus.md`) and owns the figure scripts. The figure-related items below (Steer 26 Fig. 2e legend; Steer 42 figure wording) are therefore partly self-verification. O.J.R. may want a fresh-context check of those items at M7.
+- Audited range: `eb6ae29..7b17c82` (`c2cb1d2`, `cceac8a`, `9fc1876`, `02ce662`, `88be6b0`, `038b704`, `7b17c82`) for release text and closure artifacts.
+- Read in full: `manuscript/draft.md` (Abstract, §§1–4.1, Discussion, Tables 1, S4 caption, S5 Parts A–B, S6, Extended Data Note 1, References); `manuscript/m5_triage.md`; my Pass 13 entry and the Steer 26/30/42 definitions.
+- Read by script: `results/sandbox_v07_null_and_power_audit.json` (power blocks); `results/sandbox_v04_pioneer_tfs.json` (`summary_steer26`, all `MDE_80*` keys, SOX2/FOXA1 map-free blocks); `results/sandbox_v04_unibind_manifest.json` (per-TF counts); `results/sandbox_v05_track4_atlas.json` (NHF1 0 h / 24 h arms); `results/audit3_vault_summary.json`.
+- Read as diffs: `git diff 038b704 7b17c82 -- manuscript/draft.md`; `c2cb1d2 -- pilot/audit3_plot_figures.py`; `git diff --diff-filter=MDR eb6ae29 7b17c82 -- results splits`.
+- Inspected as images: `results/fig_audit3_vault_germline_a1.png`, `results/fig_audit3_vault_replication.png`; `figures/fig1_mechanism`, `fig2_panorama`, `fig4_cancer_cfdna_germline`, `edfig1_governance`, `edfig2_power`.
+- Not read: `weft_phase/` package code and tests (no change since `c2cb1d2`; not in scope); `KILL_REPORT.md`; `results/audit2_*`; `results/sandbox_v01/02/03/05c*.json`; `manuscript/refcheck_neon.md` (deliberately unread to keep the M6 Opus check independent); `README.md`/`docs/QUICKSTART.md` beyond the Pass 13 closure of 42(a)–(e) recorded at `c2cb1d2`.
+- I ran no pipeline script and touched no held-out data.
+
+### Seals and frozen evidence
+
+- `git diff --diff-filter=MDR eb6ae29..7b17c82 -- results` changes only: the two Steer 42(g) PNGs, three development-set sandbox PNGs, and three development-set JSONs (`sandbox_v04_pioneer_tfs.json`, `sandbox_v04_unibind_manifest.json`, `sandbox_v06_kmer_mask_robustness.json`), all tagged `DEV_ONLY (VAL_DEV and VAULT_FINAL sealed)`. No `audit2_*` or `audit3_*` JSON, log or manifest changed. `splits/` is unchanged.
+- `results/sandbox_v07_null_and_power_audit.json` is unchanged since `0cce49b`.
+
+### Prior steer: Steer 26 `[BLOCKING]` — `VERIFIED_CLOSED`
+
+| Requirement | Evidence | Result |
+|---|---|---|
+| Counts 3/20; 1/13 pioneers vs 2/6 non-pioneers; SOX2 `R_nb` 1.961 below gate | `summary_steer26`: `a2_hit_tfs` = SPI1, MAX, NRF1; `1/13`, `2/6`; `sox2_a2_rnb` 1.961. Draft §2.5 and Table S4 caption match. | ✓ |
+| Map-free hits reported with `P*` and `p_f0` | JSON: FOXA1 M15 rank-12 `R_nb` 3.975, `P*` 10.00, `p_f0` 0.012; SOX2 M15 WW/SS `R_nb` 2.359, `P*` 10.60, `p_f0` 0.067. Table S4 caption quotes these exactly; 80 cells tested. | ✓ |
+| `MDE_80` relabelled as analytic, p-criterion only | Every MDE key is `MDE_80_analytic_p_only_*`; `mde80_note` states it is not a joint-gate injection. Physical range 0.042–0.189 = the draft's "4.2%–18.9%"; text says "analytic *P*-criterion-only". | ✓ |
+| True per-TF BED manifest | `sandbox_v04_unibind_manifest.json`: 20 TFs, per-TF `n_bed_files` summing to 201, selection rule per TF. | ✓ |
+| Single end-to-end development-set rerun | `end_to_end_single_run: true`; split tag `DEV_ONLY`; one commit (`cceac8a`). | ✓ |
+| No negative boundary | §2.5 opening reworded (M5-5); §2.5 close, S4 caption and Fig. 2e legend all state no negative boundary; PFV positive control described as the same statistical functions, not the whole pipeline. | ✓ |
+
+### Prior steer: Steer 30 `[WORDING]` — `VERIFIED_CLOSED`
+
+Items (a)–(k) were checked item by item at M5 (`manuscript/review_m5_opus.md` §3) against `88be6b0`; the `038b704..7b17c82` diff touches none of the text that evidence rests on, except: (f) the fixed-f0 amplitude sentence now gives the 0.93–1.25× range (M5-11), shown also in Fig. 4b; (k) Table 1 no longer places the SHL ±3.5 excess in the amplitude column (M5-10). Code items (g) and (h) were closed at `c2cb1d2` and have not changed since.
+
+### Prior steer: Steer 42 `[WORDING]` — `VERIFIED_CLOSED`
+
+| Item | Evidence | Result |
+|---|---|---|
+| (a) naked UV CPD weak opposite-phase, numbers stated | Abstract; §2.3 (amp 0.012, R = 3.29, P = 0.039, −175.95°); Table 1; Fig. 3 | ✓ |
+| (b) `P ≤ 0.001 (1,000 draws)` | Throughout; Table 1 header; the only 200-draw values (v06 robustness) are labelled | ✓ |
+| (c) four separate tallies, no `11/11` | Abstract, §2.2, Table 1 categories, Fig. 2d, ED Fig. 1; `grep 11/11` in draft = none | ✓ |
+| (d) three donor amplitudes, no donor-level inference at D = 3 | Abstract (0.076–0.134); Table 1; Discussion; Fig. 4c | ✓ |
+| (e) 1000G WW/SS beside rank-12; development → test z | Table 1 Cat. 3 (WW/SS R 1.93, P = 0.057; z 4.88 → 3.55); Fig. 4d legend | ✓ |
+| (f) notebook line | `LAB_NOTEBOOK.md` (Steer 42(f) line) and Extended Data Note 1 provenance list | ✓ |
+| (g) figure legibility via committed script | `c2cb1d2` changes only label offsets, a y-limit and a `--skip-curves` switch in `pilot/audit3_plot_figures.py`; data paths unchanged; `fig_audit3_vault_curves.png` untouched. Inspected both PNGs: germline legend no longer covers the ON-band peak; replication panel B labels legible | ✓ |
+
+### M5 fixes and Table S5 Part B
+
+- **M5-1 (power).** All 78 cells of Table S5 Part B equal `sandbox_v07_null_and_power_audit.json` (physical: `power_joint_all4`; map-free: `power_joint_p005_Rnb2_sign`). The Discussion's operating points (physical 0.85 at 5,000 for 10%, 0.89 at 20,000 for 5%; map-free rank-12 0.63–0.96 at 50,000–100,000 for 10%, 0.62 at 200,000 for 5%; WW/SS 0.53 at 100,000) match.
+- **M5-2 to M5-12** are present in the draft as described in the triage. The new §2.5 NHF1 repair sentence matches `sandbox_v05_track4_atlas.json` (0 h amp 0.0175, R 2.66; 24 h amp 0.0032, R 0.51, P = 0.099; map-free rank-12 R 3.309 → 2.542) and is labelled single-sample and descriptive.
+
+### Findings (no new steers)
+
+1. **Discussion range for strong arms is slightly off.** "stronger 20%–38% biological modulations such as PFV, MLV, and SBS17a/b succeed at ~6,000–15,000 events": per Table 1, MLV has 5,606 in-window events and SBS17b 43,507. Suggested: "~5,600–44,000 in-window events". These amplitudes are physical-overlay amplitudes; the injected map-free curves were not run above 10%.
+2. **Rank-12 is not ahead at every point of the power grid.** At M = 5 bp, 5% signal, N = 20,000, WW/SS is 0.010 and rank-12 0.008 (both negligible). The draft does not claim otherwise; ED Fig. 2 is worded to match.
+3. **Extended Data Note 1 tallies need the Pass 14 update** (M5-9 placeholder): "13 audit passes" → 14; Steers 26, 30, 42 now verified closed at Pass 14; total steers stay 42 (29 `[BLOCKING]`, 13 `[WORDING]`).
+
+### Notes for M6 (reference facts found by the independent Opus check; see `manuscript/refcheck_opus.md`)
+
+- The HeLa chemical map (Li et al.) is no longer a preprint: it is published in *Molecular Systems Biology* 22(5), 738–765 (2026), doi:10.1038/s44320-026-00192-y. Four places in the draft call it a preprint, including the Discussion limitation.
+- Maskell et al. (2015) describe the PFV intasome engaging one H2A–H2B heterodimer and lifting DNA at SHL ±3.5; the acidic-patch contact is the GAG finding of Lesbats et al. (2017). §2.3 should not attribute acidic-patch docking to the intasome.
+
+### Sign-off
+
+- Steers 26, 30 and 42: `VERIFIED_CLOSED`.
+- Open steers: none.
+- Release: cleared from the auditor's side once the M6 corrections above and Finding 1/3 wording are folded in before M6.5 typesetting. No re-audit is needed for those edits; O.J.R.'s M7 read covers them.
+- `VAL_DEV` and `VAULT_FINAL` remain spent; nothing in this pass reopens a withdrawn arm.

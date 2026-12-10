@@ -28,8 +28,8 @@ v5c = S.load("sandbox_v05c_germline_1kgp.json")
 
 A2 = "A2_HeLa_chem_shiftm1"
 CANCER = [("SBS7a", "SBS7a (UV)"), ("SBS7d", "SBS7d (UV)"), ("SBS7c", "SBS7c (UV), secondary"),
-          ("SBS1", "SBS1 (5mC deamination)"), ("SBS17a", "SBS17a (oxidative/5-FU)"),
-          ("SBS17b", "SBS17b (oxidative/5-FU)")]
+          ("SBS1", "SBS1 (5mC deamination)"), ("SBS17a", "SBS17a (proposed oxidative)"),
+          ("SBS17b", "SBS17b (proposed 5-FU/ROS)")]
 summ = {r["arm"]: r for r in a3s["physical_a2_arms"]}
 for k, _ in CANCER:
     assert summ[k]["PASS_ALL_5"], k
@@ -79,6 +79,7 @@ LEG = [
     "dyad map's own WW/SS dinucleotide pattern. UV (SBS7a/c/d) and 5-methylcytosine deamination (SBS1) mutations "
     "concentrate where the minor groove faces out; SBS17a/b concentrate half a turn away, where it faces in. Right: "
     "locked-test phase and amplitude. "
+    "Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours. "
     "(b) Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate "
     "conditioned on 3-, 5- or 7-mer sequence context (left block), and the map-free estimator at three exclusion "
     "masks with the rank-12 or single-channel WW/SS template (right blocks). Circle area grows with narrowband "

@@ -130,8 +130,9 @@ LEG = [
     "base ending one dinucleotide starts the next) fixes four combinations. (e) The template's inner mechanism: each "
     "arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS "
     "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases. (f) This "
-    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× across the exclusion masks M used here. "
-    f"(g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the locked test set, scored by the "
+    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 2). "
+    f"(g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the locked test set ({len(H2H) - 1} "
+    "physical-overlay confirmations predicted blindly plus the sequence-level germline arm), scored by the "
     "conventional single-channel WW/SS template (lilac) and by rank-12 (purple) on exactly the same events and mask. "
     "Filled = passes the map-free criterion (P ≤ 0.05 and selectivity R ≥ 2); open = fails; shaded = R < 2. "
     f"Rank-12 passes {n_r12} of {len(H2H)}, WW/SS {n_ww} of {len(H2H)}; red labels mark the arms WW/SS misses.",

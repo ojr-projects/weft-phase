@@ -38,7 +38,7 @@ for i, m in enumerate(pass_hdr):
     date = re.search(r"\((2026-\d\d-\d\d)\)\s*$", m.group(2))
     assert date, m.group(0)
     passes[n] = dict(title=m.group(2), body=body, date=date.group(1))
-assert sorted(passes) == list(range(1, 14)), sorted(passes)
+assert sorted(passes) == list(range(1, 15)), sorted(passes)
 
 # verdict class per pass, each asserted against a phrase in that pass's own verdict text
 VERDICT = {
@@ -49,6 +49,7 @@ VERDICT = {
     10: ("NO-GO", "**`AUDIT 3` (`VAULT_FINAL` unseal) is NOT cleared.**"),
     11: ("NO-GO", "**`AUDIT 3` (`VAULT_FINAL` unseal) is NOT cleared.**"),
     12: ("GO", "is CLEARED from the auditor's side"), 13: ("GO", "`AUDIT 3` is **accepted**"),
+    14: ("GO", "Steers 26, 30 and 42 are **verified closed**"),
 }
 for n, (_, phrase) in VERDICT.items():
     assert phrase in passes[n]["body"], (n, phrase)
@@ -175,7 +176,7 @@ COMB = [  # (x, colour code, label, evidence substring)
     (68.6, "dis", "aborted pre-check (disclosed)", "aborted"),
     (84.0, "dis", "doc edit during run (disclosed)", "AGENTS.md"),
     (85.6, "dis", "EC2 reclaimed after archive", "S3_EC2_ARCHIVE_COMPLETE"),
-    (91.0, "note", "Steers 26, 30, 42 → next audit", "SUBMITTED_FOR_M5_PASS14_VERIFY"),
+    (91.0, "note", "Steers 26, 30, 42 closed (Pass 14)", "Steers 26, 30 and 42: `VERIFIED_CLOSED`"),
 ]
 for _, _, lbl, tok in COMB:
     assert tok in CORPUS, (lbl, tok)
@@ -290,7 +291,7 @@ def audit_circle(x, n):
 ax.annotate("", xy=(99.5, SPINE), xytext=(0.6, SPINE), arrowprops=dict(arrowstyle="-|>", color=S.INK, lw=1.4,
                                                                        mutation_scale=7), zorder=1)
 PX = {1: 3.4, 2: 6.8, 3: 10.2, 4: 15.6, 5: 18.5, 6: 24.6, 7: 46.4, 8: 51.4, 9: 62.9, 10: 68.0, 11: 71.0, 12: 75.4,
-      13: 83.2}
+      13: 83.2, 14: 97.4}
 node_box(1.6, "scope", w=2.6) if False else None
 padlock(13.0, SPINE + 2.6, "splits\nlocked")
 node_box(21.55, "CP1", "smoke", w=3.0)
@@ -302,7 +303,7 @@ padlock(54.2, SPINE + 2.6, COMMITS["prereg"])
 node_box(58.9, "VAL_DEV", f"{a2['tier1_pass_count']} · {a2['tier2_pass_count']}", dark=True, w=4.4)
 padlock(73.2, SPINE + 2.6, f"{lock_sha[:8]}\n{n_lock} hashes")
 node_box(79.4, "VAULT", "all pass", dark=True, w=4.0)
-node_box(88.6, "package", COMMITS["pkg"], w=4.4)
+node_box(87.9, "package", COMMITS["pkg"], w=4.4)
 # manuscript stages ticked in the committed checklist (parsed, not typed)
 import re as _re
 _ck = (REPO / "manuscript/MANUSCRIPT_CHECKLIST.md").read_text()
@@ -310,7 +311,7 @@ _stages = _re.findall(r"^- \[([ x])\] \*\*(M[0-9.]+) ", _ck, flags=_re.M)
 assert [m for _, m in _stages] == ["M1", "M2", "M3", "M4", "M5", "M6", "M6.5", "M7"], _stages
 _done = [m for x, m in _stages if x == "x"]
 assert _done == [m for _, m in _stages][:len(_done)], "checklist ticks must be contiguous"
-node_box(93.6, "Mode C", f"M1–{_done[-1]}" if len(_done) > 1 else _done[0], w=4.0,
+node_box(92.9, "Mode C", f"M1–{_done[-1]}" if len(_done) > 1 else _done[0], w=4.0,
          accent=S.GREEN)
 for n, x in PX.items():
     audit_circle(x, n)
