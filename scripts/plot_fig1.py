@@ -61,17 +61,31 @@ for key in sorted(tpl["templates"], key=lambda s: int(s[1:])):
     gains.append((int(key[1:]), tpl["templates"][key]["fisher_gain_12_vs_ww"]))
 g_lo, g_hi = min(g for _, g in gains), max(g for _, g in gains)
 
-# rank-12 rescue examples (one set per row: label, set, WW-SS R, rank-12 R)
-s1m5 = v06["arms"]["SBS1"]["A1_mask_sensitivity"]["M5"]
-pfv12 = vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]
-g1k = vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]
-rescue = [
-    ("SBS1 (5-methylcytosine\ndeamination), M = 5 bp", "development set", s1m5["WW-SS"], s1m5["rank12"]),
-    ("PFV integration\n(cells), M = 12 bp", "locked test set", pfv12["WW-SS"], pfv12["rank12"]),
-    ("Rare non-CpG germline\nvariants, M = 5 bp", "locked test set", g1k["WW-SS"], g1k["rank12"]),
+# head-to-head on the locked test set: rank-12 vs single-channel WW/SS on identical events, all 14 confirmed arms
+vt1 = S.load("audit3_vault_track1.json")
+a3s = S.load("audit3_vault_summary.json")
+H2H = [  # (label, map-free block)
+    ("SBS7a", vt1["arms"]["SBS7a"]["A1_off_dyad_mouseMC"]),
+    ("SBS7c", vt1["arms"]["SBS7c"]["A1_off_dyad_mouseMC"]),
+    ("SBS7d", vt1["arms"]["SBS7d"]["A1_off_dyad_mouseMC"]),
+    ("SBS1", vt1["arms"]["SBS1"]["A1_off_dyad_mouseMC"]),
+    ("UV CPD, A375", vt4["arms"]["UV_CPD_Cellular_GSE119249"]["A1_mapfree_mouseMC"]),
+    ("UV CPD, GM12878", vt4["arms"]["UV_CPD_GM12878_GSE98025"]["A1_mapfree_mouseMC"]),
+    ("plasma DNA, IH02", vt4["arms"]["cfDNA_Short_100_150_5pEnd"]["A1_mapfree_mouseMC"]),
+    ("plasma DNA, IH01", vt4["arms"]["cfDNA_IH01_Short_100_150_5pEnd"]["A1_mapfree_mouseMC"]),
+    ("plasma DNA, BH01", vt4["arms"]["cfDNA_BH01_Short_100_150_5pEnd"]["A1_mapfree_mouseMC"]),
+    ("SBS17a", vt1["arms"]["SBS17a"]["A1_off_dyad_mouseMC"]),
+    ("SBS17b", vt1["arms"]["SBS17b"]["A1_off_dyad_mouseMC"]),
+    ("PFV, cells", vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]),
+    ("MLV, K562", vt2["arms"]["MLV_K562_WT"]["A1_mapfree_mouseMC"]["M12"]),
+    ("germline, rare non-CpG", vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]),
 ]
-for _, _, ww, rk in rescue:
-    assert ww["R_nb"] < 2.0 <= rk["R_nb"]
+assert len(H2H) == len(a3s["physical_a2_arms"]) + len(a3s["ojr_extension_cfdna_donors"]) + 1 == 14
+assert all(r["vault_a1_passes_joint_gate"] for r in a3s["physical_a2_arms"] + a3s["ojr_extension_cfdna_donors"])
+n_r12 = sum(b_["rank12"]["passes_joint_A1_gate"] for _, b_ in H2H)
+n_ww = sum(b_["WW-SS"]["passes_joint_A1_gate"] for _, b_ in H2H)
+ww_miss = [lbl for lbl, b_ in H2H if not b_["WW-SS"]["passes_joint_A1_gate"]]
+assert (n_r12, n_ww) == (14, 8), (n_r12, n_ww)
 
 nulls_a1 = v07["A1_real_genome_pseudo_event_null_200disjoint"]
 nulls_a2 = v07["A2_real_genome_pseudo_event_null_200disjoint"]
@@ -117,8 +131,10 @@ LEG = [
     "arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS "
     "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases. (f) This "
     f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× across the exclusion masks M used here. "
-    "(g) Three arms where WW/SS misses the narrowband criterion (selectivity R < 2, shaded) but rank-12 on the "
-    "same events clears it.",
+    f"(g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the locked test set, scored by the "
+    "conventional single-channel WW/SS template (lilac) and by rank-12 (purple) on exactly the same events and mask. "
+    "Filled = passes the map-free criterion (P ≤ 0.05 and selectivity R ≥ 2); open = fails; shaded = R < 2. "
+    f"Rank-12 passes {n_r12} of {len(H2H)}, WW/SS {n_ww} of {len(H2H)}; red labels mark the arms WW/SS misses.",
     f"(h) Fraction of {sorted(n_rep)[0]} disjoint pseudo-event replicates (random genomic positions, no nucleosome "
     f"signal; mean {n_per[0]:.0f}–{n_per[-1]:.0f} events per replicate for map-free tests, "
     f"{nulls_a2['mean_n_in_window']:.0f} in-window events for the physical overlay) called significant. Calibrated "
@@ -304,38 +320,34 @@ ax.set_xlabel("central exclusion mask M (bp)")
 ax.set_ylabel("Fisher information gain\nrank-12 / WW-SS")
 ax.text(16.3, 1.04, "no gain", fontsize=S.SMALL - 0.4, color="#888888", ha="right", va="bottom")
 
-# ---------------------------------------------------------------- (g) rescue slope
-L(0.05, 4.35, "g", "Same events: rank-12 rescues")
-ax = ax_at(0.55, 4.50, 1.70, 1.45)
-ax.axhspan(0.08, 2.0, color="#F4F4F4", lw=0)
-ax.axhline(2.0, color="#999999", lw=0.7, ls=(0, (3, 2)))
-ax.text(2.7, 1.88, "threshold R = 2", fontsize=S.SMALL - 0.6, color="#777777", ha="right", va="top")
-lab_y = [6.6, 4.6, 3.35]
-order = sorted(range(3), key=lambda i: -rescue[i][3]["R_nb"])
-short = ["SBS1, development set", "PFV in cells, locked test", "germline, locked test"]
-for slot, i in enumerate(order):
-    lbl, sset, ww, rk = rescue[i]
-    ax.plot([0, 1], [ww["R_nb"], rk["R_nb"]], color="#999999", lw=0.8)
-    ax.plot([0], [ww["R_nb"]], "o", ms=4.2, color=S.WWSS)
-    ax.plot([1], [rk["R_nb"]], "o", ms=4.2, color=S.MAPFREE)
-    ax.annotate(f"{short[i]}", xy=(1.04, rk["R_nb"]), xytext=(1.18, lab_y[slot]), fontsize=S.SMALL - 0.6,
-                va="center", arrowprops=dict(arrowstyle="-", color="#BBBBBB", lw=0.4))
-ax.text(-0.08, rescue[0][2]["R_nb"], S.num(rescue[0][2]["R_nb"]), fontsize=S.SMALL - 0.6, ha="right",
-        va="center", color="#555")
-ax.text(0.06, 1.62, f"{S.num(rescue[2][2]['R_nb'])}, {S.num(rescue[1][2]['R_nb'])}", fontsize=S.SMALL - 0.6,
-        ha="left", va="center", color="#555")
-ax.set_yscale("log")
-ax.set_ylim(0.3, 9)
-ax.set_xlim(-0.45, 2.75)
-ax.set_xticks([0, 1])
-ax.set_xticklabels(["WW/SS", "rank-12"])
-for tl, c in zip(ax.get_xticklabels(), (S.WWSS, S.MAPFREE)):
-    tl.set_color(c)
-ax.yaxis.set_minor_formatter(plt.NullFormatter())
-ax.set_yticks([0.5, 1, 2, 5])
-ax.set_yticklabels(["0.5", "1", "2", "5"])
-ax.set_ylabel("narrowband selectivity R")
-ax.spines["bottom"].set_bounds(0, 1)
+# ---------------------------------------------------------------- (g) head-to-head, locked test set
+L(0.05, 4.35, "g", "Held-out head-to-head, same events")
+ax = ax_at(1.12, 4.55, 1.18, 1.38)
+nH = len(H2H)
+_ytop = (nH - 0.4 + 0.5) / (nH - 0.4 + 2.6)  # axes fraction at the top edge of the first data row
+ax.axvspan(0.3, 2.0, ymin=0, ymax=_ytop, color="#F4F4F4", lw=0)
+ax.axvline(2.0, ymin=0, ymax=_ytop, color="#999999", lw=0.7, ls=(0, (3, 2)))
+for i, (lbl, b_) in enumerate(H2H):
+    ww, rk = b_["WW-SS"], b_["rank12"]
+    ax.plot([ww["R_nb"], rk["R_nb"]], [i, i], color="#CCCCCC", lw=0.7, zorder=1)
+    for c, col in ((ww, S.WWSS), (rk, S.MAPFREE)):
+        ok = c["passes_joint_A1_gate"]
+        ax.plot([c["R_nb"]], [i], "o", ms=3.0, mfc=col if ok else "white", mec=col, mew=0.8, zorder=3)
+    ax.text(0.27, i, lbl, fontsize=S.SMALL - 1.2, ha="right", va="center",
+            color=S.INK if b_["WW-SS"]["passes_joint_A1_gate"] else S.FAIL)
+ax.set_xscale("log")
+ax.set_xlim(0.3, 40)
+ax.set_ylim(nH - 0.4, -2.6)
+ax.set_yticks([])
+ax.set_xticks([0.5, 1, 2, 5, 10, 20])
+ax.set_xticklabels(["0.5", "1", "2", "5", "10", "20"])
+ax.xaxis.set_minor_formatter(plt.NullFormatter())
+ax.set_xlabel("narrowband selectivity R")
+ax.spines["left"].set_visible(False)
+ax.text(38, -1.9, f"WW/SS passes {n_ww}/{nH}", color="#7E57C2", fontsize=S.SMALL - 0.8, ha="right",
+        va="center")
+ax.text(38, -0.95, f"rank-12 passes {n_r12}/{nH}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
+        va="center", fontweight="bold")
 
 # ---------------------------------------------------------------- (h) null calibration
 L(2.62, 4.35, "h", "Calibrated on real genome sequence")

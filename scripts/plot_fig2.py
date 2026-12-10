@@ -114,6 +114,15 @@ order = sorted([r for r in conf if r["expected_sign"] == "OUT"], key=lambda r: (
 for i, r in enumerate(order, 1):
     r["num"] = i
 num_by_dev = {r["devname"]: r["num"] for r in order if r["devname"]}
+# rows with no development-set estimate (the two additional plasma donors); numbered from the ordering, not typed
+extra_rows = [r["num"] for r in order if r["devname"] is None]
+assert sorted(r["arm"] for r in order if r["devname"] is None) == ["cfDNA_BH01_Short_100_150_5pEnd",
+                                                                    "cfDNA_IH01_Short_100_150_5pEnd"]
+# development-set share of autosomal sequence, recomputed from the locked split table
+_sp = [ln.split("\t") for ln in (S.REPO / "splits/human_chrom_splits.tsv").read_text().strip().split("\n")[1:]]
+dev_pct = 100 * sum(int(r[3]) for r in _sp if r[4] == "DEV") / sum(int(r[3]) for r in _sp)
+n_dev_chr, n_chr = sum(r[4] == "DEV" for r in _sp), len(_sp)
+assert abs(dev_pct - 51.15) < 0.01 and (n_dev_chr, n_chr) == (11, 22)
 max_dphi = max(r["abs_dphi_vs_dev_deg"] for r in a3s["physical_a2_arms"])
 amp_ratios = [r["amp_ratio_vault_over_dev"] for r in a3s["physical_a2_arms"] if r["group"] == "Tier1"]
 
@@ -158,7 +167,8 @@ assert a2s["tier1_pass_count"] == "10/12" and a2s["tier2_pass_count"] == "3/9"
 LEG_TITLE = ("Figure 2 | The whole rotational landscape of four human biological systems, and the arms that "
              "survived two sealed replications.")
 LEG = [
-    "How to read this figure. (a) Every arm tested on the development set (one third of human chromosomes), "
+    f"How to read this figure. (a) Every arm tested on the development set ({n_dev_chr} of {n_chr} human "
+    f"autosomes, {dev_pct:.2f}% of autosomal sequence), "
     f"{len(dev)} in total, drawn on a compass of rotational phase measured on an independent human nucleosome map "
     "(HeLa chemical dyads). Angle = phase (top, 0° = minor groove out; bottom, 180° = minor groove in); distance from "
     "the centre = narrowband selectivity R (how much stronger the ~10.3-bp signal is than neighbouring periods; log "
@@ -175,7 +185,8 @@ LEG = [
     f"locked-test drift from the development estimate: {max_dphi:.2f}°. (c) Locked-test amplitude divided by the "
     f"development amplitude (physical overlay only; pre-registered window 0.5–2×; primary arms "
     f"{min(amp_ratios):.3f}–{max(amp_ratios):.3f}×). Map-free amplitudes are a different quantity on a different "
-    "scale and are not shown. The two additional plasma donors (12–13) were never analysed on the development set; "
+    f"scale and are not shown. The two additional plasma donors IH01 and BH01 (rows {extra_rows[0]}–{extra_rows[1]}) "
+    "were never analysed on the development set; "
     "their reference is donor IH02.",
     "(d) Arms per system at each stage. Validation-holdout and locked-test counts include secondary arms; "
     "transcription-factor sites entered the holdout only as a falsification test (0 of 5 replicated) and were "
@@ -183,8 +194,10 @@ LEG = [
     "(e) Bulk transcription-factor sites: raw bound-site periodicity (filled) is matched by local unbound copies "
     "of the same motif (phase difference at right), and collapses once the unbound motif is divided out (open). "
     f"{s26['n_a2_hits']} of {s26['n_tfs_tested']} pass the physical criterion on the development set, none passes "
-    "both physical and map-free criteria, none replicated, and no negative boundary is claimed. PFV integration run "
-    "through the same pipeline (bottom row) is a positive control.",
+    "both physical and map-free criteria, none replicated, and no negative boundary is claimed. Bottom row: PFV "
+    "integration scored with the same two statistical functions (map-free scan and physical overlay) as a positive "
+    "control; it skips the motif scoring and unbound-site matching, so it checks the statistics, not the whole "
+    "pipeline.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 6.22

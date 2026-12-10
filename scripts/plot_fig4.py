@@ -65,6 +65,10 @@ G_COLS = [("A1_M5", "WW-SS", "WW/SS\nM5"), ("A1_M10", "WW-SS", "WW/SS\nM10"), ("
 assert v5c["n_a1_cells_tested"] == 16 == len(G_ARMS) * len(G_COLS)
 BONF = 0.05 / 16
 
+_foc = [a for a in ARMS6 if not v06["arms"][a]["is_flat_control"]]
+_ar = [v06["arms"][a]["A2_kmer_conditioning"]["k7mer"]["approx_rel_amp_f0"] /
+       v06["arms"][a]["A2_kmer_conditioning"]["k3mer"]["approx_rel_amp_f0"] for a in _foc]
+assert len(_foc) == 8
 LEG_TITLE = ("Figure 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma "
              "DNA fragment ends, and germline periodicity that only the map-free estimator can see.")
 LEG = [
@@ -78,11 +82,13 @@ LEG = [
     "(b) Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate "
     "conditioned on 3-, 5- or 7-mer sequence context (left block), and the map-free estimator at three exclusion "
     "masks with the rank-12 or single-channel WW/SS template (right blocks). Circle area grows with narrowband "
-    "selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right column: largest phase "
-    "change across 3/5/7-mer conditioning. The two flat controls stay open throughout; homologous recombination "
+    "selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right columns: largest phase "
+    "change across 3/5/7-mer conditioning, then the 10.3-bp amplitude at 7-mers divided by that at 3-mers "
+    f"(physical overlay; {min(_ar):.2f}–{max(_ar):.2f}× for the eight periodic signatures; per-k values in "
+    "Supplementary Table S1). The two flat controls stay open throughout; homologous recombination "
     f"deficiency (SBS3) reaches P = {sbs3_k7['p_FWER_shift_200']:.3f} at 7-mers but fails selectivity "
     f"(R = {sbs3_k7['R_nb']:.2f}). SBS1 shows where rank-12 matters: WW/SS misses at M = 5 and 10 bp, rank-12 does "
-    "not. Values are narrowband selectivity and phase; the 10.3-bp amplitude is not shown here.",
+    "not.",
     "(c) Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, locked test set, each a "
     f"separate replication. Phases agree within {phase_spread:.1f}° (minor groove out) while amplitudes differ "
     f"{amp_fold:.1f}-fold ({', '.join(f'{lbl} {a:.3f}' for (_, lbl, _), a in zip(don, amps))}); all P ≤ 0.001 "
@@ -169,7 +175,7 @@ fig.text(3.52 / S.FIG_W, 1 - 0.36 / H, "phase  amp.", fontsize=S.SMALL - 1.0, co
 
 # ------------------------------------------------------------------ (b) robustness dot matrix
 L(4.32, 0.17, "b", "Robustness to sequence context and masking")
-ax = ax_at(4.95, 0.50, 1.78, 1.72)
+ax = ax_at(4.95, 0.50, 1.95, 1.72)
 cols = [("k3mer", "3"), ("k5mer", "5"), ("k7mer", "7"), ("r12M5", "5"), ("r12M10", "10"), ("r12M15", "15"),
         ("wwM5", "5"), ("wwM10", "10"), ("wwM15", "15")]
 xpos = [0, 1, 2, 3.6, 4.6, 5.6, 7.2, 8.2, 9.2]
@@ -193,6 +199,8 @@ for i, arm in enumerate(order6):
     dk = [km[k]["phi_rate_deg"] for k in ("k3mer", "k5mer", "k7mer")]
     spread = max(abs(S.wrap_deg(u - v)) for u in dk for v in dk)
     ax.text(10.1, i, f"{spread:.1f}°", fontsize=S.SMALL - 1.2, va="center", color="#555555")
+    ar = km["k7mer"]["approx_rel_amp_f0"] / km["k3mer"]["approx_rel_amp_f0"]
+    ax.text(11.5, i, f"{ar:.2f}×", fontsize=S.SMALL - 1.2, va="center", color="#555555")
     lab = NICE6.get(arm, arm)
     ax.text(-0.8, i, lab, fontsize=S.SMALL - 0.8, ha="right", va="center",
             color="#777777" if a["is_flat_control"] else S.INK)
@@ -204,11 +212,12 @@ ax.tick_params(axis="x", length=0, pad=1)
 ax.set_yticks([])
 for sp in ax.spines.values():
     sp.set_visible(False)
-ax.set_xlim(-0.6, 10.9)
+ax.set_xlim(-0.6, 12.4)
 ax.set_ylim(len(order6) - 0.4, -2.3)
 for xc, lbl in ((1, "k-mer\n(physical)"), (4.6, "rank-12, M\n(map-free)"), (8.2, "WW/SS, M\n(map-free)")):
     ax.text(xc, -1.55, lbl, ha="center", va="bottom", fontsize=S.SMALL - 1.2, color="#444444", linespacing=1.0)
 ax.text(10.1, -0.95, "Δφ", fontsize=S.SMALL - 1.2, color="#555555", va="bottom")
+ax.text(11.5, -0.95, "amp.\n7/3", fontsize=S.SMALL - 1.2, color="#555555", va="bottom", linespacing=1.0)
 
 
 # ------------------------------------------------------------------ (c) cfDNA donors

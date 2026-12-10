@@ -303,7 +303,15 @@ node_box(58.9, "VAL_DEV", f"{a2['tier1_pass_count']} · {a2['tier2_pass_count']}
 padlock(73.2, SPINE + 2.6, f"{lock_sha[:8]}\n{n_lock} hashes")
 node_box(79.4, "VAULT", "all pass", dark=True, w=4.0)
 node_box(88.6, "package", COMMITS["pkg"], w=4.4)
-node_box(93.6, "Mode C", "M1 → M2", w=4.0, accent=S.GREEN)
+# manuscript stages ticked in the committed checklist (parsed, not typed)
+import re as _re
+_ck = (REPO / "manuscript/MANUSCRIPT_CHECKLIST.md").read_text()
+_stages = _re.findall(r"^- \[([ x])\] \*\*(M[0-9.]+) ", _ck, flags=_re.M)
+assert [m for _, m in _stages] == ["M1", "M2", "M3", "M4", "M5", "M6", "M6.5", "M7"], _stages
+_done = [m for x, m in _stages if x == "x"]
+assert _done == [m for _, m in _stages][:len(_done)], "checklist ticks must be contiguous"
+node_box(93.6, "Mode C", f"M1–{_done[-1]}" if len(_done) > 1 else _done[0], w=4.0,
+         accent=S.GREEN)
 for n, x in PX.items():
     audit_circle(x, n)
 
