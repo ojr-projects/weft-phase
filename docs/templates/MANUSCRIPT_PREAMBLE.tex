@@ -1,0 +1,66 @@
+% Canonical Classic-LaTeX Preprint Preamble (`docs/templates/MANUSCRIPT_PREAMBLE.tex`)
+% Compile deterministically with XeLaTeX via `tectonic` (SOURCE_DATE_EPOCH pinned).
+% Visual standard: classic arXiv/bioRxiv Computer Modern / Latin Modern look, NO margin line numbers.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,top=24mm,bottom=24mm,left=24mm,right=24mm,footskip=10mm]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,xltabular,longtable,array,pdflscape,enumitem,caption,titlesec,microtype,xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\definecolor{NavyBlue}{RGB}{22,60,115}
+
+% Clean classic spacing (1.12 leading, modest paragraph spacing, no lineno on preprints)
+\linespread{1.12}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+
+% Classic numbered serif headings
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\raggedright}{}{0pt}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt}{2pt}
+
+% Crisp booktabs table styling (bold `Table N | Title` / `Supplementary Table SN | Title`)
+\captionsetup[table]{font=small,labelformat=empty,justification=raggedright,singlelinecheck=false,skip=4pt}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+% Full-width figure page macro (figure carries its own baked-in canonical `Fig. N | Title` + a) b) c) legend)
+\newcommand{\fullpagefigure}[1]{%
+  \clearpage
+  \newgeometry{top=12mm,bottom=14mm,left=15mm,right=15mm,footskip=6mm}%
+  \thispagestyle{plain}%
+  \vspace*{\fill}%
+  \begin{center}%
+    \includegraphics[width=180mm,height=\textheight,keepaspectratio]{#1}%
+  \end{center}%
+  \vspace*{\fill}%
+  \clearpage
+  \restoregeometry
+}
+
+% Standard metadata (build script substitutes __TITLE__ and __DATE__)
+\hypersetup{
+  pdftitle={__TITLE__},
+  pdfauthor={Oliver J. Rimington},
+  pdfcreator={scripts/build_manuscript_pdf.py (tectonic/XeLaTeX)}
+}
+
+% Standard classic LaTeX title & author block macro
+\newcommand{\preprinttitleblock}[2]{%
+  \begin{center}
+    {\LARGE\bfseries #1\par}
+    \vspace{10pt}
+    {\large Oliver J. Rimington\par}
+    \vspace{4pt}
+    {\small\color{black!65} #2\par}
+  \end{center}
+  \vspace{8pt}\hrule height 0.4pt\vspace{10pt}
+}

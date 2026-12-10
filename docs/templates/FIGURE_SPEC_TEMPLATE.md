@@ -59,7 +59,7 @@
   - [ ] If a beats-competitors claim is made, at least one main panel plots the concrete improvement/contrast directly on actual held-out data against strong incumbents (or N/A noted)
   - [ ] Inner statistical/numerical mechanism of the method is meaningfully exposed visually (beyond black-box headline scores)
   - [ ] Remaining interesting verified biology falling out of the work was audited and visually represented where warranted
-  - [ ] Rich for-dummies legend rendered directly below image at font size == axis labels
+  - [ ] Canonical §2.3 baked-in legend directly below image at font size == axis labels: bold `Fig. N | Title`, newline per `a)` `b)` `c)` panel (no `How to read` / `Data` sidebar banners, no duplicate text caption dump in PDF)
   - [ ] Plain scientific terminology across all titles, axes, ticks, and legends (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per §2.2)
   - [ ] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts
 
