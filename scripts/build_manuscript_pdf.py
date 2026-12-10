@@ -34,7 +34,7 @@ Usage:  python3 scripts/build_manuscript_pdf.py [--keep-tex]
 from __future__ import annotations
 
 import argparse
-import hashlib
+import json
 import os
 import re
 import shutil
@@ -80,7 +80,7 @@ def restore_math(s: str) -> str:
 
 # ------------------------------------------------------------------------------------------- inline rendering
 SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
-           "{": r"\{", "}": r"\}", "^": r"\textasciicircum{}", "~": r"$\sim$"}
+           "{": r"\{", "}": r"\}", "^": r"\textasciicircum{}", "~": r"$\sim$", "\u00a0": "~"}
 URL_RE = re.compile(r"https?://[^\s)]+[^\s).,;:]")
 
 
@@ -177,52 +177,276 @@ def inline(children, ctx: str = "body") -> str:
     return "".join(out)
 
 
-def plain_len(children) -> int:
-    s = "".join(c.content for c in children if c.type in ("text", "code_inline"))
-    s = re.sub(r"QMATHI(\d{4})Q", lambda m: re.sub(r"\\[a-z]+|[{}_^ ]", "", MATH[int(m.group(1))]), s)
-    return len(s)
-
-
 # ------------------------------------------------------------------------------------------- tables
+# Column widths are sized from real Latin Modern Roman glyph advances (scripts/data/lmroman10_widths.json,
+# written by scripts/make_font_widths.py), so that wrapping is predicted, not guessed.
+GLYPH_W = json.loads((Path(__file__).resolve().parent / "data/lmroman10_widths.json").read_text())
+SPACE_EM = 0.3333
+SAFETY = 1.015  # allot measured width x 1.5 % + 1 pt per cell (checked against LaTeX's own \settowidth: the
+PAD_PT = 1.0    # widest cell of every table falls inside its allotment)
+
+
+def glyph_em(ch: str, face: str) -> float:
+    if ch == "\x06":
+        return float(face)
+    if face == "mono":
+        return 0.525  # Latin Modern Mono: fixed advance
+    if ch == "\u00a0":
+        return GLYPH_W.get(face, GLYPH_W["regular"]).get(" ", SPACE_EM)
+    if ch in "\x01\x02\x03":
+        return {"\x01": 0.444, "\x02": 0.556, "\x03": 0.65}[ch]
+    return GLYPH_W.get(face, GLYPH_W["regular"]).get(ch, GLYPH_W["regular"].get(ch, 0.55))
+
+
+MATH_GAP = {"bin": "\x01", "rel": "\x02", "sym": "\x03"}  # pseudo-glyphs: 2 x medium / thick space, a symbol
+
+
+def math_chars(tex: str) -> list[tuple[str, str]]:
+    """Approximate glyph run of an inline formula: letters in italic, the rest upright, TeX's spacing around
+    binary operators and relations, and one symbol width per command such as \\lambda."""
+    body = tex.strip("$")
+    body = re.sub(r"\\(mathrm|text|mathbf|mathit|operatorname)\s*\{([^{}]*)\}", lambda m: "\x04" + m.group(2) + "\x05",
+                  body)
+    out, upright = [], False
+    for m in re.finditer(r"\\[A-Za-z]+|.", body):
+        tok = m.group(0)
+        if tok in ("\x04", "\x05"):
+            upright = tok == "\x04"
+        elif tok.startswith("\\"):
+            if tok in (r"\times", r"\pm", r"\cdot"):
+                out += [("\x03", "x"), (MATH_GAP["bin"], "x")]
+            elif tok in (r"\le", r"\leq", r"\ge", r"\geq", r"\approx", r"\sim", r"\to", r"\rightarrow"):
+                out += [("\x03", "x"), (MATH_GAP["rel"], "x")]
+            elif tok not in (r"\left", r"\right", r"\,", r"\frac", r"\exp", r"\log"):
+                out.append(("\x03", "x"))
+        elif tok in "{}_^ ":
+            continue
+        elif tok in "+-−":
+            out += [(tok if tok != "-" else "−", "math"), (MATH_GAP["bin"], "x")]
+        elif tok in "=<>≤≥":
+            out += [(tok, "math" if tok in "≤≥" else "regular"), (MATH_GAP["rel"], "x")]
+        else:
+            out.append((tok, "regular" if (upright or not tok.isascii() or not tok.isalpha()) else "mathit"))
+    # italic corrections and math-axis spacing set a formula ~12 % wider than its bare advances (measured with
+    # \settowidth on this preamble): charged as one invisible pseudo-glyph whose width rides in the face slot
+    bare = sum(glyph_em(c, f) for c, f in out)
+    return out + [("\x06", f"{0.12 * bare:.4f}")]
+
+
+def cell_words(children, bold: bool) -> list[float]:
+    """Widths (em) of the space-separated words of one cell, each glyph measured in its own face."""
+    face = ["bold" if bold else "regular"]
+    chars: list[tuple[str, str]] = []
+    for t in children:
+        if t.type == "code_inline" and is_literal_code(t.content):
+            chars += [(ch, "mono") for ch in t.content]  # Latin Modern Mono: fixed 0.525 em advance
+        elif t.type in ("text", "code_inline"):
+            for k, part in enumerate(re.split(r"QMATHI(\d{4})Q", t.content)):
+                if k % 2:
+                    chars += math_chars(MATH[int(part)])
+                else:
+                    chars += [(ch, "math" if esc_char(ch).startswith(r"\ensuremath{" + ch) else face[-1])
+                              for ch in part]
+        elif t.type == "softbreak":
+            chars.append((" ", face[-1]))
+        elif t.type == "em_open":
+            face.append("bolditalic" if face[-1] == "bold" else "italic")
+        elif t.type == "strong_open":
+            face.append("bold")
+        elif t.type in ("em_close", "strong_close"):
+            face.pop()
+    # a bold cell's word spaces are wider than SPACE_EM: charge the difference to each word
+    space_extra = GLYPH_W["bold"][" "] - SPACE_EM if bold else 0.0
+    words, cur, prev = [], 0.0, ""
+    for ch, f in chars + [(" ", "regular")]:
+        if ch == " ":  # (a no-break space U+00A0 is measured inside its word)
+            if cur:
+                # TeX's extra inter-sentence space after . ? ! : (not after a capital), charged to the word
+                words.append(cur + (0.111 if len(prev) == 2 and prev[1] in ".?!:" and not prev[0].isupper()
+                                    else 0.0) + space_extra)
+            cur, prev = 0.0, ""
+        else:
+            cur += glyph_em(ch, f)
+            prev = (prev + ch)[-2:]
+            cur += 0.05 if f == "math" else 0.0  # italic correction / sidebearing of isolated math glyphs
+    return words or [0.0]
+
+
+def n_lines(words: list[float], width: float) -> int:
+    """Greedy (ragged) line breaking of measured words into a column of ``width`` (same unit as words)."""
+    lines, cur = 1, -1.0
+    for w in words:
+        need = w if cur < 0 else cur + SPACE_EM + w
+        if cur >= 0 and need > width:
+            lines, cur = lines + 1, w
+        else:
+            cur = need
+    return lines
+
+
+def min_width_for(words: list[float], k: int, lo: float, hi: float) -> float:
+    """Smallest width (to 0.01 em) at which ``words`` set in at most k lines."""
+    if n_lines(words, lo) <= k:
+        return lo
+    while hi - lo > 0.01:
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if n_lines(words, mid) <= k else (mid, hi)
+    return hi
+
+
+BIND_RE = re.compile(r"(^| )([=≤≥<>→×]) (?=\S)")
+
+
+def bind_relations(rows) -> None:
+    """In table cells, tie 'M = 5', 'P ≤ 0.001', '4.88 → 3.55' with non-breaking spaces, so a relation is never
+    split across lines (an overrun then moves the whole expression, not just its value)."""
+    for r in rows:
+        for c in r:
+            for t in c:
+                if t.type == "text":
+                    t.content = BIND_RE.sub(lambda m: (m.group(1) and "\u00a0") + m.group(2) + "\u00a0", t.content)
+
+
 def render_table(rows, aligns, landscape: bool) -> str:
     ncol = len(aligns)
-    lens = [[plain_len(c) for c in r] for r in rows]
+    width_pt = (249.0 if landscape else 162.0) / 0.3528
+    tabsep = 3.0
+    header_text = [[t.content for t in c] for c in rows[0]]
+    bind_relations(rows)
+    cells = [[cell_words(c, bold=(i == 0)) for c in r] for i, r in enumerate(rows)]
+    if sum(max(max(ws) for ws in col) for col in zip(*cells)) > (width_pt - 2 * tabsep * ncol) / 9.0 / SAFETY \
+            - PAD_PT / 9.0 * ncol:  # tied header relations would force type below 9 pt: let the header break
+        for c, texts in zip(rows[0], header_text):
+            for t, txt in zip(c, texts):
+                t.content = txt
+        cells[0] = [cell_words(c, bold=True) for c in rows[0]]
+    natural = [max(sum(ws) + SPACE_EM * (len(ws) - 1) for ws in col) for col in zip(*cells)]
+    floor = [max(max(ws) for ws in col) for col in zip(*cells)]  # no column narrower than its longest word
 
-    def tokens(c) -> list[str]:
-        txt = "".join(x.content for x in c if x.type in ("text", "code_inline"))
-        txt = re.sub(r"QMATHI(\d{4})Q", lambda m: re.sub(r"\\[a-z]+|[{}_^ ]", "", MATH[int(m.group(1))]), txt)
-        return txt.split() or [""]
+    def allocate(avail: float) -> list[float]:
+        """Column widths (em) minimising table height in lines, then total wrapped cell lines (so a cell that
+        would overrun by a few characters is given them whenever another column can spare the width).
+        Each column only takes widths at which one of its cells changes line count; greedy widening first,
+        then pairwise width transfers between columns until no move improves."""
+        cands, prof = [], []
+        for j in range(ncol):
+            ts = {floor[j]}
+            for i in range(len(rows)):
+                for k in range(1, n_lines(cells[i][j], floor[j])):
+                    ts.add(min_width_for(cells[i][j], k, floor[j], natural[j] + 0.01))
+            cands.append(sorted(ts))
+            prof.append({t: [n_lines(cells[i][j], t) for i in range(len(rows))] for t in ts})
 
-    min_tok = [max(len(w) for r in rows for w in tokens(r[j])) for j in range(ncol)]
-    width_mm = 249.0 if landscape else 162.0
+        def cost(w) -> tuple:
+            # header lines past the second count double; each wrapped body row costs one more line, and one
+            # more again if it is the row label (first column) that wraps
+            per_row = [max(prof[j][w[j]][i] for j in range(ncol)) for i in range(len(rows))]
+            head = per_row[0] + max(per_row[0] - 2, 0)
+            body = sum(per_row[1:]) + sum(x > 1 for x in per_row[1:]) + sum(prof[0][w[0]][i] > 1
+                                                                          for i in range(1, len(rows)))
+            return (head + body, sum(sum(prof[j][w[j]]) for j in range(ncol)))
+
+        if sum(floor) > avail:
+            return floor[:]
+
+        # 1) row-first: lower one row's line budget at a time, always the row that costs the least extra width
+        #    (the header's lines past the second count double), while the widths still fit
+        def mw(i, j, k):
+            return min_width_for(cells[i][j], k, floor[j], natural[j] + 0.01)
+
+        def widths(h):
+            return [max(mw(i, j, h[i]) for i in range(len(rows))) for j in range(ncol)]
+
+        h = [max(n_lines(cells[i][j], floor[j]) for j in range(ncol)) for i in range(len(rows))]
+        base = sum(widths(h))
+        while True:
+            best = None
+            for i in range(len(rows)):
+                if h[i] == 1:
+                    continue
+                trial = h[:]
+                trial[i] -= 1
+                extra = sum(widths(trial))
+                if extra > avail + 1e-9:
+                    continue
+                gain = 2 if (i == 0 and h[0] > 2) else 2 if (i > 0 and h[i] == 2) else 1
+                if best is None or (extra - base) / gain < best[0]:
+                    best = ((extra - base) / gain, trial, extra)
+            if best is None:
+                break
+            _, h, base = best
+        w = widths(h)
+        cur = cost(w)
+        # 2) polish: single widenings and pairwise width transfers, also cutting needless one-word overruns
+        for _ in range(500):
+            spare = avail - sum(w)
+            best = None
+            for j in range(ncol):
+                for t in cands[j]:
+                    if t <= w[j]:
+                        continue
+                    need = t - w[j] - spare
+                    donors = [None] if need <= 1e-9 else range(ncol)
+                    for k in donors:
+                        trial = w[:]
+                        trial[j] = t
+                        if k is not None:
+                            if k == j:
+                                continue
+                            fit = [u for u in cands[k] if u <= w[k] - need + 1e-9]
+                            if not fit:
+                                continue
+                            trial[k] = fit[-1]
+                        c = cost(trial)
+                        if c < cur and (best is None or c < best[0]):
+                            best = (c, trial)
+            if best is None:
+                break
+            cur, w = best
+        spare = avail - sum(w)
+        short = [max(natural[j] - w[j], 0.0) for j in range(ncol)]
+        share = short if sum(short) > 0 else [1.0] * ncol
+        return [w[j] + spare * share[j] / sum(share) for j in range(ncol)]
+
+    def height(w) -> int:
+        """Header lines (past the second counted double) + body lines + one per wrapped row / row label."""
+        lines = [max(n_lines(cells[i][j], w[j]) for j in range(ncol)) for i in range(len(rows))]
+        stub = sum(n_lines(cells[i][0], w[0]) > 1 for i in range(1, len(rows)))
+        return lines[0] + max(lines[0] - 2, 0) + sum(lines[1:]) + sum(x > 1 for x in lines[1:]) + stub
+
+    # font size: 10 pt (portrait tables of up to five columns) or 9 pt, whichever reads better -- 9 pt only if it
+    # makes the table at least 15 % shorter; 8 pt solely as a fallback when some word cannot fit at 9 pt
+    chosen = None
     for size, pt in ((r"\small", 10.0), (r"\footnotesize", 9.0), (r"\scriptsize", 8.0)):
         if size == r"\small" and (landscape or ncol >= 6):
             continue
-        char_mm = 0.50 * pt * 0.3528  # mean glyph advance of Latin Modern Roman ~0.50 em
-        cap = width_mm / char_mm - ncol * 6 * 0.3528 / char_mm  # minus 2 x 3pt tabcolsep per column
-        need = [t + 1.0 for t in min_tok]
-        if sum(need) <= 0.92 * cap:
+        if size == r"\scriptsize" and chosen is not None:
             break
-    weights = []
-    for j in range(ncol):
-        body = sorted(l[j] for l in lens[1:]) or [0]
-        p90 = body[min(len(body) - 1, int(0.9 * len(body)))]
-        weights.append(max(min(max(p90, 0.6 * lens[0][j]), 60), 3.0) ** 0.85)
-    spare = cap - sum(need)
-    chars = [need[j] + spare * weights[j] / sum(weights) for j in range(ncol)]
-    tot = sum(chars)
-    weights = chars
+        avail = (width_pt - 2 * tabsep * ncol) / pt / SAFETY - PAD_PT / pt * ncol  # in em of this size
+        if sum(floor) > avail:
+            continue
+        w = allocate(avail)
+        if chosen is None or height(w) <= 0.85 * height(chosen[2]):
+            chosen = (size, pt, w)
+    assert chosen, "table too wide for the page at every permitted size"
+    size, pt, w = chosen
+    body_lines = [max(n_lines(cells[i][j], w[j]) for j in range(ncol)) for i in range(1, len(rows))]
+    ruled = max(body_lines) > 1  # wrapped rows get thin separators so each record reads as one unit
+
     spec = []
     for j, a in enumerate(aligns):
-        frac = weights[j] / tot
+        frac = (w[j] * pt * SAFETY + PAD_PT + 2 * tabsep) / width_pt
         just = {"right": r"\raggedleft", "center": r"\centering"}.get(a, r"\raggedright")
         spec.append(rf">{{{just}\arraybackslash}}p{{\dimexpr {frac:.4f}\linewidth-2\tabcolsep\relax}}")
-    lines = [size, r"\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}",
+    lines = [size, rf"\setlength{{\tabcolsep}}{{{tabsep:g}pt}}\renewcommand{{\arraystretch}}{{1.15}}",
              r"\begin{longtable}{@{}" + "".join(spec) + "@{}}", r"\toprule"]
     head = " & ".join(r"\textbf{" + inline(c, "table") + "}" for c in rows[0]) + r" \\"
     lines += [head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
               r"\bottomrule", r"\endlastfoot"]
-    for r in rows[1:]:
+    sep = r"\arrayrulecolor{black!22}\specialrule{0.3pt}{0.6pt}{0.6pt}\arrayrulecolor{black}"
+    for n, r in enumerate(rows[1:]):
+        if ruled and n:
+            lines.append(sep)
         lines.append(" & ".join(inline(c, "table") for c in r) + r" \\")
     lines += [r"\end{longtable}", r"\normalsize"]
     return "\n".join(lines)
@@ -258,6 +482,7 @@ TEMPLATE_FIXES = {r"\usepackage{amsmath,amssymb}": r"\usepackage{amsmath}"}
 PREAMBLE_EXTRA = r"""
 \AtBeginDocument{\renewcommand{\mathbf}{\symbfup}\renewcommand{\boldsymbol}{\symbfit}}
 \usepackage{afterpage}
+\usepackage{colortbl}
 \usepackage[hyphens]{xurl}
 \setlength{\emergencystretch}{4em}\tolerance=1500
 \setlength{\LTpre}{4pt}\setlength{\LTpost}{6pt}
@@ -499,7 +724,6 @@ def build_tex() -> str:
             assert [x["plain"] for x in front_lines][:1] == [AUTHOR], "title block must be: author, then date"
             assert len(front_lines) == 2, front_lines
             out.append(r"\preprinttitleblock{" + title["tex"] + "}{" + front_lines[1]["tex"] + "}")
-            out.append("%PROV%")
             front = False
         if b["kind"] == "heading" and b["level"] == 2:
             in_results = in_results or b["plain"].startswith("2. Results")
@@ -533,16 +757,7 @@ def build_tex() -> str:
     assert placed == set(MAIN_FIGS), f"main figures never cited in Results: {set(MAIN_FIGS) - placed}"
     assert ed_done, "Extended Data figures not placed"
     assert title is not None
-    head = sha_src = hashlib.sha256(SRC.read_bytes()).hexdigest()[:12]
-    commit = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%h %cs", "--", str(SRC)],
-                            capture_output=True, text=True, check=True).stdout.strip()
-    prov = (r"\begin{center}\footnotesize\color{black!60} Typeset from \nolinkurl{manuscript/draft.md} (last changed in commit "
-            + esc(commit) + r"; source SHA-256 " + head + r"\ldots) by \nolinkurl{scripts/build_manuscript_pdf.py}."
-            r"\end{center}")
-    del sha_src
     body = "\n\n".join(out)
-    assert body.count("%PROV%") == 1
-    body = body.replace("%PROV%", prov)
     tex = preamble(title["plain"]) + body + "\n\\end{document}\n"
     assert "QMATH" not in tex, "unrestored math placeholder"
     return tex

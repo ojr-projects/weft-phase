@@ -39,7 +39,13 @@
 - [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)** — *rebuilt to the §2.3 standard 2026-12-10 (on `5ca17db`); visual page audit still PENDING (not ticked).*
   - **Build:** `scripts/build_manuscript_pdf.py` reads the canonical `docs/templates/MANUSCRIPT_PREAMBLE.tex` verbatim. Fonts: Latin Modern Roman, Math and Mono. Margins are 24 mm, and figure pages use the template's 15-mm `\fullpagefigure` geometry. Leading 1.12, navy links, `pdfauthor` Oliver J. Rimington, `\preprinttitleblock` with author and date, no line numbers.
   - **Lint gate:** the §2.3 pre-typeset gate (i)–(vi), plus section order and a stricter process-token check on Results. It is oracle-tested: 12 mutations, 12 caught.
-  - **Output:** `manuscript/weft_phase_manuscript.pdf`, 40 pp., byte-identical on rebuild, zero overfull boxes, zero missing glyphs.
+  - **Output:** `manuscript/weft_phase_manuscript.pdf`, 38 pp., byte-identical on rebuild, zero overfull boxes, zero missing glyphs. No build-provenance line under the title block (removed at O.J.R.'s request).
+  - **Tables (O.J.R. polish, 2026-12-10):** column widths come from real Latin Modern glyph advances (`scripts/data/lmroman10_widths.json`, written by `scripts/make_font_widths.py`). The model was checked against LaTeX's own `\settowidth` on all 3,576 table cells: measured/predicted 0.94–1.02, and every cell fits its allotment.
+    - Widths minimise table height first. Wrapped rows and wrapped row labels carry a penalty, and so do one-word overruns.
+    - Relations such as *M* = 5 and *P* ≤ 0.001 never split across lines.
+    - Type is 10 pt or 9 pt; 8 pt is used only if a word cannot fit at 9 pt.
+    - Tables with wrapped rows get thin grey row rules.
+    - Table 2's row labels and values all sit on one line, at 9 pt.
     - Figs 1–4 sit on full-width pages at the next page break after their first citation. ED Figs 1–4 open the Extended Data section before Extended Data Note 1.
     - Tables 1–2 sit in Results.
     - A per-page content scan (decompressed PDF streams) finds zero blank or orphan pages. This scan caught and fixed four blank pages around the tallest figures, an orphaned "Supplementary Material" heading and an orphaned table note.
