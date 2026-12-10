@@ -1,0 +1,48 @@
+# Mode C — Manuscript Creation & Release Checklist (`MANUSCRIPT_CHECKLIST.md`) — `WEFT-Phase`
+
+> Governed by [`docs/MANUSCRIPT_PROTOCOL.md`](../docs/MANUSCRIPT_PROTOCOL.md). `AUDIT 3` (`VAULT_FINAL` single-shot confirmation) cleared in Claude Fable Pass 13 (`eb6ae29` / `7a33f1a`); zero-friction `weft-phase` CLI/package and Steers 26/30/34/42(g) closed at `c2cb1d2` / `cceac8a`.
+
+---
+
+## Stage Tracker (`M1`–`M7`)
+
+- [x] **M1 — Literature Seed, Narrative Outline & Abstract Figure Briefs (Gemini Neon)**
+  - Seed reference papers gathered and DOI/accession-verified (`manuscript/references_seed.md`).
+  - First-draft narrative outline completed (`manuscript/outline.md`), including explicit **Methods §X.1** (procedural AI-hillclimbing & anti-leakage governance lead-in) and two-tier Main + Supplementary Table plan (§2.2).
+  - Abstract figure purposes/messages written (`manuscript/FIGURE_SPEC.md`, Section 1 only — zero chart-type/layout/color prescriptions), flagging the mandatory **"shape of the data" panorama panel**, inner statistical/numerical mechanism workings, remaining interesting biology audit, and exact governance/JSON inputs for mandatory `Extended Data Fig. 1` (`edfig1_governance`).
+- [ ] **M2 — Visual Exploration, Main Figures, Governance ED Fig & Legends (Claude Opus)**
+  - Main publication composites designed, built, and visually audited (`figures/`) following the `WEFT v1` composite density, chart-type variety, and CVD-safe semantic color guiderails.
+  - **Mandatory "Shape of the Data" Panorama Panel:** At least one major panel displays the full permitted breadth/topography of the underlying dataset or full results-set—not just test summaries—with confirmed findings peppered/contextualized directly onto it.
+  - **Inner-Mechanism Exposure & Unrepresented-Biology Audit:** Verify the figure suite exposes enough of the method's **inner statistical/numerical mechanism** (beyond black-box headline scores) and audit verified tables/JSONs so no **remaining interesting verified biology** falls out unrepresented in images.
+  - **Mandatory `Extended Data Fig. 1` (`figures/edfig1_governance.pdf` + `.png` via `scripts/plot_edfig1_governance.py`)** built in round 1: swim-lane timeline (`SANDBOX/DEV → AUDIT 1 → VAL_DEV → VAULT_FINAL`), programmatically parsed audit passes & steer waffles (`assert`-verified against `docs/audit/AUDIT_LOG.md`), branching arms & closed-claim comb, pre-registered test dot ledgers, SHA256 padlocks, and data-tier seal lanes.
+  - All display labels, axis titles, and legend text on main figures use **plain scientific terminology** (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per `docs/MANUSCRIPT_PROTOCOL.md` §2.2).
+  - Rich, slightly for-dummies legend rendered directly below every image in axis-label font size.
+  - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
+- [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
+  - Complete draft (`manuscript/draft.md`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
+  - **Prose, Tables, Typography & Terminology (`docs/MANUSCRIPT_PROTOCOL.md` §2.2):** Linear Minimap2-style prose with explicit **Main Tables + Extended/Supplementary Tables**, single body typeface (zero backtick spam), zero bold-for-emphasis in body paragraphs, and plain scientific terminology (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens in prose or main figures).
+  - **Methods §X.1 Lead-In included:** concise procedural AI-hillclimbing + antagonistic Fable audit + anti-leakage framing cross-referencing `Extended Data Fig. 1` and pre-empting AI-slop / Goodharting / sandbagging pushback, cleanly separated so core Methods (§X.2+) read like a standard standalone paper.
+- [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
+  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, biological/clinical/methodological payoff, clean Methods §X.1 framing-vs-meat boundary, and §2.2 prose/table/terminology compliance (`manuscript/review_m4_neon.md`).
+  - Substantive structural fixes integrated.
+- [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
+  - Fable/Opus audits sense, meaning, rigor, Steers 26/30/42 closure, and visual alignment (`manuscript/review_m5_opus.md`); Opus refines/fixes figures (including `edfig1_governance` if final tallies or wording shift); narrative adjustments integrated if needed.
+  - **Neon Salt-Grain & Scope Filter (`manuscript/m5_triage.md`):** Every steer triaged for fussiness/scope creep first — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
+  - Converged draft + finalized figures locked.
+- [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
+  - Independent Opus reference-check report (`manuscript/refcheck_opus.md`).
+  - Independent Neon reference-check report (`manuscript/refcheck_neon.md`).
+  - **Paywall Triage List for O.J.R.:**
+    - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `<TBD at M6>`
+    - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations:* `<TBD at M6>`
+- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
+  - Any M6 citation/wording fixes folded into the converged manuscript source first.
+  - Deterministic build script (`scripts/build_manuscript_pdf.py` or `.typ`/`.tex`) compiles converged text + equations + tables + references + embedded main & Extended Data figures into one single PDF (`manuscript/weft_phase_manuscript.pdf`).
+  - Claude Opus enforces §2.2 single-typeface typography (plain Roman + italic, sparing monospace, zero bold-for-emphasis in body prose) and visually audits every rendered page.
+- [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
+  - Final package assembled:
+    - [ ] Final Main Figures + `Extended Data Fig. 1` (`edfig1_governance`) (`PNG` + `PDF`, with baked-in for-dummies legends in axis-label font size)
+    - [ ] Single Typeset Manuscript PDF (`manuscript/weft_phase_manuscript.pdf`) + source (`manuscript/draft.md`) with Methods §X.1 procedural governance lead-in
+    - [ ] Installable `weft-phase` Python package & CLI (already tested at `c2cb1d2`)
+    - [ ] Resource Website (`N/A — skipped by default per docs/MANUSCRIPT_PROTOCOL.md §3`)
+  - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released!
