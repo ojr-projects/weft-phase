@@ -117,9 +117,9 @@ weft-phase overlay \
 | Even-bp TSD integrations (`PFV` 2-bp, `MLV` 4-bp) | `start` (or `mid`) | Yes | `12` bp | `4` | Masks integrase consensus palindrome (`±12 bp`) |
 | Transcription factor motifs (ChIP / UniBind) | `mid` | If width even | `15` bp | `4` | Masks full TF motif core (`±15 bp`) |
 
-### Minimum Sample Size Rule of Thumb
-- **Strong rotational signals (`>= 20%` relative modulation, e.g., `SBS17b`, `PFV`, `UV CPD`, `cfDNA`):** `>= 2,000` thinned (`200 bp`) events usually clear the joint gate.
-- **Moderate/weak signals (`5–15%` modulation, e.g., `SBS1`, `MLV`, germline rare non-CpG):** aim for **`>= 10,000–30,000` thinned events** (`N >= 5,000` floor).
+### Minimum Sample Size Rule of Thumb (Calibrated to `v0.7` Power Curves)
+- **Physical dyad overlay (`overlay`):** reaches ≥ 80% joint power at **`~5,000` in-window events** for a `10%` modulation (`0.85`) and **`~20,000` in-window events** for a `5%` modulation (`0.89`).
+- **Map-free scan (`scan`, `rank-12` at `M = 5 bp`):** reaches `0.63–0.96` joint power at **`~50,000–100,000` thinned events** for a `10%` modulation and `0.62` at **`200,000` events** for a `5%` modulation (roughly doubling `WW-SS` power at `100,000`); stronger `20%–38%` biological signals (e.g., `SBS17a/b`, `PFV`, `MLV`) succeed at **`~5,600–44,000` in-window events**.
 - **Always mask tandem repeats & low-mappability DNA** (`--include-mask`, `--exclude-mask`) on real mammalian genomes: unmasked satellite/TRF repeats can generate spurious 10-bp spectral peaks even on random events.
 
 ---

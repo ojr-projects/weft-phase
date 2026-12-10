@@ -116,6 +116,45 @@
 
 ---
 
+### Extended Data Fig. 3 — Locked Test-Set Dyad-Centered Phase-Comparison Couplet/Trio Stack *(O.J.R. Post-M6.5 Addition)*
+- **Core Takeaway (1–2 plain sentences):** Give readers an unobstructed, full-147-bp (±73 bp around symmetry-corrected human HeLa chemical dyads) visual proof of every locked test-set rotational phase comparison—including the six unfolded somatic cancer signatures (which only appear folded into a single turn in Main Fig. 4a), the peak-for-peak alignment from primary UV photolesions to UV melanoma and 5-methylcytosine deamination mutations, cross-genus retroviral convergence with PFV's unique SHL ±3.5 docking spikes, and the visibly flat somatic HeLa dyad overlay for 1000 Genomes rare non-CpG germline variants contrasted against the three-donor plasma cfDNA mean wave.
+- **Explicit User Preference (O.J.R.):** Modeled on the comprehension-first design of `results/fig_audit3_vault_curves_breakdown.png` (vertical stack of wide, clean 2–3 curve comparison tracks rather than a cluttered multi-line overlay, with a **black dashed mean line** overlaid on every same-phase pair/group comparison). All styling, palette, axis scaling, annotations, and baked-in legend craft remain strictly Claude Opus's domain.
+- **Decisive Comparisons (6 Tracks — ALL Strictly Locked Test Set Only, Zero Split Mixing):**
+  1. *Antiphase Cancer Showcase:* `SBS7a` (UV melanoma, minor-groove-out, `+1.74°`) vs. `SBS17b` (proposed 5-FU/ROS, minor-groove-in, `+179.99°`) — opposite peaks and troughs across all 14 helical turns (antiphase pair, so no shared mean).
+  2. *Within-UV Somatic Consistency:* `SBS7a` vs. `SBS7d` vs. `SBS7c` + **black dashed group mean** — all three UV melanoma signatures locking in phase around `0°`.
+  3. *Minor-Groove-In Somatic Replication:* `SBS17a` (`+178.75°`, amp `0.378`) vs. `SBS17b` (`+179.99°`, amp `0.385`) + **black dashed pair mean** — near-identical twin antiphase waves.
+  4. *Primary Lesion → Somatic Mutation & 5mC Deamination Alignment:* `UV CPD (A375 cells)` vs. `SBS7a` vs. `SBS1` + **black dashed group mean** — linking direct cellular UV photolesions (`+3.09°`) to UV melanoma mutations (`+1.74°`) and clock-like 5-methylcytosine deamination (`+6.49°`) peak-for-peak.
+  5. *Cross-Genus Retroviral Phase Convergence & Structural Docking:* `PFV WT (cells)` (`+179.24°`, with twin ±36.5 bp SHL ±3.5 docking spikes) vs. `MLV (K562)` (`−174.80°`, lacking ±36.5 bp spikes) + **black dashed pair mean** — illustrating shared 10.3-bp minor-groove-in bending alongside PFV-specific intasome docking.
+  6. *Somatic-Map Null (Germline) vs. Positive Plasma cfDNA Mean:* `1000G rare non-CpG` overlaid on somatic HeLa chemical dyads (visibly flat, `R = 1.21`, `P = 0.333`) contrasted against the three-donor healthy plasma `cfDNA` 5'-end curves (`IH02`, `IH01`, `BH01`) + **black dashed 3-donor mean** (`+1.2°` to `+4.7°`).
+- **Honest Caveats to Preserve Visually:**
+  - All curves are strictly locked test-set (`VAULT_FINAL`) physical overlays on symmetry-corrected (−1 bp) HeLa chemical dyads (`Li et al., 2026`); plain scientific labels only (zero `VAULT_FINAL`/`A2` tokens).
+  - Unpaired arms (`SBS*`, `MLV`, `cfDNA`) are described as *consistent with* nucleosome rotational phasing; `cfDNA` retains the `D = 3` per-donor replication caveat; `1000G` germline is explicitly marked null on somatic HeLa dyads (with its sequence-level map-free confirmation shown in Main Fig. 4d).
+- **Verified Read-Only Source Artifacts:**
+  - `results/audit3_vault_track1.json` (`plot_curves`: `SBS7a`, `SBS7d`, `SBS7c`, `SBS1`, `SBS17a`, `SBS17b`; `ww_dyad_curve`)
+  - `results/audit3_vault_track2.json` (`plot_curves`: `PFV_Cellular_WT_hg38`, `MLV_K562_WT`)
+  - `results/audit3_vault_track4.json` (`plot_curves`: `UV_CPD_Cellular_GSE119249`, `cfDNA_Short_100_150_5pEnd`, `cfDNA_IH01_Short_100_150_5pEnd`, `cfDNA_BH01_Short_100_150_5pEnd`, `Germline_1000G_Rare_AC2_5_nonCpG`)
+
+---
+
+### Extended Data Fig. 4 — Unplotted Mechanistic Contrasts, Artifacts & Negative-Control Dyad-Curve Stack *(O.J.R. Post-M6.5 Addition)*
+- **Core Takeaway (1–2 plain sentences):** Directly visualize the four non-locked-test mechanistic contrasts and negative controls currently discussed only in prose and Supplementary Tables (§2.3 and §2.5): the naked `(6-4)` photoproduct physical-only artifact, single-sample UV CPD repair damping between 0 h and 24 h, the contrasting non-rotational dyad profiles of `TOP2` and `SPO11` double-strand breaks, and how transcription-factor raw periodicity mirrors unbound motif self-periodicity before collapsing to flatness in the bound-over-unbound contrast.
+- **Explicit User Preference (O.J.R.):** Same clean vertical stack of wide 2–3 curve comparison tracks (with black dashed pair means where comparing same-phase pairs such as raw bound vs. unbound TF motif), clearly tagging each track's exact chromosome split (validation holdout or development set) so zero split conflation is possible.
+- **Decisive Comparisons (4 Tracks — Split Explicitly Labelled on Every Track):**
+  1. *Naked-DNA Physical-Only Artifact (§2.3):* `UV (6-4)PP naked DNA` (`R = 11.25`, `P ≤ 0.001`, phase `−176.1°` on validation holdout; or `R = 14.47` on development set) vs. `UV (6-4)PP cellular` (`R = 0.21`, `P = 0.052`, flat on development set) — visually demonstrating why an unpaired physical overlay can produce a crisp 10.3-bp wave on deproteinized DNA without histones. *(If plotting both from `sandbox_v05_track4_atlas.json` for strict same-split pairing, note in the legend that naked `(6-4)PP` recurred identically on the validation holdout at `R = 11.25`; or overlay validation-holdout naked `(6-4)PP` from `audit2_valdev_track4.json` with explicit split annotation — Opus's call!)*
+  2. *UV CPD Nucleotide Excision Repair Damping (§2.5, development set, single-sample descriptive):* `NHF1 UV CPD 0 h` (amp `0.0175`, `R = 2.66`, `P ≤ 0.001`) vs. `NHF1 UV CPD 24 h` (amp `0.0032`, `R = 0.51`, `P = 0.099`) — visibly showing the 10.3-bp physical wave flattening after 24 h of repair, explicitly labelled *development set, single sample per time point, descriptive*.
+  3. *Non-Rotational Double-Strand Break Architectures (§2.5, development set):* `TOP2 CC-seq etoposide (RPE-1)` (`R = 0.28`, sharp dyad-core depletion / linker enrichment) vs. `Mouse meiotic SPO11 DSBs` (`R = 0.46`, broadband AT-rich dyad hill) — visually illustrating why both fail narrowband 10.3-bp selectivity for distinct structural reasons.
+  4. *Transcription-Factor Motif Self-Periodicity Trap (§2.5, development set):* Illustrative high-raw-signal TF (e.g. `CTCF` or `TP53`) showing raw bound profile (`r_b ∝ plot_curves_bu * plot_curves_u`, normalized to mean 1) nearly overlapping its local score-matched unbound motif profile (`plot_curves_u`) + **black dashed pair mean**, paired with the collapsed flat bound-over-unbound ratio (`plot_curves_bu`, `R = 0.25` for `CTCF` / `0.49` for `TP53`) — and optionally juxtaposed against `PFV WT` positive control (`plot_curves_bu`, `R = 3.27`) if cleaner!
+- **Honest Caveats to Preserve Visually:**
+  - Every track MUST explicitly display its chromosome split (*development set* or *validation holdout*) so readers never mistake exploratory/falsification curves for locked test-set confirmations.
+  - Track 2 (`NHF1 0 h vs 24 h`) MUST state *single sample per time point, descriptive*.
+  - Track 4 (TF motif self-periodicity) MUST retain the Steer 26 caveat (*no universal negative boundary claimed; 3/20 pass physical bound/unbound on development, 0/5 replicate on validation*).
+- **Verified Read-Only Source Artifacts:**
+  - `results/sandbox_v05_track4_atlas.json` (`plot_curves`: `UV_64PP_Cellular_GSE98025`, `UV_64PP_NakedDNA_GSE98025`, `UV_CPD_0h_NHF1_GSE98025`, `UV_CPD_24h_NHF1_GSE98025`, `TOP2_CCseq_VP16_RPE1`, `SPO11_Meiotic_DSB_Mouse`)
+  - `results/audit2_valdev_track4.json` (`plot_curves`: `UV_64PP_NakedDNA_GSE98025`)
+  - `results/sandbox_v04_pioneer_tfs.json` (`plot_curves_bu`, `plot_curves_u`, `ww_dyad_curve`; note exact reconstruction `r_b = (r_bu * r_u) / mean(r_bu * r_u)` from `pilot/sandbox_v04_pioneer_tfs.py` L739–740)
+
+---
+
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus — Stage `M2`)
 
 **Status:** M2 complete (Claude Opus), built on `6cd8fef`; revised at M5 (Claude Opus, on `88be6b0`; see §2.9). Every input below was read-only.

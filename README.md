@@ -48,7 +48,7 @@ See [**`docs/QUICKSTART.md`**](docs/QUICKSTART.md) for copy-paste recipes by ass
 
 | What WEFT-Phase **IS** | What WEFT-Phase **Is NOT** |
 | :--- | :--- |
-| **A zero-map, cross-species rotational phase detector (`scan`):** Projects 16-dinucleotide masked-GLS spectra onto a frozen mouse ESC Kirchhoff rank-12 template (`M = 5, 6, 10, 12, 15 bp`), recovering human cancer, retroviral, UV, cfDNA, and germline rotational phases without any human nucleosome map. | **Not a single-locus nucleosome caller:** `weft-phase` pools thousands of genomic events (`N >= 5,000` recommended for moderate signals) to measure population-level rotational geometry. Phase-invariant single-window detection (`S_cross`) was explicitly falsified and killed in `CP1`. |
+| **A zero-map, cross-species rotational phase detector (`scan`):** Projects 16-dinucleotide masked-GLS spectra onto a frozen mouse ESC Kirchhoff rank-12 template (`M = 5, 6, 10, 12, 15 bp`), recovering human cancer, retroviral, UV, cfDNA, and germline rotational phases without any human nucleosome map. | **Not a single-locus nucleosome caller:** `weft-phase` pools thousands of genomic events (in injected-signal calibration: `~5,000` in-window events for 10% / `~20,000` for 5% on physical `overlay`; `~50,000–100,000` for 10% / `>200,000` for 5% on map-free `scan` at `M = 5`, with stronger 20%–38% biological signals succeeding at `~5,600–44,000` events) to measure population-level rotational geometry. Phase-invariant single-window detection (`S_cross`) was explicitly falsified and killed in `CP1`. |
 | **A rigor-hardened physical dyad overlay & QC toolkit (`overlay`, `check-dyads`):** Catches silent `±1 bp` (`±35°`) dyad-map coordinate shifts (e.g., `-1 bp` in human HeLa `GSE296340`), normalizes exact `3/4`-mer context expectations inside an `O_perm / E_perm` block-shift null, and supports paired `--naked` chromatin-specificity tests. | **Not proof of chromatin causality without a naked-DNA control:** An unpaired `scan` or `overlay` hit is *consistent with* nucleosome rotational phasing; direct chromatin-vs-naked specificity requires a paired `--naked` control (as demonstrated for PFV and UV CPD below). |
 
 ---
@@ -122,7 +122,7 @@ python -m unittest discover -s tests -v
 
 ## Governance & AI-Assisted Development Disclosure
 
-This repository was developed under an explicit human-directed, cross-model adversarial research workflow: **O.J.R.** directed scientific scope, split locks, and release decisions; **Gemini Neon** served as implementer; and **Claude Fable** served as an independent read-only statistical and methodological auditor across 13+ recorded audit passes ([`docs/audit/AUDIT_LOG.md`](docs/audit/AUDIT_LOG.md)). Every confirmatory metric in `results/audit3_vault_*.json` is backed by SHA256-locked pre-flight manifests, unmodified raw run logs, and committed regenerating scripts.
+This repository was developed under an explicit human-directed, cross-model adversarial research workflow: **O.J.R.** directed scientific scope, split locks, and release decisions; **Gemini Neon** served as implementer; and **Claude Fable / Opus** served as an independent read-only statistical and methodological auditor across 14 recorded audit passes ([`docs/audit/AUDIT_LOG.md`](docs/audit/AUDIT_LOG.md); all 42 steers `VERIFIED_CLOSED` at Pass 14). Every confirmatory metric in `results/audit3_vault_*.json` is backed by SHA256-locked pre-flight manifests, unmodified raw run logs, and committed regenerating scripts.
 
 ## License
 
