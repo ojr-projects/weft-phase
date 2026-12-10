@@ -215,7 +215,7 @@
 >
 > **e)** The template's inner mechanism: each arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases.
 >
-> **f)** This multiplies rotational Fisher information 1.85–2.28× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 2).
+> **f)** This multiplies rotational Fisher information 1.85–2.28× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 1).
 >
 > **g)** Head-to-head on held-out data: all 14 arms confirmed on the test set (13 physical-overlay confirmations predicted blindly plus the sequence-level germline arm), scored by the conventional single-channel WW/SS template (lilac) and by rank-12 (purple) on exactly the same events and mask. Filled = passes the map-free criterion (P ≤ 0.05 and selectivity R ≥ 2); open = fails; shaded = R < 2. Rank-12 passes 14 of 14, WW/SS 8 of 14; red labels mark the arms WW/SS misses.
 >
@@ -291,7 +291,7 @@
 >
 > **a)** Each row is a mutational signature on the test set. The relative mutation rate at the 147 positions around human nucleosome dyads (slow dyad-centred trend removed with a 21-bp running mean) is averaged by position within the 10.3-bp helical turn and shown over two turns; each row is scaled to its own maximum (dark = more mutations; display transform only, the statistics use the unfolded spectrum). The top row is the dyad map's own WW/SS dinucleotide pattern. UV (SBS7a/c/d) and 5-methylcytosine deamination (SBS1) mutations concentrate where the minor groove faces out; SBS17a/b concentrate half a turn away, where it faces in. Right: test-set phase and amplitude. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.
 >
-> **b)** Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate conditioned on 3-, 5- or 7-mer sequence context (left block), and the map-free estimator at three exclusion masks with the rank-12 or single-channel WW/SS template (right blocks). Circle area grows with narrowband selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right columns: largest phase change across 3/5/7-mer conditioning, then the 10.3-bp amplitude at 7-mers divided by that at 3-mers (physical overlay; 0.93–1.25× for the eight periodic signatures; per-k values in Supplementary Table S1). The two flat controls stay open throughout; homologous recombination deficiency (SBS3) reaches P = 0.035 at 7-mers but fails selectivity (R = 1.17). SBS1 shows where rank-12 matters: WW/SS misses at M = 5 and 10 bp, rank-12 does not.
+> **b)** Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate conditioned on 3-, 5- or 7-mer sequence context (left block), and the map-free estimator at three exclusion masks with the rank-12 or single-channel WW/SS template (right blocks). Circle area grows with narrowband selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right columns: largest phase change across 3/5/7-mer conditioning, then the 10.3-bp amplitude at 7-mers divided by that at 3-mers (physical overlay; 0.93–1.25× for the eight periodic signatures; per-k values in Supplementary Table S2). The two flat controls stay open throughout; homologous recombination deficiency (SBS3) reaches P = 0.035 at 7-mers but fails selectivity (R = 1.17). SBS1 shows where rank-12 matters: WW/SS misses at M = 5 and 10 bp, rank-12 does not.
 >
 > **c)** Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, test set, each a separate replication. Phases agree within 3.6° (minor groove out) while amplitudes differ 1.8-fold (IH02 0.076, IH01 0.122, BH01 0.134); all P ≤ 0.001 (1,000 draws). Three donors support per-donor replication, not a population-level estimate. Inset: the three donors as phasors (angle = phase, length = amplitude).
 >
@@ -323,9 +323,9 @@
 >
 > Procedural context for Methods 4.1, not a result in its own right; read left to right through the shaded stage columns, whose repository names are kept so the logs can be traced. Methods were developed by an AI implementer (Gemini Neon) under the direction of the human investigator; every audit was by a separate model family (Claude Fable) that read code and results but never edited them.
 >
-> **a)** Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its pre-registered tests (filled = passed, open red = failed); every locked-test-set test passed and there was no post-unblinding code change.
+> **a)** Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its prespecified tests (filled = passed, open red = failed); every test-set test passed and there was no post-unblinding code change.
 >
-> **b)** Stages, audits and steers. The spine runs from scope review and checkpoints (CP0, CP1) before any biology, through open exploration on the development set (DEV, 11 human chromosomes, 51.15% of autosomal sequence), an external read-only audit (AUDIT 1) that had to say GO before the validation holdout could be opened, one locked look at the validation holdout (VAL_DEV, 6 chromosomes, 25.34%), hardening of the run safeguards and one locked look at the final test set (VAULT_FINAL, 5 chromosomes, 23.51%), to packaging and manuscript. Circles are the 14 audit passes (vermilion = NO-GO, black = GO, ringed = conditional GO); the small squares under each are the auditor's numbered requests ('steers', 42 in total: 29 BLOCKING, filled, meaning work could not proceed until fixed; 13 WORDING, outlined, a change to how a result may be described). Square colour = kind of problem raised (our own grouping); a black dot marks the one steer waived in full by the investigator (Steer 8), a small ring the one waived in part (Steer 6). Padlocks mark SHA256 freezes made before a sealed look, including the 58-hash pre-unseal lock (eab2d7cc…).
+> **b)** Stages, audits and steers. The spine runs from scope review and checkpoints (CP0, CP1) before any biology, through open exploration on the development set (DEV, 11 human chromosomes, 51.15% of autosomal sequence), an external read-only audit (AUDIT 1) that had to say GO before the validation set could be opened, a single look at the validation set (VAL_DEV, 6 chromosomes, 25.34%), hardening of the run safeguards and a single look at the final test set (VAULT_FINAL, 5 chromosomes, 23.51%), to packaging and manuscript. Circles are the 14 audit passes (vermilion = NO-GO, black = GO, ringed = conditional GO); the small squares under each are the auditor's numbered requests ('steers', 42 in total: 29 BLOCKING, filled, meaning work could not proceed until fixed; 13 WORDING, outlined, a change to how a result may be described). Square colour = kind of problem raised (our own grouping); a black dot marks the one steer waived in full by the investigator (Steer 8), a small ring the one waived in part (Steer 6). Padlocks mark SHA256 freezes made before a sealed look, including the 58-hash pre-unseal lock (eab2d7cc…).
 >
 > **c)** What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.
 >
@@ -341,9 +341,9 @@
 - **Asserts:** the 80% operating points (5,000 / 20,000 / 100,000 for 10% / 5% / 2%); rank-12 never behind WW/SS wherever either has power ≥ 0.05; exactly one grid cell where WW/SS is nominally ahead (M = 5 bp, 5%, N = 20,000: 0.010 vs 0.008); 13 rug arms.
 - **Baked-in legend (verbatim):**
 
-> **Extended Data Fig. 2 | How many events are needed: power to detect an injected 10.3-bp rotational signal on real human sequence, for the physical overlay and for the map-free estimator with the rank-12 template or the single-channel WW/SS template.**
+> **Extended Data Fig. 2 | How many events are needed to detect a 10.3-bp rotational signal injected into real human sequence.**
 >
-> Each curve is the fraction of simulated experiments that pass the study's full detection criterion (P ≤ 0.05, narrowband selectivity R ≥ 2 and the correct rotational sign; the physical overlay also needs a positive lower 95% bound on the narrowband excess). Events were drawn from real development-set chromosomes and given a 10.3-bp modulation of known size (2%, 5% or 10% of the mean rate). The horizontal axis is the number of events on a log scale; the dashed line marks 80% power. Every value is listed in Supplementary Table S5 Part B.
+> Each curve is the fraction of simulated experiments that pass the study's full detection criterion (P ≤ 0.05, narrowband selectivity R ≥ 2 and the correct rotational sign; the physical overlay also needs a positive lower 95% bound on the narrowband excess). Events were drawn from real development-set chromosomes and given a 10.3-bp modulation of known size (2%, 5% or 10% of the mean rate). The horizontal axis is the number of events on a log scale; the dashed line marks 80% power. Every value is listed in Supplementary Table S1 Part B.
 >
 > **a)** Physical overlay on a human nucleosome map. A 10% modulation reaches 80% power at about 5,000 in-window events, 5% at about 20,000 and 2% at about 100,000. Ticks at the top: the 13 physical-overlay arms confirmed on the test set, placed at their in-window event count (their amplitudes range from 4% to 38%, so they are context, not points on these curves).
 >
@@ -380,7 +380,7 @@
 >
 > **d)** Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) in A375 cells, UV melanoma mutations (SBS7a) and clock-like 5-methylcytosine deamination (SBS1) peak at the same positions.
 >
-> **e)** Foamy virus (PFV, 6,497 in-window sites) and murine leukemia virus (MLV, 5,606 sites) both integrate where the minor groove faces inward; only PFV adds the two tall spikes at ±36.5 bp where its intasome grips the nucleosome. These are cells-only curves; the paired naked-DNA control is in Fig. 3.
+> **e)** Foamy virus (PFV, 6,497 in-window sites) and murine leukaemia virus (MLV, 5,606 sites) both integrate where the minor groove faces inward; only PFV adds the two tall spikes at ±36.5 bp where its intasome grips the nucleosome. These are cells-only curves; the paired naked-DNA control is in Fig. 3.
 >
 > **f)** Short plasma cell-free DNA fragment ends from three healthy donors align within 3.6° in phase, although amplitude varies 1.8-fold; with only three donors this is per-donor replication, not a population estimate. Rare non-CpG germline variants from the 1000 Genomes Project stay flat on this somatic HeLa map; their sequence-level periodicity is detected only by the map-free estimator (R = 4.28; Fig. 4d).
 >
@@ -512,3 +512,22 @@
 - **No number changed on any canvas.** Every edit was to wording; all fail-loud asserts still pass.
 - **PDF:** ED Figs 3 and 4 were added to `ED_FIGS` in `scripts/build_manuscript_pdf.py` and placed in the Extended Data section before Extended Data Note 1.
 - **Re-rendered and inspected:** all eight figures. Main-figure legends were checked for one-line-per-panel layout, clipping and overlap.
+
+### 2.13 §2.4 House-Style Upgrade (Claude Opus, 2026-12-10, on `eea7df5`)
+- **Legend geometry (`scripts/figstyle_phase.py`):**
+  - A light-grey `#BDBDBD` 0.45-pt hairline sits 2 mm above every legend title. It spans the legend measure, with 5 mm left and right margins on the 180-mm canvas.
+  - The legend type is 7 pt sans with `line_h` 1.25. Gaps are 0.25 × lh after the title and 0.30 × lh between paragraphs.
+  - Each legend has one hanging indent, sized as measured_width(widest label + two spaces), so every panel's text shares a single gutter.
+  - The script asserts exactly one space after each `a)` label.
+- **Line wrapping:** the greedy `_wrap_px` was replaced by a balanced dynamic-programming wrapper, measured with the renderer.
+  - It keeps the line count minimal and minimises raggedness.
+  - It penalises a final line shorter than 25 % of the measure, or made of at most two words under 14 characters.
+  - It keeps relations, operators and number–unit pairs together (`P ≤ 0.05`, `M = 5`, `10.3 bp`).
+- **Wording:**
+  - British spelling: "leukaemia" (ED Fig. 3) and "artefact" (ED Fig. 4 track title, script docstrings).
+  - ED Fig. 4 track label "validation holdout" became "validation set".
+  - ED Fig. 1 now says "prespecified tests", "a single look" and "held-out data & prespecification".
+  - The ED Fig. 2 title was shortened to one concise headline.
+  - The Fig. 1f legend now cites Table 1, after the main tables were renumbered into citation order.
+- **Verbatim legends** in §2.1–2.5c were regenerated from the scripts' `LEG_TITLE` / `LEG`.
+- **No canvas number changed.** All fail-loud asserts pass. All eight figures were re-rendered, and every legend crop was inspected at full resolution.

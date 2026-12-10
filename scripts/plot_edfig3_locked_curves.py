@@ -4,7 +4,7 @@ Every curve is a locked test-set physical overlay on the symmetry-corrected (−
 dyad map; no development-set or validation-holdout curve is drawn. A black dashed line is the pointwise
 mean of each same-phase pair or group; the antiphase pair in track a carries no mean.
 
-Deterministic; reads only committed artifacts:
+Deterministic; reads only committed artefacts:
   results/audit3_vault_track1.json   (somatic signatures)
   results/audit3_vault_track2.json   (PFV, MLV integration)
   results/audit3_vault_track4.json   (UV CPD, plasma cfDNA donors, 1000 Genomes rare non-CpG)
@@ -132,7 +132,7 @@ LEG = [
     "c) SBS17a and SBS17b, whose causes remain uncertain, form near-identical inward-facing waves.",
     "d) Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) in A375 cells, UV melanoma mutations (SBS7a) "
     "and clock-like 5-methylcytosine deamination (SBS1) peak at the same positions.",
-    f"e) Foamy virus (PFV, {PFV['vault_a2_n']:,} in-window sites) and murine leukemia virus (MLV, "
+    f"e) Foamy virus (PFV, {PFV['vault_a2_n']:,} in-window sites) and murine leukaemia virus (MLV, "
     f"{ROW['MLV_K562_WT']['vault_a2_n']:,} sites) both integrate where the minor groove faces inward; only PFV "
     "adds the two tall spikes at ±36.5 bp where its intasome grips the nucleosome. These are cells-only curves; "
     "the paired naked-DNA control is in Fig. 3.",

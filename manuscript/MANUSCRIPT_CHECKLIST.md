@@ -49,6 +49,30 @@
     - Figs 1–4 sit on full-width pages at the next page break after their first citation. ED Figs 1–4 open the Extended Data section before Extended Data Note 1.
     - Tables 1–2 sit in Results.
     - A per-page content scan (decompressed PDF streams) finds zero blank or orphan pages. This scan caught and fixed four blank pages around the tallest figures, an orphaned "Supplementary Material" heading and an orphaned table note.
+  - **§2.4 house style (2026-12-10, on `eea7df5`):**
+    - **Draft:**
+      - Sentence-case title and headings.
+      - British spelling outside reference titles.
+      - `Fig. N` cross-references and `Methods 4.1`.
+      - Main tables renumbered into citation order: the ceilings table is now Table 1 and the test-set outcomes Table 2.
+      - Supplementary Tables renumbered and reordered by first citation; the old S5 is now S1.
+      - Table titles end in a full stop, and the three longest S-table titles were shortened.
+      - Raw result paths moved out of S1 into S6, now "repository traceability key".
+      - "Locked" split labels removed.
+      - References use `*Journal* **vol**` and `https://doi.org/` links.
+      - Extended Data Note 1 was tightened to 559 words. Every number was kept.
+    - **Build:**
+      - Titles, headings and captions keep their last two words together.
+      - DOIs and URLs break only after `/`, and paths only after `/` or `_`, never stranding a short tail.
+      - References use the template's `preprintrefs` environment.
+      - The `Extended Data` header uses `\fullpagefigurebanner` on the ED Fig. 1 page.
+      - Extended Data Note 1 and the Supplementary notes are set in `\small`, so the Note fits on one page.
+      - `\busyrowsep` is used on every table that wraps.
+      - A long, heavily wrapped portrait table turns landscape (S6).
+      - A two-pass compile records the page of every table row. Any table that would end with four or fewer rows alone on a page is split evenly instead (S3, S5).
+    - **Lint:** the §2.4 gate (i)–(viii) is wired in. All 14 oracle mutations were caught, including (vii) in both directions.
+    - **Output:** 37 pp., byte-identical on rebuild, no overfull boxes. A per-page scan (stream size and decoded text) finds no blank, stub or spill pages.
+    - **Visual page audit still PENDING:** no PDF rasteriser is installed, so the pages were checked by measurement and decoded text, not by eye. Figure PNGs were inspected directly.
   - **Template bugs worked around at build time (template file untouched):**
     - `amssymb` clashes with `unicode-math` (`\eth` already defined), so it is dropped;
     - Tectonic cannot resolve `Latin Modern Roman` by family name, so the same faces are loaded by file;

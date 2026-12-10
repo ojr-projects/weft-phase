@@ -1,9 +1,9 @@
-"""Extended Data Fig. 4 — Mechanistic contrasts, artifacts and negative controls (four wide tracks).
+"""Extended Data Fig. 4 — Mechanistic contrasts, artefacts and negative controls (four wide tracks).
 
 None of these curves comes from the locked test set; every track names its chromosome set on the canvas.
 A black dashed line is drawn only where two curves share a phase and come from the same chromosome set.
 
-Deterministic; reads only committed artifacts:
+Deterministic; reads only committed artefacts:
   results/sandbox_v05_track4_atlas.json   (development set: (6-4)PP, NHF1 CPD 0 h / 24 h, TOP2, SPO11)
   results/audit2_valdev_track4.json       (validation holdout: naked (6-4)PP recurrence)
   results/sandbox_v04_pioneer_tfs.json    (development set: transcription-factor bound / unbound curves)
@@ -77,11 +77,11 @@ rb = bu * u / np.mean(bu * u)
 xtf = S.T147 if len(bu) == 147 else S.T146
 
 # ---------------------------------------------------------------- tracks
-DEV, VAL = "development set (chromosomes 1, 3, 5 … 22)", "validation holdout"
+DEV, VAL = "development set (chromosomes 1, 3, 5 … 22)", "validation set"
 OUT_D, OUT_L = "#8F3B00", "#F0A15E"
 IN_D, IN_L = "#003F6B", "#6FB0DC"
 TRACKS = [
-    ("a", "Naked-DNA artifact: (6-4) photoproducts gain a 10.3-bp component without histones",
+    ("a", "Naked-DNA artefact: (6-4) photoproducts gain a 10.3-bp component without histones",
      "development set; dotted curve: validation set",
      [(curve(v5["plot_curves"], "UV_64PP_NakedDNA_GSE98025"), S.IN, 1.1, "-",
        f"naked DNA, development  R = {nk['R_nb_S1_mut']:.2f}, P ≤ 0.001"),

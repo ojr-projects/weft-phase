@@ -1,6 +1,6 @@
 """Figure 1 — Why single windows fail, how the map-free rank-12 estimator works, and calibration.
 
-Deterministic; reads only committed artifacts:
+Deterministic; reads only committed artefacts:
   results/sandbox_v02_single_window_theory.json
   results/cp1_g1b_claimB.json
   results/sandbox_v01_mc_null_calibration.json
@@ -134,7 +134,7 @@ LEG = [
     "arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS "
     "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases.",
     "f) This "
-    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 2).",
+    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 1).",
     f"g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the test set ({len(H2H) - 1} "
     "physical-overlay confirmations predicted blindly plus the sequence-level germline arm), scored by the "
     "conventional single-channel WW/SS template (lilac) and by rank-12 (purple) on exactly the same events and mask. "

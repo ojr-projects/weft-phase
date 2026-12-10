@@ -1,7 +1,7 @@
 """Figure 4 — Opposite-phase cancer mutagenesis, per-donor plasma cell-free DNA replication, and map-free
 germline periodicity invisible to somatic dyad maps.
 
-Deterministic; reads only committed artifacts:
+Deterministic; reads only committed artefacts:
   results/audit3_vault_track1.json, results/audit3_vault_track4.json, results/audit3_vault_summary.json
   results/sandbox_v06_kmer_mask_robustness.json   (development set)
   results/sandbox_v05c_germline_1kgp.json         (development set)
@@ -86,7 +86,7 @@ LEG = [
     "selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right columns: largest phase "
     "change across 3/5/7-mer conditioning, then the 10.3-bp amplitude at 7-mers divided by that at 3-mers "
     f"(physical overlay; {min(_ar):.2f}–{max(_ar):.2f}× for the eight periodic signatures; per-k values in "
-    "Supplementary Table S1). The two flat controls stay open throughout; homologous recombination "
+    "Supplementary Table S2). The two flat controls stay open throughout; homologous recombination "
     f"deficiency (SBS3) reaches P = {sbs3_k7['p_FWER_shift_200']:.3f} at 7-mers but fails selectivity "
     f"(R = {sbs3_k7['R_nb']:.2f}). SBS1 shows where rank-12 matters: WW/SS misses at M = 5 and 10 bp, rank-12 does "
     "not.",

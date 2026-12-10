@@ -1,7 +1,7 @@
 """Figure 2 — Shape-of-the-data panorama across four biological systems, cross-split / cross-species
 phase concordance, the discovery-to-confirmation funnel, and the transcription-factor self-periodicity trap.
 
-Deterministic; reads only committed artifacts:
+Deterministic; reads only committed artefacts:
   results/sandbox_v01_pancancer_atlas.json, results/sandbox_v03_retroviral_causal.json,
   results/sandbox_v04_pioneer_tfs.json, results/sandbox_v05_track4_atlas.json   (development set)
   results/audit2_valdev_summary.json                                           (validation holdout)

@@ -59,6 +59,8 @@ GRID = "#E6E6E6"
 FAIL = "#C62828"      # failed / retired markers (used sparingly)
 AMBER = "#E69F00"     # withdrawn / narrowed (governance figure only)
 GREEN = "#009E73"     # passed (governance figure only)
+RULE = "#BDBDBD"      # legend hairline separator (0.45 pt)
+RULE_GAP = 2 * (1.0 / 25.4)  # hairline sits 2 mm above the legend title
 
 T147 = np.arange(-73.0, 74.0, 1.0)
 T146 = np.arange(-72.5, 73.0, 1.0)
@@ -104,7 +106,7 @@ def load(name: str) -> dict:
     p = RES / name if not name.startswith("/") else Path(name)
     if not p.exists():
         p = REPO / name
-    assert p.exists(), f"missing committed artifact: {name}"
+    assert p.exists(), f"missing committed artefact: {name}"
     return json.loads(p.read_text())
 
 
@@ -141,23 +143,77 @@ def fig_panel_letter(fig, x: float, y: float, letter: str, title: str | None = N
 
 # --- baked-in explanatory legend -------------------------------------------
 
+_OPS = {"=", "≤", "≥", "<", ">", "×", "±", "→", "≈", "~", "−", "+", "÷", "vs."}
+_UNITS = {"bp", "kb", "Mb", "nt", "h", "%", "°", "mm", "events", "draws"}
+_NUM_END = re.compile(r"[\d.,%°)⁰¹²³⁴⁵⁶⁷⁸⁹⁻]$")
+
+
+def _atoms(para: str) -> list[str]:
+    """Split a paragraph into unbreakable atoms: words, with relations / operators glued to both
+    neighbours ('p ≤ 0.001', '2.1 × 10⁻⁵', 'M = 5') and a unit glued to its number ('10.3 bp')."""
+    out: list[str] = []
+    glue_next = False
+    for w in para.split(" "):
+        if not w:
+            continue
+        if out and (glue_next or w in _OPS or (w in _UNITS and _NUM_END.search(out[-1]))):
+            out[-1] += " " + w
+        else:
+            out.append(w)
+        glue_next = w in _OPS
+    return out
+
+
 def _wrap_px(fig, text: str, width_px: float, size: float, weight: str = "normal") -> list[str]:
-    """Greedy word wrap measured with the real renderer (no guessed char widths)."""
+    """Balanced (Knuth-Plass-style) word wrap measured with the real renderer.
+
+    Dynamic programming over break points minimises: a fixed cost per line (so the line count stays
+    minimal), squared raggedness of every non-final line, and a heavy penalty for a runt final line
+    (shorter than 25 % of the measure, or at most two short words totalling < 14 characters).
+    Relations, operators and number-unit pairs are atomic (see ``_atoms``)."""
     r = fig.canvas.get_renderer()
     probe = fig.text(0, 0, "", fontsize=size, fontweight=weight)
+
+    def width(t: str) -> float:
+        probe.set_text(t)
+        return probe.get_window_extent(r).width
+
     lines: list[str] = []
     for para in text.split("\n"):
-        words = para.split(" ")
-        cur = ""
-        for w in words:
-            trial = w if not cur else cur + " " + w
-            probe.set_text(trial)
-            if probe.get_window_extent(r).width <= width_px or not cur:
-                cur = trial
-            else:
-                lines.append(cur)
-                cur = w
-        lines.append(cur)
+        atoms = _atoms(para) or [""]
+        n = len(atoms)
+        # measured widths of every candidate line atoms[i:j] (paragraphs are short: O(n^2) probes)
+        cache: dict[tuple[int, int], float] = {}
+
+        def lw(i: int, j: int) -> float:
+            if (i, j) not in cache:
+                cache[(i, j)] = width(" ".join(atoms[i:j]))
+            return cache[(i, j)]
+
+        best = [0.0] + [float("inf")] * n
+        prev = [0] * (n + 1)
+        for j in range(1, n + 1):
+            for i in range(j - 1, -1, -1):
+                w = lw(i, j)
+                if w > width_px and j - i > 1:
+                    break  # longer spans only get wider
+                last = j == n
+                cost = 10.0
+                if w > width_px:
+                    cost += 1e6  # a single atom wider than the measure: unavoidable overflow
+                elif not last:
+                    cost += 6.0 * ((width_px - w) / width_px) ** 2
+                elif i > 0:
+                    words = " ".join(atoms[i:j]).split(" ")
+                    if w < 0.25 * width_px or (len(words) <= 2 and len(" ".join(words)) < 14):
+                        cost += 1000.0
+                if best[i] + cost < best[j]:
+                    best[j], prev[j] = best[i] + cost, i
+        cuts, j = [], n
+        while j > 0:
+            cuts.append((prev[j], j))
+            j = prev[j]
+        lines += [" ".join(atoms[i:j]) for i, j in reversed(cuts)]
     probe.remove()
     return lines
 
@@ -171,15 +227,23 @@ def _legend_layout(fig, title: str, body: list[str], width_px: float, size: floa
     hanging indent. Returns [(dx_px, text, bold), ...] rows grouped per paragraph."""
     r = fig.canvas.get_renderer()
     paras = [[(0.0, ln, True) for ln in _wrap_px(fig, title, width_px, size, "bold")]]
+    # one hanging indent for the whole legend: measured_width(widest label + two spaces), so the text of every
+    # panel -- first line and continuation lines alike -- starts on a single crisp vertical gutter
+    ind = 0.0
+    for para in body:
+        m = _PANEL_RE.match(para)
+        if m:
+            assert para[len(m.group(1))] == " " and para[len(m.group(1)) + 1] != " ", \
+                f"exactly one space after the panel label: {para[:20]!r}"
+            probe = fig.text(0, 0, m.group(1) + "  ", fontsize=size, fontweight="bold")
+            ind = max(ind, probe.get_window_extent(r).width)
+            probe.remove()
     for para in body:
         m = _PANEL_RE.match(para)
         if not m:
             paras.append([(0.0, ln, False) for ln in _wrap_px(fig, para, width_px, size)])
             continue
         lab, rest = m.group(1), m.group(2)
-        probe = fig.text(0, 0, lab + "  ", fontsize=size, fontweight="bold")
-        ind = probe.get_window_extent(r).width
-        probe.remove()
         rows = [(0.0, lab, True)]
         lines = _wrap_px(fig, rest, width_px - ind, size)
         rows.append((ind, lines[0], False))
@@ -210,14 +274,19 @@ def legend_block(fig, title: str, body: list[str], top_in: float, left_in: float
                  right_in: float = 5 * MM, size: float = AX, line_h: float = 1.25) -> float:
     """Draw the canonical baked-in legend (MANUSCRIPT_PROTOCOL §2.3) below the panels.
 
-    Line 1: bold ``Fig. N | Title.``; optional 1–2 sentence overview; then each panel on its
-    own line opening with a bold ``a)``. ``top_in`` is the distance (inches) from the figure
+    A light-grey hairline 2 mm above line 1; line 1: bold ``Fig. N | Title.``; optional 1–2
+    sentence overview; then each panel on its own line opening with a bold ``a)`` and a hanging
+    indent of measured_width(label + two spaces), so every line of panel text shares one gutter. ``top_in`` is the distance (inches) from the figure
     bottom at which the block starts. Returns the block height in inches.
     """
     W, H = fig.get_size_inches()
     width_px = (W - left_in - right_in) * fig.dpi
     lh = size * line_h / 72.0
     paras = _legend_layout(fig, title, body, width_px, size)
+    # subtle light-grey hairline across the legend measure, ~2 mm above the title (§2.4 item 1)
+    fig.add_artist(plt.Line2D([left_in / W, 1 - right_in / W], [top_in / H, top_in / H],
+                              transform=fig.transFigure, color=RULE, lw=0.45, solid_capstyle="butt"))
+    top_in -= RULE_GAP
     last = 0.0
     for dy, dx, t, b in _legend_walk(paras, lh):
         if t is None:
@@ -225,7 +294,7 @@ def legend_block(fig, title: str, body: list[str], top_in: float, left_in: float
             break
         fig.text((left_in + dx / fig.dpi) / W, (top_in - dy) / H, t, fontsize=size,
                  fontweight="bold" if b else "normal", va="top", ha="left")
-    return last
+    return last + RULE_GAP
 
 
 def legend_height(title: str, body: list[str], width_in: float = FIG_W, size: float = AX,
@@ -239,7 +308,7 @@ def legend_height(title: str, body: list[str], width_in: float = FIG_W, size: fl
         if t is None:
             h = dy
     plt.close(f)
-    return h + 0.05
+    return h + RULE_GAP + 0.05
 
 
 def save(fig, stem: str) -> None:

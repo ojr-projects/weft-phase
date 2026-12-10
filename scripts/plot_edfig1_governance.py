@@ -87,7 +87,7 @@ n_word = sum(s["tag"] == "WORDING" for s in steers.values())
 
 # steer kind: our own grouping (the only hand-made classification in this figure)
 KINDS = {
-    "held": ("held-out data & pre-registration", "#0072B2"),
+    "held": ("held-out data & prespecification", "#0072B2"),
     "stat": ("statistical inference", "#56B4E9"),
     "ctrl": ("controls & nulls", "#009E73"),
     "prov": ("provenance & safeguards", "#E69F00"),
@@ -190,14 +190,14 @@ LEG = [
     "implementer (Gemini Neon) under the direction of the human investigator; every audit was by a separate model "
     "family (Claude Fable) that read code and results but never edited them.",
     "a) Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to "
-    "confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its pre-registered tests "
-    "(filled = passed, open red = failed); every locked-test-set test passed and there was no post-unblinding code "
+    "confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its prespecified tests "
+    "(filled = passed, open red = failed); every test-set test passed and there was no post-unblinding code "
     "change.",
     "b) Stages, audits and steers. The spine runs from scope review and checkpoints (CP0, CP1) before any biology, "
     f"through open exploration on the development set (DEV, {nchr['DEV']} human chromosomes, {frac['DEV']:.2f}% of "
-    "autosomal sequence), an external read-only audit (AUDIT 1) that had to say GO before the validation holdout "
-    f"could be opened, one locked look at the validation holdout (VAL_DEV, {nchr['VAL_DEV']} chromosomes, "
-    f"{frac['VAL_DEV']:.2f}%), hardening of the run safeguards and one locked look at the final test set "
+    "autosomal sequence), an external read-only audit (AUDIT 1) that had to say GO before the validation set "
+    f"could be opened, a single look at the validation set (VAL_DEV, {nchr['VAL_DEV']} chromosomes, "
+    f"{frac['VAL_DEV']:.2f}%), hardening of the run safeguards and a single look at the final test set "
     f"(VAULT_FINAL, {nchr['VAULT_FINAL']} chromosomes, {frac['VAULT_FINAL']:.2f}%), to packaging and manuscript. "
     f"Circles are the {len(passes)} audit passes (vermilion = NO-GO, black = GO, ringed = conditional GO); the "
     f"small squares under each are the auditor's numbered requests ('steers', {len(steers)} in total: {n_block} "
@@ -226,7 +226,7 @@ COLS = [  # (x0, x1, title, subtitle)
     (12.5, 25.5, "CP0 / CP1", "splits, oracles, smoke test"),
     (25.5, 44.5, "SANDBOX", "open climbing on DEV"),
     (44.5, 56.5, "AUDIT 1", "GO needed for VAL_DEV"),
-    (56.5, 66.0, "VAL_DEV", "one locked look"),
+    (56.5, 66.0, "VAL_DEV", "a single look"),
     (66.0, 77.0, "HARDENING", "refusing safeguards"),
     (77.0, 86.0, "VAULT_FINAL", "one look, then spent"),
     (86.0, 100.0, "RELEASE", "package, manuscript"),
@@ -366,7 +366,7 @@ ax.text(TR_BR[3] + 2.6, ARM_Y[3] + 0.3, TR_LBL[3] + f" ({s26['n_a2_hits']}/20 on
 ledger(57.3, ARM_Y[3], TRK[3], per=7)
 x_mark(64.0, ARM_Y[3], S.FAIL)
 ax.text(64.8, ARM_Y[3], "retired", fontsize=S.SMALL - 2.0, va="center", color=S.FAIL)
-ax.text(57.3, ARM_Y["claimB"] - 0.4, "pre-registered tests", fontsize=S.SMALL - 1.8, ha="left", color="#555555")
+ax.text(57.3, ARM_Y["claimB"] - 0.4, "prespecified tests", fontsize=S.SMALL - 1.8, ha="left", color="#555555")
 ax.text(78.0, ARM_Y["claimB"] - 0.4, "four separate tallies", fontsize=S.SMALL - 1.8, ha="left", color="#555555")
 ax.text(78.0, ARM_Y["claimB"] - 2.0, f"{a3['tier1_pass_count']} · {a3['tier2_a2_pass_count']} + docking · 1/1 · "
         f"{a3['ojr_extension_cfdna_extra_pass_count']}", fontsize=S.SMALL - 2.0, ha="left", color="#555555")

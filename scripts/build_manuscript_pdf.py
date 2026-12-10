@@ -111,18 +111,31 @@ def esc(s: str) -> str:
 DOI_RE = re.compile(r"doi:(10\.\S+[^\s.,;])")
 
 
+def url_out(u: str) -> str:
+    """A clickable URL that may break only after a '/' (each segment is an unbreakable box), so a DOI or link
+    never strands a few trailing characters ('14', '.004') on a line of their own (§2.4 item 3)."""
+    segs = re.findall(r"[^/]*/+|[^/]+$", u.removeprefix("https://"))
+    segs[0] = "https://" + segs[0]
+    if len(segs) > 1 and len(segs[-1]) <= 6:  # a short final segment stays with its predecessor
+        segs[-2:] = [segs[-2] + segs[-1]]
+    if u.startswith("https://doi.org/") and len(segs) > 2:
+        segs[:2] = [segs[0] + segs[1]]  # 'https://doi.org/10.xxxx/' is one unit
+    boxes = r"\allowbreak ".join(r"\mbox{\nolinkurl{" + x + "}}" for x in segs)
+    return r"\href{" + u.replace("%", r"\%").replace("#", r"\#") + "}{" + boxes + "}"
+
+
 def text_out(s: str) -> str:
     if DOI_RE.search(s):
         parts, pos = [], 0
         for m in DOI_RE.finditer(s):
             parts.append(text_out(s[pos:m.start()]))
-            parts.append(r"\href{https://doi.org/" + m.group(1) + r"}{doi:\nolinkurl{" + m.group(1) + "}}")
+            parts.append(url_out("https://doi.org/" + m.group(1)))
             pos = m.end()
         return "".join(parts) + text_out(s[pos:])
     out, pos = [], 0
     for m in URL_RE.finditer(s):
         out.append(esc(s[pos:m.start()]))
-        out.append(r"\url{" + m.group(0) + "}")
+        out.append(url_out(m.group(0)))
         pos = m.end()
     out.append(esc(s[pos:]))
     return restore_math("".join(out))
@@ -135,14 +148,35 @@ def is_literal_code(c: str) -> bool:
 
 def code_out(c: str) -> str:
     if is_literal_code(c):
-        return r"\nolinkurl{" + c.replace("{", "").replace("}", "") + "}"
+        c = c.replace("{", "").replace("}", "")
+        if re.fullmatch(r"[0-9a-f]{7,64}", c):
+            return r"\nolinkurl{" + c + "}"  # a hash may break anywhere
+        # a path or identifier breaks only after '/' or '_', so '.json' / '.tsv' never wrap alone
+        segs = re.findall(r"[^/_]*[/_]+|[^/_]+$", c)
+        if len(segs) > 1 and len(segs[-1]) <= 6:
+            segs[-2:] = [segs[-2] + segs[-1]]
+        return r"\allowbreak ".join(r"\mbox{\nolinkurl{" + x + "}}" for x in segs)
     return text_out(c)  # internal label: body typeface (§2.2 rule 2)
+
+
+def tie_last_words(children) -> None:
+    """Bind the final two words of a title / heading / table caption with a no-break space, so no single word
+    is ever left alone on its last line (§2.4 item 3); a final word of >= 12 characters is long enough alone."""
+    words = "".join(c.content for c in children if c.type in ("text", "code_inline")).split()
+    if len(words) < 3 or len(words[-1]) >= 12:
+        return
+    for c in reversed(children):
+        if c.type == "text" and " " in c.content.rstrip():
+            body = c.content.rstrip()
+            k = body.rindex(" ")
+            c.content = body[:k] + "\u00a0" + body[k + 1:] + c.content[len(body):]
+            return
 
 
 def inline(children, ctx: str = "body") -> str:
     """ctx: body | heading | table | abstract.  Returns LaTeX."""
     out: list[str] = []
-    bold_ok = ctx in ("heading", "table", "abstract")
+    bold_ok = ctx in ("heading", "table", "abstract", "refs")
     first = True
     for t in children:
         if t.type == "text":
@@ -307,7 +341,23 @@ def bind_relations(rows) -> None:
                     t.content = BIND_RE.sub(lambda m: (m.group(1) and "\u00a0") + m.group(2) + "\u00a0", t.content)
 
 
+TABLE_LOG: list[dict] = []  # one entry per rendered table, checked by lint item (vii)
+TABLE_SEQ = [0]  # table number in document order (reset before the output pass)
+TABLE_BREAKS: dict[int, int] = {}  # table number -> body row that starts a new page (from the first compile)
+ARRAY_STRETCH = [1.15]  # 1.05 inside the Supplementary material: denser tables, no 2-4-row tail pages
+
+
 def render_table(rows, aligns, landscape: bool) -> str:
+    """Render one Markdown table as a longtable (cell text is restored afterwards: rendering is side-effect free)."""
+    saved = [(t, t.content) for r in rows for c in r for t in c]
+    try:
+        return _render_table(rows, aligns, landscape)
+    finally:
+        for t, txt in saved:
+            t.content = txt
+
+
+def _render_table(rows, aligns, landscape: bool) -> str:
     ncol = len(aligns)
     width_pt = (249.0 if landscape else 162.0) / 0.3528
     tabsep = 3.0
@@ -438,17 +488,26 @@ def render_table(rows, aligns, landscape: bool) -> str:
         frac = (w[j] * pt * SAFETY + PAD_PT + 2 * tabsep) / width_pt
         just = {"right": r"\raggedleft", "center": r"\centering"}.get(a, r"\raggedright")
         spec.append(rf">{{{just}\arraybackslash}}p{{\dimexpr {frac:.4f}\linewidth-2\tabcolsep\relax}}")
-    lines = [size, rf"\setlength{{\tabcolsep}}{{{tabsep:g}pt}}\renewcommand{{\arraystretch}}{{1.15}}",
+    lines = [size, rf"\setlength{{\tabcolsep}}{{{tabsep:g}pt}}\renewcommand{{\arraystretch}}{{{ARRAY_STRETCH[0]:g}}}",
              r"\begin{longtable}{@{}" + "".join(spec) + "@{}}", r"\toprule"]
     head = " & ".join(r"\textbf{" + inline(c, "table") + "}" for c in rows[0]) + r" \\"
     lines += [head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
               r"\bottomrule", r"\endlastfoot"]
-    sep = r"\arrayrulecolor{black!22}\specialrule{0.3pt}{0.6pt}{0.6pt}\arrayrulecolor{black}"
+    sep = r"\busyrowsep"  # template macro: thin black!22 0.3-pt rule
+    TABLE_SEQ[0] += 1
+    tid = TABLE_SEQ[0]
     for n, r in enumerate(rows[1:]):
-        if ruled and n:
+        if n and n == TABLE_BREAKS.get(tid):
+            lines.append(r"\newpage")  # balanced split: no 2-4-row tail page (second compile pass)
+        elif ruled and n:
             lines.append(sep)
-        lines.append(" & ".join(inline(c, "table") for c in r) + r" \\")
+        cells_tex = [inline(c, "table") for c in r]
+        cells_tex[0] = rf"\rowmark{{{tid}}}{{{n}}}" + cells_tex[0]
+        lines.append(" & ".join(cells_tex) + r" \\")
     lines += [r"\end{longtable}", r"\normalsize"]
+    TABLE_LOG.append(dict(rows=len(rows) - 1, max_body_lines=max(body_lines), seps=sum(x == sep for x in lines),
+                          broken=r"\newpage" in lines,
+                          height_pt=sum(body_lines) * pt * 1.15 * 1.2 + (len(rows) - 2) * 1.5 * ruled))
     return "\n".join(lines)
 
 
@@ -480,10 +539,10 @@ TEMPLATE_FIXES = {r"\usepackage{amsmath,amssymb}": r"\usepackage{amsmath}"}
 
 # typesetting-only additions appended after the canonical template (no change to its fonts, margins or links)
 PREAMBLE_EXTRA = r"""
+\makeatletter\newcommand{\rowmark}[2]{\write\@auxout{\string\rowpage{#1}{#2}{\thepage}}}\makeatother
+\newcommand{\rowpage}[3]{}
 \AtBeginDocument{\renewcommand{\mathbf}{\symbfup}\renewcommand{\boldsymbol}{\symbfit}}
 \usepackage{afterpage}
-\usepackage{colortbl}
-\usepackage[hyphens]{xurl}
 \setlength{\emergencystretch}{4em}\tolerance=1500
 \setlength{\LTpre}{4pt}\setlength{\LTpost}{6pt}
 \hypersetup{bookmarksnumbered=false,pdfproducer={}}
@@ -551,7 +610,7 @@ def lint(raw: str) -> list[str]:
     for pat in RESULTS_FORBIDDEN:
         for m in re.finditer(pat, res_prose, re.I):
             errs.append(f"(iii+) process token /{pat}/ in Results: ...{res_prose[max(0, m.start() - 40):m.end() + 20]}...")
-    body = section(raw, "## Abstract", "\n## Code and Data Availability")
+    body = section(raw, "## Abstract", "\n## Code and data availability")
     body = re.sub(r"```.*?```", "", body, flags=re.S)
     prose = [ln for ln in body.splitlines() if ln.strip() and not ln.startswith(("|", "#"))]
     for ln in prose:
@@ -563,11 +622,102 @@ def lint(raw: str) -> list[str]:
     if re.search(r"^#+\s*Figure (Captions|Legends)", raw, re.M | re.I):
         errs.append("(vi) duplicate Figure Captions / Legends section")
     order = ["## Abstract", "## 1. Introduction", "## 2. Results", "## 3. Discussion", "## 4. Methods",
-             "## Code and Data Availability", "## References", "## Extended Data", "## Supplementary Material"]
+             "## Code and data availability", "## References", "## Extended Data", "## Supplementary material"]
     pos = [raw.find(h + "\n") for h in order]
     if -1 in pos or pos != sorted(pos):
         errs.append(f"(order) section order must be {order}")
+    return errs + lint_24(raw)
+
+
+US_SPELLINGS = re.compile(
+    r"\b(tumors?|colors?|colored|analyz\w*|modeling|modeled|localiz\w*|artifacts?|favor(s|ed|ing)?|"
+    r"neighbor\w*|generaliz\w*|regulariz\w*|characteriz\w*|standardiz\w*|normaliz\w*|centered|centering|"
+    r"deproteiniz\w*|stabiliz\w*|catalog|visualiz\w*|minimiz\w*|maximiz\w*|optimiz\w*|summariz\w*|"
+    r"behavior\w*|labeled|labeling|leukemi\w*|gray)\b", re.I)
+PROTECT_RE = re.compile(r"```.*?```|\$\$.*?\$\$|`[^`\n]*`|\$[^$\n]*\$|https?://\S+", re.S)
+MPL_STRINGS = re.compile(r"^(center|center left|center right|upper center|lower center|center_baseline|"
+                         r"[\w.]*color|gray|grey)$")  # option values and rcParams keys, not drawn text
+
+
+def unprotected(text: str) -> str:
+    """Prose with code spans/blocks, inline and display math and URLs blanked out."""
+    return PROTECT_RE.sub(lambda m: " " * len(m.group(0)) if "\n" not in m.group(0) else "\n" * m.group(0).count("\n"),
+                          text)
+
+
+def figure_text_strings(path: Path) -> list[tuple[int, str]]:
+    """String literals of a plotting script (the text it can draw), minus bare matplotlib option values."""
+    import io
+    import tokenize
+    out = []
+    for tok in tokenize.generate_tokens(io.StringIO(path.read_text()).readline):
+        if tok.type == tokenize.STRING or tok.type == getattr(tokenize, "FSTRING_MIDDLE", -1):
+            body = re.sub(r"^[rbfuRBFU]*(\"\"\"|'\'\'|\"|')|(\"\"\"|'\'\'|\"|')$", "", tok.string)
+            if not MPL_STRINGS.match(body.strip()):
+                out.append((tok.start[0], body))
+    return out
+
+
+def lint_24(raw: str) -> list[str]:
+    """§2.4 item 8 pre-typeset assertions (i)-(viii); (vii) is asserted on the rendered tables after the build."""
+    errs = []
+    refs = section(raw, "## References", "\n## Extended Data")
+    avail = section(raw, "## Code and data availability", "\n## References")
+    if "https://github.com/ojr-projects/weft-phase" not in avail:
+        errs.append("(i) Code and data availability lacks https://github.com/ojr-projects/weft-phase")
+    nonref = raw.replace(refs, "\n" * refs.count("\n"))
+    prose = unprotected(nonref)
+    for ln_no, ln in enumerate(prose.splitlines(), 1):
+        if re.search(r"(?<![\w.])\d+(\.\d+)?e[-+]?\d+\b", ln):
+            errs.append(f"(ii) computer e-notation, line {ln_no}: {ln.strip()[:80]}")
+        if "_" in ln:
+            errs.append(f"(iii) raw underscore outside code/math/URL, line {ln_no}: {ln.strip()[:80]}")
+        for m in US_SPELLINGS.finditer(ln):
+            errs.append(f"(viii) US spelling '{m.group(0)}', draft line {ln_no}")
+    # (iv) tables: headings numbered 1..k in order, and first citations in the same order
+    for prefix, pat in (("Table", r"(?<!Supplementary )Table (\d+)\b"), ("Supplementary Table", r"Supplementary Tables? S(\d+)\b")):
+        heads = [int(x) for x in re.findall(rf"(?m)^### {prefix} S?(\d+) \| ", raw)]
+        if heads != list(range(1, len(heads) + 1)):
+            errs.append(f"(iv) {prefix} headings out of order: {heads}")
+        first = []
+        for m in re.finditer(pat, re.sub(rf"(?m)^### {prefix} .*$", "", raw)):
+            if int(m.group(1)) not in first:
+                first.append(int(m.group(1)))
+        if first != sorted(first):
+            errs.append(f"(iv) {prefix}s first cited out of order: {first}")
+        for h in re.findall(rf"(?m)^### {prefix} S?\d+ \| (.*)$", raw):
+            if not h.endswith("."):
+                errs.append(f"(iv) {prefix} title lacks its trailing period: {h[:60]}")
+    if not re.search(r"(?m)^### Extended Data Note 1 \| \S", raw):
+        errs.append("(v) need an 'Extended Data Note 1 | Title' heading")
+    entries = re.findall(r"(?m)^- (.*)$", refs)
+    for k, e in enumerate(entries, 1):
+        if not e.startswith(f"[{k}] "):
+            errs.append(f"(vi) reference {k} must open with [{k}]: {e[:50]}")
+        if "https://doi.org/10." not in e or "doi:" in e:
+            errs.append(f"(vi) reference {k} needs an https://doi.org/ link: {e[:50]}")
+        if not re.search(r"\*[^*]+\* \*\*[^*]+\*\*", e):
+            errs.append(f"(vi) reference {k} needs '*Journal* **vol**': {e[:50]}")
+    if not entries:
+        errs.append("(vi) no references found")
+    for f in sorted((REPO / "scripts").glob("plot_*.py")) + [REPO / "scripts" / "figstyle_phase.py"]:
+        for line, txt in figure_text_strings(f):
+            for m in US_SPELLINGS.finditer(txt):
+                errs.append(f"(viii) US spelling '{m.group(0)}' in figure text {f.name}:{line}")
     return errs
+
+
+def wants_landscape(b: dict) -> bool:
+    """Rotate wide tables (>= LANDSCAPE_MIN_COLS columns), and long portrait tables whose rows wrap so much that a
+    rotated page sets them in under 60 % of the height (keeps a dense table on one page, no 1-2-row tail page)."""
+    if b["ncol"] >= LANDSCAPE_MIN_COLS:
+        return True
+    n = len(TABLE_LOG)
+    render_table(b["rows"], b["aligns"], False)
+    render_table(b["rows"], b["aligns"], True)
+    port, land = TABLE_LOG[n]["height_pt"], TABLE_LOG[n + 1]["height_pt"]
+    del TABLE_LOG[n:]
+    return port > 0.55 * 249 / 0.3528 and land < 0.6 * port
 
 
 def build_tex() -> str:
@@ -575,9 +725,12 @@ def build_tex() -> str:
     errs = lint(raw)
     if errs:
         sys.stderr.write("\n".join("lint: " + e for e in errs) + "\n")
-        raise SystemExit(f"§2.3 pre-typeset lint gate failed ({len(errs)} issue(s))")
-    print("lint: §2.3 gate passed (author/date, abstract structure and length, process tokens, backticks, bold, "
-          "captions, section order)")
+        raise SystemExit(f"§2.3/§2.4 pre-typeset lint gate failed ({len(errs)} issue(s))")
+    print("lint: §2.3 gate passed (author/date, abstract, process tokens, backticks, bold, captions, section order); "
+          "§2.4 gate passed (GitHub URL, no e-notation, no raw underscores, table order and titles, Extended Data "
+          "Note 1 |, [n] references with https://doi.org/, British spelling in draft and figure text)")
+    TABLE_LOG.clear()
+    ARRAY_STRETCH[0] = 1.15
     md = MarkdownIt("commonmark", {"typographer": True}).enable(["table", "smartquotes"])
     toks = md.parse(protect_math(raw))
 
@@ -586,11 +739,13 @@ def build_tex() -> str:
     list_stack: list[str] = []
     in_refs = False
     item_first_inline = False
+    n_ref = 0
     while i < len(toks):
         t = toks[i]
         if t.type == "heading_open":
             lvl = int(t.tag[1])
             inl = toks[i + 1]
+            tie_last_words(inl.children)
             txt = inline(inl.children, "heading")
             plain = "".join(c.content for c in inl.children)
             in_refs = plain.strip().endswith("References")
@@ -604,6 +759,13 @@ def build_tex() -> str:
                 blocks.append(dict(kind="para", tex=r"\[" + MATH[int(content[6:10])] + r"\]", plain=""))
             else:
                 ctx = "abstract" if re.match(r"\*\*(Motivation|Results|Conclusion):\*\*", content) else "body"
+                if list_stack and list_stack[-1] == "refs":
+                    n_ref += 1
+                    first = inl.children[0]
+                    assert first.type == "text" and first.content.startswith(f"[{n_ref}] "), \
+                        f"reference {n_ref} must open with [{n_ref}]: {content[:60]}"
+                    first.content = first.content[len(f"[{n_ref}] "):]  # the environment prints [n]
+                    ctx = "refs"
                 tex = inline(inl.children, ctx)
                 if list_stack and item_first_inline and content.startswith("**"):
                     pass  # bold run-in label of a list item was converted to italic by inline()
@@ -614,7 +776,7 @@ def build_tex() -> str:
         if t.type in ("bullet_list_open", "ordered_list_open"):
             env = "itemize" if t.type == "bullet_list_open" else "enumerate"
             if in_refs and env == "itemize":
-                blocks.append(dict(kind="raw", tex=r"\begingroup\small\setlength{\parskip}{2pt}"))
+                blocks.append(dict(kind="raw", tex=r"\begin{preprintrefs}"))
                 list_stack.append("refs")
             else:
                 blocks.append(dict(kind="raw", tex=rf"\begin{{{env}}}"))
@@ -623,12 +785,11 @@ def build_tex() -> str:
             continue
         if t.type in ("bullet_list_close", "ordered_list_close"):
             env = list_stack.pop()
-            blocks.append(dict(kind="raw", tex=r"\par\endgroup" if env == "refs" else rf"\end{{{env}}}"))
+            blocks.append(dict(kind="raw", tex=r"\end{preprintrefs}" if env == "refs" else rf"\end{{{env}}}"))
             i += 1
             continue
         if t.type == "list_item_open":
-            blocks.append(dict(kind="raw", tex=r"\par\hangindent=1.5em\hangafter=1\noindent"
-                               if list_stack and list_stack[-1] == "refs" else r"\item"))
+            blocks.append(dict(kind="raw", tex=r"\item"))
             item_first_inline = True
             i += 1
             continue
@@ -671,7 +832,7 @@ def build_tex() -> str:
     absorb = False
     while k < len(emitted):
         b = emitted[k]
-        if b["kind"] == "table" and b["ncol"] >= LANDSCAPE_MIN_COLS:
+        if b["kind"] == "table" and wants_landscape(b):
             # pull back preceding heading(s) + caption paragraphs into the landscape page, climbing through every
             # enclosing heading that has no text of its own (e.g. "Supplementary Material" > "Table S1" > "Part A")
             grab = []
@@ -707,8 +868,10 @@ def build_tex() -> str:
             return render_table(b["rows"], b["aligns"], landscape)
         raise AssertionError(b)
 
+    TABLE_SEQ[0] = 0  # landscape probes above rendered tables too: number only the tables actually emitted
     fig_re = {n: re.compile(rf"(?<!Data )(?<!Supplementary )(Figure|Fig\.)\s*{n}(?![0-9])") for n in MAIN_FIGS}
     in_results = False
+    small_open = False
     ed_done = False
     front = False
     front_lines: list[dict] = []
@@ -726,18 +889,34 @@ def build_tex() -> str:
             out.append(r"\preprinttitleblock{" + title["tex"] + "}{" + front_lines[1]["tex"] + "}")
             front = False
         if b["kind"] == "heading" and b["level"] == 2:
+            if small_open:
+                out.append(r"\endgroup")
+                small_open = False
             in_results = in_results or b["plain"].startswith("2. Results")
             in_results = in_results and not b["plain"].startswith("3. Discussion")
-            if b["plain"].startswith(("References", "Supplementary Material")):
+            if b["plain"].startswith(("References", "Supplementary material")):
                 out.append(r"\clearpage")
+            if b["plain"].startswith("Supplementary material"):
+                ARRAY_STRETCH[0] = 1.05
+                out.append(r"\begingroup\small")  # notes beside the tables, closed at the end of the document
+                small_open = True
             if b["plain"] == "Extended Data" and not ed_done:
                 # no stand-alone heading page: the section bookmark sits on the first Extended Data figure page,
                 # and each figure carries its own "Extended Data Fig. N |" title in its baked-in legend
                 for n, stem in ED_FIGS.items():
-                    extra = r"\addcontentsline{toc}{section}{Extended Data}" if n == min(ED_FIGS) else ""
-                    out.append(fig_block(stem, f"Extended Data Fig. {n}", defer=False, toc_extra=extra))
+                    if n == min(ED_FIGS):
+                        # the "Extended Data" header sits atop the first figure's page (template banner macro)
+                        anchor = (r"\phantomsection\addcontentsline{toc}{section}{Extended Data}"
+                                  rf"\addcontentsline{{toc}}{{subsection}}{{Extended Data Fig. {n}}}")
+                        assert (FIG / f"{stem}.pdf").exists()
+                        out.append(rf"\fullpagefigurebanner{{{anchor}Extended Data}}{{{FIG / (stem + '.pdf')}}}")
+                    else:
+                        out.append(fig_block(stem, f"Extended Data Fig. {n}", defer=False))
                 ed_done = True
                 continue
+        if b["kind"] == "heading" and b["plain"].startswith("Extended Data Note 1"):
+            out.append(r"\begingroup\small")  # closed at the next level-2 heading
+            small_open = True
         if b["kind"] == "landscape":
             out.append(r"\begin{landscape}")
             out.extend(block_tex(x, landscape=True) for x in b["inner"])
@@ -754,12 +933,21 @@ def build_tex() -> str:
                     break
                 out.append(fig_block(stem, f"Figure {n}", defer=True))
                 placed.add(n)
+    if small_open:
+        out.append(r"\endgroup")
     assert placed == set(MAIN_FIGS), f"main figures never cited in Results: {set(MAIN_FIGS) - placed}"
     assert ed_done, "Extended Data figures not placed"
     assert title is not None
     body = "\n\n".join(out)
     tex = preamble(title["plain"]) + body + "\n\\end{document}\n"
     assert "QMATH" not in tex, "unrestored math placeholder"
+    # §2.4 lint (vii): every table whose body wraps carries \busyrowsep between all body rows; no other does
+    for t in TABLE_LOG:
+        want = t["rows"] - 1 if t["max_body_lines"] > 1 else 0
+        want -= bool(want) and t.get("broken", False)
+        assert t["seps"] == want, f"(vii) busy-table rules: {t} (expected {want} separators)"
+    print(f"lint: §2.4 (vii) busy-table rules verified on {len(TABLE_LOG)} tables "
+          f"({sum(t['seps'] > 0 for t in TABLE_LOG)} ruled)")
     return tex
 
 
@@ -770,23 +958,51 @@ def find_tectonic() -> str:
     raise SystemExit("tectonic not found (set TECTONIC=/path/to/tectonic)")
 
 
+def balanced_breaks(aux: str) -> dict[int, int]:
+    """From \\rowpage{table}{row}{page} records: for each table whose final page carries <= 4 body rows, the row
+    at which to start a new page so that its last two pages share the rows evenly."""
+    pages: dict[int, dict[int, int]] = {}
+    for t, n, pg in re.findall(r"\\rowpage\{(\d+)\}\{(\d+)\}\{(\d+)\}", aux):
+        pages.setdefault(int(t), {})[int(n)] = int(pg)
+    out = {}
+    for t, rows in pages.items():
+        last = max(rows.values())
+        tail = sorted(n for n, pg in rows.items() if pg == last)
+        prev = sorted(n for n, pg in rows.items() if pg == last - 1)
+        if prev and len(tail) <= 4:
+            out[t] = prev[0] + (len(prev) + len(tail) + 1) // 2
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep-tex", action="store_true", help="also write manuscript/weft_phase_manuscript.tex")
     a = ap.parse_args()
-    tex = build_tex()
     env = dict(os.environ, SOURCE_DATE_EPOCH="1796860800", TZ="UTC")  # fixed timestamp -> reproducible PDF
-    with tempfile.TemporaryDirectory() as td:
+
+    def compile_once(td: str, tex: str) -> str:
         p = Path(td) / "weft_phase_manuscript.tex"
         p.write_text(tex)
+        r = subprocess.run([find_tectonic(), "-X", "compile", "-Z", "deterministic-mode", "--keep-logs",
+                            "--keep-intermediates", p.name], cwd=td, capture_output=True, text=True, env=env)
+        if r.returncode != 0:
+            sys.stderr.write((r.stdout + r.stderr)[-6000:])
+            raise SystemExit("tectonic failed")
+        return r.stdout + r.stderr
+
+    with tempfile.TemporaryDirectory() as td:
+        tex = build_tex()
+        log = compile_once(td, tex)
+        # tail-page hygiene (§2.4 item 7): a table whose last page holds <= 4 rows is split evenly instead
+        TABLE_BREAKS.update(balanced_breaks((Path(td) / "weft_phase_manuscript.aux").read_text()))
+        if TABLE_BREAKS:
+            print(f"balanced page splits for tables {sorted(TABLE_BREAKS)}; second pass")
+            tex = build_tex()
+            log = compile_once(td, tex)
+            left = balanced_breaks((Path(td) / "weft_phase_manuscript.aux").read_text())
+            assert not set(left) - set(TABLE_BREAKS), f"tail pages remain after balancing: {left}"
         if a.keep_tex:
             OUT.with_suffix(".tex").write_text(tex)
-        r = subprocess.run([find_tectonic(), "-X", "compile", "-Z", "deterministic-mode", "--keep-logs", p.name],
-                           cwd=td, capture_output=True, text=True, env=env)
-        log = r.stdout + r.stderr
-        if r.returncode != 0:
-            sys.stderr.write(log[-6000:])
-            raise SystemExit("tectonic failed")
         bad = [ln for ln in log.splitlines() if "Missing character" in ln or "Overfull \\hbox" in ln and "pt too wide" in ln]
         missing = [ln for ln in bad if "Missing character" in ln]
         if missing:

@@ -2,7 +2,7 @@
 phase of retroviral integration and UV photolesions; blind recovery of the +/-36.5 bp (SHL +/-3.5)
 intasome docking contacts; and why naked-DNA controls are indispensable.
 
-Deterministic; reads only committed artifacts:
+Deterministic; reads only committed artefacts:
   results/audit3_vault_track2.json, results/audit3_vault_track4.json, results/audit3_vault_summary.json
   results/audit2_valdev_summary.json, results/audit2_valdev_track4.json
   results/sandbox_v03_retroviral_causal.json
