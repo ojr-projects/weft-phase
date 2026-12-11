@@ -180,7 +180,7 @@ COMB = [  # (x, colour code, label, evidence substring)
     (85.6, "dis", "EC2 reclaimed after archive", "S3_EC2_ARCHIVE_COMPLETE"),
     (93.9, "note", "Steers 26, 30, 42 closed (Pass 14)", "Steers 26, 30 and 42: `VERIFIED_CLOSED`"),
     (95.6, "dis", "uncommitted Track 5–6 scripts", "Runner scripts committed before running"),
-    (98.0, "note", "43–49 answered, Pass 16 due", "SUBMITTED_FOR_PASS16"),
+    (98.0, "note", "43–49 closed, no re-audit", "CLOSED (Pass 16 waived — O.J.R.)"),
 ]
 for _, _, lbl, tok in COMB:
     assert tok in CORPUS, (lbl, tok)
@@ -210,8 +210,8 @@ LEG = [
     f"mark SHA256 freezes made before a sealed look, including the {n_lock}-hash pre-unseal lock "
     f"({lock_sha[:8]}…). "
     f"The last padlock is the cross-phylum and plasma DNA work (Tracks 5 and 6), frozen at {COMMITS['t56pre']} and run at "
-    f"{COMMITS['t56run']}; Pass 15 accepted its numbers but asked for seven changes (Steers 43–49), now "
-    "submitted and waiting for Pass 16 to verify them. Its three dots are the fly (3 of 3 testable criteria), worm and plasma results. Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
+    f"{COMMITS['t56run']}; Pass 15 accepted its numbers but asked for seven changes (Steers 43–49), since "
+    "made; the investigator closed them without a Pass 16 to re-check. Its three dots are the fly (3 of 3 testable criteria), worm and plasma results. Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
     "c) What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, "
     "grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.",
     "d) Data tiers: open (DEV), sealed (hatched), looked at once (white dot) and spent (black).",
@@ -318,7 +318,7 @@ t6u = S.load("track6_unique_donors_summary.json")["unique_individuals_summary"][
 T56 = [("fly", all(v for k, v in t5v["drosophila_primary_6mer"].items() if isinstance(v, bool))),
        ("worm", all(t5v["celegans_primary_outside_PATC_275_6mer"].values())),
        ("plasma", t6u["frac_signed_0deg_gt_0"] == t6u["phase_distribution"]["frac_within_30deg_of_0"] == 1.0)]
-assert len(re.findall(r"^\| 4[3-9] \| 15 \|.*SUBMITTED_FOR_PASS16", STATE, flags=re.M)) == 7, "steer status moved: update text"
+assert len(re.findall(r"^\| 4[3-9] \| 15 \|.*CLOSED \(Pass 16 waived — O\.J\.R\.\)", STATE, flags=re.M)) == 7, "steer status moved: update text"
 padlock(96.15, SPINE + 2.6, f"T5–6\n{COMMITS['t56pre']}")
 # manuscript stages ticked in the committed checklist (parsed, not typed)
 import re as _re
