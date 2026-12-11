@@ -361,31 +361,31 @@
 >
 > **c)** Short plasma DNA fragment ends from three healthy donors, test set. Phases agree but amplitudes differ. Inset: the same donors as arrows (angle = phase, length = amplitude).
 >
-> **d)** Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed modulation in the development direction is +1.6% (95% interval +0.4% to +2.8%).
+> **d)** Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%).
 >
 > **e)** z score of all 16 germline analyses on the development set. Outlined = P ≤ 0.05/16 and R ≥ 2.
 
 ### 2.4a Figure 5 — `figures/fig5_cfdna_crossphylum.{png,pdf}` (plasma population and cross-phylum transfer)
 - **Script:** `scripts/plot_fig5.py`. Reads `results/track6_healthy_cfdna_population.json`, `results/track6_unique_donors_summary.json`, `results/track5_cross_phylum_uv.json` and `results/track5_stage_and_sequence_qc.json`.
-- **Panels:** **a** 278 people (one library each) against fragment length, with the size-matched null, cohort histograms and the 16 repeat pairs; **b** rank-12 versus WW/SS: phase SD, amplitude SD, then the descriptive R ≥ 2 count; **c** cladogram with phase and s₀ forests; **d** withheld fly-map check; **e** every worm control arm by region and k-mer; **f** worm cells-minus-naked forest, PATC < 275 first.
-- **Audit Pass 15 applied on the canvas and in the legend:** individuals, not libraries, are the unit (Steer 44); the prespecified worm stratum PATC < 275 is primary (45b); fly No-UV not evaluable (45d); all outside-PATC and whole-genome control arms drawn, none described as null (46); amplitudes not comparable across depth (47); overlay interval shown and R ≥ 2 called descriptive (49a, b).
+- **Panels:** **a** 278 samples (one library each) against fragment length, with the size-matched null, cohort histograms and the 16 repeat pairs; **b** rank-12 versus WW/SS: phase SD, amplitude SD, then the descriptive R ≥ 2 count; **c** cladogram with phase and s₀ forests; **d** withheld fly-map check; **e** every worm control arm by region and k-mer; **f** worm cells-minus-naked forest, PATC < 275 first.
+- **Audit Pass 15 applied on the canvas and in the legend:** unique base samples, not libraries, are the unit (Steer 44); the prespecified worm stratum PATC < 275 is primary (45b); fly No-UV not evaluable (45d); all outside-PATC and whole-genome control arms drawn, none described as null (46); amplitudes not comparable across depth (47); overlay interval shown and R ≥ 2 called descriptive (49a, b).
 - **Baked-in legend (verbatim):**
 
 > **Fig. 5 | One mouse-trained template reads nucleosome rotation in healthy human plasma DNA, and replicates published UV damage patterns in fly and worm without their nucleosome maps.**
 >
 > Every estimate except d is map-free. The measure is the signed amplitude s₀: positive = events favour outward-facing minor grooves, negative = inward.
 >
-> **a)** Short plasma DNA fragment ends from 278 healthy people (dots; one library each, equal event numbers), with same-size null data (grey) and people sequenced twice (right). The shift between cohorts is about three times the biological spread within Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.
+> **a)** Short DNA fragment ends from 278 healthy plasma samples (dots; one library each, equal event numbers), with same-size null data (grey) and 16 repeat-library pairs (right). The shift between cohorts is about three times the biological spread within Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.
 >
-> **b)** The same people scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.
+> **b)** The same samples scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.
 >
-> **c)** Phase and s₀ with 95% intervals (human: central 95% of people; tree not to scale). Fly (Morledge-Hampton et al. 2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).
+> **c)** Phase and s₀ with 95% intervals (human: central 95% of samples; tree not to scale). Fly (Morledge-Hampton et al. 2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).
 >
 > **d)** Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in cells. Right: phase on that map (vermilion, pooled; 95% interval −45.3° to +23.9°) and map-free (purple); they differ by 17° and 15° in the single replicates.
 >
 > **e)** Worm controls. Inside periodic A/T clusters (PATC score ≥ 100) they can mimic a strong inward signal. Elsewhere about a quarter of tests (10 of 36) show a small inward signal, opposite to the in vivo effect (purple band).
 >
-> **f)** Worm in vivo minus naked DNA. The post-hoc rows equalise read depth or weight by reads, for all four replicate pairings. Repair times are descriptive and (6-4) photoproducts exploratory. Unirradiated worms give no consistent signal.
+> **f)** Worm in vivo minus naked DNA. The post-hoc rows equalise read depth or weight by reads, for all four replicate pairings. Repair times are descriptive and (6-4) photoproducts exploratory. No-UV controls are null at 6-mer equal depth, with small shifts in opposite directions under read-weighted 6-mer (+0.031, Rep 1) or 4-mer equal depth (−0.022, Rep 2).
 
 ### 2.5 Repository process diagram — `figures/process_governance.{png,pdf}` (repository only; never in the PDF, never cited)
 - **Script:** `scripts/plot_process_governance.py`. It stops with an error when the audit log gains a pass it does not draw.
@@ -471,7 +471,7 @@
 >
 > **e)** Foamy virus (PFV) and murine leukaemia virus (MLV), cells only. The PFV spikes at ±36.5 bp are intasome contacts.
 >
-> **f)** Plasma DNA fragment ends from three healthy donors, and rare germline variants. The germline test is not significant (R = 1.21, P = 0.333) but underpowered; its signed modulation in the development direction is +1.6% (95% interval +0.4% to +2.8%). Map-free result: Fig. 4d.
+> **f)** Plasma DNA fragment ends from three healthy donors, and rare germline variants. The germline test is not significant (R = 1.21, P = 0.333) but underpowered; its signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%). Map-free result: Fig. 4d.
 
 ### 2.5c Extended Data Fig. 3 — `figures/edfig3_mechanistic_controls.{png,pdf}` (mechanistic contrasts and controls; added post-M6.5)
 - **Script:** `scripts/plot_edfig3_mechanistic_controls.py`. Deterministic; reads `results/sandbox_v05_track4_atlas.json` and `results/sandbox_v04_pioneer_tfs.json` (both asserted `DEV_ONLY`) and `results/audit2_valdev_track4.json` (asserted `VAL_DEV_ONLY`).
@@ -521,7 +521,7 @@
   - UV CPD 0 h vs 24 h NER damping (NHF1, development set only, single sample per time point);
   - TOP2 CC-seq linker enrichment (core 0.929 < edge 1.122) vs SPO11 broadband hill.
   - Both appear only as points in the Fig. 2a panorama. I judged them too thin (one sample per time point; development set only) to merit main-figure curves.
-- **Added 2026-12-11:** Fig. 5 is the breadth panorama for Tracks 5–6 (all 278 people, 5a–b; phylum forest, 5c), and 5e is the full worm control set.
+- **Added 2026-12-11:** Fig. 5 is the breadth panorama for Tracks 5–6 (all 278 samples, 5a–b; phylum forest, 5c), and 5e is the full worm control set.
 
 ### 2.7 Steer Compliance Map
 | Steer | Where honoured |
@@ -651,3 +651,7 @@
   - The 36 control tests (10 below zero) are worm-only and outside PATCs. §2.7, Table 2, Supplementary Note 1 and Table S7 Part B call them the full cross-phylum matrix, or say they include inside PATCs. Adding the three fly naked-DNA tests, all below zero, gives 13 of 39.
   - "Both approaches strengthened the signal" holds for the 6-mer primary. At 4-mer, equal depth lowers fly Rep 1 (+0.175 to +0.170) and worm Rep 2 − Naked 2 (+0.086 to +0.074); all stay positive.
   - Table 2's "No-UV − Naked null at equal depth" holds at 6-mer, PATC < 275. At 4-mer, No-UV 2 − Naked 2 is −0.022 (−0.038 to −0.004).
+
+### 2.17 Round-3 wording sync (Claude Opus, 2026-12-11, on `48a781e`)
+- **Fig. 5:** "people" is now "samples" throughout (unique FinaleDB base sample IDs) and the repeats are "16 repeat-library pairs". Panel f's legend states the no-UV exceptions, with values asserted from `track5_posthoc_equal_depth.json`.
+- **Fig. 4d, ED Fig. 2f:** the germline projection is described as "at 180°", the phase fixed in `audit3_vault_runner.py`.

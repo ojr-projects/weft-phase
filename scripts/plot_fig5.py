@@ -1,8 +1,8 @@
-"""Figure 5 — Map-free phasing where no matched map exists: plasma DNA from 278 healthy people and two distant phyla.
+"""Figure 5 — Map-free phasing where no matched map exists: plasma DNA from 278 healthy plasma samples and two distant phyla.
 
 Deterministic (fixed jitter seed); reads only committed artefacts:
   results/track6_healthy_cfdna_population.json   (per-library values, equal 50,000 events each)
-  results/track6_unique_donors_summary.json      (278 people, one library each; 16 technical repeat pairs)
+  results/track6_unique_donors_summary.json      (278 samples = unique base sample IDs, one library each; 16 repeat-library pairs)
   results/track5_cross_phylum_uv.json            (Drosophila and C. elegans UV CPD maps)
   results/track5_stage_and_sequence_qc.json      (fly dyad-map symmetry check)
   results/track5_posthoc_equal_depth.json        (post-hoc depth, read-weighting and replicate-pairing check)
@@ -29,7 +29,7 @@ ph5 = S.load("track5_posthoc_equal_depth.json")
 
 uq = S.load("track6_unique_donors_summary.json")
 LIBS = t6["donors"]
-DON = [d for d in LIBS if not d["sample_name"].endswith("_Rep")]  # one primary library per person
+DON = [d for d in LIBS if not d["sample_name"].endswith("_Rep")]  # one primary library per base sample ID
 D, NL = len(DON), len(LIBS)
 assert (D, NL) == (uq["n_unique_individuals"], uq["n_libraries_total"]) == (278, 294)
 assert all(d["n_sub"] == 50000 for d in LIBS)
@@ -119,6 +119,11 @@ assert all(q[0] > p[0] for m in MODES for p, q in zip(FLY, PH_F[m]))  # stronger
 assert all(q[0] > p[0] for m in MODES for p, q in zip(WORM, (PH_W[m][0], PH_W[m][3])))  # ... same pairings
 assert [f"{x[0]:.3f}" for x in PH_F["read_weighted_6mer"]] == ["0.204", "0.177"]
 
+NU_4 = pc(ph5["celegans_ce11"]["strata"]["outside_PATC_275"]["equal_depth_4mer"], "NoUV2_minus_Nak2")
+NU_RW = PH_NU["read_weighted_6mer"][0]
+assert all(x[1] < 0 < x[2] for x in PH_NU["equal_depth_6mer"])  # both no-UV pairs span zero at 6-mer equal depth
+assert NU_RW[1] > 0 > NU_4[2]  # the two exceptions exclude zero, in opposite directions
+
 # ================================================================ legend
 KM = ("6mer", "4mer", "3mer")
 OUTS = ("outside_PATC_275", "outside_PATC_strict_100", "whole_genome")
@@ -136,11 +141,11 @@ LEG_TITLE = ("Fig. 5 | One mouse-trained template reads nucleosome rotation in h
 LEG = [
     "Every estimate except d is map-free. The measure is the signed amplitude s₀: positive = events favour outward-facing "
     "minor grooves, negative = inward.",
-    f"a) Short plasma DNA fragment ends from {D} healthy people (dots; one library each, equal event numbers), with same-size null data (grey) "
-    "and people sequenced twice (right). The shift between cohorts is about three times the biological spread within "
+    f"a) Short DNA fragment ends from {D} healthy plasma samples (dots; one library each, equal event numbers), with same-size null data (grey) "
+    f"and {len(PAIRS)} repeat-library pairs (right). The shift between cohorts is about three times the biological spread within "
     "Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.",
-    "b) The same people scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.",
-    "c) Phase and s₀ with 95% intervals (human: central 95% of people; tree not to scale). Fly (Morledge-Hampton et al. "
+    "b) The same samples scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.",
+    "c) Phase and s₀ with 95% intervals (human: central 95% of samples; tree not to scale). Fly (Morledge-Hampton et al. "
     "2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus "
     "naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).",
     "d) Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in "
@@ -149,7 +154,9 @@ LEG = [
     "e) Worm controls. Inside periodic A/T clusters (PATC score ≥ 100) they can mimic a strong inward signal. Elsewhere "
     f"about a quarter of tests ({n_in} of {len(CTRL)}) show a small inward signal, opposite to the in vivo effect (purple band).",
     "f) Worm in vivo minus naked DNA. The post-hoc rows equalise read depth or weight by reads, for all four replicate pairings. "
-    "Repair times are descriptive and (6-4) photoproducts exploratory. Unirradiated worms give no consistent signal.",
+    "Repair times are descriptive and (6-4) photoproducts exploratory. "
+    "No-UV controls are null at 6-mer equal depth, with small shifts in opposite directions under read-weighted 6-mer "
+    f"({S.sg(NU_RW[0], 3, unit='')}, Rep 1) or 4-mer equal depth ({S.sg(NU_4[0], 3, unit='')}, Rep 2).",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 6.86
@@ -167,7 +174,7 @@ C_DARK, C_LIGHT = "#8F3B00", "#F0A15E"  # Cristiano / Jiang (both minor-groove-o
 ccol = {"Cristiano": C_DARK, "Jiang": C_LIGHT}
 
 # ================================================================ (a) donor population
-L(0.05, 0.17, "a", f"Plasma DNA from {D} healthy people")
+L(0.05, 0.17, "a", f"DNA from {D} healthy plasma samples")
 YT, HT, YL = 0.34, 1.62, (-0.05, 0.32)
 axn = ax_at(0.50, YT, 0.40, HT)
 axn.scatter(rng.uniform(-1, 1, nul.size), nul, s=2.2, color="#9A9A9A", lw=0)
@@ -215,7 +222,7 @@ for a_ in (axm, axh, axr):
 axh.spines["bottom"].set_visible(False)
 
 # ================================================================ (b) head-to-head
-L(3.18, 0.17, "b", "Rank-12 versus WW/SS, same people and events")
+L(3.18, 0.17, "b", "Rank-12 versus WW/SS, same samples and events")
 C_WW = "#8E72C4"
 for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
         (3.60, ph, phw, np.arange(-20, 20.1, 1.5), (-20, 20), [-15, 0, 15], ["−15°", "0°", "+15°"], "phase φ (0° = out)",
@@ -227,7 +234,7 @@ for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
     ax.hist(vww, bins=b_, histtype="step", color=C_WW, lw=1.2)
     if lead:
         ax.axvline(0, color=S.INK, lw=0.6, ls=(0, (2, 2)))
-        ax.set_ylabel("people", labelpad=1)
+        ax.set_ylabel("samples", labelpad=1)
     ax.set_xlim(*lim)
     ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
     ax.set_xticks(tk)
@@ -249,7 +256,7 @@ for i, (nm, c_) in enumerate((("rank-12", "white"), ("WW/SS", S.INK))):
     ax.text(i, 8, nm, rotation=90, ha="center", va="bottom", fontsize=S.SMALL - 0.4, color=c_)
 ax.tick_params(axis="x", length=0)
 ax.spines["left"].set_visible(False)
-ax.set_xlabel("people, R ≥ 2", labelpad=5)
+ax.set_xlabel("samples\nwith R ≥ 2", labelpad=3)
 
 # ================================================================ (c) transfer across phyla
 Y2 = 2.54

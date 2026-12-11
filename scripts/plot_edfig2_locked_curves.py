@@ -122,7 +122,7 @@ MEAN_OF = {"f": ["cfDNA_Short_100_150_5pEnd", "cfDNA_IH01_Short_100_150_5pEnd", 
 
 # ---------------------------------------------------------------- legend text
 g_sig, g_sig_lo, g_sig_hi = (100 * x / 5.7297 for x in (g_a2["A_rot_dev_dir"], *g_a2["A_rot_dev_dir_boot95_ci"]))
-assert [f"{x:.1f}" for x in (g_sig, g_sig_lo, g_sig_hi)] == ["1.6", "0.4", "2.8"]  # signed, development direction
+assert [f"{x:.1f}" for x in (g_sig, g_sig_lo, g_sig_hi)] == ["1.6", "0.4", "2.8"]  # signed, at 180°
 LEG_TITLE = ("Extended Data Fig. 2 | Every held-out rotational comparison, drawn in full across the nucleosome.")
 LEG = [
     "Event rate relative to the local sequence expectation (1 = no preference) around 612,876 HeLa chemical dyads on the "
@@ -135,7 +135,7 @@ LEG = [
     "d) Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) with UV and clock-like (SBS1) mutations.",
     "e) Foamy virus (PFV) and murine leukaemia virus (MLV), cells only. The PFV spikes at ±36.5 bp are intasome contacts.",
     "f) Plasma DNA fragment ends from three healthy donors, and rare germline variants. The germline test is not "
-    f"significant (R = {gd['R_nb']:.2f}, P = {gd['p_FWER']:.3f}) but underpowered; its signed modulation in the development direction is {S.sg(g_sig, unit='')}% (95% "
+    f"significant (R = {gd['R_nb']:.2f}, P = {gd['p_FWER']:.3f}) but underpowered; its signed modulation at 180° is {S.sg(g_sig, unit='')}% (95% "
     f"interval {S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%). Map-free result: Fig. 4d.",
 ]
 

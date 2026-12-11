@@ -51,7 +51,7 @@ g_ci = g_r12["phi_pred_boot95_ci_deg"]
 g_arc = S.arc_width(g_ci[0], g_ci[1])
 g_hela = germ["vault_a2_HeLa_descriptive"]
 g_a2 = g_arm["A2_chem_overlay"]
-# signed physical projection on the development direction, as a fraction of the mean rate (unit-cosine norm, L = 146)
+# signed physical projection on the frozen 180° direction, as a fraction of the mean rate (unit-cosine norm, L = 146)
 g_sig, g_sig_lo, g_sig_hi = (100 * x / 5.7297 for x in (g_a2["A_rot_dev_dir"], *g_a2["A_rot_dev_dir_boot95_ci"]))
 assert [f"{x:.1f}" for x in (g_sig, g_sig_lo, g_sig_hi)] == ["1.6", "0.4", "2.8"]
 pw = S.load("sandbox_v07_null_and_power_audit.json")["A2_injected_10p3bp_power_curves"]["amp=0.02"]["N=50000"][
@@ -90,7 +90,7 @@ LEG = [
     "d) Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = "
     "periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich "
     "et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed "
-    f"modulation in the development direction is {S.sg(g_sig, unit='')}% (95% interval {S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%).",
+    f"modulation at 180° is {S.sg(g_sig, unit='')}% (95% interval {S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%).",
     "e) z score of all 16 germline analyses on the development set. Outlined = P ≤ 0.05/16 and R ≥ 2.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
