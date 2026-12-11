@@ -1,6 +1,6 @@
-"""Figure 3 — Paired cellular-versus-naked-DNA contrasts: chromatin, not sequence, sets the rotational
-phase of retroviral integration and UV photolesions; blind recovery of the +/-36.5 bp (SHL +/-3.5)
-intasome docking contacts; and why naked-DNA controls are indispensable.
+"""Figure 3 — Paired cellular-versus-naked-DNA contrasts separate chromatin phasing from sequence preference in
+retroviral integration and UV photolesions; the +/-36.5 bp (SHL +/-3.5) intasome docking contacts (window fixed on
+the development set); and why naked-DNA controls are indispensable.
 
 Deterministic; reads only committed artefacts:
   results/audit3_vault_track2.json, results/audit3_vault_track4.json, results/audit3_vault_summary.json
@@ -59,40 +59,23 @@ def pfmt(p: float) -> str:
 # ------------------------------------------------------------------ legend text
 pa = pair_pfv["A2_HeLa_chem_dev_dir_180"]
 ca = pair_cpd["A2_HeLa_chem_dev_dir_0"]
-LEG_TITLE = ("Fig. 3 | Paired naked-DNA controls show that chromatin, not DNA sequence, sets the rotational "
-             "phase of retroviral integration and UV damage, and recover the intasome docking contacts blind.")
+LEG_TITLE = ("Fig. 3 | Paired naked-DNA controls separate chromatin phasing from DNA sequence preference in foamy-virus "
+             "integration and UV damage.")
 LEG = [
-    "Each curve is the relative event rate (1 = background expectation from the local "
-    "sequence) at each position around human nucleosome dyads (0 = dyad; minor groove faces out at 0, ±10.3, "
-    "±20.6 bp …, in half a turn later). A wave peaking on the vermilion ticks is minor-groove-out phasing; on the "
-    "blue ticks, minor-groove-in. All curves are from the test set unless marked otherwise.",
-    "a) Design: the same integrase or UV dose is applied to living cells (chromatin) and to deproteinised naked "
-    "genomic DNA, and both are read against the same nucleosome map; a sequence preference would appear in both, a "
-    "chromatin effect only in cells. The foamy-virus intasome is known structurally to grip the nucleosome at "
-    "superhelix locations ±3.5, i.e. ±36.5 bp from the dyad.",
-    f"b) PFV integration in cells (blue) follows a minor-groove-in wave ({S.sg(pfv_c[A2]['phi_rate_deg'])}, "
-    f"amplitude {pfv_c[A2]['approx_rel_rate_amp_f0']:.3f}) with twin spikes exactly at ±36.5 bp; on naked DNA "
-    f"(grey) it is flat (amplitude {pfv_n[A2]['approx_rel_rate_amp_f0']:.3f}, {pfmt(pfv_n[A2]['p_FWER_shift_1000'])}). "
-    f"MLV integration in K562 cells (thin blue, unpaired) shows the same phase ({S.sg(mlv[A2]['phi_rate_deg'])}). "
-    "The paired swap test compares cells with naked DNA directly; $A_{\\mathrm{rot}}$ is the cells-minus-naked rotational "
-    "contrast projected on the expected phase, in raw units (not comparable with amplitude).",
-    "c) Docking-spike excess, cells minus naked DNA, with bootstrap 95% intervals, on the three disjoint "
-    "chromosome sets; the window was fixed on the development set, and P is a "
-    "bootstrap proportion. The non-retroviral piggyBat transposon (development set) shows no spike.",
-    f"d) UV cyclobutane pyrimidine dimers (CPD) in A375 cells (vermilion) follow a minor-groove-out wave "
-    f"({S.sg(cpd_c['A2_chem_overlay']['phi_rate_deg'])}, amplitude {cpd_c['A2_chem_overlay']['approx_rel_rate_amp_f0']:.3f}); "
-    f"replicated in GM12878 cells (thin, unpaired, {S.sg(gm['A2_chem_overlay']['phi_rate_deg'])}). Naked UV-irradiated "
-    "DNA (grey) is not flat: it carries a weak opposite-phase signal "
-    f"(amplitude {cn['approx_rel_rate_amp_f0']:.3f}, R = {cn['R_nb_S1_mut']:.2f}, P = {cn['p_FWER_shift_1000']:.3f}, "
-    f"{S.sg(cn['phi_rate_deg'])}). The cellular wave is far stronger (paired swap test {pfmt(ca['p_FWER_cell_vs_naked_swap_1000'])}).",
-    "e) The same results as phasors: arrow angle = phase, arrow length = amplitude (square-root scale). Cellular "
-    "and naked arrows point in opposite directions or the naked arrow is negligible.",
-    "f) The naked-DNA warning. x = map-free sequence signal (mouse template), y = physical overlay signal (both "
-    "as narrowband selectivity R; dashed lines R = 2). Naked UV (6-4) photoproducts, tested on the validation "
-    f"set, give a strong physical signal (R = {f3['val_a2_R_nb']:.2f}, {pfmt(f3['val_a2_p_FWER'])}, "
-    f"{S.sg(f3['val_a2_phi_deg'])}) with no sequence signal (R = {f3['val_a1_R_nb']:.2f}): a periodic overlay on "
-    "deproteinised DNA can arise without chromatin. Hence only paired arms support a causal chromatin claim; "
-    "unpaired arms (MLV, GM12878) are described as consistent with chromatin phasing.",
+    "Curves are event rates around human nucleosome dyads relative to the local sequence expectation (1 = no preference), "
+    "test set unless marked. Vermilion ticks = minor groove out, blue ticks = in.",
+    "a) The same integrase or UV dose is applied to living cells and to naked DNA. Sequence preference would appear in "
+    "both, a chromatin effect only in cells.",
+    "b) Foamy-virus (PFV) integration in cells (blue) and naked DNA (grey), with murine leukaemia virus (MLV, thin blue) "
+    "unpaired. Spikes at ±36.5 bp match the known intasome–nucleosome contact. $A_{\\mathrm{rot}}$ = cells-minus-naked contrast, in raw units.",
+    "c) Excess integration at ±36.5 bp, cells minus naked DNA, with bootstrap 95% intervals on three disjoint "
+    "chromosome sets. The window was fixed on the development set. The piggyBat transposon is a comparator.",
+    "d) UV cyclobutane pyrimidine dimers (CPD) in A375 cells (vermilion) and naked DNA (grey), with GM12878 cells (thin) "
+    "unpaired. Naked DNA is not flat: it carries a weak wave of opposite phase.",
+    "e) The same arms as arrows: angle = phase, length = amplitude (square-root scale).",
+    "f) Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong physical overlay with no "
+    "map-free signal. A periodic overlay can therefore arise without chromatin, and unpaired arms are only "
+    "consistent with nucleosome phasing.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 4.72
@@ -203,8 +186,8 @@ ax.set_ylim(0.83, 1.37)
 ax.set_xlabel("distance from nucleosome dyad (bp)")
 ax.set_ylabel("relative lesion rate")
 ax.legend(loc="upper left", fontsize=S.SMALL - 0.8, handlelength=1.4, borderaxespad=0.1, labelspacing=0.2)
-ax.text(72, 1.365, f"naked DNA: weak opposite phase\namp {cn['approx_rel_rate_amp_f0']:.3f}, R = "
-        f"{cn['R_nb_S1_mut']:.2f}, P = {cn['p_FWER_shift_1000']:.3f}\ncells − naked: $A_{{\\mathrm{{rot}}}}$ "
+ax.text(72, 1.368, f"naked DNA: weak opposite phase\namp {cn['approx_rel_rate_amp_f0']:.3f}, R = "
+        f"{cn['R_nb_S1_mut']:.2f}, P = {cn['p_FWER_shift_1000']:.3f}\ncells − naked:\n$A_{{\\mathrm{{rot}}}}$ "
         f"{ca['A_rot_diff_cell_minus_naked']:+.3f} [{ca['A_rot_diff_boot95_ci'][0]:.3f}, "
         f"{ca['A_rot_diff_boot95_ci'][1]:.3f}]\n{pfmt(ca['p_FWER_cell_vs_naked_swap_1000'])}", ha="right", va="top",
         fontsize=S.SMALL - 1.0, color="#444444")

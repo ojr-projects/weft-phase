@@ -113,30 +113,16 @@ YLIM = {"c": (0.40, 1.62)}
 
 LEG_TITLE = ("Extended Data Fig. 3 | Controls that explain what a rotational wave does and does not prove.")
 LEG = [
-    "Curves are relative event rates around nucleosome dyads (1 = local sequence expectation) at every position "
-    "from −73 to +73 bp. None comes from the test set; the chromosome set is named above each track. "
-    "Human arms use the symmetry-corrected HeLa chemical dyad map; mouse SPO11 uses the mouse embryonic stem "
-    "cell chemical map. Faint vertical lines mark minor-groove-out positions.",
-    f"a) All three curves share a broad hill over the nucleosome, but (6-4) photoproducts made in naked, "
-    f"histone-free DNA add a statistically strong inward-phase 10.3-bp component on the development set "
-    f"(amp. {nk['approx_rel_rate_amp_f0']:.3f}, R = {nk['R_nb_S1_mut']:.2f}) that recurs on the validation "
-    f"set (dotted; R = {nkv['R_nb_S1_mut']:.2f}, phase {S.sg(nkv['phi_rate_deg'])}), whereas the same lesion "
-    f"in living cells lacks it (amp. {cl['approx_rel_rate_amp_f0']:.3f}, R = {cl['R_nb_S1_mut']:.2f}). The map-free estimator stays null on the naked lesions (validation R = "
-    f"{nkv_a1['R_nb']:.2f}), so an unpaired dyad overlay can mislead without a naked-DNA control.",
-    f"b) In NHF1 fibroblasts the broad hill remains, but the small outward-phase 10.3-bp CPD component at 0 h "
-    f"(amp. {h0['approx_rel_rate_amp_f0']:.4f}) falls to {h24['approx_rel_rate_amp_f0']:.4f} 24 h later, "
-    f"consistent with nucleotide excision repair; the map-free signal persists (R = {a1r12('UV_CPD_0h_NHF1_GSE98025'):.2f} to "
-    f"{a1r12('UV_CPD_24h_NHF1_GSE98025'):.2f}). One sample per time point: descriptive only.",
-    "c) Etoposide-induced TOP2 breaks rise toward linker DNA at the window edges and are depleted at the dyad, "
-    "with jagged structure that is not a 10.3-bp wave; mouse meiotic SPO11 breaks show only weak, irregular "
-    "modulation. Neither passes narrowband selectivity (R < 2).",
-    f"d) Raw CTCF-bound sites (dark) carry a strong wave, but score-matched unbound CTCF motifs nearby (light) "
-    f"carry the same wave within {ct_dphi:.1f}° (dashed: their mean). Dividing bound by unbound leaves a flat "
-    f"ratio (grey) outside the shaded ±15 bp motif core, which is masked for the bound-over-unbound test. TP53 behaves the same way (phase difference {tp_dphi:.1f}°, ratio R = "
-    f"{tp['R_nb_Bound_over_Unbound']:.2f}), whereas foamy-virus integration passed through the identical test "
-    f"keeps its wave (R = {pfv['R_nb_Bound_over_Unbound']:.2f}). Only {ss['n_a2_hits']} of {ss['n_tfs_tested']} "
-    "factors passed the bound-over-unbound test on the development set and 0 of 5 replicated on the validation "
-    "set; low power for some factors means no general negative claim is made.",
+    "Event rates around nucleosome dyads (1 = local sequence expectation), from the development or validation set as "
+    "marked; none from the test set. Human arms use the HeLa chemical map, mouse SPO11 the mouse chemical map. "
+    "Faint vertical lines = minor groove out.",
+    "a) (6-4) photoproducts gain an inward-phase 10.3-bp wave on naked, histone-free DNA (it recurs on the validation set, "
+    "dotted) but not in cells. An unpaired overlay can therefore mislead.",
+    "b) CPD in NHF1 fibroblasts: the small outward wave at 0 h has faded by 24 h, consistent with repair, although the "
+    "map-free signal persists. One sample per time point, so descriptive only.",
+    "c) Etoposide-induced TOP2 breaks favour linker DNA, and meiotic SPO11 breaks vary irregularly. Neither shows a 10.3-bp wave.",
+    "d) CTCF-bound sites (dark) and score-matched unbound motifs (light) carry the same wave; dashed = their mean. "
+    "Bound divided by unbound (grey) is flat outside the motif (shaded, masked in the test).",
 ]
 
 # ---------------------------------------------------------------- canvas

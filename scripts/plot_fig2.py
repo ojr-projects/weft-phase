@@ -167,38 +167,21 @@ assert a2s["tier1_pass_count"] == "10/12" and a2s["tier2_pass_count"] == "3/9"
 LEG_TITLE = ("Fig. 2 | The whole rotational landscape of four human biological systems, and the arms that "
              "replicated on two disjoint sets of held-out chromosomes.")
 LEG = [
-    f"a) Every arm tested on the development set ({n_dev_chr} of {n_chr} human "
-    f"autosomes, {dev_pct:.2f}% of autosomal sequence), "
-    f"{len(dev)} in total, drawn on a compass of rotational phase measured on an independent human nucleosome map "
-    "(HeLa chemical dyads). Angle = phase (top, 0° = minor groove out; bottom, 180° = minor groove in); distance from "
-    "the centre = narrowband selectivity R (how much stronger the ~10.3-bp signal is than neighbouring periods; log "
-    "scale; dashed circle R = 2). Symbol shape = biological system; filled vermilion/blue = selective (R ≥ 2 and "
-    "P ≤ 0.05), open grey = not selective. Numbered black rings = arms later confirmed on the test set; "
-    "small × = arms that did not replicate on the validation set. Transcription factors are plotted as bound-over-unbound "
-    f"motif contrasts. Two germline arms with no events after filtering are not drawn ({len(empty_t4)} of 17 "
-    "damage-system arms). The landscape is two-lobed: real signals pile up at 0° or 180°, controls scatter near "
-    "the centre.",
-    "b) Phase of each confirmed arm on the development set (open grey), validation set (small grey) and "
-    "test set (filled, with 95% bootstrap interval), plotted as the deviation from the expected orientation (0° or "
-    "180°); the purple diamond is the blind prediction of the mouse-trained map-free template on the same "
-    "test-set events, using no human nucleosome map. Shading = the prespecified ±30° tolerance. Largest "
-    f"test-set drift from the development estimate: {max_dphi:.1f}°. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.",
-    f"c) Test-set amplitude divided by the "
-    f"development amplitude (physical overlay only; prespecified window 0.5–2×; primary arms "
-    f"{min(amp_ratios):.2f}–{max(amp_ratios):.2f}×). Map-free amplitudes are a different quantity on a different "
-    f"scale and are not shown. The two additional plasma donors IH01 and BH01 (rows {extra_rows[0]}–{extra_rows[1]}) "
-    "were never analysed on the development set; "
-    "their reference is donor IH02.",
-    "d) Arms per system at each stage. Validation-set and test-set counts include secondary arms; "
-    "transcription-factor sites entered the validation set only as a negative-control test (0 of 5 replicated) and "
-    "went no further. Below: the four test-set outcome classes, which are defined separately and are not pooled.",
-    "e) Bulk transcription-factor sites: raw bound-site periodicity (filled) is matched by local unbound copies "
-    "of the same motif (phase difference at right), and collapses once the unbound motif is divided out (open). "
-    f"{s26['n_a2_hits']} of {s26['n_tfs_tested']} pass the physical criterion on the development set, none passes "
-    "both physical and map-free criteria, none replicated, and no negative boundary is claimed. Bottom row: PFV "
-    "integration scored with the same two statistical functions (map-free scan and physical overlay) as a positive "
-    "control; it skips the motif scoring and unbound-site matching, so it checks the statistics, not the whole "
-    "pipeline.",
+    f"a) All {len(dev)} arms tested on the development set. Angle = rotational phase on HeLa chemical nucleosome dyads (top, "
+    "minor groove out; bottom, in); distance from the centre = narrowband selectivity R (log scale; dashed circle R = 2). "
+    "Symbol shape = system; filled = selective (R ≥ 2 and P ≤ 0.05), open grey = not. Numbered rings = later "
+    "confirmed on the test set; small × = did not replicate on the validation set. Transcription factors are "
+    f"bound-over-unbound motif contrasts; {len(empty_t4)} germline arms left with no events are not drawn.",
+    "b) Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small "
+    "grey) and test set (filled, 95% interval). Purple diamond = map-free prediction from the mouse template. Shading = "
+    "the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).",
+    f"c) Test-set divided by development amplitude, physical overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows "
+    f"{extra_rows[0]}–{extra_rows[1]}) have no development data and are compared with donor IH02.",
+    "d) Arms per system at each stage. Transcription factors entered validation as negative controls only. The four test-set "
+    "outcome classes below are not pooled.",
+    "e) Transcription-factor sites: the periodicity of bound sites (filled) is matched by unbound copies of the same "
+    "motif (phase difference at right) and collapses once these are divided out (open). Low power for some factors "
+    "means no general negative claim. Foamy virus (PFV, bottom) is a positive control for the statistics only.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 6.22
@@ -264,7 +247,7 @@ hs = [Line2D([], [], marker=SYS[k][1], ls="none", mfc="#666666", mec="none", ms=
       for k in SYS]
 hs += [Line2D([], [], marker="o", ls="none", mfc="none", mec=S.INK, ms=6, mew=0.8, label="confirmed on test set"),
        Line2D([], [], marker="x", ls="none", mec="#444444", ms=4, mew=0.7, label="not replicated (validation set)")]
-fig.text(1.82 / S.FIG_W, 1 - 0.36 / H, "0°  minor groove OUT", fontsize=S.SMALL, color=S.OUT, ha="center")
+fig.text(1.82 / S.FIG_W, 1 - 0.31 / H, "0°  minor groove OUT", fontsize=S.SMALL, color=S.OUT, ha="center")
 fig.text(1.82 / S.FIG_W, 1 - 3.62 / H, "180°  minor groove IN", fontsize=S.SMALL, color=S.IN, ha="center")
 fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(0.05 / S.FIG_W, 1 - 3.72 / H), fontsize=S.SMALL - 0.5,
            ncol=2, handletextpad=0.25, columnspacing=0.8, labelspacing=0.3, borderaxespad=0)

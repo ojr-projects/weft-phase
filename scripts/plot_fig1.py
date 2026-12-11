@@ -123,44 +123,26 @@ assert [n for _, n in PAL] == [837983, 3644] and all(abs(abs(p) - 180) < 1 for p
 LEG_TITLE = ("Fig. 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a "
              "frozen 16-dinucleotide template can, and the test is calibrated.")
 LEG = [
-    "DNA on a nucleosome turns its minor groove away from (out) and towards (in) the "
-    "histone core every ~10.3 bp. An event type's rotational phase says where it concentrates: 0° = where the minor "
-    "groove faces out, 180° = where it faces in. Colours used in every figure: vermilion = out, blue = in, purple = "
-    "the map-free estimator (a 16-dinucleotide rank-12 template learned once from mouse embryonic stem cell "
-    "chemical maps), lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.",
-    "a) Events (mutations, integration sites, lesions, fragment ends) are pooled; the dinucleotide content of "
-    "±73 bp around each is turned into a ~10.3-bp spectrum and projected onto the frozen template, giving a phase and "
-    "an amplitude with no nucleosome map of the studied cells.",
-    "b) Equal-covariance mean-shift bound on the accuracy (AUROC; 0.5 = chance) of "
-    "telling one nucleosome window from background, against per-window signal strength λ. With phase known the "
-    "upper curve applies; for a new locus phase is unknown, the signal must be squared and the bound falls to "
-    "1 − ½·exp(−λ/4) (lower curve). Filled symbols: theory for three maps; open symbols: measured (five-fold "
-    "cross-validation), which can exceed the bound where non-rotational composition differs.",
-    "c) On the mouse MNase map, statistics that ignore periodicity (grey) beat every periodic "
-    "statistic, so lag-autocorrelation's apparent gain (lilac) is mostly non-periodic drift. Our "
-    f"single-window cross-spectral test lost to it ({S.num(auc_mn['M_scross'], 3)} versus "
-    f"{S.num(auc_mn['M_acf'], 3)}) and was set aside.",
-    "d) Eigenvalues of the 16 × 16 dinucleotide covariance collapse after the 12th: base-count conservation (the "
-    "base ending one dinucleotide starts the next) fixes four combinations.",
-    "e) The template's inner mechanism: each "
-    "arrow is one dinucleotide's complex weight (length = weight, angle = phase of its 10.3-bp oscillation). WW/SS "
-    "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases.",
-    "f) This "
-    f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 1).",
-    f"g) Held-out head-to-head: the {n_ng} confirmed physical-overlay arms and the germline arm, scored by WW/SS "
-    "(lilac) and rank-12 (purple) on the same events and mask. Filled = passes the map-free criterion (P ≤ 0.05 and "
-    f"R ≥ 2); open = fails; red labels = missed by WW/SS. Rank-12 passes {ng_r12} of {n_ng} and WW/SS {ng_ww} of {n_ng}; "
-    "germline (†) is not counted, because it was chosen after rank-12 passed and WW/SS failed on the development set. "
-    f"Across all {len(H2H)}, rank-12 gives a tighter phase standard error in {n_se} and a higher z in {n_z}.",
-    f"h) Fraction of {sorted(n_rep)[0]} disjoint pseudo-event replicates (random genomic positions, no nucleosome "
-    f"signal; mean {n_per[0]:.0f}–{n_per[-1]:.0f} events per replicate for map-free tests, "
-    f"{nulls_a2['mean_n_in_window']:.0f} in-window events for the physical overlay) called significant. Calibrated "
-    "tests sit near 5% (band = binomial 95% range); filled = P ≤ 0.05, open = P ≤ 0.05 and R ≥ 2. A pooled check on "
-    "416,317 such events also found no signal (Supplementary Table S1). Synthetic signals are recovered to numerical "
-    f"precision at M = {oracle_masks[0]}–{oracle_masks[-1]} bp.",
-    "i) WW/SS is palindromic, so a correctly centred dyad map has a WW/SS phase of ±180°. Unshifted mouse and yeast "
-    "chemical maps do; in our processing of the deposited human HeLa bigWig tracks, a −1 bp shift restores palindromic "
-    "symmetry (1 bp ≈ 35°) and is used in every physical overlay.",
+    "Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. "
+    "In every figure: vermilion = out, blue = in, purple = the map-free rank-12 template, lilac = the "
+    "conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.",
+    "a) Sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once "
+    "from mouse chemical maps.",
+    "b) Upper limit (equal-covariance mean-shift bound) on telling one nucleosome window from background, with "
+    "rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the bound.",
+    "c) Single-window accuracy on the mouse MNase map (0.5 = chance). Statistics that ignore periodicity (grey) do best.",
+    "d) Eigenvalues of the dinucleotide covariance. Each dinucleotide's last base starts the next, which removes "
+    "four of 16 dimensions.",
+    "e) Template weights: arrow length = weight, angle = phase.",
+    "f) Rotational information gained over WW/SS when the central M bp are masked. The gain is smaller on MNase and yeast maps.",
+    f"g) Phase standard error of both templates on the same test-set events: rank-12 is tighter in all {len(H2H)} arms. "
+    "Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. "
+    "Germline (†) is left out of the pass count because it was chosen for passing under rank-12 only.",
+    "h) False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, "
+    "band = 95% range expected at 5%. In larger pooled checks, map-free scans stayed null (largest z = 1.19), "
+    "while one 4-mer physical overlay reached R = 3.45 at P = 0.09: R alone can mislead.",
+    "i) A correctly centred dyad map has a WW/SS phase of ±180°. In our processing of the deposited HeLa tracks, a "
+    "−1 bp shift restores this; all overlays use it.",
 ]
 
 leg_h = S.legend_height(LEG_TITLE, LEG)
@@ -335,36 +317,35 @@ ax.set_xlim(-1.5, 16.5)
 ax.set_ylim(0.8, 2.65)
 ax.set_xlabel("central exclusion mask M (bp)")
 ax.set_ylabel("Fisher information gain\nrank-12 / WW-SS")
-ax.text(16.3, 1.04, "no gain", fontsize=S.SMALL - 0.4, color="#888888", ha="right", va="bottom")
+ax.text(2.6, 1.04, "no gain", fontsize=S.SMALL - 0.4, color="#888888", ha="center", va="bottom")
 
 # ---------------------------------------------------------------- (g) head-to-head, held-out test set
 L(0.05, 4.35, "g", "Held-out head-to-head, same events")
 ax = ax_at(1.12, 4.55, 1.18, 1.38)
 nH = len(H2H)
-_ytop = (nH - 0.4 + 0.5) / (nH - 0.4 + 2.6)  # axes fraction at the top edge of the first data row
-ax.axvspan(0.3, 2.0, ymin=0, ymax=_ytop, color="#F4F4F4", lw=0)
-ax.axvline(2.0, ymin=0, ymax=_ytop, color="#999999", lw=0.7, ls=(0, (3, 2)))
 for i, (lbl, b_) in enumerate(H2H):
     ww, rk = b_["WW-SS"], b_["rank12"]
-    ax.plot([ww["R_nb"], rk["R_nb"]], [i, i], color="#CCCCCC", lw=0.7, zorder=1)
+    ax.plot([ww["phi_pred_se_deg"], rk["phi_pred_se_deg"]], [i, i], color="#CCCCCC", lw=0.7, zorder=1)
     for c, col in ((ww, S.WWSS), (rk, S.MAPFREE)):
-        ok = c["passes_joint_A1_gate"]
-        ax.plot([c["R_nb"]], [i], "o", ms=3.0, mfc=col if ok else "white", mec=col, mew=0.8, zorder=3)
-    ax.text(0.27, i, lbl, fontsize=S.SMALL - 1.2, ha="right", va="center",
-            color=S.INK if b_["WW-SS"]["passes_joint_A1_gate"] else S.FAIL)
+        ax.plot([c["phi_pred_se_deg"]], [i], "o", ms=3.0, mfc=col if c["passes_joint_A1_gate"] else "white", mec=col,
+                mew=0.8, zorder=3)
+    ax.text(-0.03, i, lbl, fontsize=S.SMALL - 1.2, ha="right", va="center", transform=ax.get_yaxis_transform(),
+            color=S.INK if ww["passes_joint_A1_gate"] else S.FAIL)
+_se = [b_[c]["phi_pred_se_deg"] for _, b_ in H2H for c in ("WW-SS", "rank12")]
+assert 0.5 < min(_se) and max(_se) < 40
 ax.set_xscale("log")
-ax.set_xlim(0.3, 40)
-ax.set_ylim(nH - 0.4, -2.6)
+ax.set_xlim(0.5, 40)
+ax.set_ylim(nH - 0.4, -2.8)
 ax.set_yticks([])
 ax.set_xticks([0.5, 1, 2, 5, 10, 20])
 ax.set_xticklabels(["0.5", "1", "2", "5", "10", "20"])
 ax.xaxis.set_minor_formatter(plt.NullFormatter())
-ax.set_xlabel("narrowband selectivity R")
+ax.set_xlabel("phase standard error (°)")
 ax.spines["left"].set_visible(False)
-ax.text(38, -1.9, f"WW/SS passes {ng_ww}/{n_ng}", color="#7E57C2", fontsize=S.SMALL - 0.8, ha="right",
-        va="center")
-ax.text(38, -0.95, f"rank-12 passes {ng_r12}/{n_ng}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
-        va="center", fontweight="bold")
+ax.text(1.0, -2.0, f"rank-12 tighter in {n_se}/{nH}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
+        va="center", fontweight="bold", transform=ax.get_yaxis_transform())
+ax.text(1.0, -1.0, f"passes {ng_r12}/{n_ng}; WW/SS {ng_ww}/{n_ng}", color="#666666", fontsize=S.SMALL - 1.2,
+        ha="right", va="center", transform=ax.get_yaxis_transform())
 
 # ---------------------------------------------------------------- (h) null calibration
 L(2.62, 4.35, "h", "Calibrated on real genome sequence")

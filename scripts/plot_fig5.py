@@ -5,6 +5,7 @@ Deterministic (fixed jitter seed); reads only committed artefacts:
   results/track6_unique_donors_summary.json      (278 people, one library each; 16 technical repeat pairs)
   results/track5_cross_phylum_uv.json            (Drosophila and C. elegans UV CPD maps)
   results/track5_stage_and_sequence_qc.json      (fly dyad-map symmetry check)
+  results/track5_posthoc_equal_depth.json        (post-hoc depth, read-weighting and replicate-pairing check)
 Writes figures/fig5_cfdna_crossphylum.{png,pdf}.
 """
 from __future__ import annotations
@@ -24,6 +25,7 @@ S.setup()
 t6 = S.load("track6_healthy_cfdna_population.json")
 t5 = S.load("track5_cross_phylum_uv.json")
 qc = S.load("track5_stage_and_sequence_qc.json")
+ph5 = S.load("track5_posthoc_equal_depth.json")
 
 uq = S.load("track6_unique_donors_summary.json")
 LIBS = t6["donors"]
@@ -105,6 +107,18 @@ assert abs(dphi - t5["verdicts"]["drosophila_primary_6mer"]["fly_bridge_dphi_deg
 rep_dphi = [t5["verdicts"]["drosophila_primary_6mer"][f"fly_bridge_dphi_rep{i}_deg"] for i in (1, 2)]
 nakb = br["arms"]["Naked_DNA"]
 
+# post-hoc check: equal read depth before collapsing, and read-weighted (uncollapsed) thinning
+MODES = ("equal_depth_6mer", "read_weighted_6mer")
+PAIR4 = [f"Rep{i}_minus_Nak{j}" for i in (1, 2) for j in (1, 2)]
+W_PH = {m: ph5["celegans_ce11"]["strata"]["outside_PATC_275"][m] for m in MODES}
+PH_W = {m: [pc(W_PH[m], k) for k in PAIR4] for m in MODES}
+PH_NU = {m: [pc(W_PH[m], f"NoUV{i}_minus_Nak{i}") for i in (1, 2)] for m in MODES}
+PH_F = {m: [pc(ph5["drosophila_dm6"][m], f"Rep{i}_minus_Naked") for i in (1, 2)] for m in MODES}
+assert all(x[1] > 0 and abs(x[3]) < 12 and x[6] <= 0.001 for d in (PH_W, PH_F) for v in d.values() for x in v)
+assert all(q[0] > p[0] for m in MODES for p, q in zip(FLY, PH_F[m]))  # stronger than the primary run ...
+assert all(q[0] > p[0] for m in MODES for p, q in zip(WORM, (PH_W[m][0], PH_W[m][3])))  # ... same pairings
+assert [f"{x[0]:.3f}" for x in PH_F["read_weighted_6mer"]] == ["0.204", "0.177"]
+
 # ================================================================ legend
 KM = ("6mer", "4mer", "3mer")
 OUTS = ("outside_PATC_275", "outside_PATC_strict_100", "whole_genome")
@@ -118,40 +132,27 @@ assert len(CTRL) == 36 and min(EFF) > 0.06 and max(abs(c[0]) for c in CTRL) < 0.
 fnk = [arm(dm["A1_mapfree_by_kmer"][k], "Naked_DNA") for k in KM]
 assert all(c[2] < 0 for c in fnk)
 LEG_TITLE = ("Fig. 5 | One mouse-trained template reads nucleosome rotation in healthy human plasma DNA, "
-             "and in fly and worm, without a matched nucleosome map.")
+             "and replicates published UV damage patterns in fly and worm without their nucleosome maps.")
 LEG = [
-    "Apart from the check in d, every estimate is map-free: the DNA sequence around pooled events is projected onto the frozen mouse template. "
-    "The main measure is the signed amplitude s₀ (positive = events favour outward-facing minor grooves, negative = "
-    "inward, 0 = none); selectivity R is descriptive.",
-    f"a) Short plasma DNA fragment ends from {D} healthy people (one library each, 50,000 ends). "
-    f"Every person (dot) is positive and far above {null['n_reps']} null data sets of the same size (grey). Right: {len(PAIRS)} people sequenced "
-    f"twice differ by a per-library SD of {sd_rep:.4f}, about the sampling noise of the null ({sd_null:.4f}), so most of the spread within a cohort is noise. Amplitude is "
-    f"{cvj['ratio_signed_0deg_mean']:.2f} times higher in the Cristiano cohort (dark) than in Jiang (light) and falls "
-    f"with fragment length (r = {S.num(r_len)}; {S.num(pr['r'])} after adjusting for GC content and cohort). Lengths are whole "
-    "base pairs, spread sideways for visibility.",
-    f"b) The same people and events scored by both templates. Both give every person a positive amplitude and a phase within 30° of outward; "
-    f"rank-12 is tighter in phase (SD {pd12['circular_sd_deg']:.1f}° versus {pdww['circular_sd_deg']:.1f}°) and amplitude ({sd12:.3f} versus {sdww:.3f}). "
-    f"Far right: people passing the descriptive R = 2 cut-off ({n_r12} versus {n_ww}).",
-    "c) The same 16 weights across about 700 million years of evolution (tree not to scale). Phase and s₀ with 95% "
-    "intervals; the human bars show the central 95% of people. Fly and worm values are UV cyclobutane pyrimidine dimers "
-    f"(CPD) in cells minus naked DNA, two replicates each; grey diamonds = naked DNA alone, slightly but significantly inward in the fly (s₀ = {S.num(fnk[0][0], 3)}). "
-    "Grey bands in the s₀ column: 95% range expected from sampling noise.",
-    f"d) Check against a fly nucleosome map not used for the prediction ({br['n_valid_s2_dyads']:,} dyads, S2 cells). "
-    f"Left: overlaid on that map, CPDs favour outward grooves in cells but not on naked DNA. Right: for pooled replicates the "
-    f"map's phase ({S.sg(bp['phi_diff_deg'])}, vermilion; 95% interval {S.sg(bp['phi_diff_boot95_ci_deg'][0], 0)} to {S.sg(bp['phi_diff_boot95_ci_deg'][1], 0)}) lies {dphi:.1f}° from the map-free "
-    f"prediction ({S.sg(FLYP[3])}, purple); the gap is {rep_dphi[0]:.0f}° and {rep_dphi[1]:.0f}° for each replicate "
-    "alone. The fly passes the three criteria that can be tested; its No-UV library has no coordinates, so that one cannot be.",
-    f"e) Worm controls: s₀ of naked DNA and unirradiated cells, two replicates each, by genome region and length of sequence matching. Inside "
-    "periodic A/T clusters (PATCs) they can look strongly minor-groove-in. Elsewhere they are small but not exactly null "
-    f"({n_in} of {len(CTRL)} intervals lie wholly below 0, {n_out} above), and replicate libraries of naked DNA differ by {SPLIT.min():.2f} to {SPLIT.max():.2f}; "
-    f"the cells-minus-naked effect (purple band, {min(EFF):.2f} to {max(EFF):.2f}) is larger.",
-    "f) Worm CPD, cells minus naked DNA: positive in both replicates in the prespecified primary test (top, PATC < 275) and under every "
-    "sequence match and PATC cut-off, whereas unirradiated cells show no clear signal in that test. Repair time points are descriptive, (6-4) photoproducts "
-    "exploratory, and amplitudes depend on sequencing depth, so rows are not comparable in size. C. elegans has no "
-    "base-pair-resolution chemical nucleosome map.",
+    "Every estimate except d is map-free. The measure is the signed amplitude s₀: positive = events favour outward-facing "
+    "minor grooves, negative = inward.",
+    f"a) Short plasma DNA fragment ends from {D} healthy people (dots; one library each, equal event numbers), with same-size null data (grey) "
+    "and people sequenced twice (right). The shift between cohorts is about three times the biological spread within "
+    "Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.",
+    "b) The same people scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.",
+    "c) Phase and s₀ with 95% intervals (human: central 95% of people; tree not to scale). Fly (Morledge-Hampton et al. "
+    "2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus "
+    "naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).",
+    "d) Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in "
+    f"cells. Right: phase on that map (vermilion, pooled; 95% interval {S.sg(bp['phi_diff_boot95_ci_deg'][0])} to "
+    f"{S.sg(bp['phi_diff_boot95_ci_deg'][1])}) and map-free (purple); they differ by {rep_dphi[0]:.0f}° and {rep_dphi[1]:.0f}° in the single replicates.",
+    "e) Worm controls. Inside periodic A/T clusters (PATC score ≥ 100) they can mimic a strong inward signal. Elsewhere "
+    f"about a quarter of tests ({n_in} of {len(CTRL)}) show a small inward signal, opposite to the in vivo effect (purple band).",
+    "f) Worm in vivo minus naked DNA. The post-hoc rows equalise read depth or weight by reads, for all four replicate pairings. "
+    "Repair times are descriptive and (6-4) photoproducts exploratory. Unirradiated worms give no consistent signal.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
-PANEL_H = 6.50
+PANEL_H = 6.86
 H = PANEL_H + leg_h + 0.06
 fig = plt.figure(figsize=(S.FIG_W, H), dpi=300)
 L = lambda x, y, l, t=None: S.letter(fig, H, x, y, l, t)  # noqa: E731
@@ -273,6 +274,8 @@ axt.text(4.4, yf, "fly", fontsize=S.SMALL, va="center")
 axt.text(4.4, yw, "worm", fontsize=S.SMALL, va="center")
 for k, lab in (("fly1", "rep. 1"), ("fly2", "rep. 2"), ("worm1", "rep. 1"), ("worm2", "rep. 2")):
     axt.text(9.9, ypos[k], lab, fontsize=S.SMALL - 0.8, va="center", ha="right", color="#555555")
+RW = {"fly1": PH_F["read_weighted_6mer"][0], "fly2": PH_F["read_weighted_6mer"][1],
+      "worm1": PH_W["read_weighted_6mer"][0], "worm2": PH_W["read_weighted_6mer"][3]}  # same pairings as the primary run
 rows = [("human", (pd12["circular_mean_deg"], *np.percentile(ph, [2.5, 97.5])),
          (s0.mean(), *np.percentile(s0, [2.5, 97.5])), null["sd_signed_0deg"], [])]
 rows += [(f"fly{i + 1}", (x[3], x[4], x[5]), x[:3], nd_dm, [arm(dm6, "Naked_DNA")[0]])
@@ -290,6 +293,8 @@ for k, (p, plo, phi_), (v, lo, hi), sd, nk in rows:
         axs.plot([q], [y], "d", ms=3.2, color=S.NAKED)
     axs.plot([lo, hi], [y, y], color=S.MAPFREE, lw=1.1)
     axs.plot([v], [y], "D", ms=3.4, color=S.MAPFREE)
+    if k in RW:
+        axs.plot([RW[k][0]], [y], "D", ms=3.0, mfc="white", mec=S.MAPFREE, mew=0.8, zorder=4)
 axp.axvline(0, color=S.OUT, lw=0.8)
 axs.axvline(0, color="#777777", lw=0.6)
 axp.set_xlim(-40, 40)
@@ -307,7 +312,7 @@ axp.text(0, 0, "template learned here", fontsize=S.SMALL - 0.8, color=S.MAPFREE,
          bbox=dict(fc="white", ec="none", pad=0.6))
 
 # ================================================================ (d) fly bridge
-L(4.45, Y2, "d", "Checked on a withheld fly map")
+L(4.45, Y2, "d", "Checked on a fly MNase map")
 ax = ax_at(5.02, YC + 0.06, 0.98, HC - 0.06)
 BR = [("UV0hr_Rep1", "cells\nrep. 1", S.OUT), ("UV0hr_Rep2", "cells\nrep. 2", S.OUT), ("Naked_DNA", "naked\nDNA", S.NAKED)]
 for i, (k, lab, col) in enumerate(BR):
@@ -344,13 +349,13 @@ for p_, col, rad in ((bp["phi_diff_deg"], S.OUT, 0.97), (FLYP[3], S.MAPFREE, 0.7
                  arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2, mutation_scale=5, shrinkA=0, shrinkB=0))
 fig.text(6.53 / S.FIG_W, 1 - (YC + 0.12) / H, "0° (out)", fontsize=S.SMALL - 0.8, ha="center", va="bottom")
 fig.text(6.53 / S.FIG_W, 1 - (YC + 1.16) / H, "±180° (in)", fontsize=S.SMALL - 0.8, ha="center", va="bottom")
-for dy, txt, col in ((1.28, f"fly map {S.sg(bp['phi_diff_deg'])}", S.OUT), (1.41, f"map-free {S.sg(FLYP[3])}", S.MAPFREE)):
+for dy, txt, col in ((1.28, f"MNase map {S.sg(bp['phi_diff_deg'])}", S.OUT), (1.41, f"map-free {S.sg(FLYP[3])}", S.MAPFREE)):
     fig.text(6.53 / S.FIG_W, 1 - (YC + dy) / H, txt, fontsize=S.SMALL - 0.4, color=col, ha="center", va="bottom")
 
 # ================================================================ (e) PATC trap
 Y3 = 4.50
 L(0.05, Y3, "e", "C. elegans controls: naked and unirradiated")
-YE, HE = Y3 + 0.38, 1.22
+YE, HE = Y3 + 0.38, 1.50
 ARMS = [("CPD_nak_Rep1", "o"), ("CPD_nak_Rep2", "o"), ("CPD_noUV_Rep1", "s"), ("CPD_noUV_Rep2", "s")]
 
 
@@ -384,26 +389,26 @@ def ctrl_panel(x, w, groups, ylim, yticks, ylabels):
     return ax
 
 
-axi = ctrl_panel(0.52, 0.48, [("inside_PATC_100", ("6mer", "4mer"), "inside\nPATCs")], (-0.32, 0.17),
+axi = ctrl_panel(0.52, 0.48, [("inside_PATC_100", ("6mer", "4mer"), "PATC\n≥ 100")], (-0.32, 0.17),
                  [-0.3, -0.2, -0.1, 0, 0.1], ["−0.3", "−0.2", "−0.1", "0", "+0.1"])
 axi.set_ylabel("signed amplitude s₀", labelpad=1)
 axo = ctrl_panel(1.50, 1.58, [("outside_PATC_275", KM, "PATC < 275\n(primary)"), ("outside_PATC_strict_100", KM, "PATC\n< 100"),
                               ("whole_genome", KM, "whole\ngenome")], (-0.07, 0.16), [-0.05, 0, 0.05, 0.1, 0.15],
                  ["−0.05", "0", "+0.05", "+0.10", "+0.15"])
 axo.axhspan(min(EFF), max(EFF), color=S.MAPFREE_L, alpha=0.75, lw=0, zorder=0.5)
-axo.text(0.5, (min(EFF) + max(EFF)) / 2, "cells − naked DNA", transform=axo.get_yaxis_transform(), ha="center",
+axo.text(0.5, (min(EFF) + max(EFF)) / 2, "in vivo − naked DNA", transform=axo.get_yaxis_transform(), ha="center",
          va="center", fontsize=S.SMALL - 0.6, color=S.MAPFREE)
 fig.text(1.79 / S.FIG_W, 1 - (YE + HE + 0.28) / H, "sequence matching (k-mer length)", fontsize=S.SMALL - 0.4, ha="center", va="bottom")
 axo.legend(handles=[Line2D([], [], marker="o", ls="", ms=2.5, color="#8A8A8A", label="naked DNA"),
-                    Line2D([], [], marker="s", ls="", ms=2.5, mfc="white", mec="#8A8A8A", mew=0.7, label="no-UV cells"),
+                    Line2D([], [], marker="s", ls="", ms=2.5, mfc="white", mec="#8A8A8A", mew=0.7, label="no-UV worms"),
                     Line2D([], [], color=S.IN, lw=1.2, label="below 0"),
                     Line2D([], [], color=S.OUT, lw=1.2, label="above 0")],
-           loc="upper center", bbox_to_anchor=(0.30, -0.235), ncol=4, fontsize=S.SMALL - 1.0, handletextpad=0.3,
+           loc="upper center", bbox_to_anchor=(0.30, -0.195), ncol=4, fontsize=S.SMALL - 1.0, handletextpad=0.3,
            columnspacing=0.8, borderaxespad=0, handlelength=0.8)
 
 # ================================================================ (f) worm forest
-L(3.22, Y3, "f", "C. elegans: cells minus naked DNA, both replicates")
-ax = ax_at(5.02, Y3 + 0.19, 1.92, 1.44)
+L(3.22, Y3, "f", "C. elegans: in vivo minus naked DNA")
+ax = ax_at(5.02, Y3 + 0.19, 1.92, 1.80)
 RT = ce["descriptive_CPD_repair_timecourse_outside_PATC"]
 X64 = ce["exploratory_64PP_outside_PATC"]
 
@@ -418,7 +423,12 @@ rowsf = [("primary: PATC < 275, 6-mer", two(W275, CPK), S.MAPFREE, True),
          ("PATC < 100, 6-mer", two(W6, CPK), S.MAPFREE, False),
          ("whole genome, 6-mer", two(STR["whole_genome"]["6mer"], CPK), S.MAPFREE, False),
          None,
-         ("no-UV cells, PATC < 275, 6-mer", two(W275, NUK), "#777777", False),
+         ("post hoc: equal read depth", [x[:3] for x in PH_W[MODES[0]]], S.MAPFREE, False),
+         ("post hoc: read-weighted", [x[:3] for x in PH_W[MODES[1]]], S.MAPFREE, False),
+         None,
+         ("no-UV worms, primary", two(W275, NUK), "#777777", False),
+         ("no-UV worms, equal read depth", [x[:3] for x in PH_NU[MODES[0]]], "#777777", False),
+         ("no-UV worms, read-weighted", [x[:3] for x in PH_NU[MODES[1]]], "#777777", False),
          None]
 rowsf += [(f"CPD after {h} h (descriptive)",
            [pc({"k": RT[f"CPD_{h}h_Rep{i}"]["minus_naked"]}, "k")[:3] for i in (1, 2)], "#9575CD", False) for h in (8, 24, 48)]
@@ -431,22 +441,26 @@ for r in rowsf:
         y += 0.35
         continue
     lab, vals, col, prim = r
+    if len(vals) == 4:
+        y += 0.12
     if prim:
         ax.axhspan(y - 0.47, y + 0.47, color=S.MAPFREE_L, alpha=0.4, lw=0)
     for i, (v, lo, hi) in enumerate(vals):
-        yy = y + (-0.19 if i == 0 else 0.19)
-        ax.plot([lo, hi], [yy, yy], color=col, lw=0.9)
-        ax.plot([v], [yy], "D" if i == 0 else "o", ms=2.9, mfc=col if i == 0 else "white", mec=col, mew=0.8, zorder=3)
+        four = len(vals) == 4  # rows run rep. 1 − naked 1, rep. 1 − naked 2, rep. 2 − naked 1, rep. 2 − naked 2
+        yy = y + (0.24 * (i - 1.5) if four else 0.38 * (i - 0.5))
+        r1 = i < len(vals) / 2
+        ax.plot([lo, hi], [yy, yy], color=col, lw=0.8)
+        ax.plot([v], [yy], "D" if r1 else "o", ms=2.2 if four else 2.9, mfc=col if r1 else "white", mec=col, mew=0.8, zorder=3)
     ax.text(-0.066, y, lab, fontsize=S.SMALL - 0.4, ha="right", va="center", fontweight="bold" if prim else "normal",
             color=S.INK if col != "#777777" else "#666666")
-    y += 1.0
+    y += 1.12 if len(vals) == 4 else 1.0
 ax.axvline(0, color="#777777", lw=0.6)
 ax.set_xlim(-0.06, 0.24)
 ax.set_ylim(y - 0.35, -0.6)
 ax.set_yticks([])
 ax.spines["left"].set_visible(False)
 ax.set_xticks([0, 0.1, 0.2])
-ax.set_xlabel("signed amplitude s₀ (cells − naked)")
+ax.set_xlabel("signed amplitude s₀ (in vivo − naked)")
 ax.legend(handles=[Line2D([], [], marker="D", ls="", ms=2.9, color=S.MAPFREE, label="rep. 1"),
                    Line2D([], [], marker="o", ls="", ms=2.9, mfc="white", mec=S.MAPFREE, mew=0.8, label="rep. 2"),
                    Rectangle((0, 0), 1, 1, fc="#E9E9E9", label="noise (95%)")],

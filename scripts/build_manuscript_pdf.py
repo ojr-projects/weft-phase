@@ -83,7 +83,7 @@ def restore_math(s: str) -> str:
 # ------------------------------------------------------------------------------------------- inline rendering
 SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
            "{": r"\{", "}": r"\}", "^": r"\textasciicircum{}", "~": r"$\sim$", "\u00a0": "~"}
-URL_RE = re.compile(r"https?://[^\s)]+[^\s).,;:]")
+URL_RE = re.compile(r"https://(?:[^\s()<>]|\([^\s()<>]*\))+(?<![.,;:])")  # balanced brackets belong to the link (DOI S0022-2836(86)...)
 
 
 SUB = {chr(0x2080 + i): str(i) for i in range(10)}
@@ -496,7 +496,7 @@ def _render_table(rows, aligns, landscape: bool) -> str:
              r"\begin{longtable}{@{}" + "".join(spec) + "@{}}", r"\toprule"]
     head = " & ".join(r"\textbf{" + inline(c, "table") + "}" for c in rows[0]) + r" \\"
     lines += [head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
-              r"\bottomrule", r"\endlastfoot"]
+              r"\bottomrule", r"\endfoot", r"\bottomrule", r"\endlastfoot"]  # equal feet: the last row cannot outrun its rule
     sep = r"\busyrowsep"  # template macro: thin black!22 0.3-pt rule
     TABLE_SEQ[0] += 1
     tid = TABLE_SEQ[0]
@@ -541,6 +541,8 @@ PREAMBLE_EXTRA = r"""
 \setlength{\LTpre}{4pt}\setlength{\LTpost}{6pt}
 \hypersetup{bookmarksnumbered=false,pdfproducer={}}
 \pagestyle{plain}
+\frenchspacing
+\renewcommand{\busyrowsep}{\arrayrulecolor{black!22}\specialrule{0.3pt}{1pt}{1pt}\arrayrulecolor{black}}
 """
 
 
@@ -551,14 +553,16 @@ def preamble(title: str) -> str:
     assert "lmroman10" in tpl and "latinmodern-math.otf" in tpl and "amsmath,amssymb" not in tpl and r"\usepackage{amssymb}" not in tpl
     # same page as the template's \fullpagefigure, plus a bookmark anchor placed ON the figure page (an anchor set
     # before the macro's \clearpage would itself fill a page and ship a blank one)
-    geo = re.search(r"\\newgeometry\{[^}]*\}", tpl).group(0)
     gfx = re.search(r"\\includegraphics\[[^\]]*\]\{#1\}", tpl).group(0)
     # two baselines of slack: a full-\textheight image plus the center environment's skips overflows tall figures
     # onto an extra, blank page
     gfx = gfx.replace(r"height=\textheight", r"height=\dimexpr\textheight-2\baselineskip\relax")
-    labelled = (r"\newcommand{\fullpagefigurelabelled}[2]{\clearpage" + geo + r"\thispagestyle{plain}"
-                r"\vspace*{\fill}{\centering\phantomsection#2" + gfx + r"\par}\vspace*{\fill}"
-                r"\clearpage\restoregeometry}" + "\n")
+    # no \newgeometry here: inside \afterpage it leaks its longer text block into the next text page (text ran past
+    # the page foot and the page number was lost). The figure is centred on the normal text block and overhangs it.
+    gfx = gfx.replace(r"\dimexpr\textheight-2\baselineskip\relax", "262mm")
+    assert "262mm" in gfx
+    labelled = (r"\newcommand{\fullpagefigurelabelled}[2]{\clearpage\thispagestyle{plain}\phantomsection#2"
+                r"\vbox to\dimexpr\textheight-\topskip\relax{\vss\hbox to\textwidth{\hss" + gfx + r"\hss}\vss}\clearpage}" + "\n")
     return tpl.replace("__TITLE__", title) + PREAMBLE_EXTRA + labelled + "\\begin{document}\n"
 
 
@@ -680,7 +684,7 @@ def lint_24(raw: str) -> list[str]:
         heads = [int(x) for x in re.findall(rf"(?m)^### {prefix} S?(\d+) \| ", raw)]
         if heads != list(range(1, len(heads) + 1)):
             errs.append(f"(iv) {prefix} headings out of order: {heads}")
-        need = 3 if prefix == "Table" else 7
+        need = 2 if prefix == "Table" else 8
         if len(heads) != need:
             errs.append(f"(iv) expected {need} {prefix}s, found {len(heads)}")
         first = []
@@ -891,7 +895,7 @@ def build_tex() -> str:
     front = False
     front_lines: list[dict] = []
     for b in seq:
-        if b["kind"] == "heading" and re.match(r"Supplementary Table S[2-9] ", b["plain"]):
+        if b["kind"] == "heading" and re.match(r"Supplementary Table S[1-9] ", b["plain"]):
             out.append(r"\clearpage")  # a table title must not strand at the foot of the page before its table
         if b["kind"] == "heading" and b["level"] == 1:
             title = b
@@ -911,10 +915,10 @@ def build_tex() -> str:
                 small_open = False
             in_results = in_results or b["plain"].startswith("2. Results")
             in_results = in_results and not b["plain"].startswith("3. Discussion")
-            if b["plain"].startswith(("References", "Supplementary material")):
+            if b["plain"].startswith("Supplementary material"):
                 out.append(r"\clearpage")
             if b["plain"].startswith("Supplementary material"):
-                ARRAY_STRETCH[0] = 0.94  # keeps the last rows of Table S1 off a page of their own
+                ARRAY_STRETCH[0] = 0.92  # keeps Table S2 Part C on one page
                 out.append(r"\begingroup\small")  # notes beside the tables, closed at the end of the document
                 small_open = True
             if b["plain"] == "Extended Data" and not ed_done:

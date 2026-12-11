@@ -113,7 +113,7 @@ def git_date(sha: str) -> str:
 
 COMMITS = {"freeze": "0cce49b", "prereg": "f718b07", "valrun": "766b81a", "lockc": "48caec5", "vault": "eb6ae29",
            "pkg": "c2cb1d2", "s26": "cceac8a", "m1": "6cd8fef", "kill": "8d9d39f",
-           "t56pre": "9ed0811", "t56run": "847779e"}
+           "t56pre": "9ed0811", "t56run": "847779e", "posthoc": "ecc346b"}
 CDATE = {k: git_date(v) for k, v in COMMITS.items()}
 lock = S.load("splits/AUDIT3_LOCK.json")
 lock_sha = hashlib.sha256((REPO / "splits/AUDIT3_LOCK.json").read_bytes()).hexdigest()
@@ -180,8 +180,11 @@ COMB = [  # (x, colour code, label, evidence substring)
     (85.6, "dis", "EC2 reclaimed after archive", "S3_EC2_ARCHIVE_COMPLETE"),
     (93.9, "note", "Steers 26, 30, 42 closed (Pass 14)", "Steers 26, 30 and 42: `VERIFIED_CLOSED`"),
     (95.6, "dis", "uncommitted Track 5–6 scripts", "Runner scripts committed before running"),
-    (98.0, "note", "43–49 closed, no re-audit", "CLOSED (Pass 16 waived — O.J.R.)"),
+    (97.2, "note", "Steers 43–49 closed, Pass 16 waived", "CLOSED (Pass 16 waived — O.J.R.)"),
+    (98.8, "note", "post-hoc depth check, unaudited", "CLOSED (Pass 16 waived — O.J.R.)"),
 ]
+# the post-hoc check is recorded by its own commit, which adds the committed result file
+assert "equal_depth_6mer" in S.load("track5_posthoc_equal_depth.json")["drosophila_dm6"]
 for _, _, lbl, tok in COMB:
     assert tok in CORPUS, (lbl, tok)
 
@@ -211,7 +214,8 @@ LEG = [
     f"({lock_sha[:8]}…). "
     f"The last padlock is the cross-phylum and plasma DNA work (Tracks 5 and 6), frozen at {COMMITS['t56pre']} and run at "
     f"{COMMITS['t56run']}; Pass 15 accepted its numbers but asked for seven changes (Steers 43–49), since "
-    "made; the investigator closed them without a Pass 16 to re-check. Its three dots are the fly (3 of 3 testable criteria), worm and plasma results. Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
+    "made; the investigator closed them and waived a Pass 16. A later post-hoc check of read depth and replicate pairing ("
+    f"{COMMITS['posthoc']}) kept every in vivo-minus-naked signal; it has not been audited. The three dots are the fly (3 of 3 testable criteria), worm and plasma results. Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
     "c) What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, "
     "grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.",
     "d) Data tiers: open (DEV), sealed (hatched), looked at once (white dot) and spent (black).",

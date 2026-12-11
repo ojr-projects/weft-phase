@@ -60,26 +60,15 @@ amp_lo, amp_hi = min(a for _, a in RUG), max(a for _, a in RUG)
 LEG_TITLE = ("Extended Data Fig. 1 | How many events are needed to detect a 10.3-bp rotational signal injected "
              "into real human sequence.")
 LEG = [
-    "Each curve is the fraction of simulated experiments that pass the study's full "
-    "detection criterion (P ≤ 0.05, narrowband selectivity R ≥ 2 and the correct rotational sign; the physical "
-    "overlay also needs a positive lower 95% bound on the narrowband excess). Events were drawn from real "
-    "development-set chromosomes and given a 10.3-bp modulation of known size (2%, 5% or 10% of the mean rate). "
-    "The horizontal axis is the number of events on a log scale; the dashed line marks 80% power. Every value is "
-    "listed in Supplementary Table S1 Part C.",
-    f"a) Physical overlay on a human nucleosome map. A 10% modulation reaches 80% power at about "
-    f"{a2_10_n80:,.0f} in-window events, 5% at about {a2_05_n80:,.0f} and 2% at about {a2_02_n80:,.0f}. Ticks at the "
-    f"top: the {n_rug} physical-overlay arms confirmed on the test set, placed at their in-window event count "
-    f"(their amplitudes range from {100 * amp_lo:.0f}% to {100 * amp_hi:.0f}%, so they are context, not points on "
-    "these curves).",
-    "b) Map-free estimator, central mask M = 5 bp (cancer and germline point events). Purple = rank-12 template, "
-    "lilac = WW/SS; solid = 10% signal, dashed = 5%. Because it reads rotation from sequence alone, the map-free "
-    "estimator needs roughly 10–20 times more events than the physical overlay: at 10% it reaches "
-    f"{r12_10['N=50000'][JOINT1]:.2f} power at 50,000 events and {r12_10['N=100000'][JOINT1]:.2f} at 100,000, "
-    f"but only {r12_10['N=5000'][JOINT1]:.3f} at 5,000. Wherever either template has appreciable power, rank-12 "
-    f"is ahead of WW/SS on the same simulated events (10% signal, 100,000 events: {r12_10['N=100000'][JOINT1]:.2f} versus "
-    f"{ww_10['N=100000'][JOINT1]:.2f}). This is the practical payoff of weighting all 16 dinucleotides.",
-    "c) The same comparison at the larger masks used for integration sites (M = 12 bp) and transcription-factor "
-    "sites (M = 15 bp), 10% signal. The rank-12 advantage holds at every mask.",
+    "Fraction of simulated experiments passing the full detection criterion (P ≤ 0.05, selectivity R ≥ 2 and the correct "
+    "rotational sign; the physical overlay also needs a positive lower 95% bound on the narrowband excess). Events from "
+    "development-set chromosomes carry a 10.3-bp modulation of 2%, 5% or 10% of the mean rate. Dashed line = 80% "
+    "power. All values: Supplementary Table S2 Part C.",
+    f"a) Physical overlay on a nucleosome map. Ticks = event counts of the {n_rug} arms confirmed on the test set (their "
+    "amplitudes differ, so they are not points on the curves).",
+    "b) Map-free estimator, mask M = 5 bp: purple = rank-12, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a "
+    "map, roughly 10–20 times more events are needed.",
+    "c) As b, at the larger masks used for integration (M = 12 bp) and transcription-factor sites (M = 15 bp), 10% signal.",
 ]
 
 leg_h = S.legend_height(LEG_TITLE, LEG)

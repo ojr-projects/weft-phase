@@ -51,6 +51,9 @@ g_ci = g_r12["phi_pred_boot95_ci_deg"]
 g_arc = S.arc_width(g_ci[0], g_ci[1])
 g_hela = germ["vault_a2_HeLa_descriptive"]
 g_a2 = g_arm["A2_chem_overlay"]
+# signed physical projection on the development direction, as a fraction of the mean rate (unit-cosine norm, L = 146)
+g_sig, g_sig_lo, g_sig_hi = (100 * x / 5.7297 for x in (g_a2["A_rot_dev_dir"], *g_a2["A_rot_dev_dir_boot95_ci"]))
+assert [f"{x:.1f}" for x in (g_sig, g_sig_lo, g_sig_hi)] == ["1.6", "0.4", "2.8"]
 pw = S.load("sandbox_v07_null_and_power_audit.json")["A2_injected_10p3bp_power_curves"]["amp=0.02"]["N=50000"][
     "power_joint_all4"]
 
@@ -75,44 +78,20 @@ assert len(_foc) == 8
 LEG_TITLE = ("Fig. 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma "
              "DNA fragment ends, and map-free replication of germline periodicity.")
 LEG = [
-    "a) Each row is a mutational signature on the test set. The relative mutation rate at the 147 positions "
-    "around human nucleosome dyads (slow dyad-centred trend removed with a 21-bp running mean) is averaged by "
-    "position within the 10.3-bp helical turn and shown over two turns; each row is scaled to its own maximum "
-    "(dark = more mutations; display transform only, the statistics use the unfolded spectrum). The top row is the "
-    "dyad map's own WW/SS dinucleotide pattern. UV (SBS7a/c/d) and 5-methylcytosine deamination (SBS1) mutations "
-    "concentrate where the minor groove faces out; SBS17a/b concentrate half a turn away, where it faces in. Right: "
-    "test-set phase and amplitude. "
-    "Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.",
-    "b) Robustness on the development set. Each circle is one analysis: physical overlay with the expected rate "
-    "conditioned on 3-, 5- or 7-mer sequence context (left block), and the map-free estimator at three exclusion "
-    "masks with the rank-12 or single-channel WW/SS template (right blocks). Circle area grows with narrowband "
-    "selectivity R; filled = R ≥ 2 and P ≤ 0.05 (coloured by phase), open = not. Right columns: largest phase "
-    "change across 3/5/7-mer conditioning, then the 10.3-bp amplitude at 7-mers divided by that at 3-mers "
-    f"(physical overlay; {min(_ar):.2f}–{max(_ar):.2f}× for the eight periodic signatures; per-k values in "
-    "Supplementary Table S2). The two flat controls stay open throughout; homologous recombination "
-    f"deficiency (SBS3) reaches P = {sbs3_k7['p_FWER_shift_200']:.3f} at 7-mers but fails selectivity "
-    f"(R = {sbs3_k7['R_nb']:.2f}). SBS1 shows where rank-12 matters: WW/SS misses at M = 5 and 10 bp, rank-12 does "
-    "not.",
-    "c) Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, test set, each a "
-    f"separate replication. Phases agree within {phase_spread:.1f}° (minor groove out) while amplitudes differ "
-    f"{amp_fold:.1f}-fold ({', '.join(f'{lbl} {a:.3f}' for (_, lbl, _), a in zip(don, amps))}); all P ≤ 0.001 "
-    "(1,000 draws). Fig. 5 extends this, map-free, to 278 people. Inset: the three "
-    "donors as phasors (angle = phase, length = amplitude).",
-    "d) Rare (allele count 2–5) non-CpG germline variants from the 1000 Genomes Project, test chromosomes "
-    f"({germ['vault_a1_n']:,} variant–control pairs). Without any nucleosome map this replicates the minor-groove-in germline "
-    "periodicity reported by Pich et al. (2018). The rank-12 spectrum (purple) peaks inside the 10.0–10.6 bp band (shaded) above the flanking periods "
-    "(gaps = periods not evaluated), at "
-    f"{g_r12['P_star_bp']:.2f} bp with phase {S.sg(g_r12['phi_pred_rate_deg'])} (95% interval {S.sg(g_ci[0])} to "
-    f"{S.sg(g_ci[1])}, arc width {g_arc:.1f}°, containing 180°). Rank-12: z = {g_r12['snr_z_f0']:.2f}, "
-    f"R = {g_r12['R_nb']:.2f}, P ≤ 0.001 (1,000 draws); the single-channel WW/SS template on the same variants is "
-    f"borderline and fails (R = {g_ww['R_nb']:.2f}, P = {g_ww['p_FWER_mb_flip_1000']:.3f}); z fell from "
-    f"{germ['dev_a1_z']:.2f} on the development set to {germ['vault_a1_z']:.2f}. Overlaying the same variants on "
-    f"somatic HeLa dyads is not significant (P = {g_hela['p_FWER']:.3f}) but underpowered: amplitude "
-    f"{100 * g_a2['approx_rel_rate_amp_f0']:.1f}% (95% interval {100 * g_a2['approx_rel_rate_amp_boot95_ci'][0]:.1f}–"
-    f"{100 * g_a2['approx_rel_rate_amp_boot95_ci'][1]:.1f}%), against about {100 * pw:.0f}% power for a 2% signal at "
-    "50,000 events (Extended Data Fig. 1a).",
-    "e) The 16 germline analyses run on the development set (z score of the 10.3-bp signal). Outlined cells pass "
-    f"both P ≤ 0.05/16 (Bonferroni) and R ≥ 2; only the rare non-CpG class does, and only with rank-12.",
+    "a) Mutation rate around human nucleosome dyads on the test set, folded over the 10.3-bp helical turn and shown twice; each row "
+    "is scaled to its own maximum (dark = more). Top row: the dyad map's own WW/SS pattern. Causes in "
+    "brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).",
+    "b) Robustness on the development set: physical overlay under 3-, 5- or 7-mer sequence matching (left) and "
+    "map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, "
+    "coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). "
+    "The two flat controls stay open; SBS1 needs rank-12 at small masks.",
+    "c) Short plasma DNA fragment ends from three healthy donors, test set. Phases agree but amplitudes "
+    "differ. Inset: the same donors as arrows (angle = phase, length = amplitude).",
+    "d) Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = "
+    "periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich "
+    "et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed "
+    f"modulation in the development direction is {S.sg(g_sig, unit='')}% (95% interval {S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%).",
+    "e) z score of all 16 germline analyses on the development set. Outlined = P ≤ 0.05/16 and R ≥ 2.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 4.85
@@ -273,6 +252,7 @@ ax.text(13.6, float(np.max(spec)) * 1.50, "WW/SS template:\n"
         f"R = {g_ww['R_nb']:.2f}, P = {g_ww['p_FWER_mb_flip_1000']:.3f}\n"
         "HeLa dyad overlay:\n"
         f"R = {g_hela['R_nb']:.2f}, P = {g_hela['p_FWER']:.3f}\n"
+        f"signed {S.sg(g_sig, unit='')}%\n({S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%)\n"
         f"z: {germ['dev_a1_z']:.2f} (dev.) → {germ['vault_a1_z']:.2f}", ha="right", va="top",
         fontsize=S.SMALL - 1.4, color="#555555")
 axp = fig.add_axes([3.18 / S.FIG_W, (H - 2.85 - 0.42) / H, 0.42 / S.FIG_W, 0.42 / H], projection="polar")

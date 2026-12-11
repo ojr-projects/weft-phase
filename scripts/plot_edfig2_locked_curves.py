@@ -121,34 +121,22 @@ TRACKS = [
 MEAN_OF = {"f": ["cfDNA_Short_100_150_5pEnd", "cfDNA_IH01_Short_100_150_5pEnd", "cfDNA_BH01_Short_100_150_5pEnd"]}
 
 # ---------------------------------------------------------------- legend text
+g_sig, g_sig_lo, g_sig_hi = (100 * x / 5.7297 for x in (g_a2["A_rot_dev_dir"], *g_a2["A_rot_dev_dir_boot95_ci"]))
+assert [f"{x:.1f}" for x in (g_sig, g_sig_lo, g_sig_hi)] == ["1.6", "0.4", "2.8"]  # signed, development direction
 LEG_TITLE = ("Extended Data Fig. 2 | Every held-out rotational comparison, drawn in full across the nucleosome.")
 LEG = [
-    "Each track shows event rates relative to the local sequence expectation (1 = no preference) at every "
-    "position from −73 to +73 bp around 612,876 human HeLa chemical nucleosome dyads, using only the five "
-    "held-out test chromosomes (2, 8, 10, 16 and 20). Faint vertical lines mark positions where the minor "
-    "groove faces outward (0, ±10.3, ±20.6 bp …); a black dashed line is the point-by-point mean of curves that "
-    "share a phase. Phase, amplitude (amp.) and narrowband selectivity R are given above each track; all P ≤ 0.001 "
-    "(1,000 draws) unless stated.",
-    "a) UV melanoma signature SBS7a peaks where SBS17b dips, and vice versa, across all 14 helical turns: the "
-    "two are half a turn apart to within their 95% intervals, so no mean is drawn.",
-    "b) The three UV signatures SBS7a, SBS7d and SBS7c rise and fall together; their mean keeps the full wave.",
-    "c) SBS17a and SBS17b, whose causes remain uncertain, form near-identical inward-facing waves.",
-    "d) Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) in A375 cells, UV melanoma mutations (SBS7a) "
-    "and clock-like 5-methylcytosine deamination (SBS1) peak at the same positions.",
-    f"e) Foamy virus (PFV, {PFV['vault_a2_n']:,} in-window sites) and murine leukaemia virus (MLV, "
-    f"{ROW['MLV_K562_WT']['vault_a2_n']:,} sites) both integrate where the minor groove faces inward; only PFV "
-    "adds the two tall spikes at ±36.5 bp where its intasome grips the nucleosome. These are cells-only curves; "
-    "the paired naked-DNA control is in Fig. 3.",
-    f"f) Short plasma cell-free DNA fragment ends from three healthy donors align within "
-    f"{max(don_phi) - min(don_phi):.1f}° in phase, although amplitude varies 1.8-fold; "
-    "Fig. 5 extends this to 278 people. Rare non-CpG germline variants from the 1000 "
-    "Genomes Project show no significant wave on this somatic HeLa map, but the test is underpowered: "
-    f"amplitude {100 * g_a2['approx_rel_rate_amp_f0']:.1f}% (95% interval {100 * g_a2['approx_rel_rate_amp_boot95_ci'][0]:.1f}–"
-    f"{100 * g_a2['approx_rel_rate_amp_boot95_ci'][1]:.1f}%) in {g_a2['n_in_window']:,} events, against about "
-    f"{100 * pw:.0f}% power for a 2% signal at 50,000 (Extended Data Fig. 1a). The map-free estimator detects their "
-    f"periodicity (R = {GL['vault_a1_R_nb']:.2f}; Fig. 4d).",
-    "Except for the paired PFV and UV CPD contrasts (Fig. 3), these unpaired curves are consistent with, but do "
-    "not by themselves prove, nucleosome rotational phasing.",
+    "Event rate relative to the local sequence expectation (1 = no preference) around 612,876 HeLa chemical dyads on the "
+    "five test chromosomes. Faint vertical lines = minor groove out; black dashed line = mean of curves sharing a "
+    "phase; amp. = amplitude, R = selectivity. All P ≤ 0.001 unless stated. Unpaired curves are consistent with nucleosome phasing but do not "
+    "prove it (paired controls: Fig. 3).",
+    "a) UV signature SBS7a and SBS17b, half a turn apart.",
+    "b) The three UV signatures.",
+    "c) SBS17a and SBS17b, whose causes remain uncertain.",
+    "d) Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) with UV and clock-like (SBS1) mutations.",
+    "e) Foamy virus (PFV) and murine leukaemia virus (MLV), cells only. The PFV spikes at ±36.5 bp are intasome contacts.",
+    "f) Plasma DNA fragment ends from three healthy donors, and rare germline variants. The germline test is not "
+    f"significant (R = {gd['R_nb']:.2f}, P = {gd['p_FWER']:.3f}) but underpowered; its signed modulation in the development direction is {S.sg(g_sig, unit='')}% (95% "
+    f"interval {S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%). Map-free result: Fig. 4d.",
 ]
 
 # ---------------------------------------------------------------- canvas
