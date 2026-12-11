@@ -18,7 +18,7 @@
 - **Core Takeaway (1–2 plain sentences):** Explain *mechanistically* why single-locus phase-unknown nucleosome calling hits a hard information-theoretic squaring-loss ceiling (and why prior autocorrelation baselines owed most of their apparent MNase gain to non-periodic lag-5 poly(dA:dT) drift), whereas pooling events with masked-support 16-dinucleotide Kirchhoff rank-12 projection (`WEFT-Phase`) extracts ~2× more rotational Fisher information than single-channel `WW-SS` with zero mask-edge spectral bias—and why auditing dyad palindrome symmetry catches silent 1-bp (`35°`) reference-map coordinate shifts before physical overlay.
 - **Decisive Contrast / Baseline:**
   1. *Single-window ceiling & baseline failure:* Phase-unknown vs. phase-known rotational AUROC vs. the closed-form ceiling $1 - \frac{1}{2}e^{-\lambda/4}$ across mouse chemical (`837,983` pairs), mouse same-cell MNase (`388,674` pairs), and yeast chemical (`3,644` pairs) development sets; plus asymmetric `M_acf` (`0.5205`) vs. pure non-periodic slope `R(30) - R(5)` (`0.5371`) vs. slope-balanced `SymNo5` (`0.5058`) vs. phase-marginalized 1st-order Markov (`0.6209` MNase / `0.6860` chemical / `0.8146` yeast).
-  2. *Kirchhoff rank-12 spectral mechanism:* Eigenvalue spectrum of the 16-dinucleotide complex covariance showing exact rank-12 structure (4 near-zero Kirchhoff constraints) and `1.85–2.27×` Fisher information gain over 1-channel `WW-SS` across central exclusion masks `M = 0, 5, 6, 10, 12, 15 bp`, plus synthetic phase/mask oracle exactness (`0.00°` bias, zero $2f_0$ leakage).
+  2. *Kirchhoff rank-12 spectral mechanism:* Eigenvalue spectrum of the 16-dinucleotide complex covariance showing exact rank-12 structure (4 near-zero Kirchhoff constraints) and `1.85–2.28×` Fisher information gain over 1-channel `WW-SS` across central exclusion masks `M = 0, 5, 6, 10, 12, 15 bp`, plus synthetic phase/mask oracle exactness (to numerical precision, zero $2f_0$ leakage).
   3. *Real-genome null calibration & dyad coordinate audit:* Calibrated Type-I error across `200` disjoint real-genome pseudo-event replicates (`mean N = 454–694`; `240` in-window) and high-`N` pooled controls; plus the human HeLa chemical dyad (`GSE296340`) symmetry audit showing raw `shift = 0` (`+145.15°`) vs. adopted `-1 bp` (`-179.81°`) vs. `-2 bp` (`-144.78°`).
 - **Honest Caveat / Boundary to Preserve Visually:** Explicitly reflect that single-window phase-invariant cross-spectral detection (`S_cross`) was empirically falsified on mouse MNase (`0.5182` vs. `0.5270`) and retired; set-wise map-free inference requires pooling events (not single-locus calling); and the `200` disjoint real-genome null replicates operate at moderate per-replicate `N = 454–694` (`240` in-window) supplemented by the high-`N` pooled verification.
 - **Verified Source Artifacts (Read-Only Inputs):**
@@ -81,7 +81,7 @@
 
 ### Suite-Level Mechanism & Biology Coverage Check (`M1` Neon → `M2` Opus)
 - **Inner Statistical / Numerical Mechanism Exposed Visually:**
-  1. *Kirchhoff rank-12 spectral covariance projection:* Explicitly show the 16-dinucleotide eigenvalue drop after rank 12 (the 4 Kirchhoff flow-conservation zero modes) and the concrete `1.85–2.27×` Fisher-information gain over 1-channel `WW-SS`, paired with three real-data rescues where rank-12 succeeds and 1-channel `WW-SS` fails (`SBS1` `M=5`: `R_nb 0.44 → 5.51`; `PFV WT` `M=12` locked test set: `R_nb 1.99 → 3.66`; and `1000G` rare non-CpG germline locked test set: `R_nb 1.93 → 4.28`).
+  1. *Kirchhoff rank-12 spectral covariance projection:* Explicitly show the 16-dinucleotide eigenvalue drop after rank 12 (the 4 Kirchhoff flow-conservation zero modes) and the concrete `1.85–2.28×` Fisher-information gain over 1-channel `WW-SS`, paired with three real-data rescues where rank-12 succeeds and 1-channel `WW-SS` fails (`SBS1` `M=5`: `R_nb 0.44 → 5.51`; `PFV WT` `M=12` locked test set: `R_nb 1.99 → 3.66`; and `1000G` rare non-CpG germline locked test set: `R_nb 1.93 → 4.28`).
   2. *Single-window noncoherent squaring loss & baseline red-noise leakage:* Show the mechanical gap between phase-known and phase-unknown rotational AUROC alongside the `M_acf` lag-5 poly(dA:dT) red-noise decomposition (`R(30) - R(5)` beating `M_acf` while slope-balanced `SymNo5` collapses).
   3. *Masked-GLS $2f_0$ leakage elimination & expectation-normalized `O_perm / E_perm` shift null:* Expose the narrowband ON `[10.0, 10.6] bp` vs. sideband `[7.5, 9.0] U [11.5, 13.5] bp` spectral separation (never linearly bridging un-evaluated period gaps!) and the `-1 bp` dyad palindrome symmetry diagnostic (`+145.15° → -179.81°`).
   4. *Bound-vs-unbound motif self-periodicity cancellation:* Highlight in Figure 2 (or an Extended Data inset if warranted) how bulk TFBS raw periodicity (`CTCF`, `TP53`, `ESR1`, `YY1`) is mirrored identically within `1°–4°` in local score-matched unbound motifs, collapsing once unbound affinity is divided out.
@@ -152,6 +152,52 @@
   - `results/sandbox_v05_track4_atlas.json` (`plot_curves`: `UV_64PP_Cellular_GSE98025`, `UV_64PP_NakedDNA_GSE98025`, `UV_CPD_0h_NHF1_GSE98025`, `UV_CPD_24h_NHF1_GSE98025`, `TOP2_CCseq_VP16_RPE1`, `SPO11_Meiotic_DSB_Mouse`)
   - `results/audit2_valdev_track4.json` (`plot_curves`: `UV_64PP_NakedDNA_GSE98025`)
   - `results/sandbox_v04_pioneer_tfs.json` (`plot_curves_bu`, `plot_curves_u`, `ww_dyad_curve`; note exact reconstruction `r_b = (r_bu * r_u) / mean(r_bu * r_u)` from `pilot/sandbox_v04_pioneer_tfs.py` L739–740)
+
+---
+
+### Post-Review Tier-Upgrade Brief (Neon → Opus 5.5, 2026-12-11 — `af48974` Governance & New Main Fig. 5)
+
+> **All visual design, layout, chart types, palettes, and baked-in legends remain strictly Claude Opus 5.5's creative domain.** Below are only the abstract scientific messages, mandatory bug fixes, verified read-only source JSONs, and `af48974` governance updates.
+
+#### A. Mandatory Fixes to Existing Figures & Governance Renumbering
+1. **`Fig. 1` fixes (`scripts/plot_fig1.py`):**
+   - **Panel c (`0.621` bar label bug):** Fix the mislabelled `0.621` bar (`Markov1_PhaseMarg_pm5bp`) from `"dinucleotide composition"` to **`"phase-marginalised first-order Markov"`** (stationary dinucleotide composition is `0.5970` in Table 1).
+   - **Panel i (dyad symmetry audit):** Add the **unshifted (`0 bp`) mouse (`−179.9°`, `837,983` dyads, `GSE82127`) and yeast (`−179.1°`, `3,644` dyads, `GSE36063`) chemical-map controls** from `results/cp1_g10_positive_control.json` processed in the identical 0-based coordinate convention alongside the human HeLa (`GSE296340`) `0 / −1 / −2 bp` shifts (`+145.2° → −179.8° → −144.8°`), using diplomatic wording (*"in our processing of the deposited bigWig tracks, a −1 bp shift restores palindromic symmetry"*).
+   - **Panel b, g, h wording polish:** Replace `"Bayes-optimal ceiling"` with `"equal-covariance mean-shift bound"` in panel b; note continuous `rank-12` gains (`14/14` tighter phase SE, `13/14` higher `z`) and caveat germline selection circularity (`13/13` vs. `8/13` non-germline arms) in panel g; replace `"to within 0.00°"` with `"to numerical precision"` and note the `416,317`-event high-$N$ pooled check in panel h.
+2. **`Fig. 4` & `Extended Data Fig. 2` (formerly ED Fig. 3) wording polish:**
+   - Reframe 1000G germline as **map-free replication of Pich et al. (2018)** where the somatic HeLa dyad overlay (`amp = 0.016`, 95% CI `0.006–0.029`, `62,740` in-window events) is underpowered (~44% joint power at 50k for 2% signal) rather than `"maps miss it"`.
+   - Remove overprecision (`+179.99°, within 0.01°` → `+180.0°`, CI width `4.5°`).
+   - On `Fig. 4c`, keep the three-donor Snyder physical-overlay comparison on symmetry-corrected HeLa dyads and point readers to **Fig. 5** for the `D = 294` map-free healthy plasma donor population.
+3. **`af48974` Governance & Extended Data Renumbering (Mandatory):**
+   - Move `edfig1_governance` to **repository-only `figures/process_governance.{pdf,png}`** (`scripts/plot_process_governance.py`, legend title **`Repository Process Diagram | Research, audit and split timeline.`**), kept in the repo and **NEVER embedded in `manuscript/weft_phase_manuscript.pdf` or cited in prose**.
+   - Renumber the three scientific Extended Data figures cleanly starting at `Extended Data Fig. 1`:
+     - **`Extended Data Fig. 1`** = Power calibration (`edfig1_power`)
+     - **`Extended Data Fig. 2`** = Frozen held-out test-set dyad-centred phase comparison stack (`edfig2_locked_curves`)
+     - **`Extended Data Fig. 3`** = Mechanistic controls, artefacts and negative-control dyad-curve stack (`edfig3_mechanistic_controls`)
+   - Ensure `scripts/build_manuscript_pdf.py` enforces ALL `docs/MANUSCRIPT_PROTOCOL.md` §2.3–§2.4 rules (including vertically centered table rows `\renewcommand{\tabularxcolumn}[1]{m{#1}}` + `m{...}` columns, `\busyrowsep` on busy tables, zero forbidden process/vault/SHA256/ED-Note-1 leaks, exact AI model versions **Gemini Neon / Claude Fable 5.2 / Claude Opus 5.5**, and embedding `Figs. 1–5` + `Extended Data Figs. 1–3`).
+
+#### B. NEW Main Figure 5 (Abstract Purpose — `D = 294` Healthy Plasma cfDNA Population Distribution & Cross-Phylum ~700 Myr Map-Free Validation)
+- **Core Takeaway (1–2 plain sentences):** Demonstrate the two scientific frontiers that map-free rotational phasing uniquely unlocks without target-species or matched-tissue nucleosome maps: (1) a true donor-level healthy plasma cfDNA population distribution across `294` independent individuals (`262` Cristiano + `32` Jiang, equal `N = 50,000` paired ends/donor) where the mouse rank-12 template clears selectivity in `294/294` donors (`100%`) versus `185/294` (`62.9%`) for single-channel `WW/SS` while revealing real inter-cohort amplitude/length structure, and (2) blind cross-phylum transfer across ~700 million years to *Drosophila melanogaster* (confirmed within `7.7°` on a withheld fly dyad map) and *Caenorhabditis elegans* (which lacks a base-pair-resolution chemical nucleosome map), where excluding periodic `A_n/T_n` clusters (PATCs) eliminates a severe naked/No-UV sequence artefact and isolates conserved minor-groove-out chromatin phasing in both biological replicates.
+- **Decisive Contrasts / Baselines to Convey:**
+  1. *Healthy plasma cfDNA population (`D = 294`, equal `N = 50,000` pairs/donor, zero exclusions):*
+     - Unbiased signed `0°` projected amplitude distribution (`rank-12` mean `+0.197`, 95% CI `[+0.195, +0.199]`, SD `0.016`, `294/294 > 0`) vs. 200-replicate matched-`50,000` human real-genome null (`+0.001 ± 0.011`, >17 SD separation), plus tight donor phase concentration around `0°` (circular mean `+0.6°`, SD `3.4°`, `294/294` within `±15°`, `293/294` within `±10°`).
+     - Real-population head-to-head `rank-12` vs. `WW/SS` on identical subsampled events (`294/294 = 100.0%`, min `R = 3.88`, median `7.84`, circular SD `3.4°` vs. `WW/SS` `185/294 = 62.9%`, median `2.25`, circular SD `5.2°`, Jiang `12/32 = 37.5%`).
+     - Honest inter-cohort & covariate contrast: Cristiano (`D = 262`, `+0.200`, `+0.4°`) vs. Jiang (`D = 32`, `+0.169`, `+1.7°`; `1.18×` amplitude shift, `P = 2.9 × 10⁻¹⁸`) and fragment-length association (`r = −0.44` overall; partial `r = −0.18`, `P = 0.002` given GC and cohort).
+  2. *Cross-phylum Drosophila melanogaster (`dm6`, `GSE267055`) + withheld S2 dyad bridge:*
+     - Blind mouse-template `0 h` CPD cells minus naked (`6-mer` local controls): `Rep 1` `s₀ = +0.175` `[+0.148, +0.204]`, `φ = −1.9°`; `Rep 2` `s₀ = +0.114` `[+0.084, +0.139]`, `φ = +3.5°` (both swap `P ≤ 0.001`; consistent across `4-mer` and `3-mer`; matched-`70,393` `dm6` null `6.0%–6.5%`).
+     - Single unblinding of withheld *Drosophila* S2 dyad map (`428,003` valid dyads, sequence-locked `shift = 0`, `pal_r = 0.977`): pooled `Cells − Naked` `φ = −8.4°` (`Rep 1 −19.1°`, `Rep 2 −11.5°`, all `P ≤ 0.001`, naked alone flat `s₀ = −0.002, R = 0.41`), agreeing with blind map-free within `7.7°` (`<< ±30°`).
+  3. *Cross-phylum Caenorhabditis elegans (`ce11`, `GSE280347`) + empirical PATC trap:*
+     - Stark contrast between **inside PATC (`≥ 100`, `4-mer`)**—where naked DNA (`Rep 1 s₀ = −0.220, R = 11.1`; `Rep 2 −0.052, R = 0.82`; `pooled −0.081, R = 2.05`) and No-UV (`Rep 1 s₀ = −0.110, R = 4.38`; `Rep 2 −0.218, R = 8.93`) exhibit spurious minor-groove-in signals without histones or UV—and **strictly outside PATC (`< 100`, `6-mer`)**, where naked (`−0.012`, `+0.009`) and No-UV (`−0.019`, `+0.004`) collapse to null while cellular `0 h` CPD minus naked passes every criterion in both replicates (`Rep 1`: `s₀ = +0.104` `[+0.073, +0.132]`, `φ = +5.8°`, `R_diff = 5.45 [1.47, 6.78]`; `Rep 2`: `s₀ = +0.087` `[+0.061, +0.114]`, `φ = +13.5°`, `R_diff = 4.25 [1.33, 8.52]`; both `P ≤ 0.001`; matched-`65,464` `ce11` null `3.0%–5.0%`; concordant across `PATC < 275`, whole genome and `4-mer`/`3-mer`).
+     - Optionally display (or annotate) descriptive `8 / 24 / 48 h` CPD repair persistence (`s₀ = +0.140` to `+0.183`, clearly labelled *descriptive*) and exploratory `(6-4)PP` (`+0.125`, `+0.131`, clearly labelled *exploratory*).
+- **Honest Caveats to Preserve Visually:**
+  - Never write *"zero nucleosome map"* for *C. elegans* — write **"no base-pair-resolution chemical map"** (MNase maps exist).
+  - Never use `R` as the primary endpoint for Track 5 or Track 6 — use unbiased signed `0°` projected amplitude $s_0$ as primary endpoint (reporting `R` descriptively with bootstrap CIs / IQRs).
+  - Explicitly note that *Drosophila* `GSM8259005` (`No-UV`) deposited summary counts only (so paired naked DNA serves as the fly sequence control), and label *C. elegans* `8/24/48 h` repair as *descriptive* and `(6-4)PP` as *exploratory*.
+- **Verified Read-Only Source Artifacts:**
+  - `results/track6_healthy_cfdna_population.json` (`pilot/track6_healthy_cfdna_population.py`)
+  - `results/track5_cross_phylum_uv.json` (`pilot/track5_cross_phylum_uv.py`)
+  - `results/track5_stage_and_sequence_qc.json` (`pilot/track5_stage_and_qc.py`)
+  - `results/cp1_g10_positive_control.json` (for unshifted mouse & yeast controls in `Fig. 1i`)
 
 ---
 
