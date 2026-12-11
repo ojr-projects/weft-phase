@@ -1495,3 +1495,157 @@ Items (a)–(k) were checked item by item at M5 (`manuscript/review_m5_opus.md` 
 - Open steers: none.
 - Release: cleared from the auditor's side once the M6 corrections above and Finding 1/3 wording are folded in before M6.5 typesetting. No re-audit is needed for those edits; O.J.R.'s M7 read covers them.
 - `VAL_DEV` and `VAULT_FINAL` remain spent; nothing in this pass reopens a withdrawn arm.
+
+---
+
+## Pass 15 — Single-shot pre-registered additions: Track 5 (cross-phylum UV) and Track 6-Healthy (plasma cfDNA), commits `9ed0811` / `847779e` / `326e45f` (2026-12-11)
+
+**Verdict.** The single-shot numbers stand. Both tracks meet the pre-registered acceptance criteria that could be evaluated, the lesion centring and PATC masks are correct, the frozen template is untouched, and the manuscript numbers for Tracks 5 and 6 match the committed JSONs. **The manuscript is not cleared as written.** Four `[BLOCKING]` steers concern what is claimed and recorded, not what was computed: the run provenance is unrecorded (43), "294 donors" is 294 libraries from 278 individuals (44), deviations from the pre-registration are not stated in the paper (45), and the "controls null" claim is true only in the lowest-powered configuration (46). Three `[WORDING]` steers follow (47–49). **No rerun of either track is permitted or needed**; every fix is documentation, re-tabulation of values already in the committed JSONs, or wording.
+
+### Scope declaration
+
+- Run by Claude Fable 5.2 in the auditor role. Audited commits: pre-registration `9ed0811` (tag `prereg-v2-crossphylum-healthy-cfdna`), results `847779e`, manuscript `326e45f` (`HEAD`). Another agent was editing the working tree during this pass, so the manuscript was read from `git show HEAD:manuscript/draft.md`, not the working copy. The six audited script and result files were byte-identical between working tree and `HEAD`.
+- Read in full: `docs/PREREGISTRATION_CROSS_PHYLUM_AND_HEALTHY_CFDNA.md`; `pilot/track5_stage_and_qc.py`; `pilot/track5_cross_phylum_uv.py`; `pilot/track6_healthy_cfdna_population.py`; `results/track5_stage_and_sequence_qc.json`; `manuscript/weft_phase_review_notes.md` (untracked); `manuscript/review_m4_v2_neon.md`; `AUDIT_STATE.md`; my Pass 14 entry.
+- Read by script (every arm, contrast, null and verdict block): `results/track5_cross_phylum_uv.json`; `results/track6_healthy_cfdna_population.json` (population summaries, null, all 294 per-library rows).
+- Read in part: `manuscript/draft.md` at `HEAD` (Abstract; §2.6; Table 3; Discussion; Methods 4.6–4.7; Supplementary Note 1; Supplementary Table S6 Parts A–C; line 19 for reference [7]); `weft_phase/analysis.py` lines 41–200 and `weft_phase/dsp.py` `greedy_thin_positions` (frozen thinning and control-matching conventions); `pilot/sandbox_v05_damage_dsb_cfdna_germline.py` lines 318–352 (frozen cfDNA end convention); `splits/human_chrom_splits.tsv` (vault rows only).
+- Read-only inspection scripts I ran (kept in the session scratchpad, not committed; run with a NumPy interpreter from another project's virtualenv, with bytecode writing disabled so the builder's `.pyc` timestamps were not disturbed):
+  1. Dipyrimidine fraction by offset and strand on the first 150,000 lines of **all 24** `GSE280347` BED files (chrI) and **all 8** `GSE267055` WIG files (chr2L); value-sign and coordinate-format scan of the WIG files; head of the fly No-UV file.
+  2. PATC ≥ 275 mask density by chromosome thirds from the builder's cached `ce11_patc_scores.npz`.
+  3. Parity of the null's FFT per-base statistic against `dinuc16_gls_batch` on a synthetic random sequence (both tracks); SHA256 of the template; valid fraction of the cached 320-Mb mask.
+  4. File modification times under `/home/oliver/data/weft_phase_ext/` and the repository; tag object timestamp; `git ls-remote --tags origin`.
+- Not read: `manuscript/FIGURE_SPEC.md`; `scripts/plot_fig5.py` and `figures/fig5_cfdna_crossphylum.*` (untracked, being built); the rest of `manuscript/draft.md` (§§1–2.5, Tables 1–2, S1–S5, S7, References) — Neon's M4 v2 review reports parity for those and I did not repeat it; `weft_phase/` beyond the lines listed; `LAB_NOTEBOOK.md` beyond a grep (it has no Track 5/6 entry); the PATC binary itself; the raw FinaleDB fragment files (streamed by the builder, not stored).
+- Not verified: **when the tag reached GitHub.** The tag exists on `origin` and its object timestamp is 10:33:32 UTC, but push time cannot be read locally (`gh` is not installed here). Whether any target file was fetched by a route that left no trace on this machine is also unverifiable.
+- Inference from memory, not checked against sources: that Cristiano et al. (2019) enrolled about 245 healthy individuals; that PATCs are known to be enriched on *C. elegans* autosome arms.
+- I ran no pipeline script, modified no pipeline file and fabricated no rerun.
+
+### Prior steers
+
+No steer was open after Pass 14. Pass 14 Finding 1 (strong-arm event range) and Finding 3 (Extended Data Note 1 tallies) were not re-checked; Finding 3 is moot because the note was removed at `af48974`.
+
+### Single-shot compliance against `9ed0811`
+
+| Check | Evidence | Result |
+|---|---|---|
+| Pre-registration unchanged since tag | `git diff 9ed0811 HEAD -- docs/PREREGISTRATION_*.md` empty; tag on `origin` points at `9ed0811` | ✓ |
+| Target files downloaded after the tag | Tag object 10:33:32 UTC. First target file written 10:42:53 (`dm6.fa.gz`); `S2_nucleosome_map.bed` 10:42:58; `GSE267055_RAW.tar` 10:43:08; `GSE280347_RAW.tar` 10:45:43. FinaleDB streaming began about 11:22 | ✓ locally (push time unverified) |
+| Frozen template untouched | SHA256 `fab7ce37…94d1b`, equal to the value recorded at export; last changed at `c2cb1d2`; `git diff 9ed0811 HEAD -- weft_phase splits` empty | ✓ |
+| No parameter tuned on target data | Both runners load `load_mouse_templates()[6]`; no fit, search or selection step on target events in either script | ✓ |
+| One execution per track | Reconstructed from `runtime_sec` and file times: staging QC 10:54:47 → 10:57:01; Track 5 11:10:38 → 12:33:48; Track 6 11:18:31 → 12:28:43. Each script's modification time (10:54:39, 11:08:06, 11:16:59) precedes its run start and the committed file is unchanged since. The only cache directory for Track 6 is the 320-Mb one, created at run start | Consistent with one run each; **not provable** (Steer 43) |
+| Runner scripts committed before running | Scripts and results first appear together in `847779e` (12:35:18) | ✗ (Steer 43) |
+| Result JSONs carry the tag and commit | All three do | ✓ |
+| Sealed human splits | Track 5 touches no human data. Track 6 reads new donors on 16 windows that include `VAULT_FINAL` chromosomes chr2, chr8 and chr10, as the pre-registration itself specified; nothing is tuned and no withdrawn arm returns | Authorised by the pre-registration; unrecorded in `AUDIT_STATE.md` (Steer 43e) |
+
+Two things in the record are unexplained. The staging script ran at least twice (the committed QC JSON reports the genome masks as cached but the PATC scores as freshly computed, and the worm centring scan uses offsets 0–9 instead of the −2…+2 used for the fly). And both runner modules were *imported* shortly before their runs (`__pycache__` files written 11:08:33 and 11:17:55), which a script run as `__main__` does not do. Everything the staging script does is sequence-only, and I found no sign that an event phase was computed before the main runs. But nothing in the repository says what those extra executions were.
+
+### Dipyrimidine centring
+
+Correct, and now checked on every file. The builder's QC covered 2 of 8 fly files and 2 of 24 worm files; my scan covers all 32.
+
+- Fly WIG: all 8 files give 100% dipyrimidine at offset 0 on the lesion strand and 53–67% at ±1. All coordinates end in `.5`; all values are positive, so the `value > 0` filter drops nothing. The mapping `round(x − 0.5) − 1` with centre `p + 0.5` is right.
+- Worm BED: all 24 files (CPD and (6-4)PP; 0–48 h, naked, No-UV) are 10-bp intervals with 100% dipyrimidine at `start + 4` on both strands and 40–69% at +3 and +5. `start + 4` is right for both strands.
+- The +4 offset was *found* by this scan, which the pre-registration allows. "Verified 100.0% purity" needs a caveat in the paper: the deposited files are already filtered to dipyrimidines by their authors (`dipy_inbetween`, `_dip`), so 100% at the correct offset is by construction. The check can still fail, since a wrong offset gives at most 69%.
+- Both strands are merged into one position set without reverse-complementing minus-strand windows. That matches the frozen human half-integer path (`_filter_and_thin`, positions only).
+
+### PATC masking
+
+- The stratum masks are built correctly: "outside" requires no PATC base anywhere in the 148-bp window, and both events and their local controls are drawn from the same stratum mask.
+- The scorer output is plausible. PATC ≥ 275 covers 1.49% of ce11 and PATC ≥ 100 covers 5.67%; by chromosome thirds the ≥ 275 density is 0.6–5.3% on autosome arms against 0.03–0.08% in centres, and near zero on most of chrX. That is the expected arm enrichment (from memory).
+- No published positive control for the mask (a known PATC-rich locus, or the published genome fraction) is recorded. I did not treat this as a steer because the primary result does not depend on the mask: only 0.9% of valid Rep 1 lesion sites fall inside PATC ≥ 275, and the whole-genome contrast passes all criteria too.
+- The pre-specified primary stratum is PATC < 275, with < 100 as the sensitivity cut. The manuscript leads with < 100 (Steer 45b). Both pass.
+
+### Matched-*N* null calibration
+
+- The null is run at the real post-matching *N* (65,464–75,526 per replicate, 200 replicates, under 0.9% of the matchable pool per draw), as pre-registered. Two-sided rejection is 6.0% / 6.5% (fly, one-arm / two-arm), 5.0% / 3.0% (worm < 100), 4.0% / 4.0% (< 275), 4.0% / 5.0% (whole genome): all inside the pre-specified 2.0–8.5% band. Null means are within 1.4 standard errors of zero.
+- The null's per-base FFT statistic equals the real-event statistic to 3 × 10⁻¹⁵ in both tracks (my parity check), so the null scores the same quantity as the real arms.
+- The null SD agrees with the real arms' block-bootstrap SE (fly: null SD 0.0107 against a Rep 1 CI half-width of about 0.0097 in SE units), so the block SE is the right size for sampling noise.
+- What the null does not show is covered in Steer 48: its zero mean follows from exchangeability; it tests a z-statistic, not the bootstrap-CI rule used for the verdict; and it cannot see library-to-library variation, which the real naked replicates show is not zero (Steer 46).
+
+### Unbiased *s*₀ and equal subsampling (Track 6)
+
+- Each library is thinned at 200 bp, matched to 3-mer controls, and exactly 50,000 matched pairs are drawn uniformly without replacement with a per-library deterministic seed. `a_d = Re(z̄)` is linear in the events, so it has no *N*-dependent bias. ✓
+- The 5′-end rule (`start` on +, `end − 1` on −) and the integer-centred 147-bp window match the frozen Snyder-donor path. ✓
+- No library was excluded: the smallest had 74,157 matched pairs. Scaled to the pre-registered 200 Mb that library would have had about 46,000, so the larger window set is what produced "zero exclusions" (Steer 45c).
+- The matched-50,000 null gives +0.0011 ± 0.0112, with 17% of replicate phases within ±30° (1/6 expected). ✓
+
+### Verdict recomputation (primary 6-mer contrast, rank-12)
+
+| Species / stratum | Rep 1 *s*₀ (95% CI), phase | Rep 2 *s*₀ (95% CI), phase | Criteria 1–2 | Criterion 3 (No-UV) | Criterion 4 (null) |
+|---|---|---|---|---|---|
+| Fly | +0.175 (0.148–0.204), −1.9° | +0.114 (0.084–0.139), +3.5° | ✓ | **not evaluable** (deposit has no coordinates; confirmed: the file is a 16-row dinucleotide count table) | ✓ |
+| Fly bridge (pooled) | physical +0.0147 (0.0051–0.0226), −8.4° (−45.3° to +23.9°) | — | \|Δφ\| = 7.7° ✓ | — | — |
+| Worm, outside PATC < 275 (**pre-specified primary**) | +0.096 (0.068–0.125), −12.7° | +0.086 (0.060–0.113), −2.6° | ✓ | ✓ both | ✓ |
+| Worm, outside PATC < 100 | +0.104 (0.073–0.132), +5.8° | +0.087 (0.061–0.114), +13.5° | ✓ | ✓ both | ✓ |
+| Worm, whole genome | +0.140 (0.109–0.169), −2.7° | +0.124 (0.094–0.152), −1.5° | ✓ | ✓ both | ✓ |
+| Worm, inside PATC ≥ 275 | +0.110 (−0.237 to +0.451) | +0.234 (−0.120 to +0.547) | not met (about 1,700 pairs; underpowered) | — | — |
+
+The hard-coded verdict block in the script agrees with this table and contains no name-based branch. The cellular arms alone carry the result (fly +0.154 / +0.092; worm < 275 +0.083 / +0.100); it is not created by subtracting the naked arm.
+
+### Numerical parity in `draft.md` (`HEAD`)
+
+Every Track 5 and Track 6 number I checked matches its JSON: Abstract; §2.6; all 13 rows of Table 3; all 18 rows of Supplementary Table S6 Part A; Part B (4 rows); Part C (5 rows, including 185/294, 173/262 and 12/32 recomputed from the per-library rows); Methods 4.6–4.7 (109.75 of 320 Mb valid = 34.3%; 428,003 dyads; WW/SS phase −170.4°, palindrome correlation 0.977). The items Neon's M4 v2 review listed as blocking (78,546; paired *R* definition; two-sided No-UV swap *P*; both replicates inside PATC) are already fixed at `HEAD`. One label is off: Part A's header says the swap *P* is two-sided, but the S2 bridge row can only be one-sided (no two-sided value is stored for the bridge). Reference [7] (Sabarinathan) is now cited for transcription-factor-bound DNA, which closes that review-note item.
+
+The parity is good. The problems are in what the numbers are said to mean.
+
+### Findings
+
+1. **Sixteen "donors" are repeat libraries.** The 262 Cristiano entries are 244 `CGPLH*`, 2 `CGH*` and 16 `CGPLH*_Rep`; all 16 `_Rep` base samples are also in the list. The cohort is 294 libraries from 278 individuals (246 + 32). The donor bootstrap, V-test and Mann–Whitney test treat the 16 repeats as independent people.
+2. **Most of the between-library spread is subsampling noise.** The 16 repeat pairs differ with SD 0.0138, i.e. 0.0098 per library, which is about the matched-50,000 null SD (0.0112). Cristiano's library SD is 0.0135. The true between-individual SD is therefore roughly 0.008 or less, about 4% of the mean.
+3. **Naked DNA is not null in the fly.** The naked arm alone is significantly minor-groove-in under every control: −0.021 (CI −0.041 to −0.002; 6-mer), −0.027 (z = −5.7; 4-mer), −0.023 (z = −5.5; 3-mer). The manuscript does not report it.
+4. **Worm controls are null only in the 6-mer, PATC < 100 configuration, which has the fewest pairs.** With 4-mer or 3-mer controls (3–4 times more pairs), outside PATC < 275: naked Rep 1 is −0.025 (z = −4.3) and −0.037 (z = −6.8); No-UV Rep 2 is −0.020 (z = −3.4) and −0.016 (z = −2.8). Whole genome is similar (naked Rep 1 z = −3.6, −5.6, −5.9). Even at PATC < 100 with 3-mer controls the two naked replicates are individually significant with opposite signs (−0.011 and +0.011).
+5. **Real-data null contrasts reject too often.** No-UV minus naked has a 95% CI excluding zero in 8 of the 18 outside-PATC and whole-genome contrasts (6 positive for Rep 1, 2 negative for Rep 2). Naked Rep 1 minus naked Rep 2 is negative in all nine configurations, by 0.013–0.041; treating the arms as independent (my approximation; the paired contrast was not computed) it exceeds 2 SE in 5 of 9. Library-level differences of about 0.02–0.04 exist that the block bootstrap and the pseudo-event null cannot see. The primary contrasts (0.06–0.14) are two to five times larger, so the verdict holds, but "*P* ≤ 0.001" and the CIs describe sampling noise within one library, with two replicates.
+6. **Amplitude falls as the number of unique lesion sites rises.** Events are collapsed to unique sites (read multiplicity discarded), and the worm libraries are close to saturation: 0 h Rep 1 has 26.3 million unique sites genome-wide. Cell-alone *s*₀ outside PATC < 100 tracks site count inversely: 9.6–12.1 million valid sites (8–48 h) give 0.143–0.171; 15.5–18.9 million (0 h replicates) give 0.092–0.095; 24.2 million (0 h pooled) gives 0.054. Pooling the two 0 h replicates lowers the amplitude by about 40% in every stratum. The sign and phase criteria are unaffected, and the naked arms stay near zero at every depth, so the primary verdict does not depend on this. Amplitude comparisons do.
+7. **Control matching differs from the pre-registration.** Pre-registered: 5-mer primary, 3-mer and 7-mer alongside. Run: 6-mer primary, 4-mer and 3-mer. The 6-mer keeps only 19–26% of thinned events (those with an identical 6-mer within 500 bp). Results agree across all three, so nothing is rescued, but the change is undisclosed.
+8. **The bridge agreement is between point estimates.** The physical phase CI is 69° wide (−45° to +24°); per replicate the difference from the map-free phase is 17° and 15°. The S2 dyad symmetry check gives −170.4° at shift 0, about 0.3 bp from exact symmetry.
+9. **The Track 6 window set is neither pre-registered option.** Pre-registered: 200 Mb on ten named chromosomes, or full autosomes. Run: 320 Mb on 16 chromosomes, with a code comment that it was chosen so over 95% of donors clear 50,000. How that was known before the run is not recorded.
+10. **Fly Rep 1 pools two sequencing runs** of GSM8259006 (`UV0hr_A1` and `UV0hr_reseq_A1`). Reasonable, but unstated; Rep 1 and Rep 2 amplitudes differ with non-overlapping CIs (0.175 vs 0.114).
+11. **WW/SS does not fail the pre-registered plasma endpoints.** All 294 libraries have positive WW/SS *s*₀ and WW/SS phase within ±30°. "294 versus 185" is the *R* ≥ 2 gate, which the pre-registration set aside as biased and which the external review (§3.3) called noisy.
+
+### New steers
+
+**Steer 43 `[BLOCKING]` — Record the provenance of the single-shot runs (documents only; no rerun).** This repeats the gap of Steer 31(a) and Steer 35.
+- (a) State in `LAB_NOTEBOOK.md` and `AUDIT_STATE.md` that the three scripts were uncommitted when they ran and first appear with their results in `847779e`, so §3.2's "locked in the committed runner script before running" was not met. Record their SHA256 (`3bd295ee…594a`, `34710682…dda08`, `1997ee30…765c`) and the reconstructed run times above.
+- (b) List every execution that touched target data or target metadata between 10:42 and 12:35 UTC, including the first staging invocation, whatever imported the two runner modules at 11:08:33 and 11:17:55, and any FinaleDB API query made before the Track 6 run. For each, say what was computed and what was seen.
+- (c) Say how the 320-Mb window set was chosen and from what information.
+- (d) Commit any surviving stdout log; if none exists, say so.
+- (e) Record in `AUDIT_STATE.md` that Track 6 read new-donor fragments on `VAULT_FINAL` chromosomes chr2, chr8 and chr10 under the pre-registration, and that `VAULT_FINAL` otherwise remains spent.
+- (f) O.J.R. to record the GitHub push time of the tag (or an OSF mirror), since it cannot be verified from this machine.
+- Neither track may be re-run on these datasets.
+
+**Steer 44 `[BLOCKING]` — The plasma cohort is 294 libraries from 278 individuals.** Correct the count everywhere it appears (title of Table 3 and S6, Abstract, §2.6, Discussion, Methods 4.6, Supplementary Note 1, Fig. 5). Remove "independent donors". Re-tabulate the donor-level summaries with one value per individual, by a rule stated in the paper (for example the first-listed library), using a committed script that reads the existing per-library JSON rows; this is not a rerun. Report the 16 repeat pairs as the technical-replicate estimate, and say that most of the library-to-library spread at 50,000 pairs is subsampling noise (Finding 2).
+
+**Steer 45 `[BLOCKING]` — State every deviation from the pre-specified protocol in the paper, in plain prose (Supplementary Note 1), and in the repository record.**
+- (a) 6-mer primary and 4-mer sensitivity controls in place of the pre-specified 5-mer and 7-mer, with the 6-mer retention rate.
+- (b) Table 3 must show the pre-specified primary worm stratum (PATC < 275: Rep 1 +0.096, −12.7°, CI −30.0° to +4.9°; Rep 2 +0.086, −2.6°); < 100 is the sensitivity analysis.
+- (c) 320 Mb over 16 windows in place of 200 Mb or full autosomes, and that the pre-specified 200 Mb would have excluded the shallowest libraries.
+- (d) The fly No-UV criterion could not be evaluated. The fly result is "three of three evaluable criteria plus the bridge", never "all criteria" or "unirradiated controls null".
+- (e) Fly Rep 1 combines two sequencing runs.
+- (f) Lesion reads were collapsed to unique sites.
+- (g) The worm +4 offset was determined from the sequence scan; the deposited files are pre-filtered to dipyrimidines. My all-file scan above may be cited as the check.
+
+**Steer 46 `[BLOCKING]` — Remove "controls null" as an unqualified claim and report the controls in full.** The Abstract's "with naked and unirradiated controls null" and §2.6's "collapsed completely to null" are true only for the worm at 6-mer, PATC < 100 (Findings 3–5).
+- (a) Add to Supplementary Table S6 the single-arm naked and No-UV values, both replicates, for every stratum and control context, and the fly naked arm.
+- (b) Add the No-UV-minus-naked contrasts for all strata, not only the one that is null, and the naked Rep 1 versus naked Rep 2 comparison (from the existing arm values, labelled as an approximation, or as a paired contrast only if it can be computed without re-running the track).
+- (c) Reword to what the data show: controls are not significantly minor-groove-out in any configuration; naked DNA carries a small significant minor-groove-in signal in the fly and in one worm replicate; libraries differ by about 0.02–0.04; the cells-minus-naked effect is two to five times that.
+- (d) State once that the CIs and swap *P*-values quantify within-library sampling noise with two biological replicates per species.
+
+**Steer 47 `[WORDING]` — Amplitudes are not comparable across libraries of different depth.** State in Methods 4.7 and next to the repair and (6-4)PP rows that *s*₀ falls with site saturation (Finding 6, with the pooled-replicate numbers). The 8–48 h amplitudes (0.14–0.18 against 0.09–0.10 at 0 h) must not be read as a repair effect; "persisted stably" should become "remained minor-groove-out in sign and phase". The same caveat applies to fly versus worm amplitudes and to CPD versus (6-4)PP. A read-depth-matched comparison would settle it but would be a new, post hoc analysis and must be labelled as such if done.
+
+**Steer 48 `[WORDING]` — Describe the pseudo-event null for what it tests.** It calibrates the block-level standard error of *s*₀ at the real *N*. Its zero mean is guaranteed by exchangeability of event and matched control. It uses a normal z-test, not the bootstrap-CI lower bound that decides the verdict, and it has no fail case on record (no run showing the check breaks when a safeguard is removed). It says nothing about library-level variation. Replace "calibrated" with "variance-calibrated" and add one sentence of scope.
+
+**Steer 49 `[WORDING]` — Claim discipline in the Abstract, §2.6 and Discussion.**
+- (a) "294 versus 185": say that this is the descriptive *R* ≥ 2 gate, and that WW/SS also gives positive amplitude and phase within ±30° in every library. Lead the comparison with the pre-specified quantities (phase SD 3.4° vs 5.2°; amplitude SD 0.016 vs 0.023).
+- (b) "confirmed within 8° on a withheld fly map": add the physical-overlay interval (−45° to +24°).
+- (c) "Only after locking those predictions": the overlay was computed after the map-free projection in the same run; nothing was committed in between. Say that.
+- (d) "universal in healthy donors" → "present in every library from both cohorts".
+- (e) "reflects conserved histone–DNA bending mechanics" → "is consistent with".
+- (f) "completely unbiased by coverage": equal *N* removes *N*-dependence only. Amplitude still correlates with short-fragment fraction (*r* = +0.53) and weakly with library depth (*r* = +0.14, *P* = 0.02).
+- (g) The inside-PATC row uses ≥ 100 with 4-mer controls, where the spurious signal is largest. Under the pre-specified ≥ 275 with 6-mer controls no control arm is significant (about 1,700 pairs), and the cellular arm inside PATCs is minor-groove-out. "Making PATC exclusion mandatory" overstates it, since the whole-genome contrast passes; "advisable" fits.
+- (h) Label the S2 bridge swap *P* in Table S6 Part A as one-sided.
+
+### Sign-off
+
+- Track 5 and Track 6-Healthy single-shot results: **accepted as computed**; no rerun.
+- Manuscript integration: **not cleared** until Steers 43–46 are closed. Steers 47–49 bind as written.
+- Open steers: 43, 44, 45, 46 `[BLOCKING]`; 47, 48, 49 `[WORDING]`.
+- `VAL_DEV` and `VAULT_FINAL` remain spent. Track 6's use of vault chromosomes for new donors is to be recorded under Steer 43(e).
+- Next pass: verify Steers 43–49 against the revised `draft.md`, `LAB_NOTEBOOK.md`, `AUDIT_STATE.md` and the re-tabulation script.
