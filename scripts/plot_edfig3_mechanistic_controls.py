@@ -1,6 +1,6 @@
-"""Extended Data Fig. 4 — Mechanistic contrasts, artefacts and negative controls (four wide tracks).
+"""Extended Data Fig. 3 — Mechanistic contrasts, artefacts and negative controls (four wide tracks).
 
-None of these curves comes from the locked test set; every track names its chromosome set on the canvas.
+None of these curves comes from the held-out test set; every track names its chromosome set on the canvas.
 A black dashed line is drawn only where two curves share a phase and come from the same chromosome set.
 
 Deterministic; reads only committed artefacts:
@@ -9,7 +9,7 @@ Deterministic; reads only committed artefacts:
   results/sandbox_v04_pioneer_tfs.json    (development set: transcription-factor bound / unbound curves)
 Raw bound profile reconstructed exactly as pilot/sandbox_v04_pioneer_tfs.py L739-740:
   r_bu = r_b / r_u renormalised to mean 1  =>  r_b = (r_bu * r_u) / mean(r_bu * r_u).
-Writes figures/edfig4_mechanistic_controls.{png,pdf}.
+Writes figures/edfig3_mechanistic_controls.{png,pdf}.
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ TRACKS = [
 ]
 YLIM = {"c": (0.40, 1.62)}
 
-LEG_TITLE = ("Extended Data Fig. 4 | Controls that explain what a rotational wave does and does not prove.")
+LEG_TITLE = ("Extended Data Fig. 3 | Controls that explain what a rotational wave does and does not prove.")
 LEG = [
     "Curves are relative event rates around nucleosome dyads (1 = local sequence expectation) at every position "
     "from −73 to +73 bp. None comes from the test set; the chromosome set is named above each track. "
@@ -187,4 +187,4 @@ for i, (let, title, split, curves, pair) in enumerate(TRACKS):
     y += HDR + TRK_H + GAP
 
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
-S.save(fig, "edfig4_mechanistic_controls")
+S.save(fig, "edfig3_mechanistic_controls")

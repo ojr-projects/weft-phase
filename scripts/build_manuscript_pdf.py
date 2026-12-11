@@ -11,12 +11,14 @@ Requirements
 Preamble: the canonical docs/templates/MANUSCRIPT_PREAMBLE.tex (MANUSCRIPT_PROTOCOL §2.3), read verbatim; this
 script only substitutes __TITLE__ and appends a few typesetting-only additions (see PREAMBLE_EXTRA).
 
-Pre-typeset lint gate (§2.3 item 6), run before Tectonic; any failure aborts the build:
-  (i) author "Oliver J. Rimington" present, no "placeholder"; (ii) Abstract has exactly Motivation / Results /
-  Conclusion run-in labels, no Availability block, <= 275 words; (iii) no process/governance tokens in the
-  Abstract (and, stricter than the gate, none in Results); (iv) no inline backticks in body prose (Abstract to
-  Methods; Code and Data Availability, Extended Data and Supplementary Material may name repository files);
-  (v) no bold inside body paragraphs; (vi) no "Figure Captions" / "Figure Legends" section.
+Pre-typeset lint gate (§2.3 item 6 and §2.4 item 8); any failure aborts the build:
+  (i) author present, no "placeholder", date; (ii) Abstract = Motivation / Results / Conclusion, <= 275 words;
+  (iii) no vault / SHA256 / hill-climbing / audit-workflow token ANYWHERE in the paper (whole source, tables and
+  Supplementary Note 1 included; literal code spans, math and URLs excepted, so Table S7 may name files);
+  (iv) exact model versions in the closing AI declaration, no generic ones; (v) no inline backticks and (vi) no
+  bold in body prose; (vii) no duplicate figure captions; plus GitHub URL, no e-notation, no raw underscores,
+  table order and titles, vertically centred m{...} body columns, \\busyrowsep on every wrapped table, [n]
+  references with https://doi.org/, British spelling. The repository process diagram is never embedded.
 
 Typography (docs/MANUSCRIPT_PROTOCOL.md §2.2), enforced here rather than by editing the source:
   * one body typeface (Latin Modern Roman, Roman + italic) with matching Latin Modern Math;
@@ -26,8 +28,7 @@ Typography (docs/MANUSCRIPT_PROTOCOL.md §2.2), enforced here rather than by edi
     any other inline code span (internal labels such as split or steer names) is set in the body typeface;
   * main figures go on their own full-width page (template macro \fullpagefigure, 15-mm margins) at the next
     page break after the paragraph that first cites them, at their native 180-mm width, so the baked-in legends
-    keep their designed point size; Extended Data figures open the Extended Data section, before Extended Data
-    Note 1; tables with nine or more columns are set on rotated (landscape) pages.
+    keep their designed point size; Extended Data Figs. 1-3 form the Extended Data section; tables with nine or more columns are set on rotated (landscape) pages.
 
 Usage:  python3 scripts/build_manuscript_pdf.py [--keep-tex]
 """
@@ -50,8 +51,9 @@ REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / "manuscript" / "draft.md"
 OUT = REPO / "manuscript" / "weft_phase_manuscript.pdf"
 FIG = REPO / "figures"
-MAIN_FIGS = {1: "fig1_mechanism", 2: "fig2_panorama", 3: "fig3_paired_causal", 4: "fig4_cancer_cfdna_germline"}
-ED_FIGS = {1: "edfig1_governance", 2: "edfig2_power", 3: "edfig3_locked_curves", 4: "edfig4_mechanistic_controls"}
+MAIN_FIGS = {1: "fig1_mechanism", 2: "fig2_panorama", 3: "fig3_paired_causal", 4: "fig4_cancer_cfdna_germline",
+             5: "fig5_cfdna_crossphylum"}
+ED_FIGS = {1: "edfig1_power", 2: "edfig2_locked_curves", 3: "edfig3_mechanistic_controls"}
 TEMPLATE = REPO / "docs" / "templates" / "MANUSCRIPT_PREAMBLE.tex"
 AUTHOR = "Oliver J. Rimington"
 FIG_W_MM = 180  # native composite width (figstyle_phase.FIG_W)
@@ -176,6 +178,8 @@ def tie_last_words(children) -> None:
 def inline(children, ctx: str = "body") -> str:
     """ctx: body | heading | table | abstract.  Returns LaTeX."""
     out: list[str] = []
+    if ctx == "declaration":  # §2.1 closing declaration: model names in plain Roman (§2.2 rule 3)
+        children = [t for t in children if t.type not in ("strong_open", "strong_close")]
     bold_ok = ctx in ("heading", "table", "abstract", "refs")
     first = True
     for t in children:
@@ -487,7 +491,7 @@ def _render_table(rows, aligns, landscape: bool) -> str:
     for j, a in enumerate(aligns):
         frac = (w[j] * pt * SAFETY + PAD_PT + 2 * tabsep) / width_pt
         just = {"right": r"\raggedleft", "center": r"\centering"}.get(a, r"\raggedright")
-        spec.append(rf">{{{just}\arraybackslash}}p{{\dimexpr {frac:.4f}\linewidth-2\tabcolsep\relax}}")
+        spec.append(rf">{{{just}\arraybackslash}}m{{\dimexpr {frac:.4f}\linewidth-2\tabcolsep\relax}}")
     lines = [size, rf"\setlength{{\tabcolsep}}{{{tabsep:g}pt}}\renewcommand{{\arraystretch}}{{{ARRAY_STRETCH[0]:g}}}",
              r"\begin{longtable}{@{}" + "".join(spec) + "@{}}", r"\toprule"]
     head = " & ".join(r"\textbf{" + inline(c, "table") + "}" for c in rows[0]) + r" \\"
@@ -559,9 +563,16 @@ def preamble(title: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------- §2.3 lint gate
-ABSTRACT_FORBIDDEN = [r"pre-regist", r"cryptograph", r"single-shot", r"single-pass", r"unseal", r"VAL_DEV",
-                      r"VAULT_FINAL", r"intermediate validation", r"post-audit", r"retir.*hypothesis"]
-RESULTS_FORBIDDEN = ABSTRACT_FORBIDDEN + [r"locked test", r"validation holdout", r"falsification gate", r"\bretir"]
+# whole-paper process-free gate, applied to unprotected() text (prose, headings, tables, Supplementary Note 1).
+# "dyad symmetry audit" and the declaration's "read-only code and statistical audits" are science / disclosure and
+# pass: only workflow phrases built on "audit" are banned.
+FORBIDDEN = [r"vault", r"unseal", r"sha-?256", r"cryptograph", r"single[- ]shot", r"single-pass", r"pre-?regist",
+             r"hill-?climb", r"goodhart", r"sandbag", r"VAL_?DEV", r"\bDEV\b", r"post-audit", r"adversarial audit",
+             r"\bAUDIT [123]\b", r"audit (pass|steer)", r"\bsteers?\b", r"falsification gate", r"retir.*hypothesis",
+             r"Extended Data Note", r"process_governance", r"edfig1_governance", r"Repository Process Diagram",
+             r"validation holdout", r"locked test"]
+MODELS = ("Gemini Neon", "Claude Fable 5.2", "Claude Opus 5.5")
+GENERIC_MODELS = r"Google Gemini models?|Anthropic Claude models?|Claude (Fable|Opus)(?! \d)"
 
 
 def section(raw: str, start: str, stop: str) -> str:
@@ -589,25 +600,28 @@ def lint(raw: str) -> list[str]:
     words = len(re.sub(r"[*#`$]|^-+$", " ", ab.replace("## Abstract", ""), flags=re.M).split())
     if words > 275:
         errs.append(f"(ii) Abstract has {words} words (> 275)")
-    for pat in ABSTRACT_FORBIDDEN:
-        if re.search(pat, ab, re.I):
-            errs.append(f"(iii) forbidden token /{pat}/ in the Abstract")
-    res = section(raw, "## 2. Results", "\n## 3. Discussion")
-    res_prose = "\n".join(ln for ln in res.splitlines() if not ln.startswith(("|", "#")))
-    for pat in RESULTS_FORBIDDEN:
-        for m in re.finditer(pat, res_prose, re.I):
-            errs.append(f"(iii+) process token /{pat}/ in Results: ...{res_prose[max(0, m.start() - 40):m.end() + 20]}...")
+    plain = unprotected(raw)
+    for n, ln in enumerate(plain.splitlines(), 1):
+        for pat in FORBIDDEN:
+            for m in re.finditer(pat, ln, 0 if "DEV" in pat or "AUDIT" in pat else re.I):
+                errs.append(f"(iii) process token '{m.group(0)}', draft line {n}: ...{ln[max(0, m.start() - 40):m.end() + 30]}...")
+    avail = section(raw, "## Code and data availability", "\n## References")
+    if "*AI-assisted development and author responsibility.*" not in avail:
+        errs.append("(iv) closing AI declaration missing from Code and data availability")
+    errs += [f"(iv) AI declaration must name {m}" for m in MODELS if m not in avail]
+    for m in re.finditer(GENERIC_MODELS, raw):
+        errs.append(f"(iv) generic or unversioned model name: {m.group(0)}")
     body = section(raw, "## Abstract", "\n## Code and data availability")
     body = re.sub(r"```.*?```", "", body, flags=re.S)
     prose = [ln for ln in body.splitlines() if ln.strip() and not ln.startswith(("|", "#"))]
     for ln in prose:
         if "`" in ln:
-            errs.append(f"(iv) inline backtick in body prose: {ln[:90]}")
+            errs.append(f"(v) inline backtick in body prose: {ln[:90]}")
         txt = re.sub(r"^\*\*(Motivation|Results|Conclusion):\*\*", "", ln)
         if "**" in txt:
-            errs.append(f"(v) bold inside a body paragraph: {ln[:90]}")
+            errs.append(f"(vi) bold inside a body paragraph: {ln[:90]}")
     if re.search(r"^#+\s*Figure (Captions|Legends)", raw, re.M | re.I):
-        errs.append("(vi) duplicate Figure Captions / Legends section")
+        errs.append("(vii) duplicate Figure Captions / Legends section")
     order = ["## Abstract", "## 1. Introduction", "## 2. Results", "## 3. Discussion", "## 4. Methods",
              "## Code and data availability", "## References", "## Extended Data", "## Supplementary material"]
     pos = [raw.find(h + "\n") for h in order]
@@ -666,6 +680,9 @@ def lint_24(raw: str) -> list[str]:
         heads = [int(x) for x in re.findall(rf"(?m)^### {prefix} S?(\d+) \| ", raw)]
         if heads != list(range(1, len(heads) + 1)):
             errs.append(f"(iv) {prefix} headings out of order: {heads}")
+        need = 3 if prefix == "Table" else 7
+        if len(heads) != need:
+            errs.append(f"(iv) expected {need} {prefix}s, found {len(heads)}")
         first = []
         for m in re.finditer(pat, re.sub(rf"(?m)^### {prefix} .*$", "", raw)):
             if int(m.group(1)) not in first:
@@ -675,8 +692,16 @@ def lint_24(raw: str) -> list[str]:
         for h in re.findall(rf"(?m)^### {prefix} S?\d+ \| (.*)$", raw):
             if not h.endswith("."):
                 errs.append(f"(iv) {prefix} title lacks its trailing period: {h[:60]}")
-    if not re.search(r"(?m)^### Extended Data Note 1 \| \S", raw):
-        errs.append("(v) need an 'Extended Data Note 1 | Title' heading")
+    if not re.search(r"(?m)^### Supplementary Note 1 \| \S", raw):
+        errs.append("(order) need a 'Supplementary Note 1 | Title' heading for the corrections cited in the text")
+    for kind, figs in (("Extended Data Fig.", ED_FIGS), ("Fig.", MAIN_FIGS)):
+        lead = r"(?<!Data )" if kind == "Fig." else ""
+        cited = {int(x) for x in re.findall(lead + re.escape(kind) + r" (\d+)", raw)}
+        if cited - set(figs):
+            errs.append(f"(order) {kind} {sorted(cited - set(figs))} cited but not built")
+    tpl = TEMPLATE.read_text()
+    if not re.search(r"(?m)^\\renewcommand\{\\tabularxcolumn\}\[1\]\{m\{#1\}\}", tpl):
+        errs.append("(v) template lacks \\renewcommand{\\tabularxcolumn}[1]{m{#1}}")
     entries = re.findall(r"(?m)^- (.*)$", refs)
     for k, e in enumerate(entries, 1):
         if not e.startswith(f"[{k}] "):
@@ -713,9 +738,9 @@ def build_tex() -> str:
     if errs:
         sys.stderr.write("\n".join("lint: " + e for e in errs) + "\n")
         raise SystemExit(f"§2.3/§2.4 pre-typeset lint gate failed ({len(errs)} issue(s))")
-    print("lint: §2.3 gate passed (author/date, abstract, process tokens, backticks, bold, captions, section order); "
-          "§2.4 gate passed (GitHub URL, no e-notation, no raw underscores, table order and titles, Extended Data "
-          "Note 1 |, [n] references with https://doi.org/, British spelling in draft and figure text)")
+    print("lint: §2.3/§2.4 gate passed (author/date, abstract, whole-paper process tokens, AI model versions, backticks, "
+          "bold, captions, section order, GitHub URL, e-notation, underscores, table order and titles, figure "
+          "citations, [n] references, British spelling in draft and figure text)")
     TABLE_LOG.clear()
     ARRAY_STRETCH[0] = 1.15
     md = MarkdownIt("commonmark", {"typographer": True}).enable(["table", "smartquotes"])
@@ -753,6 +778,8 @@ def build_tex() -> str:
                         f"reference {n_ref} must open with [{n_ref}]: {content[:60]}"
                     first.content = first.content[len(f"[{n_ref}] "):]  # the environment prints [n]
                     ctx = "refs"
+                if content.startswith("*AI-assisted development"):
+                    ctx = "declaration"
                 tex = inline(inl.children, ctx)
                 if list_stack and item_first_inline and content.startswith("**"):
                     pass  # bold run-in label of a list item was converted to italic by inline()
@@ -860,6 +887,7 @@ def build_tex() -> str:
     in_results = False
     small_open = False
     ed_done = False
+    held: list = []
     front = False
     front_lines: list[dict] = []
     for b in seq:
@@ -901,9 +929,18 @@ def build_tex() -> str:
                         out.append(fig_block(stem, f"Extended Data Fig. {n}", defer=False))
                 ed_done = True
                 continue
-        if b["kind"] == "heading" and b["plain"].startswith("Extended Data Note 1"):
-            out.append(r"\begingroup\small")  # closed at the next level-2 heading
-            small_open = True
+        if ed_done and not small_open and b["kind"] == "para":
+            assert b["plain"].startswith("*(") and b["plain"].endswith(")*"), b["plain"][:80]
+            continue  # draft-only pointer to the embedded figures: it would strand on a page of its own
+        if b["kind"] == "heading" and held:
+            # a rotated page forces a page break: let the next subsection fill the portrait page first
+            held[1] -= 1
+            if held[1] < 0 or b["level"] == 2:
+                out.extend(held[0])
+                held = []
+        if b["kind"] == "landscape" and in_results:
+            held = [[r"\begin{landscape}", *(block_tex(x, landscape=True) for x in b["inner"]), r"\end{landscape}"], 1]
+            continue
         if b["kind"] == "landscape":
             out.append(r"\begin{landscape}")
             out.extend(block_tex(x, landscape=True) for x in b["inner"])
@@ -920,6 +957,7 @@ def build_tex() -> str:
                     break
                 out.append(fig_block(stem, f"Figure {n}", defer=True))
                 placed.add(n)
+    assert not held
     if small_open:
         out.append(r"\endgroup")
     assert placed == set(MAIN_FIGS), f"main figures never cited in Results: {set(MAIN_FIGS) - placed}"
@@ -928,6 +966,11 @@ def build_tex() -> str:
     body = "\n\n".join(out)
     tex = preamble(title["plain"]) + body + "\n\\end{document}\n"
     assert "QMATH" not in tex, "unrestored math placeholder"
+    assert "process_governance" not in tex and "edfig1_governance" not in tex, "process diagram is repository-only"
+    # §2.4 lint (v): vertically centred body columns only
+    specs = re.findall(r"\\begin\{longtable\}\{(.*)\}", tex)
+    assert len(specs) == len(TABLE_LOG) and not any(re.search(r"(?<![a-z])p\{", x) for x in specs) \
+        and all("m{" in x for x in specs), "(v) table columns must be m{...}"
     # §2.4 lint (vii): every table whose body wraps carries \busyrowsep between all body rows; no other does
     for t in TABLE_LOG:
         want = t["rows"] - 1 if t["max_body_lines"] > 1 else 0

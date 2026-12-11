@@ -1,6 +1,6 @@
-"""Extended Data Fig. 3 — Locked test-set dyad-centred phase comparisons (six wide tracks).
+"""Extended Data Fig. 2 — Held-out test-set dyad-centred phase comparisons (six wide tracks).
 
-Every curve is a locked test-set physical overlay on the symmetry-corrected (−1 bp) human HeLa chemical
+Every curve is a held-out test-set physical overlay on the symmetry-corrected (−1 bp) human HeLa chemical
 dyad map; no development-set or validation-holdout curve is drawn. A black dashed line is the pointwise
 mean of each same-phase pair or group; the antiphase pair in track a carries no mean.
 
@@ -9,7 +9,7 @@ Deterministic; reads only committed artefacts:
   results/audit3_vault_track2.json   (PFV, MLV integration)
   results/audit3_vault_track4.json   (UV CPD, plasma cfDNA donors, 1000 Genomes rare non-CpG)
   results/audit3_vault_summary.json  (headline phase / amplitude / R / P per arm)
-Writes figures/edfig3_locked_curves.{png,pdf}.
+Writes figures/edfig2_locked_curves.{png,pdf}.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ t2 = S.load("audit3_vault_track2.json")
 t4 = S.load("audit3_vault_track4.json")
 sm = S.load("audit3_vault_summary.json")
 for t in (t1, t2, t4):
-    assert "VAULT" in str(t["split"]).upper(), t["split"]  # locked test set only
+    assert "VAULT" in str(t["split"]).upper(), t["split"]  # held-out test set only
 
 PC = {**t1["plot_curves"], **t2["plot_curves"], **t4["plot_curves"]}
 ROW = {r["arm"]: r for r in sm["physical_a2_arms"] + sm["ojr_extension_cfdna_donors"]}
@@ -75,6 +75,9 @@ assert [round(don[n][1], 3) for n, _ in DON] == [0.076, 0.122, 0.134]
 don_phi = [don[n][0] for n, _ in DON]
 assert max(don_phi) - min(don_phi) <= 3.6 and all(don[n][3] == 0.001 for n, _ in DON)
 gd = GL["vault_a2_HeLa_descriptive"]
+g_a2 = t4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A2_chem_overlay"]
+pw = S.load("sandbox_v07_null_and_power_audit.json")["A2_injected_10p3bp_power_curves"]
+pw = pw["amp=0.02"]["N=50000"]["power_joint_all4"]
 assert (gd["R_nb"], round(gd["p_FWER"], 3), GL["vault_a1_R_nb"]) == (1.21, 0.333, 4.282)
 assert all(stats(a)[3] == 0.001 for a in ("SBS7a", "SBS7d", "SBS7c", "SBS17a", "SBS17b", "SBS1", "MLV_K562_WT"))
 assert PFV["vault_p_FWER_cell_shift"] == 0.001 and UVC["vault_p_FWER_cell_shift"] == 0.001
@@ -110,7 +113,7 @@ TRACKS = [
     ("f", "Plasma cell-free DNA (three healthy donors) versus germline variants on the somatic map",
      "three-donor mean", True,
      [("Germline_1000G_Rare_AC2_5_nonCpG", S.NAKED, 1.1,
-       f"germline (1000 Genomes rare non-CpG)  R = {gd['R_nb']:.2f}, P = {gd['p_FWER']:.3f}, null"),
+       f"germline (1000 Genomes rare non-CpG)  R = {gd['R_nb']:.2f}, P = {gd['p_FWER']:.3f}"),
       ("cfDNA_Short_100_150_5pEnd", OUT_D, 0.8, lab("IH02", *don["IH02"][:3])),
       ("cfDNA_IH01_Short_100_150_5pEnd", OUT_M, 0.8, lab("IH01", *don["IH01"][:3])),
       ("cfDNA_BH01_Short_100_150_5pEnd", OUT_L, 0.8, lab("BH01", *don["BH01"][:3]))]),
@@ -118,7 +121,7 @@ TRACKS = [
 MEAN_OF = {"f": ["cfDNA_Short_100_150_5pEnd", "cfDNA_IH01_Short_100_150_5pEnd", "cfDNA_BH01_Short_100_150_5pEnd"]}
 
 # ---------------------------------------------------------------- legend text
-LEG_TITLE = ("Extended Data Fig. 3 | Every held-out rotational comparison, drawn in full across the nucleosome.")
+LEG_TITLE = ("Extended Data Fig. 2 | Every held-out rotational comparison, drawn in full across the nucleosome.")
 LEG = [
     "Each track shows event rates relative to the local sequence expectation (1 = no preference) at every "
     "position from −73 to +73 bp around 612,876 human HeLa chemical nucleosome dyads, using only the five "
@@ -127,7 +130,7 @@ LEG = [
     "share a phase. Phase, amplitude (amp.) and narrowband selectivity R are given above each track; all P ≤ 0.001 "
     "(1,000 draws) unless stated.",
     "a) UV melanoma signature SBS7a peaks where SBS17b dips, and vice versa, across all 14 helical turns: the "
-    "two are almost exactly half a turn apart, so no mean is drawn.",
+    "two are half a turn apart to within their 95% intervals, so no mean is drawn.",
     "b) The three UV signatures SBS7a, SBS7d and SBS7c rise and fall together; their mean keeps the full wave.",
     "c) SBS17a and SBS17b, whose causes remain uncertain, form near-identical inward-facing waves.",
     "d) Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) in A375 cells, UV melanoma mutations (SBS7a) "
@@ -137,10 +140,13 @@ LEG = [
     "adds the two tall spikes at ±36.5 bp where its intasome grips the nucleosome. These are cells-only curves; "
     "the paired naked-DNA control is in Fig. 3.",
     f"f) Short plasma cell-free DNA fragment ends from three healthy donors align within "
-    f"{max(don_phi) - min(don_phi):.1f}° in phase, although amplitude varies 1.8-fold; with only three donors "
-    "this is per-donor replication, not a population estimate. Rare non-CpG germline variants from the 1000 "
-    "Genomes Project stay flat on this somatic HeLa map; their sequence-level periodicity is detected only by "
-    f"the map-free estimator (R = {GL['vault_a1_R_nb']:.2f}; Fig. 4d).",
+    f"{max(don_phi) - min(don_phi):.1f}° in phase, although amplitude varies 1.8-fold; "
+    "Fig. 5 extends this to 294 plasma libraries. Rare non-CpG germline variants from the 1000 "
+    "Genomes Project show no significant wave on this somatic HeLa map, but the test is underpowered: "
+    f"amplitude {100 * g_a2['approx_rel_rate_amp_f0']:.1f}% (95% interval {100 * g_a2['approx_rel_rate_amp_boot95_ci'][0]:.1f}–"
+    f"{100 * g_a2['approx_rel_rate_amp_boot95_ci'][1]:.1f}%) in {g_a2['n_in_window']:,} events, against about "
+    f"{100 * pw:.0f}% power for a 2% signal at 50,000 (Extended Data Fig. 1a). The map-free estimator detects their "
+    f"periodicity (R = {GL['vault_a1_R_nb']:.2f}; Fig. 4d).",
     "Except for the paired PFV and UV CPD contrasts (Fig. 3), these unpaired curves are consistent with, but do "
     "not by themselves prove, nucleosome rotational phasing.",
 ]
@@ -195,4 +201,4 @@ for i, (let, title, mean_lbl, draw_mean, curves) in enumerate(TRACKS):
     y += hdr + TRK_H + GAP
 
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
-S.save(fig, "edfig3_locked_curves")
+S.save(fig, "edfig2_locked_curves")

@@ -1,5 +1,5 @@
 """Figure 4 — Opposite-phase cancer mutagenesis, per-donor plasma cell-free DNA replication, and map-free
-germline periodicity invisible to somatic dyad maps.
+germline periodicity.
 
 Deterministic; reads only committed artefacts:
   results/audit3_vault_track1.json, results/audit3_vault_track4.json, results/audit3_vault_summary.json
@@ -50,6 +50,9 @@ assert abs(g_r12["snr_z_f0"] - germ["vault_a1_z"]) < 1e-3
 g_ci = g_r12["phi_pred_boot95_ci_deg"]
 g_arc = S.arc_width(g_ci[0], g_ci[1])
 g_hela = germ["vault_a2_HeLa_descriptive"]
+g_a2 = g_arm["A2_chem_overlay"]
+pw = S.load("sandbox_v07_null_and_power_audit.json")["A2_injected_10p3bp_power_curves"]["amp=0.02"]["N=50000"][
+    "power_joint_all4"]
 
 # k-mer / mask robustness matrix (development set)
 ARMS6 = list(v06["arms"])
@@ -70,7 +73,7 @@ _ar = [v06["arms"][a]["A2_kmer_conditioning"]["k7mer"]["approx_rel_amp_f0"] /
        v06["arms"][a]["A2_kmer_conditioning"]["k3mer"]["approx_rel_amp_f0"] for a in _foc]
 assert len(_foc) == 8
 LEG_TITLE = ("Fig. 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma "
-             "DNA fragment ends, and germline periodicity that only the map-free estimator can see.")
+             "DNA fragment ends, and map-free replication of germline periodicity.")
 LEG = [
     "a) Each row is a mutational signature on the test set. The relative mutation rate at the 147 positions "
     "around human nucleosome dyads (slow dyad-centred trend removed with a 21-bp running mean) is averaged by "
@@ -93,18 +96,21 @@ LEG = [
     "c) Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, test set, each a "
     f"separate replication. Phases agree within {phase_spread:.1f}° (minor groove out) while amplitudes differ "
     f"{amp_fold:.1f}-fold ({', '.join(f'{lbl} {a:.3f}' for (_, lbl, _), a in zip(don, amps))}); all P ≤ 0.001 "
-    "(1,000 draws). Three donors support per-donor replication, not a population-level estimate. Inset: the three "
+    "(1,000 draws). Fig. 5 extends this, map-free, to 294 plasma libraries. Inset: the three "
     "donors as phasors (angle = phase, length = amplitude).",
     "d) Rare (allele count 2–5) non-CpG germline variants from the 1000 Genomes Project, test chromosomes "
-    f"({germ['vault_a1_n']:,} variant–control pairs). This is a sequence-level, map-free result, not a nucleosome-map "
-    "overlay. The rank-12 spectrum (purple) peaks inside the 10.0–10.6 bp band (shaded) above the flanking periods "
+    f"({germ['vault_a1_n']:,} variant–control pairs). Without any nucleosome map this replicates the minor-groove-in germline "
+    "periodicity reported by Pich et al. (2018). The rank-12 spectrum (purple) peaks inside the 10.0–10.6 bp band (shaded) above the flanking periods "
     "(gaps = periods not evaluated), at "
     f"{g_r12['P_star_bp']:.2f} bp with phase {S.sg(g_r12['phi_pred_rate_deg'])} (95% interval {S.sg(g_ci[0])} to "
     f"{S.sg(g_ci[1])}, arc width {g_arc:.1f}°, containing 180°). Rank-12: z = {g_r12['snr_z_f0']:.2f}, "
     f"R = {g_r12['R_nb']:.2f}, P ≤ 0.001 (1,000 draws); the single-channel WW/SS template on the same variants is "
     f"borderline and fails (R = {g_ww['R_nb']:.2f}, P = {g_ww['p_FWER_mb_flip_1000']:.3f}); z fell from "
     f"{germ['dev_a1_z']:.2f} on the development set to {germ['vault_a1_z']:.2f}. Overlaying the same variants on "
-    f"somatic HeLa dyads is null (R = {g_hela['R_nb']:.2f}, P = {g_hela['p_FWER']:.3f}).",
+    f"somatic HeLa dyads is not significant (P = {g_hela['p_FWER']:.3f}) but underpowered: amplitude "
+    f"{100 * g_a2['approx_rel_rate_amp_f0']:.1f}% (95% interval {100 * g_a2['approx_rel_rate_amp_boot95_ci'][0]:.1f}–"
+    f"{100 * g_a2['approx_rel_rate_amp_boot95_ci'][1]:.1f}%), against about {100 * pw:.0f}% power for a 2% signal at "
+    "50,000 events (Extended Data Fig. 1a).",
     "e) The 16 germline analyses run on the development set (z score of the 10.3-bp signal). Outlined cells pass "
     f"both P ≤ 0.05/16 (Bonferroni) and R ≥ 2; only the rare non-CpG class does, and only with rank-12.",
 ]

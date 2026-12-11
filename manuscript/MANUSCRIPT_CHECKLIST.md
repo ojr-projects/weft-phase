@@ -37,6 +37,7 @@
     - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `None` (Neon M6 and Opus M6 agree).
     - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations:* `Luger et al. (1997)`, `Satchwell et al. (1986)`, `Thomson (1982)` (28/31 citations open-access & directly verified).
 - [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)** — *rebuilt to the §2.3 standard 2026-12-10 (on `5ca17db`); visual page audit still PENDING (not ticked).*
+  - **Rebuild 2026-12-11:** 43 pp., Figs 1–5, ED Figs 1–3, whole-paper §2.3–§2.4 lint gate (`FIGURE_SPEC.md` §2.14). Page images still unseen (no rasteriser); Pass 15 Steers 43–49 open.
   - **Build:** `scripts/build_manuscript_pdf.py` reads the canonical `docs/templates/MANUSCRIPT_PREAMBLE.tex` verbatim. Fonts: Latin Modern Roman, Math and Mono. Margins are 24 mm, and figure pages use the template's 15-mm `\fullpagefigure` geometry. Leading 1.12, navy links, `pdfauthor` Oliver J. Rimington, `\preprinttitleblock` with author and date, no line numbers.
   - **Lint gate:** the §2.3 pre-typeset gate (i)–(vi), plus section order and a stricter process-token check on Results. It is oracle-tested: 12 mutations, 12 caught.
   - **Output:** `manuscript/weft_phase_manuscript.pdf`, 38 pp., byte-identical on rebuild, zero overfull boxes, zero missing glyphs. No build-provenance line under the title block (removed at O.J.R.'s request).

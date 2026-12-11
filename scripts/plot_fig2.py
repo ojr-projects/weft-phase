@@ -182,10 +182,10 @@ LEG = [
     "test set (filled, with 95% bootstrap interval), plotted as the deviation from the expected orientation (0° or "
     "180°); the purple diamond is the blind prediction of the mouse-trained map-free template on the same "
     "test-set events, using no human nucleosome map. Shading = the prespecified ±30° tolerance. Largest "
-    f"test-set drift from the development estimate: {max_dphi:.2f}°. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.",
+    f"test-set drift from the development estimate: {max_dphi:.1f}°. Causes in brackets follow the COSMIC catalogue; for SBS17a/b they are proposed only (oxidative damage by reactive oxygen species, ROS; 5-fluorouracil chemotherapy, 5-FU, for SBS17b) and unknown in most tumours.",
     f"c) Test-set amplitude divided by the "
     f"development amplitude (physical overlay only; prespecified window 0.5–2×; primary arms "
-    f"{min(amp_ratios):.3f}–{max(amp_ratios):.3f}×). Map-free amplitudes are a different quantity on a different "
+    f"{min(amp_ratios):.2f}–{max(amp_ratios):.2f}×). Map-free amplitudes are a different quantity on a different "
     f"scale and are not shown. The two additional plasma donors IH01 and BH01 (rows {extra_rows[0]}–{extra_rows[1]}) "
     "were never analysed on the development set; "
     "their reference is donor IH02.",

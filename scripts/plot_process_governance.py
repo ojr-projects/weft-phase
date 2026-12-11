@@ -1,5 +1,5 @@
-"""Extended Data Fig. 1 — research and audit governance cycle of WEFT-Phase (procedural context for
-Methods 4.1; not an empirical claim in its own right).
+"""Repository process diagram — research and audit governance cycle of WEFT-Phase. Repository documentation
+only: never embedded in the manuscript PDF and never cited in its prose.
 
 Every audit pass, every numbered steer, its tag and its pass are PARSED from docs/audit/AUDIT_LOG.md and
 cross-checked (assert) against the steer ledger in AUDIT_STATE.md. Test-dot ledgers are parsed from the
@@ -7,7 +7,7 @@ committed confirmatory JSONs. Commit hashes and dates come from git; the pre-uns
 The only hand-made input is the steer *category* (our grouping, listed in STEER_KIND below) and the short
 labels for withdrawn claims, each of which is asserted to appear verbatim in the audit log or state files.
 
-Writes figures/edfig1_governance.{png,pdf}.
+Writes figures/process_governance.{png,pdf}.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ for i, m in enumerate(pass_hdr):
     date = re.search(r"\((2026-\d\d-\d\d)\)\s*$", m.group(2))
     assert date, m.group(0)
     passes[n] = dict(title=m.group(2), body=body, date=date.group(1))
-assert sorted(passes) == list(range(1, 15)), sorted(passes)
+assert sorted(passes) == list(range(1, 16)), sorted(passes)
 
 # verdict class per pass, each asserted against a phrase in that pass's own verdict text
 VERDICT = {
@@ -50,6 +50,7 @@ VERDICT = {
     11: ("NO-GO", "**`AUDIT 3` (`VAULT_FINAL` unseal) is NOT cleared.**"),
     12: ("GO", "is CLEARED from the auditor's side"), 13: ("GO", "`AUDIT 3` is **accepted**"),
     14: ("GO", "Steers 26, 30 and 42 are **verified closed**"),
+    15: ("NO-GO", "**The manuscript is not cleared as written.**"),
 }
 for n, (_, phrase) in VERDICT.items():
     assert phrase in passes[n]["body"], (n, phrase)
@@ -66,7 +67,7 @@ for n, p in passes.items():
             continue  # a verification line, not a definition
         steers[k] = dict(pass_=n, tag=m.group(2), waived="→ `[WAIVED — O.J.R.]`" in rest,
                          partly=("part `[WAIVED — O.J.R.]`" in rest), line=rest)
-assert sorted(steers) == list(range(1, 43)), sorted(set(range(1, 43)) ^ set(steers))
+assert sorted(steers) == list(range(1, 50)), sorted(set(range(1, 50)) ^ set(steers))
 assert [k for k, s in steers.items() if s["waived"]] == [8]
 assert [k for k, s in steers.items() if s["partly"]] == [6]
 
@@ -99,7 +100,7 @@ STEER_KIND = {1: "held", 2: "ctrl", 3: "stat", 4: "stat", 5: "held", 6: "held", 
               18: "claim", 19: "prov", 20: "word", 21: "ctrl", 22: "ctrl", 23: "stat", 24: "claim", 25: "claim",
               26: "claim", 27: "claim", 28: "held", 29: "word", 30: "word", 31: "prov", 32: "held", 33: "word",
               34: "stat", 35: "prov", 36: "prov", 37: "prov", 38: "held", 39: "prov", 40: "word", 41: "word",
-              42: "claim"}
+              42: "claim", 43: "prov", 44: "stat", 45: "held", 46: "ctrl", 47: "claim", 48: "word", 49: "claim"}
 assert sorted(STEER_KIND) == sorted(steers)
 
 # ============================================================== commits, dates, lock hash, splits
@@ -111,7 +112,8 @@ def git_date(sha: str) -> str:
 
 
 COMMITS = {"freeze": "0cce49b", "prereg": "f718b07", "valrun": "766b81a", "lockc": "48caec5", "vault": "eb6ae29",
-           "pkg": "c2cb1d2", "s26": "cceac8a", "m1": "6cd8fef", "kill": "8d9d39f"}
+           "pkg": "c2cb1d2", "s26": "cceac8a", "m1": "6cd8fef", "kill": "8d9d39f",
+           "t56pre": "9ed0811", "t56run": "847779e"}
 CDATE = {k: git_date(v) for k, v in COMMITS.items()}
 lock = S.load("splits/AUDIT3_LOCK.json")
 lock_sha = hashlib.sha256((REPO / "splits/AUDIT3_LOCK.json").read_bytes()).hexdigest()
@@ -176,19 +178,20 @@ COMB = [  # (x, colour code, label, evidence substring)
     (68.6, "dis", "aborted pre-check (disclosed)", "aborted"),
     (84.0, "dis", "doc edit during run (disclosed)", "AGENTS.md"),
     (85.6, "dis", "EC2 reclaimed after archive", "S3_EC2_ARCHIVE_COMPLETE"),
-    (91.0, "note", "Steers 26, 30, 42 closed (Pass 14)", "Steers 26, 30 and 42: `VERIFIED_CLOSED`"),
+    (93.9, "note", "Steers 26, 30, 42 closed (Pass 14)", "Steers 26, 30 and 42: `VERIFIED_CLOSED`"),
+    (95.6, "dis", "uncommitted Track 5–6 scripts", "Runner scripts committed before running"),
+    (98.0, "note", "Steers 43–49 open (Pass 15)", "Open steers: 43, 44, 45, 46"),
 ]
 for _, _, lbl, tok in COMB:
     assert tok in CORPUS, (lbl, tok)
 
 # ============================================================== layout
-LEG_TITLE = ("Extended Data Fig. 1 | How this study was run: every audit, every audit request, every dead end "
-             "and every sealed data look, from the first scope review to the manuscript.")
+LEG_TITLE = "Repository Process Diagram | Research, audit and split timeline."
 LEG = [
-    "Procedural context for Methods 4.1, not a result in its own right; read left to right through the shaded "
+    "Repository documentation only, not part of the paper. Read left to right through the shaded "
     "stage columns, whose repository names are kept so the logs can be traced. Methods were developed by an AI "
     "implementer (Gemini Neon) under the direction of the human investigator; every audit was by a separate model "
-    "family (Claude Fable) that read code and results but never edited them.",
+    "family (Claude Fable 5.2) that read code and results but never edited them.",
     "a) Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to "
     "confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its prespecified tests "
     "(filled = passed, open red = failed); every test-set test passed and there was no post-unblinding code "
@@ -205,7 +208,10 @@ LEG = [
     "result may be described). Square colour = kind of problem raised (our own grouping); a black dot marks the one "
     "steer waived in full by the investigator (Steer 8), a small ring the one waived in part (Steer 6). Padlocks "
     f"mark SHA256 freezes made before a sealed look, including the {n_lock}-hash pre-unseal lock "
-    f"({lock_sha[:8]}…).",
+    f"({lock_sha[:8]}…). "
+    f"The last padlock is the cross-phylum and plasma DNA work (Tracks 5 and 6), frozen at {COMMITS['t56pre']} and run at "
+    f"{COMMITS['t56run']}; Pass 15 accepted its numbers but has not cleared the manuscript (Steers 43–49 open at "
+    "this build). Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
     "c) What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, "
     "grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.",
     "d) Data tiers: open (DEV), sealed (hatched), looked at once (white dot) and spent (black).",
@@ -227,9 +233,9 @@ COLS = [  # (x0, x1, title, subtitle)
     (25.5, 44.5, "SANDBOX", "open climbing on DEV"),
     (44.5, 56.5, "AUDIT 1", "GO needed for VAL_DEV"),
     (56.5, 66.0, "VAL_DEV", "a single look"),
-    (66.0, 77.0, "HARDENING", "refusing safeguards"),
-    (77.0, 86.0, "VAULT_FINAL", "one look, then spent"),
-    (86.0, 100.0, "RELEASE", "package, manuscript"),
+    (66.0, 77.0, "HARDENING", "safeguards"),
+    (77.0, 84.6, "VAULT_FINAL", "one look"),
+    (84.6, 100.0, "RELEASE", "package, manuscript"),
 ]
 for i, (x0, x1, t, st) in enumerate(COLS):
     if i % 2 == 0:
@@ -292,7 +298,7 @@ def audit_circle(x, n):
 ax.annotate("", xy=(99.5, SPINE), xytext=(0.6, SPINE), arrowprops=dict(arrowstyle="-|>", color=S.INK, lw=1.4,
                                                                        mutation_scale=7), zorder=1)
 PX = {1: 3.4, 2: 6.8, 3: 10.2, 4: 15.6, 5: 18.5, 6: 24.6, 7: 46.4, 8: 51.4, 9: 62.9, 10: 68.0, 11: 71.0, 12: 75.4,
-      13: 83.2, 14: 97.4}
+      13: 82.9, 14: 93.9, 15: 98.4}
 node_box(1.6, "scope", w=2.6) if False else None
 padlock(13.0, SPINE + 2.6, "splits\nlocked")
 node_box(21.55, "CP1", "smoke", w=3.0)
@@ -304,7 +310,10 @@ padlock(54.2, SPINE + 2.6, COMMITS["prereg"])
 node_box(58.9, "VAL_DEV", f"{a2['tier1_pass_count']} · {a2['tier2_pass_count']}", dark=True, w=4.4)
 padlock(73.2, SPINE + 2.6, f"{lock_sha[:8]}\n{n_lock} hashes")
 node_box(79.4, "VAULT", "all pass", dark=True, w=4.0)
-node_box(87.9, "package", COMMITS["pkg"], w=4.4)
+node_box(86.75, "pkg.", COMMITS["pkg"], w=3.9)
+assert max(passes) == 15 and COMMITS["t56run"] in passes[15]["body"], "new audit pass: redraw the RELEASE column"
+assert passes[14]["date"] <= CDATE["t56run"] <= passes[15]["date"]
+padlock(96.15, SPINE + 2.6, f"T5–6\n{COMMITS['t56pre']}")
 # manuscript stages ticked in the committed checklist (parsed, not typed)
 import re as _re
 _ck = (REPO / "manuscript/MANUSCRIPT_CHECKLIST.md").read_text()
@@ -312,7 +321,7 @@ _stages = _re.findall(r"^- \[([ x])\] \*\*(M[0-9.]+) ", _ck, flags=_re.M)
 assert [m for _, m in _stages] == ["M1", "M2", "M3", "M4", "M5", "M6", "M6.5", "M7"], _stages
 _done = [m for x, m in _stages if x == "x"]
 assert _done == [m for _, m in _stages][:len(_done)], "checklist ticks must be contiguous"
-node_box(92.9, "Mode C", f"M1–{_done[-1]}" if len(_done) > 1 else _done[0], w=4.0,
+node_box(90.5, "paper", f"M1–{_done[-1]}" if len(_done) > 1 else _done[0], w=3.7,
          accent=S.GREEN)
 for n, x in PX.items():
     audit_circle(x, n)
@@ -446,4 +455,4 @@ for let, yl in (("a", SPINE + 13.0), ("b", SPINE + 4.6), ("c", CY + 1.0), ("d", 
     ax.text(0.35, yl, let, fontsize=S.PANEL, fontweight="bold", ha="left", va="center", zorder=6)
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
 print(f"parsed: {len(passes)} passes, {len(steers)} steers, {n_block} BLOCKING, {n_word} WORDING")
-S.save(fig, "edfig1_governance")
+S.save(fig, "process_governance")

@@ -1,10 +1,10 @@
-"""Extended Data Fig. 2 — How many events are needed: injected-signal power of the physical overlay and the
+"""Extended Data Fig. 1 — How many events are needed: injected-signal power of the physical overlay and the
 map-free estimator (rank-12 versus single-channel WW/SS) on real human development-set sequence.
 
 Deterministic; reads only committed artefacts:
   results/sandbox_v07_null_and_power_audit.json   (development set; injected 10.3-bp signal)
-  results/audit3_vault_summary.json               (locked-test in-window N and amplitude, for the rug)
-Writes figures/edfig2_power.{png,pdf}.
+  results/audit3_vault_summary.json               (test-set in-window N and amplitude, for the rug)
+Writes figures/edfig1_power.{png,pdf}.
 """
 from __future__ import annotations
 
@@ -50,14 +50,14 @@ assert (a2_10_n80, a2_05_n80, a2_02_n80) == (5000.0, 20000.0, 100000.0)
 assert r12_10["N=100000"][JOINT1] == 0.96 and ww_10["N=100000"][JOINT1] == 0.532
 assert r12_10["N=5000"][JOINT1] == 0.014
 
-# locked-test physical arms: in-window N and amplitude (rug in panel a)
+# test-set physical arms: in-window N and amplitude (rug in panel a)
 RUG = [(r["vault_a2_n"], r["vault_amp_f0"]) for r in a3s["physical_a2_arms"]]
 RUG += [(r["vault_a2_n"], r["vault_amp_f0"]) for r in a3s["ojr_extension_cfdna_donors"]]
 assert len(RUG) == 13 and all(n and n > 0 for n, _ in RUG)  # 10 Tier-1 + SBS7c + 2 extra plasma donors
 n_rug = len(RUG)
 amp_lo, amp_hi = min(a for _, a in RUG), max(a for _, a in RUG)
 
-LEG_TITLE = ("Extended Data Fig. 2 | How many events are needed to detect a 10.3-bp rotational signal injected "
+LEG_TITLE = ("Extended Data Fig. 1 | How many events are needed to detect a 10.3-bp rotational signal injected "
              "into real human sequence.")
 LEG = [
     "Each curve is the fraction of simulated experiments that pass the study's full "
@@ -65,7 +65,7 @@ LEG = [
     "overlay also needs a positive lower 95% bound on the narrowband excess). Events were drawn from real "
     "development-set chromosomes and given a 10.3-bp modulation of known size (2%, 5% or 10% of the mean rate). "
     "The horizontal axis is the number of events on a log scale; the dashed line marks 80% power. Every value is "
-    "listed in Supplementary Table S1 Part B.",
+    "listed in Supplementary Table S1 Part C.",
     f"a) Physical overlay on a human nucleosome map. A 10% modulation reaches 80% power at about "
     f"{a2_10_n80:,.0f} in-window events, 5% at about {a2_05_n80:,.0f} and 2% at about {a2_02_n80:,.0f}. Ticks at the "
     f"top: the {n_rug} physical-overlay arms confirmed on the test set, placed at their in-window event count "
@@ -158,4 +158,4 @@ for M, mk in (("M12", "o"), ("M15", "s")):
 ax.text(2.5e5, 0.04, "● M = 12 bp\n■ M = 15 bp", fontsize=S.SMALL - 0.4, color=S.INK, va="bottom", ha="right")
 
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
-S.save(fig, "edfig2_power")
+S.save(fig, "edfig1_power")

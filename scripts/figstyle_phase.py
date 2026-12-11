@@ -1,7 +1,7 @@
 """Shared visual system for the WEFT-Phase publication figures (Mode C, M2).
 
 One palette, one type scale, one legend renderer and one set of read-only JSON
-loaders, used by every ``scripts/plot_fig*.py`` and ``scripts/plot_edfig1_governance.py``.
+loaders, used by every ``scripts/plot_fig*.py`` and ``scripts/plot_process_governance.py``.
 
 Design rules enforced here
 --------------------------

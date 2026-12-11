@@ -7,7 +7,7 @@ Deterministic; reads only committed artefacts:
   results/sandbox_v07_null_and_power_audit.json
   results/sandbox_v06_kmer_mask_robustness.json
   results/audit3_vault_track2.json, results/audit3_vault_track4.json
-  results/audit3_vault_dyads_qc.json
+  results/audit3_vault_dyads_qc.json, results/cp1_g10_positive_control.json
   weft_phase/data/mouse_esc_templates_v1.json
 Writes figures/fig1_mechanism.{png,pdf}.
 """
@@ -45,7 +45,7 @@ for k, _, _ in DS:
     assert abs((1 - 0.5 * math.exp(-lam / 4)) - th["bayes_AUROC_rot_rank12"]) < 2e-4, k
     assert abs(norm.cdf(math.sqrt(lam / 2)) - th["bayes_AUROC_known_rank12"]) < 2e-4, k
 auc_mn = cp1["mouse_GSE82127_mnase_same_cell"]["part_ii_iii_5fold_cv"]["AUROC"]
-assert auc_mn["M_scross"] < auc_mn["M_acf"]  # the registered kill
+assert auc_mn["M_scross"] < auc_mn["M_acf"]  # the negative result
 
 DIN = [a + b for a in "ACGT" for b in "ACGT"]
 WW = {"AA", "AT", "TA", "TT"}
@@ -61,7 +61,7 @@ for key in sorted(tpl["templates"], key=lambda s: int(s[1:])):
     gains.append((int(key[1:]), tpl["templates"][key]["fisher_gain_12_vs_ww"]))
 g_lo, g_hi = min(g for _, g in gains), max(g for _, g in gains)
 
-# head-to-head on the locked test set: rank-12 vs single-channel WW/SS on identical events, all 14 confirmed arms
+# head-to-head on the held-out test set: rank-12 vs single-channel WW/SS on identical events, all 14 confirmed arms
 vt1 = S.load("audit3_vault_track1.json")
 a3s = S.load("audit3_vault_summary.json")
 H2H = [  # (label, map-free block)
@@ -78,10 +78,17 @@ H2H = [  # (label, map-free block)
     ("SBS17b", vt1["arms"]["SBS17b"]["A1_off_dyad_mouseMC"]),
     ("PFV, cells", vt2["arms"]["PFV_Cellular_WT_hg38"]["A1_mapfree_mouseMC"]["M12"]),
     ("MLV, K562", vt2["arms"]["MLV_K562_WT"]["A1_mapfree_mouseMC"]["M12"]),
-    ("germline, rare non-CpG", vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]),
+    ("germline, rare non-CpG†", vt4["arms"]["Germline_1000G_Rare_AC2_5_nonCpG"]["A1_mapfree_mouseMC"]),
 ]
 assert len(H2H) == len(a3s["physical_a2_arms"]) + len(a3s["ojr_extension_cfdna_donors"]) + 1 == 14
 assert all(r["vault_a1_passes_joint_gate"] for r in a3s["physical_a2_arms"] + a3s["ojr_extension_cfdna_donors"])
+n_se = sum(b_["rank12"]["phi_pred_se_deg"] < b_["WW-SS"]["phi_pred_se_deg"] for _, b_ in H2H)
+n_z = sum(b_["rank12"]["snr_z_f0"] > b_["WW-SS"]["snr_z_f0"] for _, b_ in H2H)
+assert (n_se, n_z) == (14, 13)
+_ng = [b_ for lbl, b_ in H2H if not lbl.startswith("germline")]
+n_ng = len(_ng)
+ng_r12, ng_ww = (sum(b_[c]["passes_joint_A1_gate"] for b_ in _ng) for c in ("rank12", "WW-SS"))
+assert (n_ng, ng_r12, ng_ww) == (13, 13, 8)
 n_r12 = sum(b_["rank12"]["passes_joint_A1_gate"] for _, b_ in H2H)
 n_ww = sum(b_["WW-SS"]["passes_joint_A1_gate"] for _, b_ in H2H)
 ww_miss = [lbl for lbl, b_ in H2H if not b_["WW-SS"]["passes_joint_A1_gate"]]
@@ -105,7 +112,12 @@ n_per = sorted({v["mean_n_per_replicate"] for v in nulls_a1.values()})
 oracle_max = max(max(v["max_phase_err_boxcar_deg"], v["max_phase_err_dpss_deg"])
                  for v in mc["synthetic_phase_and_mask_oracle"].values())
 oracle_masks = sorted(int(k.split("=")[1]) for k in mc["synthetic_phase_and_mask_oracle"])
+assert oracle_max < 0.01  # "to numerical precision"
 sym = dqc["ww_ss_symmetry_phi_deg"]
+g10 = S.load("cp1_g10_positive_control.json")
+PAL = [(g10[k]["channels"]["WW-SS"]["phi_dyad_f0_deg"], g10[k]["N_matched_pairs"])
+       for k in ("mandatory_mouse_GSE82127_chemical", "descriptive_yeast_GSE36063_chemical")]
+assert [n for _, n in PAL] == [837983, 3644] and all(abs(abs(p) - 180) < 1 for p, _ in PAL)
 
 # ---------------------------------------------------------------- legend text
 LEG_TITLE = ("Fig. 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a "
@@ -119,13 +131,13 @@ LEG = [
     "a) Events (mutations, integration sites, lesions, fragment ends) are pooled; the dinucleotide content of "
     "±73 bp around each is turned into a ~10.3-bp spectrum and projected onto the frozen template, giving a phase and "
     "an amplitude with no nucleosome map of the studied cells.",
-    "b) Best possible accuracy (AUROC; 0.5 = chance) for "
-    "telling one nucleosome window from background, against per-window signal strength λ. With the phase known the "
-    "upper curve applies; for a new locus the phase is unknown, the signal must be squared and accuracy falls to "
+    "b) Equal-covariance mean-shift bound on the accuracy (AUROC; 0.5 = chance) of "
+    "telling one nucleosome window from background, against per-window signal strength λ. With phase known the "
+    "upper curve applies; for a new locus phase is unknown, the signal must be squared and the bound falls to "
     "1 − ½·exp(−λ/4) (lower curve). Filled symbols: theory for three maps; open symbols: measured (five-fold "
-    "cross-validation).",
+    "cross-validation), which can exceed the bound where non-rotational composition differs.",
     "c) On the mouse MNase map, statistics that ignore periodicity (grey) beat every periodic "
-    "statistic, so lag-autocorrelation's apparent gain (lilac) is mostly non-periodic drift. Our prespecified "
+    "statistic, so lag-autocorrelation's apparent gain (lilac) is mostly non-periodic drift. Our "
     f"single-window cross-spectral test lost to it ({S.num(auc_mn['M_scross'], 3)} versus "
     f"{S.num(auc_mn['M_acf'], 3)}) and was set aside.",
     "d) Eigenvalues of the 16 × 16 dinucleotide covariance collapse after the 12th: base-count conservation (the "
@@ -135,22 +147,20 @@ LEG = [
     "uses eight dinucleotides with two opposite signs; rank-12 weights all 16 with their own phases.",
     "f) This "
     f"multiplies rotational Fisher information {S.num(g_lo)}–{S.num(g_hi)}× for this mouse chemical-map template across the exclusion masks M used here (smaller on MNase and yeast maps; Table 1).",
-    f"g) Head-to-head on held-out data: all {len(H2H)} arms confirmed on the test set ({len(H2H) - 1} "
-    "physical-overlay confirmations predicted blindly plus the sequence-level germline arm), scored by the "
-    "conventional single-channel WW/SS template (lilac) and by rank-12 (purple) on exactly the same events and mask. "
-    "Filled = passes the map-free criterion (P ≤ 0.05 and selectivity R ≥ 2); open = fails; shaded = R < 2. "
-    f"Rank-12 passes {n_r12} of {len(H2H)}, WW/SS {n_ww} of {len(H2H)}; red labels mark the arms WW/SS misses.",
+    f"g) Held-out head-to-head: the {n_ng} confirmed physical-overlay arms and the germline arm, scored by WW/SS "
+    "(lilac) and rank-12 (purple) on the same events and mask. Filled = passes the map-free criterion (P ≤ 0.05 and "
+    f"R ≥ 2); open = fails; red labels = missed by WW/SS. Rank-12 passes {ng_r12} of {n_ng} and WW/SS {ng_ww} of {n_ng}; "
+    "germline (†) is not counted, because it was chosen after rank-12 passed and WW/SS failed on the development set. "
+    f"Across all {len(H2H)}, rank-12 gives a tighter phase standard error in {n_se} and a higher z in {n_z}.",
     f"h) Fraction of {sorted(n_rep)[0]} disjoint pseudo-event replicates (random genomic positions, no nucleosome "
     f"signal; mean {n_per[0]:.0f}–{n_per[-1]:.0f} events per replicate for map-free tests, "
     f"{nulls_a2['mean_n_in_window']:.0f} in-window events for the physical overlay) called significant. Calibrated "
-    "tests sit near 5% (band = binomial 95% range); filled = P ≤ 0.05, open = P ≤ 0.05 and R ≥ 2. Replicates are "
-    "moderate in size; a separate high-N pooled check confirmed calibration. Synthetic oracles recover injected "
-    f"phases to within {oracle_max:.2f}° at M = {oracle_masks[0]}–{oracle_masks[-1]} bp.",
-    "i) Because WW/SS is "
-    "palindromic, a correctly centred dyad map must give a WW/SS phase of ±180°. The published human HeLa chemical "
-    f"map gives {S.sg(sym['shift_0_raw'])}; a −1 bp shift restores {S.sg(sym['shift_m1_adopted'])} and −2 bp "
-    f"overshoots to {S.sg(sym['shift_m2_check'])} (1 bp ≈ 35°). The −1 bp correction is used in every physical "
-    "overlay.",
+    "tests sit near 5% (band = binomial 95% range); filled = P ≤ 0.05, open = P ≤ 0.05 and R ≥ 2. A pooled check on "
+    "416,317 such events also found no signal (Supplementary Table S1). Synthetic signals are recovered to numerical "
+    f"precision at M = {oracle_masks[0]}–{oracle_masks[-1]} bp.",
+    "i) WW/SS is palindromic, so a correctly centred dyad map has a WW/SS phase of ±180°. Unshifted mouse and yeast "
+    "chemical maps do; in our processing of the deposited human HeLa bigWig tracks, a −1 bp shift restores palindromic "
+    "symmetry (1 bp ≈ 35°) and is used in every physical overlay.",
 ]
 
 leg_h = S.legend_height(LEG_TITLE, LEG)
@@ -201,7 +211,7 @@ ax.text(0, -3.25, "no nucleosome map of the studied cells is needed", ha="center
         fontsize=S.SMALL, style="italic", color=S.MAPFREE)
 
 # ---------------------------------------------------------------- (b) ceilings
-L(3.05, 0.17, "b", "Single-window ceiling")
+L(3.05, 0.17, "b", "Single-window bound")
 ax = ax_at(3.43, 0.32, 1.40, 1.52)
 lam = np.logspace(-2.2, 0.35, 300)
 up = norm.cdf(np.sqrt(lam / 2))
@@ -224,7 +234,7 @@ ax.set_xscale("log")
 ax.set_xlim(lam[0], lam[-1])
 ax.set_ylim(0.495, 0.78)
 ax.set_xlabel("per-window signal strength λ")
-ax.set_ylabel("best single-window AUROC")
+ax.set_ylabel("single-window AUROC")
 hs = [plt.Line2D([], [], marker=mk, ls="none", color="#555555", ms=3.4, label=lbl) for _, lbl, mk in DS]
 ax.legend(handles=hs, loc="upper left", fontsize=S.SMALL - 0.5, handletextpad=0.2, borderaxespad=0.1,
           labelspacing=0.2)
@@ -241,7 +251,8 @@ rows = [
     ("M_acf_sym_no5_WW", "… slope-balanced", S.WWSS),
     ("Pure_Slope_R30_m_R5_WW", "slope R(30) − R(5) only", "#666666"),
     ("Neg_Lag1_PolyAT_WW", "poly(dA:dT) runs only", "#666666"),
-    ("Markov1_PhaseMarg_pm5bp", "dinucleotide composition", "#666666"),
+    ("Markov1_Stationary_2mer", "dinucleotide composition", "#666666"),
+    ("Markov1_PhaseMarg_pm5bp", "first-order Markov,\nphase-marginalised", "#666666"),
 ]
 yv = np.arange(len(rows))[::-1]
 for yi, (k, lbl, col) in zip(yv, rows):
@@ -257,10 +268,10 @@ ax.set_xlim(0.5, 0.66)
 ax.set_xticks([0.5, 0.55, 0.6, 0.65])
 ax.set_xticklabels(["0.50", "", "0.60", ""])
 ax.set_xlabel("AUROC, mouse MNase")
-ax.axhline(4.5, color=S.GRID, lw=0.6)
-ax.axhline(2.5, color=S.GRID, lw=0.6)
+ax.axhline(5.5, color=S.GRID, lw=0.6)
+ax.axhline(3.5, color=S.GRID, lw=0.6)
 ax.tick_params(axis="y", length=0)
-ax.set_ylim(-0.6, 7.6)
+ax.set_ylim(-0.6, 8.6)
 
 # ---------------------------------------------------------------- (d) eigen spectrum
 L(0.05, 2.30, "d", "Rank-12 dinucleotide covariance")
@@ -326,7 +337,7 @@ ax.set_xlabel("central exclusion mask M (bp)")
 ax.set_ylabel("Fisher information gain\nrank-12 / WW-SS")
 ax.text(16.3, 1.04, "no gain", fontsize=S.SMALL - 0.4, color="#888888", ha="right", va="bottom")
 
-# ---------------------------------------------------------------- (g) head-to-head, locked test set
+# ---------------------------------------------------------------- (g) head-to-head, held-out test set
 L(0.05, 4.35, "g", "Held-out head-to-head, same events")
 ax = ax_at(1.12, 4.55, 1.18, 1.38)
 nH = len(H2H)
@@ -350,9 +361,9 @@ ax.set_xticklabels(["0.5", "1", "2", "5", "10", "20"])
 ax.xaxis.set_minor_formatter(plt.NullFormatter())
 ax.set_xlabel("narrowband selectivity R")
 ax.spines["left"].set_visible(False)
-ax.text(38, -1.9, f"WW/SS passes {n_ww}/{nH}", color="#7E57C2", fontsize=S.SMALL - 0.8, ha="right",
+ax.text(38, -1.9, f"WW/SS passes {ng_ww}/{n_ng}", color="#7E57C2", fontsize=S.SMALL - 0.8, ha="right",
         va="center")
-ax.text(38, -0.95, f"rank-12 passes {n_r12}/{nH}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
+ax.text(38, -0.95, f"rank-12 passes {ng_r12}/{n_ng}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
         va="center", fontweight="bold")
 
 # ---------------------------------------------------------------- (h) null calibration
@@ -378,28 +389,26 @@ ax.set_xlabel("false-positive rate (200 nulls)")
 ax.set_ylim(-0.7, len(items) - 0.4)
 
 # ---------------------------------------------------------------- (i) dyad symmetry audit (polar)
-L(5.55, 4.35, "i", "Dyad-map centring audit")
-ax = fig.add_axes([5.78 / S.FIG_W, (H - 4.60 - 1.0) / H, 1.0 / S.FIG_W, 1.0 / H], projection="polar")
-ax.set_theta_zero_location("N")
-ax.set_theta_direction(-1)
-ax.set_ylim(0, 1.0)
+L(5.55, 4.35, "i", "Dyad-map centring")
+ax = ax_at(6.36, 4.50, 0.60, 1.45)
+SH = [("mouse, 0 bp", PAL[0][0], "#555555", "s"), ("yeast, 0 bp", PAL[1][0], "#555555", "^"),
+      ("HeLa, 0 bp", sym["shift_0_raw"], "#999999", "o"), ("HeLa, −1 bp", sym["shift_m1_adopted"], S.IN, "o"),
+      ("HeLa, −2 bp", sym["shift_m2_check"], "#999999", "o")]
+ax.axvline(0, color=S.IN, lw=0.7, ls=(0, (3, 2)), zorder=0)
+for i, (lbl, p, col, mk) in enumerate(SH):
+    dv = S.wrap_deg(p - 180.0)
+    ax.plot([0, dv], [i, i], color=col, lw=1.0)
+    ax.plot([dv], [i], mk, ms=4.2, color=col, zorder=3)
+    ax.text(-52, i - 0.13, lbl, fontsize=S.SMALL - 0.4, ha="right", va="bottom", color=col)
+    ax.text(-52, i + 0.02, S.sg(p), fontsize=S.SMALL - 0.4, ha="right", va="top", color=col)
+ax.axhline(1.5, color=S.GRID, lw=0.6)
+ax.set_xlim(-48, 48)
+ax.set_ylim(4.6, -0.6)
 ax.set_yticks([])
-ax.set_xticks(np.radians([0, 90, 180, 270]))
-ax.set_xticklabels(["0°", "90°", "±180°", "−90°"], fontsize=S.SMALL - 0.6)
-ax.tick_params(pad=0)
-ax.grid(color=S.GRID, lw=0.5)
-ax.spines["polar"].set_color("#BBBBBB")
-ax.spines["polar"].set_linewidth(0.5)
-for key, col, lw in (("shift_0_raw", "#999999", 1.0), ("shift_m1_adopted", S.IN, 1.8),
-                     ("shift_m2_check", "#999999", 1.0)):
-    ax.annotate("", xy=(math.radians(sym[key]), 0.95), xytext=(0, 0),
-                arrowprops=dict(arrowstyle="-|>", color=col, lw=lw, mutation_scale=6, shrinkA=0, shrinkB=0))
-fig.text(6.95 / S.FIG_W, 1 - 5.98 / H, f"as published {S.sg(sym['shift_0_raw'])}", fontsize=S.SMALL - 0.6,
-         ha="right", color="#666666")
-fig.text(6.95 / S.FIG_W, 1 - 6.11 / H, f"−1 bp, adopted {S.sg(sym['shift_m1_adopted'])}", fontsize=S.SMALL - 0.6,
-         ha="right", color=S.IN)
-fig.text(6.95 / S.FIG_W, 1 - 6.24 / H, f"−2 bp {S.sg(sym['shift_m2_check'])}", fontsize=S.SMALL - 0.6,
-         ha="right", color="#666666")
+ax.spines["left"].set_visible(False)
+ax.set_xticks([-35, 0, 35])
+ax.set_xticklabels(["−35", "0", "+35"], fontsize=S.TICK)
+ax.set_xlabel("offset (°)")
 
 # ---------------------------------------------------------------- legend
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
