@@ -141,7 +141,7 @@ LEG = [
     "the paired naked-DNA control is in Fig. 3.",
     f"f) Short plasma cell-free DNA fragment ends from three healthy donors align within "
     f"{max(don_phi) - min(don_phi):.1f}° in phase, although amplitude varies 1.8-fold; "
-    "Fig. 5 extends this to 294 plasma libraries. Rare non-CpG germline variants from the 1000 "
+    "Fig. 5 extends this to 278 people. Rare non-CpG germline variants from the 1000 "
     "Genomes Project show no significant wave on this somatic HeLa map, but the test is underpowered: "
     f"amplitude {100 * g_a2['approx_rel_rate_amp_f0']:.1f}% (95% interval {100 * g_a2['approx_rel_rate_amp_boot95_ci'][0]:.1f}–"
     f"{100 * g_a2['approx_rel_rate_amp_boot95_ci'][1]:.1f}%) in {g_a2['n_in_window']:,} events, against about "

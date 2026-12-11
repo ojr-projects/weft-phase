@@ -1,7 +1,8 @@
-"""Figure 5 — Map-free phasing where no matched map exists: 294 healthy plasma DNA libraries and two distant phyla.
+"""Figure 5 — Map-free phasing where no matched map exists: plasma DNA from 278 healthy people and two distant phyla.
 
 Deterministic (fixed jitter seed); reads only committed artefacts:
-  results/track6_healthy_cfdna_population.json   (294 libraries from 278 people, equal 50,000 events each)
+  results/track6_healthy_cfdna_population.json   (per-library values, equal 50,000 events each)
+  results/track6_unique_donors_summary.json      (278 people, one library each; 16 technical repeat pairs)
   results/track5_cross_phylum_uv.json            (Drosophila and C. elegans UV CPD maps)
   results/track5_stage_and_sequence_qc.json      (fly dyad-map symmetry check)
 Writes figures/fig5_cfdna_crossphylum.{png,pdf}.
@@ -24,15 +25,19 @@ t6 = S.load("track6_healthy_cfdna_population.json")
 t5 = S.load("track5_cross_phylum_uv.json")
 qc = S.load("track5_stage_and_sequence_qc.json")
 
-DON = t6["donors"]
-D = len(DON)
-assert D == t6["n_donors_ok"] == 294 and all(d["n_sub"] == 50000 for d in DON)
+uq = S.load("track6_unique_donors_summary.json")
+LIBS = t6["donors"]
+DON = [d for d in LIBS if not d["sample_name"].endswith("_Rep")]  # one primary library per person
+D, NL = len(DON), len(LIBS)
+assert (D, NL) == (uq["n_unique_individuals"], uq["n_libraries_total"]) == (278, 294)
+assert all(d["n_sub"] == 50000 for d in LIBS)
+REP = uq["technical_repeat_pairs_16"]
+PAIRS = np.array([[x["primary_s0_r12"], x["repeat_s0_r12"]] for x in REP["pairs"]])
+assert len(PAIRS) == 16 == NL - D
 COH = {"Cristiano_2019": "Cristiano", "Jiang_HCC_ctrl": "Jiang"}
 coh = np.array([COH[d["cohort"]] for d in DON])
 nC, nJ = int((coh == "Cristiano").sum()), int((coh == "Jiang").sum())
-assert (nC, nJ) == (262, 32)
-PEOPLE = {(d["cohort"], d["sample_name"].removesuffix("_Rep")) for d in DON}  # 16 entries are repeat libraries
-assert len(PEOPLE) == 278 and sum(d["sample_name"].endswith("_Rep") for d in DON) == D - len(PEOPLE) == 16
+assert (nC, nJ) == (uq["n_unique_cristiano"], uq["n_unique_jiang"]) == (246, 32)
 
 
 def dcol(ch: str, key: str) -> np.ndarray:
@@ -45,17 +50,21 @@ R, Rw = dcol("rank12", "R_nb"), dcol("WW-SS", "R_nb")
 length = np.array([d["median_short_len_bp"] for d in DON], float)
 null = t6["matched_nsub_human_null"]
 nul = np.array(null["replicate_signed_0deg"], float)
-pop = t6["population_summary"]
-comb = pop["combined_healthy"]
-cvj = pop["Cristiano_vs_Jiang_rank12"]
+usum = uq["unique_individuals_summary"]
+comb = usum["combined_278"]
+cvj = usum["Cristiano_246_vs_Jiang_32_rank12"]
 pd12 = comb["rank12"]["phase_distribution"]
 pdww = comb["WW-SS"]["phase_distribution"]
-assert (s0 > 0).all() and abs(s0.mean() - comb["rank12"]["signed_0deg_mean"]) < 1e-5
+sd12, sdww = comb["rank12"]["signed_0deg_sd"], comb["WW-SS"]["signed_0deg_sd"]
+assert (s0 > 0).all() and (s0w > 0).all() and np.abs(phw).max() < 30 and np.abs(ph).max() < 15
+assert abs(s0.mean() - comb["rank12"]["signed_0deg_mean"]) < 1e-5
+assert abs(s0.std(ddof=1) - sd12) < 1e-4 and abs(s0w.std(ddof=1) - sdww) < 1e-4
 n_r12, n_ww = int((R >= 2).sum()), int((Rw >= 2).sum())
-n_wwJ = int(((Rw >= 2) & (coh == "Jiang")).sum())
-assert (n_r12, n_ww, n_wwJ) == (294, 185, 12)
-assert (int((np.abs(ph) <= 15).sum()), int((np.abs(ph) <= 10).sum())) == (294, 293)
-assert round(R.min(), 2) == 3.88 and round(pd12["circular_sd_deg"], 1) == 3.4 and round(pdww["circular_sd_deg"], 1) == 5.2
+assert (n_r12, n_ww) == (comb["rank12"]["n_R_nb_ge_2"], comb["WW-SS"]["n_R_nb_ge_2"]) == (278, 178)
+assert [f"{v:.1f}" for v in (pd12["circular_sd_deg"], pdww["circular_sd_deg"])] == ["3.4", "5.1"]
+assert [f"{v:.3f}" for v in (sd12, sdww)] == ["0.017", "0.024"]
+sd_rep, sd_null = REP["rank12_per_library_sd_from_repeats"], REP["matched_50k_null_sd_rank12"]
+assert (f"{sd_rep:.4f}", f"{sd_null:.4f}") == ("0.0101", "0.0112")
 assert round(cvj["ratio_signed_0deg_mean"], 2) == 1.18
 r_len = comb["corr_rank12_with_median_short_len_bp"]
 pr = comb["partial_corr_rank12_median_short_len_given_gc_and_cohort"]
@@ -98,7 +107,7 @@ nakb = br["arms"]["Naked_DNA"]
 
 # ================================================================ legend
 KM = ("6mer", "4mer", "3mer")
-OUTS = ("outside_PATC_strict_100", "outside_PATC_275", "whole_genome")
+OUTS = ("outside_PATC_275", "outside_PATC_strict_100", "whole_genome")
 CPK = [f"CPD_0h_Rep{i}_minus_nak_Rep{i}" for i in (1, 2)]
 NUK = [f"CPD_noUV_Rep{i}_minus_nak_Rep{i}" for i in (1, 2)]
 EFF = [pc(STR[o][k], c)[0] for o in OUTS for k in KM for c in CPK]  # cells minus naked, every configuration
@@ -114,29 +123,30 @@ LEG = [
     "Apart from the check in d, every estimate is map-free: the DNA sequence around pooled events is projected onto the frozen mouse template. "
     "The main measure is the signed amplitude s₀ (positive = events favour outward-facing minor grooves, negative = "
     "inward, 0 = none); selectivity R is descriptive.",
-    f"a) Short plasma DNA fragment ends: {D} libraries from {len(PEOPLE)} healthy people (16 sequenced twice), 50,000 ends each. "
-    f"Every library (dot) is positive and far above {null['n_reps']} null data sets of the same size (grey). Amplitude is "
+    f"a) Short plasma DNA fragment ends from {D} healthy people (one library each, 50,000 ends). "
+    f"Every person (dot) is positive and far above {null['n_reps']} null data sets of the same size (grey). Right: {len(PAIRS)} people sequenced "
+    f"twice differ by a per-library SD of {sd_rep:.4f}, about the sampling noise of the null ({sd_null:.4f}), so most of the spread within a cohort is noise. Amplitude is "
     f"{cvj['ratio_signed_0deg_mean']:.2f} times higher in the Cristiano cohort (dark) than in Jiang (light) and falls "
-    f"with fragment length (r = {S.num(r_len)}; {S.num(pr['r'])} after adjusting for GC content and cohort), so a "
-    "cancer comparison would need both controlled. Lengths are whole base pairs, spread sideways for visibility.",
-    f"b) The same libraries and events scored by both templates. Left: rank-12 clears the descriptive R = 2 cut-off in all {n_r12}, "
-    f"single-channel WW/SS in {n_ww} (shaded: libraries only rank-12 detects). Right: both put every library within 30° of "
-    f"outward, more tightly with rank-12 (SD {pd12['circular_sd_deg']:.1f}°) than with WW/SS ({pdww['circular_sd_deg']:.1f}°).",
+    f"with fragment length (r = {S.num(r_len)}; {S.num(pr['r'])} after adjusting for GC content and cohort). Lengths are whole "
+    "base pairs, spread sideways for visibility.",
+    f"b) The same people and events scored by both templates. Both give every person a positive amplitude and a phase within 30° of outward; "
+    f"rank-12 is tighter in phase (SD {pd12['circular_sd_deg']:.1f}° versus {pdww['circular_sd_deg']:.1f}°) and amplitude ({sd12:.3f} versus {sdww:.3f}). "
+    f"Far right: people passing the descriptive R = 2 cut-off ({n_r12} versus {n_ww}).",
     "c) The same 16 weights across about 700 million years of evolution (tree not to scale). Phase and s₀ with 95% "
-    "intervals; the human bars show the central 95% of libraries. Fly and worm values are UV cyclobutane pyrimidine dimers "
-    "(CPD) in cells minus naked DNA, two replicates each; grey diamonds = naked DNA alone, slightly but significantly inward in the fly. "
+    "intervals; the human bars show the central 95% of people. Fly and worm values are UV cyclobutane pyrimidine dimers "
+    f"(CPD) in cells minus naked DNA, two replicates each; grey diamonds = naked DNA alone, slightly but significantly inward in the fly (s₀ = {S.num(fnk[0][0], 3)}). "
     "Grey bands in the s₀ column: 95% range expected from sampling noise.",
     f"d) Check against a fly nucleosome map not used for the prediction ({br['n_valid_s2_dyads']:,} dyads, S2 cells). "
     f"Left: overlaid on that map, CPDs favour outward grooves in cells but not on naked DNA. Right: for pooled replicates the "
     f"map's phase ({S.sg(bp['phi_diff_deg'])}, vermilion; 95% interval {S.sg(bp['phi_diff_boot95_ci_deg'][0], 0)} to {S.sg(bp['phi_diff_boot95_ci_deg'][1], 0)}) lies {dphi:.1f}° from the map-free "
     f"prediction ({S.sg(FLYP[3])}, purple); the gap is {rep_dphi[0]:.0f}° and {rep_dphi[1]:.0f}° for each replicate "
-    "alone. The fly No-UV library has no coordinates, so naked DNA is its only control.",
+    "alone. The fly passes the three criteria that can be tested; its No-UV library has no coordinates, so that one cannot be.",
     f"e) Worm controls: s₀ of naked DNA and unirradiated cells, two replicates each, by genome region and length of sequence matching. Inside "
     "periodic A/T clusters (PATCs) they can look strongly minor-groove-in. Elsewhere they are small but not exactly null "
     f"({n_in} of {len(CTRL)} intervals lie wholly below 0, {n_out} above), and replicate libraries of naked DNA differ by {SPLIT.min():.2f} to {SPLIT.max():.2f}; "
     f"the cells-minus-naked effect (purple band, {min(EFF):.2f} to {max(EFF):.2f}) is larger.",
-    "f) Worm CPD, cells minus naked DNA: positive in both replicates in the prespecified primary test (top) and under every "
-    "sequence match and PATC cut-off, unlike unirradiated cells. Repair time points are descriptive, (6-4) photoproducts "
+    "f) Worm CPD, cells minus naked DNA: positive in both replicates in the prespecified primary test (top, PATC < 275) and under every "
+    "sequence match and PATC cut-off, whereas unirradiated cells show no clear signal in that test. Repair time points are descriptive, (6-4) photoproducts "
     "exploratory, and amplitudes depend on sequencing depth, so rows are not comparable in size. C. elegans has no "
     "base-pair-resolution chemical nucleosome map.",
 ]
@@ -156,15 +166,15 @@ C_DARK, C_LIGHT = "#8F3B00", "#F0A15E"  # Cristiano / Jiang (both minor-groove-o
 ccol = {"Cristiano": C_DARK, "Jiang": C_LIGHT}
 
 # ================================================================ (a) donor population
-L(0.05, 0.17, "a", f"{D} healthy plasma DNA libraries")
+L(0.05, 0.17, "a", f"Plasma DNA from {D} healthy people")
 YT, HT, YL = 0.34, 1.62, (-0.05, 0.32)
-axn = ax_at(0.50, YT, 0.46, HT)
+axn = ax_at(0.50, YT, 0.40, HT)
 axn.scatter(rng.uniform(-1, 1, nul.size), nul, s=2.2, color="#9A9A9A", lw=0)
 axn.set_xlim(-1.5, 1.5)
 axn.set_xticks([])
 axn.set_ylabel("signed amplitude s₀", labelpad=1)
 axn.text(0, 0.045, "null\n(n = 200)", ha="center", va="bottom", fontsize=S.SMALL - 0.8, color="#666666", linespacing=1.0)
-axm = ax_at(0.98, YT, 1.40, HT)
+axm = ax_at(0.92, YT, 1.18, HT)
 for c in ("Cristiano", "Jiang"):
     m = coh == c
     axm.scatter(length[m] + rng.uniform(-0.28, 0.28, m.sum()), s0[m], s=5 if c == "Cristiano" else 8, color=ccol[c],
@@ -172,11 +182,11 @@ for c in ("Cristiano", "Jiang"):
 sl, ic = np.polyfit(length, s0, 1)
 xx = np.array([139.7, 144.3])
 axm.plot(xx, sl * xx + ic, color=S.INK, lw=0.8, ls=(0, (3, 2)), zorder=4)
-axm.text(144.5, 0.308, f"r = {S.num(r_len)}", fontsize=S.SMALL - 0.4, ha="right", va="top")
+axm.text(144.5, 0.318, f"r = {S.num(r_len)}", fontsize=S.SMALL - 0.4, ha="right", va="top")
 axm.set_xlim(139.5, 144.6)
 axm.set_xticks(range(140, 145))
 axm.set_xlabel("median short-fragment length (bp)")
-axh = ax_at(2.42, YT, 0.52, HT)
+axh = ax_at(2.12, YT, 0.40, HT)
 bins = np.arange(0.13, 0.311, 0.008)
 for c in ("Cristiano", "Jiang"):
     h_, e_ = np.histogram(s0[coh == c], bins=bins, density=True)
@@ -187,56 +197,58 @@ axh.text(0.08, 0.262, f"Cristiano\n(n = {nC})", fontsize=S.SMALL - 0.6, color=C_
          va="bottom", linespacing=1.0)
 axh.text(0.08, 0.128, f"Jiang\n(n = {nJ})", fontsize=S.SMALL - 0.6, color="#C06A1E", transform=axh.get_yaxis_transform(),
          va="top", linespacing=1.0)
-for a_ in (axn, axm, axh):
+axr = ax_at(2.62, YT, 0.36, HT)
+for x1, x2 in PAIRS:
+    axr.plot([0, 1], [x1, x2], color=C_DARK, lw=0.6, marker="o", ms=1.6, alpha=0.75)
+axr.set_xlim(-0.35, 1.35)
+axr.set_xticks([0, 1])
+axr.set_xticklabels(["1st", "2nd"], fontsize=S.SMALL - 0.8)
+axr.text(0.5, 0.135, f"{len(PAIRS)} repeat\npairs", ha="center", va="top", fontsize=S.SMALL - 0.8, color=C_DARK, linespacing=1.0)
+assert PAIRS.min() > 0.14 and PAIRS.max() < 0.31
+for a_ in (axn, axm, axh, axr):
     a_.set_ylim(*YL)
     a_.axhline(0, color="#BBBBBB", lw=0.6, zorder=0)
-for a_ in (axm, axh):
+for a_ in (axm, axh, axr):
     a_.set_yticks([])
     a_.spines["left"].set_visible(False)
 axh.spines["bottom"].set_visible(False)
 
 # ================================================================ (b) head-to-head
-L(3.18, 0.17, "b", "Rank-12 versus WW/SS, same libraries and events")
-ax = ax_at(3.58, YT, 1.62, HT)
-ax.add_patch(Rectangle((0.8, 2), 1.2, 22, fc=S.MAPFREE_L, alpha=0.35, lw=0, zorder=0))
-ax.plot([0.8, 16], [0.8, 16], color="#BBBBBB", lw=0.6, zorder=1)
-ax.axvline(2, color="#777777", lw=0.7, ls=(0, (3, 2)), zorder=1)
-ax.axhline(2, color="#777777", lw=0.7, ls=(0, (3, 2)), zorder=1)
-for c, mk in (("Cristiano", "o"), ("Jiang", "^")):
-    m = coh == c
-    ax.scatter(Rw[m], R[m], s=6 if mk == "o" else 10, marker=mk, color=S.MAPFREE if mk == "o" else "white",
-               edgecolors="white" if mk == "o" else S.MAPFREE, lw=0.3 if mk == "o" else 0.7, zorder=3)
-ax.set_xscale("log")
-ax.set_yscale("log")
-ax.set_xlim(0.8, 7)
-ax.set_ylim(1.5, 24)
-for a_, tk in ((ax.xaxis, [1, 2, 5]), (ax.yaxis, [2, 5, 10, 20])):
-    a_.set_ticks(tk)
-    a_.set_ticklabels([str(v) for v in tk])
-    a_.set_minor_formatter(plt.NullFormatter())
-ax.set_xlabel("selectivity R, WW/SS")
-ax.set_ylabel("selectivity R, rank-12", labelpad=0)
-ax.text(0.86, 22, f"only rank-12\n{D - n_ww} libraries", fontsize=S.SMALL - 0.4, color=S.MAPFREE, va="top", linespacing=1.05)
-ax.text(6.8, 22, f"both\n{n_ww}", fontsize=S.SMALL - 0.4, ha="right", va="top", linespacing=1.05)
-ax.text(6.6, 2.15, "R = 2", fontsize=S.SMALL - 1, color="#777777", ha="right", va="bottom")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=3, color=S.MAPFREE, label="Cristiano"),
-                   Line2D([], [], marker="^", ls="", ms=3, mfc="white", mec=S.MAPFREE, mew=0.7, label="Jiang")],
-          loc="lower right", bbox_to_anchor=(1.02, 0.19), fontsize=S.SMALL - 1, handletextpad=0.1, labelspacing=0.2,
-          borderaxespad=0.1)
-ax = ax_at(5.62, YT, 1.35, HT)
-b_ = np.arange(-20, 20.1, 1.5)
-ax.hist(ph, bins=b_, color=S.MAPFREE, alpha=0.85, lw=0)
-ax.hist(phw, bins=b_, histtype="step", color="#8E72C4", lw=1.2)
-ax.axvline(0, color=S.INK, lw=0.6, ls=(0, (2, 2)))
-ax.set_xlim(-20, 20)
-ax.set_xticks([-15, 0, 15])
-ax.set_xticklabels(["−15°", "0°", "+15°"])
-ax.set_xlabel("library phase φ (0° = out)")
-ax.set_ylabel("libraries", labelpad=1)
-ax.text(0.02, 0.98, f"rank-12\nSD {pd12['circular_sd_deg']:.1f}°", transform=ax.transAxes, fontsize=S.SMALL - 0.4,
-        color=S.MAPFREE, va="top", linespacing=1.05)
-ax.text(0.98, 0.98, f"WW/SS\nSD {pdww['circular_sd_deg']:.1f}°", transform=ax.transAxes, fontsize=S.SMALL - 0.4,
-        color="#8E72C4", va="top", ha="right", linespacing=1.05)
+L(3.18, 0.17, "b", "Rank-12 versus WW/SS, same people and events")
+C_WW = "#8E72C4"
+for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
+        (3.60, ph, phw, np.arange(-20, 20.1, 1.5), (-20, 20), [-15, 0, 15], ["−15°", "0°", "+15°"], "phase φ (0° = out)",
+         f"SD {pd12['circular_sd_deg']:.1f}°", f"SD {pdww['circular_sd_deg']:.1f}°", True),
+        (5.02, s0, s0w, np.arange(0.105, 0.316, 0.008), (0.10, 0.31), [0.1, 0.2, 0.3], ["0.1", "0.2", "0.3"],
+         "signed amplitude s₀", f"SD {sd12:.3f}", f"SD {sdww:.3f}", False)):
+    ax = ax_at(x, YT, 1.18, HT)
+    ax.hist(v12, bins=b_, color=S.MAPFREE, alpha=0.85, lw=0)
+    ax.hist(vww, bins=b_, histtype="step", color=C_WW, lw=1.2)
+    if lead:
+        ax.axvline(0, color=S.INK, lw=0.6, ls=(0, (2, 2)))
+        ax.set_ylabel("people", labelpad=1)
+    ax.set_xlim(*lim)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
+    ax.set_xticks(tk)
+    ax.set_xticklabels(tl)
+    ax.set_xlabel(xlab)
+    ax.text(0.01, 0.99, "rank-12\n" + t12, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=S.MAPFREE, va="top",
+            linespacing=1.05)
+    ax.text(1.0, 0.99, "WW/SS\n" + tww, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=C_WW, va="top",
+            ha="right", linespacing=1.05)
+ax = ax_at(6.46, YT, 0.50, HT)
+for i, (n, col) in enumerate(((n_r12, S.MAPFREE), (n_ww, C_WW))):
+    ax.bar([i], [n], width=0.66, color=col, alpha=0.85, lw=0)
+    ax.text(i, n + 4, str(n), ha="center", va="bottom", fontsize=S.SMALL - 0.6, color=col)
+ax.set_ylim(0, 320)
+ax.set_xlim(-0.55, 1.55)
+ax.set_yticks([])
+ax.set_xticks([])
+for i, (nm, c_) in enumerate((("rank-12", "white"), ("WW/SS", S.INK))):
+    ax.text(i, 8, nm, rotation=90, ha="center", va="bottom", fontsize=S.SMALL - 0.4, color=c_)
+ax.tick_params(axis="x", length=0)
+ax.spines["left"].set_visible(False)
+ax.set_xlabel("people, R ≥ 2", labelpad=5)
 
 # ================================================================ (c) transfer across phyla
 Y2 = 2.54
@@ -375,7 +387,7 @@ def ctrl_panel(x, w, groups, ylim, yticks, ylabels):
 axi = ctrl_panel(0.52, 0.48, [("inside_PATC_100", ("6mer", "4mer"), "inside\nPATCs")], (-0.32, 0.17),
                  [-0.3, -0.2, -0.1, 0, 0.1], ["−0.3", "−0.2", "−0.1", "0", "+0.1"])
 axi.set_ylabel("signed amplitude s₀", labelpad=1)
-axo = ctrl_panel(1.50, 1.58, [("outside_PATC_strict_100", KM, "PATC\n< 100"), ("outside_PATC_275", KM, "PATC\n< 275"),
+axo = ctrl_panel(1.50, 1.58, [("outside_PATC_275", KM, "PATC < 275\n(primary)"), ("outside_PATC_strict_100", KM, "PATC\n< 100"),
                               ("whole_genome", KM, "whole\ngenome")], (-0.07, 0.16), [-0.05, 0, 0.05, 0.1, 0.15],
                  ["−0.05", "0", "+0.05", "+0.10", "+0.15"])
 axo.axhspan(min(EFF), max(EFF), color=S.MAPFREE_L, alpha=0.75, lw=0, zorder=0.5)

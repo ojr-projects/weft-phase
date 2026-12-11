@@ -96,7 +96,7 @@ LEG = [
     "c) Short (100–150 bp) plasma cell-free DNA fragment ends from three healthy donors, test set, each a "
     f"separate replication. Phases agree within {phase_spread:.1f}° (minor groove out) while amplitudes differ "
     f"{amp_fold:.1f}-fold ({', '.join(f'{lbl} {a:.3f}' for (_, lbl, _), a in zip(don, amps))}); all P ≤ 0.001 "
-    "(1,000 draws). Fig. 5 extends this, map-free, to 294 plasma libraries. Inset: the three "
+    "(1,000 draws). Fig. 5 extends this, map-free, to 278 people. Inset: the three "
     "donors as phasors (angle = phase, length = amplitude).",
     "d) Rare (allele count 2–5) non-CpG germline variants from the 1000 Genomes Project, test chromosomes "
     f"({germ['vault_a1_n']:,} variant–control pairs). Without any nucleosome map this replicates the minor-groove-in germline "

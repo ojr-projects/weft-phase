@@ -891,6 +891,8 @@ def build_tex() -> str:
     front = False
     front_lines: list[dict] = []
     for b in seq:
+        if b["kind"] == "heading" and re.match(r"Supplementary Table S[2-9] ", b["plain"]):
+            out.append(r"\clearpage")  # a table title must not strand at the foot of the page before its table
         if b["kind"] == "heading" and b["level"] == 1:
             title = b
             front = True
@@ -912,7 +914,7 @@ def build_tex() -> str:
             if b["plain"].startswith(("References", "Supplementary material")):
                 out.append(r"\clearpage")
             if b["plain"].startswith("Supplementary material"):
-                ARRAY_STRETCH[0] = 1.05
+                ARRAY_STRETCH[0] = 0.94  # keeps the last rows of Table S1 off a page of their own
                 out.append(r"\begingroup\small")  # notes beside the tables, closed at the end of the document
                 small_open = True
             if b["plain"] == "Extended Data" and not ed_done:

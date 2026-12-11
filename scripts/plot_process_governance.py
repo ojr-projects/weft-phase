@@ -180,7 +180,7 @@ COMB = [  # (x, colour code, label, evidence substring)
     (85.6, "dis", "EC2 reclaimed after archive", "S3_EC2_ARCHIVE_COMPLETE"),
     (93.9, "note", "Steers 26, 30, 42 closed (Pass 14)", "Steers 26, 30 and 42: `VERIFIED_CLOSED`"),
     (95.6, "dis", "uncommitted Track 5–6 scripts", "Runner scripts committed before running"),
-    (98.0, "note", "Steers 43–49 open (Pass 15)", "Open steers: 43, 44, 45, 46"),
+    (98.0, "note", "43–49 answered, Pass 16 due", "SUBMITTED_FOR_PASS16"),
 ]
 for _, _, lbl, tok in COMB:
     assert tok in CORPUS, (lbl, tok)
@@ -210,8 +210,8 @@ LEG = [
     f"mark SHA256 freezes made before a sealed look, including the {n_lock}-hash pre-unseal lock "
     f"({lock_sha[:8]}…). "
     f"The last padlock is the cross-phylum and plasma DNA work (Tracks 5 and 6), frozen at {COMMITS['t56pre']} and run at "
-    f"{COMMITS['t56run']}; Pass 15 accepted its numbers but has not cleared the manuscript (Steers 43–49 open at "
-    "this build). Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
+    f"{COMMITS['t56run']}; Pass 15 accepted its numbers but asked for seven changes (Steers 43–49), now "
+    "submitted and waiting for Pass 16 to verify them. Its three dots are the fly (3 of 3 testable criteria), worm and plasma results. Track 6 read new donors on three final-test chromosomes, as it had prespecified.",
     "c) What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, "
     "grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.",
     "d) Data tiers: open (DEV), sealed (hatched), looked at once (white dot) and spent (black).",
@@ -313,6 +313,12 @@ node_box(79.4, "VAULT", "all pass", dark=True, w=4.0)
 node_box(86.75, "pkg.", COMMITS["pkg"], w=3.9)
 assert max(passes) == 15 and COMMITS["t56run"] in passes[15]["body"], "new audit pass: redraw the RELEASE column"
 assert passes[14]["date"] <= CDATE["t56run"] <= passes[15]["date"]
+t5v = S.load("track5_cross_phylum_uv.json")["verdicts"]
+t6u = S.load("track6_unique_donors_summary.json")["unique_individuals_summary"]["combined_278"]["rank12"]
+T56 = [("fly", all(v for k, v in t5v["drosophila_primary_6mer"].items() if isinstance(v, bool))),
+       ("worm", all(t5v["celegans_primary_outside_PATC_275_6mer"].values())),
+       ("plasma", t6u["frac_signed_0deg_gt_0"] == t6u["phase_distribution"]["frac_within_30deg_of_0"] == 1.0)]
+assert len(re.findall(r"^\| 4[3-9] \| 15 \|.*SUBMITTED_FOR_PASS16", STATE, flags=re.M)) == 7, "steer status moved: update text"
 padlock(96.15, SPINE + 2.6, f"T5–6\n{COMMITS['t56pre']}")
 # manuscript stages ticked in the committed checklist (parsed, not typed)
 import re as _re
@@ -375,6 +381,10 @@ ax.text(TR_BR[3] + 2.6, ARM_Y[3] + 0.3, TR_LBL[3] + f" ({s26['n_a2_hits']}/20 on
 ledger(57.3, ARM_Y[3], TRK[3], per=7)
 x_mark(64.0, ARM_Y[3], S.FAIL)
 ax.text(64.8, ARM_Y[3], "retired", fontsize=S.SMALL - 2.0, va="center", color=S.FAIL)
+ax.text(84.9, SPINE + 5.6, "Tracks 5–6", fontsize=S.SMALL - 2.2, va="center")
+for j, (_, ok) in enumerate(T56):
+    ax.plot([90.4 + 0.85 * j], [SPINE + 5.6], "o", ms=2.6, mfc=S.INK if ok else "white", mec=S.INK if ok else S.FAIL,
+            mew=0.7, zorder=6)
 ax.text(57.3, ARM_Y["claimB"] - 0.4, "prespecified tests", fontsize=S.SMALL - 1.8, ha="left", color="#555555")
 ax.text(78.0, ARM_Y["claimB"] - 0.4, "four separate tallies", fontsize=S.SMALL - 1.8, ha="left", color="#555555")
 ax.text(78.0, ARM_Y["claimB"] - 2.0, f"{a3['tier1_pass_count']} · {a3['tier2_a2_pass_count']} + docking · 1/1 · "
