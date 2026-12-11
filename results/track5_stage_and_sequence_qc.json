@@ -1,0 +1,185 @@
+{
+  "prereg_tag": "prereg-v2-crossphylum-healthy-cfdna",
+  "prereg_commit": "9ed0811",
+  "stage": "sequence_only_staging_and_qc_ZERO_EVENT_PHASE_COMPUTED",
+  "runtime_sec": 133.9,
+  "manifest": {
+    "dm6/dm6.fa.gz": {
+      "path": "/home/oliver/data/weft_phase_ext/dm6/dm6.fa.gz",
+      "size_bytes": 45153922,
+      "sha256": "2fcace3b24c50300d8ced6ad8fb465ac51cb4820cc20ad6ff801aabd7046aa82"
+    },
+    "dm6/rmsk.txt.gz": {
+      "path": "/home/oliver/data/weft_phase_ext/dm6/rmsk.txt.gz",
+      "size_bytes": 3262971,
+      "sha256": "40616a52925ff34cd8187d4ba0cfba3edf933111ee4c1f61faad563d10b109fd"
+    },
+    "dm6/simpleRepeat.txt.gz": {
+      "path": "/home/oliver/data/weft_phase_ext/dm6/simpleRepeat.txt.gz",
+      "size_bytes": 987379,
+      "sha256": "b331f227f12320899a7ab549baa74abe1835387d0dcee4cc8c27ad8613164a90"
+    },
+    "dm6/S2_nucleosome_map.bed": {
+      "path": "/home/oliver/data/weft_phase_ext/dm6/S2_nucleosome_map.bed",
+      "size_bytes": 26376336,
+      "sha256": "50a2146a349602673930683bb7eb2a1de99eb177ac329b2521df4cb007970533"
+    },
+    "dm6/GSE267055_RAW.tar": {
+      "path": "/home/oliver/data/weft_phase_ext/dm6/GSE267055_RAW.tar",
+      "size_bytes": 111790080,
+      "sha256": "2ad5b95a78d8c0ce5a5b9ae88746ac672cff1d8f2ea8b2c201a6b809beeab6be"
+    },
+    "ce11/ce11.fa.gz": {
+      "path": "/home/oliver/data/weft_phase_ext/ce11/ce11.fa.gz",
+      "size_bytes": 31816111,
+      "sha256": "b5f80e37d22eb8f1cce1efff09a7e2e2ac2b6c73650f674c41c0b2e281c97241"
+    },
+    "ce11/rmsk.txt.gz": {
+      "path": "/home/oliver/data/weft_phase_ext/ce11/rmsk.txt.gz",
+      "size_bytes": 2201552,
+      "sha256": "309ae507d38dd4036079a99358e6c42726a26c010abda618264c88cd586ab631"
+    },
+    "ce11/simpleRepeat.txt.gz": {
+      "path": "/home/oliver/data/weft_phase_ext/ce11/simpleRepeat.txt.gz",
+      "size_bytes": 1241902,
+      "sha256": "3ba4aaf03adc6a63eb8e26e1305e383e9d201698429dbc33aa04b52ea9be0fd4"
+    },
+    "ce11/NewPATC052115Balanced": {
+      "path": "/home/oliver/data/weft_phase_ext/ce11/NewPATC052115Balanced",
+      "size_bytes": 261952,
+      "sha256": "4cce0bb49ff5b00e154de7b702c71df1bdf2bfdc15d64e740876fa58ac25820a"
+    },
+    "ce11/GSE280347_RAW.tar": {
+      "path": "/home/oliver/data/weft_phase_ext/ce11/GSE280347_RAW.tar",
+      "size_bytes": 1870766080,
+      "sha256": "76cf3e3a9e4bae6eeef6b91783249321c2a3eb4e610ddb32a0d0363040ab4853"
+    }
+  },
+  "dm6_mask": {
+    "cached": true,
+    "total_bp": 132532477,
+    "whole147_valid_bp": 92652418,
+    "valid_frac": 0.6991
+  },
+  "dm6_s2_dyad_symmetry_qc": {
+    "file": "/home/oliver/data/weft_phase_ext/dm6/S2_nucleosome_map.bed",
+    "n_raw_on_kept_chroms": 544898,
+    "median_bed_width": 1.0,
+    "n_whole147_valid_unique": 428003,
+    "shifts": {
+      "shift_-2": {
+        "phi_ww_deg": -95.58,
+        "palindrome_r": 0.42263,
+        "n_dyads": 428003
+      },
+      "shift_-1": {
+        "phi_ww_deg": -133.62,
+        "palindrome_r": 0.64877,
+        "n_dyads": 428003
+      },
+      "shift_+0": {
+        "phi_ww_deg": -170.43,
+        "palindrome_r": 0.97744,
+        "n_dyads": 428003
+      },
+      "shift_+1": {
+        "phi_ww_deg": 153.27,
+        "palindrome_r": 0.8489,
+        "n_dyads": 428003
+      },
+      "shift_+2": {
+        "phi_ww_deg": 115.74,
+        "palindrome_r": 0.51026,
+        "n_dyads": 428003
+      }
+    },
+    "recommended_shift_bp": 0
+  },
+  "dm6_gse267055_centering_qc": {
+    "+": {
+      "d=-2": 0.3812,
+      "d=-1": 0.6686,
+      "d=+0": 1.0,
+      "d=+1": 0.5556,
+      "d=+2": 0.3108,
+      "n_checked": 204922
+    },
+    "-": {
+      "d=-2": 0.3121,
+      "d=-1": 0.5571,
+      "d=+0": 1.0,
+      "d=+1": 0.6681,
+      "d=+2": 0.3808,
+      "n_checked": 213216
+    }
+  },
+  "ce11_mask": {
+    "cached": true,
+    "total_bp": 100272607,
+    "whole147_valid_bp": 71224302,
+    "valid_frac": 0.7103
+  },
+  "ce11_patc": {
+    "cached": false,
+    "frac_ge_275": 0.0149,
+    "frac_ge_100": 0.0567
+  },
+  "ce11_gse280347_centering_qc": {
+    "R1_CPD_0h": {
+      "+": {
+        "d=+0": 0.3074,
+        "d=+1": 0.3372,
+        "d=+2": 0.4042,
+        "d=+3": 0.6542,
+        "d=+4": 1.0,
+        "d=+5": 0.5487,
+        "d=+6": 0.3101,
+        "d=+7": 0.2755,
+        "d=+8": 0.2508,
+        "d=+9": 0.2614,
+        "n_checked": 241869
+      },
+      "-": {
+        "d=+0": 0.2513,
+        "d=+1": 0.2766,
+        "d=+2": 0.3123,
+        "d=+3": 0.55,
+        "d=+4": 1.0,
+        "d=+5": 0.6505,
+        "d=+6": 0.4012,
+        "d=+7": 0.336,
+        "d=+8": 0.3074,
+        "d=+9": 0.2986,
+        "n_checked": 241714
+      }
+    },
+    "R1_CPD_nak": {
+      "+": {
+        "d=+0": 0.3086,
+        "d=+1": 0.3436,
+        "d=+2": 0.4144,
+        "d=+3": 0.6619,
+        "d=+4": 1.0,
+        "d=+5": 0.525,
+        "d=+6": 0.2922,
+        "d=+7": 0.2682,
+        "d=+8": 0.2449,
+        "d=+9": 0.2584,
+        "n_checked": 241974
+      },
+      "-": {
+        "d=+0": 0.2463,
+        "d=+1": 0.268,
+        "d=+2": 0.2933,
+        "d=+3": 0.5259,
+        "d=+4": 1.0,
+        "d=+5": 0.6633,
+        "d=+6": 0.4158,
+        "d=+7": 0.3435,
+        "d=+8": 0.3082,
+        "d=+9": 0.2953,
+        "n_checked": 242138
+      }
+    }
+  }
+}
