@@ -40,6 +40,10 @@
 \captionsetup[table]{font=small,labelformat=empty,justification=raggedright,singlelinecheck=false,skip=4pt}
 \setlist{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
 
+% Vertically center-align wrapped cell content in all X columns (tabularx / xltabular);
+% build scripts MUST also use m{...} (never p{...}) for fixed-width wrapped body columns.
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+
 % Thin grey row separator for busy/multi-line tables (insert between body rows whenever max(body_lines) > 1)
 \newcommand{\busyrowsep}{\arrayrulecolor{black!22}\specialrule{0.3pt}{0.6pt}{0.6pt}\arrayrulecolor{black}}
 
@@ -65,7 +69,7 @@
   \restoregeometry
 }
 
-% Full-width figure page with top banner (e.g. `Extended Data` cleanly atop Extended Data Fig. 1 — never an orphan stub page)
+% Full-width figure page with top banner (e.g. `Extended Data` cleanly atop a scientific Extended Data Fig. 1 — never an orphan stub page)
 \newcommand{\fullpagefigurebanner}[2]{%
   \clearpage
   \newgeometry{top=12mm,bottom=14mm,left=15mm,right=15mm,footskip=6mm}%

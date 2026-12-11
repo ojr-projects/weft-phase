@@ -6,7 +6,7 @@
 > - **Cadence & Visual Craft:**
 >   - *Interim `SANDBOX`/`CONFIRMATORY` milestones:* 1–2 simple, focused plots (never busywork plots between audit passes).
 >   - *Mode C `M2` publication composites (`WEFT v1` guiderails):* aim for dense, uncluttered **3–6+ panel full-width (`~180 mm`) composites** that earn every millimeter by mixing complementary visual idioms (schematics/diagrams, diverging heatmaps, arc/connectivity maps, calibration histograms/forest plots, quantitative curves/spectra) under one disciplined, vibrant, CVD-safe semantic palette (neutral greys/slate for baselines + 2–3 consistent hero hues across all figures) with direct on-canvas annotations, **plus at least one major "shape of the data" panorama panel** displaying the full permitted landscape/results-set with key findings peppered onto it for context (waived only if truly inapplicable), including **at least one real-data competitor-improvement / head-to-head contrast plot** whenever a beats-competitors claim is made, while ensuring the suite **exposes enough of the method's inner statistical/numerical mechanism** and checks for any **remaining interesting verified biology** not yet visually represented.
-> - **Mandatory `M2` Round-1 Governance Figure:** Every Mode C `M2` first-round build MUST include **`Extended Data Fig. 1` (`figures/edfig1_governance.pdf`/`.png` via `scripts/plot_edfig1_governance.py`)**, modeled on `weft-repair/figures/edfig1_governance.pdf` (swim lanes across `SANDBOX → AUDIT 1 → VAL_DEV → VAULT_FINAL → post-promotion/merge`, `assert`-parsed steer waffles from `AUDIT_LOG*.md`, branching arms & closed-claim comb, confirmatory pass/fail dot ledgers, SHA256 padlocks, and data-tier seal lanes).
+> - **Mandatory `M2` Round-1 Repository Process Diagram (Repo-Only, NOT in Paper):** Every Mode C `M2` first-round build MUST also produce **`figures/process_governance.pdf` + `.png`** (`scripts/plot_process_governance.py`), modeled on `weft-repair/figures/edfig1_governance.pdf` (swim lanes across `SANDBOX → AUDIT 1 → VAL_DEV → VAULT_FINAL → post-promotion/merge`, `assert`-parsed steer waffles from `AUDIT_LOG*.md`, branching arms & closed-claim comb, confirmatory pass/fail dot ledgers, SHA256 padlocks, and data-tier seal lanes). **Keep this diagram strictly in the repository** — NEVER label it `Extended Data Fig. 1`, NEVER embed it in the manuscript PDF, and NEVER cite it in manuscript prose.
 
 ---
 
@@ -36,8 +36,8 @@
 - **Inner Statistical / Numerical Mechanism Exposed Visually:** <Which intermediate transforms, latent geometry, decomposition stages, null/calibration behavior, censoring/shrinkage boundaries, or mechanical baseline separations must the figure suite expose visually?>
 - **Remaining Interesting Biology Audit (Buried in Tables/JSONs?):** <Are there any verified biological/clinical mechanisms, structural/pathway patterns, subgroup contrasts, or secondary discoveries falling out of the work that are not yet represented in images?>
 
-### Extended Data Fig. 1 — Research & Audit Governance Cycle (`M2` Mandatory)
-- **Core Takeaway:** Procedural context for brief Methods §X.1 & full `Extended Data Note 1` (not an empirical claim): transparently display the full hillclimbing, adversarial audit, dead-end/withdrawal, and sealed-vault lifecycle so reviewers can inspect anti-leakage hygiene at a glance.
+### Repository Process Diagram (`process_governance`, Repo-Only, `M2` Mandatory)
+- **Core Takeaway:** Internal/GitHub repository documentation only (**NOT** `Extended Data Fig. 1`, **NOT** embedded in the manuscript PDF, and **NOT** cited in manuscript prose): transparently display the full development, audit, dead-end/withdrawal, and split lifecycle in the repository.
 - **Verified Governance & Result Inputs (Parsed Programmatically with `assert` Checks):**
   - Audit logs (`docs/audit/AUDIT_LOG*.md`), `LAB_NOTEBOOK.md` / `AUDIT_STATE.md`, locked split/prereg manifests (`splits/`), and all confirmatory result JSONs (`results/*val_dev*.json`, `results/*vault_final*.json`, etc.).
 - **Known Failures, Withdrawn Claims, Waivers & Post-Unblinding Bugs to Include Explicitly:** <List all items so nothing is omitted>
@@ -63,12 +63,12 @@
   - [ ] Plain scientific terminology across all titles, axes, ticks, and legends (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens per §2.2)
   - [ ] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts
 
-### Extended Data Fig. 1 (`edfig1_governance`) Delivery (`M2` Mandatory)
-- **Output Image(s):** `figures/edfig1_governance.png` + `figures/edfig1_governance.pdf`
-- **Deterministic Plotting Script:** `scripts/plot_edfig1_governance.py`
-- **Opus Governance Figure Audit Checklist:**
+### Repository Process Diagram (`process_governance`) Delivery (Repo-Only, `M2` Mandatory)
+- **Output Image(s):** `figures/process_governance.png` + `figures/process_governance.pdf`
+- **Deterministic Plotting Script:** `scripts/plot_process_governance.py`
+- **Opus Process Diagram Audit Checklist:**
   - [ ] Swim-lane chronology (`SANDBOX/DEV → AUDIT 1 → VAL_DEV → VAULT_FINAL` + post-promotion/merge if any) clearly aligned
   - [ ] Every audit pass, steer count/tag (`[BLOCKING]`/`[WORDING]`/waiver), and confirmatory pass/fail dot parsed programmatically from committed files with `assert` checks
   - [ ] All dead-end arms, failed tests, withdrawn/narrowed claims, and post-unblinding bugs shown explicitly (zero sandbagging)
   - [ ] Data-tier seal lanes (`DEV` open, `VAL_DEV`/`VAULT_FINAL` sealed → single look → spent) and SHA256 freeze padlocks rendered clearly
-  - [ ] Baked-in for-dummies legend below canvas in axis-label font size explicitly noting procedural context for Methods §X.1
+  - [ ] Baked-in legend below canvas in axis-label font size titled **`Repository Process Diagram | Research, audit and split timeline.`** (`a)`, `b)`, `c)` format; confirmed **NOT** embedded in the manuscript PDF and **NOT** numbered as `Extended Data Fig. 1`)
