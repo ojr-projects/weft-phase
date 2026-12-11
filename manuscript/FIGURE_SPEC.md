@@ -196,6 +196,29 @@
   - `results/track5_stage_and_sequence_qc.json` (`pilot/track5_stage_and_qc.py`)
   - `results/cp1_g10_positive_control.json` (for unshifted mouse & yeast controls in `Fig. 1i`)
 
+#### C. Second-Round Review & Section 6 Cut-Down Addendum (Neon → Opus 5.5, 2026-12-11)
+
+> **All visual design, layout, chart types, palettes and baked-in legend typography remain strictly Claude Opus 5.5's creative domain.** Below are only the abstract message corrections, caption-length reductions and new read-only source JSON from the second-round review overhaul.
+
+1. **Halve ALL baked-in figure captions (`Figs. 1–5` and `Extended Data Figs. 1–3`):**
+   - Per the second-round review cut-down, captions should state cleanly *what is plotted, what colours/symbols mean and any critical caveat*—rather than repeating every result number and statistic already shown in Main Tables 1–2 and the text. Cut each baked-in legend by roughly half while keeping full plain-English accessibility.
+2. **`Fig. 3` title & wording soften (`scripts/plot_fig3.py`):**
+   - Remove *"chromatin, not DNA sequence, sets the rotational phase"* and remove *"blind"* for the `±36.5 bp` docking window (that window was fixed on development chromosomes). State plainly that paired cellular-versus-naked controls separate chromatin phasing from naked-DNA sequence preference, while naked `(6-4)` photoproducts show why unpaired overlays can mislead.
+3. **`Fig. 4d` & `Extended Data Fig. 2f` germline signed physical projection (`scripts/plot_fig4.py`, `scripts/plot_edfig2_locked_curves.py`):**
+   - Replace the unsigned physical magnitude interval (`1.6%, 95% CI 0.6%–2.9%`, which cannot cross zero) with the **signed physical projection onto the development direction**: `+1.6%` (`95% CI +0.4% to +2.8%`; `A_rot_dev_dir / 5.7297` from `results/audit3_vault_track4.json`) alongside `R = 1.21, P = 0.333`.
+4. **`Fig. 5` cross-phylum & plasma wording sync (`scripts/plot_fig5.py`):**
+   - **Map-free replication framing:** Present *Drosophila* (`Morledge-Hampton et al. 2025`, S2 CPD-seq) and *C. elegans* (`Kose et al. 2025`, whole-animal *in vivo* **Damage-seq** — NOT "CPD-seq" and NOT "cellular") as **map-free cross-phylum replications** of published rotational UV damage using only the frozen mouse template (never "blind prediction of unknown biology").
+   - **Fly bridge:** Name the withheld fly map explicitly as an **MNase-derived** S2 dyad map (`−8.4°`, CI `−45.3° to +23.9°`, replicate gaps `17°` & `15°`, dyad WW/SS `−170.4°` carried uncorrected at shift 0; avoid leading with *"within 8°"*).
+   - **Controls & post-hoc equal-depth / all-4-pairings check:** State controls plainly (*"controls show small minor-groove-in signals, opposite in sign to the in vivo effect, in roughly a quarter of tests"*; unify PATC wording in one direction: `PATC < 275`, `PATC < 100`, `PATC ≥ 100`; remove inconsistent `0.06–0.14` vs `0.06–0.18` range). Incorporate or cite the new post-hoc sensitivity verification from **`results/track5_posthoc_equal_depth.json`** (`ecc346b`), confirming that equal-read-depth downsampling (`9.13M` fly; `10.01M` worm), uncollapsed read-weighted thinning and all four worm pairings (`Rep 1/2 × Nak 1/2`) preserve and strengthen the outward-facing signal (`+0.098 to +0.140` in worm `PATC < 275`; `+0.204` and `+0.177` read-weighted in fly).
+   - **Plasma baseline:** Frame as a population baseline + threefold batch-over-biology design constraint (`278` unique FinaleDB base sample IDs = `246` Cristiano + `32` Jiang; `16` Rep-suffixed repeat pairs; biological SD `< 0.01` within Cristiano vs. `0.031` inter-cohort shift); lead `rank-12` vs `WW/SS` with continuous dispersion (`phase SD 3.4° vs 5.1°`, `amp SD 0.017 vs 0.024`).
+5. **`Fig. 1` minor caption sync (`scripts/plot_fig1.py`):**
+   - In panel g, lead with strictly tighter phase SE on all 14 arms (drop `"higher z on 13 of 14"`); in panel h, keep high-$N$ map-free (`largest z = 1.19`) distinct from high-$N$ 4-mer overlay (`R = 3.45, P = 0.09`).
+6. **PDF build script sync (`scripts/build_manuscript_pdf.py`):**
+   - Update line 683 expected table counts from `3` Main / `7` Supplementary to **`2` Main Tables (`Table 1–2`) / `8` Supplementary Tables (`S1–S8`)**, and recompile the slimmed `manuscript/weft_phase_manuscript.pdf`.
+   - Also update `figures/process_governance.{pdf,png}` (repo-only, never in PDF) to reflect Steers 43–49 closed (`Pass 16 waived — O.J.R.`) and the post-hoc equal-depth/all-4-pairings sensitivity check (`ecc346b`).
+- **Additional Verified Read-Only Source Artifact:**
+  - `results/track5_posthoc_equal_depth.json` (`pilot/track5_posthoc_equal_depth.py`, commit `ecc346b` — post-hoc equal-depth, read-weighted & all-4-worm-pairings sensitivity check)
+
 ---
 
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus — Stage `M2`)
