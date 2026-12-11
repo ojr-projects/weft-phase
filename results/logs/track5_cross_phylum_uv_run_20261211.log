@@ -1,0 +1,86 @@
+=== Track 5 Single-Shot Cross-Phylum Execution (Prereg 9ed0811) ===
+
+[1/2] Drosophila melanogaster (dm6, GSE267055)...
+  dm6 UV0hr_Rep1    : {'n_raw_unique_sites': 10455592, 'n_valid_mask': 7410765, 'n_thinned_200bp': 372605}
+  dm6 UV0hr_Rep2    : {'n_raw_unique_sites': 10053190, 'n_valid_mask': 7005017, 'n_thinned_200bp': 372059}
+  dm6 Naked_DNA     : {'n_raw_unique_sites': 15147734, 'n_valid_mask': 10742192, 'n_thinned_200bp': 377900}
+  dm6 UV0hr_Pooled  : {'n_raw_unique_sites': 17787998, 'n_valid_mask': 12593867, 'n_thinned_200bp': 380585}
+  [dm6 A1 k=6mer] Rep1-Naked: s0=+0.17478 CI=[0.147608, 0.204445] phi=-1.9° p=0.001 | Rep2-Naked: s0=+0.11351 CI=[0.083831, 0.13936] phi=+3.5° p=0.001
+  [dm6 A1 k=4mer] Rep1-Naked: s0=+0.17455 CI=[0.161096, 0.188166] phi=-1.5° p=0.001 | Rep2-Naked: s0=+0.11909 CI=[0.106421, 0.13172] phi=-0.4° p=0.001
+  [dm6 A1 k=3mer] Rep1-Naked: s0=+0.17248 CI=[0.16074, 0.183916] phi=+1.9° p=0.001 | Rep2-Naked: s0=+0.12371 CI=[0.111938, 0.13547] phi=+6.7° p=0.001
+  [Matched-N null k=6mer] matchable_pool=8,274,017 (overlap=0.85%), N_rep=70,393 (target 70,393), 1arm: mean=+0.001015 rej1=7.0% rej2=6.0% | 2arm-diff: mean=+0.001233 rej1=6.5% rej2=6.5% (41.1s)
+
+  Unblinding withheld Drosophila S2 dyad bridge (locked shift=0)...
+  [Fly S2 Bridge Overlay] n_dyads=428,003 completed in 77.6s
+    [S2 Bridge UV0hr_Rep1_minus_Naked] signed_amp=+0.0162 CI=[0.0068, 0.0248] phi=-19.1° p=0.001
+    [S2 Bridge UV0hr_Rep2_minus_Naked] signed_amp=+0.0171 CI=[0.0087, 0.0253] phi=-11.5° p=0.001
+    [S2 Bridge UV0hr_Pooled_minus_Naked] signed_amp=+0.0147 CI=[0.0051, 0.0226] phi=-8.4° p=0.001
+
+[2/2] Caenorhabditis elegans (ce11, GSE280347)...
+  [ce11 outside_PATC_strict_100 k=6mer] R1-nak: s0=+0.10406 CI=[0.072982, 0.131976] phi=+5.8° p=0.001 | R2-nak: s0=+0.08667 CI=[0.060841, 0.114268] phi=+13.5° p=0.001 | nak_alone s0=-0.01244 | noUV_alone s0=-0.01887
+  [ce11 outside_PATC_strict_100 k=4mer] R1-nak: s0=+0.08732 CI=[0.07192, 0.102818] phi=+1.1° p=0.001 | R2-nak: s0=+0.07032 CI=[0.05336, 0.086192] phi=-4.5° p=0.001 | nak_alone s0=-0.00591 | noUV_alone s0=+0.01016
+  [ce11 outside_PATC_strict_100 k=3mer] R1-nak: s0=+0.08424 CI=[0.069231, 0.098768] phi=+5.8° p=0.001 | R2-nak: s0=+0.06258 CI=[0.048119, 0.076395] phi=-6.0° p=0.001 | nak_alone s0=-0.01087 | noUV_alone s0=-0.00152
+  [ce11 outside_PATC_275        k=6mer] R1-nak: s0=+0.09584 CI=[0.068056, 0.125157] phi=-12.7° p=0.001 | R2-nak: s0=+0.08559 CI=[0.059654, 0.112641] phi=-2.6° p=0.001 | nak_alone s0=-0.01266 | noUV_alone s0=-0.00766
+  [ce11 outside_PATC_275        k=4mer] R1-nak: s0=+0.09641 CI=[0.079475, 0.111532] phi=-0.6° p=0.001 | R2-nak: s0=+0.08609 CI=[0.068768, 0.102349] phi=+3.7° p=0.001 | nak_alone s0=-0.02466 | noUV_alone s0=-0.00352
+  [ce11 outside_PATC_275        k=3mer] R1-nak: s0=+0.10886 CI=[0.094187, 0.124354] phi=-0.7° p=0.001 | R2-nak: s0=+0.07406 CI=[0.059616, 0.089001] phi=+1.2° p=0.001 | nak_alone s0=-0.03671 | noUV_alone s0=-0.00506
+  [ce11 inside_PATC_100         k=6mer] R1-nak: s0=+0.36380 CI=[0.214524, 0.511013] phi=+12.6° p=0.001 | R2-nak: s0=+0.04039 CI=[-0.095674, 0.183616] phi=+46.9° p=0.3047 | nak_alone s0=-0.13359 | noUV_alone s0=-0.05877
+  [ce11 inside_PATC_100         k=4mer] R1-nak: s0=+0.32838 CI=[0.234609, 0.415939] phi=-1.6° p=0.001 | R2-nak: s0=+0.11070 CI=[0.013321, 0.211284] phi=-21.6° p=0.01199 | nak_alone s0=-0.21945 | noUV_alone s0=-0.11009
+  [ce11 inside_PATC_275         k=6mer] R1-nak: s0=+0.10993 CI=[-0.237365, 0.451425] phi=+7.5° p=0.24476 | R2-nak: s0=+0.23361 CI=[-0.120032, 0.54666] phi=-31.7° p=0.06893 | nak_alone s0=+0.03388 | noUV_alone s0=-0.00343
+  [ce11 inside_PATC_275         k=4mer] R1-nak: s0=+0.26538 CI=[0.041189, 0.504637] phi=+13.0° p=0.01698 | R2-nak: s0=+0.27031 CI=[0.051543, 0.495567] phi=+26.0° p=0.00599 | nak_alone s0=-0.20327 | noUV_alone s0=-0.16199
+  [ce11 whole_genome            k=6mer] R1-nak: s0=+0.13992 CI=[0.109374, 0.1694] phi=-2.7° p=0.001 | R2-nak: s0=+0.12350 CI=[0.093879, 0.152132] phi=-1.5° p=0.001 | nak_alone s0=-0.03889 | noUV_alone s0=-0.00466
+  [ce11 whole_genome            k=4mer] R1-nak: s0=+0.11028 CI=[0.094498, 0.124812] phi=+3.6° p=0.001 | R2-nak: s0=+0.08750 CI=[0.071367, 0.103768] phi=-2.1° p=0.001 | nak_alone s0=-0.03263 | noUV_alone s0=-0.00616
+  [ce11 whole_genome            k=3mer] R1-nak: s0=+0.10915 CI=[0.093678, 0.123713] phi=-3.5° p=0.001 | R2-nak: s0=+0.08762 CI=[0.07299, 0.101933] phi=+1.4° p=0.001 | nak_alone s0=-0.03199 | noUV_alone s0=-0.00756
+  [Matched-N null k=6mer] matchable_pool=8,639,736 (overlap=0.76%), N_rep=65,464 (target 65,464), 1arm: mean=-0.000240 rej1=5.5% rej2=5.0% | 2arm-diff: mean=-0.000125 rej1=6.0% rej2=3.0% (46.5s)
+  [Matched-N null k=6mer] matchable_pool=9,884,703 (overlap=0.74%), N_rep=73,323 (target 73,323), 1arm: mean=+0.000147 rej1=5.0% rej2=4.0% | 2arm-diff: mean=-0.000970 rej1=5.5% rej2=4.0% (45.0s)
+  [Matched-N null k=6mer] matchable_pool=10,279,773 (overlap=0.73%), N_rep=75,526 (target 75,526), 1arm: mean=+0.000383 rej1=4.0% rej2=4.0% | 2arm-diff: mean=-0.000384 rej1=5.5% rej2=5.0% (39.5s)
+
+  Running DESCRIPTIVE C. elegans CPD 8h/24h/48h repair time course (outside PATC, 6-mer)...
+    [DESCRIPTIVE CPD_8h_Rep1 ] s0=+0.17269 CI=[0.14111, 0.202227] phi=+5.4°
+    [DESCRIPTIVE CPD_8h_Rep2 ] s0=+0.14470 CI=[0.115966, 0.173337] phi=-2.1°
+    [DESCRIPTIVE CPD_24h_Rep1] s0=+0.15504 CI=[0.12547, 0.182899] phi=-3.1°
+    [DESCRIPTIVE CPD_24h_Rep2] s0=+0.14791 CI=[0.120836, 0.17926] phi=+11.8°
+    [DESCRIPTIVE CPD_48h_Rep1] s0=+0.18329 CI=[0.153657, 0.210858] phi=+3.2°
+    [DESCRIPTIVE CPD_48h_Rep2] s0=+0.13963 CI=[0.111795, 0.171665] phi=+8.3°
+
+  Running EXPLORATORY C. elegans (6-4)PP 0h/naked/noUV (outside PATC, 6-mer)...
+    [EXPLORATORY 64PP_0h_Rep1_minus_nak_Rep1] s0=+0.12472 CI=[0.095618, 0.154926] phi=+0.8°
+    [EXPLORATORY 64PP_0h_Rep2_minus_nak_Rep2] s0=+0.13053 CI=[0.101353, 0.162906] phi=+0.4°
+
+=== TRACK 5 VERDICTS ===
+{
+  "drosophila_primary_6mer": {
+    "rep1_lower95_gt_0": true,
+    "rep2_lower95_gt_0": true,
+    "rep1_phi_within_30_of_0": true,
+    "rep2_phi_within_30_of_0": true,
+    "noUV_note": "GSM8259005 deposited summary dinucleotide counts only (no genomic coordinates); paired naked DNA serves as sequence control.",
+    "matched_N_null_calibrated": true,
+    "matched_N_paired_diff_null_calibrated": true,
+    "fly_bridge_dphi_deg": 7.65,
+    "fly_bridge_dphi_rep1_deg": 17.23,
+    "fly_bridge_dphi_rep2_deg": 14.99,
+    "fly_bridge_within_30deg": true
+  },
+  "celegans_primary_outside_PATC_275_6mer": {
+    "rep1_lower95_gt_0": true,
+    "rep2_lower95_gt_0": true,
+    "rep1_phi_within_30_of_0": true,
+    "rep2_phi_within_30_of_0": true,
+    "noUV_rep1_null": true,
+    "noUV_rep2_null": true,
+    "matched_N_null_calibrated": true,
+    "matched_N_paired_diff_null_calibrated": true
+  },
+  "celegans_primary_outside_PATC_strict_100_6mer": {
+    "rep1_lower95_gt_0": true,
+    "rep2_lower95_gt_0": true,
+    "rep1_phi_within_30_of_0": true,
+    "rep2_phi_within_30_of_0": true,
+    "noUV_rep1_null": true,
+    "noUV_rep2_null": true,
+    "matched_N_null_calibrated": true,
+    "matched_N_paired_diff_null_calibrated": true
+  }
+}
+
+DONE in 4989.6s -> /home/oliver/code/weft-phase/results/track5_cross_phylum_uv.json

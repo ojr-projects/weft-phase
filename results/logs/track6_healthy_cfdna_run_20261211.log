@@ -1,0 +1,315 @@
+=== Track 6-Healthy: Multi-Donor Healthy Plasma cfDNA Population (Prereg 9ed0811) ===
+  Loading hg38 320-Mb (16 x 20 Mb) window sequences...
+  Applying umap k50 == 1.0...
+  Masking RepeatMasker & TRF...
+  320-Mb hg38 whole-147-bp mask ready in 27.8s: 109,754,311/320,000,000 (34.30%)
+  Building fast local 3-mer indices across 16 x 20-Mb (320 Mb) windows...
+  Fetched 294 healthy hg38 WGS donors (Cristiano=262, Jiang=32)
+  [Matched-N_sub=50,000 human null] 200 reps (n_rep min=50000, max=50000) in 211.0s: r12 mean_s0=+0.001060, sd_s0=0.011231, p05..p95=[-0.01723, +0.01788]
+  Progress: 25/294 (OK=25, below_Nsub=0, err=0) [563s]
+  Progress: 50/294 (OK=50, below_Nsub=0, err=0) [931s]
+  Progress: 75/294 (OK=75, below_Nsub=0, err=0) [1255s]
+  Progress: 100/294 (OK=100, below_Nsub=0, err=0) [1583s]
+  Progress: 125/294 (OK=125, below_Nsub=0, err=0) [1876s]
+  Progress: 150/294 (OK=150, below_Nsub=0, err=0) [2196s]
+  Progress: 175/294 (OK=175, below_Nsub=0, err=0) [2518s]
+  Progress: 200/294 (OK=200, below_Nsub=0, err=0) [2908s]
+  Progress: 225/294 (OK=225, below_Nsub=0, err=0) [3199s]
+  Progress: 250/294 (OK=250, below_Nsub=0, err=0) [3541s]
+  Progress: 275/294 (OK=275, below_Nsub=0, err=0) [3907s]
+  Progress: 294/294 (OK=294, below_Nsub=0, err=0) [4211s]
+
+=== TRACK 6-HEALTHY SUMMARY ===
+{
+  "combined_healthy": {
+    "n_donors": 294,
+    "rank12": {
+      "signed_0deg_mean": 0.196701,
+      "signed_0deg_mean_boot95_ci": [
+        0.194816,
+        0.198638
+      ],
+      "signed_0deg_median": 0.197665,
+      "signed_0deg_iqr": [
+        0.187882,
+        0.207391
+      ],
+      "signed_0deg_p05_p95": [
+        0.169179,
+        0.219237
+      ],
+      "signed_0deg_sd": 0.016345,
+      "frac_signed_0deg_gt_0": 1.0,
+      "R_nb_median": 7.841,
+      "R_nb_iqr": [
+        6.711,
+        9.264
+      ],
+      "phase_distribution": {
+        "n_donors": 294,
+        "circular_mean_deg": 0.56,
+        "resultant_R_bar": 0.9983,
+        "circular_sd_deg": 3.39,
+        "V_test_u_around_0deg": 24.21,
+        "V_test_p_around_0deg": 9.811125791167961e-130,
+        "frac_within_30deg_of_0": 1.0,
+        "circular_mean_boot95_ci_deg": [
+          0.18,
+          0.95
+        ],
+        "circular_mean_boot_se_deg": 0.2
+      }
+    },
+    "WW-SS": {
+      "signed_0deg_mean": 0.195611,
+      "signed_0deg_mean_boot95_ci": [
+        0.192926,
+        0.198308
+      ],
+      "signed_0deg_median": 0.198371,
+      "signed_0deg_iqr": [
+        0.181541,
+        0.210392
+      ],
+      "signed_0deg_p05_p95": [
+        0.157195,
+        0.229227
+      ],
+      "signed_0deg_sd": 0.023486,
+      "frac_signed_0deg_gt_0": 1.0,
+      "R_nb_median": 2.249,
+      "R_nb_iqr": [
+        1.809,
+        2.7
+      ],
+      "phase_distribution": {
+        "n_donors": 294,
+        "circular_mean_deg": 0.65,
+        "resultant_R_bar": 0.9959,
+        "circular_sd_deg": 5.19,
+        "V_test_u_around_0deg": 24.15,
+        "V_test_p_around_0deg": 3.9288375148148335e-129,
+        "frac_within_30deg_of_0": 1.0,
+        "circular_mean_boot95_ci_deg": [
+          0.06,
+          1.25
+        ],
+        "circular_mean_boot_se_deg": 0.3
+      }
+    },
+    "corr_rank12_with_median_short_len_bp": -0.4447,
+    "corr_rank12_with_median_short_len_bp_p": 1.1127173387531935e-15,
+    "corr_rank12_with_short_frac_100_150_of_50_250": 0.5311,
+    "corr_rank12_with_short_frac_100_150_of_50_250_p": 8.41476112124437e-23,
+    "corr_rank12_with_mean_window_gc": 0.4331,
+    "corr_rank12_with_mean_window_gc_p": 7.173072312641332e-15,
+    "corr_rank12_with_frag_num_hg38": 0.1352,
+    "corr_rank12_with_frag_num_hg38_p": 0.020429121724556885,
+    "partial_corr_rank12_median_short_len_given_gc_and_cohort": {
+      "r": -0.1802,
+      "p": 0.0019935509486191673
+    },
+    "partial_corr_rank12_mean_window_gc_given_len_and_cohort": {
+      "r": -0.0037,
+      "p": 0.9502581229626367
+    }
+  },
+  "Cristiano_2019_healthy": {
+    "n_donors": 262,
+    "rank12": {
+      "signed_0deg_mean": 0.200031,
+      "signed_0deg_mean_boot95_ci": [
+        0.19843,
+        0.201687
+      ],
+      "signed_0deg_median": 0.199497,
+      "signed_0deg_iqr": [
+        0.19218,
+        0.208129
+      ],
+      "signed_0deg_p05_p95": [
+        0.178832,
+        0.219767
+      ],
+      "signed_0deg_sd": 0.013482,
+      "frac_signed_0deg_gt_0": 1.0,
+      "R_nb_median": 7.909,
+      "R_nb_iqr": [
+        6.748,
+        9.325
+      ],
+      "phase_distribution": {
+        "n_donors": 262,
+        "circular_mean_deg": 0.42,
+        "resultant_R_bar": 0.9984,
+        "circular_sd_deg": 3.27,
+        "V_test_u_around_0deg": 22.85,
+        "V_test_p_around_0deg": 6.798443529615503e-116,
+        "frac_within_30deg_of_0": 1.0,
+        "circular_mean_boot95_ci_deg": [
+          0.02,
+          0.82
+        ],
+        "circular_mean_boot_se_deg": 0.2
+      }
+    },
+    "WW-SS": {
+      "signed_0deg_mean": 0.200219,
+      "signed_0deg_mean_boot95_ci": [
+        0.197902,
+        0.202578
+      ],
+      "signed_0deg_median": 0.202062,
+      "signed_0deg_iqr": [
+        0.186681,
+        0.211167
+      ],
+      "signed_0deg_p05_p95": [
+        0.168459,
+        0.233398
+      ],
+      "signed_0deg_sd": 0.019387,
+      "frac_signed_0deg_gt_0": 1.0,
+      "R_nb_median": 2.33,
+      "R_nb_iqr": [
+        1.836,
+        2.755
+      ],
+      "phase_distribution": {
+        "n_donors": 262,
+        "circular_mean_deg": 0.41,
+        "resultant_R_bar": 0.9964,
+        "circular_sd_deg": 4.89,
+        "V_test_u_around_0deg": 22.81,
+        "V_test_p_around_0deg": 1.9472632839912908e-115,
+        "frac_within_30deg_of_0": 1.0,
+        "circular_mean_boot95_ci_deg": [
+          -0.18,
+          1.0
+        ],
+        "circular_mean_boot_se_deg": 0.3
+      }
+    },
+    "corr_rank12_with_median_short_len_bp": -0.1823,
+    "corr_rank12_with_median_short_len_bp_p": 0.0030536348584657784,
+    "corr_rank12_with_short_frac_100_150_of_50_250": 0.289,
+    "corr_rank12_with_short_frac_100_150_of_50_250_p": 1.966801612240417e-06,
+    "corr_rank12_with_mean_window_gc": 0.019,
+    "corr_rank12_with_mean_window_gc_p": 0.7589664172596694,
+    "corr_rank12_with_frag_num_hg38": 0.0589,
+    "corr_rank12_with_frag_num_hg38_p": 0.3425690726065038,
+    "partial_corr_rank12_median_short_len_given_gc": {
+      "r": -0.1839,
+      "p": 0.0028682143217135304
+    },
+    "partial_corr_rank12_mean_window_gc_given_len": {
+      "r": 0.0306,
+      "p": 0.6228228350834382
+    }
+  },
+  "Jiang_healthy": {
+    "n_donors": 32,
+    "rank12": {
+      "signed_0deg_mean": 0.169435,
+      "signed_0deg_mean_boot95_ci": [
+        0.165415,
+        0.173237
+      ],
+      "signed_0deg_median": 0.171413,
+      "signed_0deg_iqr": [
+        0.162721,
+        0.178437
+      ],
+      "signed_0deg_p05_p95": [
+        0.150151,
+        0.1853
+      ],
+      "signed_0deg_sd": 0.011553,
+      "frac_signed_0deg_gt_0": 1.0,
+      "R_nb_median": 7.093,
+      "R_nb_iqr": [
+        6.503,
+        8.625
+      ],
+      "phase_distribution": {
+        "n_donors": 32,
+        "circular_mean_deg": 1.69,
+        "resultant_R_bar": 0.9975,
+        "circular_sd_deg": 4.06,
+        "V_test_u_around_0deg": 7.98,
+        "V_test_p_around_0deg": 7.52807247627094e-16,
+        "frac_within_30deg_of_0": 1.0,
+        "circular_mean_boot95_ci_deg": [
+          0.29,
+          3.06
+        ],
+        "circular_mean_boot_se_deg": 0.71
+      }
+    },
+    "WW-SS": {
+      "signed_0deg_mean": 0.15788,
+      "signed_0deg_mean_boot95_ci": [
+        0.150875,
+        0.16452
+      ],
+      "signed_0deg_median": 0.162864,
+      "signed_0deg_iqr": [
+        0.147561,
+        0.171603
+      ],
+      "signed_0deg_p05_p95": [
+        0.122578,
+        0.185662
+      ],
+      "signed_0deg_sd": 0.020008,
+      "frac_signed_0deg_gt_0": 1.0,
+      "R_nb_median": 1.82,
+      "R_nb_iqr": [
+        1.435,
+        2.151
+      ],
+      "phase_distribution": {
+        "n_donors": 32,
+        "circular_mean_deg": 2.64,
+        "resultant_R_bar": 0.9929,
+        "circular_sd_deg": 6.86,
+        "V_test_u_around_0deg": 7.93,
+        "V_test_p_around_0deg": 1.0569460286331078e-15,
+        "frac_within_30deg_of_0": 1.0,
+        "circular_mean_boot95_ci_deg": [
+          0.23,
+          4.97
+        ],
+        "circular_mean_boot_se_deg": 1.21
+      }
+    },
+    "corr_rank12_with_median_short_len_bp": -0.1615,
+    "corr_rank12_with_median_short_len_bp_p": 0.37723842687078685,
+    "corr_rank12_with_short_frac_100_150_of_50_250": -0.1095,
+    "corr_rank12_with_short_frac_100_150_of_50_250_p": 0.5509014143733785,
+    "corr_rank12_with_mean_window_gc": -0.6067,
+    "corr_rank12_with_mean_window_gc_p": 0.0002324670545538073,
+    "corr_rank12_with_frag_num_hg38": 0.3403,
+    "corr_rank12_with_frag_num_hg38_p": 0.0566836896208202,
+    "partial_corr_rank12_median_short_len_given_gc": {
+      "r": -0.1444,
+      "p": 0.4383674502326243
+    },
+    "partial_corr_rank12_mean_window_gc_given_len": {
+      "r": -0.6038,
+      "p": 0.0003221789578827751
+    }
+  },
+  "Cristiano_vs_Jiang_rank12": {
+    "diff_signed_0deg_mean": 0.030596,
+    "ratio_signed_0deg_mean": 1.181,
+    "mannwhitney_U": 8150.0,
+    "mannwhitney_p": 2.852700326343721e-18,
+    "cristiano_circular_mean_deg": 0.42,
+    "jiang_circular_mean_deg": 1.69,
+    "diff_circular_mean_deg": -1.27,
+    "circular_mean_perm_p_10000": 0.0443
+  }
+}
+
+DONE in 4212.2s -> /home/oliver/code/weft-phase/results/track6_healthy_cfdna_population.json
