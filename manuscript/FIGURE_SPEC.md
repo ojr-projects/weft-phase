@@ -269,23 +269,23 @@
 
 > **Fig. 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a frozen 16-dinucleotide template can, and the test is calibrated.**
 >
-> Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. In every figure: vermilion = out, blue = in, purple = the map-free rank-12 template, lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.
+> Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. In every figure: vermilion = out, blue = in, purple = the map-free 16-dinucleotide template, lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.
 >
 > **a)** Sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once from mouse chemical maps.
 >
-> **b)** Upper limit (equal-covariance mean-shift bound) on telling one nucleosome window from background, with rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the bound.
+> **b)** Equal-covariance reference curves for telling one nucleosome window from background, with rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the curve.
 >
 > **c)** Single-window accuracy on the mouse MNase map (0.5 = chance). Statistics that ignore periodicity (grey) do best.
 >
-> **d)** Eigenvalues of the dinucleotide covariance. Each dinucleotide's last base starts the next, which removes four of 16 dimensions.
+> **d)** Eigenvalues of the dinucleotide covariance: rank 12, with 1 exact zero and 3 near-zero (~10⁻⁵) modes, because each dinucleotide's last base starts the next.
 >
 > **e)** Template weights: arrow length = weight, angle = phase.
 >
 > **f)** Rotational information gained over WW/SS when the central M bp are masked. The gain is smaller on MNase and yeast maps.
 >
-> **g)** Phase standard error of both templates on the same test-set events: rank-12 is tighter in all 14 arms. Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. Germline (†) is left out of the pass count because it was chosen for passing under rank-12 only.
+> **g)** Phase standard error of both templates on the same test-set events: the 16-dinucleotide template is tighter in all 14 arms. Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. Germline (†) is left out of the pass count because it was chosen for passing under the 16-dinucleotide template only.
 >
-> **h)** False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, band = 95% range expected at 5%. In larger pooled checks, map-free scans stayed null (largest z = 1.19), while one 4-mer physical overlay reached R = 3.45 at P = 0.09: R alone can mislead.
+> **h)** False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, band = 95% range expected at 5%. In larger pooled checks, map-free scans stayed null (largest z = 1.19), while one 4-mer map-based overlay reached R = 3.45 at P = 0.09: R alone can mislead.
 >
 > **i)** A correctly centred dyad map has a WW/SS phase of ±180°. In our processing of the deposited HeLa tracks, a −1 bp shift restores this; all overlays use it.
 
@@ -308,11 +308,11 @@
 >
 > **b)** Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small grey) and test set (filled, 95% interval). Purple diamond = map-free prediction from the mouse template. Shading = the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
 >
-> **c)** Test-set divided by development amplitude, physical overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows 8–9) have no development data and are compared with donor IH02.
+> **c)** Test-set divided by development amplitude, map-based overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows 8–9) have no development data and are compared with donor IH02.
 >
 > **d)** Arms per system at each stage. Transcription factors entered validation as negative controls only. The four test-set outcome classes below are not pooled.
 >
-> **e)** Transcription-factor sites: the periodicity of bound sites (filled) is matched by unbound copies of the same motif (phase difference at right) and collapses once these are divided out (open). Low power for some factors means no general negative claim. Foamy virus (PFV, bottom) is a positive control for the statistics only.
+> **e)** 20 transcription factors: the periodicity of bound sites (filled) is matched by unbound copies of the same motif (phase difference at right) and collapses once these are divided out (open). Low power for some factors means no general negative claim. Foamy virus (PFV, bottom) is a positive control for the statistics only.
 
 ### 2.3 Figure 3 — `figures/fig3_paired_causal.{png,pdf}` (paired causal controls, SHL ±3.5)
 - **Design:**
@@ -339,7 +339,7 @@
 >
 > **e)** The same arms as arrows: angle = phase, length = amplitude (square-root scale).
 >
-> **f)** Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong physical overlay with no map-free signal. A periodic overlay can therefore arise without chromatin, and unpaired arms are only consistent with nucleosome phasing.
+> **f)** Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong map-based overlay with no map-free signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and unpaired arms are only consistent with nucleosome phasing. On development chromosomes the exploratory paired cells-minus-naked contrast faces outward (sequence scan +0.071, P ≤ 0.001).
 
 ### 2.4 Figure 4 — `figures/fig4_cancer_cfdna_germline.{png,pdf}` (cancer, plasma DNA, germline)
 - **Design:**
@@ -357,13 +357,13 @@
 >
 > **a)** Mutation rate around human nucleosome dyads on the test set, folded over the 10.3-bp helical turn and shown twice; each row is scaled to its own maximum (dark = more). Top row: the dyad map's own WW/SS pattern. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
 >
-> **b)** Robustness on the development set: physical overlay under 3-, 5- or 7-mer sequence matching (left) and map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). The two flat controls stay open; SBS1 needs rank-12 at small masks.
+> **b)** Robustness on the development set: map-based overlay under 3-, 5- or 7-mer sequence matching (left) and map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). The two flat controls stay open; SBS1 needs the 16-dinucleotide template at small masks.
 >
 > **c)** Short plasma DNA fragment ends from three healthy donors, test set. Phases agree but amplitudes differ. Inset: the same donors as arrows (angle = phase, length = amplitude).
 >
 > **d)** Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%).
 >
-> **e)** z score of all 16 germline analyses on the development set. Outlined = P ≤ 0.05/16 and R ≥ 2.
+> **e)** z score of all 16 germline analyses on the development set (16-dn. = 16-dinucleotide template). Outlined = P ≤ 0.05/16 and R ≥ 2.
 
 ### 2.4a Figure 5 — `figures/fig5_cfdna_crossphylum.{png,pdf}` (plasma population and cross-phylum transfer)
 - **Script:** `scripts/plot_fig5.py`. Reads `results/track6_healthy_cfdna_population.json`, `results/track6_unique_donors_summary.json`, `results/track5_cross_phylum_uv.json` and `results/track5_stage_and_sequence_qc.json`.
@@ -432,11 +432,11 @@
 
 > **Extended Data Fig. 1 | How many events are needed to detect a 10.3-bp rotational signal injected into real human sequence.**
 >
-> Fraction of simulated experiments passing the full detection criterion (P ≤ 0.05, selectivity R ≥ 2 and the correct rotational sign; the physical overlay also needs a positive lower 95% bound on the narrowband excess). Events from development-set chromosomes carry a 10.3-bp modulation of 2%, 5% or 10% of the mean rate. Dashed line = 80% power. All values: Supplementary Table S2 Part C.
+> Fraction of simulated experiments passing the full detection criterion (P ≤ 0.05, selectivity R ≥ 2 and the correct rotational sign; the map-based overlay also needs a positive lower 95% bound on the narrowband excess). Events from development-set chromosomes carry a 10.3-bp modulation of 2%, 5% or 10% of the mean rate. Dashed line = 80% power. All values: Supplementary Table S2 Part C.
 >
-> **a)** Physical overlay on a nucleosome map. Ticks = event counts of the 13 arms confirmed on the test set (their amplitudes differ, so they are not points on the curves).
+> **a)** Map-based overlay on a nucleosome map. Ticks = event counts of the 13 arms confirmed on the test set (their amplitudes differ, so they are not points on the curves).
 >
-> **b)** Map-free estimator, mask M = 5 bp: purple = rank-12, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a map, roughly 10–20 times more events are needed.
+> **b)** Map-free estimator, mask M = 5 bp: purple = 16-dinucleotide template, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a map, roughly 10–20 times more events are needed.
 >
 > **c)** As b, at the larger masks used for integration (M = 12 bp) and transcription-factor sites (M = 15 bp), 10% signal.
 
@@ -504,7 +504,7 @@
 >
 > **c)** Etoposide-induced TOP2 breaks favour linker DNA, and meiotic SPO11 breaks vary irregularly. Neither shows a 10.3-bp wave.
 >
-> **d)** CTCF-bound sites (dark) and score-matched unbound motifs (light) carry the same wave; dashed = their mean. Bound divided by unbound (grey) is flat outside the motif (shaded, masked in the test).
+> **d)** CTCF, one of the 20 transcription factors in Fig. 2e: bound sites (dark) and score-matched unbound motifs (light) carry the same wave; dashed = their mean. Bound divided by unbound (grey) is flat outside the motif (shaded, masked in the test).
 
 ### 2.6 Suite-Level Coverage Audit (M2)
 - **Shape-of-the-data panorama:** Fig. 2a. All 66 development-set arms across the four systems, with the 13 locked-test confirmations, the validation retirements and the flat controls placed on it.
@@ -655,3 +655,11 @@
 ### 2.17 Round-3 wording sync (Claude Opus, 2026-12-11, on `48a781e`)
 - **Fig. 5:** "people" is now "samples" throughout (unique FinaleDB base sample IDs) and the repeats are "16 repeat-library pairs". Panel f's legend states the no-UV exceptions, with values asserted from `track5_posthoc_equal_depth.json`.
 - **Fig. 4d, ED Fig. 2f:** the germline projection is described as "at 180°", the phase fixed in `audit3_vault_runner.py`.
+
+### 2.18 Round-4 field-native wording (Claude Opus, 2026-12-11, on `7ed8c8c`)
+- **Template name:** captions and canvas labels say "16-dinucleotide template" (shortened on crowded canvases to "16-dinucl." in Figs 4b and 5b, and "16-dn." in Fig. 4e, defined in its legend). "Rank-12" remains only in the Fig. 1d title, whose legend now gives the rank as 1 exact zero + 3 near-zero (~10⁻⁵) modes, checked against `sandbox_v02_single_window_theory.json`.
+- **Fig. 1b:** "equal-covariance reference curves" (title and legend).
+- **"Physical overlay" → "map-based overlay"** in Figs 1h, 2c, 2d tallies, 3f, 4b and ED Fig. 1.
+- **Fig. 2e, ED Fig. 3d:** "20 transcription factors" (count read from `sandbox_v04_pioneer_tfs.json`, excluding the PFV control).
+- **Fig. 3f, ED Fig. 3a:** naked (6-4) photoproducts reflect "intrinsic naked-DNA photochemistry"; Fig. 3f adds the exploratory development-set paired contrast (+0.071, P ≤ 0.001, asserted from `sandbox_v05_track4_atlas.json`).
+

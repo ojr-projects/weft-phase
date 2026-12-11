@@ -27,6 +27,8 @@ a3s = S.load("audit3_vault_summary.json")
 a2s = S.load("audit2_valdev_summary.json")
 a2t4 = S.load("audit2_valdev_track4.json")
 v03 = S.load("sandbox_v03_retroviral_causal.json")
+pp64 = S.load("sandbox_v05_track4_atlas.json")["direct_cellular_vs_naked"]["UV_64PP_Cell_vs_Naked_GSE98025"]["A1_M6_rank12"]
+assert (round(pp64["amp_diff_cell_minus_naked"], 3), pp64["p_FWER_cell_vs_naked_swap_1000"]) == (0.071, 0.001)
 
 A2 = "A2_HeLa_chem_shiftm1"
 pfv_c = vt2["arms"]["PFV_Cellular_WT_hg38"]
@@ -73,9 +75,10 @@ LEG = [
     "d) UV cyclobutane pyrimidine dimers (CPD) in A375 cells (vermilion) and naked DNA (grey), with GM12878 cells (thin) "
     "unpaired. Naked DNA is not flat: it carries a weak wave of opposite phase.",
     "e) The same arms as arrows: angle = phase, length = amplitude (square-root scale).",
-    "f) Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong physical overlay with no "
-    "map-free signal. A periodic overlay can therefore arise without chromatin, and unpaired arms are only "
-    "consistent with nucleosome phasing.",
+    "f) Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong map-based overlay with no "
+    "map-free signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and "
+    "unpaired arms are only consistent with nucleosome phasing. On development chromosomes the exploratory paired "
+    f"cells-minus-naked contrast faces outward (sequence scan {S.sg(pp64['amp_diff_cell_minus_naked'], 3, unit='')}, P ≤ 0.001).",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 4.72
@@ -247,11 +250,11 @@ ax.set_yscale("log")
 ax.set_xlim(0.03, 30)
 ax.set_ylim(0.2, 150)
 ax.set_xlabel("map-free sequence R")
-ax.set_ylabel("physical overlay R")
+ax.set_ylabel("map-based overlay R")
 ax.xaxis.set_minor_formatter(plt.NullFormatter())
 ax.yaxis.set_minor_formatter(plt.NullFormatter())
 ax.set_xticks([0.1, 1, 10]); ax.set_xticklabels(["0.1", "1", "10"]); ax.set_yticks([1, 10, 100]); ax.set_yticklabels(["1", "10", "100"])
-ax.text(0.035, 120, "physical\nonly", fontsize=S.SMALL - 1.4, va="top", color="#777777", style="italic")
+ax.text(0.035, 120, "map-based\nonly", fontsize=S.SMALL - 1.4, va="top", color="#777777", style="italic")
 
 S.legend_block(fig, LEG_TITLE, LEG, top_in=H - PANEL_H - 0.02)
 S.save(fig, "fig3_paired_causal")

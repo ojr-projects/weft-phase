@@ -66,8 +66,8 @@ assert sbs3_k7["R_nb"] < 2.0 and sbs3_k7["p_FWER_shift_200"] < 0.05
 # germline 16-cell development grid
 G_ARMS = [("Rare_AC2_5_nonCpG", "rare, non-CpG"), ("Rare_AC2_5_CpG", "rare, CpG"),
           ("Common_AF5pct_nonCpG", "common, non-CpG"), ("Common_AF5pct_CpG", "common, CpG")]
-G_COLS = [("A1_M5", "WW-SS", "WW/SS\nM5"), ("A1_M10", "WW-SS", "WW/SS\nM10"), ("A1_M5", "rank12", "rank-12\nM5"),
-          ("A1_M10", "rank12", "rank-12\nM10")]
+G_COLS = [("A1_M5", "WW-SS", "WW/SS\nM5"), ("A1_M10", "WW-SS", "WW/SS\nM10"), ("A1_M5", "rank12", "16-dn.\nM5"),
+          ("A1_M10", "rank12", "16-dn.\nM10")]
 assert v5c["n_a1_cells_tested"] == 16 == len(G_ARMS) * len(G_COLS)
 BONF = 0.05 / 16
 
@@ -81,17 +81,17 @@ LEG = [
     "a) Mutation rate around human nucleosome dyads on the test set, folded over the 10.3-bp helical turn and shown twice; each row "
     "is scaled to its own maximum (dark = more). Top row: the dyad map's own WW/SS pattern. Causes in "
     "brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).",
-    "b) Robustness on the development set: physical overlay under 3-, 5- or 7-mer sequence matching (left) and "
+    "b) Robustness on the development set: map-based overlay under 3-, 5- or 7-mer sequence matching (left) and "
     "map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, "
     "coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). "
-    "The two flat controls stay open; SBS1 needs rank-12 at small masks.",
+    "The two flat controls stay open; SBS1 needs the 16-dinucleotide template at small masks.",
     "c) Short plasma DNA fragment ends from three healthy donors, test set. Phases agree but amplitudes "
     "differ. Inset: the same donors as arrows (angle = phase, length = amplitude).",
     "d) Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = "
     "periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich "
     "et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed "
     f"modulation at 180° is {S.sg(g_sig, unit='')}% (95% interval {S.sg(g_sig_lo, unit='')}% to {S.sg(g_sig_hi, unit='')}%).",
-    "e) z score of all 16 germline analyses on the development set. Outlined = P ≤ 0.05/16 and R ≥ 2.",
+    "e) z score of all 16 germline analyses on the development set (16-dn. = 16-dinucleotide template). Outlined = P ≤ 0.05/16 and R ≥ 2.",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 4.85
@@ -200,7 +200,7 @@ for sp in ax.spines.values():
     sp.set_visible(False)
 ax.set_xlim(-0.6, 12.4)
 ax.set_ylim(len(order6) - 0.4, -2.3)
-for xc, lbl in ((1, "k-mer\n(physical)"), (4.6, "rank-12, M\n(map-free)"), (8.2, "WW/SS, M\n(map-free)")):
+for xc, lbl in ((1, "k-mer\n(map-based)"), (4.6, "16-dinucl., M\n(map-free)"), (8.2, "WW/SS, M\n(map-free)")):
     ax.text(xc, -1.55, lbl, ha="center", va="bottom", fontsize=S.SMALL - 1.2, color="#444444", linespacing=1.0)
 ax.text(10.1, -0.95, "Δφ", fontsize=S.SMALL - 1.2, color="#555555", va="bottom")
 ax.text(11.5, -0.95, "amp.\n7/3", fontsize=S.SMALL - 1.2, color="#555555", va="bottom", linespacing=1.0)
@@ -245,7 +245,7 @@ S.broken_spectrum(ax, freqs, spec, color=S.MAPFREE, lw=1.3)
 ax.set_xlim(7.3, 13.7)
 ax.set_ylim(0, float(np.max(spec)) * 1.55)
 ax.set_xlabel("period (bp)")
-ax.set_ylabel("rank-12 spectral power")
+ax.set_ylabel("16-dinucleotide spectral power")
 ax.text(10.3, float(np.max(spec)) * 1.50, f"z = {g_r12['snr_z_f0']:.2f}\nR = {g_r12['R_nb']:.2f}\n"
         f"{S.sg(g_r12['phi_pred_rate_deg'])}", ha="center", va="top", fontsize=S.SMALL - 0.8, color=S.MAPFREE)
 ax.text(13.6, float(np.max(spec)) * 1.50, "WW/SS template:\n"

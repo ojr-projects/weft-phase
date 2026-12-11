@@ -23,6 +23,8 @@ S.setup()
 v01 = S.load("sandbox_v01_pancancer_atlas.json")
 v03 = S.load("sandbox_v03_retroviral_causal.json")
 v04 = S.load("sandbox_v04_pioneer_tfs.json")
+N_TF = sum(not k.endswith("PosCtrl") for k in v04["arms"])
+assert N_TF == 20
 v05 = S.load("sandbox_v05_track4_atlas.json")
 a2s = S.load("audit2_valdev_summary.json")
 a3s = S.load("audit3_vault_summary.json")
@@ -175,11 +177,11 @@ LEG = [
     "b) Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small "
     "grey) and test set (filled, 95% interval). Purple diamond = map-free prediction from the mouse template. Shading = "
     "the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).",
-    f"c) Test-set divided by development amplitude, physical overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows "
+    f"c) Test-set divided by development amplitude, map-based overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows "
     f"{extra_rows[0]}–{extra_rows[1]}) have no development data and are compared with donor IH02.",
     "d) Arms per system at each stage. Transcription factors entered validation as negative controls only. The four test-set "
     "outcome classes below are not pooled.",
-    "e) Transcription-factor sites: the periodicity of bound sites (filled) is matched by unbound copies of the same "
+    f"e) {N_TF} transcription factors: the periodicity of bound sites (filled) is matched by unbound copies of the same "
     "motif (phase difference at right) and collapses once these are divided out (open). Low power for some factors "
     "means no general negative claim. Foamy virus (PFV, bottom) is a positive control for the statistics only.",
 ]
@@ -346,7 +348,7 @@ for sp in ax.spines.values():
 shl = a3s["shl35_docking_arm"]
 germ = a3s["separate_germline_a1_only_arm"]
 tallies = [
-    ("primary arms", a3s["tier1_pass_count"], "physical overlay"),
+    ("primary arms", a3s["tier1_pass_count"], "map-based overlay"),
     ("secondary arm SBS7c", a3s["tier2_a2_pass_count"],
      "+ ±36.5 bp docking: " + ("pass" if a3s["shl35_docking_passed"] else "fail")),
     ("germline variants", "1/1" if germ["PASS_A1_ONLY_RULE"] else "0/1", "sequence level only"),
@@ -364,7 +366,7 @@ fig.text(0.08 / S.FIG_W, 1 - 6.05 / H, "four test-set outcome classes, kept sepa
          fontsize=S.SMALL - 0.8, style="italic", color="#555555", va="top")
 
 # ------------------------------------------------------------------ (e) TF self-periodicity collapse
-L(3.72, 4.26, "e", "Transcription-factor sites: motif self-periodicity")
+L(3.72, 4.26, "e", f"{N_TF} transcription factors: motif self-periodicity")
 ax = ax_at(4.55, 4.44, 1.62, 1.40)
 tf_sorted = sorted([t for t in tf_rows if t[1] != "PosCtrl"], key=lambda t: -t[2]["R_nb_raw_bound"]) + \
     [t for t in tf_rows if t[1] == "PosCtrl"]

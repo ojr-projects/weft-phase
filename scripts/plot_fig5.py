@@ -222,7 +222,7 @@ for a_ in (axm, axh, axr):
 axh.spines["bottom"].set_visible(False)
 
 # ================================================================ (b) head-to-head
-L(3.18, 0.17, "b", "Rank-12 versus WW/SS, same samples and events")
+L(3.18, 0.17, "b", "16-dinucleotide template versus WW/SS, same samples")
 C_WW = "#8E72C4"
 for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
         (3.60, ph, phw, np.arange(-20, 20.1, 1.5), (-20, 20), [-15, 0, 15], ["−15°", "0°", "+15°"], "phase φ (0° = out)",
@@ -240,7 +240,7 @@ for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
     ax.set_xticks(tk)
     ax.set_xticklabels(tl)
     ax.set_xlabel(xlab)
-    ax.text(0.01, 0.99, "rank-12\n" + t12, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=S.MAPFREE, va="top",
+    ax.text(0.01, 0.99, "16-dinucl.\n" + t12, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=S.MAPFREE, va="top",
             linespacing=1.05)
     ax.text(1.0, 0.99, "WW/SS\n" + tww, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=C_WW, va="top",
             ha="right", linespacing=1.05)
@@ -252,7 +252,7 @@ ax.set_ylim(0, 320)
 ax.set_xlim(-0.55, 1.55)
 ax.set_yticks([])
 ax.set_xticks([])
-for i, (nm, c_) in enumerate((("rank-12", "white"), ("WW/SS", S.INK))):
+for i, (nm, c_) in enumerate((("16-dinucleotide", "white"), ("WW/SS", S.INK))):
     ax.text(i, 8, nm, rotation=90, ha="center", va="bottom", fontsize=S.SMALL - 0.4, color=c_)
 ax.tick_params(axis="x", length=0)
 ax.spines["left"].set_visible(False)

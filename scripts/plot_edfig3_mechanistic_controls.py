@@ -81,7 +81,7 @@ DEV, VAL = "development set (chromosomes 1, 3, 5 … 22)", "validation set"
 OUT_D, OUT_L = "#8F3B00", "#F0A15E"
 IN_D, IN_L = "#003F6B", "#6FB0DC"
 TRACKS = [
-    ("a", "Naked-DNA artefact: (6-4) photoproducts gain a 10.3-bp component without histones",
+    ("a", "Intrinsic naked-DNA photochemistry: (6-4) photoproducts gain a 10.3-bp component without histones",
      "development set; dotted curve: validation set",
      [(curve(v5["plot_curves"], "UV_64PP_NakedDNA_GSE98025"), S.IN, 1.1, "-",
        f"naked DNA, development  R = {nk['R_nb_S1_mut']:.2f}, P ≤ 0.001"),
@@ -121,7 +121,7 @@ LEG = [
     "b) CPD in NHF1 fibroblasts: the small outward wave at 0 h has faded by 24 h, consistent with repair, although the "
     "map-free signal persists. One sample per time point, so descriptive only.",
     "c) Etoposide-induced TOP2 breaks favour linker DNA, and meiotic SPO11 breaks vary irregularly. Neither shows a 10.3-bp wave.",
-    "d) CTCF-bound sites (dark) and score-matched unbound motifs (light) carry the same wave; dashed = their mean. "
+    "d) CTCF, one of the 20 transcription factors in Fig. 2e: bound sites (dark) and score-matched unbound motifs (light) carry the same wave; dashed = their mean. "
     "Bound divided by unbound (grey) is flat outside the motif (shaded, masked in the test).",
 ]
 

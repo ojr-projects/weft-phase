@@ -61,12 +61,12 @@ LEG_TITLE = ("Extended Data Fig. 1 | How many events are needed to detect a 10.3
              "into real human sequence.")
 LEG = [
     "Fraction of simulated experiments passing the full detection criterion (P ≤ 0.05, selectivity R ≥ 2 and the correct "
-    "rotational sign; the physical overlay also needs a positive lower 95% bound on the narrowband excess). Events from "
+    "rotational sign; the map-based overlay also needs a positive lower 95% bound on the narrowband excess). Events from "
     "development-set chromosomes carry a 10.3-bp modulation of 2%, 5% or 10% of the mean rate. Dashed line = 80% "
     "power. All values: Supplementary Table S2 Part C.",
-    f"a) Physical overlay on a nucleosome map. Ticks = event counts of the {n_rug} arms confirmed on the test set (their "
+    f"a) Map-based overlay on a nucleosome map. Ticks = event counts of the {n_rug} arms confirmed on the test set (their "
     "amplitudes differ, so they are not points on the curves).",
-    "b) Map-free estimator, mask M = 5 bp: purple = rank-12, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a "
+    "b) Map-free estimator, mask M = 5 bp: purple = 16-dinucleotide template, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a "
     "map, roughly 10–20 times more events are needed.",
     "c) As b, at the larger masks used for integration (M = 12 bp) and transcription-factor sites (M = 15 bp), 10% signal.",
 ]
@@ -98,7 +98,7 @@ def frame(ax, xlabel: str) -> None:
 
 
 # ------------------------------------------------------------------ (a) physical overlay
-L(0.05, 0.17, "a", "Physical overlay")
+L(0.05, 0.17, "a", "Map-based overlay")
 ax = ax_at(0.55, 0.62, 1.85, 1.30)
 frame(ax, "in-window events N")
 ax.set_xlim(1500, 6.5e5)
@@ -127,7 +127,7 @@ for tmpl, col in (("rank12", S.MAPFREE), ("WW-SS", S.WWSS)):
         x, y = curve(A1["M5"][tmpl][amp], JOINT1)
         ax.plot(x, y, color=col, lw=1.5, ls=ls, marker="o", ms=2.4, zorder=3)
 from matplotlib.lines import Line2D  # noqa: E402
-ax.legend(handles=[Line2D([], [], color=S.MAPFREE, lw=1.5, label="rank-12"),
+ax.legend(handles=[Line2D([], [], color=S.MAPFREE, lw=1.5, label="16-dinucleotide"),
                    Line2D([], [], color=S.WWSS, lw=1.5, label="WW/SS"),
                    Line2D([], [], color=S.INK, lw=1.0, label="10% signal"),
                    Line2D([], [], color=S.INK, lw=1.0, ls=(0, (3, 1.6)), label="5% signal")],
