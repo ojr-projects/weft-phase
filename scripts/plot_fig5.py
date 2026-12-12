@@ -136,21 +136,21 @@ n_in, n_out = sum(c[2] < 0 for c in CTRL), sum(c[1] > 0 for c in CTRL)
 assert len(CTRL) == 36 and min(EFF) > 0.06 and max(abs(c[0]) for c in CTRL) < 0.04
 fnk = [arm(dm["A1_mapfree_by_kmer"][k], "Naked_DNA") for k in KM]
 assert all(c[2] < 0 for c in fnk)
-LEG_TITLE = ("Fig. 5 | One mouse-trained template reads nucleosome rotation in healthy human plasma DNA, "
+LEG_TITLE = (f"Fig. 5 | {S.TOOL}, with one mouse-trained template, reads nucleosome rotation in healthy human plasma DNA, "
              "and replicates published UV damage patterns in fly and worm without their nucleosome maps.")
 LEG = [
-    "Every estimate except d is map-free. The measure is the signed amplitude s₀: positive = events favour outward-facing "
+    f"All estimates are from {S.TOOL}, without a map, except WW/SS in b and the fly-map values in d. The measure is the signed amplitude s₀: positive = events favour outward-facing "
     "minor grooves, negative = inward.",
     f"a) Short DNA fragment ends from {D} healthy plasma samples (dots; one library each, equal event numbers), with same-size null data (grey) "
     f"and {len(PAIRS)} repeat-library pairs (right). The shift between cohorts is about three times the biological spread within "
     "Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.",
-    "b) The same samples scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.",
+    f"b) The same samples scored by {S.TOOL} and WW/SS: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.",
     "c) Phase and s₀ with 95% intervals (human: central 95% of samples; tree not to scale). Fly (Morledge-Hampton et al. "
     "2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus "
     "naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).",
     "d) Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in "
     f"cells. Right: phase on that map (vermilion, pooled; 95% interval {S.sg(bp['phi_diff_boot95_ci_deg'][0])} to "
-    f"{S.sg(bp['phi_diff_boot95_ci_deg'][1])}) and map-free (purple); they differ by {rep_dphi[0]:.0f}° and {rep_dphi[1]:.0f}° in the single replicates.",
+    f"{S.sg(bp['phi_diff_boot95_ci_deg'][1])}) and from {S.TOOL} (purple); they differ by {rep_dphi[0]:.0f}° and {rep_dphi[1]:.0f}° in the single replicates.",
     "e) Worm controls. Inside periodic A/T clusters (PATC score ≥ 100) they can mimic a strong inward signal. Elsewhere "
     f"about a quarter of tests ({n_in} of {len(CTRL)}) show a small inward signal, opposite to the in vivo effect (purple band).",
     "f) Worm in vivo minus naked DNA. The post-hoc rows equalise read depth or weight by reads, for all four replicate pairings. "
@@ -180,7 +180,7 @@ axn = ax_at(0.50, YT, 0.40, HT)
 axn.scatter(rng.uniform(-1, 1, nul.size), nul, s=2.2, color="#9A9A9A", lw=0)
 axn.set_xlim(-1.5, 1.5)
 axn.set_xticks([])
-axn.set_ylabel("signed amplitude s₀", labelpad=1)
+axn.set_ylabel(f"{S.TOOL} amplitude s₀", labelpad=1)
 axn.text(0, 0.045, "null\n(n = 200)", ha="center", va="bottom", fontsize=S.SMALL - 0.8, color="#666666", linespacing=1.0)
 axm = ax_at(0.92, YT, 1.18, HT)
 for c in ("Cristiano", "Jiang"):
@@ -222,7 +222,7 @@ for a_ in (axm, axh, axr):
 axh.spines["bottom"].set_visible(False)
 
 # ================================================================ (b) head-to-head
-L(3.18, 0.17, "b", "16-dinucleotide template versus WW/SS, same samples")
+L(3.18, 0.17, "b", f"{S.TOOL} versus WW/SS, same samples and events")
 C_WW = "#8E72C4"
 for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
         (3.60, ph, phw, np.arange(-20, 20.1, 1.5), (-20, 20), [-15, 0, 15], ["−15°", "0°", "+15°"], "phase φ (0° = out)",
@@ -240,7 +240,7 @@ for x, v12, vww, b_, lim, tk, tl, xlab, t12, tww, lead in (
     ax.set_xticks(tk)
     ax.set_xticklabels(tl)
     ax.set_xlabel(xlab)
-    ax.text(0.01, 0.99, "16-dinucl.\n" + t12, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=S.MAPFREE, va="top",
+    ax.text(0.01, 0.99, f"{S.TOOL}\n" + t12, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=S.MAPFREE, va="top",
             linespacing=1.05)
     ax.text(1.0, 0.99, "WW/SS\n" + tww, transform=ax.transAxes, fontsize=S.SMALL - 0.6, color=C_WW, va="top",
             ha="right", linespacing=1.05)
@@ -252,7 +252,7 @@ ax.set_ylim(0, 320)
 ax.set_xlim(-0.55, 1.55)
 ax.set_yticks([])
 ax.set_xticks([])
-for i, (nm, c_) in enumerate((("16-dinucleotide", "white"), ("WW/SS", S.INK))):
+for i, (nm, c_) in enumerate(((S.TOOL, "white"), ("WW/SS", S.INK))):
     ax.text(i, 8, nm, rotation=90, ha="center", va="bottom", fontsize=S.SMALL - 0.4, color=c_)
 ax.tick_params(axis="x", length=0)
 ax.spines["left"].set_visible(False)
@@ -260,7 +260,7 @@ ax.set_xlabel("samples\nwith R ≥ 2", labelpad=3)
 
 # ================================================================ (c) transfer across phyla
 Y2 = 2.54
-L(0.05, Y2, "c", "One mouse template, ~700 million years of transfer")
+L(0.05, Y2, "c", f"{S.TOOL}: one mouse template, ~700 million years")
 YC, HC = Y2 + 0.14, 1.36
 ypos = {"mouse": 0.0, "human": 1.0, "fly1": 2.15, "fly2": 2.85, "worm1": 4.0, "worm2": 4.7}
 YLC = (5.15, -0.45)
@@ -310,7 +310,7 @@ axp.set_xticklabels(["−30°", "0°", "+30°"])
 axp.set_xlabel("phase φ (0° = out)")
 axs.set_xlim(-0.05, 0.25)
 axs.set_xticks([0, 0.1, 0.2])
-axs.set_xlabel("signed amplitude s₀")
+axs.set_xlabel(f"{S.TOOL} s₀")
 for a_ in (axp, axs):
     a_.set_ylim(*YLC)
     a_.set_yticks([])
@@ -356,7 +356,7 @@ for p_, col, rad in ((bp["phi_diff_deg"], S.OUT, 0.97), (FLYP[3], S.MAPFREE, 0.7
                  arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2, mutation_scale=5, shrinkA=0, shrinkB=0))
 fig.text(6.53 / S.FIG_W, 1 - (YC + 0.12) / H, "0° (out)", fontsize=S.SMALL - 0.8, ha="center", va="bottom")
 fig.text(6.53 / S.FIG_W, 1 - (YC + 1.16) / H, "±180° (in)", fontsize=S.SMALL - 0.8, ha="center", va="bottom")
-for dy, txt, col in ((1.28, f"MNase map {S.sg(bp['phi_diff_deg'])}", S.OUT), (1.41, f"map-free {S.sg(FLYP[3])}", S.MAPFREE)):
+for dy, txt, col in ((1.28, f"MNase map {S.sg(bp['phi_diff_deg'])}", S.OUT), (1.41, f"{S.TOOL} {S.sg(FLYP[3])}", S.MAPFREE)):
     fig.text(6.53 / S.FIG_W, 1 - (YC + dy) / H, txt, fontsize=S.SMALL - 0.4, color=col, ha="center", va="bottom")
 
 # ================================================================ (e) PATC trap
@@ -398,7 +398,7 @@ def ctrl_panel(x, w, groups, ylim, yticks, ylabels):
 
 axi = ctrl_panel(0.52, 0.48, [("inside_PATC_100", ("6mer", "4mer"), "PATC\n≥ 100")], (-0.32, 0.17),
                  [-0.3, -0.2, -0.1, 0, 0.1], ["−0.3", "−0.2", "−0.1", "0", "+0.1"])
-axi.set_ylabel("signed amplitude s₀", labelpad=1)
+axi.set_ylabel(f"{S.TOOL} amplitude s₀", labelpad=1)
 axo = ctrl_panel(1.50, 1.58, [("outside_PATC_275", KM, "PATC < 275\n(primary)"), ("outside_PATC_strict_100", KM, "PATC\n< 100"),
                               ("whole_genome", KM, "whole\ngenome")], (-0.07, 0.16), [-0.05, 0, 0.05, 0.1, 0.15],
                  ["−0.05", "0", "+0.05", "+0.10", "+0.15"])
@@ -467,7 +467,7 @@ ax.set_ylim(y - 0.35, -0.6)
 ax.set_yticks([])
 ax.spines["left"].set_visible(False)
 ax.set_xticks([0, 0.1, 0.2])
-ax.set_xlabel("signed amplitude s₀ (in vivo − naked)")
+ax.set_xlabel(f"{S.TOOL} s₀ (in vivo − naked)")
 ax.legend(handles=[Line2D([], [], marker="D", ls="", ms=2.9, color=S.MAPFREE, label="rep. 1"),
                    Line2D([], [], marker="o", ls="", ms=2.9, mfc="white", mec=S.MAPFREE, mew=0.8, label="rep. 2"),
                    Rectangle((0, 0), 1, 1, fc="#E9E9E9", label="noise (95%)")],

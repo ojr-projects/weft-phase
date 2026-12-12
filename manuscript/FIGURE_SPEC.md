@@ -269,11 +269,11 @@
 
 > **Fig. 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a frozen 16-dinucleotide template can, and the test is calibrated.**
 >
-> Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. In every figure: vermilion = out, blue = in, purple = the map-free 16-dinucleotide template, lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.
+> Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. In every figure: vermilion = out, blue = in, purple = Corduroy (this work), the map-free 16-dinucleotide template, lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.
 >
-> **a)** Sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once from mouse chemical maps.
+> **a)** Corduroy: sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once from mouse chemical maps.
 >
-> **b)** Equal-covariance reference curves for telling one nucleosome window from background, with rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the curve.
+> **b)** Equal-covariance reference curves for Corduroy telling one nucleosome window from background, with rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the curve.
 >
 > **c)** Single-window accuracy on the mouse MNase map (0.5 = chance). Statistics that ignore periodicity (grey) do best.
 >
@@ -283,9 +283,9 @@
 >
 > **f)** Rotational information gained over WW/SS when the central M bp are masked. The gain is smaller on MNase and yeast maps.
 >
-> **g)** Phase standard error of both templates on the same test-set events: the 16-dinucleotide template is tighter in all 14 arms. Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. Germline (†) is left out of the pass count because it was chosen for passing under the 16-dinucleotide template only.
+> **g)** Phase standard error of both templates on the same test-set events: Corduroy is tighter in all 14 arms. Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. Germline (†) is left out of the pass count because it was chosen for passing under Corduroy only.
 >
-> **h)** False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, band = 95% range expected at 5%. In larger pooled checks, map-free scans stayed null (largest z = 1.19), while one 4-mer map-based overlay reached R = 3.45 at P = 0.09: R alone can mislead.
+> **h)** False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, band = 95% range expected at 5%. In larger pooled checks, Corduroy scans stayed null (largest z = 1.19), while one 4-mer map-based overlay reached R = 3.45 at P = 0.09: R alone can mislead.
 >
 > **i)** A correctly centred dyad map has a WW/SS phase of ±180°. In our processing of the deposited HeLa tracks, a −1 bp shift restores this; all overlays use it.
 
@@ -306,7 +306,7 @@
 >
 > **a)** All 66 arms tested on the development set. Angle = rotational phase on HeLa chemical nucleosome dyads (top, minor groove out; bottom, in); distance from the centre = narrowband selectivity R (log scale; dashed circle R = 2). Symbol shape = system; filled = selective (R ≥ 2 and P ≤ 0.05), open grey = not. Numbered rings = later confirmed on the test set; small × = did not replicate on the validation set. Transcription factors are bound-over-unbound motif contrasts; 2 germline arms left with no events are not drawn.
 >
-> **b)** Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small grey) and test set (filled, 95% interval). Purple diamond = map-free prediction from the mouse template. Shading = the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
+> **b)** Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small grey) and test set (filled, 95% interval). Purple diamond = Corduroy, the map-free prediction from the mouse template. Shading = the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
 >
 > **c)** Test-set divided by development amplitude, map-based overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows 8–9) have no development data and are compared with donor IH02.
 >
@@ -339,7 +339,7 @@
 >
 > **e)** The same arms as arrows: angle = phase, length = amplitude (square-root scale).
 >
-> **f)** Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong map-based overlay with no map-free signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and unpaired arms are only consistent with nucleosome phasing. On development chromosomes the exploratory paired cells-minus-naked contrast faces outward (sequence scan +0.071, P ≤ 0.001).
+> **f)** Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong map-based overlay with no Corduroy (map-free) signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and unpaired arms are only consistent with nucleosome phasing. On development chromosomes the exploratory paired cells-minus-naked contrast faces outward (Corduroy +0.071, P ≤ 0.001).
 
 ### 2.4 Figure 4 — `figures/fig4_cancer_cfdna_germline.{png,pdf}` (cancer, plasma DNA, germline)
 - **Design:**
@@ -353,17 +353,17 @@
   - **e** 16-cell germline z-grid with the Bonferroni + R ≥ 2 outline.
 - **Baked-in legend (verbatim):**
 
-> **Fig. 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma DNA fragment ends, and map-free replication of germline periodicity.**
+> **Fig. 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma DNA fragment ends, and map-free Corduroy replication of germline periodicity.**
 >
 > **a)** Mutation rate around human nucleosome dyads on the test set, folded over the 10.3-bp helical turn and shown twice; each row is scaled to its own maximum (dark = more). Top row: the dyad map's own WW/SS pattern. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
 >
-> **b)** Robustness on the development set: map-based overlay under 3-, 5- or 7-mer sequence matching (left) and map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). The two flat controls stay open; SBS1 needs the 16-dinucleotide template at small masks.
+> **b)** Robustness on the development set: map-based overlay under 3-, 5- or 7-mer sequence matching (left) and map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). The two flat controls stay open; SBS1 needs Corduroy at small masks.
 >
 > **c)** Short plasma DNA fragment ends from three healthy donors, test set. Phases agree but amplitudes differ. Inset: the same donors as arrows (angle = phase, length = amplitude).
 >
-> **d)** Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%).
+> **d)** Corduroy on rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%).
 >
-> **e)** z score of all 16 germline analyses on the development set (16-dn. = 16-dinucleotide template). Outlined = P ≤ 0.05/16 and R ≥ 2.
+> **e)** z score of all 16 germline analyses on the development set. Outlined = P ≤ 0.05/16 and R ≥ 2.
 
 ### 2.4a Figure 5 — `figures/fig5_cfdna_crossphylum.{png,pdf}` (plasma population and cross-phylum transfer)
 - **Script:** `scripts/plot_fig5.py`. Reads `results/track6_healthy_cfdna_population.json`, `results/track6_unique_donors_summary.json`, `results/track5_cross_phylum_uv.json` and `results/track5_stage_and_sequence_qc.json`.
@@ -371,17 +371,17 @@
 - **Audit Pass 15 applied on the canvas and in the legend:** unique base samples, not libraries, are the unit (Steer 44); the prespecified worm stratum PATC < 275 is primary (45b); fly No-UV not evaluable (45d); all outside-PATC and whole-genome control arms drawn, none described as null (46); amplitudes not comparable across depth (47); overlay interval shown and R ≥ 2 called descriptive (49a, b).
 - **Baked-in legend (verbatim):**
 
-> **Fig. 5 | One mouse-trained template reads nucleosome rotation in healthy human plasma DNA, and replicates published UV damage patterns in fly and worm without their nucleosome maps.**
+> **Fig. 5 | Corduroy, with one mouse-trained template, reads nucleosome rotation in healthy human plasma DNA, and replicates published UV damage patterns in fly and worm without their nucleosome maps.**
 >
-> Every estimate except d is map-free. The measure is the signed amplitude s₀: positive = events favour outward-facing minor grooves, negative = inward.
+> All estimates are from Corduroy, without a map, except WW/SS in b and the fly-map values in d. The measure is the signed amplitude s₀: positive = events favour outward-facing minor grooves, negative = inward.
 >
 > **a)** Short DNA fragment ends from 278 healthy plasma samples (dots; one library each, equal event numbers), with same-size null data (grey) and 16 repeat-library pairs (right). The shift between cohorts is about three times the biological spread within Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.
 >
-> **b)** The same samples scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.
+> **b)** The same samples scored by Corduroy and WW/SS: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.
 >
 > **c)** Phase and s₀ with 95% intervals (human: central 95% of samples; tree not to scale). Fly (Morledge-Hampton et al. 2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).
 >
-> **d)** Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in cells. Right: phase on that map (vermilion, pooled; 95% interval −45.3° to +23.9°) and map-free (purple); they differ by 17° and 15° in the single replicates.
+> **d)** Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in cells. Right: phase on that map (vermilion, pooled; 95% interval −45.3° to +23.9°) and from Corduroy (purple); they differ by 17° and 15° in the single replicates.
 >
 > **e)** Worm controls. Inside periodic A/T clusters (PATC score ≥ 100) they can mimic a strong inward signal. Elsewhere about a quarter of tests (10 of 36) show a small inward signal, opposite to the in vivo effect (purple band).
 >
@@ -436,7 +436,7 @@
 >
 > **a)** Map-based overlay on a nucleosome map. Ticks = event counts of the 13 arms confirmed on the test set (their amplitudes differ, so they are not points on the curves).
 >
-> **b)** Map-free estimator, mask M = 5 bp: purple = 16-dinucleotide template, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a map, roughly 10–20 times more events are needed.
+> **b)** Map-free estimators, mask M = 5 bp: purple = Corduroy, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a map, roughly 10–20 times more events are needed.
 >
 > **c)** As b, at the larger masks used for integration (M = 12 bp) and transcription-factor sites (M = 15 bp), 10% signal.
 
@@ -663,3 +663,9 @@
 - **Fig. 2e, ED Fig. 3d:** "20 transcription factors" (count read from `sandbox_v04_pioneer_tfs.json`, excluding the PFV control).
 - **Fig. 3f, ED Fig. 3a:** naked (6-4) photoproducts reflect "intrinsic naked-DNA photochemistry"; Fig. 3f adds the exploratory development-set paired contrast (+0.071, P ≤ 0.001, asserted from `sandbox_v05_track4_atlas.json`).
 
+### 2.19 Corduroy rename and tool labels (Claude Opus, 2026-12-12; branch `rename-corduroy`)
+- **Why:** O.J.R. renamed the tool from WEFT-Phase to Corduroy and asked that it be named wherever its data are drawn.
+- **Labelled (19 data panels plus the 1a pipeline):** 1a–c, 1e–h, 2b, 3f, 4b, 4d, 4e, 5a–f, ED 1b, ED 1c. The name is read from `TOOL` in `scripts/figstyle_phase.py`.
+- **Unlabelled on purpose:** map-based panels stay "map-based overlay", so the two approaches are not confused.
+- **Colour:** purple now means Corduroy only. Two WW-based rows in 1c and the WW/SS row in 1h changed from purple to lilac.
+- **Supersedes §2.18:** "16-dinucleotide template" is now defined once, in the Fig. 1 legend.

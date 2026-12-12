@@ -36,6 +36,7 @@ FIG_DIR = REPO / "figures"
 
 MM = 1.0 / 25.4
 FIG_W = 180 * MM  # full-width composite
+TOOL = "Corduroy"  # published name of the map-free estimator; every figure label and legend reads it from here
 
 # --- type scale (points) ---------------------------------------------------
 AX = 7.0      # axis labels AND baked-in legend text (charter: legend == axis-label size)

@@ -25,7 +25,7 @@ import figstyle_phase as S
 S.setup()
 
 v02 = S.load("sandbox_v02_single_window_theory.json")
-T = "16-dinucleotide"
+T = S.TOOL
 cp1 = S.load("cp1_g1b_claimB.json")
 mc = S.load("sandbox_v01_mc_null_calibration.json")
 v07 = S.load("sandbox_v07_null_and_power_audit.json")
@@ -98,13 +98,13 @@ assert (n_r12, n_ww) == (14, 8), (n_r12, n_ww)
 nulls_a1 = v07["A1_real_genome_pseudo_event_null_200disjoint"]
 nulls_a2 = v07["A2_real_genome_pseudo_event_null_200disjoint"]
 NULL_LABEL = {
-    "Track1_donor_offdyad_masked_ctrl_M5_rank12": "Map-free, 16-dinucleotide, off-dyad events",
-    "Track1_donor_offdyad_masked_ctrl_M5_WWSS": "Map-free, WW/SS, off-dyad events",
-    "Track1_donor_allDEV_masked_ctrl_M5_rank12": "Map-free, 16-dinucleotide, all events",
-    "Track1_donor_offdyad_LEGACY_unmasked_ctrl_M5_rank12": "Map-free, 16-dinucleotide, unmasked controls",
-    "Generic_macroblock_M5_rank12": "Map-free, block-flip null, M = 5 bp",
-    "Generic_macroblock_M6_rank12": "Map-free, block-flip null, M = 6 bp",
-    "Generic_macroblock_M12_rank12": "Map-free, block-flip null, M = 12 bp",
+    "Track1_donor_offdyad_masked_ctrl_M5_rank12": f"{T}, off-dyad events",
+    "Track1_donor_offdyad_masked_ctrl_M5_WWSS": "WW/SS, off-dyad events",
+    "Track1_donor_allDEV_masked_ctrl_M5_rank12": f"{T}, all events",
+    "Track1_donor_offdyad_LEGACY_unmasked_ctrl_M5_rank12": f"{T}, unmasked controls",
+    "Generic_macroblock_M5_rank12": f"{T}, block-flip null, M = 5 bp",
+    "Generic_macroblock_M6_rank12": f"{T}, block-flip null, M = 6 bp",
+    "Generic_macroblock_M12_rank12": f"{T}, block-flip null, M = 12 bp",
 }
 assert set(nulls_a1) == set(NULL_LABEL), set(nulls_a1) ^ set(NULL_LABEL)
 n_rep = {v["n_disjoint_replicates"] for v in nulls_a1.values()} | {nulls_a2["n_disjoint_replicates"]}
@@ -125,22 +125,22 @@ LEG_TITLE = ("Fig. 1 | Single genomic windows cannot read nucleosome rotation; p
              "frozen 16-dinucleotide template can, and the test is calibrated.")
 LEG = [
     "Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. "
-    "In every figure: vermilion = out, blue = in, purple = the map-free 16-dinucleotide template, lilac = the "
+    f"In every figure: vermilion = out, blue = in, purple = {T} (this work), the map-free 16-dinucleotide template, lilac = the "
     "conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.",
-    "a) Sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once "
+    f"a) {T}: sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once "
     "from mouse chemical maps.",
-    "b) Equal-covariance reference curves for telling one nucleosome window from background, with "
+    f"b) Equal-covariance reference curves for {T} telling one nucleosome window from background, with "
     "rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the curve.",
     "c) Single-window accuracy on the mouse MNase map (0.5 = chance). Statistics that ignore periodicity (grey) do best.",
     "d) Eigenvalues of the dinucleotide covariance: rank 12, with 1 exact zero and 3 near-zero (~10⁻⁵) modes, because "
     "each dinucleotide's last base starts the next.",
     "e) Template weights: arrow length = weight, angle = phase.",
     "f) Rotational information gained over WW/SS when the central M bp are masked. The gain is smaller on MNase and yeast maps.",
-    f"g) Phase standard error of both templates on the same test-set events: the 16-dinucleotide template is tighter in all {len(H2H)} arms. "
+    f"g) Phase standard error of both templates on the same test-set events: {T} is tighter in all {len(H2H)} arms. "
     "Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. "
-    "Germline (†) is left out of the pass count because it was chosen for passing under the 16-dinucleotide template only.",
+    f"Germline (†) is left out of the pass count because it was chosen for passing under {T} only.",
     "h) False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, "
-    "band = 95% range expected at 5%. In larger pooled checks, map-free scans stayed null (largest z = 1.19), "
+    f"band = 95% range expected at 5%. In larger pooled checks, {T} scans stayed null (largest z = 1.19), "
     "while one 4-mer map-based overlay reached R = 3.45 at P = 0.09: R alone can mislead.",
     "i) A correctly centred dyad map has a WW/SS phase of ±180°. In our processing of the deposited HeLa tracks, a "
     "−1 bp shift restores this; all overlays use it.",
@@ -159,7 +159,7 @@ def ax_at(x, ytop, w, h, **kw):
 L = lambda x, y, l, t=None: S.letter(fig, H, x, y, l, t)  # noqa: E731
 
 # ---------------------------------------------------------------- (a) schematic
-L(0.05, 0.17, "a", "Rotational geometry and the map-free pipeline")
+L(0.05, 0.17, "a", f"Rotational geometry and the {T} pipeline")
 ax = ax_at(0.12, 0.30, 2.80, 1.62)
 ax.set_xlim(-78, 78)
 ax.set_ylim(-3.35, 2.0)
@@ -194,7 +194,7 @@ ax.text(0, -3.25, "no nucleosome map of the studied cells is needed", ha="center
         fontsize=S.SMALL, style="italic", color=S.MAPFREE)
 
 # ---------------------------------------------------------------- (b) ceilings
-L(3.05, 0.17, "b", "Single-window reference curves")
+L(3.05, 0.17, "b", f"{T} on single windows")
 ax = ax_at(3.43, 0.32, 1.40, 1.52)
 lam = np.logspace(-2.2, 0.35, 300)
 up = norm.cdf(np.sqrt(lam / 2))
@@ -227,9 +227,9 @@ L(4.98, 0.17, "c", "Baselines leak non-periodic drift")
 ax = ax_at(6.0, 0.32, 0.93, 1.52)
 au = v02["mouse_GSE82127_mnase_same_cell"]["AUROC_full_DEV"]
 rows = [
-    ("Rank12_Rot_Incoh_M0", "template, phase unknown", S.MAPFREE),
-    ("S_cross_WW", "cross-spectral coherence", S.MAPFREE),
-    ("FixedFreq_Z2_raw_box", "10.3-bp power", S.MAPFREE),
+    ("Rank12_Rot_Incoh_M0", f"{T}, phase unknown", S.MAPFREE),
+    ("S_cross_WW", "cross-spectral coherence", S.WWSS),
+    ("FixedFreq_Z2_raw_box", "10.3-bp power", S.WWSS),
     ("M_acf_asym_WW", "lag autocorrelation", S.WWSS),
     ("M_acf_sym_no5_WW", "… slope-balanced", S.WWSS),
     ("Pure_Slope_R30_m_R5_WW", "slope R(30) − R(5) only", "#666666"),
@@ -251,7 +251,7 @@ ax.set_xlim(0.5, 0.66)
 ax.set_xticks([0.5, 0.55, 0.6, 0.65])
 ax.set_xticklabels(["0.50", "", "0.60", ""])
 ax.set_xlabel("AUROC, mouse MNase")
-ax.axhline(5.5, color=S.GRID, lw=0.6)
+ax.axhline(7.5, color=S.GRID, lw=0.6)
 ax.axhline(3.5, color=S.GRID, lw=0.6)
 ax.tick_params(axis="y", length=0)
 ax.set_ylim(-0.6, 8.6)
@@ -317,7 +317,7 @@ ax.set_xticks(mm)
 ax.set_xlim(-1.5, 16.5)
 ax.set_ylim(0.8, 2.65)
 ax.set_xlabel("central exclusion mask M (bp)")
-ax.set_ylabel("Fisher information gain\n16-dinucleotide / WW/SS")
+ax.set_ylabel(f"Fisher information gain\n{T} / WW/SS")
 ax.text(2.6, 1.04, "no gain", fontsize=S.SMALL - 0.4, color="#888888", ha="center", va="bottom")
 
 # ---------------------------------------------------------------- (g) head-to-head, held-out test set
@@ -343,7 +343,7 @@ ax.set_xticklabels(["0.5", "1", "2", "5", "10", "20"])
 ax.xaxis.set_minor_formatter(plt.NullFormatter())
 ax.set_xlabel("phase standard error (°)")
 ax.spines["left"].set_visible(False)
-ax.text(1.0, -2.0, f"16-dinucleotide tighter in {n_se}/{nH}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
+ax.text(1.0, -2.0, f"{T} tighter in {n_se}/{nH}", color=S.MAPFREE, fontsize=S.SMALL - 0.8, ha="right",
         va="center", fontweight="bold", transform=ax.get_yaxis_transform())
 ax.text(1.0, -1.0, f"passes {ng_r12}/{n_ng}; WW/SS {ng_ww}/{n_ng}", color="#666666", fontsize=S.SMALL - 1.2,
         ha="right", va="center", transform=ax.get_yaxis_transform())
@@ -358,7 +358,7 @@ ax.axvspan(lo_b, hi_b, color="#EEEEEE", lw=0)
 ax.axvline(0.05, color="#999999", lw=0.7, ls=(0, (3, 2)))
 for i, (lbl, v) in enumerate(items):
     yi = len(items) - 1 - i
-    col = S.INK if lbl.startswith("Map-based") else S.MAPFREE
+    col = S.INK if lbl.startswith("Map-based") else S.WWSS if lbl.startswith("WW/SS") else S.MAPFREE
     ax.plot([v["reject_rate_pFWER_le_005"]], [yi], "o", ms=3.6, color=col)
     ax.plot([v["reject_rate_joint_pFWER_le_005_and_Rnb_ge_2"]], [yi], "o", ms=3.6, mfc="white", mec=col, mew=0.7)
 ax.set_yticks(range(len(items)))

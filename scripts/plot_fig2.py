@@ -175,7 +175,7 @@ LEG = [
     "confirmed on the test set; small × = did not replicate on the validation set. Transcription factors are "
     f"bound-over-unbound motif contrasts; {len(empty_t4)} germline arms left with no events are not drawn.",
     "b) Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small "
-    "grey) and test set (filled, 95% interval). Purple diamond = map-free prediction from the mouse template. Shading = "
+    f"grey) and test set (filled, 95% interval). Purple diamond = {S.TOOL}, the map-free prediction from the mouse template. Shading = "
     "the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).",
     f"c) Test-set divided by development amplitude, map-based overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows "
     f"{extra_rows[0]}–{extra_rows[1]}) have no development data and are compared with donor IH02.",
@@ -316,7 +316,7 @@ axc.text(2.35, -0.75, "amp.", fontsize=S.SMALL - 1.2, ha="left", va="bottom", co
 hs = [Line2D([], [], marker="o", ls="none", mfc="white", mec="#888888", ms=3.6, label="development"),
       Line2D([], [], marker="o", ls="none", color="#9E9E9E", ms=2.4, label="validation"),
       Line2D([], [], marker="o", ls="-", color="#444444", ms=4, lw=1.0, label="test set ±95% CI"),
-      Line2D([], [], marker="D", ls="none", color=S.MAPFREE, ms=3.0, label="mouse map-free prediction")]
+      Line2D([], [], marker="D", ls="none", color=S.MAPFREE, ms=3.0, label=f"{S.TOOL} (map-free)")]
 fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(3.95 / S.FIG_W, 1 - 3.92 / H), ncol=2,
            fontsize=S.SMALL - 0.6, handletextpad=0.3, columnspacing=0.8, labelspacing=0.25, borderaxespad=0)
 

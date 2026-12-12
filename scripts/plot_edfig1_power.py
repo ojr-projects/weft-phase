@@ -66,7 +66,7 @@ LEG = [
     "power. All values: Supplementary Table S2 Part C.",
     f"a) Map-based overlay on a nucleosome map. Ticks = event counts of the {n_rug} arms confirmed on the test set (their "
     "amplitudes differ, so they are not points on the curves).",
-    "b) Map-free estimator, mask M = 5 bp: purple = 16-dinucleotide template, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a "
+    f"b) Map-free estimators, mask M = 5 bp: purple = {S.TOOL}, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a "
     "map, roughly 10–20 times more events are needed.",
     "c) As b, at the larger masks used for integration (M = 12 bp) and transcription-factor sites (M = 15 bp), 10% signal.",
 ]
@@ -119,7 +119,7 @@ ax.text(1500 * 1.03, 1.075, f"test-set arms (n = {n_rug})", fontsize=S.SMALL - 0
         va="bottom", ha="left")
 
 # ------------------------------------------------------------------ (b) map-free, M = 5 bp
-L(2.75, 0.17, "b", "Map-free, M = 5 bp")
+L(2.75, 0.17, "b", f"{S.TOOL} vs WW/SS, M = 5 bp")
 ax = ax_at(3.20, 0.62, 1.85, 1.30)
 frame(ax, "events N")
 for tmpl, col in (("rank12", S.MAPFREE), ("WW-SS", S.WWSS)):
@@ -127,14 +127,14 @@ for tmpl, col in (("rank12", S.MAPFREE), ("WW-SS", S.WWSS)):
         x, y = curve(A1["M5"][tmpl][amp], JOINT1)
         ax.plot(x, y, color=col, lw=1.5, ls=ls, marker="o", ms=2.4, zorder=3)
 from matplotlib.lines import Line2D  # noqa: E402
-ax.legend(handles=[Line2D([], [], color=S.MAPFREE, lw=1.5, label="16-dinucleotide"),
+ax.legend(handles=[Line2D([], [], color=S.MAPFREE, lw=1.5, label=S.TOOL),
                    Line2D([], [], color=S.WWSS, lw=1.5, label="WW/SS"),
                    Line2D([], [], color=S.INK, lw=1.0, label="10% signal"),
                    Line2D([], [], color=S.INK, lw=1.0, ls=(0, (3, 1.6)), label="5% signal")],
           loc="upper left", fontsize=S.SMALL, frameon=True, facecolor="white", edgecolor="none", framealpha=1.0, handlelength=2.0, borderaxespad=0.2)
 
 # ------------------------------------------------------------------ (c) map-free, other masks, 10%
-L(5.40, 0.17, "c", "Map-free, larger masks, 10%")
+L(5.40, 0.17, "c", f"{S.TOOL} vs WW/SS")
 ax = ax_at(5.85, 0.62, 1.10, 1.30)
 frame(ax, "events N")
 ax.set_xlim(4000, 260000)

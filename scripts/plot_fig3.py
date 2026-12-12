@@ -76,9 +76,9 @@ LEG = [
     "unpaired. Naked DNA is not flat: it carries a weak wave of opposite phase.",
     "e) The same arms as arrows: angle = phase, length = amplitude (square-root scale).",
     "f) Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong map-based overlay with no "
-    "map-free signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and "
+    f"{S.TOOL} (map-free) signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and "
     "unpaired arms are only consistent with nucleosome phasing. On development chromosomes the exploratory paired "
-    f"cells-minus-naked contrast faces outward (sequence scan {S.sg(pp64['amp_diff_cell_minus_naked'], 3, unit='')}, P ≤ 0.001).",
+    f"cells-minus-naked contrast faces outward ({S.TOOL} {S.sg(pp64['amp_diff_cell_minus_naked'], 3, unit='')}, P ≤ 0.001).",
 ]
 leg_h = S.legend_height(LEG_TITLE, LEG)
 PANEL_H = 4.72
@@ -249,7 +249,7 @@ ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlim(0.03, 30)
 ax.set_ylim(0.2, 150)
-ax.set_xlabel("map-free sequence R")
+ax.set_xlabel(f"{S.TOOL} R (map-free)")
 ax.set_ylabel("map-based overlay R")
 ax.xaxis.set_minor_formatter(plt.NullFormatter())
 ax.yaxis.set_minor_formatter(plt.NullFormatter())
