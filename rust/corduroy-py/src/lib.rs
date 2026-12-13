@@ -10,9 +10,10 @@ use pyo3::types::{PyDict, PyList};
 
 use corduroy_core::{
     aggregate_macroblocks_from_matched, compare_paired_a1, dpss0, encode_ascii,
-    greedy_thin_positions, load_mouse_templates, proj_gls_batch_windows, run_mapfree_scan_core,
-    summarize_a1_from_clusters, A1ChannelStats, LocalKmerIndex, MaskedGlsMatrix, PairedSwapStats,
-    ScanConfig, SingleChannelClusters, Taper,
+    expand_win147_to_win501, greedy_thin_positions, load_mouse_templates, proj_gls_batch_windows,
+    run_mapfree_scan_core, run_translational_scan_core, summarize_a1_from_clusters, A1ChannelStats,
+    LocalKmerIndex, MaskedGlsMatrix, PairedSwapStats, ScanConfig, SingleChannelClusters, Taper,
+    TranslationalConfig, TranslationalCorpus, TranslationalTemplate,
 };
 
 fn round_n(v: f64, dec: i32) -> f64 {
@@ -732,8 +733,245 @@ fn run_mapfree_scan_rs<'py>(
     Ok(out)
 }
 
+#[pyfunction]
+fn expand_win147_to_win501_rs<'py>(
+    py: Python<'py>,
+    win147: PyReadonlyArray1<'py, bool>,
+) -> PyResult<Bound<'py, PyArray1<bool>>> {
+    let sl: Vec<u8> = win147.as_array().iter().map(|&b| u8::from(b)).collect();
+    let res = py.allow_threads(|| expand_win147_to_win501(&sl));
+    let out: Vec<bool> = res.into_iter().map(|v| v != 0).collect();
+    Ok(PyArray1::from_vec(py, out))
+}
+
+#[pyfunction]
+#[pyo3(signature = (
+    seqs,
+    events_by_c,
+    win501_ok,
+    strands_by_c = None,
+    template_json = None,
+    mask_radius = 6,
+    thin_bp = 200,
+    max_events = None,
+    k_twins = 8,
+    d_min = 600,
+    d_max = 2000,
+    use_twins = true,
+    n_perm = 1000,
+    n_boot = 1000,
+    seed = 42,
+))]
+#[allow(clippy::too_many_arguments)]
+fn run_translational_scan_json_rs<'py>(
+    py: Python<'py>,
+    seqs: &Bound<'py, PyDict>,
+    events_by_c: &Bound<'py, PyDict>,
+    win501_ok: &Bound<'py, PyDict>,
+    strands_by_c: Option<&Bound<'py, PyDict>>,
+    template_json: Option<&str>,
+    mask_radius: i32,
+    thin_bp: i64,
+    max_events: Option<usize>,
+    k_twins: usize,
+    d_min: i64,
+    d_max: i64,
+    use_twins: bool,
+    n_perm: usize,
+    n_boot: usize,
+    seed: u64,
+) -> PyResult<String> {
+    if k_twins < 1 {
+        return Err(PyValueError::new_err("k_twins must be >= 1"));
+    }
+    if d_min < 1 || d_max < d_min {
+        return Err(PyValueError::new_err("invalid control band"));
+    }
+    let seqb_map = extract_seqb_map(seqs)?;
+    let ev_map = extract_i64_map(events_by_c)?;
+    let wok_map = extract_bool_map(win501_ok)?;
+    for (c, s) in &seqb_map {
+        let w = wok_map
+            .get(c)
+            .ok_or_else(|| PyValueError::new_err(format!("win501_ok missing chromosome '{c}'")))?;
+        if w.len() != s.len() {
+            return Err(PyValueError::new_err(format!(
+                "win501_ok length ({}) != seq length ({}) for '{c}'",
+                w.len(),
+                s.len()
+            )));
+        }
+    }
+    let str_map: Option<BTreeMap<String, Vec<i8>>> = if let Some(sd) = strands_by_c {
+        let mut m = BTreeMap::new();
+        for (k_any, v_any) in sd.iter() {
+            let k: String = k_any.extract()?;
+            let arr: PyReadonlyArray1<i8> = v_any.extract()?;
+            if let Some(ev) = ev_map.get(&k) {
+                if arr.len() != ev.len() {
+                    return Err(PyValueError::new_err(format!(
+                        "strands_by_c length != events length for '{k}'"
+                    )));
+                }
+            }
+            m.insert(k, arr.as_array().iter().copied().collect());
+        }
+        Some(m)
+    } else {
+        None
+    };
+
+    let tmpl_parsed: Option<TranslationalTemplate> = match template_json {
+        Some(js) => Some(
+            serde_json::from_str(js)
+                .map_err(|e| PyValueError::new_err(format!("invalid template_json: {e}")))?,
+        ),
+        None => None,
+    };
+
+    let cfg = TranslationalConfig {
+        mask_radius,
+        thin_bp,
+        max_events,
+        k_twins,
+        d_min,
+        d_max,
+        use_twins,
+        n_perm,
+        n_boot,
+        seed,
+    };
+
+    let res = py.allow_threads(|| {
+        run_translational_scan_core(
+            &seqb_map,
+            true,
+            &ev_map,
+            str_map.as_ref(),
+            &wok_map,
+            tmpl_parsed.as_ref(),
+            &cfg,
+        )
+    });
+    serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+}
+
+#[pyclass(name = "TranslationalIndex")]
+struct PyTranslationalIndex {
+    corpus: TranslationalCorpus,
+}
+
+#[pymethods]
+impl PyTranslationalIndex {
+    #[new]
+    fn new<'py>(
+        py: Python<'py>,
+        seqs: &Bound<'py, PyDict>,
+        win501_ok: &Bound<'py, PyDict>,
+    ) -> PyResult<Self> {
+        let seqb_map = extract_seqb_map(seqs)?;
+        let wok_map = extract_bool_map(win501_ok)?;
+        for (c, s) in &seqb_map {
+            let w = wok_map
+                .get(c)
+                .ok_or_else(|| PyValueError::new_err(format!("win501_ok missing chromosome '{c}'")))?;
+            if w.len() != s.len() {
+                return Err(PyValueError::new_err(format!(
+                    "win501_ok length ({}) != seq length ({}) for '{c}'",
+                    w.len(),
+                    s.len()
+                )));
+            }
+        }
+        let corpus = py.allow_threads(|| TranslationalCorpus::new(&seqb_map, true, &wok_map));
+        Ok(Self { corpus })
+    }
+
+    #[pyo3(signature = (
+        events_by_c,
+        strands_by_c = None,
+        template_json = None,
+        mask_radius = 6,
+        thin_bp = 200,
+        max_events = None,
+        k_twins = 8,
+        d_min = 600,
+        d_max = 2000,
+        use_twins = true,
+        n_perm = 1000,
+        n_boot = 1000,
+        seed = 42,
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn scan_json<'py>(
+        &self,
+        py: Python<'py>,
+        events_by_c: &Bound<'py, PyDict>,
+        strands_by_c: Option<&Bound<'py, PyDict>>,
+        template_json: Option<&str>,
+        mask_radius: i32,
+        thin_bp: i64,
+        max_events: Option<usize>,
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        use_twins: bool,
+        n_perm: usize,
+        n_boot: usize,
+        seed: u64,
+    ) -> PyResult<String> {
+        if k_twins < 1 {
+            return Err(PyValueError::new_err("k_twins must be >= 1"));
+        }
+        if d_min < 1 || d_max < d_min {
+            return Err(PyValueError::new_err("invalid control band"));
+        }
+        let ev_map = extract_i64_map(events_by_c)?;
+        let str_map: Option<BTreeMap<String, Vec<i8>>> = if let Some(sd) = strands_by_c {
+            let mut m = BTreeMap::new();
+            for (k_any, v_any) in sd.iter() {
+                let k: String = k_any.extract()?;
+                let arr: PyReadonlyArray1<i8> = v_any.extract()?;
+                if let Some(ev) = ev_map.get(&k) {
+                    if arr.len() != ev.len() {
+                        return Err(PyValueError::new_err(format!(
+                            "strands_by_c length != events length for '{k}'"
+                        )));
+                    }
+                }
+                m.insert(k, arr.as_array().iter().copied().collect());
+            }
+            Some(m)
+        } else {
+            None
+        };
+        let tmpl_parsed: Option<TranslationalTemplate> = match template_json {
+            Some(js) => Some(
+                serde_json::from_str(js)
+                    .map_err(|e| PyValueError::new_err(format!("invalid template_json: {e}")))?,
+            ),
+            None => None,
+        };
+        let cfg = TranslationalConfig {
+            mask_radius,
+            thin_bp,
+            max_events,
+            k_twins,
+            d_min,
+            d_max,
+            use_twins,
+            n_perm,
+            n_boot,
+            seed,
+        };
+        let res = py.allow_threads(|| self.corpus.scan(&ev_map, str_map.as_ref(), tmpl_parsed.as_ref(), &cfg));
+        serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+    }
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<PyTranslationalIndex>()?;
     m.add_function(wrap_pyfunction!(dpss0_rs, m)?)?;
     m.add_function(wrap_pyfunction!(build_masked_gls_matrix_rs, m)?)?;
     m.add_function(wrap_pyfunction!(proj_gls_batch_rs, m)?)?;
@@ -742,5 +980,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(run_a1_from_matched_rs, m)?)?;
     m.add_function(wrap_pyfunction!(compare_paired_a1_rs, m)?)?;
     m.add_function(wrap_pyfunction!(run_mapfree_scan_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(expand_win147_to_win501_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(run_translational_scan_json_rs, m)?)?;
     Ok(())
 }

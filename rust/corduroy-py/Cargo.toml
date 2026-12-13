@@ -13,3 +13,4 @@ corduroy-core = { path = "../corduroy-core" }
 num-complex = "0.4"
 numpy = "0.23"
 pyo3 = { version = "0.23", features = ["extension-module"] }
+serde_json = "1.0"
