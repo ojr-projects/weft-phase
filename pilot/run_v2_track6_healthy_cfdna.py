@@ -71,7 +71,7 @@ from weft_phase.dsp import (
 OUT_JSON = REPO_ROOT / "results" / "v2_track6_healthy_cfdna_ktwins.json"
 OUT_UNIQ_JSON = REPO_ROOT / "results" / "v2_track6_unique_donors_summary.json"
 LOG_PATH = REPO_ROOT / "results" / "logs" / "v2_track6_run.log"
-MAX_WORKERS = 10
+MAX_WORKERS = 12
 
 
 class _Tee:
@@ -95,45 +95,94 @@ class _Tee:
 class _Local3merKTwinsIndex(_Local3merIndex):
     """Extends `_Local3merIndex` to sample up to `k` distinct local 3-mer twins without replacement."""
 
-    def match_k(
+    def match_k_flat(
         self,
         pos: np.ndarray,
         rng: np.random.Generator,
         k: int = 8,
         min_d: int = 200,
         max_d: int = 500,
-    ) -> tuple[np.ndarray, list[np.ndarray]]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Vectorized exact SRS without replacement of up to `k` distinct local 3-mer twins.
+
+        Returns `(kept_pos, flat_twins, lens)` as flat 1D `int64` arrays.
+        """
         if pos.size == 0:
-            return np.empty(0, dtype=np.int64), []
+            empty = np.empty(0, dtype=np.int64)
+            return empty, empty, empty
         kc, l_lo, cnt_l, r_lo, cnt_r = self._range_bounds(pos, min_d=min_d, max_d=max_d)
         tot = cnt_l + cnt_r
         has = np.flatnonzero((kc >= 0) & (tot > 0))
         if has.size == 0:
-            return np.empty(0, dtype=np.int64), []
+            empty = np.empty(0, dtype=np.int64)
+            return empty, empty, empty
 
         kept_pos = pos[has]
-        pools: list[np.ndarray] = []
-        for idx_i in has.tolist():
-            nt = int(tot[idx_i])
-            nl = int(cnt_l[idx_i])
-            ll = int(l_lo[idx_i])
-            rl = int(r_lo[idx_i])
-            if nt <= k:
-                picks = np.arange(nt, dtype=np.int64)
-            elif nt <= 128:
-                picks = rng.choice(nt, size=k, replace=False)
+        nt = tot[has]
+        nl = cnt_l[has]
+        ll = l_lo[has]
+        rl = r_lo[has]
+        lens = np.minimum(nt, k).astype(np.int64)
+        ends = np.cumsum(lens)
+        starts = ends - lens
+        flat_twins = np.empty(int(ends[-1]), dtype=np.int64)
+
+        idx_le = np.flatnonzero(nt <= k)
+        if idx_le.size:
+            nt_le = nt[idx_le]
+            ends_le = np.cumsum(nt_le)
+            starts_le = ends_le - nt_le
+            picks_le = np.arange(int(ends_le[-1]), dtype=np.int64) - np.repeat(starts_le, nt_le)
+            nl_rep = np.repeat(nl[idx_le], nt_le)
+            ll_rep = np.repeat(ll[idx_le], nt_le)
+            rl_rep = np.repeat(rl[idx_le], nt_le)
+            arr_ix = np.where(picks_le < nl_rep, ll_rep + picks_le, rl_rep + (picks_le - nl_rep))
+            dst_le = np.repeat(starts[idx_le], nt_le) + picks_le
+            flat_twins[dst_le] = self.sorted_pos[arr_ix]
+
+        idx_mid = np.flatnonzero((nt > k) & (nt <= 64))
+        if idx_mid.size:
+            nt_mid = nt[idx_mid]
+            max_nt = int(nt_mid.max())
+            u = rng.random((idx_mid.size, max_nt))
+            u[np.arange(max_nt)[None, :] >= nt_mid[:, None]] = 2.0
+            picks_mid = np.argpartition(u, k, axis=1)[:, :k]
+            arr_ix = np.where(
+                picks_mid < nl[idx_mid][:, None],
+                ll[idx_mid][:, None] + picks_mid,
+                rl[idx_mid][:, None] + (picks_mid - nl[idx_mid][:, None]),
+            )
+            dst_mid = starts[idx_mid][:, None] + np.arange(k, dtype=np.int64)[None, :]
+            flat_twins[dst_mid.ravel()] = self.sorted_pos[arr_ix.ravel()]
+
+        idx_hi = np.flatnonzero(nt > 64)
+        if idx_hi.size:
+            nt_hi = nt[idx_hi]
+            picks_hi = rng.integers(0, nt_hi[:, None], size=(idx_hi.size, k), dtype=np.int64)
+            for _ in range(8):
+                sp = np.sort(picks_hi, axis=1)
+                bad = np.flatnonzero(np.any(sp[:, 1:] == sp[:, :-1], axis=1))
+                if bad.size == 0:
+                    break
+                picks_hi[bad] = rng.integers(0, nt_hi[bad, None], size=(bad.size, k), dtype=np.int64)
             else:
-                chosen: set[int] = set()
-                while len(chosen) < k:
-                    chosen.add(int(rng.integers(0, nt)))
-                picks = np.fromiter(chosen, dtype=np.int64, count=k)
-            arr_ix = np.where(picks < nl, ll + picks, rl + (picks - nl))
-            pools.append(self.sorted_pos[arr_ix].astype(np.int64, copy=False))
-        return kept_pos, pools
+                sp = np.sort(picks_hi, axis=1)
+                bad = np.flatnonzero(np.any(sp[:, 1:] == sp[:, :-1], axis=1))
+                for bi in bad.tolist():
+                    picks_hi[bi] = rng.choice(int(nt_hi[bi]), size=k, replace=False)
+            arr_ix = np.where(
+                picks_hi < nl[idx_hi][:, None],
+                ll[idx_hi][:, None] + picks_hi,
+                rl[idx_hi][:, None] + (picks_hi - nl[idx_hi][:, None]),
+            )
+            dst_hi = starts[idx_hi][:, None] + np.arange(k, dtype=np.int64)[None, :]
+            flat_twins[dst_hi.ravel()] = self.sorted_pos[arr_ix.ravel()]
+
+        return kept_pos, flat_twins, lens
 
 
 def _score_selected_ktwins(
-    sel_by_c: dict[str, tuple[np.ndarray, list[np.ndarray]]],
+    sel_by_c: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]],
     seqb_map: dict[str, np.ndarray],
     P_m6: np.ndarray,
     w_conj_list: list[np.ndarray],
@@ -149,33 +198,33 @@ def _score_selected_ktwins(
     gc_tot = 0
 
     for c, _, _ in REGIONS:
-        ps, pls = sel_by_c[c]
+        ps, flat_all, lens_all = sel_by_c[c]
         if ps.size == 0:
             continue
         sb = seqb_map[c]
+        tw_ends = np.cumsum(lens_all)
+        tw_starts = tw_ends - lens_all
         for st in range(0, ps.size, 10000):
             en = min(st + 10000, ps.size)
-            pb, plb = ps[st:en], pls[st:en]
+            pb = ps[st:en]
+            lb = lens_all[st:en]
             enc_ev = sb[pb[:, None] + win_offs[None, :]]
             if compute_gc:
                 gc_sum += int(((enc_ev == 1) | (enc_ev == 2)).sum())
                 gc_tot += int(enc_ev.size)
             z_ev_list = proj_gls_batch(enc_ev, P_m6, w_conj_list)
-            lens = np.asarray([pl.size for pl in plb], dtype=np.int64)
-            flat_tw = np.concatenate(plb)
+            flat_tw = flat_all[int(tw_starts[st]) : int(tw_ends[en - 1])]
             u_tw, inv_tw = np.unique(flat_tw, return_inverse=True)
             z_tw_u_list = proj_gls_batch(sb[u_tw[:, None] + win_offs[None, :]], P_m6, w_conj_list)
 
-            ends = np.cumsum(lens)
-            starts = np.empty_like(ends)
-            starts[0] = 0
-            starts[1:] = ends[:-1]
+            ends = np.cumsum(lb)
+            starts = ends - lb
 
             for chi, target_sum in ((0, z_sum_r12), (1, z_sum_ww)):
                 z_tw_flat = z_tw_u_list[chi][inv_tw]
                 csum = np.zeros((flat_tw.size + 1, F), dtype=np.complex128)
                 np.cumsum(z_tw_flat, axis=0, out=csum[1:])
-                z_ctrl = (csum[ends] - csum[starts]) / lens[:, None]
+                z_ctrl = (csum[ends] - csum[starts]) / lb[:, None]
                 target_sum += (z_ev_list[chi] - z_ctrl).sum(axis=0)
 
     def _pack(z_sum: np.ndarray) -> dict:
@@ -195,27 +244,39 @@ def _score_selected_ktwins(
     return {"rank12": _pack(z_sum_r12), "WW-SS": _pack(z_sum_ww)}, gc_frac
 
 
-def _subsample_matched(
-    all_pairs: list[tuple[str, int, np.ndarray]],
+def _subsample_and_match_ktwins(
+    pos_by_c: dict[str, np.ndarray],
     n_cap: int,
     rng: np.random.Generator,
-) -> tuple[dict[str, tuple[np.ndarray, list[np.ndarray]]], int, float]:
-    n_m = len(all_pairs)
+    matchers: dict[str, _Local3merKTwinsIndex],
+    k_twins: int,
+) -> tuple[dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]], int, float]:
+    """Subsample across all 16 regions BEFORE sampling 1:K twins."""
+    reg_parts = [np.full(pos_by_c[c].size, ci, dtype=np.int16) for ci, (c, _, _) in enumerate(REGIONS) if pos_by_c[c].size]
+    pos_parts = [pos_by_c[c] for c, _, _ in REGIONS if pos_by_c[c].size]
+    all_reg = np.concatenate(reg_parts) if reg_parts else np.empty(0, dtype=np.int16)
+    all_pos = np.concatenate(pos_parts) if pos_parts else np.empty(0, dtype=np.int64)
+    n_m = int(all_pos.size)
     n_take = min(n_m, n_cap) if n_cap > 0 else n_m
     if n_m > n_take:
         sel_idx = rng.choice(n_m, size=n_take, replace=False)
+        sub_reg = all_reg[sel_idx]
+        sub_pos = all_pos[sel_idx]
     else:
-        sel_idx = np.arange(n_m, dtype=np.int64)
-    pos_l: dict[str, list[int]] = {c: [] for c, _, _ in REGIONS}
-    pls_l: dict[str, list[np.ndarray]] = {c: [] for c, _, _ in REGIONS}
+        sub_reg = all_reg
+        sub_pos = all_pos
+
+    sel_by_c: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     ke_sum = 0
-    for idx in sel_idx.tolist():
-        c, pi, pls = all_pairs[idx]
-        pos_l[c].append(pi)
-        pls_l[c].append(pls)
-        ke_sum += int(pls.size)
-    sel_by_c = {c: (np.asarray(pos_l[c], dtype=np.int64), pls_l[c]) for c, _, _ in REGIONS}
-    return sel_by_c, n_take, (ke_sum / max(n_take, 1))
+    n_used = 0
+    for ci, (c, _, _) in enumerate(REGIONS):
+        m = sub_reg == ci
+        ps_c = np.sort(sub_pos[m]) if np.any(m) else np.empty(0, dtype=np.int64)
+        kp, flat_tw, lens = matchers[c].match_k_flat(ps_c, rng, k=k_twins, min_d=200, max_d=500)
+        sel_by_c[c] = (kp, flat_tw, lens)
+        ke_sum += int(lens.sum())
+        n_used += int(kp.size)
+    return sel_by_c, n_used, (ke_sum / max(n_used, 1))
 
 
 def process_one_donor_v2(
@@ -321,45 +382,48 @@ def process_one_donor_v2(
 
     rng = np.random.default_rng(seed)
 
-    def _thin_and_match(pos_map: dict[str, list[int]], seed_off: int) -> tuple[list[tuple[str, int, np.ndarray]], int]:
-        pairs: list[tuple[str, int, np.ndarray]] = []
+    def _thin_and_filter_matchable(pos_map: dict[str, list[int]], seed_off: int) -> tuple[dict[str, np.ndarray], int, int]:
+        out_m: dict[str, np.ndarray] = {}
         n_th = 0
+        n_m = 0
         for ci, (c, _, _) in enumerate(REGIONS):
             arr = np.asarray(pos_map[c], dtype=np.int64)
             if arr.size == 0:
+                out_m[c] = np.empty(0, dtype=np.int64)
                 continue
             th = greedy_thin_positions(arr, min_dist=200, seed=seed + seed_off + ci * 13)
             n_th += int(th.size)
-            kp, pls = matchers[c].match_k(th, rng, k=k_twins, min_d=200, max_d=500)
-            for pi, pl in zip(kp.tolist(), pls):
-                pairs.append((c, pi, pl))
-        return pairs, n_th
+            m = matchers[c].has_match(th)
+            kept = th[m]
+            out_m[c] = kept
+            n_m += int(kept.size)
+        return out_m, n_th, n_m
 
-    short_pairs, n_th_short = _thin_and_match(short_by_c, 0)
-    mono_pairs, n_th_mono = _thin_and_match(mono_by_c, 1000)
+    short_m, n_th_short, n_m_short = _thin_and_filter_matchable(short_by_c, 0)
+    mono_m, n_th_mono, n_m_mono = _thin_and_filter_matchable(mono_by_c, 1000)
 
     short_frac = n_100_150 / max(n_50_250, 1)
     med_short_len = _median_from_hist(len_hist, offset=100)
 
-    if len(short_pairs) < N_SUB:
+    if n_m_short < N_SUB:
         return {
             **donor,
             "status": "EXCLUDED_BELOW_NSUB",
             "n_tot_mq30_in_windows": n_tot_mq30,
             "n_short_100_150": n_100_150,
             "n_thinned_200bp": n_th_short,
-            "n_matched_pairs": len(short_pairs),
+            "n_matched_pairs": n_m_short,
             "short_frac_100_150_of_50_250": round(short_frac, 4),
             "median_short_len_bp": round(med_short_len, 2),
             "runtime_sec": round(time.time() - t0, 1),
         }
 
-    sel_short, n_s_used, keff_s = _subsample_matched(short_pairs, N_SUB, rng)
+    sel_short, n_s_used, keff_s = _subsample_and_match_ktwins(short_m, N_SUB, rng, matchers, k_twins)
     scores_short, gc_short = _score_selected_ktwins(sel_short, seqb_map, P_m6, w_conj_list, n_s_used, compute_gc=True)
 
-    mono_entry: dict = {"n_mono_160_175": n_160_175, "n_thinned_200bp": n_th_mono, "n_matched_pairs": len(mono_pairs)}
-    if len(mono_pairs) >= 1000:
-        sel_mono, n_m_used, keff_m = _subsample_matched(mono_pairs, N_SUB, rng)
+    mono_entry: dict = {"n_mono_160_175": n_160_175, "n_thinned_200bp": n_th_mono, "n_matched_pairs": n_m_mono}
+    if n_m_mono >= 1000:
+        sel_mono, n_m_used, keff_m = _subsample_and_match_ktwins(mono_m, N_SUB, rng, matchers, k_twins)
         scores_mono, _ = _score_selected_ktwins(sel_mono, seqb_map, P_m6, w_conj_list, n_m_used, compute_gc=False)
         mono_entry.update({
             "status": "OK_NSUB" if n_m_used == N_SUB else "OK_FULL_BELOW_NSUB",
@@ -379,7 +443,7 @@ def process_one_donor_v2(
         "n_tot_mq30_in_windows": n_tot_mq30,
         "n_short_100_150": n_100_150,
         "n_thinned_200bp": n_th_short,
-        "n_matched_pairs": len(short_pairs),
+        "n_matched_pairs": n_m_short,
         "short_frac_100_150_of_50_250": round(short_frac, 4),
         "median_short_len_bp": round(med_short_len, 2),
         "mean_window_gc": round(gc_short, 4),
@@ -387,6 +451,20 @@ def process_one_donor_v2(
         "mono_160_175": mono_entry,
         "runtime_sec": round(time.time() - t0, 1),
     }
+
+
+def _fast_sample_without_replacement(cand: np.ndarray, k_draw: int, rng: np.random.Generator) -> np.ndarray:
+    """Exact uniform SRS without replacement in O(k_draw log k_draw) instead of O(N_cand)."""
+    n = cand.size
+    if k_draw >= n:
+        return cand.copy()
+    idx = np.unique(rng.integers(0, n, size=k_draw + max(128, k_draw // 25), dtype=np.int64))
+    while idx.size < k_draw:
+        extra = rng.integers(0, n, size=(k_draw - idx.size) + 128, dtype=np.int64)
+        idx = np.unique(np.concatenate([idx, extra]))
+    if idx.size > k_draw:
+        idx = idx[rng.choice(idx.size, size=k_draw, replace=False)]
+    return cand[idx]
 
 
 def run_matched_nsub_human_null_ktwins(
@@ -430,16 +508,13 @@ def run_matched_nsub_human_null_ktwins(
         draw_k = min(cand.size, int(need * 1.35) + 256)
 
         for r_i in range(n_reps):
-            raw_ps = rng.choice(cand, size=draw_k, replace=False)
+            raw_ps = _fast_sample_without_replacement(cand, draw_k, rng)
             th = greedy_thin_positions(raw_ps, min_dist=200, seed=int(rng.integers(0, 2**31 - 1)))
             ps = rng.choice(th, size=need, replace=False) if th.size >= need else th
-            kp, pls = matchers[c].match_k(ps, rng, k=k_twins, min_d=200, max_d=500)
-            lens = np.asarray([pl.size for pl in pls], dtype=np.float64)
-            flat = np.concatenate(pls)
-            ends = np.cumsum(lens.astype(np.int64))
-            starts = np.empty_like(ends)
-            starts[0] = 0
-            starts[1:] = ends[:-1]
+            kp, flat, lens_arr = matchers[c].match_k_flat(ps, rng, k=k_twins, min_d=200, max_d=500)
+            lens = lens_arr.astype(np.float64)
+            ends = np.cumsum(lens_arr)
+            starts = ends - lens_arr
 
             def _mean_tw(arr: np.ndarray) -> np.ndarray:
                 cs = np.zeros(flat.size + 1, dtype=np.float64)
@@ -616,16 +691,39 @@ def main() -> None:
     print(f"  Fetched {len(donors)} healthy hg38 WGS donors", flush=True)
 
     if args.bench_5:
+        c0 = REGIONS[0][0]
+        m0 = matchers[c0]
+        rng_chk = np.random.default_rng(12345)
+        cand0 = np.flatnonzero(win_ok[c0] & (m0.codes >= 0))
+        cand0 = cand0[(cand0 >= 75) & (cand0 < len(seqs[c0]) - 76)]
+        cand0 = cand0[m0.has_match(cand0)]
+        test_ps = rng_chk.choice(cand0, size=500, replace=False)
+        kc0, _, cnt_l0, _, cnt_r0 = m0._range_bounds(test_ps, min_d=200, max_d=500)
+        tot_exp0 = cnt_l0 + cnt_r0
+        kp0, flat0, lens0 = m0.match_k_flat(test_ps, rng_chk, k=8, min_d=200, max_d=500)
+        assert kp0.size == 500 and lens0.size == 500 and flat0.size == int(lens0.sum())
+        ends0 = np.cumsum(lens0)
+        starts0 = ends0 - lens0
+        for idx_c in range(500):
+            tw = flat0[int(starts0[idx_c]) : int(ends0[idx_c])]
+            assert tw.size == min(int(tot_exp0[idx_c]), 8)
+            assert np.unique(tw).size == tw.size
+            dists = np.abs(tw - int(kp0[idx_c]))
+            assert np.all((dists >= 200) & (dists <= 500))
+            assert np.all(m0.codes[tw] == int(kc0[idx_c]))
+        print("  [PASS] match_k_flat 500-event exactness assertion verified", flush=True)
+
         t_null0 = time.time()
-        _ = run_matched_nsub_human_null_ktwins(seqs, win_ok, matchers, P_m6, tmpl6, k_twins=8, n_reps=40, seed=909)
-        t_null_proj = (time.time() - t_null0) * 5.0
+        _ = run_matched_nsub_human_null_ktwins(seqs, win_ok, matchers, P_m6, tmpl6, k_twins=8, n_reps=200, seed=909)
+        t_null_200 = time.time() - t_null0
         t_d0 = time.time()
-        sub = donors[:5]
-        with ThreadPoolExecutor(max_workers=5) as ex:
+        sub = donors[:12]
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
             b_res = list(ex.map(lambda id_: process_one_donor_v2(id_[1], seqb_map, win_ok, matchers, P_m6, w_conj_list, 8, 5000 + id_[0] * 37), enumerate(sub)))
-        t_5 = time.time() - t_d0
-        proj_donors = t_5 * (len(donors) / 5.0) * 0.7  # 10 workers vs 5
-        print(f"BENCH_5: null_200_proj={t_null_proj:.1f}s | 5_donors={t_5:.1f}s | proj_294={proj_donors:.1f}s ({(t_null_proj + proj_donors)/60.0:.1f} min)")
+        t_12 = time.time() - t_d0
+        proj_donors = t_12 * (len(donors) / 12.0)
+        tot_min = (t_null_200 + proj_donors) / 60.0
+        print(f"BENCH_12: null_200={t_null_200:.1f}s | 12_donors={t_12:.1f}s | proj_294={proj_donors:.1f}s ({tot_min:.1f} min)")
         for r in b_res:
             print(" ", r["eid"], r["status"], "short_Keff=", r.get("K_eff_mean_short"), "mono=", r.get("mono_160_175", {}).get("status"), "n_used=", r.get("mono_160_175", {}).get("n_used"))
         return
