@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin>=1.4,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "corduroy"
+version = "1.1.0"
+description = "Corduroy: High-speed map-free rotational & translational nucleosome geometry engine (Rust + PyO3)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.scripts]
+corduroy = "corduroy.cli:main"
+
+[tool.maturin]
+python-source = "python"
+module-name = "corduroy._core"
+features = ["pyo3/extension-module"]
