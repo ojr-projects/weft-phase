@@ -22,7 +22,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -36,6 +38,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "pilot"))
 
+import track6_healthy_cfdna_population as _t6mod
 import weft_phase
 from track6_healthy_cfdna_population import (
     CACHE_DIR,
@@ -72,6 +75,10 @@ OUT_JSON = REPO_ROOT / "results" / "v2_track6_healthy_cfdna_ktwins.json"
 OUT_UNIQ_JSON = REPO_ROOT / "results" / "v2_track6_unique_donors_summary.json"
 LOG_PATH = REPO_ROOT / "results" / "logs" / "v2_track6_run.log"
 MAX_WORKERS = 12
+
+TABIX_BIN = os.environ.get("WEFT_TABIX_BIN") or (TABIX_BIN if Path(TABIX_BIN).exists() else (shutil.which("tabix") or "tabix"))
+CACHE_DIR = Path(os.environ.get("WEFT_T6_CACHE_DIR", str(CACHE_DIR)))
+_t6mod.CACHE_DIR = CACHE_DIR
 
 
 class _Tee:
@@ -668,6 +675,7 @@ def write_unique_donor_summary(out_data: dict) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench-5", action="store_true", help="Time first 5 donors + null and project total runtime")
+    ap.add_argument("--workers", type=int, default=MAX_WORKERS, help="Concurrent tabix donor workers")
     args = ap.parse_args()
 
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -676,7 +684,7 @@ def main() -> None:
         sys.stdout = _Tee(sys.__stdout__, log_fh)
 
     t0 = time.time()
-    print(f"=== Phase 2 Track 6-Healthy v1.1.0 Run (weft_phase v{weft_phase.__version__}, 1:8 K-twins, workers={MAX_WORKERS}) ===", flush=True)
+    print(f"=== Phase 2 Track 6-Healthy v1.1.0 Run (weft_phase v{weft_phase.__version__}, 1:8 K-twins, workers={args.workers}) ===", flush=True)
     tmpls = load_mouse_templates()
     tmpl6 = tmpls[6]
     P_m6 = build_masked_gls_matrix(T_STEP_146, ALL_FREQS, mask_radius=6.0, taper="dpss", nw=1.0)
@@ -718,7 +726,7 @@ def main() -> None:
         t_null_200 = time.time() - t_null0
         t_d0 = time.time()
         sub = donors[:12]
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
             b_res = list(ex.map(lambda id_: process_one_donor_v2(id_[1], seqb_map, win_ok, matchers, P_m6, w_conj_list, 8, 5000 + id_[0] * 37), enumerate(sub)))
         t_12 = time.time() - t_d0
         proj_donors = t_12 * (len(donors) / 12.0)
@@ -732,7 +740,7 @@ def main() -> None:
 
     results = []
     done = 0
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {
             ex.submit(process_one_donor_v2, d, seqb_map, win_ok, matchers, P_m6, w_conj_list, 8, 5000 + i * 37): d
             for i, d in enumerate(donors)
