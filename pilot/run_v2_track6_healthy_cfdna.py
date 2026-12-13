@@ -81,13 +81,15 @@ class _Tee:
 
     def write(self, s: str) -> int:
         self.orig.write(s)
-        self.fh.write(s)
-        self.fh.flush()
+        if not self.fh.closed:
+            self.fh.write(s)
+            self.fh.flush()
         return len(s)
 
     def flush(self) -> None:
         self.orig.flush()
-        self.fh.flush()
+        if not self.fh.closed:
+            self.fh.flush()
 
 
 class _Local3merKTwinsIndex(_Local3merIndex):
@@ -710,6 +712,7 @@ def main() -> None:
     write_unique_donor_summary(out)
     print(f"\nDONE in {time.time() - t0:.1f}s -> {OUT_JSON}", flush=True)
     if log_fh is not None:
+        sys.stdout = sys.__stdout__
         log_fh.close()
 
 

@@ -64,13 +64,15 @@ class _Tee:
 
     def write(self, s: str) -> int:
         self.orig.write(s)
-        self.fh.write(s)
-        self.fh.flush()
+        if not self.fh.closed:
+            self.fh.write(s)
+            self.fh.flush()
         return len(s)
 
     def flush(self) -> None:
         self.orig.flush()
-        self.fh.flush()
+        if not self.fh.closed:
+            self.fh.flush()
 
 
 class _KmerKTwinsMatcher(_KmerLocalMatcher):
@@ -697,6 +699,7 @@ def main() -> None:
     OUT_JSON.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"\n=== TRACK 5 v2 VERDICTS ===\n{json.dumps(verdicts, indent=2)}")
     print(f"\nDONE in {time.time() - t0:.1f}s -> {OUT_JSON}", flush=True)
+    sys.stdout = sys.__stdout__
     log_fh.close()
 
 
