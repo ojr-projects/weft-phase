@@ -497,8 +497,12 @@ def load_track1_vault(hg38_v: dict[str, str], win_ok: dict[str, np.ndarray], fas
 
 
 def load_bed_vault(files: list[Path], shift_start: int, build: str, fast_lo: FastChainLiftOverVault | None) -> dict[str, np.ndarray]:
+    """Load BED coordinates for VAULT_FINAL with the exact AUDIT3/DEV/VAL_DEV read-density stride."""
     raw: dict[str, set[int]] = {c: set() for c in VAULT_CHROMS}
     for fp in files:
+        sz_mb = fp.stat().st_size / 1e6
+        stride = 25 if sz_mb > 700 else (12 if sz_mb > 250 else 1)
+        seen_c: dict[str, int] = defaultdict(int)
         op = gzip.open if fp.suffix == ".gz" else open
         with op(fp, "rt", encoding="ascii", errors="ignore") as fh:
             for line in fh:
@@ -507,7 +511,11 @@ def load_bed_vault(files: list[Path], shift_start: int, build: str, fast_lo: Fas
                 p = line.split("\t", 4)
                 if len(p) < 3 or p[0] not in VAULT_SET:
                     continue
-                raw[p[0]].add(int(p[1]) + shift_start)
+                c = p[0]
+                seen_c[c] += 1
+                if stride > 1 and (seen_c[c] % stride) != 0:
+                    continue
+                raw[c].add(int(p[1]) + shift_start)
 
     if build == "hg38":
         return {c: np.array(sorted(raw[c]), dtype=np.int64) for c in VAULT_CHROMS}
@@ -660,7 +668,14 @@ def main() -> None:
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     log_fh = LOG_PATH.open("w", encoding="utf-8")
     sys.stdout = _Tee(sys.__stdout__, log_fh)
-    t0 = time.time()
+    try:
+        _run_all(time.time())
+    finally:
+        sys.stdout = sys.__stdout__
+        log_fh.close()
+
+
+def _run_all(t0: float) -> None:
 
     print(f"=== Phase 2 Single-Shot VAULT_FINAL v2 Confirmatory Run (weft_phase v{weft_phase.__version__}) ===", flush=True)
     hg38_v, win_ok = load_hg38_vault_and_masks()
@@ -807,7 +822,6 @@ def main() -> None:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(f"\nWrote {OUT_JSON} in {results['runtime_sec']}s", flush=True)
-    log_fh.close()
 
 
 if __name__ == "__main__":
