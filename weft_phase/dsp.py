@@ -6,6 +6,7 @@ Exact numerical parity with the audited research pipeline (`pilot/dsp_core.py` a
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
@@ -181,6 +182,32 @@ def dinuc16_gls_batch(enc: np.ndarray, P_mat: np.ndarray) -> np.ndarray:
         ind = (dinuc == d).astype(np.float64)
         Z16[:, d, :] = (ind @ Pr) + 1j * (ind @ Pi)
     return Z16
+
+
+def proj_gls_batch(
+    enc: np.ndarray,
+    P_mat: np.ndarray,
+    w_conj_list: Sequence[np.ndarray],
+) -> list[np.ndarray]:
+    """Compute projected masked-GLS complex Fourier coefficients directly across 1+ channels.
+
+    Algebraically identical to ``dinuc16_gls_batch(enc, P_mat)`` followed by
+    ``np.tensordot(Z16, w_conj, axes=([1], [0]))`` (to ``< 1e-13`` floating-point parity),
+    replacing the 16 intermediate dinucleotide GEMMs with a single scalar weight lookup.
+    """
+    if enc.shape[0] == 0:
+        n_freqs = P_mat.shape[1]
+        return [np.empty((0, n_freqs), dtype=np.complex128) for _ in w_conj_list]
+    b0, b1 = enc[:, :-1], enc[:, 1:]
+    valid = (b0 < 4) & (b1 < 4)
+    dinuc = np.where(valid, b0.astype(np.int16) * 4 + b1.astype(np.int16), 16)
+    out: list[np.ndarray] = []
+    for w_conj in w_conj_list:
+        lut = np.zeros(17, dtype=np.complex128)
+        lut[:16] = np.asarray(w_conj, dtype=np.complex128)
+        U = lut[dinuc]
+        out.append(U @ P_mat)
+    return out
 
 
 def greedy_thin_positions(positions: np.ndarray, min_dist: int = 200, seed: int = 42) -> np.ndarray:

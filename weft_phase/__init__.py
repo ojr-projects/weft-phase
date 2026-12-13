@@ -9,7 +9,7 @@ Quickstart::
 """
 from __future__ import annotations
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 from weft_phase.analysis import (
     check_dyad_symmetry,
@@ -25,6 +25,7 @@ from weft_phase.dsp import (
     T_BASE_147,
     T_STEP_146,
     load_mouse_templates,
+    proj_gls_batch,
 )
 
 __all__ = [
@@ -36,6 +37,7 @@ __all__ = [
     "T_BASE_147",
     "T_STEP_146",
     "load_mouse_templates",
+    "proj_gls_batch",
     "run_mapfree_scan",
     "run_dyad_overlay",
     "check_dyad_symmetry",

@@ -31,6 +31,7 @@ from weft_phase.dsp import (
     N_ON,
     T_BASE_147,
     T_STEP_146,
+    T_STEP_147_HALF,
     build_masked_gls_matrix,
     circular_phase_ci_deg,
     compute_shl35_metric,
@@ -40,6 +41,7 @@ from weft_phase.dsp import (
     greedy_thin_positions,
     load_mouse_templates,
     narrowband_metrics,
+    proj_gls_batch,
     s1_coeffs,
     wrap_deg,
 )
@@ -159,6 +161,30 @@ class TestTemplatesAndDSPParity(unittest.TestCase):
         kept = greedy_thin_positions(pos, min_dist=200, seed=42)
         self.assertTrue(np.all(np.diff(kept) >= 200))
         self.assertGreaterEqual(kept.size, 3)
+
+    def test_proj_gls_batch_exact_parity_and_empty_batch(self):
+        rng = np.random.default_rng(2027)
+        tmpls = load_mouse_templates()
+        seqs_147 = ["".join(rng.choice(["A", "C", "G", "T", "N"], size=147, p=[0.24, 0.24, 0.24, 0.24, 0.04])) for _ in range(16)]
+        seqs_148 = ["".join(rng.choice(["A", "C", "G", "T", "N"], size=148, p=[0.24, 0.24, 0.24, 0.24, 0.04])) for _ in range(16)]
+        enc_147 = encode_seqs(seqs_147)
+        enc_148 = encode_seqs(seqs_148)
+
+        for m in (5, 6, 10, 12, 15):
+            w_list = [tmpls[m]["w_ww"].conj(), tmpls[m]["w12"].conj()]
+            for enc, t_coord in ((enc_147, T_STEP_146), (enc_148, T_STEP_147_HALF)):
+                p_mat = build_masked_gls_matrix(t_coord, ALL_FREQS, mask_radius=float(m), taper="dpss")
+                z16 = dinuc16_gls_batch(enc, p_mat)
+                fast = proj_gls_batch(enc, p_mat, w_list)
+                self.assertEqual(len(fast), 2)
+                for wi, wc in enumerate(w_list):
+                    ref = np.tensordot(z16, wc, axes=([1], [0]))
+                    self.assertLess(float(np.max(np.abs(fast[wi] - ref))), 1e-13)
+
+                empty_out = proj_gls_batch(np.empty((0, enc.shape[1]), dtype=np.uint8), p_mat, w_list)
+                self.assertEqual(len(empty_out), 2)
+                self.assertEqual(empty_out[0].shape, (0, ALL_FREQS.size))
+                self.assertEqual(empty_out[0].dtype, np.complex128)
 
 
 class TestIOFormatsAndMasks(unittest.TestCase):
@@ -346,6 +372,67 @@ class TestAnalysisAndCLI(unittest.TestCase):
             self.assertIsNone(ovj["dyad_qc"]["symmetry_warning"])
             self.assertTrue(ovj["A2"]["passes_A2_gate"])
             self.assertTrue(ov_png.exists() and ov_png.stat().st_size > 10_000)
+
+    def test_ktwins_snr_gain_sparse_fallback_and_cli_flags(self):
+        # 1. Planted signal: 1:8 K-twins clears K_eff > 4, beats 1:1 SNR on same events, and keeps null control negative
+        seqs, win_ok, _, ev_out, _, ev_null = _make_synthetic_genome(seed=404, length=360_000)
+        sc1 = run_mapfree_scan(seqs, ev_out, win_ok, mask_radius=5, k_twins=1, n_perm=200, n_boot=100, seed=55)
+        sc8 = run_mapfree_scan(seqs, ev_out, win_ok, mask_radius=5, k_twins=8, n_perm=200, n_boot=100, seed=55)
+        self.assertEqual(sc1["A1"]["k_twins_requested"], 1)
+        self.assertEqual(sc8["A1"]["k_twins_requested"], 8)
+        self.assertGreater(sc8["A1"]["K_eff_mean"], 4.0)
+        self.assertGreater(sc8["A1"]["rank12"]["snr_z_f0"], sc1["A1"]["rank12"]["snr_z_f0"])
+        self.assertFalse(sc8["A1"]["band_fallback_triggered"])
+
+        sc_null = run_mapfree_scan(seqs, ev_null, win_ok, mask_radius=5, k_twins=8, n_perm=200, n_boot=100, seed=56)
+        self.assertFalse(sc_null["A1"]["rank12"]["passes_joint_A1_gate"])
+
+        # 2. Sparse 3-mer (rare CpG-like 'ACG' every ~300 bp -> <= 2 hits in [200,500] bp -> triggers [200,1500] fallback)
+        rng = np.random.default_rng(505)
+        length = 240_000
+        # Background without 'CG' dinucleotides by choosing from {A, C, T} (so ACG only exists at planted sites)
+        no_cg = list(rng.choice(["A", "C", "T"], size=length))
+        sparse_pts = np.arange(500, length - 500, 300, dtype=np.int64)
+        for p in sparse_pts.tolist():
+            no_cg[p - 1 : p + 2] = ["A", "C", "G"]
+        seq_sp = "".join(no_cg)
+        seqs_sp = {"chr1": seq_sp}
+        win_sp = build_valid_window_masks(seqs_sp)
+        sc_nofb = run_mapfree_scan(seqs_sp, {"chr1": sparse_pts}, win_sp, mask_radius=5, k_twins=8, band_fallback=False, n_perm=100, n_boot=50, seed=7)
+        sc_fb = run_mapfree_scan(seqs_sp, {"chr1": sparse_pts}, win_sp, mask_radius=5, k_twins=8, band_fallback=True, n_perm=100, n_boot=50, seed=7)
+        self.assertFalse(sc_nofb["A1"]["band_fallback_triggered"])
+        self.assertEqual(sc_nofb["A1"]["control_band_bp"], [200, 500])
+        self.assertTrue(sc_fb["A1"]["band_fallback_triggered"])
+        self.assertEqual(sc_fb["A1"]["control_band_bp"], [200, 1500])
+        self.assertGreater(sc_fb["A1"]["K_eff_mean"], sc_nofb["A1"]["K_eff_mean"])
+
+        # 3. CLI --k-twins 8 --max-events 0 vs --k-twins 1 --no-band-fallback
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            fa = d / "sp.fa"
+            ev_p = d / "ev.bed"
+            fa.write_text(f">chr1\n{seq_sp}\n", encoding="ascii")
+            ev_p.write_text("\n".join(f"chr1\t{int(x)}\t{int(x)+1}" for x in sparse_pts) + "\n", encoding="ascii")
+            j_k8 = d / "k8.json"
+            j_k1 = d / "k1.json"
+            subprocess.run(
+                [sys.executable, "-m", "weft_phase.cli", "scan", "--events", str(ev_p), "--fasta", str(fa),
+                 "--k-twins", "8", "--max-events", "0", "--n-perm", "100", "--n-boot", "50", "--out", str(j_k8)],
+                capture_output=True, text=True, check=True,
+            )
+            subprocess.run(
+                [sys.executable, "-m", "weft_phase.cli", "scan", "--events", str(ev_p), "--fasta", str(fa),
+                 "--k-twins", "1", "--no-band-fallback", "--n-perm", "100", "--n-boot", "50", "--out", str(j_k1)],
+                capture_output=True, text=True, check=True,
+            )
+            d8 = json.loads(j_k8.read_text())["A1"]
+            d1 = json.loads(j_k1.read_text())["A1"]
+            self.assertEqual(d8["k_twins_requested"], 8)
+            self.assertTrue(d8["band_fallback_triggered"])
+            self.assertEqual(d8["control_band_bp"], [200, 1500])
+            self.assertEqual(d1["k_twins_requested"], 1)
+            self.assertFalse(d1["band_fallback_triggered"])
+            self.assertEqual(d1["control_band_bp"], [200, 500])
 
 
 if __name__ == "__main__":

@@ -68,7 +68,8 @@ def plot_scan_result(res: dict, out_path: str | Path) -> Path:
     ax.set_ylim(0.0, ymax * 1.42)
     ax.set_xlabel("Period (bp) [un-evaluated gaps unplotted]")
     ax.set_ylabel("Map-Free A1 Power |Z(f)|²")
-    ax.set_title(f"WEFT-Phase Map-Free A1 Scan ({mc['orientation']}; N={a1['n_a1_pairs']:,})")
+    k_lbl = f", 1:K_eff={a1['K_eff_mean']:.1f}" if a1.get("K_eff_mean") else ""
+    ax.set_title(f"WEFT-Phase Map-Free A1 Scan ({mc['orientation']}; N={a1['n_a1_pairs']:,}{k_lbl})")
     ax.legend(fontsize=7.6, loc="upper right", framealpha=0.93)
 
     if has_nak:

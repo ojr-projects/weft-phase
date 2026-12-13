@@ -32,6 +32,7 @@ from weft_phase.dsp import (
     load_mouse_templates,
     narrowband_metrics,
     phase_sign,
+    proj_gls_batch,
     s1_coeffs,
     wrap_deg,
 )
@@ -102,46 +103,118 @@ def _filter_and_thin(
     return out_p, out_g, {"n_input": n_in, "n_valid_whole147bp": n_valid, "n_thinned": n_thin}
 
 
-def _sample_local_3mer_controls(
+def _encode_chrom_seq_and_kmers(seq: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Encode a chromosome sequence into uint8 bases (L,), 2-mer codes (L-1,), and 3-mer codes (L-2,)."""
+    seq_b = BASE_LUT[np.frombuffer(seq.encode("ascii", errors="replace"), dtype=np.uint8)]
+    if seq_b.size < 3:
+        return seq_b, np.empty(0, dtype=np.int16), np.empty(0, dtype=np.int16)
+    k2 = np.where(
+        (seq_b[:-1] < 4) & (seq_b[1:] < 4),
+        seq_b[:-1].astype(np.int16) * 4 + seq_b[1:].astype(np.int16),
+        -1,
+    )
+    b0, b1, b2 = seq_b[:-2], seq_b[1:-1], seq_b[2:]
+    k3 = np.where(
+        (b0 < 4) & (b1 < 4) & (b2 < 4),
+        b0.astype(np.int16) * 16 + b1.astype(np.int16) * 4 + b2.astype(np.int16),
+        -1,
+    )
+    return seq_b, k2, k3
+
+
+def _encode_windows_from_seqb(seq_b: np.ndarray, positions: np.ndarray, r_end: int) -> np.ndarray:
+    """Gather (N, 73 + r_end) uint8 windows directly from pre-encoded chromosome array."""
+    if positions.size == 0:
+        return np.empty((0, 73 + r_end), dtype=np.uint8)
+    win_offs = np.arange(-73, r_end, dtype=np.int64)
+    return seq_b[positions[:, None] + win_offs[None, :]]
+
+
+def _extract_local_twin_pools(
+    positions: np.ndarray,
+    seq_b: np.ndarray,
+    k2: np.ndarray,
+    k3: np.ndarray,
+    w_ok: np.ndarray,
+    is_half: bool,
+    offs: np.ndarray,
+    rng: np.random.Generator,
+    max_pool: int,
+) -> list[np.ndarray]:
+    """Sample up to `max_pool` local exact-2mer/3mer matched twins per event without replacement."""
+    L = seq_b.size
+    hi_lim = L - 80 if is_half else L - 76
+    if positions.size == 0 or hi_lim <= 80:
+        return [np.empty(0, dtype=np.int64) for _ in range(int(positions.size))]
+
+    pools: list[np.ndarray] = []
+    chunk_sz = 2048 if offs.size > 1200 else 4096
+    for st in range(0, positions.size, chunk_sz):
+        pb = positions[st : min(st + chunk_sz, positions.size)]
+        cand = pb[:, None] + offs[None, :]
+        in_b = (cand >= 80) & (cand < hi_lim)
+        cand_c = np.clip(cand, 80, hi_lim - 1)
+        ok = in_b & ((w_ok[cand_c] & w_ok[cand_c + 1]) if is_half else w_ok[cand_c])
+        if is_half:
+            t_ev = k2[pb][:, None]
+            ok &= (t_ev >= 0) & (k2[cand_c] == t_ev)
+        else:
+            t_ev = k3[pb - 1][:, None]
+            ok &= (t_ev >= 0) & (k3[cand_c - 1] == t_ev)
+
+        rows, cols = np.nonzero(ok)
+        counts = np.bincount(rows, minlength=pb.size)
+        splits = np.cumsum(counts[:-1])
+        for hits in np.split(cand[rows, cols], splits):
+            if hits.size > max_pool:
+                hits = hits[rng.choice(hits.size, size=max_pool, replace=False)]
+            pools.append(hits.astype(np.int64, copy=False))
+    return pools
+
+
+def _collect_local_pools_across_chroms(
+    chroms: list[str],
     seqs: dict[str, str],
     win_ok: dict[str, np.ndarray],
-    pos_by_c: dict[str, np.ndarray],
+    sub_pos: dict[str, np.ndarray],
+    sub_grp: dict[str, np.ndarray] | None,
+    use_groups: bool,
     is_half: bool,
+    d_min: int,
+    d_max: int,
+    k_twins: int,
     rng: np.random.Generator,
-) -> dict[str, np.ndarray]:
-    """Sample 1:1 local (+/-500 bp, >=200 bp away) center-3mer-matched whole-147bp-valid controls."""
-    offs = np.concatenate([np.arange(-500, -199), np.arange(200, 501)])
-    ctrl_by_c: dict[str, np.ndarray] = {}
-    for c, ps in pos_by_c.items():
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray | None], dict[str, list[np.ndarray]], np.ndarray, int]:
+    """Extract matched local K-twin pools across chromosomes without caching 2-mer/3-mer arrays globally."""
+    offs = np.concatenate([
+        np.arange(-d_max, -d_min + 1, dtype=np.int64),
+        np.arange(d_min, d_max + 1, dtype=np.int64),
+    ])
+    kept_pos: dict[str, np.ndarray] = {}
+    kept_grp: dict[str, np.ndarray | None] = {}
+    kept_pools: dict[str, list[np.ndarray]] = {}
+    ke_parts: list[np.ndarray] = []
+    n_unmatchable = 0
+
+    for c in chroms:
+        ps = sub_pos[c]
         if ps.size == 0:
-            ctrl_by_c[c] = np.empty(0, dtype=np.int64)
             continue
-        s = seqs[c]
-        w = win_ok[c]
-        L = len(s)
-        arr = BASE_LUT[np.frombuffer(s.encode("ascii", errors="replace"), dtype=np.uint8)]
-        cp = np.full(ps.size, -1, dtype=np.int64)
-        for i, p0 in enumerate(ps.tolist()):
-            cand = p0 + offs
-            cand = cand[(cand >= 80) & (cand < L - 80)]
-            if cand.size == 0:
-                continue
-            ok = (w[cand] & w[cand + 1]) if is_half else w[cand]
-            if is_half:
-                ok &= (arr[cand] == arr[p0]) & (arr[cand + 1] == arr[p0 + 1])
-            else:
-                ok &= (arr[cand - 1] == arr[p0 - 1]) & (arr[cand] == arr[p0]) & (arr[cand + 1] == arr[p0 + 1])
-            hits = cand[ok]
-            if hits.size:
-                cp[i] = int(hits[rng.integers(hits.size)])
-            else:
-                # Fallback to local mask-valid site if exact 3-mer unavailable in small synthetic/GC-extreme region
-                ok2 = (w[cand] & w[cand + 1]) if is_half else w[cand]
-                hits2 = cand[ok2]
-                if hits2.size:
-                    cp[i] = int(hits2[rng.integers(hits2.size)])
-        ctrl_by_c[c] = cp
-    return ctrl_by_c
+        seq_b, k2, k3 = _encode_chrom_seq_and_kmers(seqs[c])
+        pls = _extract_local_twin_pools(ps, seq_b, k2, k3, win_ok[c], is_half, offs, rng, max_pool=k_twins)
+        keep_idx = [i for i, pl in enumerate(pls) if pl.size >= 1]
+        n_unmatchable += ps.size - len(keep_idx)
+        if not keep_idx:
+            continue
+        idx_arr = np.asarray(keep_idx, dtype=np.int64)
+        kept_pos[c] = ps[idx_arr]
+        kept_grp[c] = (sub_grp[c][idx_arr] if (use_groups and sub_grp is not None) else None)
+        c_pools = [pls[i] for i in keep_idx]
+        kept_pools[c] = c_pools
+        ke_parts.append(np.asarray([pl.size for pl in c_pools], dtype=np.int64))
+
+    ke_all = np.concatenate(ke_parts) if ke_parts else np.empty(0, dtype=np.int64)
+    return kept_pos, kept_grp, kept_pools, ke_all, n_unmatchable
 
 
 def _run_single_a1(
@@ -152,11 +225,22 @@ def _run_single_a1(
     controls_by_c: dict[str, np.ndarray] | None,
     mask_radius: int,
     is_half: bool,
-    max_events: int,
+    max_events: int | None,
     n_perm: int,
     n_boot: int,
     seed: int,
+    k_twins: int = 8,
+    d_min: int = 200,
+    d_max: int = 500,
+    band_fallback: bool = True,
+    d_max_fallback: int = 1500,
+    keff_fallback_thresh: float = 4.0,
 ) -> tuple[dict, dict[int, np.ndarray], dict[int, float]]:
+    if k_twins < 1:
+        raise ValueError(f"k_twins must be >= 1, got {k_twins}")
+    if d_min < 1 or d_max < d_min:
+        raise ValueError(f"Invalid control band [{d_min}, {d_max}]")
+
     rng = np.random.default_rng(seed)
     tmpls = load_mouse_templates()
     if mask_radius not in tmpls:
@@ -166,7 +250,7 @@ def _run_single_a1(
     chroms = sorted(seqs.keys())
     c_to_i = {c: i for i, c in enumerate(chroms)}
 
-    # Optional deterministic subsample if exceeding max_events
+    # Optional deterministic subsample only when caller sets a positive max_events cap
     all_c, all_p, all_g = [], [], []
     for c in chroms:
         pa = pos_by_c.get(c, np.empty(0, dtype=np.int64))
@@ -181,7 +265,7 @@ def _run_single_a1(
     c_arr = np.concatenate(all_c)
     p_arr = np.concatenate(all_p)
     g_arr = np.concatenate(all_g) if all_g else None
-    if p_arr.size > max_events:
+    if max_events is not None and max_events > 0 and p_arr.size > max_events:
         ix = rng.choice(p_arr.size, size=max_events, replace=False)
         ix.sort()
         c_arr, p_arr = c_arr[ix], p_arr[ix]
@@ -191,29 +275,69 @@ def _run_single_a1(
     sub_pos = {c: p_arr[c_arr == c_to_i[c]] for c in chroms}
     sub_grp = ({c: g_arr[c_arr == c_to_i[c]] for c in chroms} if g_arr is not None else None)
 
+    # Use user donor/group IDs if >= 20 clusters; otherwise 10-kb genomic macro-blocks
+    use_groups = (sub_grp is not None) and (g_arr is not None) and (len(np.unique(g_arr)) >= 20)
+    cluster_mode = "user_groups" if use_groups else "10kb_macroblocks"
+
+    band_fallback_triggered = False
+    active_d_max: int | None = d_max
+    k_req = int(k_twins)
+
     if controls_by_c is None:
-        ctrl_by_c = _sample_local_3mer_controls(seqs, win_ok, sub_pos, is_half, rng)
+        kept_pos, kept_grp, kept_pools, ke_all, n_unmatchable = _collect_local_pools_across_chroms(
+            chroms, seqs, win_ok, sub_pos, sub_grp, use_groups, is_half, d_min, d_max, k_req, rng,
+        )
+        mean_keff = float(np.mean(ke_all)) if ke_all.size else 0.0
+        if (
+            band_fallback
+            and k_req > 1
+            and d_max < d_max_fallback
+            and (ke_all.size == 0 or mean_keff < keff_fallback_thresh)
+        ):
+            rng_fb = np.random.default_rng(int(rng.integers(0, 2**31 - 1)))
+            kept_pos, kept_grp, kept_pools, ke_all, n_unmatchable = _collect_local_pools_across_chroms(
+                chroms, seqs, win_ok, sub_pos, sub_grp, use_groups, is_half, d_min, d_max_fallback, k_req, rng_fb,
+            )
+            active_d_max = int(d_max_fallback)
+            band_fallback_triggered = True
     else:
-        ctrl_by_c = {}
+        k_req = 1
+        active_d_max = None
+        kept_pos = {}
+        kept_grp = {}
+        kept_pools = {}
+        n_unmatchable = 0
         for c in chroms:
             ps = sub_pos[c]
             cs = controls_by_c.get(c, np.empty(0, dtype=np.int64))
-            if ps.size == 0 or cs.size == 0:
-                ctrl_by_c[c] = np.full(ps.size, -1, dtype=np.int64)
-            elif cs.size >= ps.size:
-                ctrl_by_c[c] = rng.choice(cs, size=ps.size, replace=False)
-            else:
-                ctrl_by_c[c] = rng.choice(cs, size=ps.size, replace=True)
+            if ps.size == 0:
+                continue
+            if cs.size == 0:
+                n_unmatchable += int(ps.size)
+                continue
+            cp = rng.choice(cs, size=ps.size, replace=(cs.size < ps.size))
+            ok = cp >= 80
+            n_unmatchable += int(ps.size - np.sum(ok))
+            if not np.any(ok):
+                continue
+            kept_pos[c] = ps[ok]
+            kept_grp[c] = (sub_grp[c][ok] if (use_groups and sub_grp is not None) else None)
+            kept_pools[c] = [np.array([int(x)], dtype=np.int64) for x in cp[ok].tolist()]
+        ke_all = np.ones(sum(p.size for p in kept_pos.values()), dtype=np.int64)
+
+    # Re-check unique groups post matching so cluster_unit accurately reflects surviving clusters
+    if use_groups:
+        surv_grps = [g for g in kept_grp.values() if g is not None and g.size > 0]
+        if not surv_grps or len(np.unique(np.concatenate(surv_grps))) < 20:
+            use_groups = False
+            cluster_mode = "10kb_macroblocks"
 
     # Build masked GLS projection matrix (exact parity with pilot/sandbox_phase_mc.py)
     t_step = np.arange(-73.0, 74.0, 1.0, dtype=np.float64) if is_half else T_STEP_146
     r_end = 75 if is_half else 74
     P_m = build_masked_gls_matrix(t_step, ALL_FREQS, mask_radius=float(mask_radius), taper="dpss")
     F = ALL_FREQS.size
-
-    # Use user donor/group IDs if >= 20 clusters; otherwise 10-kb genomic macro-blocks
-    use_groups = (sub_grp is not None) and (len(np.unique(g_arr)) >= 20)
-    cluster_mode = "user_groups" if use_groups else "10kb_macroblocks"
+    w_conj_list = [tmpl["w_ww"].conj(), tmpl["w12"].conj()]
 
     mb_map: dict[int, int] = {}
     mb_ids_list: list[int] = []
@@ -249,20 +373,17 @@ def _run_single_a1(
         return bi
 
     for c in chroms:
-        ps = sub_pos[c]
-        cp = ctrl_by_c[c]
-        if ps.size == 0:
+        ps = kept_pos.get(c)
+        if ps is None or ps.size == 0:
             continue
-        ok = cp >= 80
-        ps, cp = ps[ok], cp[ok]
-        gs = sub_grp[c][ok] if (use_groups and sub_grp is not None) else None
-        if ps.size == 0:
-            continue
-        s = seqs[c]
+        pls = kept_pools[c]
+        gs = kept_grp[c] if (use_groups and kept_grp.get(c) is not None) else None
+        seq_b = BASE_LUT[np.frombuffer(seqs[c].encode("ascii", errors="replace"), dtype=np.uint8)]
         ci = c_to_i[c]
-        for st in range(0, ps.size, 15000):
-            en = min(st + 15000, ps.size)
-            pb, cpb = ps[st:en], cp[st:en]
+        for st in range(0, ps.size, 10000):
+            en = min(st + 10000, ps.size)
+            pb = ps[st:en]
+            plb = pls[st:en]
             gen_mbs = ci * 1_000_000 + (pb // 10_000)
             mbs = gs[st:en].astype(np.int64) if gs is not None else gen_mbs
             um, im = np.unique(mbs, return_inverse=True)
@@ -270,10 +391,25 @@ def _run_single_a1(
             cnts = np.bincount(im, minlength=um.size)
             for ui, bi in enumerate(bis):
                 mb_n[bi] += float(cnts[ui])
-            Z16_d = dinuc16_gls_batch(encode_seqs([s[int(p) - 73 : int(p) + r_end] for p in pb]), P_m) - \
-                    dinuc16_gls_batch(encode_seqs([s[int(p) - 73 : int(p) + r_end] for p in cpb]), P_m)
-            for m_name, w_key in (("WW-SS", "w_ww"), ("rank12", "w12")):
-                zp = np.tensordot(Z16_d, tmpl[w_key].conj(), axes=([1], [0]))
+
+            z_ev_list = proj_gls_batch(_encode_windows_from_seqb(seq_b, pb, r_end), P_m, w_conj_list)
+            lens = np.asarray([pl.size for pl in plb], dtype=np.int64)
+            flat_tw = np.concatenate(plb)
+            u_tw, inv_tw = np.unique(flat_tw, return_inverse=True)
+            z_tw_u_list = proj_gls_batch(_encode_windows_from_seqb(seq_b, u_tw, r_end), P_m, w_conj_list)
+
+            ends = np.cumsum(lens)
+            starts = np.empty_like(ends)
+            starts[0] = 0
+            starts[1:] = ends[:-1]
+
+            for chi, m_name in enumerate(("WW-SS", "rank12")):
+                z_tw_flat = z_tw_u_list[chi][inv_tw]
+                csum = np.zeros((flat_tw.size + 1, F), dtype=np.complex128)
+                np.cumsum(z_tw_flat, axis=0, out=csum[1:])
+                z_ctrl = (csum[ends] - csum[starts]) / lens[:, None]
+                zp = z_ev_list[chi] - z_ctrl
+
                 gr = np.zeros((um.size, F), dtype=np.float64)
                 gi = np.zeros((um.size, F), dtype=np.float64)
                 np.add.at(gr, im, zp.real)
@@ -295,10 +431,17 @@ def _run_single_a1(
     B, n_pairs = len(mb_n), int(sum(mb_n))
     out: dict = {
         "n_a1_pairs": n_pairs,
+        "n_events_unmatchable": int(n_unmatchable),
         "n_clusters": B,
         "cluster_unit": cluster_mode,
         "mask_M_bp": int(mask_radius),
         "is_half_int_center": bool(is_half),
+        "k_twins_requested": int(k_req),
+        "K_eff_mean": round(float(np.mean(ke_all)), 3) if ke_all.size else 0.0,
+        "K_eff_median": round(float(np.median(ke_all)), 2) if ke_all.size else 0.0,
+        "frac_full_K": round(float(np.mean(ke_all == k_req)), 4) if ke_all.size else 0.0,
+        "control_band_bp": ([int(d_min), int(active_d_max)] if active_d_max is not None else None),
+        "band_fallback_triggered": bool(band_fallback_triggered),
         "n_perm": int(n_perm),
         "n_boot": int(n_boot),
     }
@@ -435,7 +578,13 @@ def run_mapfree_scan(
     mask_radius: int = 5,
     is_half: bool = False,
     thin_bp: int = 200,
-    max_events: int = 100_000,
+    max_events: int | None = None,
+    k_twins: int = 8,
+    d_min: int = 200,
+    d_max: int = 500,
+    band_fallback: bool = True,
+    d_max_fallback: int = 1500,
+    keff_fallback_thresh: float = 4.0,
     groups_by_c: dict[str, np.ndarray] | None = None,
     controls_by_c: dict[str, np.ndarray] | None = None,
     naked_events_by_c: dict[str, np.ndarray] | None = None,
@@ -443,13 +592,17 @@ def run_mapfree_scan(
     n_boot: int = 1000,
     seed: int = 42,
 ) -> dict:
-    """Run map-free A1 rotational phasing scan (with optional paired naked-DNA control)."""
+    """Run map-free A1 rotational phasing scan with 1:K K-twins (default K=8) and optional paired naked-DNA control."""
     ev_t, gr_t, qc_ev = _filter_and_thin(events_by_c, win_ok, groups_by_c=groups_by_c, thin_bp=thin_bp, is_half=is_half, seed=seed)
     ctrl_t = None
     if controls_by_c is not None:
         ctrl_t, _, _ = _filter_and_thin(controls_by_c, win_ok, thin_bp=thin_bp, is_half=is_half, seed=seed + 11)
 
-    a1_res, zc, nc = _run_single_a1(seqs, win_ok, ev_t, gr_t, ctrl_t, mask_radius, is_half, max_events, n_perm, n_boot, seed)
+    a1_res, zc, nc = _run_single_a1(
+        seqs, win_ok, ev_t, gr_t, ctrl_t, mask_radius, is_half, max_events, n_perm, n_boot, seed,
+        k_twins=k_twins, d_min=d_min, d_max=d_max,
+        band_fallback=band_fallback, d_max_fallback=d_max_fallback, keff_fallback_thresh=keff_fallback_thresh,
+    )
     out: dict = {
         "mode": "mapfree_A1_scan",
         "template": f"Bundled mouse ESC H4S47C chemical Kirchhoff rank-12 & WW-SS (M={mask_radius} bp; zero target-species map used)",
@@ -458,7 +611,11 @@ def run_mapfree_scan(
     }
     if naked_events_by_c is not None:
         nak_t, _, qc_nak = _filter_and_thin(naked_events_by_c, win_ok, thin_bp=thin_bp, is_half=is_half, seed=seed + 23)
-        a1_nak, zn, nn = _run_single_a1(seqs, win_ok, nak_t, None, None, mask_radius, is_half, max_events, n_perm, n_boot, seed + 29)
+        a1_nak, zn, nn = _run_single_a1(
+            seqs, win_ok, nak_t, None, None, mask_radius, is_half, max_events, n_perm, n_boot, seed + 29,
+            k_twins=k_twins, d_min=d_min, d_max=d_max,
+            band_fallback=band_fallback, d_max_fallback=d_max_fallback, keff_fallback_thresh=keff_fallback_thresh,
+        )
         out["naked_event_qc"] = qc_nak
         out["naked_A1"] = a1_nak
         if zc and zn:

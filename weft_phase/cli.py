@@ -68,15 +68,21 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     if args.naked:
         nak, _, _ = load_events(args.naked, set(seqs.keys()), fmt=args.format, center=args.center)
 
+    max_ev = args.max_events if (args.max_events is not None and args.max_events > 0) else None
     res = run_mapfree_scan(
         seqs=seqs, events_by_c=ev, win_ok=win_ok, mask_radius=args.mask_radius, is_half=args.half_int,
-        thin_bp=args.thin_bp, max_events=args.max_events, groups_by_c=gr, controls_by_c=ctrl,
+        thin_bp=args.thin_bp, max_events=max_ev, k_twins=args.k_twins, d_min=args.d_min, d_max=args.d_max,
+        band_fallback=(not args.no_band_fallback), groups_by_c=gr, controls_by_c=ctrl,
         naked_events_by_c=nak, n_perm=args.n_perm, n_boot=args.n_boot, seed=args.seed,
     )
     res["input_file"] = str(args.events)
     res["input_qc"] = qc_in
     a1 = res["A1"]
-    print(f"  Events: raw={qc_in['n_raw_records']:,} -> valid_147bp={res['event_qc']['n_valid_whole147bp']:,} -> thinned={res['event_qc']['n_thinned']:,} -> A1 pairs={a1['n_a1_pairs']:,} ({a1['n_clusters']:,} {a1.get('cluster_unit', '')})")
+    ctrl_info = ""
+    if a1.get("control_band_bp"):
+        fb = " fallback" if a1.get("band_fallback_triggered") else ""
+        ctrl_info = f" | 1:{a1['k_twins_requested']} K_eff={a1['K_eff_mean']:.2f} {a1['control_band_bp']} bp{fb}"
+    print(f"  Events: raw={qc_in['n_raw_records']:,} -> valid_147bp={res['event_qc']['n_valid_whole147bp']:,} -> thinned={res['event_qc']['n_thinned']:,} -> A1 pairs={a1['n_a1_pairs']:,} ({a1['n_clusters']:,} {a1.get('cluster_unit', '')}{ctrl_info})")
     if "rank12" in a1:
         for ch in ("rank12", "WW-SS"):
             m = a1[ch]
@@ -189,7 +195,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan = sub.add_parser("scan", help="Map-free A1 rotational phasing scan (zero nucleosome map needed)")
     _add_common_io(p_scan)
     p_scan.add_argument("--mask-radius", type=int, choices=[5, 6, 10, 12, 15], default=5, help="Central motif exclusion radius M in bp (default: 5)")
-    p_scan.add_argument("--max-events", type=int, default=100_000, help="Maximum thinned events for A1 scan (default: 100000)")
+    p_scan.add_argument("--k-twins", type=int, default=8, help="Matched local 3-mer/2-mer control twins per event (default: 8)")
+    p_scan.add_argument("--d-min", type=int, default=200, help="Inner local control annulus radius in bp (default: 200)")
+    p_scan.add_argument("--d-max", type=int, default=500, help="Outer local control annulus radius in bp (default: 500)")
+    p_scan.add_argument("--no-band-fallback", action="store_true", help="Disable automatic [d_min, 1500] bp fallback when K_eff < 4.0")
+    p_scan.add_argument("--max-events", type=int, default=0, help="Optional maximum thinned events for A1 scan (0 = uncapped, default: 0)")
     p_scan.add_argument("--controls", type=str, default=None, help="Optional user-supplied matched control coordinates")
     p_scan.add_argument("--group-col", type=int, default=None, help="Optional 0-based column index for donor/sample clustering")
     p_scan.set_defaults(func=_cmd_scan)
