@@ -660,19 +660,44 @@ def load_vault_dyads() -> dict[str, np.ndarray]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--confirm-vault-unseal", action="store_true", help="Required explicit unseal flag matching AUDIT4 preregistration")
+    ap.add_argument("--update-uv-gse119249", action="store_true", help="Patch ONLY UV_CPD_Cellular_vs_Naked (GSE119249 hg19->hg38 liftOver fix) inside existing OUT_JSON")
     args = ap.parse_args()
     if not args.confirm_vault_unseal:
         print("REFUSED: must pass --confirm-vault-unseal (see docs/AUDIT4_V2_KTWINS_PREREGISTRATION.md)", file=sys.stderr)
         raise SystemExit(2)
 
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    log_fh = LOG_PATH.open("w", encoding="utf-8")
+    log_mode = "a" if args.update_uv_gse119249 else "w"
+    log_fh = LOG_PATH.open(log_mode, encoding="utf-8")
     sys.stdout = _Tee(sys.__stdout__, log_fh)
     try:
-        _run_all(time.time())
+        if args.update_uv_gse119249:
+            _update_uv_gse119249(time.time())
+        else:
+            _run_all(time.time())
     finally:
         sys.stdout = sys.__stdout__
         log_fh.close()
+
+
+def _update_uv_gse119249(t0: float) -> None:
+    if not OUT_JSON.exists():
+        raise FileNotFoundError(f"Missing existing OUT_JSON for surgical UV update: {OUT_JSON}")
+    results = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    print(f"\n=== Surgical GSE119249 hg19->hg38 LiftOver Update (weft_phase v{weft_phase.__version__}) ===", flush=True)
+    hg38_v, win_ok = load_hg38_vault_and_masks()
+    fast_lo = FastChainLiftOverVault(DATA_DIR / "ref" / "hg19ToHg38.over.chain.gz")
+    uv_cell = load_bed_vault([T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz"], 0, "hg19", fast_lo)
+    uv_nak = load_bed_vault([T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz"], 0, "hg19", fast_lo)
+    res_uv = run_mapfree_scan(hg38_v, uv_cell, win_ok, mask_radius=6, is_half=True, thin_bp=200, max_events=None, k_twins=8, naked_events_by_c=uv_nak, seed=6001)
+    res_uv["track"] = 4
+    res_uv["group"] = "Tier1_Primary"
+    results["arms"]["UV_CPD_Cellular_vs_Naked"] = res_uv
+    r_uc, r_un, pr_u = res_uv["A1"]["rank12"], res_uv["naked_A1"]["rank12"], res_uv["paired_cell_vs_naked_A1"]
+    print(f"  VF T4 UV_CPD_Cell  n={res_uv['A1']['n_a1_pairs']:7d} Keff={res_uv['A1']['K_eff_mean']:4.2f} | phi={r_uc['phi_pred_deg']:+6.1f} R={r_uc['R_nb']:5.2f} z={r_uc['snr_z_f0']:5.2f} p={r_uc['p_FWER']:.4f}", flush=True)
+    print(f"  VF T4 UV_CPD_Naked n={res_uv['naked_A1']['n_a1_pairs']:7d} Keff={res_uv['naked_A1']['K_eff_mean']:4.2f} | phi={r_un['phi_pred_deg']:+6.1f} R={r_un['R_nb']:5.2f} z={r_un['snr_z_f0']:5.2f} p={r_un['p_FWER']:.4f} | swap diff={pr_u['amp_diff_cell_minus_naked']:+.4f} CI={pr_u['amp_diff_boot95_ci']} p={pr_u['p_swap']:.4f}", flush=True)
+    OUT_JSON.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print(f"Updated {OUT_JSON} in {time.time() - t0:.1f}s", flush=True)
 
 
 def _run_all(t0: float) -> None:
@@ -751,8 +776,8 @@ def _run_all(t0: float) -> None:
 
     # 3. Track 4a UV Damage (M=6, is_half=True, k_twins=8, uncapped)
     print("\n[3/5] Track 4a UV Damage (M=6, is_half=True, k_twins=8, uncapped)...", flush=True)
-    uv_cell = load_bed_vault([T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz"], 0, "hg38", None)
-    uv_nak = load_bed_vault([T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz"], 0, "hg38", None)
+    uv_cell = load_bed_vault([T4_DIR / "GSE119249_CPDs_UV_cellular.bed.gz"], 0, "hg19", fast_lo)
+    uv_nak = load_bed_vault([T4_DIR / "GSE119249_CPDs_UV_naked.bed.gz"], 0, "hg19", fast_lo)
     uv_gm = load_bed_vault([T4_DIR / "GSM2585717_GCPDA36.1.cu.bo.hg19.coToBa.coToBe.unSo.coBeToSiFr.slBeb6.coToFiRa10.soBe.coBeToFa.gePyDi.soBe.bed.gz"], 4, "hg19", fast_lo)
     uv_64n = load_bed_vault([T4_DIR / "GSM2585711_G-6-4A22.1.cu.bo.hg19.coToBa.coToBe.unSo.coBeToSiFr.slBeb6.coToFiRa10.soBe.coBeToFa.gePyDi.soBe.bed.gz"], 4, "hg19", fast_lo)
 
