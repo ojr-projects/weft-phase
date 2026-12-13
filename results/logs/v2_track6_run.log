@@ -1,0 +1,19 @@
+=== Phase 2 Track 6-Healthy v1.1.0 Run (weft_phase v1.1.0, 1:8 K-twins, workers=24) ===
+  Building 3-mer K-twins indices across 16 x 20-Mb (320 Mb)...
+  Fetched 294 healthy hg38 WGS donors
+  [Matched-N_sub=50,000 1:8 human null] Keff=5.74 200 reps in 380.7s: r12 mean=-0.000870, sd=0.009300, p05..p95=[-0.01575, +0.01386]
+  Progress: 25/294 (OK=25, below_Nsub=0, err=0) [736s]
+  Progress: 50/294 (OK=50, below_Nsub=0, err=0) [947s]
+  Progress: 75/294 (OK=75, below_Nsub=0, err=0) [1167s]
+  Progress: 100/294 (OK=100, below_Nsub=0, err=0) [1416s]
+  Progress: 125/294 (OK=125, below_Nsub=0, err=0) [1600s]
+  Progress: 150/294 (OK=150, below_Nsub=0, err=0) [1803s]
+  Progress: 175/294 (OK=175, below_Nsub=0, err=0) [2005s]
+  Progress: 200/294 (OK=200, below_Nsub=0, err=0) [2240s]
+  Progress: 225/294 (OK=225, below_Nsub=0, err=0) [2466s]
+  Progress: 250/294 (OK=250, below_Nsub=0, err=0) [2746s]
+  Progress: 275/294 (OK=275, below_Nsub=0, err=0) [3081s]
+  Progress: 294/294 (OK=294, below_Nsub=0, err=0) [3146s]
+Wrote unique donor summary -> /home/ubuntu/weft-phase/results/v2_track6_unique_donors_summary.json
+
+DONE in 3146.6s -> /home/ubuntu/weft-phase/results/v2_track6_healthy_cfdna_ktwins.json

@@ -1,0 +1,62 @@
+=== Phase 2 Single-Shot VAULT_FINAL v2 Confirmatory Run (weft_phase v1.1.0) ===
+  Staged GSE296340 VAULT_FINAL interphase dyads: 612,876
+
+[1/5] Track 1 Somatic Arms (M=5, k_twins=8, uncapped)...
+  VF T1 SBS7a              (Tier1_Primary    ) n=1065581 Keff=5.44            | phi=  +0.5 (w=  1.9) R=11.80 z= 7.00 p=0.0010
+  VF T1 SBS7d              (Tier1_Primary    ) n= 15778 Keff=5.15            | phi=  +4.3 (w= 15.1) R= 3.99 z= 5.20 p=0.0010
+  VF T1 SBS7c              (Tier1_Primary    ) n= 29244 Keff=6.91            | phi=  +8.3 (w= 13.1) R=18.78 z= 5.13 p=0.0010
+  VF T1 SBS17a             (Tier1_Primary    ) n= 34875 Keff=6.06            | phi=-179.4 (w=  3.5) R=17.88 z= 7.89 p=0.0010
+  VF T1 SBS17b             (Tier1_Primary    ) n=101720 Keff=6.24            | phi=+179.8 (w=  1.9) R=17.52 z= 8.36 p=0.0010
+  VF T1 SBS1               (Tier1_Primary    ) n=104109 Keff=4.32 [200,1500] | phi=  +4.0 (w= 12.8) R= 5.22 z=11.61 p=0.0010
+  VF T1 SBS5               (Tier2_Promoted_A1) n=373434 Keff=5.64            | phi=+177.9 (w= 10.7) R=22.16 z=11.22 p=0.0010
+     -> A2 overlay SBS5              : n_in= 108335 phi=-172.5 R= 3.72 p=0.0190
+  VF T1 SBS40              (Tier2_Promoted_A1) n=140390 Keff=5.74            | phi=-177.2 (w= 19.4) R= 7.46 z= 6.08 p=0.0010
+     -> A2 overlay SBS40             : n_in=  46800 phi=-148.0 R= 4.46 p=0.0020
+  VF T1 SBS18              (Tier2_Promoted_A1) n= 21330 Keff=5.69            | phi=+177.2 (w= 15.3) R= 8.45 z= 7.32 p=0.0010
+     -> A2 overlay SBS18             : n_in=   8311 phi=-179.7 R= 6.48 p=0.0010
+  VF T1 SBS4_LungNonPCAWG  (Tier2_Promoted_A1) n= 49765 Keff=5.35            | phi=  +3.0 (w= 21.6) R= 3.98 z= 7.26 p=0.0010
+     -> A2 overlay SBS4_LungNonPCAWG : n_in=  18674 phi=  +4.3 R= 0.61 p=0.3187
+  VF T1 SBS12              (Tier2_Promoted_A1) n=  5213 Keff=5.54            | phi=-175.3 (w= 20.0) R=19.71 z= 4.52 p=0.0010
+     -> A2 overlay SBS12             : n_in=   1944 phi=+172.5 R= 3.39 p=0.0360
+  VF T1 SBS4_LiverICGC     (Tier2_Promoted_A1) n=  3380 Keff=5.20            | phi= -11.1 (w=103.1) R= 2.25 z= 1.64 p=0.0320
+     -> A2 overlay SBS4_LiverICGC    : n_in=   1446 phi=  -5.3 R= 0.09 p=0.9760
+  VF T1 SBS2               (Negative_Control ) n= 45088 Keff=5.99            | phi=+146.4 (w=321.4) R= 0.05 z= 0.58 p=0.8262
+  VF T1 SBS13              (Negative_Control ) n= 46092 Keff=6.02            | phi=-166.0 (w=286.4) R= 0.27 z= 0.72 p=0.3626
+
+[2/5] Track 2 Retroviral Arms (M=12, k_twins=8, uncapped)...
+  VF T2 PFV_Cellular  n= 16673 Keff=7.56 | phi=+176.9 R= 4.25 z=23.79 p=0.0010
+  VF T2 PFV_NakedCtrl n=245297 Keff=7.52 | phi=  -5.0 R= 1.44 z= 1.51 p=0.0010 | swap diff=+0.4271 CI=[0.404256, 0.450554] p=0.0010
+  VF T2 MLV_K562_WT    n= 12753 Keff=7.57 | phi=+169.7 R= 2.42 z= 9.94 p=0.0010
+  VF T2 HIV1_293T_WT   n= 37671 Keff=5.96 | phi=+179.4 R= 1.33 z=23.02 p=0.0010
+
+[3/5] Track 4a UV Damage (M=6, is_half=True, k_twins=8, uncapped)...
+  VF T4 UV_CPD_Cell  n= 533090 Keff=7.54 | phi=-124.6 R= 0.22 z= 0.59 p=0.7113
+  VF T4 UV_CPD_Naked n= 510382 Keff=7.54 | phi=+160.6 R= 0.29 z= 1.19 p=0.4026 | swap diff=-0.0023 CI=[-0.007751, 0.005058] p=0.7083
+  VF T4 UV_CPD_GM12878_GSE98025    n= 269362 Keff=7.71 | phi=  -4.4 R= 9.59 z=21.48 p=0.0010
+  VF T4 UV_64PP_NakedDNA_GSE98025  n= 698125 Keff=7.58 | phi= +34.8 R= 0.02 z= 0.68 p=0.0030
+
+[4/5] Track 4c Healthy cfDNA 3 Donors (Short & Mono, k_twins=8, uncapped)...
+  VF cfDNA cfDNA_IH02_Short_100_150_5pEnd  n=115510 Keff=5.25 | phi=  -2.4 (w= 10.4) R= 6.13 z=15.22 p=0.0010
+  VF cfDNA cfDNA_IH02_Mono_160_175_Midpoint n=110976 Keff=5.34 | phi=-164.9 (w= 19.0) R= 9.01 z= 8.33 p=0.0010
+     -> A2 overlay cfDNA_IH02_Mono_160_175_Midpoint: n_in=  54175 phi=-178.1 R= 1.00 p=0.0030
+  VF cfDNA cfDNA_IH01_Short_100_150_5pEnd  n=112290 Keff=5.22 | phi=  -2.3 (w=  9.6) R= 4.68 z=16.23 p=0.0010
+  VF cfDNA cfDNA_IH01_Mono_160_175_Midpoint n=119968 Keff=5.32 | phi=-166.5 (w= 69.7) R= 0.58 z= 2.46 p=0.0030
+     -> A2 overlay cfDNA_IH01_Mono_160_175_Midpoint: n_in=  57562 phi=-136.6 R= 0.50 p=0.6354
+  VF cfDNA cfDNA_BH01_Short_100_150_5pEnd  n=117728 Keff=5.26 | phi=  -0.2 (w=  6.9) R= 6.43 z=22.96 p=0.0010
+  VF cfDNA cfDNA_BH01_Mono_160_175_Midpoint n=121578 Keff=5.31 | phi=+174.6 (w= 38.2) R= 0.68 z= 4.41 p=0.0010
+     -> A2 overlay cfDNA_BH01_Mono_160_175_Midpoint: n_in=  58113 phi= -81.1 R= 1.46 p=0.4366
+
+[5/5] Track 4d 1000G chr20 Germline (M=5, k_twins=8, uncapped, auto [200,1500] fallback)...
+  VF 1000G Rare_AC2_5_nonCpG      n= 57172 Keff=5.39            | phi=+157.1 (w= 45.0) R=11.81 z= 3.71 p=0.0010
+  VF 1000G AC1_nonCpG             n= 64014 Keff=5.38            | phi=+169.2 (w= 49.9) R= 4.86 z= 3.25 p=0.0010
+  VF 1000G Rare_AC2_5_CpG         n= 24188 Keff=4.46 [200,1500] | phi=  -6.4 (w= 31.8) R= 9.21 z= 4.92 p=0.0010
+  VF 1000G AC1_CpG                n= 25314 Keff=4.49 [200,1500] | phi= +25.1 (w= 62.5) R= 3.04 z= 2.67 p=0.0020
+  VF 1000G Common_AF5pct_nonCpG   n= 24341 Keff=5.33            | phi=-159.6 (w= 57.3) R= 2.50 z= 2.86 p=0.0010
+  VF 1000G Common_AF5pct_CpG      n=  5874 Keff=4.53 [200,1500] | phi=  -5.7 (w= 47.4) R= 5.17 z= 3.34 p=0.0010
+
+Wrote /home/oliver/code/weft-phase/results/v2_vault_final_ktwins.json in 708.4s
+
+=== Surgical GSE119249 hg19->hg38 LiftOver Update (weft_phase v1.1.0) ===
+  VF T4 UV_CPD_Cell  n= 545367 Keff=7.62 | phi=  +0.6 R=17.04 z=37.50 p=0.0010
+  VF T4 UV_CPD_Naked n= 518116 Keff=7.63 | phi= -99.2 R= 0.87 z= 1.23 p=0.1529 | swap diff=+0.1354 CI=[0.127917, 0.140883] p=0.0010
+Updated /home/oliver/code/weft-phase/results/v2_vault_final_ktwins.json in 184.2s
