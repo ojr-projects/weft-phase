@@ -10,13 +10,14 @@ use crate::constants::{encode_ascii, on_freqs, F0, N_ON};
 use crate::matching::LocalKmerIndex;
 use crate::templates::load_mouse_templates;
 
-pub const HALF_WIN: usize = 250;
-pub const WIN_LEN: usize = 501; // [-250, +250]
-pub const COMP_HALF: usize = 200;
-pub const COMP_LEN: usize = 401; // x in [-200, +200], step 1 bp
-pub const STFT_STEP: usize = 5;
-pub const STFT_LEN: usize = 81; // x in [-200, +200], step 5 bp
-pub const STFT_HALF_W: f64 = 40.0; // 81-bp Hann window
+pub(crate) const HALF_WIN: usize = 250;
+pub(crate) const WIN_LEN: usize = 501; // [-250, +250]
+#[allow(dead_code)]
+pub(crate) const COMP_HALF: usize = 200;
+pub(crate) const COMP_LEN: usize = 401; // x in [-200, +200], step 1 bp
+pub(crate) const STFT_STEP: usize = 5;
+pub(crate) const STFT_LEN: usize = 81; // x in [-200, +200], step 5 bp
+pub(crate) const STFT_HALF_W: f64 = 40.0; // 81-bp Hann window
 pub const TWIST_ANCHORS: [i32; 7] = [-50, -35, -20, 0, 20, 35, 50];
 
 #[derive(Debug, Clone)]
@@ -183,7 +184,7 @@ pub fn expand_win147_to_win501(win147: &[u8]) -> Vec<u8> {
 }
 
 #[inline]
-fn percentile_linear(sorted: &[f64], q: f64) -> f64 {
+pub(crate) fn percentile_linear(sorted: &[f64], q: f64) -> f64 {
     let n = sorted.len();
     if n == 0 {
         return 0.0;
@@ -198,7 +199,7 @@ fn percentile_linear(sorted: &[f64], q: f64) -> f64 {
     sorted[lo] * (1.0 - frac) + sorted[hi] * frac
 }
 
-fn boxcar_smooth(vals: &[f64], half_w: usize) -> Vec<f64> {
+pub(crate) fn boxcar_smooth(vals: &[f64], half_w: usize) -> Vec<f64> {
     let n = vals.len();
     let mut out = vec![0.0_f64; n];
     for i in 0..n {
@@ -211,15 +212,15 @@ fn boxcar_smooth(vals: &[f64], half_w: usize) -> Vec<f64> {
 }
 
 /// Precomputed masked weighted-GLS Hann weights for all 81 STFT positions & 7 twist anchors.
-struct StftProjectors {
-    active_steps: Vec<Vec<usize>>, // step s in 0..500
-    coh_re: Vec<Vec<f64>>,
-    coh_im: Vec<Vec<f64>>,
-    incoh_re: Vec<[Vec<f64>; 3]>, // F0, SB_hi(1/8.3), SB_lo(1/12.5)
-    incoh_im: Vec<[Vec<f64>; 3]>,
-    twist_steps: Vec<Vec<usize>>,
-    twist_re: Vec<[Vec<f64>; N_ON]>,
-    twist_im: Vec<[Vec<f64>; N_ON]>,
+pub(crate) struct StftProjectors {
+    pub(crate) active_steps: Vec<Vec<usize>>, // step s in 0..500
+    pub(crate) coh_re: Vec<Vec<f64>>,
+    pub(crate) coh_im: Vec<Vec<f64>>,
+    pub(crate) incoh_re: Vec<[Vec<f64>; 3]>, // F0, SB_hi(1/7.5), SB_lo(1/15.0)
+    pub(crate) incoh_im: Vec<[Vec<f64>; 3]>,
+    pub(crate) twist_steps: Vec<Vec<usize>>,
+    pub(crate) twist_re: Vec<[Vec<f64>; N_ON]>,
+    pub(crate) twist_im: Vec<[Vec<f64>; N_ON]>,
 }
 
 fn solve_gls_single_window(
@@ -309,7 +310,7 @@ impl StftProjectors {
         )
     }
 
-    fn build(mask_radius: i32) -> Self {
+    pub(crate) fn build(mask_radius: i32) -> Self {
         let t_steps: Vec<f64> = (0..(WIN_LEN - 1)).map(|s| -249.5 + (s as f64)).collect();
         let m_rad = mask_radius as f64;
         let incoh_freqs = [F0, 1.0 / 7.5, 1.0 / 15.0];
@@ -381,16 +382,16 @@ impl StftProjectors {
     }
 }
 
-struct WindowFeatures {
-    z_coh: [Complex64; STFT_LEN],
-    p_incoh: [f64; STFT_LEN],
-    gc: [f64; COMP_LEN],
-    poly_at: [f64; COMP_LEN],
-    aa_tt: [f64; COMP_LEN],
-    z_twist: [[Complex64; N_ON]; 7],
+pub(crate) struct WindowFeatures {
+    pub(crate) z_coh: [Complex64; STFT_LEN],
+    pub(crate) p_incoh: [f64; STFT_LEN],
+    pub(crate) gc: [f64; COMP_LEN],
+    pub(crate) poly_at: [f64; COMP_LEN],
+    pub(crate) aa_tt: [f64; COMP_LEN],
+    pub(crate) z_twist: [[Complex64; N_ON]; 7],
 }
 
-fn compute_window_features(
+pub(crate) fn compute_window_features(
     seq_b: &[u8],
     pos: i64,
     strand: i8,

@@ -11,8 +11,9 @@ use pyo3::types::{PyDict, PyList};
 use corduroy_core::{
     aggregate_macroblocks_from_matched, compare_paired_a1, dpss0, encode_ascii,
     expand_win147_to_win501, greedy_thin_positions, load_mouse_templates, proj_gls_batch_windows,
-    run_mapfree_scan_core, run_translational_scan_core, summarize_a1_from_clusters, A1ChannelStats,
-    LocalKmerIndex, MaskedGlsMatrix, PairedSwapStats, ScanConfig, SingleChannelClusters, Taper,
+    run_mapfree_scan_core, run_structural_decomposition_core, run_translational_scan_core,
+    summarize_a1_from_clusters, A1ChannelStats, DecompositionConfig, LocalKmerIndex,
+    MaskedGlsMatrix, PairedSwapStats, ScanConfig, SingleChannelClusters, Taper,
     TranslationalConfig, TranslationalCorpus, TranslationalTemplate,
 };
 
@@ -967,6 +968,156 @@ impl PyTranslationalIndex {
         let res = py.allow_threads(|| self.corpus.scan(&ev_map, str_map.as_ref(), tmpl_parsed.as_ref(), &cfg));
         serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
     }
+
+    #[pyo3(signature = (
+        events_by_c,
+        strands_by_c = None,
+        groups_by_c = None,
+        mask_radius = 6,
+        thin_bp = 200,
+        max_events = None,
+        k_twins = 8,
+        d_min = 600,
+        d_max = 2000,
+        n_perm = 300,
+        n_perm_spatial = 300,
+        seed = 42,
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn decompose_json<'py>(
+        &self,
+        py: Python<'py>,
+        events_by_c: &Bound<'py, PyDict>,
+        strands_by_c: Option<&Bound<'py, PyDict>>,
+        groups_by_c: Option<&Bound<'py, PyDict>>,
+        mask_radius: i32,
+        thin_bp: i64,
+        max_events: Option<usize>,
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        n_perm: usize,
+        n_perm_spatial: usize,
+        seed: u64,
+    ) -> PyResult<String> {
+        if k_twins < 1 {
+            return Err(PyValueError::new_err("k_twins must be >= 1"));
+        }
+        if d_min < 1 || d_max < d_min {
+            return Err(PyValueError::new_err("invalid control band"));
+        }
+        let ev_map = extract_i64_map(events_by_c)?;
+        let str_map: Option<BTreeMap<String, Vec<i8>>> = if let Some(sd) = strands_by_c {
+            let mut m = BTreeMap::new();
+            for (k_any, v_any) in sd.iter() {
+                let k: String = k_any.extract()?;
+                let arr: PyReadonlyArray1<i8> = v_any.extract()?;
+                if let Some(ev) = ev_map.get(&k) {
+                    if arr.len() != ev.len() {
+                        return Err(PyValueError::new_err(format!(
+                            "strands_by_c length != events length for '{k}'"
+                        )));
+                    }
+                }
+                m.insert(k, arr.as_array().iter().copied().collect());
+            }
+            Some(m)
+        } else {
+            None
+        };
+        let grp_map: Option<BTreeMap<String, Vec<i32>>> = if let Some(gd) = groups_by_c {
+            let mut m = BTreeMap::new();
+            for (k_any, v_any) in gd.iter() {
+                let k: String = k_any.extract()?;
+                let arr: PyReadonlyArray1<i32> = v_any.extract()?;
+                if let Some(ev) = ev_map.get(&k) {
+                    if arr.len() != ev.len() {
+                        return Err(PyValueError::new_err(format!(
+                            "groups_by_c length != events length for '{k}'"
+                        )));
+                    }
+                }
+                m.insert(k, arr.as_array().iter().copied().collect());
+            }
+            Some(m)
+        } else {
+            None
+        };
+        let cfg = DecompositionConfig {
+            mask_radius,
+            thin_bp,
+            max_events,
+            k_twins,
+            d_min,
+            d_max,
+            n_perm,
+            n_perm_spatial,
+            seed,
+        };
+        let res = py.allow_threads(|| {
+            run_structural_decomposition_core(
+                &self.corpus,
+                &ev_map,
+                str_map.as_ref(),
+                grp_map.as_ref(),
+                &cfg,
+            )
+        });
+        serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+    }
+}
+
+#[pyfunction]
+#[pyo3(signature = (
+    seqs,
+    events_by_c,
+    win501_ok,
+    strands_by_c = None,
+    groups_by_c = None,
+    mask_radius = 6,
+    thin_bp = 200,
+    max_events = None,
+    k_twins = 8,
+    d_min = 600,
+    d_max = 2000,
+    n_perm = 300,
+    n_perm_spatial = 300,
+    seed = 42,
+))]
+#[allow(clippy::too_many_arguments)]
+fn run_structural_decomposition_json_rs<'py>(
+    py: Python<'py>,
+    seqs: &Bound<'py, PyDict>,
+    events_by_c: &Bound<'py, PyDict>,
+    win501_ok: &Bound<'py, PyDict>,
+    strands_by_c: Option<&Bound<'py, PyDict>>,
+    groups_by_c: Option<&Bound<'py, PyDict>>,
+    mask_radius: i32,
+    thin_bp: i64,
+    max_events: Option<usize>,
+    k_twins: usize,
+    d_min: i64,
+    d_max: i64,
+    n_perm: usize,
+    n_perm_spatial: usize,
+    seed: u64,
+) -> PyResult<String> {
+    let idx = PyTranslationalIndex::new(py, seqs, win501_ok)?;
+    idx.decompose_json(
+        py,
+        events_by_c,
+        strands_by_c,
+        groups_by_c,
+        mask_radius,
+        thin_bp,
+        max_events,
+        k_twins,
+        d_min,
+        d_max,
+        n_perm,
+        n_perm_spatial,
+        seed,
+    )
 }
 
 #[pymodule]
@@ -982,5 +1133,6 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(run_mapfree_scan_rs, m)?)?;
     m.add_function(wrap_pyfunction!(expand_win147_to_win501_rs, m)?)?;
     m.add_function(wrap_pyfunction!(run_translational_scan_json_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(run_structural_decomposition_json_rs, m)?)?;
     Ok(())
 }

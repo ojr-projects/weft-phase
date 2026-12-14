@@ -1,4 +1,5 @@
 pub mod constants;
+pub mod decompose;
 pub mod dsp;
 pub mod inference;
 pub mod matching;
@@ -26,4 +27,7 @@ pub use templates::{load_mouse_templates, MouseTemplate};
 pub use translational::{
     expand_win147_to_win501, run_translational_scan_core, TranslationalConfig,
     TranslationalCorpus, TranslationalScanResult, TranslationalTemplate,
+};
+pub use decompose::{
+    run_structural_decomposition_core, DecompositionConfig, DecompositionResult,
 };

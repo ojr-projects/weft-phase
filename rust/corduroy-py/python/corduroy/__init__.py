@@ -15,6 +15,7 @@ from corduroy._core import (
     proj_gls_batch_rs,
     run_a1_from_matched_rs,
     run_mapfree_scan_rs,
+    run_structural_decomposition_json_rs,
     run_translational_scan_json_rs,
 )
 
@@ -33,6 +34,8 @@ __all__ = [
     "run_a1_from_matched_rs",
     "run_mapfree_scan",
     "run_mapfree_scan_rs",
+    "run_structural_decomposition",
+    "run_structural_decomposition_json_rs",
     "run_translational_scan",
     "run_translational_scan_json_rs",
 ]
@@ -179,3 +182,91 @@ class TranslationalIndex:
             seed=seed,
         )
         return json.loads(raw_js)
+
+    def decompose(
+        self,
+        events_by_c: dict[str, np.ndarray],
+        strands_by_c: dict[str, np.ndarray] | None = None,
+        groups_by_c: dict[str, np.ndarray] | None = None,
+        mask_radius: int = 6,
+        thin_bp: int = 200,
+        max_events: int | None = None,
+        k_twins: int = 8,
+        d_min: int = 600,
+        d_max: int = 2000,
+        n_perm: int = 300,
+        n_perm_spatial: int = 300,
+        seed: int = 42,
+    ) -> dict:
+        """Run map-free null-calibrated structural decomposition across pooled A1 & Q1-Q4."""
+        str_norm = (
+            {c: np.asarray(v, dtype=np.int8) for c, v in strands_by_c.items()}
+            if strands_by_c is not None
+            else None
+        )
+        grp_norm = (
+            {c: np.asarray(v, dtype=np.int32) for c, v in groups_by_c.items()}
+            if groups_by_c is not None
+            else None
+        )
+        raw_js = self._inner.decompose_json(
+            events_by_c={c: np.asarray(v, dtype=np.int64) for c, v in events_by_c.items()},
+            strands_by_c=str_norm,
+            groups_by_c=grp_norm,
+            mask_radius=mask_radius,
+            thin_bp=thin_bp,
+            max_events=max_events,
+            k_twins=k_twins,
+            d_min=d_min,
+            d_max=d_max,
+            n_perm=n_perm,
+            n_perm_spatial=n_perm_spatial,
+            seed=seed,
+        )
+        return json.loads(raw_js)
+
+
+def run_structural_decomposition(
+    seqs: dict[str, str],
+    events_by_c: dict[str, np.ndarray],
+    win501_ok: dict[str, np.ndarray],
+    strands_by_c: dict[str, np.ndarray] | None = None,
+    groups_by_c: dict[str, np.ndarray] | None = None,
+    mask_radius: int = 6,
+    thin_bp: int = 200,
+    max_events: int | None = None,
+    k_twins: int = 8,
+    d_min: int = 600,
+    d_max: int = 2000,
+    n_perm: int = 300,
+    n_perm_spatial: int = 300,
+    seed: int = 42,
+) -> dict:
+    """Single-call structural decomposition of pooled Corduroy signals."""
+    str_norm = (
+        {c: np.asarray(v, dtype=np.int8) for c, v in strands_by_c.items()}
+        if strands_by_c is not None
+        else None
+    )
+    grp_norm = (
+        {c: np.asarray(v, dtype=np.int32) for c, v in groups_by_c.items()}
+        if groups_by_c is not None
+        else None
+    )
+    raw_js = run_structural_decomposition_json_rs(
+        seqs=seqs,
+        events_by_c={c: np.asarray(v, dtype=np.int64) for c, v in events_by_c.items()},
+        win501_ok={c: np.asarray(v, dtype=bool) for c, v in win501_ok.items()},
+        strands_by_c=str_norm,
+        groups_by_c=grp_norm,
+        mask_radius=mask_radius,
+        thin_bp=thin_bp,
+        max_events=max_events,
+        k_twins=k_twins,
+        d_min=d_min,
+        d_max=d_max,
+        n_perm=n_perm,
+        n_perm_spatial=n_perm_spatial,
+        seed=seed,
+    )
+    return json.loads(raw_js)
