@@ -395,16 +395,29 @@
 
 ## Entry 18b — Pass 20b Aborted `VAL_DEV` Staging Disclosure, Re-Seal, `greedy_thin_sorted` Fix & Synthetic Test (`2026-12-14`)
 
-- **Unlock & Immediate Abort Disclosure (Zero Held-Out Exposure):**
+- **Unlock & Immediate Abort Disclosure (`Steer 75a`):**
   - Following O.J.R. authorization at `f6dffa3f5b27e45ce29aa63fd55c1824babc0507`, committed single-file unlock `splits/CORDUROY_DEV_LOCK.json` at `16b236e1b8e6f498da4ff1fbf7f424fbe8f5a1a9` (`vault_final_sealed: true`).
-  - Executed [`investigations/stage_corduroy_split_assets.py`](investigations/stage_corduroy_split_assets.py) `--split VAL_DEV` at `23:07:39 UTC`. It passed the Steer 68 lock/provenance check (`caller_sha256 = a1518ad3343ca78f25ce0ce8574ac0b38424bddc48c5ef2680fb58681015dd12`), downloaded raw `GSE36979_mnase_mids_combined_147.wig.gz` (`160.8 MB`), parsed `hg18` chroms, and crashed at line `154` with `TypeError: greedy_thin_positions() got an unexpected keyword argument 'd_min'`.
-  - **Zero held-out assets or endpoint results were created:** neither `human_gse36979_mnase_valdev_dyads.tsv.gz` nor `proseq_gse89230_val_dev.npz` was written, and `corduroy_valdev_runner.py --split VAL_DEV` was never invoked (`0` endpoints evaluated).
+  - Executed [`investigations/stage_corduroy_split_assets.py`](investigations/stage_corduroy_split_assets.py) `--split VAL_DEV` at `23:07:39 UTC`. Before crashing at line `154` (`TypeError: greedy_thin_positions() got an unexpected keyword argument 'd_min'`), the script read held-out `VAL_DEV` sequences, masks, three sets of event caches (`SBS17b`, `PFV`, `UV_CPD`), and parsed the `hg18` `VAL_DEV` MNase signal into memory; nothing was computed, summarised, or written.
+  - Neither `human_gse36979_mnase_valdev_dyads.tsv.gz` nor `proseq_gse89230_val_dev.npz` was written, and `corduroy_valdev_runner.py --split VAL_DEV` was never invoked (`0` endpoints evaluated).
   - Full stdout+stderr of the aborted run is preserved at [`investigations/structural_decomposition/results/logs/corduroy_valdev_stage_aborted_20261214.log`](investigations/structural_decomposition/results/logs/corduroy_valdev_stage_aborted_20261214.log).
 - **Re-Seal, Minimal Staging Fix & Synthetic Unit Test:**
   - Re-sealed `splits/CORDUROY_DEV_LOCK.json` (`mode: DEV_ONLY`, `val_dev_sealed: true`, `vault_final_sealed: true`, both authorized commits `null`).
   - Fixed `investigations/stage_corduroy_split_assets.py`: imported `greedy_thin_sorted` from `pilot/dsp_core.py` (replacing `weft_phase.dsp.greedy_thin_positions`), updated calls at lines `154` and `179`, and added `proc.stdout.close()` before `proc.wait()` to eliminate `ResourceWarning` on `Popen` pipe.
   - Added [`tests/test_stage_assets.py`](tests/test_stage_assets.py) testing `stage_mnase_for_split` end-to-end on a synthetic `fixedStep` `.wig.gz` (confirming `VAULT_FINAL` `chr2` & `VAL_DEV` `chr4` are ignored and `chr1` colliding peaks thin cleanly by score).
   - Zero edits to `rust/`, `_core.cpython-312-x86_64-linux-gnu.so` (`68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`), `corduroy_guard.py`, `corduroy_valdev_runner.py`, `data_loaders.py`, or `tests/test_corduroy_lock.py`.
+
+---
+
+## Entry 18c — Pass 20c `DEV` Staging Parity, `D_min_bp` Fix & Split-Lock Commit Governance (`Steers 74–75`, 2026-12-14)
+
+- **MNase Staging Bug Root Cause & Exact Row-for-Row Parity (`Steer 74 a,b`):**
+  - Re-staging `DEV` into temporary scratch using the `b427ff1` code failed as predicted (`investigations/structural_decomposition/results/verify_stage_dev_parity.json` -> `pre_fix`): `GSE36979` MNase produced `1,016,973` rows vs `876,926` in `data/staged/human_gse36979_mnase_dev_dyads.tsv.gz` (`only_ref = 21,985`, `only_cand = 162,032`), while `GSE89230` `PRO-seq` reproduced `132/132` arrays identically.
+  - Updated [`investigations/stage_corduroy_split_assets.py`](investigations/stage_corduroy_split_assets.py) `stage_mnase_for_split` to read `D_min_bp` (`= 200`) dynamically from `results/cp0_g03_dyads_acf.json` (`cp0["human_GSE296340"]["spatial_acf"]["D_min_bp"]`) rather than literal `147`, and removed the two extra `np.argsort(pa)` lines so score-tie ordering matches `pilot/cp0_g03_dyads_and_acf.py:789–808` verbatim. Updated [`tests/test_stage_assets.py`](tests/test_stage_assets.py) to verify `D_min_bp = 200` thinning on synthetic peaks (`160 bp` separation dropped).
+  - Re-running [`investigations/structural_decomposition/verify_stage_dev_parity.py`](investigations/structural_decomposition/verify_stage_dev_parity.py) `--tag post_fix` in temporary scratch achieved **100% exact parity**: `876,926 == 876,926` MNase rows in identical order (`only_ref = 0, only_cand = 0`, exact decompressed SHA256 `c52df9a6c6589c613ba9c349f90992f5298721130829356a3a560e43b5aff16d`) AND `132/132` exact `PRO-seq` arrays.
+- **First-Time `VAL_DEV` Execution Branches (`Steer 74c`) & Chemical/MNase File Verification (`Steer 74d`):**
+  - Pre-existing `VAL_DEV` caches on disk (`hg38_val_dev_masks.npz`, `track1_val_dev_win147.npz`, `track2_PFV_*_val_dev.npz`, `track4_UV_CPD_*_val_dev.npz`, `human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz`) skip raw staging on both `DEV` and `VAL_DEV`. Only two branches execute for the first time on `VAL_DEV`: `stage_mnase_for_split` and `stage_proseq_for_split` (plus `_split_chroms_tuple("VAL_DEV")` & `dy_tag = "valdev"` in `corduroy_valdev_runner.py`), both now verified end-to-end on `DEV` via `verify_stage_dev_parity.py` and `test_stage_assets.py`.
+  - Confirmed in code: `DEV` benchmark (`corduroy_valdev_runner.py:472–479`) and Pass 18 biology (`run_pass18_biology_dev.py:488–489`) read `data/staged/human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz` (`cp0_g03_dyads_and_acf.py` + `cp1_g1a` `-1 bp` shift: `hg38`, `umap/rmsk/TRF`, whole-147bp valid, `rep1+rep2` pooled median, `D_min = 200 bp`) and `human_gse36979_mnase_dev_dyads.tsv.gz` (`cp0_g03_dyads_and_acf.py:739–815`, `D_min = 200 bp`); `human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz` (4 Dec, `627,865` dyads) was built by `pilot/audit2_stage_valdev.py` using the identical procedure (`results/audit2_valdev_dyads_qc.json`).
+- **Standing Split-Lock Governance Rule (`Steer 75b`):** **No commit other than the single lock commit may be made while a held-out split (`VAL_DEV` or `VAULT_FINAL`) is unlocked.**
 
 
 

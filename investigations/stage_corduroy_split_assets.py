@@ -142,7 +142,8 @@ def stage_mnase_for_split(
     proc.stdout.close()
     proc.wait()
 
-    d_min = 147
+    cp0_acf_path = REPO_ROOT / "results" / "cp0_g03_dyads_acf.json"
+    d_min = int(json.loads(cp0_acf_path.read_text(encoding="utf-8"))["human_GSE296340"]["spatial_acf"]["D_min_bp"])
     mn_raw38: dict[str, tuple[list[int], list[float]]] = {c: ([], []) for c in target_chroms}
     for c18, bins in mn_bins18.items():
         if is_vault_final("human", c18) or c18 not in target_set or not bins:
@@ -150,8 +151,6 @@ def stage_mnase_for_split(
         vals = list(bins.values())
         pa = np.array([v[0] for v in vals], dtype=np.int64)
         sa = np.array([v[1] for v in vals], dtype=np.float64)
-        order = np.argsort(pa)
-        pa, sa = pa[order], sa[order]
         acc = greedy_thin_sorted(pa, sa, d_min=d_min)
         for p18, sc in zip(pa[acc], sa[acc]):
             lv = lo18.convert_coordinate(c18, int(p18))
@@ -175,8 +174,6 @@ def stage_mnase_for_split(
                 continue
             pa = np.array(pl, dtype=np.int64)
             sa = np.array(sl, dtype=np.float64)
-            order = np.argsort(pa)
-            pa, sa = pa[order], sa[order]
             acc = greedy_thin_sorted(pa, sa, d_min=d_min)
             tot_mn += int(acc.size)
             for p_v, s_v in zip(pa[acc], sa[acc]):

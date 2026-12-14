@@ -33,8 +33,9 @@ class TestStageAssets(unittest.TestCase):
             wig_gz = raw_dir / "GSE36979_mnase_mids_combined_147.wig.gz"
 
             # fixedStep wig mixing VAULT_FINAL (chr2), VAL_DEV (chr4), and DEV (chr1):
-            # On chr1: two colliding peaks < 147 bp apart (pos0=499 score 5.0 vs pos0=549 score 9.0)
-            # and one distant peak >= 147 bp away (pos0=799 score 4.0).
+            # On chr1: pos0=499 (score 5.0) & pos0=549 (score 9.0) collide < 147 bp;
+            # pos0=709 (score 6.0) is 160 bp from 549 (collides under D_min_bp=200 from CP0, not 147);
+            # pos0=799 (score 4.0) is 250 bp from 549 (>= 200 bp, retained).
             lines = [
                 "fixedStep chrom=chr2 start=500 step=1",
                 "9.5",
@@ -44,6 +45,8 @@ class TestStageAssets(unittest.TestCase):
                 "5.0",
                 "fixedStep chrom=chr1 start=550 step=1",
                 "9.0",
+                "fixedStep chrom=chr1 start=710 step=1",
+                "6.0",
                 "fixedStep chrom=chr1 start=800 step=1",
                 "4.0",
             ]
