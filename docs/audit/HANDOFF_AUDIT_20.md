@@ -48,3 +48,9 @@ AUDIT (Pass 20 — Steers 68-72 Resolution & Frozen VAL_DEV Runner, commit 49118
 Verify: (1) Steer 68 ancestor/single-lockfile-diff + tracked-caller guard & default-path tests (python -O -m unittest tests/test_corduroy_lock.py -v -> 3/3), (2) Steer 69(a-d) pre- vs post-fix 200-rep donor twin-nulls/uniform null in results/pass20_steers69_71_dev.json & falsifiable global tau^2_DL in results/corduroy_endpoints_dev_benchmark.json, (3) Steer 70-71 frozen runner & PRO-seq TxCtrl DEV verification in corduroy_endpoints_dev_benchmark.json, and (4) Steer 72 wording & Panel B1 plot unification.
 Record your Pass 20 verdict and VAL_DEV unlock readiness for commit 49118f5 in docs/audit/AUDIT_LOG.md; splits/CORDUROY_DEV_LOCK.json remains sealed (0 VAL_DEV/VAULT_FINAL reads).
 ```
+
+---
+
+## 5. Post-Audit `Steer 73(e,g)` Clarifications (Folded in Pre-Unlock Doc Commit)
+- **Donor twin-null framing (`Steer 73e`):** Both the earlier donor shuffle (`19/200 = 0.0950` on `SBS17b`, at — not outside — the two-sided 99% bound `[0.015, 0.095]`) and the `10-kb` block sign-flip (`10/200` on `SBS17b`, `17/200` on `SBS7a`, `27/400 = 0.0675` pooled) lie within two-sided 99% binomial bounds.
+- **Lock test case 3 (`Steer 73g`):** The `"dirty tracked caller"` test case in `tests/test_corduroy_lock.py` is refused by the clean-tree check (`_verify_git_unlock`) before reaching `_verify_caller_script`.
