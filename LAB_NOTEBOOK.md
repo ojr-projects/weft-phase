@@ -391,5 +391,20 @@
   - **Lock test nuance (`Steer 73g`):** In `tests/test_corduroy_lock.py`, `test_default_path_git_unlock_and_caller_enforcement` failure case 3 (`"dirty tracked caller"`) is refused by the clean-tree check (`git status --porcelain --untracked-files=no`) inside `_verify_git_unlock` rather than reaching `_verify_caller_script`.
   - **Compiled Extension SHA256 (`Run Condition 2`, `Steer 73b`):** `rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so` = `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1` (verified pre-unlock alongside `git diff --stat 49118f5 HEAD -- rust investigations tests splits` empty).
 
+---
+
+## Entry 18b — Pass 20b Aborted `VAL_DEV` Staging Disclosure, Re-Seal, `greedy_thin_sorted` Fix & Synthetic Test (`2026-12-14`)
+
+- **Unlock & Immediate Abort Disclosure (Zero Held-Out Exposure):**
+  - Following O.J.R. authorization at `f6dffa3f5b27e45ce29aa63fd55c1824babc0507`, committed single-file unlock `splits/CORDUROY_DEV_LOCK.json` at `16b236e1b8e6f498da4ff1fbf7f424fbe8f5a1a9` (`vault_final_sealed: true`).
+  - Executed [`investigations/stage_corduroy_split_assets.py`](investigations/stage_corduroy_split_assets.py) `--split VAL_DEV` at `23:07:39 UTC`. It passed the Steer 68 lock/provenance check (`caller_sha256 = a1518ad3343ca78f25ce0ce8574ac0b38424bddc48c5ef2680fb58681015dd12`), downloaded raw `GSE36979_mnase_mids_combined_147.wig.gz` (`160.8 MB`), parsed `hg18` chroms, and crashed at line `154` with `TypeError: greedy_thin_positions() got an unexpected keyword argument 'd_min'`.
+  - **Zero held-out assets or endpoint results were created:** neither `human_gse36979_mnase_valdev_dyads.tsv.gz` nor `proseq_gse89230_val_dev.npz` was written, and `corduroy_valdev_runner.py --split VAL_DEV` was never invoked (`0` endpoints evaluated).
+  - Full stdout+stderr of the aborted run is preserved at [`investigations/structural_decomposition/results/logs/corduroy_valdev_stage_aborted_20261214.log`](investigations/structural_decomposition/results/logs/corduroy_valdev_stage_aborted_20261214.log).
+- **Re-Seal, Minimal Staging Fix & Synthetic Unit Test:**
+  - Re-sealed `splits/CORDUROY_DEV_LOCK.json` (`mode: DEV_ONLY`, `val_dev_sealed: true`, `vault_final_sealed: true`, both authorized commits `null`).
+  - Fixed `investigations/stage_corduroy_split_assets.py`: imported `greedy_thin_sorted` from `pilot/dsp_core.py` (replacing `weft_phase.dsp.greedy_thin_positions`), updated calls at lines `154` and `179`, and added `proc.stdout.close()` before `proc.wait()` to eliminate `ResourceWarning` on `Popen` pipe.
+  - Added [`tests/test_stage_assets.py`](tests/test_stage_assets.py) testing `stage_mnase_for_split` end-to-end on a synthetic `fixedStep` `.wig.gz` (confirming `VAULT_FINAL` `chr2` & `VAL_DEV` `chr4` are ignored and `chr1` colliding peaks thin cleanly by score).
+  - Zero edits to `rust/`, `_core.cpython-312-x86_64-linux-gnu.so` (`68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`), `corduroy_guard.py`, `corduroy_valdev_runner.py`, `data_loaders.py`, or `tests/test_corduroy_lock.py`.
+
 
 

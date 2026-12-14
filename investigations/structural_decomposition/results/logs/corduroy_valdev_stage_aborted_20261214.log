@@ -1,0 +1,13 @@
+[stage_corduroy_split_assets] Authorized split=VAL_DEV (6 chroms)
+  Provenance: {"split": "VAL_DEV", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "b966f204cd7b00fe04f40f16ad8775416a1a79a8fb4677da20bdd999cc0954e7", "head_sha": "16b236e1b8e6f498da4ff1fbf7f424fbe8f5a1a9", "authorized_commit": "f6dffa3f5b27e45ce29aa63fd55c1824babc0507", "caller_relpath": "investigations/stage_corduroy_split_assets.py", "caller_sha256": "a1518ad3343ca78f25ce0ce8574ac0b38424bddc48c5ef2680fb58681015dd12"}
+  Downloaded GSE36979_mnase_mids_combined_147.wig.gz (160.8 MB)
+Traceback (most recent call last):
+  File "/home/oliver/code/weft-phase/investigations/stage_corduroy_split_assets.py", line 394, in <module>
+    main()
+  File "/home/oliver/code/weft-phase/investigations/stage_corduroy_split_assets.py", line 372, in main
+    mnase_tsv = stage_mnase_for_split(args.split, target_chroms, hg38_seqs, win147_ok)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/oliver/code/weft-phase/investigations/stage_corduroy_split_assets.py", line 154, in stage_mnase_for_split
+    acc = greedy_thin_positions(pa, sa, d_min=d_min)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: greedy_thin_positions() got an unexpected keyword argument 'd_min'

@@ -36,7 +36,7 @@ from data_loaders import (
     load_track4_uv_arm,
 )
 from investigations.corduroy_guard import enforce_corduroy_split_lock
-from weft_phase.dsp import greedy_thin_positions
+from pilot.dsp_core import greedy_thin_sorted
 
 DATA_DIR = REPO_ROOT / "data"
 STAGED_DIR = DATA_DIR / "staged"
@@ -139,6 +139,7 @@ def stage_mnase_for_split(
                 if cur is None or val > cur[1]:
                     mn_bins18[cur_c][b] = (cur_pos - 1, val)
         cur_pos += cur_step
+    proc.stdout.close()
     proc.wait()
 
     d_min = 147
@@ -151,7 +152,7 @@ def stage_mnase_for_split(
         sa = np.array([v[1] for v in vals], dtype=np.float64)
         order = np.argsort(pa)
         pa, sa = pa[order], sa[order]
-        acc = greedy_thin_positions(pa, sa, d_min=d_min)
+        acc = greedy_thin_sorted(pa, sa, d_min=d_min)
         for p18, sc in zip(pa[acc], sa[acc]):
             lv = lo18.convert_coordinate(c18, int(p18))
             if not lv or len(lv) != 1:
@@ -176,7 +177,7 @@ def stage_mnase_for_split(
             sa = np.array(sl, dtype=np.float64)
             order = np.argsort(pa)
             pa, sa = pa[order], sa[order]
-            acc = greedy_thin_positions(pa, sa, d_min=d_min)
+            acc = greedy_thin_sorted(pa, sa, d_min=d_min)
             tot_mn += int(acc.size)
             for p_v, s_v in zip(pa[acc], sa[acc]):
                 fh.write(f"{c}\t{int(p_v)}\t{float(s_v):.4f}\n")
