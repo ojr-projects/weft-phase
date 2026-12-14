@@ -98,7 +98,9 @@ def load_hg38_split_and_masks(split: str = "DEV") -> tuple[dict[str, str], dict[
 
     mask_cache = CACHE_DIR / f"hg38_{split.lower()}_masks.npz"
     if mask_cache.exists():
-        z = np.load(mask_cache)
+        from investigations.corduroy_guard import guarded_np_load
+
+        z = guarded_np_load(mask_cache, split)
         base_ok = {c: z[f"base_{c}"] for c in sorted(target)}
         win_ok = {c: z[f"win_{c}"] for c in sorted(target)}
         return seqs, base_ok, win_ok
@@ -395,7 +397,9 @@ def load_track1_somatic(
     cache_path = CACHE_DIR / f"track1_{split.lower()}_win147.npz"
 
     if cache_path.exists():
-        z = np.load(cache_path)
+        from investigations.corduroy_guard import guarded_np_load
+
+        z = guarded_np_load(cache_path, split)
         out: dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray]]] = {}
         for a in TRACK1_ARMS:
             p_d, d_d = {}, {}
@@ -575,7 +579,9 @@ def load_track2_arm(
     target = split_chroms(split)
     allow_vd = (split == "VAL_DEV")
     if cache_path.exists():
-        z = np.load(cache_path)
+        from investigations.corduroy_guard import guarded_np_load
+
+        z = guarded_np_load(cache_path, split)
         return {c: z[c] for c in sorted(target)}, is_half, match_mode
 
     raw_by_c: dict[str, set[int]] = {c: set() for c in target}
@@ -774,7 +780,9 @@ def load_cfdna_ih02_split(
     target = split_chroms(split)
     cache_path = CACHE_DIR / f"cfdna_ih02_{split.lower()}.npz"
     if cache_path.exists():
-        z = np.load(cache_path)
+        from investigations.corduroy_guard import guarded_np_load
+
+        z = guarded_np_load(cache_path, split)
         return (
             {c: z[f"short_{c}"] for c in sorted(target)},
             {c: z[f"mono_{c}"] for c in sorted(target)},
@@ -840,7 +848,9 @@ def load_1000g_germline_split(
         "Common_AF5pct_nonCpG", "Common_AF5pct_CpG",
     )
     if cache_path.exists():
-        z = np.load(cache_path)
+        from investigations.corduroy_guard import guarded_np_load
+
+        z = guarded_np_load(cache_path, split)
         return {b: {c: z[f"{b}__{c}"] for c in sorted(target)} for b in buckets}
 
     vcf_path = GERMLINE_DIR / f"1000g_30x_{chrom_pick}.annotated.vcf.gz"
@@ -927,7 +937,9 @@ def load_track4_uv_arm(
     target = split_chroms(split)
     cache_path = CACHE_DIR / f"track4_{arm_name}_{split.lower()}.npz"
     if cache_path.exists():
-        z = np.load(cache_path)
+        from investigations.corduroy_guard import guarded_np_load
+
+        z = guarded_np_load(cache_path, split)
         return {c: z[c] for c in sorted(target)}, is_half
 
     if fast_lo is None:

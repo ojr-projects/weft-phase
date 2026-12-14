@@ -2050,7 +2050,7 @@ pub fn run_structural_decomposition_core(
         });
     }
 
-    // Optional donor / group heterogeneity summary (Steer 57d: block-respecting cluster permutations)
+    // Optional donor / group heterogeneity summary (Steer 69b: in-place 10-kb block-level Rademacher sign-flips)
     let donor_summary = if groups_by_c.is_some() {
         let mut by_g_clust: BTreeMap<i32, BTreeMap<usize, (f64, f64)>> = BTreeMap::new();
         let mut tot_g_sum = 0.0_f64;
@@ -2070,23 +2070,28 @@ pub fn run_structural_decomposition_core(
             let gd = by_g_clust.len();
             let g_mu = tot_g_sum / tot_g_eff;
             let mut g_sums: Vec<(f64, f64)> = Vec::with_capacity(gd);
-            let mut all_clusters: Vec<(f64, f64)> = Vec::new();
-            let mut n_clust_per_donor: Vec<usize> = Vec::with_capacity(gd);
+            let mut block_map: BTreeMap<usize, usize> = BTreeMap::new();
+            let mut donor_cells: Vec<(f64, Vec<(usize, f64)>)> = Vec::with_capacity(gd);
+            let mut c_cnt = 0usize;
             let mut tot_c_var_num = 0.0_f64;
             for bmap in by_g_clust.values() {
                 let mut gs = 0.0_f64;
                 let mut gn = 0.0_f64;
-                n_clust_per_donor.push(bmap.len());
-                for &(csum, cn) in bmap.values() {
+                let mut cells: Vec<(usize, f64)> = Vec::with_capacity(bmap.len());
+                for (&blk_id, &(csum, cn)) in bmap {
                     gs += csum;
                     gn += cn;
                     let dc = csum - cn * g_mu;
-                    all_clusters.push((dc, cn));
+                    let next_idx = block_map.len();
+                    let b_idx = *block_map.entry(blk_id).or_insert(next_idx);
+                    cells.push((b_idx, dc));
+                    c_cnt += 1;
                     tot_c_var_num += (dc * dc) / cn.max(1e-6);
                 }
                 g_sums.push((gs, gn));
+                donor_cells.push((gn, cells));
             }
-            let c_cnt = all_clusters.len();
+            let n_uniq_blk = block_map.len().max(1);
             let c_var = (tot_c_var_num / (c_cnt.max(1) as f64)).max(1e-18);
             let mut q_g = 0.0_f64;
             for &(s, ng) in &g_sums {
@@ -2105,24 +2110,28 @@ pub fn run_structural_decomposition_core(
             let ge_g: usize = (0..n_pd)
                 .into_par_iter()
                 .map(|pi| {
-                    let mut rng = ChaCha8Rng::seed_from_u64(cfg.seed.wrapping_add(777) ^ ((pi as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)));
-                    let mut idx: Vec<usize> = (0..c_cnt).collect();
-                    for i in (1..c_cnt).rev() {
-                        let j = rng.gen_range(0..=i);
-                        idx.swap(i, j);
+                    let mut rng = ChaCha8Rng::seed_from_u64(
+                        cfg.seed.wrapping_add(777) ^ ((pi as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)),
+                    );
+                    let mut signs = Vec::with_capacity(n_uniq_blk);
+                    for _ in 0..n_uniq_blk {
+                        signs.push(if rng.gen::<bool>() { 1.0_f64 } else { -1.0_f64 });
                     }
-                    let mut pq = 0.0_f64;
-                    let mut cur = 0usize;
-                    for &nc in &n_clust_per_donor {
+                    let mut donor_ps = Vec::with_capacity(gd);
+                    let mut tot_ps = 0.0_f64;
+                    for (gn, cells) in &donor_cells {
                         let mut ps = 0.0_f64;
-                        let mut pn = 0.0_f64;
-                        for &ci_u in &idx[cur..cur + nc] {
-                            ps += all_clusters[ci_u].0;
-                            pn += all_clusters[ci_u].1;
+                        for &(b_idx, dc) in cells {
+                            ps += signs[b_idx] * dc;
                         }
-                        cur += nc;
-                        let d = ps / pn.max(1e-6);
-                        pq += (pn / c_var) * d * d;
+                        tot_ps += ps;
+                        donor_ps.push((ps, *gn));
+                    }
+                    let g_mu_p = tot_ps / tot_g_eff.max(1e-12);
+                    let mut pq = 0.0_f64;
+                    for (ps, gn) in donor_ps {
+                        let d = ps / gn.max(1e-6) - g_mu_p;
+                        pq += (gn / c_var) * d * d;
                     }
                     usize::from(pq >= q_g - 1e-12)
                 })

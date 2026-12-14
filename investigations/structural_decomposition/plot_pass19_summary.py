@@ -312,40 +312,45 @@ def make_biology_figure(q_cal: dict, b18: dict, s2c: dict, l3_ref: dict) -> Path
     # -------------------------------------------------------------------------
     # Panel B: SBS17b Density Recurrence + Exposure Quartiles (N + DL tau^2 + I^2)
     # -------------------------------------------------------------------------
-    sub_b = outer[0, 1].subgridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.30)
+    sub_b = outer[0, 1].subgridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.35)
     ax_bl = fig.add_subplot(sub_b[0, 0])
     ax_br = fig.add_subplot(sub_b[0, 1])
 
-    def _tiers3(arm: str) -> list[dict]:
-        by_t = {r["tier"]: r for r in b18["sbs17b_analysis"]["tier_bootstraps_and_trend"][arm]["tiers"]}
-        return [by_t[t] for t in ("d1", "d2_3", "d4_10")]
-
-    xt = np.arange(3)
-    for nm, arm_k, col, mk in [
-        ("SBS17b", "SBS17b", "#D55E00", "o-"),
-        ("Chem Dyads", "GSE296340_Chem", "#0072B2", "s-"),
-        ("SBS5 (reference)", "SBS5", "#666666", "^--"),
-    ]:
-        tr = _tiers3(arm_k)
-        ym = np.array([r["rot_mean"] for r in tr])
-        lo = ym - np.array([r["ci95_c_rot"][0] for r in tr])
-        hi = np.array([r["ci95_c_rot"][1] for r in tr]) - ym
-        ax_bl.errorbar(xt, ym, yerr=[lo, hi], fmt=mk, color=col, linewidth=2.0, capsize=4, label=nm)
     s64c = s2c["steer64_sbs17b"]["steer64c_slope_diff_5mb_boot"]
     d41 = s64c["diff_d4_10_minus_d1"]
+    s17_dl = s64c["SBS17b_d4_10_minus_d1"]
+    chm_dl = s64c["Chem_d4_10_minus_d1"]
     p64a = s2c["steer64_sbs17b"]["paired_within_donor_dense_vs_singleton"]["across_donor_d1kb_ge4"]
+
+    xt = np.arange(3)
+    ym_s17 = np.array(s64c["SBS17b_tier_means"], dtype=np.float64)
+    ym_chm = np.array(s64c["Chem_tier_means"], dtype=np.float64)
+    ax_bl.plot(
+        xt, ym_s17, "o-", color="#D55E00", linewidth=2.1, markersize=6.5,
+        label=f"SBS17b (+{s17_dl['obs']:.3f} [{s17_dl['ci95'][0]:.3f},{s17_dl['ci95'][1]:.3f}])",
+    )
+    ax_bl.plot(
+        xt, ym_chm, "s-", color="#0072B2", linewidth=2.1, markersize=6.0,
+        label=f"Chem (+{chm_dl['obs']:.3f} [{chm_dl['ci95'][0]:.3f},{chm_dl['ci95'][1]:.3f}])",
+    )
+    for xi, yv, nv in zip(xt, ym_s17, s64c["SBS17b_tier_events"]):
+        ax_bl.text(xi, yv - 0.032, f"{yv:.3f}\n(n={nv:,})", ha="center", va="top", fontsize=6.7, color="#B04800")
+    for xi, yv, nv in zip(xt, ym_chm, s64c["Chem_tier_events"]):
+        ax_bl.text(xi, yv + 0.025, f"{yv:.3f}\n(n={nv:,})", ha="center", va="bottom", fontsize=6.7, color="#005587")
+
     ax_bl.set_xticks(xt)
     ax_bl.set_xticklabels(["d=1", "d=2-3", "d=4-10"], fontsize=8.3)
-    ax_bl.set_ylabel("Rotational amplitude C-hat (95% block CI)", fontsize=8.5)
-    ax_bl.set_ylim(0.0, 1.25)
+    ax_bl.set_xlim(-0.35, 2.35)
+    ax_bl.set_ylabel("Projected rotational amplitude (C-hat)", fontsize=8.5)
+    ax_bl.set_ylim(0.50, 1.36)
     ax_bl.set_xlabel(
-        f"5-Mb boot diff (d4-10 vs d1): +{d41['obs']:.3f} [+{d41['ci95'][0]:.3f},+{d41['ci95'][1]:.3f}], P={d41['p_boot_2s']:.3f}\n"
+        f"5-Mb boot diff (d4-10 vs d1): +{d41['obs']:.3f} [+{d41['ci95'][0]:.3f},+{d41['ci95'][1]:.3f}], P={d41['p_boot_2s']:.4f}\n"
         f"Across-donor paired (n={p64a['n_donors']}, {p64a['n_pos']}+/{p64a['n_neg']}-): P={p64a['p_perm_9999']:.4f}",
         fontsize=7.3,
         labelpad=5,
     )
-    ax_bl.set_title("B1. Across-Donor Density Tiers", fontsize=9.8, pad=6)
-    ax_bl.legend(loc="center left", frameon=True, facecolor="white", edgecolor="#DDDDDD", fontsize=7.5)
+    ax_bl.set_title("B1. Density Tiers (Pass 19)", fontsize=9.5, pad=6)
+    ax_bl.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#DDDDDD", fontsize=6.9)
 
     # B2: Quartiles Q1-Q4 showing N, I^2, AND DL tau^2 + 95% CI
     fq = s2c["steer64_sbs17b"]["exposure_quartiles_tau2_and_equal_n"]["full_quartiles"]
