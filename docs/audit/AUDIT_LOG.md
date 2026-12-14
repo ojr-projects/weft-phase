@@ -1649,3 +1649,173 @@ The parity is good. The problems are in what the numbers are said to mean.
 - Open steers: 43, 44, 45, 46 `[BLOCKING]`; 47, 48, 49 `[WORDING]`.
 - `VAL_DEV` and `VAULT_FINAL` remain spent. Track 6's use of vault chromosomes for new donors is to be recorded under Steer 43(e).
 - Next pass: verify Steers 43–49 against the revised `draft.md`, `LAB_NOTEBOOK.md`, `AUDIT_STATE.md` and the re-tabulation script.
+
+---
+
+## Pass 17 — `Corduroy` Stage 1–2B `DEV` freeze (`AUDIT 1`), commit `6e2e213` / handoff `c999148` (2026-12-14)
+
+**Verdict.** **Not cleared to draft the `VAL_DEV` pre-registration.** The split discipline holds: I found no read of `VAL_DEV` or `VAULT_FINAL` by any Stage 2 or Stage 2B script, and the three new dataset caches contain `DEV` chromosomes only. The engineering is careful and the numbers in the handoff match the committed JSONs. The problems are statistical. (i) The gates the handoff asks me to sign off (`Q1` floor, `Q4` R² gate, the cancellation rule) are either not what the code does, fail the builder's own oracles, or sit a few percent away from the negative controls they are meant to exclude. (ii) The Stage 2B null is 50 replicates at one *N*, one mask and uniform positions; one statistic is broken, not "slightly hot". (iii) Four of the five biology candidates fail a control that is already in the committed JSONs, and the fifth is half unsupported. Nine `[BLOCKING]` steers (50–58) and one `[WORDING]` steer (59) follow. Everything needed to close them is `DEV`-only work.
+
+### Scope declaration
+
+- Run by Claude Fable 5.2 in the auditor role. Audited commit `6e2e213` (Stage 1 `c257ff1`, Stage 2 `5a14c01`, Stage 2B `6e2e213`); handoff at `c999148`. Working tree matched `HEAD` for every audited path.
+- Read in full: `docs/audit/HANDOFF_AUDIT_CORDUROY_DEV.md`; `AUDIT_STATE.md`; `LAB_NOTEBOOK.md` Entries 14–15; both `REPORT.md` files; `rust/corduroy-core/src/translational.rs`; `rust/corduroy-core/src/decompose.rs`; `investigations/translational_positioning/run_stage2_dev.py`; `investigations/structural_decomposition/run_stage2b_dev.py` and `stage_extra_dev_datasets.py`; `rust/corduroy-core/tests/decompose_tests.rs`; `tests/test_corduroy_decompose.py`; `results/stage2b_dev.log`; `splits/human_chrom_splits.tsv`; my Pass 15 entry.
+- Read by script (every null, arm, oracle, tier, contrast and candidate block): `stage2_dev_results.json`; `stage2b_dev_results.json`.
+- Read in part: `investigations/k_twins_power/data_loaders.py` (`split_chroms`, `load_hg38_split_and_masks`, `FastChainLiftOverSplit.__init__`, `load_track1_somatic`, `load_cfdna_ih02_split`, call sites of `_filter_lift_thin`); `rust/corduroy-py/python/corduroy/__init__.py` (`decompose` signature); the two plotting scripts (grep for literals only).
+- Viewed: all three Stipulation-S1 plots.
+- Read-only inspection I ran (scripts kept in the session scratchpad, not committed): two JSON tabulation scripts; key listing of the three `stage2b_dev_cache/*.npz` files; `stat` of the `*_val_dev*` caches and of the stray `EE86275…tbi`; `grep` for `NON_IDENTIFIABLE`.
+- Not read: Stage 1 modules (`constants.rs`, `dsp.rs`, `templates.rs`, `matching.rs`, `scan.rs`, `inference.rs`) and `tests/test_corduroy_parity.py` — **Stage 1 parity is therefore not audited in this pass**, nor is twin selection inside `LocalKmerIndex`; `rust/corduroy-py/src/lib.rs`; `build_mm9_template.py` and the template JSON; `translational_tests.rs`, `test_corduroy_translational.py`; `stage2b_demo_plot_data.json`; `CLAUDE_DEMO_PLOT_PROMPT.md`; `demo_figures/` (out of scope by the handoff); `stage2_dev.log`; the remaining loaders (`load_track2_arm`, `load_track4_uv_arm`, `load_unibind_tf_split`, `_filter_lift_thin` body); the raw downloads.
+- Not run: `cargo test`, `unittest`, or any pipeline script. The 10/10 and 21/21 counts are the builder's.
+- Not verifiable: that no `VAL_DEV` read happened by a route that left no trace. Access times of the `*_val_dev*` caches (16:14–16:32 UTC, 13 Dec) precede the Stage 1 commit, which is consistent with no later read, but `relatime` would not record a read within 24 h, so this is not proof.
+- Inference from memory, not checked against sources: PRO-seq 3′ ends and pause sites carry a local sequence preference spanning roughly ±10 bp; G4 CUT&Tag peak summits are imprecise at the tens-of-bp scale; `SBS17b` burden is concentrated in a minority of oesophageal/gastric donors; CSB-deficient cells retain global repair only and XPC-deficient cells transcription-coupled repair only.
+- `AUDIT_STATE.md` cites a "Pass 16" that waived Steers 43–49. This log has no Pass 16 entry. I treat 43–49 as `[WAIVED — O.J.R.]` on the strength of `AUDIT_STATE.md` and have not re-examined them (Steer 59a).
+
+### Prior steers
+
+None open. Steers 43–49 are recorded as waived by O.J.R.; not re-litigated.
+
+### Focus 1 — Seal compliance
+
+| Check | Evidence | Result |
+|---|---|---|
+| Every Stage 2 / 2B loader call uses `split="DEV"` | All call sites in the two runners and the staging script | ✓ |
+| Vault guard first in parser loops | `stage_extra_dev_datasets.py`, both runners, `load_track1_somatic`, FASTA and chain parsers | ✓ |
+| New dataset caches are `DEV`-only | `xrseq…npz` 66 keys, `eg4_pqs…npz` 88, `proseq…npz` 132; all 11 `DEV` chromosomes, nothing else | ✓ |
+| hg19→hg38 lift cannot leak | Chains are dropped unless both source and target are in the split | ✓ |
+| Frozen paths untouched | Not re-run by me; the handoff's `git diff --stat` claim is taken as stated | not verified |
+| Scripts committed with results | Stage 2B results written 10:42, committed 10:48 with the scripts | ✓ |
+
+Three points on the record, not on the data (Steer 50):
+- `AUDIT_STATE.md` says `VAL_DEV = SPENT (NO FURTHER RUNS)` and `VAULT_FINAL` "permanently spent (zero further runs permitted)". The handoff says both are "SEALED (0 reads)". Both cannot stand. For the 14 legacy arms the rotational statistic on `VAL_DEV` is already known (`f1484c3`, which Stage 1 reproduces to 1e-13), so only the new readouts would be blind there.
+- The legacy `*_val_dev.npz` caches sit in the directory the Corduroy runners load from, one argument away, with no lock.
+- `VAL_DEV` is other chromosomes of the same libraries, donors and motifs. It tests noise and over-fitting. It cannot test any of the confounds below; a sequence artefact replicates perfectly on held-out chromosomes.
+
+### Focus 2 — `Q1`–`Q4`
+
+**`Q1`.**
+- The 0.02 floor is not what the code enforces. `is_rot_core` has a second branch (`incoh p ≤ 0.05 && incoh > 0 && p_coh ≥ 0`) with no floor (`translational.rs:1296–1297`). Through it, `CTCF_ENCODE` (`p_coh` +0.0018, *P* = 0.095) is called `CORE_ENRICHED_ROTATIONAL` / `DYAD_LOCKED_CORE`; so are `SBS5` (+0.0038, the same value as `PFV_Naked`), `GENCODE_3SS` (+0.0067), `PROseq_HS30_*` (+0.012–0.014) and the σ = 15 bp jitter oracle (+0.0001, labelled "dyad-locked"). The statement that all eight ENCODE TFs classify as compositional-only is false for CTCF.
+- Above the floor, `GENCODE_TSS` (+0.033) is called rotational and dyad-locked. Below it, `UV_CPD_Cell` (+0.0095), a signal confirmed on `VAULT_FINAL`, is called compositional-only.
+- The floor sits 8% under the weakest intended positive: `cfDNA_IH02_Short_5p` +0.0216, CI +0.0178 to +0.0253. It was chosen on the arms it is said to separate.
+- At large *N* every arm, naked DNA included, has *P* = 0.001 (the permutation floor), so the floor is the only operative criterion.
+- The unstranded null has mean `z_gc` = −0.50 (SD 0.99, 200 replicates: 7 standard errors from zero). Rejection is 5% at *N* = 15,000 only because the bias is half a standard error there; it grows as √*N* and the real arms run at 70,000–175,000. The null was run at one *N* and `mask_radius = 1`; real arms use 1, 6 and 12.
+- The oracle-fail run breaks only the GC readout (0.18). Poly-AT 0.10, incoherent 0.06, `p_coh` 0.04 and asymmetry 0.08 at 50 replicates are indistinguishable from nominal, so for the four readouts the classifier relies on, the check has not been shown able to fail.
+
+**`Q2`.**
+- The shifted-dyad oracle is recovered within 0–3 bp with tight CIs. ✓
+- The correlation *r* is not a confidence measure. Arms with bootstrap CIs spanning the whole lag range have *r* = 0.6–0.87 (`SP1` 0.81, `YY1` 0.82, `UniBind_SP1` 0.87, `UV_CPD_Naked` 0.80 at the +175 boundary). The proposed `r ≥ 0.50` annotation would pass nearly every null arm.
+- "3′SS +45 / 5′SS −40": the CIs are −175 to +65 and −160 to +175. Unsupported.
+- Inward versus outward cfDNA ends are the same positions with strands flipped, which reverse-complements every window. "Mirrors cleanly" is an identity, not a result. Only `d_coh` (+95, CI 95–100) is constrained; `d_incoh` and `d_gc` have CIs of −110 to +90 and −17 to +171.
+
+**`Q4`.**
+- `s_coh` fails the planted oracle that `s_gc` and `s_incoh` pass: truth 0 → 10 (CI 10–10); 20 → 15 (15–15); 36.5 → 25 (20–25); 70 → 80 (boundary). The report describes recovery "across `s_gc` and `s_incoh`" and then gates and reports biology on `s_coh`.
+- Controls return the headline value. `s_coh` = 35 with tight CIs for `PFV_Naked` (35–35), `UV_CPD_Naked` (35–40), `SBS2` (35–40), `XRseq_CSB` (30–40); `PFV_WT` is 35 (30–35). The only thing separating cellular from naked PFV is R² (0.98 against 0.35).
+- The R² ≥ 0.50 gate has no null distribution. Controls sit at 0.46–0.47 (`UV_CPD_Naked`, `SBS2`, `SBS13`, `UV_CPD_Naked_Stranded`); `GENCODE_5SS` (0.72, `p_coh` +0.0009), `UV_CPD_Cell` (0.53) and `UniBind_CTCF` (0.51) pass.
+- The alternative branch `delta_r2_incoh ≥ 0.20` passes `GSE36979_MNase_Dyad` with `s_incoh` = 55 (CI 55–55) on a dyad map, and `SBS13`, `FOXA1`, `NRF1` and `cfDNA_Short` at the 80-bp boundary.
+- The gate and the `NON_IDENTIFIABLE_JITTER_OR_FLAT` verdict do not exist in the Rust or Python code.
+- Jitter was tested at σ = 15, 35, 70 only, where coherence is already destroyed. The gate therefore detects "coherent signal present", not "±*s* rather than jitter"; σ = 2–10 and ±*s* with jitter were not run.
+- Parking the twist gradient is correct.
+
+### Focus 3 — Stage 2B decomposition
+
+- **Null design.** 50 replicates, *N* = 20,000, `mask_radius = 1`, 150 permutations, uniform random positions. Real arms: *N* = 3,900–132,000, masks 1/6/12, 250 permutations, clustered positions. The permutation shuffles 10-kb sub-blocks across domains, which is exact only if sub-block size and variance are unstructured in space; uniform draws cannot show whether that matters. The standard in this project since Steer 21 is ≥ 200 replicates.
+- **`incoh_block_het` = 0.140.** 7/50 has an exact 95% lower bound of 0.058: it is miscalibrated. The same test rejects on both *uniform* oracles (*P* = 0.003 at 100%, 0.007 at 10%). The likely cause is that the test detects variance structure, which the GC channel shows is everywhere (GC heterogeneity *P* = 0.004 on almost every arm). Descriptive-only is not sufficient; see Steer 53.
+- **0.100 and 0.020 are unresolved.** 5/50 has interval 0.033–0.218; 1/50 has 0.0005–0.106. "Well calibrated" and "nominal within SE" cannot be said of either.
+- **Oracles are single realisations.** `Oracle_Uniform_100pct` gives rotational *P*_het = 0.053 and `Oracle_Opposite_50_50` 0.043. No power or size can be read from one draw; "uniform/diffuse" verdicts on real arms (`SBS17b` *P* = 0.064) are non-rejections without a detectable-effect bound.
+- **Cancellation rule.** Gating `axial_2phi` behind `coh/inc < 0.25` and `q` is the right direction. But `Oracle_Uniform_10pct` gives ratio 0.254 and *P*_q = 0.050: plain 10% dilution nearly triggers "cancellation". The ratio is set to 0 whenever `q ≤ 0`, and depends on *N*. The rule separates neither dilution nor blur from opposite-phase mixing. Three thresholds are in circulation: *P* ≤ 0.01 (reports), *Z* ≥ 3.0 (`run_stage2b_dev.py:464`), *Z* > 2.5 (plot).
+- **`q` responds to something other than nucleosomes.** The 25-bp-binned XR-seq arms, which the builder states carry no rotational information, give `q` = −2.13 (*Z* = −4.56) and −1.16 (*Z* = −2.52). `SBS17b` gives +64 against +25 for the chemical dyad map itself. The candidate effects are +2.0 to +4.5.
+- **Density tiers.** `raw_d1k` is computed before the Rust thinning, as stated. But Track 1 positions arrive already thinned within donor at 200 bp, and the cfDNA, UV and integration caches arrive thinned too, so for most core arms the density is not raw and tiers are not comparable between arms. The `Oracle_Hotspot_10pct` arm gives `rhoD` = +0.150: a density–amplitude correlation appears whenever the signal-bearing subset is denser than the diluting one.
+- **Compartment correlations.** Spearman *P*-values (1e-62, 1e-42, 1e-20) treat about 64,000 adjacent 10-kb blocks, or 70,000 events, as independent. GC content is autocorrelated over megabases. These *P*-values are not valid as stated.
+- **Plots.** Panel A of the Stage 2B figure draws a "Gate ceiling (0.14)" at exactly the observed failing value, and the Stage 2 figure a "Gate threshold (0.12)" just above the stranded-null 0.09; neither is derived from anything. Panel A omits two of the eight null statistics. In Panel B the hotspot, uniform, real-arm and null curves coincide: the Lorenz curve of |*Z*| does not distinguish them. In the `Q4` panel the "expected geometry" stars are hard-coded, including 55 bp for an MNase dyad map.
+
+### Focus 4 — The five candidates
+
+1. **PRO-seq elongating Pol II.** `p_coh(x)` is a single bump at *x* ≈ −5, down to 10% by ±50 bp: the footprint of the 81-bp analysis window over a feature at the anchor, not a nucleosome-wide pattern (the dyad map spans ±75). The phase is −35° to −49° in all eight tiers; every nucleosomal arm in this project sits at 0° or 180°. The mask is ±1 bp around a strand-oriented site with a known local sequence preference (memory). No on-frequency versus sideband test of the coherent channel was run. By the builder's own rule `NHS_Elongating` is `COMPOSITIONAL_ONLY` (+0.0168, under the floor) and `HS30` passes only through the unfloored branch. The paused arm is limited to about 3,900 events by design (an 86-bp window thinned at 200 bp leaves one site per TSS), so `rotZ` +2.5 against +28.3 compares 33-fold different *N*. Its `p_coh` interval (−0.011 to +0.010) does lie below the elongating estimate, so a difference exists; what it is a difference *of* is open. The code requires ≥ 1,000 bp from the TSS; the report says +500.
+2. **eG4 versus inactive PQS.** Not like-for-like. Inactive PQS are regex motif midpoints, strand-oriented, exact to the base. eG4 arms are medians of clustered peak summits with strand fixed at +1. Coherence requires base precision, so its loss in the eG4 arms is expected from the anchor definition alone. The PQS profile has twin peaks at ±20 bp with a dip at the masked centre (0.057 / 0.012 / 0.064): the motif's own G-run spacing just outside the ±12 mask. `Inactive_PQS` has `rotZ` = +2.2, is `COMPOSITIONAL_ONLY`, is under the floor and under the `Q4` gate (0.433). "Strong coherent nucleosome periodicity" contradicts every one of the builder's own readouts.
+3. **`SBS17b` "dual paradox".** Density and donor are one axis: dense sites come from high-burden donors (memory), whose per-donor signature assignment is purest. The hotspot oracle reproduces a density correlation from mixture alone. The third density step is 0.857 → 0.944 with SE 0.062 (*z* = 1.4); the chemical dyad map also rises with density (1.123 → 1.158, *z* = 1.9), so part of the trend is generic. Donor *P* = 0.010 is the floor of a 100-shuffle test that ignores block structure. Genomic "uniformity" is *P* = 0.064 with no detectable-effect bound.
+4. **cfDNA "hidden incoherent" power.** "Cleanly separating" is a *z*-score comparison across 12- to 22-fold different *N*. Effect sizes: cfDNA 4.48 ± 0.86, CTCF 2.42 ± 1.85; difference 2.05 ± 2.04 (*z* = 1.0). `eG4_Constitutive` is 3.28 ± 2.27. With the XR-seq result above, composition is not excluded.
+5. **GC sign flip and XR-seq polarity.** The sign flip (ρ = +0.066 versus −0.053) rests on the invalid *P*-values above and no test of the difference. The XR-seq polarity is `d_incoh` −115 (CI −125 to +120) versus +95 (CI −150 to +165); `d_coh` is −20 and −25, `d_gc` −143 and −111, in agreement between arms. There is no polarity difference in the data.
+
+### New steers
+
+**Steer 50 `[BLOCKING]` — Seal record and what `VAL_DEV` can establish.**
+- (a) Reconcile `AUDIT_STATE.md` with the handoff. A Corduroy `VAL_DEV` round needs O.J.R.'s written authorisation naming the commit, and the record must say whether any Corduroy use of `VAULT_FINAL` is contemplated.
+- (b) The pre-registration must list, per arm, which endpoints are blind on `VAL_DEV` and which are already known from `f1484c3`.
+- (c) Add a hard refusal (lock file in the style of Steer 36) so no Corduroy runner can load a `*_val_dev*` cache before authorisation.
+- (d) For every biology claim, pre-register a falsifying control or an independent dataset in addition to chromosome hold-out.
+
+**Steer 51 `[BLOCKING]` — `Q1` rule, floor and calibration.**
+- (a) Make the code and the stated rule the same rule; remove or floor the incoherent branch, or document it and report its false positives.
+- (b) Correct the "all 8 TFs" claim and report the `GENCODE_TSS`, `SBS5`, `CTCF` and jitter-σ15 calls.
+- (c) Freeze the floor before any `VAL_DEV` read, with sensitivity and specificity against a fixed list of legacy-confirmed positives and negatives; state that `cfDNA_Short_5p` straddles it.
+- (d) Re-run the null at *N* ≈ 15,000, 70,000 and 150,000 and at masks 1, 6 and 12, ≥ 200 replicates each; explain or remove the `z_gc` = −0.50 bias.
+- (e) Provide an oracle-fail that breaks `p_coh` and the incoherent contrast, for example a planted aperiodic central motif.
+- (f) Implement the cell-versus-naked contrast the report recommends as a tested statistic.
+
+**Steer 52 `[BLOCKING]` — `Q4`.**
+- (a) Implement the gate and the non-identifiable verdict in the engine, with one unambiguous Boolean expression.
+- (b) Calibrate or drop `s_coh`; until then `s_gc` is the only estimator that passed its oracle, and "exact literature SHL" is withdrawn.
+- (c) Give the null distribution of `r2_*_best` and of `s_hat` from ≥ 200 random-position replicates and from all naked and negative-control arms; set thresholds from it.
+- (d) Remove or fix the `delta_r2_incoh` branch (MNase 55 bp; boundary hits).
+- (e) Add jitter at σ = 2, 5, 10 and ±*s* combined with jitter.
+- (f) Report PFV cellular against PFV naked as a tested contrast.
+
+**Steer 53 `[BLOCKING]` — Stage 2B null and oracles.**
+- (a) ≥ 500 null replicates per configuration (200 minimum), at three *N* spanning the real arms and at masks 1, 6 and 12, with the permutation count used for real arms.
+- (b) Add a position-preserving null (real arm coordinates with the signal removed, for example each arm's twins scored as events).
+- (c) Remove `incoh_block_het`, and incoherent-channel Lorenz and spatial statistics, from all claims and from the pre-registration until the estimator is repaired and re-calibrated. Descriptive-only is declined: a statistic that rejects on uniform oracles should not be printed beside arms.
+- (d) ≥ 50 realisations per oracle and a planted-fraction ladder, giving size and an 80% detectable heterogeneity per arm *N*. No "uniform" or "diffuse" wording without that bound.
+- (e) Delete the 0.12 and 0.14 gate lines; show all eight statistics with exact binomial intervals.
+
+**Steer 54 `[BLOCKING]` — Incoherent `q` and the cancellation rule.**
+- (a) Compare arms by `incoh_q_mean` with intervals and tested differences, never by *Z*.
+- (b) Explain the negative XR-seq `q` and the `SBS17b` excess over dyads; add composition-matched controls (GC and poly-A/T content of the 147-bp window, not only the central k-mer).
+- (c) Add dilution (5–50%) and jitter (σ = 2–35) oracles and show the rule separates them from opposite-phase mixing; otherwise rename the outcome "phase-unresolved 10.5-bp power".
+- (d) One threshold set, in code, reports and plots.
+- (e) Report permutation-floor values as *P* ≤ floor.
+
+**Steer 55 `[BLOCKING]` — PRO-seq candidate withdrawn as stated.** Before it can be pre-registered: coherent on-frequency versus sideband contrast; mask radius 1, 6, 12 and 20; `p_coh(x)` restricted to |*x*| ≥ 50; an explanation of the −45° phase; elongating downsampled to the paused *N* (≥ 200 draws); a paused definition not capped by thinning; and code and text agreeing on the elongating window.
+
+**Steer 56 `[BLOCKING]` — eG4 candidate withdrawn.** A valid design compares PQS motifs inside G4P peaks with PQS motifs outside, both motif-centred and strand-oriented, matched on motif length, loop lengths and GC, with a mask covering the whole motif. The present comparison may not be cited as evidence of nucleosome eviction.
+
+**Steer 57 `[BLOCKING]` — `SBS17b` density and donor claims.**
+- (a) Drop "dual paradox" and "monotonic"; state the three tier values with intervals and a pre-specified trend test.
+- (b) Test density within donor, and donor heterogeneity within signature-exposure strata, so that attribution purity is separated from biology.
+- (c) Report the same tiers for the chemical dyad map and a neutral signature as the generic baseline.
+- (d) Donor test with ≥ 1,000 block-respecting permutations.
+- (e) Call the quantity what it is: density after within-donor 200-bp thinning.
+
+**Steer 58 `[BLOCKING]` — Withdraw the unsupported `Q2` and compartment claims.**
+- (a) 3′SS/5′SS offsets and the XR-seq "opposite polarity" are withdrawn.
+- (b) "Mirrors cleanly" is removed.
+- (c) `Q2` confidence is the bootstrap interval width (pre-specify a maximum), not *r*.
+- (d) Compartment correlations get permutation *P*-values that respect megabase autocorrelation (chromosome-arm or ≥ 1-Mb block shuffles), a direct test of the chemical-minus-MNase difference, and are otherwise labelled descriptive.
+
+**Steer 59 `[WORDING]`.**
+- (a) Add the missing Pass 16 record (O.J.R.'s waiver of Steers 43–49) to this log or correct `AUDIT_STATE.md`.
+- (b) "Null-calibrated" in titles and prose only for statistics that pass Steer 53.
+- (c) Plot titles must not assert biology ("eG4 eviction", "Pol II pausing", "exposing hidden phase") on `DEV` candidates.
+- (d) Replace the Lorenz panel or say that it does not discriminate.
+- (e) Remove the hard-coded "expected geometry" stars or cite a source fixed before the run for each.
+- (f) "Recovers exact cryo-EM/literature offsets", "crisp", "textbook", "cleanly" are removed.
+- (g) `stage_extra_dev_datasets.py` comment says top 2.5% of bins; the code takes the top 10%.
+- (h) Thresholds chosen on `DEV` are "`DEV`-selected" until committed in a pre-registration before a held-out read.
+- (i) `AUDIT_STATE.md`'s "3 fresh internal audits PASS" should note that they covered code and data hygiene, not the points above.
+
+### Answers to the handoff's explicit requests (§5.2)
+
+1. `incoh_block_het`: neither option offered. Remove until repaired (Steer 53c).
+2. Gated `axial_2phi` rule: direction accepted; not accepted as a "cancellation" diagnosis (Steer 54c).
+3. XR-seq binning caveat: accepted, and it makes the XR-seq arms a useful negative control for `q`.
+4. Stranded-null GC and poly-AT inflation (0.09 / 0.085): not acceptable as "mild" given the √*N* argument above (Steer 51d).
+5. Thresholds for sign-off: `Q1` floor not signed off (Steer 51); `Q4` gate not signed off (Steer 52); replication slate not signed off (Steers 50, 54–58).
+
+### Sign-off
+
+- Seal compliance for Stage 2 / 2B on `DEV`: **confirmed as far as it can be checked locally.**
+- Stage 1 parity: **not audited this pass** (not requested; modules unread).
+- `Q2` shifted-dyad recovery, the 81-bp Hann fix, the decision to lead `Q3` with spectral readouts, parking the twist gradient: **accepted.**
+- `Q1` floor, `Q4` gate, Stage 2B null calibration, cancellation rule: **not accepted.**
+- Candidates 1, 2 and the XR-seq half of 5: **withdrawn as stated.** Candidates 3, 4 and the GC half of 5: **hypotheses only**, pending Steers 54, 57, 58.
+- **`VAL_DEV` pre-registration: not cleared.** The builder returns to `SANDBOX` on `DEV`. A draft pre-registration may be submitted together with the fixes at the next pass; no held-out read before that pass clears and O.J.R. authorises under Steer 50(a).
+- Open steers: 50–58 `[BLOCKING]`; 59 `[WORDING]`.
+- Next pass: verify Steers 50–59 against code and result files first, then audit Stage 1 parity if it is to underpin a confirmatory claim.
