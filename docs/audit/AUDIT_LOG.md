@@ -1826,3 +1826,178 @@ Three points on the record, not on the data (Steer 50):
 - **`VAL_DEV` pre-registration: not cleared.** The builder returns to `SANDBOX` on `DEV`. A draft pre-registration may be submitted together with the fixes at the next pass; no held-out read before that pass clears and O.J.R. authorises under Steer 50(a).
 - Open steers: 50–58 `[BLOCKING]`; 59 `[WORDING]`.
 - Next pass: verify Steers 50–59 against code and result files first, then audit Stage 1 parity if it is to underpin a confirmatory claim.
+
+---
+
+## Pass 18 — `Corduroy` Stage 1–2C `DEV` freeze (`AUDIT 1`, second submission), commit `193e6a9` / handoff `e0c1a5b` (2026-12-14)
+
+**Verdict.** **Partially cleared.** The builder may now *draft* a `VAL_DEV` pre-registration for a restricted slate of four endpoints plus one exploratory endpoint (listed under "Focus 4"). Nothing else is cleared, and no held-out read is cleared: the draft and the fixes below come back as Pass 19 first, then O.J.R. authorises in writing. The seal holds and a real lock now exists. The `Q1` scalar readouts, the `z_gc` bias and the Stage 2B pooled tests are fixed and calibrated on uniform positions; the eG4 withdrawal is honest. Three things stop a wider clearance. (i) The position-preserving null I asked for in Steer 53(b) was run, and it shows the rotational heterogeneity and Lorenz tests rejecting at 18–40% on real arm coordinates; the handoff reports only the statistics that passed. (ii) Nearly every Stage 2C mixture fit on real arms stopped at the iteration cap, and its "continuous heterogeneity" label fires on 15–20% of pure nulls. (iii) Several biology re-tests do not test what their label says (the `SBS17b` "within-donor" test pools across donors; a trend *P* of 0.0 comes from three points; the XR-seq result is called proof). Seven `[BLOCKING]` steers (60–66) and one `[WORDING]` steer (67) follow.
+
+### Scope declaration
+
+- Run by Claude Fable 5.2 in the auditor role. Audited commit `193e6a9`; handoff and state files at `e0c1a5b`. Working tree matched `HEAD` for every audited path.
+- Read in full: `docs/audit/HANDOFF_AUDIT_18.md`; `AUDIT_STATE.md`; `LAB_NOTEBOOK.md` Entry 16; my Pass 17 entry; `splits/CORDUROY_DEV_LOCK.json`; `investigations/corduroy_guard.py`; `tests/test_corduroy_lock.py`; `run_pass18_cal_q1_q4_dev.py` (from line 30); `run_pass18_cal_s2b_dev.py` (from line 99).
+- Read in part: `matching.rs` (lines 150–713: both samplers, MH weights, twin null); `translational.rs` (config defaults; lines 800–1460 and 1931–2807: Rademacher tests, `p_coh` contrast, on-versus-sideband, shift and SHL fits, `scan` verdict logic, `compare_pair`); `decompose.rs` (lines 629–1106 and 1808–2327: channel heterogeneity, Lorenz and spatial tests, cancellation block, donor test, pair comparison; cross-fit lines 1678–1706 by grep); `cluster.rs` (config; K = 1 ECM; lines 1000–1284 verdict logic; EB covariance estimator; call sites); `run_pass18_biology_dev.py` (lines 295–433 and 540–813); `verify_step1_stats_dev.py` (gate block only); `data_loaders.py` (`split_chroms` and grep of loader guards); `cluster_tests.rs` (first test).
+- Read by script (every block tabulated): `pass18_cal_q1_q4_dev.json`; `pass18_cal_s2b_dev.json`; `pass18_biology_dev.json`; `stage2c_cluster_dev.json`; `verify_step1_stats_dev.json`.
+- Viewed: `fig_pass18_calibration_grid.png`; `fig_pass18_biology_and_stage2c.png`.
+- Read-only inspection I ran (session scratch, not committed): JSON tabulation one-liners; `stat` of the `*_val_dev*` caches; `git diff --numstat 891de53 193e6a9` on Stage 1 modules and frozen paths; greps.
+- Not read: `translational.rs` lines 195–800 and 1460–1930 (window extraction, GLS, macro-block scan); `decompose.rs` lines 1–628 and 1107–1807 (window extraction, 7-feature design, tiers); `cluster.rs` K ≥ 2 ECM, event extraction, `residualize_gc_quadratic`, both `run_cluster_*` bodies; Stage 1 modules `constants.rs`, `dsp.rs`, `templates.rs`, `scan.rs`, `inference.rs`; `rust/corduroy-py` (both files); `run_stage2c_cluster_dev.py` (grep only); `plot_pass18_summary.py`; `tests/test_corduroy_parity.py` (grep only), the other test files; the eG4 matching code (`run_pass18_biology_dev.py` lines 1–294, 436–539); the `bench_*` and `diag_*` scripts; both `REPORT.md` files (grep only).
+- Not run: `cargo test`, `unittest`, any pipeline script. I tried `python3 -O -m unittest tests/test_corduroy_lock.py`; my shell has no `numpy`, so it failed at import. The 12/12, 25/25 and 2/2 counts are the builder's.
+- Not verifiable: absence of a `VAL_DEV` read that left no trace. Access times of all fifteen `*_val_dev*` caches are 16:14–16:32 UTC on 13 Dec, before the first Corduroy commit; the `DEV` caches show 14 Dec. Under `relatime` this is evidence, not proof.
+- Inference, not checked against sources: (a) my derivation that the two-fold cross-fitted rotational *z* has null SD ≈ 1.34; (b) my derivation that the `compare_pair` linearised `p_coh` SE is √2 too large at the degenerate null; (c) that a uniform 25-bp bin attenuates a 10.5-bp signal to about 12% and does not remove it; (d) that MNase has an A/T cutting preference; (e) that Pol II is reported to stall at defined nucleosomal contact points.
+
+### Prior steers 50–59 (verified against code and result files)
+
+| Steer | Status | Basis |
+|---|---|---|
+| **50** `[BLOCKING]` | (a), (c) `VERIFIED_CLOSED`; (b), (d) carried into the pre-registration | `AUDIT_STATE.md` now separates spent legacy arms from Corduroy readouts. Every loader, including every cache load, passes through `split_chroms`, which calls the guard first. The guard has no `assert`. Residual weakness in Steer 66. |
+| **51** `[BLOCKING]` | (a), (d), (f) `VERIFIED_CLOSED`; (b), (c), (e) **open** | (a) `is_rot_core` is one expression (`translational.rs:2041`). (d) Mean `z_gc` is −0.04 to +0.10 in all nine cells; rejection at 0.05 is 0.020–0.095 across 45 statistic-cells, which is within what 45 cells at 200 replicates produce. (f) `compare_pair` exists and is conservative. (b) Both `REPORT.md` files are byte-identical to Pass 17. (c), (e): Steer 60. |
+| **52** `[BLOCKING]` | (a), (b), (d), (f) `VERIFIED_CLOSED`; (c), (e) **open** | Gate and verdict are in the engine (`translational.rs:2259–2273`); `s_coh` and the `delta_r2_incoh` branch are gone. (c), (e): Steer 61. |
+| **53** `[BLOCKING]` | (a), (c), (e) `VERIFIED_CLOSED`; (b), (d) **open** | 200 replicates × 9 cells. (b) was run and fails: Steer 62. (d) 20 realisations, not 50. |
+| **54** `[BLOCKING]` | (a), (d), (e) `VERIFIED_CLOSED`; (b), (c) **open** | Pair comparison with intervals exists. No cancellation rule remains in the engine, so (d) is moot. (b), (c): Steers 63 and 65. |
+| **55** `[BLOCKING]` | Partly closed | Mask sweep, sideband contrast, outer windows and 200-draw downsampling were run. The phase is unexplained, the paused arm is still capped at about 3,900, and the paused contrast does not survive (Steer 65). |
+| **56** `[BLOCKING]` | `VERIFIED_CLOSED` | Withdrawn. All four strata are null on `p_coh`, `q_adj` and `rot_c` differences. Note for the record only: the arms still differ in GC core-minus-flank at *z* = −16 to −18, so "GC-matched" applies to the motif, not the window. |
+| **57** `[BLOCKING]` | (c), (d), (e) `VERIFIED_CLOSED`; (a), (b) **open** | Steer 64. |
+| **58** `[BLOCKING]` | (c), (d) `VERIFIED_CLOSED`; (a), (b) open as text only | `Q2` CI-width gate gives 0/200 false identifications. Circular shifts ≥ 5 Mb with average ranks and a 5-Mb block bootstrap are implemented as described. The withdrawn sentences are still in `REPORT.md` (Steer 67). |
+| **59** `[WORDING]` | (a), (e), (g), (i) `VERIFIED_CLOSED`; remainder in Steer 67 | Pass 16 record is in the log. |
+
+### Focus 1 — `Q1`–`Q4` against `pass18_cal_q1_q4_dev.json`
+
+- **What is fixed.** The exact MH degree weights (`matching.rs:417–587`) make the weighted event-minus-twin contrast mean-zero under uniform draws, and the null grid confirms it at three *N* and three masks.
+- **`p_coh` *z*-scores are not unit-normal.** Null SD of *z* is 0.53–0.60 in every cell and |*z*| > 1.96 occurs 0–0.5% of the time. The bootstrap SE of a centred quadratic is too large at the null. Permutation *P* is the valid readout; *z* for `p_coh` and on-minus-sideband should not be thresholded or plotted beside ordinary *z*.
+- **The floor is not frozen and still fails a confirmed positive.** At the default 0.02, `UV_CPD_Cell` (+0.0101, confirmed on `VAULT_FINAL` in the legacy analysis) is `COMPOSITIONAL_ONLY`. The negatives are `PFV_Naked` +0.0036 and `UV_CPD_Naked` +0.0020, both at the permutation floor. The table has six arms, two negatives, no cfDNA, no `SBS2`/`SBS13`, no TF arm. "Null FPR 0.000 at floor ≥ 0.005" refers to uniform random positions, whose `p_coh` is of order 1e-5; it says nothing about the negatives that matter.
+- **The Steer 51(e) oracle is not what the handoff says, and it exposes a gap.** The handoff calls it an aperiodic central motif. The regex is `[AT]{3}[GC]{2}[AT]{3}[GC]{2}`, which the script's own comment calls a "10-bp periodic motif burst". At mask 1 it is called `CORE_ENRICHED_ROTATIONAL` 20/20 with `p_coh` = +0.096, ten times `UV_CPD_Cell`. Its on-to-sideband ratio is 0.53: sideband power exceeds on-frequency power, so the on-minus-sideband contrast would have rejected it. That contrast is computed and is not part of the `Q1` rule. Real arms are run at masks 1 and 6.
+- **Null verdict labels.** 17–21% of pure-null replicates receive a non-null label (`MIXED_OR_MODERATE` 23–38, `LINKER_NFR_ENRICHED` 4–9 of 200). That is four tests at 0.05; the labels need to say so.
+- **`Q4` null check cannot fail.** The verdict requires `is_rot_core` first. Uniform positions never pass `Q1`, so 0/200 is guaranteed whatever the R² and CI thresholds are. The null distributions of `r2_*_best` and `s_hat` (Steer 52c) are not in the JSON, and the thresholds 0.60 / 25 bp / 79 bp have no stated source.
+- **Jitter ladder skips the range that was asked for.** σ = 0, 10, 20, … was run; σ = 2 and 5 were not. Identifiability goes from 15/15 to 0/15 between two adjacent points, 15 replicates each. At σ = 10 the incoherent fit is intact (R² 0.89; with ±36.5 planted, `s_incoh` = 36.3, R² 0.74), so the verdict changes because coherence is lost. As in Pass 17, the gate detects "coherent power present". Pure jitter also produces a spurious offset: σ = 30 gives `s_incoh` = 18.7 at R² 0.83. An arm in which a coherent minority lets the jittered majority through the gate was not tested.
+- **An unreported contrast.** `PFV_WT` versus `PFV_Naked` gives `s_hat_gc_diff` = −34 bp (CI −34 to −26, bootstrap *P* = 0.005). The direction is opposite to the retired "SHL ±3.5 in cells" reading. The handoff says the contrast was "tested directly" and gives only the `p_coh` half.
+- **`compare_pair`.** Accepted as implemented. It is conservative at the null (SD of `p_coh` *z* 0.69, 0/50 rejections), calibrated on 50 replicates at one *N* pair.
+
+### Focus 2 — Stage 2B against `pass18_cal_s2b_dev.json`
+
+- **Uniform-position grid: accepted for the pooled tests.** `coh_p`, `incoh_q`, `incoh_q_comp_adj`, `axial_2phi` and `donor_het` are 0.020–0.095 across nine cells. `rot_het` is conservative (0.005–0.030). `gc_sp` is 0.055–0.110 and is not mentioned.
+- **The position-preserving null fails, and the failure is not reported.** `twin_null_6_arms_50rep`, rejection at 0.05:
+
+  | Arm | `rot_het` | `rot_lor` | `rot_sp` | `coh_p` | `q_adj` | SD of rotational *z* |
+  |---|---|---|---|---|---|---|
+  | `GSE296340_Chem_Dyad` | **0.36** | **0.18** | 0.02 | 0.06 | 0.08 | 1.31 |
+  | `SBS17b` | 0.10 | 0.08 | 0.08 | 0.12 | 0.04 | 1.66 |
+  | `SBS7a` | 0.04 | 0.06 | 0.08 | 0.02 | 0.06 | 1.56 |
+  | `HIV1_293T` | **0.18** | 0.08 | 0.08 | 0.08 | 0.10 | 1.36 |
+  | `XRseq_CSB_GGNER` | **0.40** | **0.26** | 0.04 | 0.00 | 0.08 | 1.32 |
+  | `PROseq_HS30_All` | **0.20** | **0.22** | 0.00 | 0.04 | 0.02 | 1.36 |
+  | Pooled (300) | 0.213 | 0.147 | 0.050 | 0.053 | 0.063 | |
+
+  The handoff and notebook summarise this block as "mean rotZ −0.24 to +0.21, `qAdj` FPR 0.020–0.100" and "all kept metrics calibrated". The runner's print line for this block (`run_pass18_cal_s2b_dev.py:253–257`) omits `het` and `lor`. This is the test Steer 53(b) was written for. Either the twin null carries genuine domain-level signal, in which case it is not a null for these statistics and another is needed, or the sub-block permutation is invalid on clustered coordinates. Until one is shown, `p_block_het` and `p_lorenz_top10` are uncalibrated on real arms.
+- **A gate that passes this.** `verify_step1_stats_dev.json` `check_c` records, on 20 twin-null replicates of the dyad map, `p_het` rejection 0.45, `p_lor` 0.25, `coh_p` 0.15, SD of rotational *z* 1.63, and `check_c_ok: true`. The gate (`verify_step1_stats_dev.py:276–281`) does not look at `p_het` or `p_lor`, and allows SD up to 1.85 and rejection up to 0.20. `check_d` is one twin-null draw accepted if |*z*| ≤ 3. That single draw is the "+0.97, *P* = 0.3733" the handoff cites for XR-seq.
+- **Rotational pooled *z* is overdispersed by construction.** `rot_a1.pooled_z` has null SD 1.25–1.41 and |*z*| > 1.96 in 10.5–16% of uniform replicates, in all nine cells. Cause (inference a): each fold is projected on the other fold's estimated direction (`decompose.rs:1699–1706`) and the SE treats that direction as fixed; the expected SD is about 1.34. It is harmless at *z* = 30 and not at *z* = 2. `coh_z` is a magnitude with null mean 0.9 and is not a *z*.
+- **`rot_c_diff` is blind to phase.** `compare_decomposition_macroblocks` compares each arm's amplitude along its own direction. `UV_CPD_Cell` (φ = +1°) against `UV_CPD_Naked` (φ = +154°) returns *z* = +1.58, *P* = 0.117: a near-opposite phase registers as no difference. The function has no null calibration in any JSON.
+- **Steer 54(c) oracles.** Opposite-phase mixing is distinguished from dilution by `2φ` *z* exceeding coherent *z* (15.9 against 4.8; dilution 1.4 against 3.5). But 2.5 bp of jitter removes the `2φ` signal (*z* 17.9 → 1.1) while leaving coherence at *z* = 14.8. Opposite-phase mixing with a few bp of jitter was not run and, on these numbers, would look like jitter alone. The separation is shown for base-exact positions only. 20 replicates per cell.
+- **`q` remains unexplained.** `SBS17b` `q_adj` is +65.7 against +24.8 for the chemical dyad map and +7.4 for MNase; in the density tiers it is 55–102 against 1.0–3.7. A mutational signature with 2.6 to 50 times the incoherent 10.5-bp power of the dyad map itself is not explained by nucleosomes, and the seven-feature adjustment does not move it (65.726 → 65.709). XR-seq `q_adj` is negative in all three libraries (−2.35, −0.85, −0.49).
+
+### Focus 3 — Stage 2C against `stage2c_cluster_dev.json` and `cluster.rs`
+
+- **Fits did not converge.** `converged` is `false` for the K = 1 fit in 31 of 35 real arms and for every K ≥ 2 fit in all 35 (`max_iter` 80, relative tolerance 1e-5, `cluster.rs:31–43`). `warning` is `null` in each. BIC, the 2-versus-1 likelihood ratio and τ are read from wherever iteration 80 left them, starting from T = 0.25·I. The second leg of the heterogeneity label, `ratio_tau_to_se_k1 > 0.05`, sits at 0.05–0.10 for most arms, which is where a slowly shrinking variance component would be left. The handoff does not mention convergence.
+- **The heterogeneity label is miscalibrated.** On `pure_random_null` it fires 3/20 (donors) and 4/20 (domains): 7/40, exact 95% interval 0.07–0.33. The Cochran *Q* treats each unit's covariance as known when it is an EB-shrunk estimate from a few sub-blocks, and with (*m* − 1)·*d* ≈ 10,000 degrees of freedom a 1% error in scale moves the Wilson–Hilferty *z* by about 0.7. The handoff discloses the 0.20 as a caveat and then lists `SBS1`, `Chem_Dyad`, `MNase_Dyad`, `PFV_WT` and `XRseq_CSB/WT` as showing continuous heterogeneity. Their *P* values (0.001–0.046) and ratios (0.06–0.15) are inside what the null produces; so are `SBS2`, `SBS3`, `SBS5` and `SBS40`, which also receive the label. Only `SBS17a` and `SBS17b` at donor level (ratio 0.27–0.28) stand apart, and Stage 2B's calibrated donor test agrees for `SBS17b` (I² 65%, *P* ≤ 0.001).
+- **"No discrete subtypes" is not established for `SBS17a/b`.** The parametric bootstrap rejects K = 1 against K = 2 for `SBS17b` (LRT 31.5, *P* = 0.005), `SBS17a` (22.3, *P* = 0.01), `SBS1` (*P* = 0.045) and `PFV_WT` domains (*P* = 0.04). BIC keeps K = 1 because a second full-covariance component in four dimensions costs 15 parameters, about 52–78 BIC units at 34–190 units. Because BIC kept K = 1, the split-half gate was never evaluated (`split_half_ari: null`). The accurate statement is that discrete against continuous is unresolved for these arms.
+- **Size and power are thinly sampled.** 0/20 false subgroups has a 95% upper bound of 0.14. The four oracles are 50/50 mixtures of full-amplitude dyads against null or against opposite phase, 10 replicates; nothing between that and no effect was run, so "all arms select K = 1" carries no detectable-effect bound.
+- **A vacuous replication path.** `split_ok` is `true` when no half data are supplied (`cluster.rs:1238`). The two production callers supply halves, so this did not affect any result here, but the public function and the Rust test call it with `None`, and on that path `REPLICATED_SUBGROUPS` can be returned with no replication.
+- **Level 3 NNLS.** Descriptive only. The dyad map fitting the dyad template at shift 0 (CV R² 0.80) is a sanity check. `SBS17b` incoherent R² 0.87 uses all five shifts at weights 1.0–2.5 plus a constant, which fits any broad dome. `PFV_WT` is 0.007 (GC) with only the constant retained (incoherent): no translational structure is recovered for the arm that carried the retired SHL claim.
+- **What is right.** The diagnosis of the diagonal-covariance artefact (covariance between `rot_re` and a quantity quadratic in it) is correct and worth keeping in the notebook. No subgroup claim was made.
+
+### Focus 4 — Biology re-tests and which hypotheses clear
+
+- **eG4.** Withdrawn; accepted.
+- **PRO-seq.** Elongating arms keep a coherent, on-frequency signal at every mask (mask 20: `p_coh` +0.0041 and +0.0053, on-minus-sideband *P* ≤ 0.001). Against that: `p_coh` falls 3.4-fold from mask 6 to mask 20; the phase moves between −27° and −95° with the mask and matches no nucleosomal arm; the 25-bp-binned XR-seq libraries also give floor-level coherent *P* at +37° and +45°, so this statistic rejects on arms the builder described as carrying no rotational information (inference c may account for part). The paused contrast does not hold: at mask 20 the elongating estimate lies inside the paused interval (−0.0047 to +0.012), and elongating reads downsampled to the paused *N* are detected 29–34% of the time. "Paused is null" is a non-rejection at about 30% power. The Q1 call is `COMPOSITIONAL_ONLY` under the builder's own floor.
+- **`SBS17b`.** Donor heterogeneity is supported (calibrated test, *P* ≤ 0.001 overall). The rest is not:
+  - The "within-donor paired" test restricts to 140 donors and then pools all dense events against all singleton events (`run_pass18_biology_dev.py:666–676`). No difference is formed within a donor. High-burden donors dominate the dense arm, which is the confound Steer 57(b) named.
+  - Density is counted across all donors per kb. Dense sites are recurrent regions, and `q_adj` rises with density (55 → 74 → 102), so density tracks local sequence.
+  - "ρ = +1.000" is a Spearman correlation on three tiers with `p_trend` = 0.0 in the JSON. Three points cannot give a two-sided *P* below 1/3. The chemical dyad baseline also returns ρ = +1.000, so the statistic does not separate signature from baseline. The magnitudes do differ (+36% against +6% from first to last tier) and no test of that difference was run.
+  - Donor I² rising from 30% to 85% across exposure quartiles tracks events per quartile (881 → 57,559). I² rises with precision for any fixed between-donor variance. τ² is the comparable quantity and is not output.
+- **XR-seq.** `CSB` `q_adj` = −2.35 (*z* −4.8); `CSB` − `XPC` = −1.86 (*P* = 0.011), `CSB` − `WT` = −1.49 (*P* = 0.029), `WT` − `XPC` not significant; three pairwise tests, uncorrected. The twin-null comparison is the single draw noted above. A twin null is exchangeable by construction and cannot exclude a composition difference between events and twins. "Proves genuine 147-bp repair depletion/broadening" is not supported; this is a difference between three libraries of unknown cause.
+- **Chemical versus MNase compartments.** Method accepted. Block-GC correlation +0.064 (chemical) against −0.051 (MNase), difference +0.115, block-bootstrap interval 0.103–0.128. The other three features are correlated with GC and are not independent confirmations. The likeliest reading is a property of the two mapping chemistries (inference d), so this is a statement about maps.
+
+**Cleared to be written into a draft pre-registration** (each with the listed condition; arms already known on `VAL_DEV` from `f1484c3` must be marked as such per Steer 50b):
+
+| # | Endpoint | `DEV` result | Condition |
+|---|---|---|---|
+| 1 | `PFV_WT` − `PFV_Naked`, `p_coh` core-minus-flank, `compare_pair` permutation *P* | +0.248, *P* ≤ 0.001 | State that both arms' legacy rotational result is known on `VAL_DEV`. |
+| 2 | `UV_CPD_Cell` − `UV_CPD_Naked`, same statistic | +0.0080, *P* ≤ 0.001 | As 1. |
+| 3 | `SBS17b` donor heterogeneity, `p_donor_het` | I² 65%, *P* ≤ 0.001 | Claim is "heterogeneous between donors", with τ². No density or attribution reading. |
+| 4 | Chemical − MNase Spearman correlation of block rotational amplitude with block GC, 5-Mb block-bootstrap interval excluding 0 | +0.115 | Labelled a property of the maps. One endpoint; the other three features descriptive. |
+| E | PRO-seq elongating, mask 20: `p_coh` > 0 and on-minus-sideband > 0, both arms; outer-window phase within a stated interval | +0.0041 / +0.0053 | **Exploratory.** No paused contrast, no pausing or eviction wording. Needs a strand-flip control (phase must change sign) and one independent PRO-seq library before any biological reading. |
+
+**Not cleared:** `Q1` categorical calls and the floor; `Q4` in any form; `Q2` on real arms; `p_block_het`, `p_lorenz_top10`, spatial statistics; `rot_c_diff` between arms of different phase; cancellation diagnosis; `SBS17b` density gradient and exposure-quartile I²; XR-seq `q_adj`; cfDNA incoherent power; every Stage 2C label and K selection. eG4 stays withdrawn.
+
+Chromosome hold-out tests noise and over-fitting only. Endpoints 1–4 and E would replicate on `VAL_DEV` if they were sequence artefacts; the pre-registration must name, per endpoint, the control that could falsify it (Steer 50d, still owed).
+
+### Plots
+
+- Calibration grid, panel A: shows eight of the calibrated statistics on uniform positions under the title "Real-Genome Null". It omits `rot_het`, `rot_lor`, `rot_sp`, `gc_sp`, the rotational *z* dispersion and the whole twin-null block. Panel C has no point between 0 and 10 bp. Panel D is an accurate picture of 20- and 10-replicate rates.
+- Biology figure, panel A: one axis carries `p_coh` *z* (null SD 0.55), `q_adj` *z* and difference *z* under "Stringent DEV Contrasts" with ±1.96 lines that apply to none of the `p_coh` bars. Panel B labels `SBS5` "flat control" and shows the I² inset without event counts. Panel D puts a variance ratio and a cross-validated R² on one axis and labels arms "Het" whose statistics sit inside the null rate. Three value labels cross the dashed lines. No raw underscores, hard-coded stars or gate lines remain.
+
+### New steers
+
+**Steer 60 `[BLOCKING]` — `Q1` rule and oracle (closes 51b, c, e).**
+- (a) Add the on-minus-sideband contrast to the `ROTATIONAL` rule, or show on the motif oracle and all real arms why it is not needed.
+- (b) Replace the absolute floor with a tested contrast against a matched control (naked DNA, or the arm's own twin null) wherever one exists; where a floor is kept, freeze it against a fixed list that includes every legacy-confirmed positive and at least `PFV_Naked`, `UV_CPD_Naked`, `SBS2`, `SBS13`, one TF arm and the motif oracle, and report the misclassified arms by name.
+- (c) Describe the oracle as what it is (a 10-bp periodic sequence motif), add the aperiodic one originally requested, and run both at masks 1, 6, 12 and 20.
+- (d) State the mask radius rule for real arms in advance, per arm class.
+
+**Steer 61 `[BLOCKING]` — `Q4` stays out of any confirmatory slate until (closes 52c, e):**
+- (a) null distributions of `r2_*_best`, CI width and `s_hat` are reported with the `Q1` gate switched off, from ≥ 200 uniform replicates and from every naked and negative-control arm, and the three thresholds are derived from them;
+- (b) the ladder includes σ = 2, 5 and 7.5 with ≥ 50 replicates per cell;
+- (c) a mixture oracle (coherent minority plus jittered majority, no planted offset) shows the verdict does not report jitter as an offset;
+- (d) the `PFV_WT` − `PFV_Naked` `s_hat_gc` difference of −34 bp is reported and explained.
+
+**Steer 62 `[BLOCKING]` — Position-preserving null (closes 53b, d).**
+- (a) Report the full twin-null table above in the handoff and notebook, and correct "all kept metrics calibrated".
+- (b) Establish whether the twin null carries real domain-level signal or the sub-block permutation is invalid on clustered coordinates; repair or replace accordingly; ≥ 200 replicates per arm on all six arms.
+- (c) Until then `p_block_het`, `p_lorenz_top10` and I² from the block test are removed from claims, plots and the pre-registration, on the Steer 53(c) principle.
+- (d) Rewrite the `verify_step1` gates so each can fail: every statistic that is reported must be gated, with a bound derived from the binomial interval at the replicate count used; no single-draw gates.
+- (e) Correct the SE of the cross-fitted rotational mean, or stop reporting `pooled_z` as a *z*; rename `coh_z`.
+- (f) Planted-effect ladders at ≥ 50 realisations.
+
+**Steer 63 `[BLOCKING]` — Pair comparison and `q`.**
+- (a) Replace `rot_c_diff` with a test on the complex difference in a common frame, and show it detects the `UV_CPD` cell-versus-naked phase difference.
+- (b) Calibrate `compare_decomposition_pair` on ≥ 200 null pairs at unequal *N*.
+- (c) Explain why `SBS17b` `q_adj` exceeds the dyad map's by 2.6- to 50-fold, with a mask sweep (1, 6, 12, 20) and its twin null; explain the negative XR-seq `q`. Until both are explained, `q` and `q_adj` are not interpreted as nucleosomal on any arm.
+- (d) Run opposite-phase mixing with 2.5 and 5 bp jitter; if it cannot be told from jitter alone, say that the axial test applies to base-exact anchors only.
+
+**Steer 64 `[BLOCKING]` — `SBS17b` (closes 57a, b).**
+- (a) A within-donor test: per-donor dense-minus-singleton difference, one-sample test across donors, with the number of donors of each sign.
+- (b) Density defined within donor, and separately across donors; say which is used.
+- (c) Remove the three-point Spearman and its *P*; if a trend is claimed, test the difference in slope against the chemical-dyad baseline with block-bootstrap intervals.
+- (d) Report τ² with intervals per exposure quartile, or equalise events per quartile by downsampling; remove "rises monotonically" for I².
+
+**Steer 65 `[BLOCKING]` — Stage 2C, PRO-seq and XR-seq claims.**
+- (a) Stage 2C: iterate to convergence (or fit K = 1 by direct likelihood maximisation), refuse to report a fit with `converged = false`, set a warning when it occurs, and re-run nulls, oracles and arms. ≥ 200 null replicates per level; oracles at mixing fractions and separations between the present extremes, ≥ 50 each.
+- (b) Calibrate the homogeneity test with unit covariances treated as estimated (permutation or parametric bootstrap), or drop the `CONTINUOUS_HETEROGENEITY` label. No arm is described as heterogeneous on the present label.
+- (c) Report the bootstrap LRT beside BIC, and say "unresolved" where they disagree. Remove the `(None, None) => true` path or make it return a distinct "not replicated" call.
+- (d) PRO-seq: withdraw the elongating-versus-paused contrast as stated; explain or pre-specify the phase; resolve why binned XR-seq arms return floor-level coherent *P*.
+- (e) XR-seq: remove "proves"; correct the three pairwise tests for multiplicity; replace the single twin-null draw with the 50-replicate block already computed.
+
+**Steer 66 `[BLOCKING]` — Lock, before any authorisation is written.**
+- (a) The guard must compare the authorised commit in the lock file with `HEAD` and require a clean tree, as in Steers 36 and 39; at present changing two JSON fields unlocks both splits.
+- (b) Add a refusal test that calls a real cache loader (for example `load_cfdna_ih02_split("VAL_DEV")`) and one for a modified-but-versioned lock file.
+- (c) The pre-registration states whether Corduroy will ever read `VAULT_FINAL`, and lists blind versus known endpoints per arm (50b) and the falsifying control per endpoint (50d).
+- (d) `compare_pair` null at ≥ 200 replicates before it carries endpoints 1 and 2.
+
+**Steer 67 `[WORDING]`.**
+- (a) Both `REPORT.md` files still carry "mirrors cleanly", the 3′SS/5′SS offsets, "nail exact literature SHLs", "textbook" and the old `Q4` gate; correct them or mark them superseded at the top.
+- (b) Handoff: "aperiodic" (it is periodic); "calibrated all kept metrics"; "cleanly separating"; "proves genuine"; "without discrete bimodal subtypes"; "GC/length-matched" for eG4 (motif-matched).
+- (c) `p_coh` and on-minus-sideband: report permutation *P* and intervals, not *z*.
+- (d) Say that about 19% of pure nulls receive a non-null `Q1` label, and what `MIXED_OR_MODERATE` means.
+- (e) Calibration panel A: title it for uniform positions and add the twin-null block and the omitted statistics. Biology panel A: one statistic per axis. Panel B: drop "flat control"; show events per quartile. Panel D: separate the two quantities; no "Het" labels until Steer 65(b). Fix the three labels crossing reference lines.
+- (f) `gc_sp` at 0.055–0.110 on uniform positions should be stated.
+- (g) Replicate counts belong beside every rate (20, 10, 15 and 50 are in use where the project standard is 200).
+
+### Sign-off
+
+- Seal: **no `VAL_DEV` or `VAULT_FINAL` read by any Corduroy script, as far as can be checked locally.** Lock mechanism accepted for `DEV` work; Steer 66 before any unlock.
+- Stage 1 parity: **not audited.** What I can state: of the Stage 1 modules only `matching.rs` changed since Pass 17, by 350 added and 0 removed lines, so `sample_k_twins` is untouched; `tests/test_corduroy_parity.py` is unchanged; I did not read the Stage 1 modules or run the parity test. A confirmatory claim that rests on parity with `weft_phase` needs that test run and logged at the pre-registered commit.
+- Accepted: MH twin weights and the `z_gc` fix; the nine-cell uniform calibration of the `Q1` scalars and of `coh_p`, `q_adj`, `axial_2phi`, `donor_het`; `compare_pair`; the `Q2` CI-width gate; block-respecting donor permutation; circular-shift compartment test; eG4 withdrawal.
+- Not accepted: `Q1` floor and labels; `Q4`; block heterogeneity, Lorenz and spatial tests on real coordinates; `rot_c_diff` across phases; Stage 2C labels and K selection; the `SBS17b` density and quartile readings; the PRO-seq paused contrast; the XR-seq interpretation.
+- **`VAL_DEV` pre-registration: may be drafted for endpoints 1–4 and exploratory endpoint E only. No held-out read.** Pass 19 audits the committed draft together with Steers 60–67; O.J.R. then authorises, naming the commit.
+- Steers 50–59: closed or superseded as tabulated; every open item is carried by number into 60–67.
+- Open steers: 60–66 `[BLOCKING]`; 67 `[WORDING]`.
