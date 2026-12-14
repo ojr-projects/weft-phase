@@ -2234,3 +2234,45 @@ No committed script runs any endpoint on `VAL_DEV`. The dyad maps and PRO-seq ha
 - Binary, guard, runner, loaders, Rust: unchanged since `49118f5`.
 - **`VAL_DEV` unlock: not cleared.** Steer 74 gates it. The Pass 20 clearance of the runner and of Endpoints 1–4 and E stands; only the staging path is in question. Pass 20c audits the parity output; Pass 20 run conditions 1–5 then apply again.
 - Open steers: 74 `[BLOCKING]`; 75 `[WORDING]`. Steer 73 was applied at `f6dffa3` and not re-verified by me.
+
+---
+
+## Pass 20c — Steers 74–75: `DEV` staging parity and governance fixes, commit `2bfe929` / handoff `cb53b61` (2026-12-14)
+
+**Verdict.** **Cleared. Steers 74 and 75 are closed, and the restricted `VAL_DEV` unlock (Endpoints 1–4 and exploratory E) is ready for O.J.R.'s written authorisation under the run conditions restated in the sign-off.** The staging script now reproduces both existing `DEV` assets exactly, and I confirmed that with my own re-staging run, independent of the builder's verifier. Engine, guard, runner, loaders and the lock test are byte-identical to `49118f5`; the binary hash is unchanged; `VAL_DEV` and `VAULT_FINAL` are sealed. No new steers.
+
+### Scope declaration
+
+- Run by Claude Fable 5.2 in the auditor role. Audited commit `2bfe929`; handoff at `cb53b61`. Tracked tree clean.
+- Read in full: `docs/audit/HANDOFF_AUDIT_20C.md`; `git diff 49118f5 HEAD -- investigations/stage_corduroy_split_assets.py`; `verify_stage_dev_parity.json`; `LAB_NOTEBOOK.md` Entry 18c; `splits/CORDUROY_DEV_LOCK.json`.
+- Read in part: `verify_stage_dev_parity.py` (lines 1–60); `tests/test_stage_assets.py` (the test body); `pilot/audit2_stage_valdev.py` (docstring and grep) and `results/audit2_valdev_dyads_qc.json` (grep); `LAB_NOTEBOOK.md` Entry 18b and `HANDOFF_AUDIT_20B.md` (grep for the withdrawn phrase only).
+- Run by me (project environment, output to session scratch, nothing committed): the same `DEV` re-staging parity script I used in Pass 20b, unchanged, against the committed module at `HEAD` (266 s); decompressed SHA256 of the re-staged and reference MNase files; SHA256 of the built extension; `python -O -m unittest tests/test_corduroy_lock.py` → 3/3; `tests/test_corduroy_parity.py` and `tests/test_stage_assets.py` → 9/9; `find` for held-out MNase, PRO-seq and endpoint files.
+- Not read: `AUDIT_STATE.md`; the `ROADMAP.md` note re-added at `0229a1d` (same title as the text I read in Pass 20b; not re-read); `stage_proseq_for_split` body; the rest of the verifier.
+- Not run: `cargo test`; full `unittest discover`; the builder's verifier; the staging script's `main`.
+- Not verifiable on `DEV`: `FastChainLiftOverSplit(..., split="VAL_DEV")` and the `valdev` file-name branches take a split argument and have only been executed with `DEV` (the cache loaders did run on `VAL_DEV` without error in the aborted attempt). That the 4 Dec `VAL_DEV` chemical-dyad file was built by the same procedure as `DEV` rests on the staging script's stated design and its QC record (`d_min_bp` 200, −1 bp shift, 627,865 dyads); I did not re-derive that file.
+
+### Prior steers
+
+| Steer | Status | Basis |
+|---|---|---|
+| **74** `[BLOCKING]` | `VERIFIED_CLOSED` | (a) The thinning distance is read from `results/cp0_g03_dyads_acf.json` (200), and the two added position sorts are gone; the function body now matches the original `DEV` staging apart from the split filter. (b) Builder's record: old code 1,016,973 against 876,926 rows (fail); new code 876,926 rows in identical order with equal decompressed SHA256, and 132/132 PRO-seq arrays (pass). **My run at `HEAD`: MNase identical in content and order, decompressed SHA256 `c52df9a6…5aff16d` for both files; PRO-seq 132/132 arrays equal.** The unit test now includes a peak 160 bp from a stronger one, which is dropped at 200 and would be kept at 147. (c) The branch table is consistent with the code I have read: only the two staging functions and the split-name switches run for the first time on `VAL_DEV`. (d) Accepted on the evidence listed above. |
+| **75** `[WORDING]` | `VERIFIED_CLOSED` | The phrase "zero held-out exposure" no longer occurs in the notebook, the 20b handoff or `AUDIT_STATE.md`. Entry 18c records the rule that only the lock commit is made while a split is unlocked. |
+
+### Seal, binary and tests
+
+- Lock file: `mode` `DEV_ONLY`; both splits sealed; both authorised commits `null`.
+- No `VAL_DEV` MNase file, PRO-seq cache or endpoint JSON exists anywhere under the repository or the external cache directory.
+- Changed since `49118f5` under `rust`, `investigations`, `tests`, `splits`: the staging script, `tests/test_stage_assets.py`, the parity verifier and its JSON, and the aborted-run log. Nothing else.
+- Extension SHA256: `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`. Lock 3/3 under `-O`; parity 8/8; staging test 1/1.
+
+### Sign-off
+
+- Seal: **`VAL_DEV` and `VAULT_FINAL` sealed.** One guarded, authorised, aborted read of `VAL_DEV` occurred at `16b236e` (Pass 20b); no result exists and the split is unspent for these endpoints.
+- Steers 74–75: closed. No open steers.
+- **`VAL_DEV` unlock: cleared for O.J.R.'s written authorisation, Endpoints 1–4 and exploratory E only.** Run conditions (Pass 20, with condition 1 updated for the staging fix):
+  1. The authorised commit is the `HEAD` immediately before the lock commit. `git diff --stat 49118f5 <authorised> -- rust investigations/corduroy_guard.py investigations/corduroy_valdev_runner.py investigations/k_twins_power/data_loaders.py tests/test_corduroy_lock.py` must be empty, and `git diff 2bfe929 <authorised> -- investigations tests rust splits` must be empty.
+  2. The extension hash above is recorded in the notebook immediately before the run. If it differs, stop.
+  3. Staging, then the runner, once each; full stdout of both committed with `corduroy_endpoints_val_dev.json`. On any crash: stop, re-seal, disclose, and return for audit, as was done in Pass 20b.
+  4. `vault_final_sealed` stays `true`.
+  5. Every endpoint is reported, pass or fail, as the runner wrote it. Nothing in §6 of the pre-registration is evaluated on `VAL_DEV`.
+  6. No commit other than the lock commit while the split is unlocked.
