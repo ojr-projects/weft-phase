@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "investigations" / "k_twins_power"))
 
 import corduroy
+from investigations.corduroy_guard import enforce_corduroy_split_lock
 from data_loaders import (
     load_cfdna_ih02_split,
     load_hg38_split_and_masks,
@@ -376,6 +377,7 @@ def _load_dm6_s2_dev() -> tuple[dict[str, str], dict[str, np.ndarray], dict[str,
 
 
 def main() -> None:
+    enforce_corduroy_split_lock("DEV")
     t0 = time.time()
     tmpl_json = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
     tmpl = tmpl_json["template"]

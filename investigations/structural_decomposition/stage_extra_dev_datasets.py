@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "investigations" / "k_twins_power"))
 
 import corduroy
+from investigations.corduroy_guard import enforce_corduroy_split_lock
 from data_loaders import FastChainLiftOverSplit, load_hg38_split_and_masks
 
 HG38_DEV_CHROMS = (
@@ -122,7 +123,7 @@ def stage_xrseq(lo: FastChainLiftOverSplit, hg38_seqs: dict[str, str], win501_hg
         for fp, s_val in [(fp_p, 1), (fp_m, -1)]:
             bw = pyBigWig.open(str(fp))
             ch = bw.chroms()
-            # Calibrate threshold on chr1 top ~2.5% of nonzero bins to focus cleanly on high-signal sites (~180k DEV total)
+            # Calibrate threshold on chr1 top 10% (quantile 0.90) of nonzero bins (~180k DEV raw sites)
             vals1 = np.abs(np.nan_to_num(bw.values("chr1", 0, ch["chr1"], numpy=True)))
             nz1 = vals1[vals1 > 0]
             thresh = float(np.quantile(nz1, 0.90)) if nz1.size > 100 else 1.0
@@ -369,6 +370,7 @@ def stage_proseq(lo: FastChainLiftOverSplit, hg38_seqs: dict[str, str], win501_h
 
 
 def main() -> None:
+    enforce_corduroy_split_lock("DEV")
     t0 = time.time()
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)

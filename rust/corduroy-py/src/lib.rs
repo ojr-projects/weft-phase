@@ -9,11 +9,13 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 use corduroy_core::{
-    aggregate_macroblocks_from_matched, compare_paired_a1, dpss0, encode_ascii,
-    expand_win147_to_win501, greedy_thin_positions, load_mouse_templates, proj_gls_batch_windows,
-    run_mapfree_scan_core, run_structural_decomposition_core, run_translational_scan_core,
-    summarize_a1_from_clusters, A1ChannelStats, DecompositionConfig, LocalKmerIndex,
-    MaskedGlsMatrix, PairedSwapStats, ScanConfig, SingleChannelClusters, Taper,
+    aggregate_macroblocks_from_matched, compare_decomposition_macroblocks, compare_paired_a1, dpss0,
+    encode_ascii, expand_win147_to_win501, fit_heteroscedastic_gmm_split_halves,
+    greedy_thin_positions, load_mouse_templates, proj_gls_batch_windows,
+    run_cluster_domains_core, run_cluster_donors_core, run_mapfree_scan_core,
+    run_structural_decomposition_core, run_translational_scan_core, summarize_a1_from_clusters,
+    A1ChannelStats, DecompositionConfig, HeteroscedasticGmmConfig, LocalKmerIndex,
+    MacroBlockSummary, MaskedGlsMatrix, PairedSwapStats, ScanConfig, SingleChannelClusters, Taper,
     TranslationalConfig, TranslationalCorpus, TranslationalTemplate,
 };
 
@@ -759,8 +761,13 @@ fn expand_win147_to_win501_rs<'py>(
     d_min = 600,
     d_max = 2000,
     use_twins = true,
-    n_perm = 1000,
-    n_boot = 1000,
+    q1_pcoh_floor = 0.02,
+    q2_max_ci_width_bp = 40.0,
+    q4_r2_min = 0.60,
+    q4_max_ci_width_bp = 25.0,
+    q4_max_s_upper_bp = 79.0,
+    n_perm = 999,
+    n_boot = 200,
     seed = 42,
 ))]
 #[allow(clippy::too_many_arguments)]
@@ -778,6 +785,11 @@ fn run_translational_scan_json_rs<'py>(
     d_min: i64,
     d_max: i64,
     use_twins: bool,
+    q1_pcoh_floor: f64,
+    q2_max_ci_width_bp: f64,
+    q4_r2_min: f64,
+    q4_max_ci_width_bp: f64,
+    q4_max_s_upper_bp: f64,
     n_perm: usize,
     n_boot: usize,
     seed: u64,
@@ -838,6 +850,11 @@ fn run_translational_scan_json_rs<'py>(
         d_min,
         d_max,
         use_twins,
+        q1_pcoh_floor,
+        q2_max_ci_width_bp,
+        q4_r2_min,
+        q4_max_ci_width_bp,
+        q4_max_s_upper_bp,
         n_perm,
         n_boot,
         seed,
@@ -899,8 +916,13 @@ impl PyTranslationalIndex {
         d_min = 600,
         d_max = 2000,
         use_twins = true,
-        n_perm = 1000,
-        n_boot = 1000,
+        q1_pcoh_floor = 0.02,
+        q2_max_ci_width_bp = 40.0,
+        q4_r2_min = 0.60,
+        q4_max_ci_width_bp = 25.0,
+        q4_max_s_upper_bp = 79.0,
+        n_perm = 999,
+        n_boot = 200,
         seed = 42,
     ))]
     #[allow(clippy::too_many_arguments)]
@@ -917,6 +939,11 @@ impl PyTranslationalIndex {
         d_min: i64,
         d_max: i64,
         use_twins: bool,
+        q1_pcoh_floor: f64,
+        q2_max_ci_width_bp: f64,
+        q4_r2_min: f64,
+        q4_max_ci_width_bp: f64,
+        q4_max_s_upper_bp: f64,
         n_perm: usize,
         n_boot: usize,
         seed: u64,
@@ -961,11 +988,112 @@ impl PyTranslationalIndex {
             d_min,
             d_max,
             use_twins,
+            q1_pcoh_floor,
+            q2_max_ci_width_bp,
+            q4_r2_min,
+            q4_max_ci_width_bp,
+            q4_max_s_upper_bp,
             n_perm,
             n_boot,
             seed,
         };
         let res = py.allow_threads(|| self.corpus.scan(&ev_map, str_map.as_ref(), tmpl_parsed.as_ref(), &cfg));
+        serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+    }
+
+    #[pyo3(signature = (
+        events_a,
+        events_b,
+        strands_a = None,
+        strands_b = None,
+        template_json = None,
+        mask_radius = 6,
+        thin_bp = 200,
+        max_events = None,
+        k_twins = 8,
+        d_min = 600,
+        d_max = 2000,
+        use_twins = true,
+        q1_pcoh_floor = 0.02,
+        q2_max_ci_width_bp = 40.0,
+        q4_r2_min = 0.60,
+        q4_max_ci_width_bp = 25.0,
+        q4_max_s_upper_bp = 79.0,
+        n_perm = 999,
+        n_boot = 200,
+        seed = 42,
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn compare_pair_json<'py>(
+        &self,
+        py: Python<'py>,
+        events_a: &Bound<'py, PyDict>,
+        events_b: &Bound<'py, PyDict>,
+        strands_a: Option<&Bound<'py, PyDict>>,
+        strands_b: Option<&Bound<'py, PyDict>>,
+        template_json: Option<&str>,
+        mask_radius: i32,
+        thin_bp: i64,
+        max_events: Option<usize>,
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        use_twins: bool,
+        q1_pcoh_floor: f64,
+        q2_max_ci_width_bp: f64,
+        q4_r2_min: f64,
+        q4_max_ci_width_bp: f64,
+        q4_max_s_upper_bp: f64,
+        n_perm: usize,
+        n_boot: usize,
+        seed: u64,
+    ) -> PyResult<String> {
+        let ev_a = extract_i64_map(events_a)?;
+        let ev_b = extract_i64_map(events_b)?;
+        let extract_opt_strands = |sd: Option<&Bound<'py, PyDict>>, evm: &BTreeMap<String, Vec<i64>>| -> PyResult<Option<BTreeMap<String, Vec<i8>>>> {
+            if let Some(d) = sd {
+                let mut m = BTreeMap::new();
+                for (k_any, v_any) in d.iter() {
+                    let k: String = k_any.extract()?;
+                    let arr: PyReadonlyArray1<i8> = v_any.extract()?;
+                    if let Some(ev) = evm.get(&k) {
+                        if arr.len() != ev.len() {
+                            return Err(PyValueError::new_err(format!("strands length != events length for '{k}'")));
+                        }
+                    }
+                    m.insert(k, arr.as_array().iter().copied().collect());
+                }
+                Ok(Some(m))
+            } else {
+                Ok(None)
+            }
+        };
+        let str_a = extract_opt_strands(strands_a, &ev_a)?;
+        let str_b = extract_opt_strands(strands_b, &ev_b)?;
+        let tmpl_parsed: Option<TranslationalTemplate> = match template_json {
+            Some(js) => Some(serde_json::from_str(js).map_err(|e| PyValueError::new_err(format!("invalid template_json: {e}")))?),
+            None => None,
+        };
+        let cfg = TranslationalConfig {
+            mask_radius,
+            thin_bp,
+            max_events,
+            k_twins,
+            d_min,
+            d_max,
+            use_twins,
+            q1_pcoh_floor,
+            q2_max_ci_width_bp,
+            q4_r2_min,
+            q4_max_ci_width_bp,
+            q4_max_s_upper_bp,
+            n_perm,
+            n_boot,
+            seed,
+        };
+        let res = py.allow_threads(|| {
+            self.corpus.compare_pair(&ev_a, str_a.as_ref(), &ev_b, str_b.as_ref(), tmpl_parsed.as_ref(), &cfg)
+        });
         serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
     }
 
@@ -979,8 +1107,11 @@ impl PyTranslationalIndex {
         k_twins = 8,
         d_min = 600,
         d_max = 2000,
-        n_perm = 300,
-        n_perm_spatial = 300,
+        n_perm = 299,
+        n_perm_spatial = 299,
+        donor_n_perm = 999,
+        score_twins_as_events = false,
+        include_macro_blocks = true,
         seed = 42,
     ))]
     #[allow(clippy::too_many_arguments)]
@@ -998,6 +1129,9 @@ impl PyTranslationalIndex {
         d_max: i64,
         n_perm: usize,
         n_perm_spatial: usize,
+        donor_n_perm: usize,
+        score_twins_as_events: bool,
+        include_macro_blocks: bool,
         seed: u64,
     ) -> PyResult<String> {
         if k_twins < 1 {
@@ -1052,6 +1186,9 @@ impl PyTranslationalIndex {
             d_max,
             n_perm,
             n_perm_spatial,
+            donor_n_perm,
+            score_twins_as_events,
+            include_macro_blocks,
             seed,
         };
         let res = py.allow_threads(|| {
@@ -1060,6 +1197,191 @@ impl PyTranslationalIndex {
                 &ev_map,
                 str_map.as_ref(),
                 grp_map.as_ref(),
+                &cfg,
+            )
+        });
+        serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+    }
+
+    #[pyo3(signature = (
+        events_by_c,
+        groups_by_c,
+        strands_by_c = None,
+        mask_radius = 6,
+        thin_bp = 200,
+        max_events = None,
+        k_twins = 8,
+        d_min = 600,
+        d_max = 2000,
+        min_events_per_half = 15,
+        k_max = 4,
+        n_init = 12,
+        max_iter = 80,
+        tol = 1e-5,
+        n_boot = 199,
+        min_cluster_frac = 0.05,
+        seed = 42,
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn cluster_donors_json<'py>(
+        &self,
+        py: Python<'py>,
+        events_by_c: &Bound<'py, PyDict>,
+        groups_by_c: &Bound<'py, PyDict>,
+        strands_by_c: Option<&Bound<'py, PyDict>>,
+        mask_radius: i32,
+        thin_bp: i64,
+        max_events: Option<usize>,
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        min_events_per_half: usize,
+        k_max: usize,
+        n_init: usize,
+        max_iter: usize,
+        tol: f64,
+        n_boot: usize,
+        min_cluster_frac: f64,
+        seed: u64,
+    ) -> PyResult<String> {
+        if k_twins < 1 {
+            return Err(PyValueError::new_err("k_twins must be >= 1"));
+        }
+        if d_min < 1 || d_max < d_min {
+            return Err(PyValueError::new_err("invalid control band"));
+        }
+        let ev_map = extract_i64_map(events_by_c)?;
+        let mut grp_map = BTreeMap::new();
+        for (k_any, v_any) in groups_by_c.iter() {
+            let k: String = k_any.extract()?;
+            let arr: PyReadonlyArray1<i32> = v_any.extract()?;
+            if let Some(ev) = ev_map.get(&k) {
+                if arr.len() != ev.len() {
+                    return Err(PyValueError::new_err(format!(
+                        "groups_by_c length != events length for '{k}'"
+                    )));
+                }
+            }
+            grp_map.insert(k, arr.as_array().iter().copied().collect::<Vec<i32>>());
+        }
+        let str_map: Option<BTreeMap<String, Vec<i8>>> = if let Some(sd) = strands_by_c {
+            let mut m = BTreeMap::new();
+            for (k_any, v_any) in sd.iter() {
+                let k: String = k_any.extract()?;
+                let arr: PyReadonlyArray1<i8> = v_any.extract()?;
+                if let Some(ev) = ev_map.get(&k) {
+                    if arr.len() != ev.len() {
+                        return Err(PyValueError::new_err(format!(
+                            "strands_by_c length != events length for '{k}'"
+                        )));
+                    }
+                }
+                m.insert(k, arr.as_array().iter().copied().collect());
+            }
+            Some(m)
+        } else {
+            None
+        };
+        let cfg = HeteroscedasticGmmConfig { k_max, n_init, max_iter, tol, n_boot, min_cluster_frac, seed };
+        let res = py.allow_threads(|| {
+            run_cluster_donors_core(
+                &self.corpus,
+                &ev_map,
+                str_map.as_ref(),
+                &grp_map,
+                mask_radius,
+                thin_bp,
+                max_events,
+                k_twins,
+                d_min,
+                d_max,
+                min_events_per_half,
+                &cfg,
+            )
+        });
+        serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+    }
+
+    #[pyo3(signature = (
+        events_by_c,
+        strands_by_c = None,
+        mask_radius = 6,
+        thin_bp = 200,
+        max_events = None,
+        k_twins = 8,
+        d_min = 600,
+        d_max = 2000,
+        domain_bp = 500_000,
+        min_events_per_half = 5,
+        k_max = 4,
+        n_init = 12,
+        max_iter = 80,
+        tol = 1e-5,
+        n_boot = 199,
+        min_cluster_frac = 0.05,
+        seed = 42,
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn cluster_domains_json<'py>(
+        &self,
+        py: Python<'py>,
+        events_by_c: &Bound<'py, PyDict>,
+        strands_by_c: Option<&Bound<'py, PyDict>>,
+        mask_radius: i32,
+        thin_bp: i64,
+        max_events: Option<usize>,
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        domain_bp: i64,
+        min_events_per_half: usize,
+        k_max: usize,
+        n_init: usize,
+        max_iter: usize,
+        tol: f64,
+        n_boot: usize,
+        min_cluster_frac: f64,
+        seed: u64,
+    ) -> PyResult<String> {
+        if k_twins < 1 {
+            return Err(PyValueError::new_err("k_twins must be >= 1"));
+        }
+        if d_min < 1 || d_max < d_min {
+            return Err(PyValueError::new_err("invalid control band"));
+        }
+        let ev_map = extract_i64_map(events_by_c)?;
+        let str_map: Option<BTreeMap<String, Vec<i8>>> = if let Some(sd) = strands_by_c {
+            let mut m = BTreeMap::new();
+            for (k_any, v_any) in sd.iter() {
+                let k: String = k_any.extract()?;
+                let arr: PyReadonlyArray1<i8> = v_any.extract()?;
+                if let Some(ev) = ev_map.get(&k) {
+                    if arr.len() != ev.len() {
+                        return Err(PyValueError::new_err(format!(
+                            "strands_by_c length != events length for '{k}'"
+                        )));
+                    }
+                }
+                m.insert(k, arr.as_array().iter().copied().collect());
+            }
+            Some(m)
+        } else {
+            None
+        };
+        let cfg = HeteroscedasticGmmConfig { k_max, n_init, max_iter, tol, n_boot, min_cluster_frac, seed };
+        let res = py.allow_threads(|| {
+            run_cluster_domains_core(
+                &self.corpus,
+                &ev_map,
+                str_map.as_ref(),
+                mask_radius,
+                thin_bp,
+                max_events,
+                k_twins,
+                d_min,
+                d_max,
+                domain_bp,
+                min_events_per_half,
                 &cfg,
             )
         });
@@ -1080,8 +1402,11 @@ impl PyTranslationalIndex {
     k_twins = 8,
     d_min = 600,
     d_max = 2000,
-    n_perm = 300,
-    n_perm_spatial = 300,
+    n_perm = 299,
+    n_perm_spatial = 299,
+    donor_n_perm = 999,
+    score_twins_as_events = false,
+    include_macro_blocks = true,
     seed = 42,
 ))]
 #[allow(clippy::too_many_arguments)]
@@ -1100,6 +1425,9 @@ fn run_structural_decomposition_json_rs<'py>(
     d_max: i64,
     n_perm: usize,
     n_perm_spatial: usize,
+    donor_n_perm: usize,
+    score_twins_as_events: bool,
+    include_macro_blocks: bool,
     seed: u64,
 ) -> PyResult<String> {
     let idx = PyTranslationalIndex::new(py, seqs, win501_ok)?;
@@ -1116,8 +1444,234 @@ fn run_structural_decomposition_json_rs<'py>(
         d_max,
         n_perm,
         n_perm_spatial,
+        donor_n_perm,
+        score_twins_as_events,
+        include_macro_blocks,
         seed,
     )
+}
+
+#[pyfunction]
+#[pyo3(signature = (
+    seqs,
+    events_a,
+    events_b,
+    win501_ok,
+    strands_a = None,
+    strands_b = None,
+    template_json = None,
+    mask_radius = 6,
+    thin_bp = 200,
+    max_events = None,
+    k_twins = 8,
+    d_min = 600,
+    d_max = 2000,
+    use_twins = true,
+    q1_pcoh_floor = 0.02,
+    q2_max_ci_width_bp = 40.0,
+    q4_r2_min = 0.60,
+    q4_max_ci_width_bp = 25.0,
+    q4_max_s_upper_bp = 79.0,
+    n_perm = 999,
+    n_boot = 200,
+    seed = 42,
+))]
+#[allow(clippy::too_many_arguments)]
+fn compare_translational_pair_json_rs<'py>(
+    py: Python<'py>,
+    seqs: &Bound<'py, PyDict>,
+    events_a: &Bound<'py, PyDict>,
+    events_b: &Bound<'py, PyDict>,
+    win501_ok: &Bound<'py, PyDict>,
+    strands_a: Option<&Bound<'py, PyDict>>,
+    strands_b: Option<&Bound<'py, PyDict>>,
+    template_json: Option<&str>,
+    mask_radius: i32,
+    thin_bp: i64,
+    max_events: Option<usize>,
+    k_twins: usize,
+    d_min: i64,
+    d_max: i64,
+    use_twins: bool,
+    q1_pcoh_floor: f64,
+    q2_max_ci_width_bp: f64,
+    q4_r2_min: f64,
+    q4_max_ci_width_bp: f64,
+    q4_max_s_upper_bp: f64,
+    n_perm: usize,
+    n_boot: usize,
+    seed: u64,
+) -> PyResult<String> {
+    let idx = PyTranslationalIndex::new(py, seqs, win501_ok)?;
+    idx.compare_pair_json(
+        py,
+        events_a,
+        events_b,
+        strands_a,
+        strands_b,
+        template_json,
+        mask_radius,
+        thin_bp,
+        max_events,
+        k_twins,
+        d_min,
+        d_max,
+        use_twins,
+        q1_pcoh_floor,
+        q2_max_ci_width_bp,
+        q4_r2_min,
+        q4_max_ci_width_bp,
+        q4_max_s_upper_bp,
+        n_perm,
+        n_boot,
+        seed,
+    )
+}
+
+#[pyfunction]
+#[pyo3(signature = (
+    blocks_a_json,
+    blocks_b_json,
+    n_perm = 999,
+    n_boot = 200,
+    seed = 42,
+))]
+fn compare_decomposition_macroblocks_json_rs(
+    py: Python<'_>,
+    blocks_a_json: &str,
+    blocks_b_json: &str,
+    n_perm: usize,
+    n_boot: usize,
+    seed: u64,
+) -> PyResult<String> {
+    let blocks_a: Vec<MacroBlockSummary> = serde_json::from_str(blocks_a_json)
+        .map_err(|e| PyValueError::new_err(format!("invalid blocks_a_json: {e}")))?;
+    let blocks_b: Vec<MacroBlockSummary> = serde_json::from_str(blocks_b_json)
+        .map_err(|e| PyValueError::new_err(format!("invalid blocks_b_json: {e}")))?;
+    let res = py.allow_threads(|| {
+        compare_decomposition_macroblocks(&blocks_a, &blocks_b, n_perm, n_boot, seed)
+    });
+    serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
+}
+
+#[pyfunction]
+#[pyo3(signature = (
+    y_json,
+    se_json,
+    k_max = 4,
+    n_init = 12,
+    max_iter = 80,
+    tol = 1e-5,
+    n_boot = 199,
+    min_cluster_frac = 0.05,
+    feature_names_json = None,
+    unit_ids_json = None,
+    half_a_y_json = None,
+    half_a_se_json = None,
+    half_b_y_json = None,
+    half_b_se_json = None,
+    seed = 42,
+))]
+#[allow(clippy::too_many_arguments)]
+fn fit_heteroscedastic_gmm_json_rs(
+    py: Python<'_>,
+    y_json: &str,
+    se_json: &str,
+    k_max: usize,
+    n_init: usize,
+    max_iter: usize,
+    tol: f64,
+    n_boot: usize,
+    min_cluster_frac: f64,
+    feature_names_json: Option<&str>,
+    unit_ids_json: Option<&str>,
+    half_a_y_json: Option<&str>,
+    half_a_se_json: Option<&str>,
+    half_b_y_json: Option<&str>,
+    half_b_se_json: Option<&str>,
+    seed: u64,
+) -> PyResult<String> {
+    let y: Vec<Vec<f64>> = serde_json::from_str(y_json).map_err(|e| PyValueError::new_err(format!("y_json: {e}")))?;
+    let se: Vec<Vec<f64>> = serde_json::from_str(se_json).map_err(|e| PyValueError::new_err(format!("se_json: {e}")))?;
+    if y.is_empty() || y.len() != se.len() || y[0].is_empty() {
+        return Err(PyValueError::new_err("y and se shapes mismatch or empty"));
+    }
+    let d = y[0].len();
+    let m = y.len();
+    if y.iter().any(|r| r.len() != d) || se.iter().any(|r| r.len() != d) {
+        return Err(PyValueError::new_err("y or se has ragged row lengths"));
+    }
+    let diag_se_to_cov = |se_mat: &[Vec<f64>]| -> Vec<Vec<f64>> {
+        se_mat
+            .iter()
+            .map(|r| {
+                let mut c = vec![0.0_f64; d * d];
+                for j in 0..d {
+                    c[j * d + j] = (r[j] * r[j]).max(1e-18);
+                }
+                c
+            })
+            .collect()
+    };
+    let cov = diag_se_to_cov(&se);
+    let fnames: Vec<String> = match feature_names_json {
+        Some(js) => {
+            let v: Vec<String> = serde_json::from_str(js).map_err(|e| PyValueError::new_err(format!("feature_names: {e}")))?;
+            if v.len() != d {
+                return Err(PyValueError::new_err("feature_names length != d"));
+            }
+            v
+        }
+        None => (0..d).map(|j| format!("f{j}")).collect(),
+    };
+    let uids: Vec<String> = match unit_ids_json {
+        Some(js) => {
+            let v: Vec<String> = serde_json::from_str(js).map_err(|e| PyValueError::new_err(format!("unit_ids: {e}")))?;
+            if v.len() != m {
+                return Err(PyValueError::new_err("unit_ids length != M"));
+            }
+            v
+        }
+        None => (0..m).map(|i| format!("u{i}")).collect(),
+    };
+    let halves_opt: Option<(Vec<Vec<f64>>, Vec<Vec<f64>>, Vec<Vec<f64>>, Vec<Vec<f64>>)> =
+        match (half_a_y_json, half_a_se_json, half_b_y_json, half_b_se_json) {
+            (Some(ay), Some(ase), Some(by), Some(bse)) => {
+                let ya: Vec<Vec<f64>> = serde_json::from_str(ay).map_err(|e| PyValueError::new_err(format!("ay: {e}")))?;
+                let sa: Vec<Vec<f64>> = serde_json::from_str(ase).map_err(|e| PyValueError::new_err(format!("ase: {e}")))?;
+                let yb: Vec<Vec<f64>> = serde_json::from_str(by).map_err(|e| PyValueError::new_err(format!("by: {e}")))?;
+                let sb: Vec<Vec<f64>> = serde_json::from_str(bse).map_err(|e| PyValueError::new_err(format!("bse: {e}")))?;
+                if ya.len() != m || sa.len() != m || yb.len() != m || sb.len() != m
+                    || ya.iter().any(|r| r.len() != d)
+                    || sa.iter().any(|r| r.len() != d)
+                    || yb.iter().any(|r| r.len() != d)
+                    || sb.iter().any(|r| r.len() != d)
+                {
+                    return Err(PyValueError::new_err("half_a/half_b shapes must match y (M x d)"));
+                }
+                let ca = diag_se_to_cov(&sa);
+                let cb = diag_se_to_cov(&sb);
+                Some((ya, ca, yb, cb))
+            }
+            _ => None,
+        };
+    let cfg = HeteroscedasticGmmConfig { k_max, n_init, max_iter, tol, n_boot, min_cluster_frac, seed };
+    let res = py.allow_threads(|| {
+        fit_heteroscedastic_gmm_split_halves(
+            "gmm_only",
+            &fnames,
+            &uids,
+            &y,
+            &cov,
+            halves_opt.as_ref().map(|h| (h.0.as_slice(), h.1.as_slice(), h.2.as_slice(), h.3.as_slice())),
+            m,
+            m,
+            m,
+            m,
+            &cfg,
+        )
+    });
+    serde_json::to_string(&res).map_err(|e| PyValueError::new_err(format!("json encode err: {e}")))
 }
 
 #[pymodule]
@@ -1133,6 +1687,9 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(run_mapfree_scan_rs, m)?)?;
     m.add_function(wrap_pyfunction!(expand_win147_to_win501_rs, m)?)?;
     m.add_function(wrap_pyfunction!(run_translational_scan_json_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(compare_translational_pair_json_rs, m)?)?;
     m.add_function(wrap_pyfunction!(run_structural_decomposition_json_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(compare_decomposition_macroblocks_json_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(fit_heteroscedastic_gmm_json_rs, m)?)?;
     Ok(())
 }

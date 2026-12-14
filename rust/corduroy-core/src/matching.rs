@@ -159,6 +159,16 @@ pub struct MatchedTwins {
 }
 
 #[derive(Debug, Clone)]
+pub struct MatchedTwinsWeighted {
+    pub kept_pos: Vec<i64>,
+    pub kept_indices: Vec<usize>,
+    pub flat_twins: Vec<i64>,
+    pub flat_weights: Vec<f64>,
+    pub ev_weight_sum: Vec<f64>,
+    pub lens: Vec<u32>,
+    pub n_unmatchable: usize,
+}
+
 pub struct LocalKmerIndex {
     pub is_half: bool,
     pub k_mer: usize,
@@ -358,6 +368,346 @@ impl LocalKmerIndex {
             flat_twins,
             lens,
             n_unmatchable,
+        }
+    }
+
+    #[inline]
+    fn band_bounds_and_count(bucket: &[u32], p: i64, d_min: i64, d_max: i64) -> (usize, usize, usize, usize) {
+        let len = bucket.len();
+        let l_start = p.saturating_sub(d_max);
+        let l_end = p.saturating_sub(d_min);
+        let r_start = p.saturating_add(d_min);
+        let r_end = p.saturating_add(d_max);
+
+        let (l_lo, l_hi) = if l_end >= 80 && l_end >= l_start {
+            let lo = bucket.partition_point(|&v| (v as i64) < l_start);
+            let mut hi = lo;
+            while hi < len && (bucket[hi] as i64) <= l_end {
+                hi += 1;
+            }
+            (lo, hi)
+        } else {
+            (0, 0)
+        };
+
+        let (r_lo, r_hi) = if r_end >= r_start {
+            let mut lo = if l_end >= 80 && l_end >= l_start {
+                l_hi
+            } else {
+                bucket.partition_point(|&v| (v as i64) < r_start)
+            };
+            while lo < len && (bucket[lo] as i64) < r_start {
+                lo += 1;
+            }
+            let mut hi = lo;
+            while hi < len && (bucket[hi] as i64) <= r_end {
+                hi += 1;
+            }
+            (lo, hi)
+        } else {
+            (0, 0)
+        };
+        (l_lo, l_hi, r_lo, r_hi)
+    }
+
+    /// Metropolis-Hastings reversible local-kmer twin matching:
+    /// weights each twin by w_ij = min(1, deg(p)/deg(q_j)) / K_eff and ev_weight_sum = sum_j w_ij,
+    /// enforcing exact edge-weight symmetry 1/deg(p) * min(1, deg(p)/deg(q)) == 1/max(deg(p), deg(q))
+    /// so E[W_i g(p_i) - sum_j w_ij g(q_ij)] == 0 to machine precision under any uniform draw.
+    pub fn sample_k_twins_mh(
+        &self,
+        positions: &[i64],
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        seed: u64,
+    ) -> MatchedTwinsWeighted {
+        assert!(k_twins >= 1, "k_twins must be >= 1");
+        assert!(d_min >= 1 && d_max >= d_min, "invalid control band");
+
+        struct EvRes {
+            ev_i: usize,
+            p: i64,
+            m: usize,
+            twins_stack: [i64; 32],
+            weights_stack: [f64; 32],
+            twins_heap: Vec<i64>,
+            weights_heap: Vec<f64>,
+            w_sum: f64,
+        }
+
+        let per_event: Vec<Option<EvRes>> = positions
+            .par_iter()
+            .enumerate()
+            .map(|(ev_i, &p)| {
+                if p < 80 || (p as usize) >= self.hi_lim {
+                    return None;
+                }
+                let code = self.codes[p as usize];
+                if code < 0 {
+                    return None;
+                }
+                let bucket = &self.sorted_pos[self.offsets[code as usize]..self.offsets[code as usize + 1]];
+                let (l_lo, l_hi, r_lo, r_hi) = Self::band_bounds_and_count(bucket, p, d_min, d_max);
+                let nl = l_hi - l_lo;
+                let nr = r_hi - r_lo;
+                let nt = nl + nr;
+                if nt == 0 {
+                    return None;
+                }
+
+                let m = nt.min(k_twins);
+                let inv_m = 1.0 / (m as f64);
+                let deg_p = nt as f64;
+                let mut twins_stack = [0i64; 32];
+                let mut weights_stack = [0.0_f64; 32];
+                let mut twins_heap = Vec::new();
+                let mut weights_heap = Vec::new();
+                let mut w_sum = 0.0_f64;
+
+                let calc_w = |tw: i64| -> f64 {
+                    let (ql0, ql1, qr0, qr1) = Self::band_bounds_and_count(bucket, tw, d_min, d_max);
+                    let deg_q = ((ql1 - ql0) + (qr1 - qr0)).max(1) as f64;
+                    (deg_p / deg_q).min(1.0) * inv_m
+                };
+
+                if m <= 32 {
+                    if nt <= k_twins {
+                        let mut k_idx = 0usize;
+                        for &v in &bucket[l_lo..l_hi] {
+                            let tw = v as i64;
+                            let w = calc_w(tw);
+                            twins_stack[k_idx] = tw;
+                            weights_stack[k_idx] = w;
+                            w_sum += w;
+                            k_idx += 1;
+                        }
+                        for &v in &bucket[r_lo..r_hi] {
+                            let tw = v as i64;
+                            let w = calc_w(tw);
+                            twins_stack[k_idx] = tw;
+                            weights_stack[k_idx] = w;
+                            w_sum += w;
+                            k_idx += 1;
+                        }
+                    } else {
+                        let mut rng = ChaCha8Rng::seed_from_u64(
+                            seed ^ (ev_i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15),
+                        );
+                        let mut chosen = [0usize; 32];
+                        let mut c_len = 0usize;
+                        while c_len < m {
+                            let pick = rng.gen_range(0..nt);
+                            if !chosen[..c_len].contains(&pick) {
+                                chosen[c_len] = pick;
+                                c_len += 1;
+                            }
+                        }
+                        for idx in 0..m {
+                            let pick = chosen[idx];
+                            let tw = if pick < nl {
+                                bucket[l_lo + pick] as i64
+                            } else {
+                                bucket[r_lo + (pick - nl)] as i64
+                            };
+                            let w = calc_w(tw);
+                            twins_stack[idx] = tw;
+                            weights_stack[idx] = w;
+                            w_sum += w;
+                        }
+                    }
+                } else {
+                    twins_heap.reserve(m);
+                    weights_heap.reserve(m);
+                    let mut rng = ChaCha8Rng::seed_from_u64(
+                        seed ^ (ev_i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15),
+                    );
+                    let mut pool: Vec<usize> = (0..nt).collect();
+                    for i in 0..m {
+                        let j = rng.gen_range(i..nt);
+                        pool.swap(i, j);
+                        let pick = pool[i];
+                        let tw = if pick < nl {
+                            bucket[l_lo + pick] as i64
+                        } else {
+                            bucket[r_lo + (pick - nl)] as i64
+                        };
+                        let w = calc_w(tw);
+                        twins_heap.push(tw);
+                        weights_heap.push(w);
+                        w_sum += w;
+                    }
+                }
+
+                Some(EvRes {
+                    ev_i,
+                    p,
+                    m,
+                    twins_stack,
+                    weights_stack,
+                    twins_heap,
+                    weights_heap,
+                    w_sum,
+                })
+            })
+            .collect();
+
+        let n_unmatchable = per_event.iter().filter(|x| x.is_none()).count();
+        let n_kept = positions.len() - n_unmatchable;
+        let mut kept_pos = Vec::with_capacity(n_kept);
+        let mut kept_indices = Vec::with_capacity(n_kept);
+        let mut lens = Vec::with_capacity(n_kept);
+        let mut ev_weight_sum = Vec::with_capacity(n_kept);
+        let mut flat_twins = Vec::with_capacity(n_kept * k_twins.min(8));
+        let mut flat_weights = Vec::with_capacity(n_kept * k_twins.min(8));
+
+        for item in per_event.into_iter().flatten() {
+            kept_indices.push(item.ev_i);
+            kept_pos.push(item.p);
+            lens.push(item.m as u32);
+            ev_weight_sum.push(item.w_sum);
+            if item.m <= 32 {
+                flat_twins.extend_from_slice(&item.twins_stack[..item.m]);
+                flat_weights.extend_from_slice(&item.weights_stack[..item.m]);
+            } else {
+                flat_twins.extend_from_slice(&item.twins_heap);
+                flat_weights.extend_from_slice(&item.weights_heap);
+            }
+        }
+
+        MatchedTwinsWeighted {
+            kept_pos,
+            kept_indices,
+            flat_twins,
+            flat_weights,
+            ev_weight_sum,
+            lens,
+            n_unmatchable,
+        }
+    }
+
+    /// Position-preserving exchangeable (K+1)-twin null (Steer 53b fix):
+    /// For each real event p_i, excludes all real event positions and draws K+1 distinct twins
+    /// {tw_0, tw_1, ..., tw_K} without replacement from p_i's local band, designating tw_0 as
+    /// pseudo-event and tw_{1..K} as its strictly exchangeable controls.
+    pub fn sample_exchangeable_twin_null(
+        &self,
+        positions: &[i64],
+        k_twins: usize,
+        d_min: i64,
+        d_max: i64,
+        seed: u64,
+    ) -> MatchedTwinsWeighted {
+        assert!(k_twins >= 1, "k_twins must be >= 1");
+        assert!(d_min >= 1 && d_max >= d_min, "invalid control band");
+        let mut sorted_real = positions.to_vec();
+        sorted_real.sort_unstable();
+        sorted_real.dedup();
+
+        let per_event: Vec<Option<(usize, i64, Vec<i64>)>> = positions
+            .par_iter()
+            .enumerate()
+            .map(|(ev_i, &p)| {
+                if p < 80 || (p as usize) >= self.hi_lim {
+                    return None;
+                }
+                let code = self.codes[p as usize];
+                if code < 0 {
+                    return None;
+                }
+                let bucket = &self.sorted_pos[self.offsets[code as usize]..self.offsets[code as usize + 1]];
+                let (l_lo, l_hi, r_lo, r_hi) = Self::band_bounds_and_count(bucket, p, d_min, d_max);
+                let mut cands: Vec<i64> = Vec::with_capacity((l_hi - l_lo) + (r_hi - r_lo));
+                for &v in &bucket[l_lo..l_hi] {
+                    let vp = v as i64;
+                    if sorted_real.binary_search(&vp).is_err() {
+                        cands.push(vp);
+                    }
+                }
+                for &v in &bucket[r_lo..r_hi] {
+                    let vp = v as i64;
+                    if sorted_real.binary_search(&vp).is_err() {
+                        cands.push(vp);
+                    }
+                }
+                let nt = cands.len();
+                if nt < 2 {
+                    return None;
+                }
+                let m_pick = nt.min(k_twins + 1);
+                let mut rng = ChaCha8Rng::seed_from_u64(
+                    seed ^ (ev_i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15),
+                );
+                let mut chosen: Vec<i64> = Vec::with_capacity(m_pick);
+                for i in 0..m_pick {
+                    let j = rng.gen_range(i..nt);
+                    cands.swap(i, j);
+                    chosen.push(cands[i]);
+                }
+                let pseudo_ev = chosen[0];
+                let controls = chosen[1..].to_vec();
+                Some((ev_i, pseudo_ev, controls))
+            })
+            .collect();
+
+        // Thin pseudo-events at 150 bp so 147-bp rotational windows cannot overlap across different pseudo-events
+        let mut raw_kept: Vec<(usize, i64, Vec<i64>)> = per_event.iter().cloned().flatten().collect();
+        let n_unmatchable_orig = per_event.len() - raw_kept.len();
+        raw_kept.sort_by_key(|x| x.1);
+        let nr = raw_kept.len();
+        let mut order: Vec<usize> = (0..nr).collect();
+        let mut rng_th = ChaCha8Rng::seed_from_u64(seed.wrapping_add(0x7F4A_7C15));
+        for i in (1..nr).rev() {
+            let j = rng_th.gen_range(0..=i);
+            order.swap(i, j);
+        }
+        let pos_only: Vec<i64> = raw_kept.iter().map(|x| x.1).collect();
+        let mut used = vec![false; nr];
+        let mut kept_order: Vec<usize> = Vec::with_capacity(nr);
+        for idx in order {
+            if used[idx] {
+                continue;
+            }
+            kept_order.push(idx);
+            let p0 = pos_only[idx];
+            let lo = pos_only.partition_point(|&v| v < p0 - 149);
+            let hi = pos_only.partition_point(|&v| v <= p0 + 149);
+            for u in &mut used[lo..hi] {
+                *u = true;
+            }
+        }
+        kept_order.sort_unstable();
+
+        let n_kept = kept_order.len();
+        let mut kept_pos = Vec::with_capacity(n_kept);
+        let mut kept_indices = Vec::with_capacity(n_kept);
+        let mut lens = Vec::with_capacity(n_kept);
+        let mut ev_weight_sum = Vec::with_capacity(n_kept);
+        let mut flat_twins = Vec::with_capacity(n_kept * k_twins.min(8));
+        let mut flat_weights = Vec::with_capacity(n_kept * k_twins.min(8));
+
+        for idx in kept_order {
+            let (ev_i, p_pseudo, ref ctrls) = raw_kept[idx];
+            let k_eff = ctrls.len();
+            let w_eq = 1.0 / (k_eff as f64);
+            kept_indices.push(ev_i);
+            kept_pos.push(p_pseudo);
+            lens.push(k_eff as u32);
+            ev_weight_sum.push(1.0);
+            flat_twins.extend_from_slice(ctrls);
+            for _ in 0..k_eff {
+                flat_weights.push(w_eq);
+            }
+        }
+
+        MatchedTwinsWeighted {
+            kept_pos,
+            kept_indices,
+            flat_twins,
+            flat_weights,
+            ev_weight_sum,
+            lens,
+            n_unmatchable: n_unmatchable_orig + (nr - n_kept),
         }
     }
 }

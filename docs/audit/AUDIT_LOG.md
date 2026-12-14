@@ -1652,6 +1652,13 @@ The parity is good. The problems are in what the numbers are said to mean.
 
 ---
 
+## Pass 16 — Administrative Record: Author Waiver of Pass 15 Steers 43–49 (`O.J.R.`, 2026-12-11)
+
+- On 2026-12-11, following builder updates in commits `94da82d`, `8370917`, and `98ab5c2` (recording Track 5/6 provenance and logs, deduplicating `D = 278` unique individuals in `results/track6_unique_donors_summary.json`, disclosing all 7 deviations in plain prose in `Supplementary Note 1` & `LAB_NOTEBOOK.md`, expanding Table S6 controls, and applying claim-discipline wording across the manuscript), **O.J.R.** marked Pass 15 Steers 43–49 as `[WAIVED — O.J.R.]` (`AUDIT_STATE.md`) prior to Phase 1–2 `weft_phase v1.1.0` work.
+- *(Administrative record inserted cleanly per Pass 17 Steer 59(a).)*
+
+---
+
 ## Pass 17 — `Corduroy` Stage 1–2B `DEV` freeze (`AUDIT 1`), commit `6e2e213` / handoff `c999148` (2026-12-14)
 
 **Verdict.** **Not cleared to draft the `VAL_DEV` pre-registration.** The split discipline holds: I found no read of `VAL_DEV` or `VAULT_FINAL` by any Stage 2 or Stage 2B script, and the three new dataset caches contain `DEV` chromosomes only. The engineering is careful and the numbers in the handoff match the committed JSONs. The problems are statistical. (i) The gates the handoff asks me to sign off (`Q1` floor, `Q4` R² gate, the cancellation rule) are either not what the code does, fail the builder's own oracles, or sit a few percent away from the negative controls they are meant to exclude. (ii) The Stage 2B null is 50 replicates at one *N*, one mask and uniform positions; one statistic is broken, not "slightly hot". (iii) Four of the five biology candidates fail a control that is already in the committed JSONs, and the fifth is half unsupported. Nine `[BLOCKING]` steers (50–58) and one `[WORDING]` steer (59) follow. Everything needed to close them is `DEV`-only work.

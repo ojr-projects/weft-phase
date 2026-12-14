@@ -28,17 +28,53 @@ class TestCorduroyDecompose(unittest.TestCase):
         grps = {"chr1": (np.arange(evs.size, dtype=np.int32) % 12)}
 
         idx = corduroy.TranslationalIndex(seqs, win501)
-        d1 = idx.decompose({"chr1": evs}, groups_by_c={"chr1": grps["chr1"]}, n_perm=120, n_perm_spatial=120, seed=7)
+        d1 = idx.decompose({"chr1": evs}, groups_by_c={"chr1": grps["chr1"]}, n_perm=99, n_perm_spatial=99, seed=7)
         d2 = corduroy.run_structural_decomposition(
-            seqs, {"chr1": evs}, win501, groups_by_c=grps, n_perm=120, n_perm_spatial=120, seed=7
+            seqs, {"chr1": evs}, win501, groups_by_c=grps, n_perm=99, n_perm_spatial=99, seed=7
         )
         self.assertEqual(d1, d2)
+        self.assertGreater(len(d1["macro_blocks"]), 0)
+        d_noblocks = idx.decompose(
+            {"chr1": evs}, groups_by_c={"chr1": grps["chr1"]}, n_perm=99, n_perm_spatial=99, include_macro_blocks=False, seed=7
+        )
+        self.assertEqual(len(d_noblocks["macro_blocks"]), 0)
+        self.assertEqual(d_noblocks["rot_a1"], d1["rot_a1"])
+        self.assertEqual(d_noblocks["q1_incoh_pooled"], d1["q1_incoh_pooled"])
+        self.assertEqual(d_noblocks["rot_cancellation"], d1["rot_cancellation"])
+        self.assertEqual(d_noblocks["q1_gc"], d1["q1_gc"])
+
         self.assertIsNone(d1["warning"])
         self.assertGreater(d1["rot_a1"]["pooled_z"], 10.0)
         # Uniform shift retains almost all signal after trimming top 10%
         self.assertGreater(d1["rot_a1"]["trimmed_10pct_retained"], 0.70)
         self.assertEqual(d1["donor_summary"]["n_donors"], 12)
+        self.assertGreaterEqual(d1["donor_summary"]["n_perm_donor"], 999)
+        self.assertIn("p_donor_perm_floor", d1["donor_summary"])
+        self.assertIn("q1_incoh_pooled", d1)
+        self.assertNotIn("q1_incoh", d1)
+        self.assertIn("incoh_q_comp_adj_mean", d1["rot_cancellation"])
+        self.assertIn("incoh_q_comp_adj_p", d1["rot_cancellation"])
         self.assertEqual(len(d1["density_tiers"]), 4)
+
+        # Position-preserving twin-as-event null check (Steer 53b + exchangeable K+1 check)
+        d_null = idx.decompose(
+            {"chr1": evs},
+            groups_by_c={"chr1": grps["chr1"]},
+            n_perm=99,
+            n_perm_spatial=99,
+            donor_n_perm=999,
+            score_twins_as_events=True,
+            seed=9,
+        )
+        self.assertIsNone(d_null["warning"])
+        self.assertLess(abs(d_null["rot_a1"]["pooled_z"]), 3.5)
+        self.assertLess(abs(d_null["rot_cancellation"]["incoh_q_comp_adj_z"]), 3.5)
+
+        # Paired macroblock comparison across planted signal vs twin-null
+        cmp_dec = corduroy.compare_decomposition_pair(d1, d_null, n_perm=99, n_boot=50, seed=13)
+        self.assertEqual(cmp_dec["n_blocks_a"], len(d1["macro_blocks"]))
+        self.assertEqual(cmp_dec["n_blocks_b"], len(d_null["macro_blocks"]))
+        self.assertGreater(cmp_dec["rot_c_diff"]["z_score"], 2.0)
 
 
 if __name__ == "__main__":

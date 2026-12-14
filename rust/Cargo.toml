@@ -4,3 +4,7 @@ members = [
     "corduroy-core",
     "corduroy-py",
 ]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

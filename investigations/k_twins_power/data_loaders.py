@@ -53,6 +53,9 @@ MMRD_SIGS = ("SBS6", "SBS15", "SBS21", "SBS26", "SBS44")
 
 
 def split_chroms(split: str) -> set[str]:
+    from investigations.corduroy_guard import enforce_corduroy_split_lock
+
+    enforce_corduroy_split_lock(split)
     if split == "DEV":
         return set(DEV_CHROMS["human"])
     if split == "VAL_DEV":

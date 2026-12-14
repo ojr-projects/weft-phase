@@ -12,7 +12,7 @@ fn make_dyad_genome(l: usize, seed: u64) -> (Vec<u8>, Vec<i64>) {
     let bases = b"ACGT";
     let mut seq: Vec<u8> = (0..l).map(|_| bases[rng.gen_range(0..4)]).collect();
     let mut evs = Vec::new();
-    for c in (400..l - 400).step_by(420) {
+    for c in (400..l - 400).step_by(1100) {
         evs.push(c as i64);
         // Core-wide GC richness + 10.3 bp WW-SS modulation in [-70, +70], AT-rich linker at [85, 115]
         for d in -115i64..=115 {
@@ -58,7 +58,7 @@ fn test_expand_win147_to_win501_exact() {
 
 #[test]
 fn test_translational_core_linker_shift_and_strand_flip() {
-    let l = 450_000usize;
+    let l = 1_200_000usize;
     let (seq, evs) = make_dyad_genome(l, 2026);
     let mut seqs = BTreeMap::new();
     seqs.insert("chr1".to_string(), seq);
