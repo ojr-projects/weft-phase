@@ -2172,3 +2172,65 @@ No committed script runs any endpoint on `VAL_DEV`. The dyad maps and PRO-seq ha
   5. Every endpoint is reported, pass or fail, with the `pass` field as the runner wrote it. Nothing in §6 of the pre-registration is evaluated on `VAL_DEV`.
 - Still deferred: everything listed in §6 of the pre-registration.
 - Open steers: 73 `[WORDING]`.
+
+---
+
+## Pass 20b — Aborted `VAL_DEV` staging, re-seal and `greedy_thin_sorted` fix, commit `b427ff1` / handoff `243be75` (2026-12-14)
+
+**Verdict.** **Not cleared. Do not unlock at this commit.** The disclosure is accurate in what matters, the split is re-sealed, the binary is unchanged and the diff is as small as stated. But the corrected staging script does not reproduce the existing `DEV` MNase map: I re-staged `DEV` into scratch with the committed code and got 1,016,973 dyads against 876,926 in the file the `DEV` benchmark used. Endpoint 4 on `VAL_DEV` would have been computed on a differently built map from its own benchmark. PRO-seq staging reproduces `DEV` exactly. One `[BLOCKING]` steer (74) and one `[WORDING]` steer (75) follow. I accepted Steer 70(c) in Pass 20 on a grep of the staging script and did not ask for this parity run; that was my miss.
+
+### Scope declaration
+
+- Run by Claude Fable 5.2 in the auditor role. Audited commit `b427ff1`; handoff at `243be75`. Tracked tree clean.
+- Read in full: `docs/audit/HANDOFF_AUDIT_20B.md`; the aborted-run log; `git diff 49118f5 b427ff1 -- investigations/stage_corduroy_split_assets.py`; `tests/test_stage_assets.py`; `splits/CORDUROY_DEV_LOCK.json`; `stage_mnase_for_split` (lines 84–186) and `main` of the staging script; `pilot/cp0_g03_dyads_and_acf.py` lines 740–815 (the original `DEV` MNase staging); the lock commit `16b236e`; the `ROADMAP.md` commit `b5db792` and its revert.
+- Run by me (project environment, output to session scratch only, nothing committed): SHA256 of the built extension; `python -O -m unittest tests/test_corduroy_lock.py` → 3/3; `tests/test_corduroy_parity.py` and `tests/test_stage_assets.py` → 9/9; `find` for files written since 23:00 UTC and for every held-out-named file; **a `DEV` re-staging parity run**: `stage_mnase_for_split("DEV", …)` and `stage_proseq_for_split("DEV", …)` from the committed module with `STAGED_DIR` and `CACHE_DIR` redirected to scratch, compared with the existing `DEV` assets (256 s).
+- Not read: `LAB_NOTEBOOK.md` Entry 18b (two lines by grep); `AUDIT_STATE.md`; the Steer 73 edits to the pre-registration at `f6dffa3` (not verified item by item); `stage_proseq_for_split` body.
+- Not run: `cargo test`; full `unittest discover`; the staging script's `main`.
+- Inference: that the count difference comes from the thinning distance (147 in the new script; `D_min_bp` = 200 in `results/cp0_g03_dyads_acf.json` for the original). I did not re-run with 200 to confirm. The new script also sorts by position before thinning, which the original does not; that can change tie-breaking.
+
+### Request 1 — exposure and re-seal
+
+- Lock file: `mode` `DEV_ONLY`, `val_dev_sealed` `true`, `authorized_val_dev_commit` `null`. Re-sealed.
+- No `human_gse36979_mnase_valdev_dyads.tsv.gz`, no `proseq_gse89230_val_dev.npz`, no `corduroy_endpoints_val_dev.json`, no `.part` file. The only files written between the unlock (23:07:32) and the re-seal (23:14:40) are the raw genome-wide wig download, the crash log, `ROADMAP.md`, and the fix itself.
+- The log shows the guard accepted the run with authorised commit `f6dffa3` and `HEAD` `16b236e`, and the script stopped at the first thinning call. No statistic was computed or printed.
+- **"Zero held-out exposure" is too strong.** Before the crash the script loaded the `VAL_DEV` sequences and masks, the `VAL_DEV` caches for `SBS17b`, PFV and UV-CPD, and parsed the `VAL_DEV` chromosomes of the MNase wig into memory. Held-out data were read; none were analysed, summarised or written. I treat the split as unspent for Endpoints 1–4 and E.
+- Run conditions from Pass 20: (1) met, `git diff 49118f5 f6dffa3` is documents only; (2) met, the hash is in the notebook and still `68a1a948…36d85c1`; (3) met, the builder stopped and came back instead of re-running; (4) met.
+- `b5db792` added a planning note to `ROADMAP.md` while the split was unlocked and `cf7dc82` reverted it. The text is conditional on results and contains none. No concern, but commits other than the lock should not be made while a split is unlocked.
+
+### Request 2 — the fix
+
+- The code change is exactly what the handoff says: the import, two call sites, and `proc.stdout.close()`. Rust, guard, runner, loaders and the lock test are byte-identical to `49118f5`.
+- The synthetic test passes and does exercise the function end to end. It cannot detect what follows, because it has no reference output from the original staging.
+- **`DEV` parity of the staging code:**
+
+  | Asset | Existing `DEV` file | Re-staged with committed code | Result |
+  |---|---|---|---|
+  | GSE36979 MNase dyads | 876,926 rows | 1,016,973 rows; 162,032 positions only in new, 21,985 only in original | **Does not reproduce** |
+  | GSE89230 PRO-seq | 132 arrays | 132 arrays, all equal | Reproduces exactly |
+
+- The docstring says "matching `cp0_g03_dyads_and_acf.py`". The original thins at the ACF-derived `d_min` (200 bp for human); the new function sets `d_min = 147`. On `--split DEV` this branch is skipped because the file exists, so the Pass 20 "`--split DEV` OK" never ran it, and neither did the `DEV` benchmark.
+- Consequence had the first run not crashed: Endpoint 4 would have compared a 200-bp-thinned chemical-versus-MNase benchmark on `DEV` with a 147-bp-thinned MNase map on `VAL_DEV`.
+
+### Request 3 — binary and tests
+
+- SHA256 of the extension: `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`. Unchanged.
+- Lock 3/3 under `-O`; parity 8/8; staging test 1/1. Run by me.
+
+### New steers
+
+**Steer 74 `[BLOCKING]` — staging parity before any unlock.**
+- (a) Make `stage_mnase_for_split` reproduce the existing `DEV` file row for row (same rows, same order), with the thinning distance taken from the same source as the original, not a literal.
+- (b) Commit a test or script that re-stages `DEV` MNase and PRO-seq to a temporary directory and compares with the existing assets; commit its output. It must fail on the present code.
+- (c) Do the same check for every other branch of the staging script and of the loaders that will execute for the first time on `VAL_DEV` because a `DEV` cache already exists. List those branches in the handoff and say how each was exercised on `DEV`.
+- (d) Confirm from the code which `DEV` chemical-dyad and MNase files the `DEV` benchmark read, and that the `VAL_DEV` chemical file from 4 Dec was built by the same procedure as its `DEV` counterpart.
+
+**Steer 75 `[WORDING]`.**
+- (a) Replace "Zero Held-Out Exposure" with what happened: held-out sequences, masks, three sets of event caches and the MNase signal were read into memory; nothing was computed or written.
+- (b) Record in the notebook that no commit other than the lock commit is made while a split is unlocked.
+
+### Sign-off
+
+- Seal: **`VAL_DEV` re-sealed; `VAULT_FINAL` sealed. One guarded, authorised, aborted read of `VAL_DEV` occurred at `16b236e`; no result exists.**
+- Binary, guard, runner, loaders, Rust: unchanged since `49118f5`.
+- **`VAL_DEV` unlock: not cleared.** Steer 74 gates it. The Pass 20 clearance of the runner and of Endpoints 1–4 and E stands; only the staging path is in question. Pass 20c audits the parity output; Pass 20 run conditions 1–5 then apply again.
+- Open steers: 74 `[BLOCKING]`; 75 `[WORDING]`. Steer 73 was applied at `f6dffa3` and not re-verified by me.
