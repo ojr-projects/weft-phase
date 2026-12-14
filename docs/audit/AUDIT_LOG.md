@@ -2103,3 +2103,72 @@ No committed script runs any endpoint on `VAL_DEV`. The dyad maps and PRO-seq ha
 - Still deferred, as the document says: `Q1` labels and floor, `Q4`, `Q2` real arms, block heterogeneity, Lorenz and spatial statistics, `q` and `q_adj`, `SBS17b` density and slope, XR-seq and paused-PRO-seq readings, every Stage 2C label.
 - **`VAL_DEV` unlock: not cleared.** Steers 68 and 70 gate any unlock; 69 gates Endpoint 3; 71 gates Endpoint E. All are `DEV`-only or text. Pass 20 audits the fixes and the committed runner; O.J.R. then authorises, naming that commit.
 - Open steers: 68–71 `[BLOCKING]`; 72 `[WORDING]`.
+
+---
+
+## Pass 20 — `Corduroy` Steers 68–72 resolution and frozen `VAL_DEV` runner, commit `49118f5` / handoff `842e454` (2026-12-14)
+
+**Verdict.** **Steers 68–72 are closed. The restricted pre-registration (Endpoints 1–4 and exploratory E) is ready for O.J.R.'s written `VAL_DEV` authorisation, subject to the five run conditions in the sign-off.** The guard can now be satisfied by a documented two-commit procedure and its commit check is reached by a test. The donor test was changed to in-place sign-flips and its position-preserving null is recorded. One runner reproduces every benchmark on `DEV`. Endpoint E has a control that can fail. Every figure I checked in the handoff matches the two result files. One `[WORDING]` steer (73) follows; it gates nothing. **No `VAL_DEV` or `VAULT_FINAL` read by any Corduroy script was found; the lock file is sealed with both authorised commits `null`.**
+
+### Scope declaration
+
+- Run by Claude Fable 5.2 in the auditor role. Audited commit `49118f5`; handoff and `AUDIT_STATE.md` at `842e454`. Tracked tree clean at `842e454`; `git diff 49118f5 842e454` touches `AUDIT_STATE.md` and the handoff only.
+- Read in full: `docs/audit/HANDOFF_AUDIT_20.md`; `investigations/corduroy_guard.py`; `tests/test_corduroy_lock.py`; `investigations/corduroy_valdev_runner.py`; `git diff 4bc40d5 49118f5` for `decompose.rs` (the donor test, all changed lines), `data_loaders.py` and `docs/CORDUROY_VAL_DEV_PREREGISTRATION.md`; `splits/CORDUROY_DEV_LOCK.json`.
+- Read by script (every block tabulated): `corduroy_endpoints_dev_benchmark.json`; `pass20_steers69_71_dev.json`.
+- Read in part: `stage_corduroy_split_assets.py` (grep of guards, parser loops and I/O calls only); `AUDIT_STATE.md` (the diff since `49118f5`); `LAB_NOTEBOOK.md` Entry 18 (item (g) only).
+- Viewed: `fig_pass19_biology_and_stage2c.png`.
+- Run by me (project environment, nothing committed): `python -O -m unittest tests/test_corduroy_lock.py -v` → 3/3 OK; `python -m unittest tests/test_corduroy_parity.py` → 8/8 OK; `stat` on caches, sources, the built extension and result files; SHA256 of the built extension.
+- Not read: the unchanged sections of the pre-registration (§1, §6 and rows 1, 2, 4 of §4 beyond the diff); `run_pass20_steers69_71_dev.py`; `plot_pass19_summary.py`; the bodies of the staging functions; the rest of Entry 18; anything in Rust other than the donor block.
+- Not run: `cargo test`; full `unittest discover`; the runner on `DEV` (12 GB; it overwrites a tracked file); the staging script. The 12/12, 26/26 and "`--split VAL_DEV` refuses" statements are the builder's, except that the refusal follows from the guard code I read and the sealed lock.
+- Inference, not checked by execution: (a) that the block sign-flip null absorbs between-block differences only if they are independent across 10-kb blocks; (b) that a DerSimonian–Laird τ² built from per-donor standard errors estimated on as few as two blocks is biased upward; (c) that the first lock test will fail once the lock file is unsealed.
+
+### Prior steers 68–72 (verified against code and result files)
+
+| Steer | Status | Basis |
+|---|---|---|
+| **68** `[BLOCKING]` | `VERIFIED_CLOSED` | `_verify_git_unlock` requires the authorised commit to be an ancestor of `HEAD`, `git diff --name-only` to be exactly the lock file, and a clean tracked tree. `_verify_caller_script` refuses an untracked, modified or out-of-tree caller and records its SHA256. The new test builds a temporary repository and reaches both functions through the default path: one accepted unlock, four refusals (untracked caller, dirty tree, later code commit, wrong SHA). All six cache loads in `data_loaders.py` go through `guarded_np_load`. §5.2 describes the procedure the guard enforces. Limits in Steer 73(a, b). |
+| **69** `[BLOCKING]` | `VERIFIED_CLOSED` | (a) Recorded: with the old shuffle, `SBS17b` 19/200 and `SBS7a` 15/200 at 0.05. (b) Donor test now flips one sign per 10-kb block and recentres (`decompose.rs:2110–2137`): `SBS17b` 10/200, `SBS7a` 17/200, uniform 7/200 at 0.05; 1, 4 and 1 of 200 at 0.01. The real `SBS17b` result is unchanged (*P* = 0.001, I² 65.2%). (c) Second leg is now "bootstrap lower bound of global τ² > 0", computed by a committed function with the inclusion rule and reference angle stated; `DEV` value 0.0286 (0.0120–0.0500), 180 of 283 donors. (d) Q2 interval stated. |
+| **70** `[BLOCKING]` | `VERIFIED_CLOSED` | The guard is the first statement of `main()` in the runner and in the staging script. Every parameter and seed is a literal. Each pass criterion in the runner matches §3.1. The committed `DEV` output reproduces the Pass 19 benchmarks for Endpoints 1, 2 and E to the printed precision, and the Pass 18 value for Endpoint 4 (+0.1154). The benchmark was written at 22:16:27 by an extension built at 22:04:33, after the last Rust edit (22:03:48) and the last runner edit (22:01:54). |
+| **71** `[BLOCKING]` | `VERIFIED_CLOSED` | The strand flip is now described as an orientation check. The control draws, per chromosome and strand, as many positions as the real arm from protein-coding gene bodies. Its own `p_coh` is null (+0.00010, *P* = 0.157; −0.00011, *P* = 0.140). Real minus control: +0.00402 (0.00288–0.00528) and +0.00536 (0.00422–0.00670), both *P* = 0.001. The contrast is in the runner's pass rule. Scope limit in Steer 73(d). |
+| **72** `[WORDING]` | `VERIFIED_CLOSED` for (a), (e), (f), (g); (b), (c), (d) accepted from the handoff (notebook text not read) | `SBS5` is now a positive and the floor table shows it missed at 0.005–0.010 (9 of 11). The mask-20 row no longer lists G4. Panel B1 now plots the Pass 19 tier means (0.800 / 0.921 / 1.040 and 1.093 / 1.153 / 1.187), which match the JSON. The 19:01 repository read is recorded as a recursive `grep` by the internal reviewer. |
+
+### Seal
+
+- Lock file: `val_dev_sealed` and `vault_final_sealed` are `true`; both authorised commits are `null`.
+- Modification times of the fifteen `*_val_dev*` caches are unchanged (13 Dec). The only held-out staged file present is the legacy dyad file dated 4 Dec. No `VAL_DEV` PRO-seq or MNase asset exists yet; the staging script will create them under the guard after unlock.
+- Access times are uninformative, as recorded in Pass 19.
+
+### Readiness of the pre-registration
+
+| # | Ready | Note |
+|---|---|---|
+| 1 | Yes | Unchanged. |
+| 2 | Yes | Unchanged. |
+| 3 | Yes | The permutation leg is calibrated on real coordinates. The τ² leg has no null calibration of its own; because the two legs are joined by AND, it can only make a pass harder. τ² should be read as descriptive (Steer 73c). |
+| 4 | Yes | The runner's function is the Pass 18 one with a fixed seed. |
+| E | Yes, as exploratory | The pass rule is an AND of the control contrast, two single-arm tests and the phase window. A pass shows an excess over generic transcribed-strand positions. It does not show a chromatin origin (Steer 73d), and the independent-library condition stands. |
+
+### New steer
+
+**Steer 73 `[WORDING]` — to be folded into the commit that is authorised, documents only.**
+- (a) Say in §5.2 that the authorised commit is whatever is `HEAD` immediately before the lock commit. `49118f5` itself can no longer be named: the handoff commit and this log entry follow it, and the guard refuses any difference other than the lock file.
+- (b) Say what the guard does not cover: the compiled extension is untracked, and `caller_path` is supplied by the caller. The guard protects against accidents, not against a script that sets out to bypass it.
+- (c) Endpoint 3: state that the τ² leg is not separately calibrated, that per-donor standard errors come from as few as two blocks, and that τ² is reported as descriptive. State that the sign-flip null treats differences between 10-kb blocks as noise, so the claim is "differs between donors", with no statement about why.
+- (d) Endpoint E: state that the control is uniform over annotated protein-coding gene bodies and is not matched to the sites Pol II occupies. On `DEV` the real arm has a GC core-minus-flank *z* of 15.6 against 1.5 for the control, and its `Q1` call is `CORE_ENRICHED_COMPOSITIONAL_ONLY`.
+- (e) Handoff and notebook: the old donor shuffle gave 19/200 on `SBS17b`, which is at, not outside, the two-sided 99% bound; the new test gives 27/400 across the two real arms (0.0675), with `SBS7a` at 17/200. "Fix" overstates a small change; both versions are inside the bounds.
+- (f) §5.2 asks for the lock tests to be re-run after the unlock commit. The first test asserts that `VAL_DEV` is sealed and will fail at that point (inference c). Run the tests at the authorised commit, before the lock commit.
+- (g) Lock test case 3 ("dirty tracked caller") is refused by the tree check, not the caller check. Harmless; label it accurately.
+
+### Sign-off
+
+- Seal: **no `VAL_DEV` or `VAULT_FINAL` read by any Corduroy script, as far as can be checked locally.**
+- Stage 1 parity: **8/8, run by me at this commit.** Lock tests: **3/3 under `-O`, run by me.**
+- Steers 68–72: closed as tabulated.
+- **`VAL_DEV` unlock: cleared for O.J.R.'s written authorisation, for Endpoints 1–4 and exploratory E only, under these run conditions.**
+  1. The authorised commit is the `HEAD` that immediately precedes the lock commit. `git diff --stat 49118f5 <authorised> -- rust investigations tests splits` must be empty. Document-only changes after `49118f5` are allowed; Steer 73 should be among them.
+  2. The engine binary is the one that produced the `DEV` benchmark: SHA256 of `rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so` = `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1` (taken by me at `842e454`). Record its hash in the notebook immediately before the run. If it has been rebuilt, re-run `--split DEV` first and show the benchmark reproduces.
+  3. Staging, then the runner, once each. Full stdout of both is saved and committed with `corduroy_endpoints_val_dev.json`. No re-run for any reason without a new audit pass.
+  4. `vault_final_sealed` stays `true`.
+  5. Every endpoint is reported, pass or fail, with the `pass` field as the runner wrote it. Nothing in §6 of the pre-registration is evaluated on `VAL_DEV`.
+- Still deferred: everything listed in §6 of the pre-registration.
+- Open steers: 73 `[WORDING]`.
