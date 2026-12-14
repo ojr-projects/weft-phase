@@ -145,6 +145,7 @@ pub struct Q4Readout {
     pub s_hat_incoh_ci95_bp: Option<[f64; 2]>,
     pub r2_incoh_best: Option<f64>,
     pub r2_incoh_s0: Option<f64>,
+    pub q4_raw_fit_pass: bool,
     pub q4_verdict: String,
     pub twist_p_star_bp: Vec<f64>,
     pub twist_center_vs_outer_bp: f64,
@@ -2038,7 +2039,10 @@ impl TranslationalCorpus {
         let q1_gc_core = eval_linear_contrasts(&flat, n_tot, None, Some(&w_comp_core), 0, cfg.n_perm, cfg.n_boot, cfg.seed + 15);
         let q1_inc_core = eval_linear_contrasts(&flat, n_tot, Some(&w_stft_core), None, 2, cfg.n_perm, cfg.n_boot, cfg.seed + 16);
 
-        let is_rot_core = q1_coh_cmf.p_two_sided <= 0.05 && q1_coh_cmf.estimate > cfg.q1_pcoh_floor;
+        let is_rot_core = q1_coh_cmf.p_two_sided <= 0.05
+            && q1_coh_cmf.estimate > cfg.q1_pcoh_floor
+            && coh_on_minus_sb_core.p_two_sided <= 0.05
+            && coh_on_minus_sb_core.estimate > 0.0;
         let q1_call = {
             let is_comp_core = q1_gc_cmf.p_two_sided <= 0.05
                 && q1_gc_cmf.estimate > 0.0
@@ -2256,18 +2260,17 @@ impl TranslationalCorpus {
             "FLAT_OR_WEAK"
         }.to_string();
 
-        let q4_verdict = if is_rot_core {
+        let q4_raw_fit_pass = {
             let gc_ok = r2_gc_best.zip(s_hat_gc_ci).map(|(r2, ci)| {
                 r2 >= cfg.q4_r2_min && ci[1] < cfg.q4_max_s_upper_bp && (ci[1] - ci[0]) <= cfg.q4_max_ci_width_bp
             }).unwrap_or(false);
             let inc_ok = r2_inc_best.zip(s_hat_inc_ci).map(|(r2, ci)| {
                 r2 >= cfg.q4_r2_min && ci[1] < cfg.q4_max_s_upper_bp && (ci[1] - ci[0]) <= cfg.q4_max_ci_width_bp
             }).unwrap_or(false);
-            if gc_ok || inc_ok {
-                "IDENTIFIABLE_SHL"
-            } else {
-                "NON_IDENTIFIABLE_JITTER_OR_FLAT"
-            }
+            gc_ok || inc_ok
+        };
+        let q4_verdict = if is_rot_core && q4_raw_fit_pass {
+            "IDENTIFIABLE_SHL"
         } else {
             "NON_IDENTIFIABLE_JITTER_OR_FLAT"
         }.to_string();
@@ -2380,6 +2383,7 @@ impl TranslationalCorpus {
             s_hat_incoh_ci95_bp: s_hat_inc_ci,
             r2_incoh_best: r2_inc_best,
             r2_incoh_s0: r2_inc_s0,
+            q4_raw_fit_pass,
             q4_verdict,
             twist_p_star_bp,
             twist_center_vs_outer_bp,
@@ -2909,6 +2913,7 @@ fn empty_result(n_in: usize, n_valid: usize, n_thinned: usize, x_comp: Vec<i32>,
             s_hat_incoh_ci95_bp: None,
             r2_incoh_best: None,
             r2_incoh_s0: None,
+            q4_raw_fit_pass: false,
             q4_verdict: "INSUFFICIENT_DATA".to_string(),
             twist_p_star_bp: vec![10.3; 7],
             twist_center_vs_outer_bp: 0.0,

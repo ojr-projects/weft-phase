@@ -54,6 +54,7 @@ class TestCorduroyDecompose(unittest.TestCase):
         self.assertNotIn("q1_incoh", d1)
         self.assertIn("incoh_q_comp_adj_mean", d1["rot_cancellation"])
         self.assertIn("incoh_q_comp_adj_p", d1["rot_cancellation"])
+        self.assertIn("coh_mag_se_ratio", d1["rot_cancellation"])
         self.assertEqual(len(d1["density_tiers"]), 4)
 
         # Position-preserving twin-as-event null check (Steer 53b + exchangeable K+1 check)
@@ -75,6 +76,24 @@ class TestCorduroyDecompose(unittest.TestCase):
         self.assertEqual(cmp_dec["n_blocks_a"], len(d1["macro_blocks"]))
         self.assertEqual(cmp_dec["n_blocks_b"], len(d_null["macro_blocks"]))
         self.assertGreater(cmp_dec["rot_c_diff"]["z_score"], 2.0)
+        self.assertGreater(cmp_dec["rot_complex_diff_mag"]["z_score"], 2.0)
+        self.assertIn("rot_phase_diff_deg", cmp_dec)
+
+        # Steer 63(a): opposite-phase arms with identical amplitude must trigger rot_complex_diff_mag
+        arr_flip = arr.copy()
+        for c in evs:
+            for d in range(-70, 71):
+                if abs(d) <= 6:
+                    continue
+                p_gc = 0.55 + 0.32 * np.cos(2.0 * np.pi * d / 10.5 + np.pi)
+                arr_flip[c + d] = ("G" if rng.random() < 0.5 else "C") if rng.random() < p_gc else ("A" if rng.random() < 0.5 else "T")
+        idx_flip = corduroy.TranslationalIndex({"chr1": "".join(arr_flip.tolist())}, win501)
+        d_flip = idx_flip.decompose({"chr1": evs}, n_perm=99, n_perm_spatial=99, seed=11)
+        cmp_opp = corduroy.compare_decomposition_pair(d1, d_flip, n_perm=99, n_boot=50, seed=17)
+        self.assertLess(abs(cmp_opp["rot_c_diff"]["z_score"]), 2.5)
+        self.assertGreater(cmp_opp["rot_complex_diff_mag"]["z_score"], 5.0)
+        self.assertLessEqual(cmp_opp["rot_complex_diff_mag"]["p_two_sided"], 0.02)
+        self.assertGreater(abs(cmp_opp["rot_phase_diff_deg"]), 140.0)
 
 
 if __name__ == "__main__":

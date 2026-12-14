@@ -1,3 +1,7 @@
+> [!WARNING]
+> **SUPERSEDED BY PASS 18/19 (`docs/audit/AUDIT_LOG.md`, Steers 51–67; `docs/CORDUROY_VAL_DEV_PREREGISTRATION.md`).**
+> This early Stage 2 exploratory SANDBOX note is **historical only** and its retired claims must not be cited. Specifically superseded: (1) uncalibrated `z_gc` (`-0.25 SD` pre-MH degree-weighting artifact — later resolved by exact MH degree weighting in `matching.rs`); (2) retired `Q2` real-arm distance claims (`cfDNA` `"mirrors cleanly"` at `±80–95 bp` and `GENCODE 3'SS/5'SS` exonic offsets — later withdrawn after permutation CIs showed unidentifiability); (3) retired `Q4` `"nail exact literature SHLs"` claims and the old `Q4` `r2_coh_best / delta_r2_incoh` gate (`Q4` remains deferred from confirmatory claims per Steer 61 until mixture/jitter/unmasked-null thresholds pass); (4) uncalibrated Stage 2 `q1_pcoh_floor = 0.02` & `"textbook"` wording; and (5) any implied pre-registration status beyond the restricted `VAL_DEV` Endpoints `1–4` (+ Exploratory `E`) in `docs/CORDUROY_VAL_DEV_PREREGISTRATION.md`.
+
 # Stage 2 DEV-Only Evaluation Report — `Corduroy` Rust Translational Nucleosome Positioning (`Q1`–`Q4`)
 
 **Split Discipline:** Strictly `DEV` autosomes only (`mm9 DEV`: `chr1,3,5,7,9,11,13,15,17,19`; `hg38 DEV`: `chr1,3,5,7,9,11,13,15,17,19,22`; `dm6 DEV`: `chr2L, chr3L`). Zero `VAL_DEV` or `VAULT_FINAL` sequences, caches, or event files were read. Zero modifications were made to frozen `weft_phase/`, `results/`, `figures/`, or `manuscript/` artifacts.

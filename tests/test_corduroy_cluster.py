@@ -36,9 +36,10 @@ class TestCorduroyCluster(unittest.TestCase):
         y_null = rng.normal(0.0, se_null)
         res_null = corduroy.fit_heteroscedastic_gmm(y_null, se_null, n_boot=79, seed=7)
         self.assertEqual(res_null["selected_k"], 1)
-        self.assertNotEqual(res_null["cluster_call"], "REPLICATED_SUBGROUPS")
+        self.assertTrue(res_null["best_fit"]["converged"])
+        self.assertEqual(res_null["cluster_call"], "UNIMODAL_K1")
 
-        # 2. Planted 2-group heteroscedastic mixture with split halves
+        # 2. Planted 2-group heteroscedastic mixture with split halves AND without halves (Steer 65c)
         truth = (np.arange(m) >= (m // 2)).astype(np.int64)
         mu = np.where(truth[:, None] == 0, np.array([[1.4, -0.3, 0.8]]), np.array([[-1.1, 0.9, -0.5]]))
         se_f = np.where((np.arange(m) % 3) == 0, 0.30, 0.14)[:, None] * np.ones((1, 3))
@@ -53,6 +54,10 @@ class TestCorduroyCluster(unittest.TestCase):
         self.assertEqual(res_mix["cluster_call"], "REPLICATED_SUBGROUPS")
         self.assertGreater(res_mix["split_half_ari"], 0.70)
         self.assertGreater(_ari(truth, np.asarray(res_mix["unit_assignments"])), 0.75)
+
+        res_unrep = corduroy.fit_heteroscedastic_gmm(yf, se_f, n_boot=79, seed=11)
+        self.assertEqual(res_unrep["selected_k"], 2)
+        self.assertEqual(res_unrep["cluster_call"], "UNREPLICATED_SUBGROUPS")
 
     def test_cluster_donors_and_domains_end_to_end(self) -> None:
         rng = np.random.default_rng(909)
@@ -112,7 +117,8 @@ class TestCorduroyCluster(unittest.TestCase):
         se_corr = np.full((240, 2), 0.12)
         res_corr = corduroy.fit_heteroscedastic_gmm(y_corr, se_corr, n_boot=79, seed=31)
         self.assertEqual(res_corr["selected_k"], 1)
-        self.assertNotEqual(res_corr["cluster_call"], "REPLICATED_SUBGROUPS")
+        self.assertTrue(res_corr["best_fit"]["converged"])
+        self.assertNotIn(res_corr["cluster_call"], ("REPLICATED_SUBGROUPS", "UNREPLICATED_SUBGROUPS"))
 
 
 if __name__ == "__main__":

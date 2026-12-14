@@ -156,7 +156,7 @@ pub struct ScalarPooledSummary {
 pub struct RotationalCancellationSummary {
     pub coh_amp_f0: f64,
     pub coh_phi_deg: f64,
-    pub coh_z: f64,
+    pub coh_mag_se_ratio: f64,
     pub coh_p: f64,
     pub coh_power_f0: f64,
     pub incoh_q_mean: f64,
@@ -195,6 +195,10 @@ pub struct MacroBlockSummary {
     pub mean_raw_density_1kb: f64,
     pub c_rot: f64,
     pub c_rot_orth: f64,
+    #[serde(default)]
+    pub z_rot_re: f64,
+    #[serde(default)]
+    pub z_rot_im: f64,
     pub z_rot: f64,
     pub q_incoh: f64,
     pub q_incoh_comp_adj: f64,
@@ -211,6 +215,8 @@ pub struct DecompositionPairComparison {
     pub incoh_q_diff: ScalarReadout,
     pub incoh_q_comp_adj_diff: ScalarReadout,
     pub rot_c_diff: ScalarReadout,
+    pub rot_complex_diff_mag: ScalarReadout,
+    pub rot_phase_diff_deg: f64,
     pub c_gc_diff: ScalarReadout,
 }
 
@@ -797,41 +803,41 @@ fn analyze_scalar_channel(
 
     let (obs_top10_zsum, obs_curve) = lorenz_top10_stat(&dom_cent_sum, &dom_n);
 
-    // Permute 10-kb sub-blocks across 100-kb domains holding sub-block counts k_d fixed (preserves <10-kb K-twin overlap!)
-    let mut dom_cum = Vec::with_capacity(d_cnt + 1);
-    dom_cum.push(0usize);
-    for &kd in &dom_k_sb {
-        dom_cum.push(dom_cum.last().unwrap() + kd);
+    // In-place 10-kb sub-block Rademacher sign-flips within each fixed 100-kb domain (Steer 62b)
+    let mut dom_sb_indices: Vec<Vec<usize>> = vec![Vec::new(); d_cnt];
+    for bi in 0..b {
+        let dk = (b_chrom[bi], (b_start[bi] / 100_000) * 100_000);
+        if let Some(&di) = dom_key_to_idx.get(&dk) {
+            dom_sb_indices[di].push(bi);
+        }
     }
     let np = n_perm.max(50);
     let perm_stats: Vec<(f64, f64, Vec<f64>)> = (0..np)
         .into_par_iter()
         .map(|pi| {
             let mut rng = ChaCha8Rng::seed_from_u64(seed ^ ((pi as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)));
-            let mut idx: Vec<usize> = (0..b).collect();
-            for i in (1..b).rev() {
-                let j = rng.gen_range(0..=i);
-                idx.swap(i, j);
+            let mut flip_sb = vec![0.0_f64; b];
+            let mut sum_flip = 0.0_f64;
+            for bi in 0..b {
+                let sgn = if (rng.next_u64() & 1) == 1 { 1.0_f64 } else { -1.0_f64 };
+                let v = sgn * sb_centered_s[bi];
+                flip_sb[bi] = v;
+                sum_flip += v;
             }
+            let mu_flip = sum_flip / n_tot_eff;
             let mut pd_sum = vec![0.0_f64; d_cnt];
-            let mut pd_n = vec![0.0_f64; d_cnt];
             let mut pq = 0.0_f64;
             for di in 0..d_cnt {
-                let st = dom_cum[di];
-                let en = dom_cum[di + 1];
                 let mut s = 0.0_f64;
-                let mut nd = 0.0_f64;
-                for &sbi in &idx[st..en] {
-                    s += sb_centered_s[sbi];
-                    nd += n_b[sbi];
+                for &bi in &dom_sb_indices[di] {
+                    s += flip_sb[bi] - n_b[bi] * mu_flip;
                 }
                 pd_sum[di] = s;
-                pd_n[di] = nd;
-                let nd_eff = nd.max(1e-12);
+                let nd_eff = dom_n[di].max(1e-12);
                 let dm = s / nd_eff;
                 pq += (nd_eff / var_sb_unit) * dm * dm;
             }
-            let (pt10, pcurve) = lorenz_top10_stat(&pd_sum, &pd_n);
+            let (pt10, pcurve) = lorenz_top10_stat(&pd_sum, &dom_n);
             (pq, pt10, pcurve)
         })
         .collect();
@@ -1714,7 +1720,7 @@ pub fn run_structural_decomposition_core(
     let b_start_vec: Vec<i64> = blocks.iter().map(|blk| blk.start_bp).collect();
 
     // Run unified null-calibrated decomposition across rot_a1 & q1_gc; q1_incoh reports pooled summary only (Steer 53c)
-    let (rot_a1, b_c_rot_mean, b_z_rot) = analyze_scalar_channel(
+    let (mut rot_a1, b_c_rot_mean, b_z_rot) = analyze_scalar_channel(
         "rot_a1",
         &ev_c_rot,
         &ev_w,
@@ -1729,6 +1735,35 @@ pub fn run_structural_decomposition_core(
         cfg.n_perm_spatial,
         cfg.seed + 101,
     );
+    // Steer 62(e): account for cross-fit unit-direction estimation variance in rot_a1.pooled_se
+    let n_cf_boot = 200usize;
+    let cf_boots: Vec<f64> = (0..n_cf_boot)
+        .into_par_iter()
+        .map(|bi| {
+            let mut rng = ChaCha8Rng::seed_from_u64(
+                cfg.seed.wrapping_add(19_000_003) ^ ((bi as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)),
+            );
+            let mut zf = [Complex64::new(0.0, 0.0); 2];
+            let mut nf = [0.0_f64; 2];
+            for _ in 0..b {
+                let ix = rng.gen_range(0..b);
+                let f = folds[ix];
+                zf[f] += blocks[ix].z_rot_sum;
+                nf[f] += blocks[ix].n_eff;
+            }
+            let ub0 = unit_dir(zf[1]);
+            let ub1 = unit_dir(zf[0]);
+            let num = (zf[0] * ub0.conj()).re + (zf[1] * ub1.conj()).re;
+            num / (nf[0] + nf[1]).max(1.0)
+        })
+        .collect();
+    let cf_mean = cf_boots.iter().sum::<f64>() / (n_cf_boot as f64);
+    let cf_se = (cf_boots.iter().map(|&v| (v - cf_mean) * (v - cf_mean)).sum::<f64>()
+        / ((n_cf_boot - 1).max(1) as f64))
+        .sqrt()
+        .max(1e-18);
+    rot_a1.pooled_se = cf_se;
+    rot_a1.pooled_z = rot_a1.pooled_mean / cf_se;
     let mut b_inc_sum = vec![0.0_f64; b];
     for i in 0..n_ev {
         b_inc_sum[ev_block[i]] += ev_incoh[i];
@@ -1930,7 +1965,7 @@ pub fn run_structural_decomposition_core(
     let coh_phi_deg = wrap_deg(z_mean_tot.arg().to_degrees());
     let coh_power_f0 = z_mean_tot.norm_sqr();
     let coh_power_norm = (coh_amp_f0 * inv_l2[0]) * (coh_amp_f0 * inv_l2[0]);
-    let coh_z = coh_amp_f0
+    let coh_mag_se_ratio = coh_amp_f0
         / (blocks
             .iter()
             .zip(n_b_vec.iter())
@@ -2119,6 +2154,8 @@ pub fn run_structural_decomposition_core(
                 mean_raw_density_1kb: (blocks[bi].raw_d1k_sum as f64) / (blocks[bi].n_raw.max(1) as f64),
                 c_rot: b_c_rot_mean[bi],
                 c_rot_orth: b_rot_orth_mean[bi],
+                z_rot_re: blocks[bi].z_rot_sum.re / blocks[bi].n_eff.max(1e-12),
+                z_rot_im: blocks[bi].z_rot_sum.im / blocks[bi].n_eff.max(1e-12),
                 z_rot: b_z_rot[bi],
                 q_incoh: blocks[bi].q_rot_sum / blocks[bi].n_eff.max(1e-12),
                 q_incoh_comp_adj: q_adj_blocks[bi] / blocks[bi].n_eff.max(1e-12),
@@ -2142,7 +2179,7 @@ pub fn run_structural_decomposition_core(
         rot_cancellation: RotationalCancellationSummary {
             coh_amp_f0,
             coh_phi_deg,
-            coh_z,
+            coh_mag_se_ratio,
             coh_p,
             coh_power_f0,
             incoh_q_mean,
@@ -2197,6 +2234,8 @@ pub fn compare_decomposition_macroblocks(
             incoh_q_diff: zero.clone(),
             incoh_q_comp_adj_diff: zero.clone(),
             rot_c_diff: zero.clone(),
+            rot_complex_diff_mag: zero.clone(),
+            rot_phase_diff_deg: 0.0,
             c_gc_diff: zero,
         };
     }
@@ -2205,6 +2244,8 @@ pub fn compare_decomposition_macroblocks(
     let mut nb_tot = 0.0_f64;
     let (mut sqa, mut sqadja, mut srota, mut sgca) = (0.0, 0.0, 0.0, 0.0);
     let (mut sqb, mut sqadjb, mut srotb, mut sgcb) = (0.0, 0.0, 0.0, 0.0);
+    let mut sza = Complex64::new(0.0, 0.0);
+    let mut szb = Complex64::new(0.0, 0.0);
     for m in blocks_a {
         let w = m.n_eff;
         na_tot += w;
@@ -2212,6 +2253,7 @@ pub fn compare_decomposition_macroblocks(
         sqadja += w * m.q_incoh_comp_adj;
         srota += w * m.c_rot;
         sgca += w * m.c_gc;
+        sza += Complex64::new(m.z_rot_re, m.z_rot_im) * w;
     }
     for m in blocks_b {
         let w = m.n_eff;
@@ -2220,6 +2262,7 @@ pub fn compare_decomposition_macroblocks(
         sqadjb += w * m.q_incoh_comp_adj;
         srotb += w * m.c_rot;
         sgcb += w * m.c_gc;
+        szb += Complex64::new(m.z_rot_re, m.z_rot_im) * w;
     }
     na_tot = na_tot.max(1.0);
     nb_tot = nb_tot.max(1.0);
@@ -2227,10 +2270,19 @@ pub fn compare_decomposition_macroblocks(
     let est_qaa = sqadja / na_tot; let est_qab = sqadjb / nb_tot; let obs_qa = est_qaa - est_qab;
     let est_ra = srota / na_tot; let est_rb = srotb / nb_tot; let obs_r = est_ra - est_rb;
     let est_ga = sgca / na_tot; let est_gb = sgcb / nb_tot; let obs_g = est_ga - est_gb;
+    let z_mean_a = sza / na_tot;
+    let z_mean_b = szb / nb_tot;
+    let obs_dz_mag = (z_mean_a - z_mean_b).norm();
+    let rot_phase_diff_deg = if z_mean_a.norm() > 1e-18 && z_mean_b.norm() > 1e-18 {
+        wrap_deg((z_mean_a * z_mean_b.conj()).arg().to_degrees())
+    } else {
+        0.0
+    };
 
     let mut d_q = vec![0.0_f64; u_cnt];
     let mut d_qa = vec![0.0_f64; u_cnt];
     let mut d_r = vec![0.0_f64; u_cnt];
+    let mut d_dz = vec![Complex64::new(0.0, 0.0); u_cnt];
     let mut d_g = vec![0.0_f64; u_cnt];
     for (u, &(ao, bo)) in aligned.iter().enumerate() {
         if let Some(ma) = ao {
@@ -2238,6 +2290,7 @@ pub fn compare_decomposition_macroblocks(
             d_q[u] += wa * (ma.q_incoh - est_qa) / na_tot;
             d_qa[u] += wa * (ma.q_incoh_comp_adj - est_qaa) / na_tot;
             d_r[u] += wa * (ma.c_rot - est_ra) / na_tot;
+            d_dz[u] += (Complex64::new(ma.z_rot_re, ma.z_rot_im) - z_mean_a) * (wa / na_tot);
             d_g[u] += wa * (ma.c_gc - est_ga) / na_tot;
         }
         if let Some(mb) = bo {
@@ -2245,64 +2298,78 @@ pub fn compare_decomposition_macroblocks(
             d_q[u] -= wb * (mb.q_incoh - est_qb) / nb_tot;
             d_qa[u] -= wb * (mb.q_incoh_comp_adj - est_qab) / nb_tot;
             d_r[u] -= wb * (mb.c_rot - est_rb) / nb_tot;
+            d_dz[u] -= (Complex64::new(mb.z_rot_re, mb.z_rot_im) - z_mean_b) * (wb / nb_tot);
             d_g[u] -= wb * (mb.c_gc - est_gb) / nb_tot;
         }
     }
     let se_q = d_q.iter().map(|&v| v * v).sum::<f64>().max(1e-24).sqrt();
     let se_qa = d_qa.iter().map(|&v| v * v).sum::<f64>().max(1e-24).sqrt();
     let se_r = d_r.iter().map(|&v| v * v).sum::<f64>().max(1e-24).sqrt();
+    let se_dz = d_dz.iter().map(|z| z.norm_sqr()).sum::<f64>().max(1e-24).sqrt();
     let se_g = d_g.iter().map(|&v| v * v).sum::<f64>().max(1e-24).sqrt();
 
     let n_p = n_perm.max(1);
     let p_tiles: Vec<usize> = (0..n_p).step_by(64).collect();
-    let (ge_q, ge_qa, ge_r, ge_g) = p_tiles
+    let (ge_q, ge_qa, ge_r, ge_dz, ge_g) = p_tiles
         .into_par_iter()
         .map(|p0| {
             let t_cnt = (n_p - p0).min(64);
             let mut rng = ChaCha8Rng::seed_from_u64(seed ^ ((p0 as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)));
             let (mut sq, mut sqa, mut sr, mut sg) = ([0.0_f64; 64], [0.0_f64; 64], [0.0_f64; 64], [0.0_f64; 64]);
+            let mut sdz = [Complex64::new(0.0, 0.0); 64];
             for u in 0..u_cnt {
                 let mask = rng.next_u64();
-                let (vq, vqa, vr, vg) = (d_q[u], d_qa[u], d_r[u], d_g[u]);
+                let (vq, vqa, vr, vdz, vg) = (d_q[u], d_qa[u], d_r[u], d_dz[u], d_g[u]);
                 for ti in 0..t_cnt {
                     let s = if ((mask >> ti) & 1) == 1 { 1.0_f64 } else { -1.0_f64 };
-                    sq[ti] += vq * s; sqa[ti] += vqa * s; sr[ti] += vr * s; sg[ti] += vg * s;
+                    sq[ti] += vq * s; sqa[ti] += vqa * s; sr[ti] += vr * s; sdz[ti] += vdz * s; sg[ti] += vg * s;
                 }
             }
-            let (mut cq, mut cqa, mut cr, mut cg) = (0usize, 0usize, 0usize, 0usize);
+            let (mut cq, mut cqa, mut cr, mut cdz, mut cg) = (0usize, 0usize, 0usize, 0usize, 0usize);
             for ti in 0..t_cnt {
                 if sq[ti].abs() >= obs_q.abs() - 1e-18 { cq += 1; }
                 if sqa[ti].abs() >= obs_qa.abs() - 1e-18 { cqa += 1; }
                 if sr[ti].abs() >= obs_r.abs() - 1e-18 { cr += 1; }
+                if sdz[ti].norm() >= obs_dz_mag - 1e-18 { cdz += 1; }
                 if sg[ti].abs() >= obs_g.abs() - 1e-18 { cg += 1; }
             }
-            (cq, cqa, cr, cg)
+            (cq, cqa, cr, cdz, cg)
         })
-        .reduce(|| (0, 0, 0, 0), |a, b| (a.0 + b.0, a.1 + b.1, a.2 + b.2, a.3 + b.3));
+        .reduce(|| (0, 0, 0, 0, 0), |a, b| (a.0 + b.0, a.1 + b.1, a.2 + b.2, a.3 + b.3, a.4 + b.4));
 
     let n_b = n_boot.max(2);
-    let boots: Vec<(f64, f64, f64, f64)> = (0..n_b)
+    let boots: Vec<(f64, f64, f64, f64, f64)> = (0..n_b)
         .into_par_iter()
         .map(|bi| {
             let mut rng = ChaCha8Rng::seed_from_u64(seed.wrapping_add(11_000_003) ^ ((bi as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9)));
             let (mut wa_s, mut wb_s) = (0.0, 0.0);
             let (mut qa_s, mut qaa_s, mut ra_s, mut ga_s) = (0.0, 0.0, 0.0, 0.0);
             let (mut qb_s, mut qab_s, mut rb_s, mut gb_s) = (0.0, 0.0, 0.0, 0.0);
+            let mut sza_b = Complex64::new(0.0, 0.0);
+            let mut szb_b = Complex64::new(0.0, 0.0);
             for _ in 0..u_cnt {
                 let (ao, bo) = aligned[rng.gen_range(0..u_cnt)];
                 if let Some(ma) = ao {
                     let w = ma.n_eff;
                     wa_s += w; qa_s += w * ma.q_incoh; qaa_s += w * ma.q_incoh_comp_adj;
                     ra_s += w * ma.c_rot; ga_s += w * ma.c_gc;
+                    sza_b += Complex64::new(ma.z_rot_re, ma.z_rot_im) * w;
                 }
                 if let Some(mb) = bo {
                     let w = mb.n_eff;
                     wb_s += w; qb_s += w * mb.q_incoh; qab_s += w * mb.q_incoh_comp_adj;
                     rb_s += w * mb.c_rot; gb_s += w * mb.c_gc;
+                    szb_b += Complex64::new(mb.z_rot_re, mb.z_rot_im) * w;
                 }
             }
             let da = wa_s.max(1.0); let db = wb_s.max(1.0);
-            (qa_s / da - qb_s / db, qaa_s / da - qab_s / db, ra_s / da - rb_s / db, ga_s / da - gb_s / db)
+            (
+                qa_s / da - qb_s / db,
+                qaa_s / da - qab_s / db,
+                ra_s / da - rb_s / db,
+                (sza_b / da - szb_b / db).norm(),
+                ga_s / da - gb_s / db,
+            )
         })
         .collect();
 
@@ -2322,7 +2389,9 @@ pub fn compare_decomposition_macroblocks(
         incoh_q_diff: mk(obs_q, se_q, ge_q, boots.iter().map(|x| x.0).collect()),
         incoh_q_comp_adj_diff: mk(obs_qa, se_qa, ge_qa, boots.iter().map(|x| x.1).collect()),
         rot_c_diff: mk(obs_r, se_r, ge_r, boots.iter().map(|x| x.2).collect()),
-        c_gc_diff: mk(obs_g, se_g, ge_g, boots.iter().map(|x| x.3).collect()),
+        rot_complex_diff_mag: mk(obs_dz_mag, se_dz, ge_dz, boots.iter().map(|x| x.3).collect()),
+        rot_phase_diff_deg,
+        c_gc_diff: mk(obs_g, se_g, ge_g, boots.iter().map(|x| x.4).collect()),
     }
 }
 
@@ -2375,7 +2444,7 @@ fn empty_decomp(n_in: usize, n_valid: usize, n_thinned: usize, msg: &str) -> Dec
         rot_cancellation: RotationalCancellationSummary {
             coh_amp_f0: 0.0,
             coh_phi_deg: 0.0,
-            coh_z: 0.0,
+            coh_mag_se_ratio: 0.0,
             coh_p: 1.0,
             coh_power_f0: 0.0,
             incoh_q_mean: 0.0,

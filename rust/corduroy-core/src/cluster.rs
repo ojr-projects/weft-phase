@@ -33,8 +33,8 @@ impl Default for HeteroscedasticGmmConfig {
         Self {
             k_max: 4,
             n_init: 12,
-            max_iter: 80,
-            tol: 1e-5,
+            max_iter: 400,
+            tol: 1e-6,
             n_boot: 199,
             min_cluster_frac: 0.05,
             seed: 42,
@@ -339,6 +339,110 @@ fn standardize_inputs(
     (ys, cs, shifts, scales)
 }
 
+fn is_psd_tol(a: &[f64], d: usize, l_tmp: &mut [f64]) -> bool {
+    for v in l_tmp[..d * d].iter_mut() {
+        *v = 0.0;
+    }
+    for i in 0..d {
+        for j in 0..i {
+            let mut s = 0.5 * (a[i * d + j] + a[j * d + i]);
+            for k in 0..j {
+                s -= l_tmp[i * d + k] * l_tmp[j * d + k];
+            }
+            l_tmp[i * d + j] = s / l_tmp[j * d + j];
+        }
+        let mut diag = a[i * d + i] + 1e-12;
+        for k in 0..i {
+            let v = l_tmp[i * d + k];
+            diag -= v * v;
+        }
+        if !diag.is_finite() || diag <= 1e-18 {
+            return false;
+        }
+        l_tmp[i * d + i] = diag.sqrt();
+    }
+    true
+}
+
+fn eval_ll_k1_std(
+    ys: &[Vec<f64>],
+    cs: &[Vec<f64>],
+    mu: &[f64],
+    t_mat: &[f64],
+    v_ic: &mut [f64],
+    l_ic: &mut [f64],
+    diff: &mut [f64],
+    z_buf: &mut [f64],
+) -> f64 {
+    let m = ys.len();
+    let d = mu.len();
+    let d2 = d * d;
+    let d_log2pi = (d as f64) * (2.0 * std::f64::consts::PI).ln();
+    let mut ll = 0.0_f64;
+    for i in 0..m {
+        for idx in 0..d2 {
+            v_ic[idx] = t_mat[idx] + cs[i][idx];
+        }
+        chol_decomp_into(v_ic, d, l_ic);
+        for j in 0..d {
+            diff[j] = ys[i][j] - mu[j];
+        }
+        let quad = chol_quad_buf(l_ic, d, diff, z_buf);
+        ll -= 0.5 * (d_log2pi + chol_logdet(l_ic, d) + quad);
+    }
+    ll
+}
+
+#[allow(clippy::too_many_arguments)]
+fn eval_ll_comp_std(
+    ys: &[Vec<f64>],
+    cs: &[Vec<f64>],
+    comp: usize,
+    k: usize,
+    log_w_c: f64,
+    mean_c: &[f64],
+    tau_c: &[f64],
+    lp_mat: &[f64],
+    out_lp_c: &mut [f64],
+    v_ic: &mut [f64],
+    l_ic: &mut [f64],
+    diff: &mut [f64],
+    z_buf: &mut [f64],
+) -> f64 {
+    let m = ys.len();
+    let d = mean_c.len();
+    let d2 = d * d;
+    let d_log2pi = (d as f64) * (2.0 * std::f64::consts::PI).ln();
+    let mut ll = 0.0_f64;
+    for i in 0..m {
+        for idx in 0..d2 {
+            v_ic[idx] = tau_c[idx] + cs[i][idx];
+        }
+        chol_decomp_into(v_ic, d, l_ic);
+        for j in 0..d {
+            diff[j] = ys[i][j] - mean_c[j];
+        }
+        let quad = chol_quad_buf(l_ic, d, diff, z_buf);
+        let lp_c = log_w_c - 0.5 * (d_log2pi + chol_logdet(l_ic, d) + quad);
+        out_lp_c[i] = lp_c;
+        let row = &lp_mat[i * k..(i + 1) * k];
+        let mut lse = lp_c;
+        for c in 0..k {
+            if c != comp && row[c] > lse {
+                lse = row[c];
+            }
+        }
+        let mut s_exp = (lp_c - lse).exp();
+        for c in 0..k {
+            if c != comp {
+                s_exp += (row[c] - lse).exp();
+            }
+        }
+        ll += lse + s_exp.ln();
+    }
+    ll
+}
+
 fn eval_ll_orig(
     y: &[Vec<f64>],
     cov: &[Vec<f64>],
@@ -408,12 +512,30 @@ fn run_ecm_fit_std(
     let mut x_buf = vec![0.0_f64; d];
 
     if k == 1 {
+        let mut t_zero = vec![0.0_f64; d2];
+        let mut p_sum0 = vec![0.0_f64; d2];
+        let mut py_sum0 = vec![0.0_f64; d];
+        for i in 0..m {
+            chol_decomp_into(&cs[i], d, &mut l_ic);
+            chol_inv_into(&l_ic, d, &mut rhs_buf, &mut z_buf, &mut x_buf, &mut inv_v);
+            for r in 0..d {
+                for c in 0..d {
+                    let pv = inv_v[r * d + c];
+                    p_sum0[r * d + c] += pv;
+                    py_sum0[r] += pv * ys[i][c];
+                }
+            }
+        }
+        let mut mu_0 = vec![0.0_f64; d];
+        chol_decomp_into(&p_sum0, d, &mut l_ic);
+        chol_solve_vec_buf(&l_ic, d, &py_sum0, &mut z_buf, &mut mu_0);
+        let ll_0 = eval_ll_k1_std(ys, cs, &mu_0, &t_zero, &mut v_ic, &mut l_ic, &mut diff, &mut z_buf);
+
         let mut t_mat = vec![0.0_f64; d2];
         for j in 0..d {
             t_mat[j * d + j] = 0.25;
         }
         let mut mu = vec![0.0_f64; d];
-        // Initialize GLS mu
         let mut p_sum = vec![0.0_f64; d2];
         let mut py_sum = vec![0.0_f64; d];
         for i in 0..m {
@@ -437,6 +559,8 @@ fn run_ecm_fit_std(
         let mut ll = f64::NEG_INFINITY;
         let mut converged = false;
         let mut t_new = vec![0.0_f64; d2];
+        let mut t_try = vec![0.0_f64; d2];
+        let mut l_tmp = vec![0.0_f64; d2];
         let mut lp_sum = vec![0.0_f64; d2];
 
         for it in 0..max_iter {
@@ -468,6 +592,14 @@ fn run_ecm_fit_std(
                 }
             }
             if it > 2 && (ll - prev_ll).abs() <= tol * (1.0 + ll.abs()) {
+                converged = true;
+                break;
+            }
+            let max_diag = (0..d).map(|j| t_mat[j * d + j]).fold(0.0_f64, f64::max);
+            if it > 1 && max_diag < 0.02 && ll_0 >= ll - 1e-8 {
+                mu.copy_from_slice(&mu_0);
+                t_mat.copy_from_slice(&t_zero);
+                ll = ll_0;
                 converged = true;
                 break;
             }
@@ -526,22 +658,40 @@ fn run_ecm_fit_std(
                 *v *= inv_m;
             }
             clamp_sym_psd(&mut t_new, d);
-            t_mat.copy_from_slice(&t_new);
-        }
-        if !converged {
-            ll = 0.0;
-            for i in 0..m {
+
+            // Monotone over-relaxation step for Steer 65(a) convergence
+            let ll_em = eval_ll_k1_std(ys, cs, &mu, &t_new, &mut v_ic, &mut l_ic, &mut diff, &mut z_buf);
+            let mut accepted = false;
+            for &alpha in &[4.0_f64, 2.0, 1.5] {
                 for idx in 0..d2 {
-                    v_ic[idx] = t_mat[idx] + cs[i][idx];
+                    t_try[idx] = t_mat[idx] + alpha * (t_new[idx] - t_mat[idx]);
                 }
-                chol_decomp_into(&v_ic, d, &mut l_ic);
-                for j in 0..d {
-                    diff[j] = ys[i][j] - mu[j];
+                clamp_sym_psd(&mut t_try, d);
+                if is_psd_tol(&t_try, d, &mut l_tmp) {
+                    let ll_try = eval_ll_k1_std(ys, cs, &mu, &t_try, &mut v_ic, &mut l_ic, &mut diff, &mut z_buf);
+                    if ll_try > ll_em + 1e-12 {
+                        t_mat.copy_from_slice(&t_try);
+                        accepted = true;
+                        break;
+                    }
                 }
-                let quad = chol_quad_buf(&l_ic, d, &diff, &mut z_buf);
-                ll -= 0.5 * (d_log2pi + chol_logdet(&l_ic, d) + quad);
+            }
+            if !accepted {
+                t_mat.copy_from_slice(&t_new);
             }
         }
+        if !converged {
+            ll = eval_ll_k1_std(ys, cs, &mu, &t_mat, &mut v_ic, &mut l_ic, &mut diff, &mut z_buf);
+            if ll_0 >= ll - 1e-8 {
+                mu.copy_from_slice(&mu_0);
+                t_mat.copy_from_slice(&t_zero);
+                ll = ll_0;
+                converged = true;
+            } else if (ll - prev_ll).abs() <= tol * (1.0 + ll.abs()) {
+                converged = true;
+            }
+        }
+        let _ = &mut t_zero;
 
         // Compute Fisher SE from (sum_i (T + S_i)^{-1})^{-1}
         for v in lp_sum.iter_mut() {
@@ -650,6 +800,16 @@ fn run_ecm_fit_std(
             })
             .collect();
         let mut r_mat = vec![0.0_f64; m * k];
+        let mut lp_mat = vec![0.0_f64; m * k];
+        let mut n_k = vec![0.0_f64; k];
+        let mut old_weights = weights.clone();
+        let mut inv_v_cache = vec![0.0_f64; m * d2];
+        let mut old_tc = vec![0.0_f64; d2];
+        let mut best_t = vec![0.0_f64; d2];
+        let mut t_try_c = vec![0.0_f64; d2];
+        let mut l_tmp_c = vec![0.0_f64; d2];
+        let mut cand_lps = vec![0.0_f64; m];
+        let mut best_lps = vec![0.0_f64; m];
         let mut prev_ll = f64::NEG_INFINITY;
         let mut ll = f64::NEG_INFINITY;
         let mut converged = false;
@@ -659,6 +819,7 @@ fn run_ecm_fit_std(
             for i in 0..m {
                 let mut lse = f64::NEG_INFINITY;
                 let row = &mut r_mat[i * k..(i + 1) * k];
+                let lp_row = &mut lp_mat[i * k..(i + 1) * k];
                 for c in 0..k {
                     for idx in 0..d2 {
                         v_ic[idx] = tau_cov[c][idx] + cs[i][idx];
@@ -670,6 +831,7 @@ fn run_ecm_fit_std(
                     let quad = chol_quad_buf(&l_ic, d, &diff, &mut z_buf);
                     let lp = weights[c].max(1e-12).ln() - 0.5 * (d_log2pi + chol_logdet(&l_ic, d) + quad);
                     row[c] = lp;
+                    lp_row[c] = lp;
                     if lp > lse {
                         lse = lp;
                     }
@@ -693,13 +855,16 @@ fn run_ecm_fit_std(
             }
             prev_ll = ll;
 
-            let mut n_k = vec![0.0_f64; k];
+            for v in n_k.iter_mut() {
+                *v = 0.0;
+            }
             for i in 0..m {
                 let row = &r_mat[i * k..(i + 1) * k];
                 for c in 0..k {
                     n_k[c] += row[c];
                 }
             }
+            old_weights.copy_from_slice(&weights);
             let mut w_tot = 0.0_f64;
             for c in 0..k {
                 weights[c] = (n_k[c] / (m as f64)).max(1e-4);
@@ -707,9 +872,16 @@ fn run_ecm_fit_std(
             }
             for c in 0..k {
                 weights[c] /= w_tot;
+                let dlw = weights[c].max(1e-12).ln() - old_weights[c].max(1e-12).ln();
+                if dlw != 0.0 {
+                    for i in 0..m {
+                        lp_mat[i * k + c] += dlw;
+                    }
+                }
             }
 
             for c in 0..k {
+                old_tc.copy_from_slice(&tau_cov[c]);
                 let nc = n_k[c].max(1e-12);
                 for v in p_sum.iter_mut() {
                     *v = 0.0;
@@ -726,20 +898,28 @@ fn run_ecm_fit_std(
                         v_ic[idx] = tau_cov[c][idx] + cs[i][idx];
                     }
                     chol_decomp_into(&v_ic, d, &mut l_ic);
-                    chol_inv_into(&l_ic, d, &mut rhs_buf, &mut z_buf, &mut x_buf, &mut inv_v);
+                    let inv_slice = &mut inv_v_cache[i * d2..(i + 1) * d2];
+                    chol_inv_into(&l_ic, d, &mut rhs_buf, &mut z_buf, &mut x_buf, inv_slice);
                     for r in 0..d {
                         for col in 0..d {
-                            let pv = rik * inv_v[r * d + col];
+                            let pv = rik * inv_slice[r * d + col];
                             p_sum[r * d + col] += pv;
                             py_sum[r] += pv * ys[i][col];
                         }
                     }
                 }
                 // Check precision conditioning before solving for mu_new
+                let mut max_dm = 0.0_f64;
                 let tr_p: f64 = (0..d).map(|j| p_sum[j * d + j]).sum();
                 if tr_p > 1e-12 {
                     chol_decomp_into(&p_sum, d, &mut l_ic);
                     chol_solve_vec_buf(&l_ic, d, &py_sum, &mut z_buf, &mut mu_new);
+                    for j in 0..d {
+                        let dm = (mu_new[j] - means[c][j]).abs();
+                        if dm > max_dm {
+                            max_dm = dm;
+                        }
+                    }
                     means[c].copy_from_slice(&mu_new);
                 }
 
@@ -751,16 +931,12 @@ fn run_ecm_fit_std(
                     if rik <= 0.0 {
                         continue;
                     }
-                    for idx in 0..d2 {
-                        v_ic[idx] = tau_cov[c][idx] + cs[i][idx];
-                    }
-                    chol_decomp_into(&v_ic, d, &mut l_ic);
-                    chol_inv_into(&l_ic, d, &mut rhs_buf, &mut z_buf, &mut x_buf, &mut inv_v);
+                    let inv_slice = &inv_v_cache[i * d2..(i + 1) * d2];
                     for r in 0..d {
                         for col in 0..d {
                             let mut s = 0.0_f64;
                             for q in 0..d {
-                                s += tau_cov[c][r * d + q] * inv_v[q * d + col];
+                                s += tau_cov[c][r * d + q] * inv_slice[q * d + col];
                             }
                             w_ic[r * d + col] = s;
                         }
@@ -795,7 +971,53 @@ fn run_ecm_fit_std(
                     *v *= inv_nc;
                 }
                 clamp_sym_psd(&mut t_new, d);
-                tau_cov[c].copy_from_slice(&t_new);
+                let max_dt = (0..d2).map(|idx| (t_new[idx] - old_tc[idx]).abs()).fold(0.0_f64, f64::max);
+                if max_dt <= 1e-10 && max_dm <= 1e-10 {
+                    tau_cov[c].copy_from_slice(&t_new);
+                    continue;
+                }
+                let log_wc = weights[c].max(1e-12).ln();
+                let mut best_ll_c = eval_ll_comp_std(
+                    ys, cs, c, k, log_wc, &means[c], &t_new, &lp_mat, &mut best_lps,
+                    &mut v_ic, &mut l_ic, &mut diff, &mut z_buf,
+                );
+                best_t.copy_from_slice(&t_new);
+                for &alpha in &[4.0_f64, 2.5, 1.5] {
+                    for idx in 0..d2 {
+                        t_try_c[idx] = old_tc[idx] + alpha * (t_new[idx] - old_tc[idx]);
+                    }
+                    clamp_sym_psd(&mut t_try_c, d);
+                    if is_psd_tol(&t_try_c, d, &mut l_tmp_c) {
+                        let ll_try = eval_ll_comp_std(
+                            ys, cs, c, k, log_wc, &means[c], &t_try_c, &lp_mat, &mut cand_lps,
+                            &mut v_ic, &mut l_ic, &mut diff, &mut z_buf,
+                        );
+                        if ll_try > best_ll_c + 1e-12 {
+                            best_ll_c = ll_try;
+                            best_t.copy_from_slice(&t_try_c);
+                            best_lps.copy_from_slice(&cand_lps);
+                            break;
+                        }
+                    }
+                }
+                let max_d_c = (0..d).map(|j| best_t[j * d + j]).fold(0.0_f64, f64::max);
+                if max_d_c > 0.0 && max_d_c < 0.05 {
+                    for v in t_try_c.iter_mut() {
+                        *v = 0.0;
+                    }
+                    let ll_z = eval_ll_comp_std(
+                        ys, cs, c, k, log_wc, &means[c], &t_try_c, &lp_mat, &mut cand_lps,
+                        &mut v_ic, &mut l_ic, &mut diff, &mut z_buf,
+                    );
+                    if ll_z >= best_ll_c - 1e-10 {
+                        best_t.copy_from_slice(&t_try_c);
+                        best_lps.copy_from_slice(&cand_lps);
+                    }
+                }
+                tau_cov[c].copy_from_slice(&best_t);
+                for i in 0..m {
+                    lp_mat[i * k + c] = best_lps[i];
+                }
             }
         }
         if !converged {
@@ -829,6 +1051,9 @@ fn run_ecm_fit_std(
                     row[c] *= inv_s;
                 }
                 ll += lse + s_exp.ln();
+            }
+            if (ll - prev_ll).abs() <= tol * (1.0 + ll.abs()) {
+                converged = true;
             }
         }
 
@@ -1143,38 +1368,42 @@ pub fn fit_heteroscedastic_gmm_split_halves(
             chol_decomp(&v_i, d)
         })
         .collect();
-    let n_boot_init = cfg.n_init.min(6).max(2);
-    let ge_boot: usize = (0..nb)
-        .into_par_iter()
-        .filter(|&bi| {
-            let mut rng = ChaCha8Rng::seed_from_u64(
-                cfg.seed.wrapping_add(77_000_003) ^ ((bi as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9)),
-            );
-            let mut yb = vec![vec![0.0_f64; d]; m];
-            let mut zvec = vec![0.0_f64; d];
-            for i in 0..m {
-                for j in 0..d {
-                    let u1: f64 = rng.gen::<f64>().clamp(1e-12, 1.0 - 1e-12);
-                    let u2: f64 = rng.gen::<f64>();
-                    zvec[j] = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
-                }
-                let l_i = &unit_chol_null[i];
-                for r in 0..d {
-                    let mut delta = 0.0_f64;
-                    for c in 0..=r {
-                        delta += l_i[r * d + c] * zvec[c];
+    let n_boot_init = cfg.n_init.min(4).max(2);
+    let ge_boot: usize = if lrt_2_vs_1 <= 1e-9 {
+        nb
+    } else {
+        (0..nb)
+            .into_par_iter()
+            .filter(|&bi| {
+                let mut rng = ChaCha8Rng::seed_from_u64(
+                    cfg.seed.wrapping_add(77_000_003) ^ ((bi as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9)),
+                );
+                let mut yb = vec![vec![0.0_f64; d]; m];
+                let mut zvec = vec![0.0_f64; d];
+                for i in 0..m {
+                    for j in 0..d {
+                        let u1: f64 = rng.gen::<f64>().clamp(1e-12, 1.0 - 1e-12);
+                        let u2: f64 = rng.gen::<f64>();
+                        zvec[j] = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
                     }
-                    yb[i][r] = mu1_s[r] + delta;
+                    let l_i = &unit_chol_null[i];
+                    for r in 0..d {
+                        let mut delta = 0.0_f64;
+                        for c in 0..=r {
+                            delta += l_i[r * d + c] * zvec[c];
+                        }
+                        yb[i][r] = mu1_s[r] + delta;
+                    }
                 }
-            }
-            let f1 = run_ecm_fit_std(&yb, &cs, 1, 1, cfg.max_iter, cfg.tol, cfg.min_cluster_frac, cfg.seed + bi as u64);
-            let f2 = run_ecm_fit_std(
-                &yb, &cs, 2, n_boot_init, cfg.max_iter, cfg.tol, cfg.min_cluster_frac, cfg.seed.wrapping_add(1000) + bi as u64,
-            );
-            let lrt_b = 2.0 * (f2.ll - f1.ll).max(0.0);
-            lrt_b >= lrt_2_vs_1 - 1e-9
-        })
-        .count();
+                let f1 = run_ecm_fit_std(&yb, &cs, 1, 1, cfg.max_iter, cfg.tol, cfg.min_cluster_frac, cfg.seed + bi as u64);
+                let f2 = run_ecm_fit_std(
+                    &yb, &cs, 2, n_boot_init, cfg.max_iter, cfg.tol, cfg.min_cluster_frac, cfg.seed.wrapping_add(1000) + bi as u64,
+                );
+                let lrt_b = 2.0 * (f2.ll - f1.ll).max(0.0);
+                lrt_b >= lrt_2_vs_1 - 1e-9
+            })
+            .count()
+    };
     let p_boot_2vs1 = ((1 + ge_boot) as f64) / ((nb + 1) as f64);
 
     // Split-half replication when k_bic_candidate >= 2
@@ -1233,19 +1462,31 @@ pub fn fit_heteroscedastic_gmm_split_halves(
     };
 
     let bic_gain = bic_by_k[0] - bic_by_k[best_k_idx];
-    let split_ok = match (split_half_ari, cross_half_delta_ll) {
-        (Some(ari), Some(dll)) => ari >= 0.25 && dll > 0.0,
-        (None, None) => true,
-        _ => false,
-    };
-    let subgroups_pass = k_bic_candidate >= 2 && p_boot_2vs1 <= 0.05 && bic_gain > 6.0 && split_ok;
-
-    let (selected_k, chosen_idx, cluster_call) = if subgroups_pass {
-        (k_bic_candidate, best_k_idx, "REPLICATED_SUBGROUPS".to_string())
-    } else if p_homogeneity_k1 <= 0.05 && ratio_tau_to_se_k1 > 0.05 {
-        (1, 0, "CONTINUOUS_HETEROGENEITY".to_string())
+    let any_non_conv = !fits[0].converged || !fits[best_k_idx].converged;
+    let (selected_k, chosen_idx, cluster_call, warning_msg) = if any_non_conv {
+        (
+            1,
+            0,
+            "NON_CONVERGED".to_string(),
+            Some(format!(
+                "ECM fit did not converge within max_iter={} (k1_conv={}, kbic{}_conv={}).",
+                cfg.max_iter, fits[0].converged, k_bic_candidate, fits[best_k_idx].converged
+            )),
+        )
+    } else if k_bic_candidate >= 2 && p_boot_2vs1 <= 0.05 && bic_gain > 6.0 {
+        if let (Some(ari), Some(dll)) = (split_half_ari, cross_half_delta_ll) {
+            if ari >= 0.25 && dll > 0.0 {
+                (k_bic_candidate, best_k_idx, "REPLICATED_SUBGROUPS".to_string(), None)
+            } else {
+                (1, 0, "UNRESOLVED_DISCRETE_VS_CONTINUOUS".to_string(), None)
+            }
+        } else {
+            (k_bic_candidate, best_k_idx, "UNREPLICATED_SUBGROUPS".to_string(), None)
+        }
+    } else if p_boot_2vs1 <= 0.05 {
+        (1, 0, "UNRESOLVED_DISCRETE_VS_CONTINUOUS".to_string(), None)
     } else {
-        (1, 0, "UNIMODAL_HOMOGENEOUS".to_string())
+        (1, 0, "UNIMODAL_K1".to_string(), None)
     };
 
     let unit_assignments = remap_assignments(&std_fits[chosen_idx], &shifts, &scales);
@@ -1281,7 +1522,7 @@ pub fn fit_heteroscedastic_gmm_split_halves(
         unit_max_prob,
         unit_y: y_full.to_vec(),
         unit_se,
-        warning: None,
+        warning: warning_msg,
     }
 }
 

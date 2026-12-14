@@ -43,6 +43,8 @@ fn test_heteroscedastic_k1_null_and_continuous_random_effects() {
         "test", &fnames, &uids, &y_null, &c_null, None, m, m, m, m, &cfg,
     );
     assert_eq!(r_null.selected_k, 1, "Expected K=1 under heteroscedastic null, got {:?}", r_null.cluster_call);
+    assert!(r_null.best_fit.converged, "Null K=1 fit did not converge");
+    assert_eq!(r_null.cluster_call, "UNIMODAL_K1");
     assert!(r_null.p_boot_2vs1 > 0.05, "Expected non-significant boot p, got {}", r_null.p_boot_2vs1);
 
     // 2. Continuous K=1 random-effects (tau > 0) with 100x unequal S_i
@@ -79,7 +81,9 @@ fn test_heteroscedastic_k1_null_and_continuous_random_effects() {
         "test_corr", &fnames, &uids_corr, &y_corr, &c_corr, None, 240, 240, 240, 240, &cfg,
     );
     assert_eq!(r_corr.selected_k, 1, "Correlated K=1 split into k={}", r_corr.selected_k);
+    assert!(r_corr.best_fit.converged);
     assert_ne!(r_corr.cluster_call, "REPLICATED_SUBGROUPS");
+    assert_ne!(r_corr.cluster_call, "UNREPLICATED_SUBGROUPS");
     assert!(r_corr.fits[0].components[0].tau_cov[1] > 1.5, "Expected full tau_cov off-diagonal captured");
 }
 

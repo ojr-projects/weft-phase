@@ -11,6 +11,7 @@ import traceback
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import binom
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -189,13 +190,13 @@ def main() -> None:
     print(f"  Check C [decomp]: het_FPR={sum_c['p_het_fpr05']:.3f}, lor_FPR={sum_c['p_lor_fpr05']:.3f}, sp_FPR={sum_c['p_sp_fpr05']:.3f}", flush=True)
     print(f"  Check C [incoh_q_comp_adj_z]: mean={sum_c['incoh_q_comp_adj_z']['mean']:+.3f}, sd={sum_c['incoh_q_comp_adj_z']['sd']:.3f}, FPR(p<=0.05)={sum_c['incoh_q_comp_adj_z']['fpr_p05']:.3f}", flush=True)
 
-    # Check D: XRseq_CSB & XRseq_XPC DEV incoh_q_comp_adj_z + CSB twin-null & CSB vs XPC comparison
-    print("\n=== Check D: XRseq_CSB & XRseq_XPC DEV incoh_q_comp_adj_z + CSB twin-null ===", flush=True)
+    # Check D: 20x XRseq_CSB_GGNER DEV twin-null + real CSB/XPC comparison (Steer 62d: no single-draw gates)
+    print("\n=== Check D: XRseq_CSB & XRseq_XPC DEV + 20x CSB twin-null ===", flush=True)
     xr = np.load(STAGE2B_CACHE / "xrseq_gse67941_dev.npz")
     prefixes = sorted({k.split("__")[0] for k in xr.files if k.endswith("__p")})
     sum_d = {}
     dec_for_cmp = {}
-    csb_twin_null = None
+    csb_tw_rot_z, csb_tw_coh_p, csb_tw_adj_z, csb_tw_adj_p = [], [], [], []
     for pref in prefixes:
         ev_x = {c: xr[f"{pref}__{c}__p"] for c in HG38_DEV_CHROMS if f"{pref}__{c}__p" in xr.files}
         str_x = {c: xr[f"{pref}__{c}__s"] for c in HG38_DEV_CHROMS if f"{pref}__{c}__s" in xr.files}
@@ -233,31 +234,36 @@ def main() -> None:
             flush=True,
         )
         if pref == "XRseq_CSB_GGNER":
-            dec_tw = idx.decompose(
-                ev_x,
-                strands_by_c=str_x if str_x else None,
-                mask_radius=12,
-                thin_bp=200,
-                k_twins=8,
-                n_perm=299,
-                n_perm_spatial=299,
-                donor_n_perm=999,
-                score_twins_as_events=True,
-                include_macro_blocks=False,
-                seed=777,
-            )
-            rc_tw = dec_tw["rot_cancellation"]
-            csb_twin_null = {
-                "rot_z": float(dec_tw["rot_a1"]["pooled_z"]),
-                "coh_p": float(rc_tw["coh_p"]),
-                "incoh_q_comp_adj_z": float(rc_tw["incoh_q_comp_adj_z"]),
-                "incoh_q_comp_adj_p": float(rc_tw["incoh_q_comp_adj_p"]),
-            }
-            print(
-                f"  XRseq_CSB_GGNER twin-null: rotZ={csb_twin_null['rot_z']:+.2f} (coh_p={csb_twin_null['coh_p']:.4f}), "
-                f"comp_adj_z={csb_twin_null['incoh_q_comp_adj_z']:+.2f} (p={csb_twin_null['incoh_q_comp_adj_p']:.4f})",
-                flush=True,
-            )
+            for tr in range(20):
+                dec_tw = idx.decompose(
+                    ev_x,
+                    strands_by_c=str_x if str_x else None,
+                    mask_radius=12,
+                    thin_bp=200,
+                    k_twins=8,
+                    n_perm=299,
+                    n_perm_spatial=299,
+                    donor_n_perm=999,
+                    score_twins_as_events=True,
+                    include_macro_blocks=False,
+                    seed=777 + tr,
+                )
+                rc_tw = dec_tw["rot_cancellation"]
+                csb_tw_rot_z.append(float(dec_tw["rot_a1"]["pooled_z"]))
+                csb_tw_coh_p.append(float(rc_tw["coh_p"]))
+                csb_tw_adj_z.append(float(rc_tw["incoh_q_comp_adj_z"]))
+                csb_tw_adj_p.append(float(rc_tw["incoh_q_comp_adj_p"]))
+    csb_twin_null_20rep = {
+        "rot_z": summarize_zs(csb_tw_rot_z, csb_tw_coh_p),
+        "coh_p_fpr05": float(np.mean(np.asarray(csb_tw_coh_p) <= 0.05)),
+        "incoh_q_comp_adj": summarize_zs(csb_tw_adj_z, csb_tw_adj_p),
+    }
+    print(
+        f"  XRseq_CSB_GGNER 20x twin-null: rot_sd={csb_twin_null_20rep['rot_z']['sd']:.3f}, "
+        f"coh_p_FPR={csb_twin_null_20rep['coh_p_fpr05']:.3f}, "
+        f"comp_adj_FPR={csb_twin_null_20rep['incoh_q_comp_adj']['fpr_p05']:.3f}",
+        flush=True,
+    )
 
     cmp_csb_xpc = corduroy.compare_decomposition_pair(
         dec_for_cmp["XRseq_CSB_GGNER"], dec_for_cmp["XRseq_XPC_TCNER"], n_perm=999, n_boot=200, seed=42
@@ -269,17 +275,26 @@ def main() -> None:
     )
 
     vmhwm = read_vmhwm_gb()
+    # Exact 99% two-sided binomial FPR@0.05 upper bounds (alpha=0.01 -> ppf 0.995)
+    hi_30 = float(binom.ppf(0.995, 30, 0.05) / 30.0)
+    hi_20 = float(binom.ppf(0.995, 20, 0.05) / 20.0)
     gates = {
-        "vmhwm_lt_12gb": vmhwm < 12.0,
-        "check_a_ok": abs(sum_a["mean"]) <= 0.30,
-        "check_b_ok": all(v["fpr_p05"] <= 0.15 for v in sum_b.values()),
-        "check_c_ok": (
-            abs(sum_c["rot_z"]["mean"]) <= 1.0
-            and sum_c["rot_z"]["sd"] < 1.85
-            and sum_c["coh_p_fpr05"] <= 0.20
-            and sum_c["incoh_q_comp_adj_z"]["fpr_p05"] <= 0.20
-        ),
-        "check_d_twin_null_ok": abs(csb_twin_null["incoh_q_comp_adj_z"]) <= 3.0,
+        "vmhwm_lt_12gb": bool(vmhwm < 12.0),
+        "binom_bounds": {"n30_p05_hi99": hi_30, "n20_p05_hi99": hi_20},
+        "check_a_mean_ok": bool(abs(sum_a["mean"]) <= 2.576 / float(np.sqrt(30.0))),
+        "check_a_sd_ok": bool(0.65 <= sum_a["sd"] <= 1.45),
+        "check_a_fpr_ok": bool(sum_a["fpr_p05"] <= hi_30),
+        "check_b_fpr_ok": bool(all(v["fpr_p05"] <= hi_30 for v in sum_b.values())),
+        "check_c_rot_mean_ok": bool(abs(sum_c["rot_z"]["mean"]) <= 2.576 / float(np.sqrt(20.0))),
+        "check_c_rot_sd_ok": bool(0.70 <= sum_c["rot_z"]["sd"] <= 1.40),
+        "check_c_coh_fpr_ok": bool(sum_c["coh_p_fpr05"] <= hi_20),
+        "check_c_het_fpr_ok": bool(sum_c["p_het_fpr05"] <= hi_20),
+        "check_c_lor_fpr_ok": bool(sum_c["p_lor_fpr05"] <= hi_20),
+        "check_c_sp_fpr_ok": bool(sum_c["p_sp_fpr05"] <= hi_20),
+        "check_c_q_adj_fpr_ok": bool(sum_c["incoh_q_comp_adj_z"]["fpr_p05"] <= hi_20),
+        "check_d_twin_rot_sd_ok": bool(0.70 <= csb_twin_null_20rep["rot_z"]["sd"] <= 1.40),
+        "check_d_twin_coh_fpr_ok": bool(csb_twin_null_20rep["coh_p_fpr05"] <= hi_20),
+        "check_d_twin_q_adj_fpr_ok": bool(csb_twin_null_20rep["incoh_q_comp_adj"]["fpr_p05"] <= hi_20),
     }
     print(f"\nStep 1 Gates: {gates} | Peak VmHWM={vmhwm:.2f} GB | elapsed={time.time() - t0:.1f}s", flush=True)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -291,7 +306,7 @@ def main() -> None:
                 "check_b": sum_b,
                 "check_c": sum_c,
                 "check_d": sum_d,
-                "csb_twin_null": csb_twin_null,
+                "csb_twin_null_20rep": csb_twin_null_20rep,
                 "cmp_csb_xpc": cmp_csb_xpc,
                 "gates": gates,
             },

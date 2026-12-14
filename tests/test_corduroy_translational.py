@@ -30,6 +30,7 @@ class TestCorduroyTranslational(unittest.TestCase):
         self.assertIn("q2_identifiable_incoh", res_null["q2"])
         self.assertIn("q2_identifiable_coh", res_null["q2"])
         self.assertIn("d_hat_gc_ci_width_bp", res_null["q2"])
+        self.assertIn("q4_raw_fit_pass", res_null["q4"])
         self.assertIn("q4_verdict", res_null["q4"])
         self.assertNotIn("s_hat_coh_bp", res_null["q4"])
         self.assertNotIn("r2_coh_best", res_null["q4"])
