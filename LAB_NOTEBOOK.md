@@ -480,6 +480,21 @@
   - **Proximal vs Distal Stratification (`<= 73 bp` vs `> 150 bp` from thinned HeLa dyads, `mr=20`):** ALL 4 arms show `1.7x–2.6x` higher `Q1` `pCoh` inside mapped dyads (`K562_NHS +0.00582 vs +0.00321`; `K562_HS30 +0.00493 vs +0.00293`; `DLD1_Par +0.01069 vs +0.00644`; `DLD1_NELFC +0.00528 vs +0.00201`, `diff = +0.00327, P = 0.004`).
 - **Fresh Internal Integrity Review (`d80e621b`):** **PASSED** with zero bugs found; `splits/CORDUROY_DEV_LOCK.json` verified sealed (`3/3 -O`), `.so` SHA256 unchanged, zero frozen files touched.
 
+---
+
+## Entry 21 — Pass 22 Pre-Registrations, Unified Split-Safe Pipeline, Safeguard Oracle-Fail & `DEV` Parity Proof (`2026-12-15`)
+
+- **Pre-Registrations Authored (Sealed `DEV_ONLY` Mode; Zero Held-Out Reads):**
+  - [`docs/CORDUROY_VAL_DEV_ADDENDUM_PREREGISTRATION.md`](docs/CORDUROY_VAL_DEV_ADDENDUM_PREREGISTRATION.md) (`SHA256 = 192e4fa4ddf3d9359e3a3df9088e3c57ed943642b1d382cfac736702639e836f`): Strictly untested Path B endpoints on `VAL_DEV` (**`EP3b`** diagnostic + **`EP5a`** `DLD-1 >=2r` + **`EP5b`** `4`-library `1,000`-shift physical `GSE296340` dyad overlay; Pass 21 `EP1–EP4` & `K562 EP5a` NOT re-run).
+  - [`docs/CORDUROY_VAULT_FINAL_PREREGISTRATION.md`](docs/CORDUROY_VAULT_FINAL_PREREGISTRATION.md) (`SHA256 = 6a5e2b77efe134ab2965a547ccc8692b933d8eb53aab5d4dbd91020550b934ed`): Lean 5-pillar `VAULT_FINAL` confirmation package (`EP1`–`EP5`, §3 explicit exclusions, Run Conditions 1–6, Steer 76 rules).
+- **Unified Split-Locked Pipeline & Oracle-Fail Refusal Suite:**
+  - [`investigations/stage_corduroy_final_assets.py`](investigations/stage_corduroy_final_assets.py) (`68562a42...`) + [`investigations/corduroy_final_runner.py`](investigations/corduroy_final_runner.py) (`9568a7f5...`) enforce `enforce_corduroy_split_lock` first, `chrom_allowed` in every parser loop, `guarded_np_load`/`guarded_gzip_open`, frozen `DEV` constants (`D_min=200`, `DLD1_PARENTAL_CUTOFF_GE2=1.436775`, `DLD1_NELFC_CUTOFF_GE2=0.525851`), and PFV canonical thinning seeds (`4000`/`4006`).
+  - [`tests/test_corduroy_vault_safeguards.py`](tests/test_corduroy_vault_safeguards.py) (`a87f2183...`): Verified `python -O` Oracle-fail #1 (sealed lock refuses `VAULT_FINAL` & `VAL_DEV`), Oracle-fail #2 (`VAL_DEV`-only unlock still refuses `VAULT_FINAL`), and synthetic `chr2`/`chr20` `VAULT_FINAL` dry-run staging + `_hist_around_dyads_fast` parity (`6/6 OK` w/ `test_corduroy_lock.py` under `-O`; `30/30 OK` full `unittest discover`).
+- **100% `DEV` Staging & Endpoint Parity Verification:**
+  - [`verify_final_stage_dev_parity.py`](investigations/structural_decomposition/verify_final_stage_dev_parity.py) → [`verify_final_stage_dev_parity.json`](investigations/structural_decomposition/results/verify_final_stage_dev_parity.json): `all_exact_parity: true` across all 7 `DEV` asset families (`hg38_masks` 22/22, `sbs17b` 22/22, `PFV_WT/Naked` 11/11 × 2, `UV_Cell/Naked` 11/11 × 2, `GSE36979` MNase 876,927 lines exact SHA256 `c52df9a6...`, `GSE89230` 132/132, `GSE144786` 44/44 canonical `(pos, strand)` exact).
+  - `corduroy_final_runner.py --mode DEV_FULL` → [`corduroy_final_dev_benchmark.json`](investigations/structural_decomposition/results/corduroy_final_dev_benchmark.json) (`345.3s`, `VmHWM = 12.06 GB` on 11 `DEV` chroms): `EP1` `+0.24823`, `EP2` `+0.00805`, `EP3` `tau^2_DL +0.02863` (`I^2=65.2%`), `EP3b` `A1=0.4294 / A2=0.8220 / B dR^2=+0.0013 (P_add=0.6414)`, `EP4` `block_gc +0.11542`, `EP5a` all 4 libraries (`K562_NHS +0.00534`, `K562_HS30 +0.00412`, `DLD1_Par +0.00682`, `DLD1_NELFC +0.00329`, all `P <= 0.001 (floor)`, all `Paused` null), `EP5b` all 4 dyad overlays (`R_nb = 4.73, 3.70, 11.51, 10.11`, `P* = 10.24–10.29 bp`, all `p_FWER_1000 <= 0.001 (floor)`).
+- **Internal Integrity Review (`a8f025b2`) & Frozen State:** Caught/fixed `VAL_DEV_ADDENDUM` skipping redundant `EP3` permutation/tau2 compute and added defense-in-depth `chrom_allowed` inside `_reconstruct_sbs17b_donor_meta`; re-ran `--mode DEV_FULL` + all tests (`30/30 OK`, `6/6 -O OK`) post-edit. `.so` SHA256 `68a1a948...` unchanged; `CORDUROY_DEV_LOCK.json` sealed (`DEV_ONLY`). Submitted via [`HANDOFF_AUDIT_22_PRE_VAULT.md`](docs/audit/HANDOFF_AUDIT_22_PRE_VAULT.md).
+
 
 
 

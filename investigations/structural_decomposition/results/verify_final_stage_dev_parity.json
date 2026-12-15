@@ -1,0 +1,62 @@
+{
+  "all_exact_parity": true,
+  "elapsed_sec": 574.0325710773468,
+  "checks": {
+    "hg38_masks": {
+      "exact": true,
+      "n_checked": 22,
+      "n_equal": 22,
+      "mismatched_keys": []
+    },
+    "sbs17b": {
+      "exact": true,
+      "n_checked": 22,
+      "n_equal": 22,
+      "mismatched_keys": []
+    },
+    "PFV_Cellular_WT_hg38": {
+      "exact": true,
+      "n_checked": 11,
+      "n_equal": 11,
+      "mismatched_keys": []
+    },
+    "PFV_InVitro_NakedDNA_hg38": {
+      "exact": true,
+      "n_checked": 11,
+      "n_equal": 11,
+      "mismatched_keys": []
+    },
+    "UV_CPD_Cellular_GSE119249": {
+      "exact": true,
+      "n_checked": 11,
+      "n_equal": 11,
+      "mismatched_keys": []
+    },
+    "UV_CPD_NakedDNA_GSE119249": {
+      "exact": true,
+      "n_checked": 11,
+      "n_equal": 11,
+      "mismatched_keys": []
+    },
+    "gse36979_mnase": {
+      "exact": true,
+      "n_lines_cand": 876927,
+      "n_lines_ref": 876927,
+      "sha256_cand": "c52df9a6c6589c613ba9c349f90992f5298721130829356a3a560e43b5aff16d",
+      "sha256_ref": "c52df9a6c6589c613ba9c349f90992f5298721130829356a3a560e43b5aff16d"
+    },
+    "proseq_gse89230": {
+      "exact": true,
+      "n_checked": 132,
+      "n_equal": 132,
+      "mismatched_keys": []
+    },
+    "proseq_gse144786_ge2": {
+      "exact": true,
+      "n_pairs": 44,
+      "n_exact_raw": 17,
+      "n_exact_canonical": 44,
+      "mismatched_pairs": []
+    }
+  }
+}
