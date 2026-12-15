@@ -1,0 +1,15 @@
+[corduroy_final_runner] mode=VAL_DEV_ADDENDUM split=VAL_DEV (6 chroms)
+  Provenance: {"split": "VAL_DEV", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "a03b9fd6704523b858fe6cd44787d75b4acd812dbb72546ee326cf97fa5da86c", "head_sha": "816b75d94774e05e5f9438b2ae8530d8d8fc9ae9", "authorized_commit": "698ffe1e129e789eef07268809da12511a8f9c29", "caller_relpath": "investigations/corduroy_final_runner.py", "caller_sha256": "a5f23843dc2d4e8f8ce8feda5eed8b449a6c69fdf7f4e8844af6ed8ac5196d32"}
+
+=== Endpoint 3b: SBS17b Between-Donor Confound Attribution ===
+  EP3b A1=0.3328 A2=0.7385 B_dR2=+0.0497 (P_add=0.0030) PASS=True
+
+=== Endpoint 5: PRO-seq Elongating (mr=20 vs 7-mer TxCtrl) & Non-Gating Descriptive Dyad Companion ===
+  EP5a DLD1_Parental_0h: diff_7merCtrl=+0.00619 CI95=[0.0043259178637178, 0.00886447830633269] P=0.0010 | oracle=+0.00008 (P=0.727) | Paused_p=0.107 PASS=True
+  EP5a DLD1_NELFC_0h: diff_7merCtrl=+0.00358 CI95=[0.002254735158294538, 0.005005121152029607] P=0.0010 | oracle=-0.00006 (P=0.735) | Paused_p=0.517 PASS=True
+  EP5b(desc,non-gating) K562_NHS: R_nb=1.64 max_on=0.02403 P*=10.44 p_emp_mon=0.048 20p7_pass=1/20 | prox-dist=+0.00545 (P=0.022)
+  EP5b(desc,non-gating) K562_HS30: R_nb=3.35 max_on=0.04061 P*=10.44 p_emp_mon=0.048 20p7_pass=1/20 | prox-dist=+0.00418 (P=0.070)
+  EP5b(desc,non-gating) DLD1_Parental_0h: R_nb=4.30 max_on=0.06962 P*=10.34 p_emp_mon=0.048 20p7_pass=0/20 | prox-dist=+0.00494 (P=0.094)
+  EP5b(desc,non-gating) DLD1_NELFC_0h: R_nb=5.38 max_on=0.03246 P*=10.34 p_emp_mon=0.048 20p7_pass=1/20 | prox-dist=+0.00202 (P=0.194)
+
+[COMPLETE] Wrote /home/oliver/code/weft-phase/investigations/structural_decomposition/results/corduroy_endpoints_val_dev_addendum.json in 143.2s (VmHWM=6.19 GB)

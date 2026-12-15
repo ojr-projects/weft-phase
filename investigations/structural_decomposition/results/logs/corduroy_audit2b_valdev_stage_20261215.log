@@ -1,0 +1,70 @@
+[stage_corduroy_final_assets] Authorized split=VAL_DEV (6 chroms)
+  Provenance: {"split": "VAL_DEV", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "a03b9fd6704523b858fe6cd44787d75b4acd812dbb72546ee326cf97fa5da86c", "head_sha": "816b75d94774e05e5f9438b2ae8530d8d8fc9ae9", "authorized_commit": "698ffe1e129e789eef07268809da12511a8f9c29", "caller_relpath": "investigations/stage_corduroy_final_assets.py", "caller_sha256": "846256f192570969f1db09ef8f1ac17071c8259366f695788258f106c7d3a31a"}
+  [Masks VAL_DEV] Using existing cache: hg38_val_dev_masks.npz
+  [SBS17b VAL_DEV] Using existing Track 1 cache: track1_val_dev_win147.npz
+  [PFV PFV_Cellular_WT_hg38 VAL_DEV] Using existing cache: track2_PFV_Cellular_WT_hg38_val_dev.npz
+  [PFV PFV_InVitro_NakedDNA_hg38 VAL_DEV] Using existing cache: track2_PFV_InVitro_NakedDNA_hg38_val_dev.npz
+  [UV UV_CPD_Cellular_GSE119249 VAL_DEV] Using existing cache: track4_UV_CPD_Cellular_GSE119249_val_dev.npz
+  [UV UV_CPD_NakedDNA_GSE119249 VAL_DEV] Using existing cache: track4_UV_CPD_NakedDNA_GSE119249_val_dev.npz
+  [MNase VAL_DEV] Using existing staged TSV: human_gse36979_mnase_valdev_dyads.tsv.gz
+  [PRO-seq VAL_DEV] Using existing cache: proseq_gse89230_val_dev.npz
+  [PRO-seq VAL_DEV] DLD1_Parental_0h__ge2__el: 183,520 1-bp hg38 sites
+  [PRO-seq VAL_DEV] DLD1_Parental_0h__ge2__pa: 39,233 1-bp hg38 sites
+  [PRO-seq VAL_DEV] DLD1_NELFC_0h__ge2__el: 539,878 1-bp hg38 sites
+  [PRO-seq VAL_DEV] DLD1_NELFC_0h__ge2__pa: 65,740 1-bp hg38 sites
+{
+  "split": "VAL_DEV",
+  "dev_scratch_dir": null,
+  "provenance": {
+    "split": "VAL_DEV",
+    "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json",
+    "lock_sha256": "a03b9fd6704523b858fe6cd44787d75b4acd812dbb72546ee326cf97fa5da86c",
+    "head_sha": "816b75d94774e05e5f9438b2ae8530d8d8fc9ae9",
+    "authorized_commit": "698ffe1e129e789eef07268809da12511a8f9c29",
+    "caller_relpath": "investigations/stage_corduroy_final_assets.py",
+    "caller_sha256": "846256f192570969f1db09ef8f1ac17071c8259366f695788258f106c7d3a31a"
+  },
+  "assets": {
+    "hg38_masks": {
+      "path": "/home/oliver/code/weft-phase/investigations/k_twins_power/cache/hg38_val_dev_masks.npz",
+      "sha256": "e2d09781459e1403bbff55bf46d5dfee9a39927e4dd7d91c1d2ede29e9849c26"
+    },
+    "sbs17b_npz": {
+      "path": "/home/oliver/code/weft-phase/investigations/k_twins_power/cache/track1_val_dev_win147.npz",
+      "sha256": "053a1b8c698fc899534c445cd92e2840e1ef18cef741d88cadeae758151255a2"
+    },
+    "pfv_wt_npz": {
+      "path": "/home/oliver/code/weft-phase/investigations/k_twins_power/cache/track2_PFV_Cellular_WT_hg38_val_dev.npz",
+      "sha256": "8be2b0e8ba33fc34537a61b91612ab4314484cfef8602b736eea8d024ef69588"
+    },
+    "pfv_naked_npz": {
+      "path": "/home/oliver/code/weft-phase/investigations/k_twins_power/cache/track2_PFV_InVitro_NakedDNA_hg38_val_dev.npz",
+      "sha256": "9d76e9e475db9e17d8086f3e5741b9d9b26c4a8a6168f4a0f5a386c45a289120"
+    },
+    "uv_cell_npz": {
+      "path": "/home/oliver/code/weft-phase/investigations/k_twins_power/cache/track4_UV_CPD_Cellular_GSE119249_val_dev.npz",
+      "sha256": "d1ade174ff737ff58bf15f73eb7129bdc7a56e6786ab27c7a4aadf5aa18fb101"
+    },
+    "uv_naked_npz": {
+      "path": "/home/oliver/code/weft-phase/investigations/k_twins_power/cache/track4_UV_CPD_NakedDNA_GSE119249_val_dev.npz",
+      "sha256": "a9472a1fc5bf409920b0c90cb571d8c8a638fa64ac5f4f3caa0dbd337f3932a4"
+    },
+    "gse296340_chem_tsv": {
+      "path": "/home/oliver/code/weft-phase/data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz",
+      "sha256": "e31503f4e5d8985432f74a5fcd4ce7f758ad076eedf9bc2be4f34a6ef831a9e8"
+    },
+    "gse36979_mnase_tsv": {
+      "path": "/home/oliver/code/weft-phase/data/staged/human_gse36979_mnase_valdev_dyads.tsv.gz",
+      "sha256": "ebf15b023d79fe491bc400a7675b9ca03ad56040e7a2cebc909fec54707d2705"
+    },
+    "proseq_gse89230_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/stage2b_dev_cache/proseq_gse89230_val_dev.npz",
+      "sha256": "613308034ef896510851490b46f10c78c0cc923d1dc6a89db2ea628cc7f76a7e"
+    },
+    "proseq_gse144786_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/stage2b_dev_cache/proseq_gse144786_val_dev.npz",
+      "sha256": "5b59f2c4b6e4563b951b9ba779558306eb79f09a2eb6bd5771e158ac498d6641"
+    }
+  },
+  "elapsed_sec": 26.411617517471313
+}
