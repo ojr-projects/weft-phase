@@ -10,7 +10,7 @@
   - Seed reference papers gathered (`manuscript/references_seed.md`, verified DOIs & GEO accessions).
   - First-draft narrative outline completed (`manuscript/outline.md`), planning a clean standalone 3-pillar, 5-figure scientific tool paper (NO governance/vault/SHA256/AI-hillclimbing Methods lead-in and NO procedural `Extended Data Note 1`), planning plain-prose `Supplementary Note 1` for all substantive negative results, analytical deviations, and data-processing corrections, and keeping only the closing **AI-assisted development declaration** at the end of `Code and Data Availability`.
   - Abstract figure purposes/messages written (`manuscript/FIGURE_SPEC.md`, Section 1 only — zero chart-type prescriptions beyond O.J.R.'s three explicit `MANUSCRIPT_PROTOCOL.md` visual directives), flagging the real-data `1:1 -> 1:8` and `16-dinuc vs WW/SS` contrasts, inner statistical mechanisms exposed visually, remaining verified biology audit, and full audit-log/confirmatory JSON inputs for the **repo-only** process diagram (`process_governance`).
-- [ ] **M2 — Visual Exploration, Main Figures, Repo Process Diagram & Legends (Claude Opus 5.5)**
+- [x] **M2 — Visual Exploration, Main Figures, Repo Process Diagram & Legends (Claude Opus 5.5)**
   - Main publication composites (`Figs. 1–5`, full-width `~180 mm` composites, CVD-safe semantic color palette) designed, built, and visually audited (`figures/`) following `WEFT v1` visual craft guiderails.
   - **Mandatory "Shape of the Data" Panorama Panel:** Included in Fig. 2 (paired monochrome `[-73, +73]` bp 19-signature cancer SBS heatmaps + isometric 3D ridged "grill" panorama across systems).
   - **Mandatory Real-Data Competitor/Baseline Contrast Plots:** Included in Fig. 1 (`1:8` K-twins vs `1:1` baseline & Rust speedup) and Fig. 2 (`16-dinuc` Kirchhoff rank-12 vs single-channel `WW-SS` on real held-out arms).
@@ -18,7 +18,7 @@
   - **Mandatory Repository-Only Process Diagram (`figures/process_governance.pdf` + `.png` via `scripts/plot_process_governance.py`)** built in round 1 covering all 25 passes, 84 steers, dead-end arms, withdrawals, waivers, and post-unblinding fixes (**kept strictly in repo**, NEVER embedded in PDF).
   - Plain scientific terminology (`Steers 83–84` compliant) & canonical §2.3–§2.4 baked-in for-dummies legends directly below each image.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
-- [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
+- [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md`) referencing Figs. 1–5 and verified artifacts (zero hard-coded stale numbers).
   - §2.1–§2.4 + Steer 83 & Steer 84 compliance verified (`Motivation / Results / Conclusion` Abstract `<= 250` words with `3–5` held-out numbers; standalone `4. Methods`; plain-prose `Supplementary Note 1`; exact closing AI declaration).
 - [ ] **M4 — Independent Big-Picture Sense & De-Peppering Check (Independent Neon Review Subagent)**
