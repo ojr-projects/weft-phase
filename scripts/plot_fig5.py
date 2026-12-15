@@ -284,7 +284,7 @@ def panel_d(ax, D) -> None:
                 edge = CHEM if t == "chem" else MNASE if t == "mnase" else INK
                 ax.add_patch(Rectangle((x + 0.05, y + 0.05), cw - 0.1, rh - 0.1, fc=fc, ec=edge, lw=0.6))
                 if txt:
-                    ax.text(x + cw / 2, y + rh / 2, txt, fontsize=SMALL - 1.2, ha="center", va="center", color=tc)
+                    ax.text(x + cw / 2, y + rh / 2, txt, fontsize=SMALL - 2.2, ha="center", va="center", color=tc)
         ax.text(-0.15, y + rh / 2, COMP_NAME[c], fontsize=TICK, ha="right", va="center",
                 fontweight="bold" if c == "block_gc" else "normal")
     ax.text(-0.15, 1.5 * rh + 0.5, "", fontsize=SMALL)
@@ -429,8 +429,8 @@ def panel_f(axS, axB, D) -> None:
                         fontsize=TICK, linespacing=1.05)
     axB.get_xticklabels()[2].set_fontweight("bold")
     axB.tick_params(axis="x", length=0, pad=3)
-    axB.text(-1.10, 0.058, "Model B increment:\ninconsistent, no\nbiological claim", fontsize=SMALL,
-             style="italic", ha="left", va="top", color="#555555", linespacing=1.05)
+    axB.text(-1.10, 0.058, "Model B increment", fontsize=SMALL,
+             ha="left", va="top", color="#555555")
 
 
 # --------------------------------------------------------------------------------------------
