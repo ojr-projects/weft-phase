@@ -419,5 +419,16 @@
   - Confirmed in code: `DEV` benchmark (`corduroy_valdev_runner.py:472–479`) and Pass 18 biology (`run_pass18_biology_dev.py:488–489`) read `data/staged/human_gse296340_interphase_dev_dyads_shiftm1.tsv.gz` (`cp0_g03_dyads_and_acf.py` + `cp1_g1a` `-1 bp` shift: `hg38`, `umap/rmsk/TRF`, whole-147bp valid, `rep1+rep2` pooled median, `D_min = 200 bp`) and `human_gse36979_mnase_dev_dyads.tsv.gz` (`cp0_g03_dyads_and_acf.py:739–815`, `D_min = 200 bp`); `human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz` (4 Dec, `627,865` dyads) was built by `pilot/audit2_stage_valdev.py` using the identical procedure (`results/audit2_valdev_dyads_qc.json`).
 - **Standing Split-Lock Governance Rule (`Steer 75b`):** **No commit other than the single lock commit may be made while a held-out split (`VAL_DEV` or `VAULT_FINAL`) is unlocked.**
 
+---
+
+## Entry 19a — Pre-Run `VAL_DEV` Unlock Record (Pass 20c Run Conditions 1–2, 2026-12-15)
+
+- **Pass 20c Clearance:** `154e7b88211e7f1de52ff331eb0a881b23df92a6` (`docs/audit/AUDIT_LOG.md`, zero open steers).
+- **O.J.R. Written Authorisation (2026-12-15 00:06 UTC):** Single-shot `VAL_DEV` unlock authorised strictly for Corduroy **Endpoints 1–4 and exploratory E** under Pass 20c Run Conditions 1–6 (`VAULT_FINAL` remains sealed).
+- **Pre-Run Extension SHA256 (`Run Condition 2`):** `rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so` = `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`.
+- **Pre-Unlock Tests (`HEAD = 154e7b8`):**
+  - `/home/oliver/micromamba/envs/chimera/bin/python -O -m unittest tests/test_corduroy_lock.py -v`: **`3/3 OK`** (`0.063s`).
+  - `/home/oliver/micromamba/envs/chimera/bin/python -m unittest tests/test_stage_assets.py tests/test_corduroy_parity.py -v`: **`9/9 OK`** (`1.462s`).
+
 
 
