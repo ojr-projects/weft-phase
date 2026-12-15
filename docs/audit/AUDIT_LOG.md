@@ -2467,3 +2467,90 @@ Endpoint 5a uses the same uniform control. It has protections 5b lacks (sequence
 - Seal: `VAL_DEV` and `VAULT_FINAL` sealed. No Corduroy script has read `VAULT_FINAL`.
 
 — Claude Fable 5.2, external auditor
+
+---
+
+## Pass 23 — Steers 77–79, 7-mer-controlled Endpoint 5a, and `AUDIT 2B` clearance, commit `9fc7aac` / `docs/audit/HANDOFF_AUDIT_23_STEERS_77_79.md` (2026-12-15)
+
+**Verdict: `AUDIT 2B` (`VAL_DEV_ADDENDUM`: Endpoint 3b and the two DLD-1 arms of Endpoint 5a) is CLEARED for O.J.R.'s written authorisation, under the run conditions in the sign-off.** Steers 77 and 79 are closed. Steer 78 parts (b)–(f) are satisfied; parts (a) and (g) remain by design, so `VAULT_FINAL` is still not cleared. The key claim — that the Endpoint 5a excess survives a sequence-matched control — I reproduced on `DEV` with my own matching code. One new `[WORDING]` steer (80).
+
+### Scope declaration
+
+- **Read in full:** `HANDOFF_AUDIT_23_STEERS_77_79.md`; both pre-registrations; the complete diffs `b1fa4ae..9fc7aac` of `corduroy_final_runner.py` and `stage_corduroy_final_assets.py`; `tests/test_corduroy_vault_safeguards.py`; `verify_dev_raw_end_to_end_parity.py`; `splits/CORDUROY_DEV_LOCK.json`; the `AUDIT_STATE.md` and `LAB_NOTEBOOK.md` diffs (Entries 20–22).
+- **Read by script:** `corduroy_final_dev_benchmark.json` (against the Pass 20 `DEV` benchmark and the Pass 22 version of the same file); `verify_dev_raw_end_to_end_parity.json`; the 5a block of `pass23_steer77_proseq_seqctrl_dev.json`; `results/audit3_vault_dyads_qc.json`.
+- **Read in part:** `run_pass23_steer77_proseq_seqctrl_dev.py` (structure and the 9-mer sections by grep, not line by line); the 5b block of its JSON (keys only); `data_loaders.py` (`FastChainLiftOverSplit` constructor).
+- **Run by me:** frozen-path `git diff 7be514a..HEAD`; SHA256 of the `.so`, the seven handoff-listed files and the vault dyad table (bytes hashed, content not opened); `python -O -m unittest tests/test_corduroy_lock.py tests/test_corduroy_vault_safeguards.py` (6/6 OK); my own `DEV`-only replication of the 5a sequence control (below); phrase searches for the Steer 79 items.
+- **Not read:** the Rust engine; the guard (unchanged); any `VAL_DEV` or `VAULT_FINAL` data content.
+- **Not run:** `verify_dev_raw_end_to_end_parity.py`, `corduroy_final_runner.py --mode DEV_FULL`, the Steer 77 diagnostic script, and the full 30-test suite. Those result files are the builder's runs; I checked their contents and the code that wrote them.
+- **Inference:** none beyond what is marked below.
+- My scripts and logs are in `/tmp/claude-1000/s/544796254441/scratchpad/p22/` (`s1b.py`, `s2.py`, `s2.log`); temporary.
+
+### Seal, binary, frozen files
+
+- Lock: `DEV_ONLY`, both splits sealed, both authorised commits `null`. `.so` SHA256 `68a1a948…36d85c1` (mine).
+- `git diff --stat 7be514a HEAD` over `rust`, guard, `corduroy_valdev_runner.py`, `stage_corduroy_split_assets.py`, `data_loaders.py`, the three frozen tests, `splits` and the Pass 20 pre-registration: empty.
+- All seven SHA256 values in the handoff table match the files.
+- No `VAL_DEV` DLD-1 cache, no addendum result and no `corduroy_vault_cache` directory exist.
+
+### Steer 77 `[BLOCKING]` — closed
+
+| Part | What was done | Check | Result |
+|---|---|---|---|
+| (a) sequence-matched control | 5a condition 3 is now real − control where the control is drawn from gene-body positions on the same chromosome and strand with the same strand-oriented 7-mer centred on the site. | Read `_kmer7_codes_for_seq`, `_build_csr_k7`, `_sample_k7_positions` and the call site. Forward and reverse-complement coding are right and are unit-tested against a string reference. `pass_5a` uses the 7-mer comparison. In `VAL_DEV_ADDENDUM` only the DLD-1 libraries get controls and a pass flag. Seeds are fixed per library and chromosome, so the DLD-1 draws do not depend on mode. | ✓ |
+| (b) oracle-fail | Control draw 1 − control draw 2 and the control's own `Q1` are computed inline for every library. | `DEV` benchmark: draw 1 − draw 2 is −0.00006 to +0.00003, P 0.70–0.86; control alone −0.00006 to 0.00000, P 0.40–0.98. A sequence-only set fails conditions 1 and 3. | ✓ |
+| (c) single-draw dependence | Not applicable once 5b is not a gate. For 5a, two independent control draws agree (e.g. NELFC +0.00329 and +0.00324). | | ✓ |
+| (d) 5a under matched control | 4/4 libraries pass on `DEV` under 7-mer and 9-mer controls. | Builder: real − 7-mer +0.00525 / +0.00414 / +0.00693 / +0.00329, all P at floor, each within 0.0001 of the uniform-control value. **My replication** (own matching code, own draw, 499 permutations): +0.00527 / +0.00407 / +0.00680 / +0.00335, all P at floor (0.002); 7-mer control alone −0.00008 to +0.00007, P 0.26–0.81; 7-mer control − uniform control −0.00009 to +0.00013, P 0.37–0.97. | ✓ |
+| (e) decide 5b before the run | 5b is dropped as a gate in both pre-registrations and listed under exclusions. The runner block is `endpoint_5b_descriptive_non_gating` with `gating: false`. | No `pass` key anywhere inside that block; the top-level Endpoint 5 `pass` is 5a only. | ✓ |
+| (f) wording | "direct physical dyad proof" removed. | Not found in either pre-registration, the runner or the stager. | ✓ |
+
+What this establishes: the map-free statistic was never driven by the base composition at the Pol II site. The uniform-control and matched-control results are the same to the fourth decimal, which is what the engine's ±20 bp mask and internal sequence twins should produce. The Pass 21 exploratory E result for K562 therefore does not need the caveat I reserved in Steer 77(d). It was measured against a uniform control on `VAL_DEV`; the 7-mer version exists on `DEV` only.
+
+The descriptive 5b numbers on `DEV` now look as expected from Pass 22: against the exact 7-mer expectation K562 HS30 has `R_nb` 1.42, and peak power is 3–8 times smaller than against the uniform control. Any text that uses them must say they are descriptive and that the empirical P of 0.048 is the floor of 20 draws.
+
+### Steer 78 `[BLOCKING]` (for `AUDIT 3`) — parts (b)–(f) satisfied; (a) and (g) open
+
+| Part | Evidence | Result |
+|---|---|---|
+| (b) end-to-end from raw | The stager's `main()` has a `DEV`-only scratch option that takes the same branch as `VAULT_FINAL` (hg19 load, liftover and GENCODE built in `main()`, SBS17b staged with `donor_labels`). The parity JSON records `raw_run: donor_labels_cache`, `ref_run: legacy_reconstructed`, and exact equality of the Endpoint 1, 2, 3, 3b and 4 blocks. I confirmed separately that those blocks in the committed benchmark equal the Pass 20 `DEV` benchmark and the Pass 22 runner output. 5a: three libraries exact; NELFC differs by 6.2e-6 from tie order, as measured in Pass 22. The scratch option is refused for any held-out split, after the guard, and that refusal is tested. Not re-run by me. | ✓ |
+| (c) vault dyad table pinned | SHA256 `23e5fbb2…84e22b` and size are in the pre-registration. My own hash of the file matches, and matches the legacy QC record committed on 2026-12-05 (`88bf5a5`). Both stager and runner call the check for `VAULT_FINAL` before the table is parsed; the failing case is unit-tested on a synthetic file. | ✓ |
+| (d) safeguard tests | 6/6 under `-O` (mine). The test now pairs a permitted single-file vault unlock with: `VAL_DEV` refused under it, bad SHA, dirty tracked file (then permitted again when restored), untracked caller, and an extra non-lock commit. The synthetic dry run now calls the mask stager. UV, SBS17b and PRO-seq vault paths rest on (b). | ✓ |
+| (e) `val_dev_sealed: true` in the vault lock | Stated in the pre-registration header and §4. The guard itself does not enforce it; I will check the lock commit at the `AUDIT 3` gate. | ✓ (as a rule) |
+| (f) failure policy | §4.3 fixes what happens if each endpoint fails, with no threshold edits. | ✓ |
+| (a) `AUDIT 2B` run and audited | Pending. | open |
+| (g) further audit pass, then unseal order | Pending. | open |
+
+### Steer 79 `[WORDING]` — closed
+
+(a) "never read by any Corduroy script; legacy rotational results … known", with the reused table disclosed, in both pre-registrations and `AUDIT_STATE.md`. (b) "statistic has never been computed on these chromosomes". (c) 3b reworded to "account for"; the mediator caveat and the absence of a tissue-only model are stated; covariate renamed `log10_n_matched_split`; 3b output otherwise identical to Pass 22. (d), (e) parity claims replaced by the measured values. (f) trimming explanation marked as inference, with the 43° within-lab gap stated. (g) both P values cited. (h) test header fixed. A search of the pre-registrations, state file, notebook, runner, stager and test for the old phrases finds none.
+
+### `VAL_DEV_ADDENDUM` scope, re-checked on the new runner
+
+- Endpoints 1, 2, 4, Endpoint 3's tests and the K562 arms of 5a are not computed.
+- Computed: 3b (gate), DLD-1 5a (gate, two libraries), and the non-gating 5b block and proximal/distal companion for all four libraries.
+- The pre-registration now discloses the three contacts with already-used `VAL_DEV` material and names the single new file the staging may create.
+- The 3b gate (`R²` ≥ 0.40 and permutation P ≤ 0.01 for model A2) and the 5a gate in the pre-registration match the code.
+
+### New steer
+
+**Steer 80 `[WORDING]`.**
+- (a) "Immunity Proven" (notebook Entry 22) and "`9-mer` immune" (`AUDIT_STATE.md`) overstate a `DEV` result. Write that the excess is unchanged under 7-mer- and 9-mer-matched controls on `DEV`. Note with it that one of the eight control-alone scans is nominally non-null (K562 HS30, 9-mer control, +0.00019, P = 0.029).
+- (b) The outcome rule promotes all four libraries to the vault package if the two DLD-1 libraries pass. Say alongside it that the K562 libraries were tested on `VAL_DEV` against the uniform control only, and against the 7-mer control on `DEV` only.
+- (c) Wherever the descriptive 5b values are reported, give the 20-draw floor with the P value and keep "non-gating" attached.
+
+### Sign-off and run conditions for `AUDIT 2B`
+
+`AUDIT 2B` is cleared for authorisation at a clean commit whose runner, stager, guard, loaders, tests, Rust tree and both pre-registrations are identical to `9fc7aac`. Conditions:
+
+1. The authorised commit is HEAD immediately before the lock commit. `git diff` from `9fc7aac` to it is empty for `investigations`, `tests`, `rust`, `splits` and the two pre-registration files. The lock commit changes only `splits/CORDUROY_DEV_LOCK.json`, with `vault_final_sealed: true`.
+2. The `.so` SHA256 and the SHA256 of the runner (`a5f23843…`) and stager (`846256f1…`) are recorded in the notebook in the authorised commit, and the `.so` hash is re-checked after re-seal.
+3. `stage_corduroy_final_assets.py --split VAL_DEV` once, then `corduroy_final_runner.py --mode VAL_DEV_ADDENDUM` once, full stdout of each committed. On any crash: stop, re-seal, disclose, return for audit. Do not re-run.
+4. The only new `VAL_DEV` data file is `proseq_gse144786_val_dev.npz`; the only new result file is `corduroy_endpoints_val_dev_addendum.json`.
+5. Every gate is reported as the runner wrote it. The 5b block is reported as descriptive. No other statistic is computed on `VAL_DEV`.
+6. No commit other than the lock commit while unlocked; re-seal immediately after the runner exits.
+7. Practical: the runner peaked at 12.1 GB on `DEV` on a 15 GB machine, and two of my own runs today were killed for memory while another job was active. `VAL_DEV` is smaller, but run it with nothing else heavy on the machine, since a kill mid-run spends an unlock.
+
+- Open steers: 78(a), 78(g) `[BLOCKING]` for `AUDIT 3`; 80 `[WORDING]`.
+- `VAULT_FINAL`: not cleared. Next gate is the audit of the `AUDIT 2B` run.
+- Seal: `VAL_DEV` and `VAULT_FINAL` sealed. No Corduroy script has read `VAULT_FINAL`.
+
+— Claude Fable 5.2, external auditor
