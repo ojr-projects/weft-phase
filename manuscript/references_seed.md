@@ -53,18 +53,22 @@
 35. **Byrska-Bishop, M. et al. (2022).** High-coverage whole-genome sequencing of the expanded 1000 Genomes Project cohort including 602 trios. *Cell* **185**(18), 3426–3440.e19. https://doi.org/10.1016/j.cell.2022.08.004
 36. **Vihervaara, A. et al. (2017).** Transcriptional response to stress is pre-wired by promoter and enhancer architecture. *Nature Communications* **8**, 255. https://doi.org/10.1038/s41467-017-00151-0 *(GSE89230 K562 PRO-seq NHS & HS30)*
 37. **Aoi, Y. et al. (2020).** NELF regulates a promoter-proximal step distinct from RNA Pol II pause-release. *Molecular Cell* **78**(2), 261–274.e5. https://doi.org/10.1016/j.molcel.2020.02.014 *(GSE144786 DLD-1 PRO-seq Parental & NELFC-AID)*
+38. **Churchman, L. S., & Weissman, J. S. (2011).** *Nature* **469**, 368–373. https://doi.org/10.1038/nature09652 *(Prior map-based nucleosome-associated Pol II stalling report; verify exact title in M6)*
+39. **Weber, C. M., Ramachandran, S., & Henikoff, S. (2014).** *Molecular Cell*. https://doi.org/10.1016/j.molcel.2014.02.014 *(Prior map-based nucleosome-associated Pol II stalling report; verify exact title/volume/pages in M6)*
+40. **Gajos, M. et al. (2021).** *Nucleic Acids Research*. https://doi.org/10.1093/nar/gkab208 *(Prior map-based nucleosome-associated Pol II stalling report; verify exact authors/title/volume/pages in M6)*
+41. **Chen et al. (2026).** *Molecular Cell*. https://doi.org/10.1016/j.molcel.2026.06.019 *(Flag for M6 full-text check)*
 
 ---
 
 ## 4. Negative-Control Comparators (`Supplementary Note 1`), Signal Processing & Statistics
 
-38. **Thomson, D. J. (1982).** Spectrum estimation and harmonic analysis. *Proceedings of the IEEE* **70**(9), 1055–1096. https://doi.org/10.1109/PROC.1982.12433 *(DPSS tapers)*
-39. **Karimzadeh, M., Ernst, C., Kundaje, A., & Hoffman, M. M. (2018).** Umap and Bismap: quantifying genome and methylome mappability. *Nucleic Acids Research* **46**(20), e120. https://doi.org/10.1093/nar/gky677
-40. **Benson, G. (1999).** Tandem repeats finder: a program to analyze DNA sequences. *Nucleic Acids Research* **27**(2), 573–580. https://doi.org/10.1093/nar/27.2.573
-41. **DerSimonian, R., & Laird, N. (1986).** Meta-analysis in clinical trials. *Controlled Clinical Trials* **7**(3), 177–188. https://doi.org/10.1016/0197-2456(86)90046-2 *(Between-donor τ²_DL heterogeneity estimator)*
-42. **Riudavets Puig, R., Boddie, P., Khan, A., Castro-Mondragon, J. A., & Mathelier, A. (2021).** UniBind: maps of high-confidence direct TF-DNA interactions across nine species. *BMC Genomics* **22**, 482. https://doi.org/10.1186/s12864-021-07760-6 *(20-TF self-periodicity atlas in Supplementary Note 1)*
-43. **Zhu, F. et al. (2018).** The interaction landscape between transcription factors and the nucleosome. *Nature* **562**, 76–81. https://doi.org/10.1038/s41586-018-0549-5
-44. **Zheng, K.-W. et al. (2020).** Detection of genomic G-quadruplexes in living cells using a small artificial protein. *Nucleic Acids Research* **48**(20), 11706–11720. https://doi.org/10.1093/nar/gkaa841 *(GSE133379 eG4/PQS comparison in Supplementary Note 1)*
-45. **Hu, J., Adar, S., Selby, C. P., Lieb, J. D., & Sancar, A. (2015).** Genome-wide analysis of human global and transcription-coupled excision repair of UV damage at single-nucleotide resolution. *Genes & Development* **29**(9), 948–960. https://doi.org/10.1101/gad.261271.115 *(GSE67941 XR-seq 25-bp binning artifact in Supplementary Note 1)*
-46. **Gittens, W. H. et al. (2019).** A nucleotide resolution map of Top2-linked DNA breaks in the yeast and human genome. *Nature Communications* **10**, 4846. https://doi.org/10.1038/s41467-019-12802-5 *(GSE136943)*
-47. **Lange, J. et al. (2016).** The landscape of mouse meiotic double-strand break formation, processing, and repair. *Cell* **167**(3), 695–708.e16. https://doi.org/10.1016/j.cell.2016.09.035 *(GSE84689)*
+42. **Thomson, D. J. (1982).** Spectrum estimation and harmonic analysis. *Proceedings of the IEEE* **70**(9), 1055–1096. https://doi.org/10.1109/PROC.1982.12433 *(DPSS tapers)*
+43. **Karimzadeh, M., Ernst, C., Kundaje, A., & Hoffman, M. M. (2018).** Umap and Bismap: quantifying genome and methylome mappability. *Nucleic Acids Research* **46**(20), e120. https://doi.org/10.1093/nar/gky677
+44. **Benson, G. (1999).** Tandem repeats finder: a program to analyze DNA sequences. *Nucleic Acids Research* **27**(2), 573–580. https://doi.org/10.1093/nar/27.2.573
+45. **DerSimonian, R., & Laird, N. (1986).** Meta-analysis in clinical trials. *Controlled Clinical Trials* **7**(3), 177–188. https://doi.org/10.1016/0197-2456(86)90046-2 *(Between-donor τ²_DL heterogeneity estimator)*
+46. **Riudavets Puig, R., Boddie, P., Khan, A., Castro-Mondragon, J. A., & Mathelier, A. (2021).** UniBind: maps of high-confidence direct TF-DNA interactions across nine species. *BMC Genomics* **22**, 482. https://doi.org/10.1186/s12864-021-07760-6 *(20-TF self-periodicity atlas in Supplementary Note 1)*
+47. **Zhu, F. et al. (2018).** The interaction landscape between transcription factors and the nucleosome. *Nature* **562**, 76–81. https://doi.org/10.1038/s41586-018-0549-5
+48. **Zheng, K.-W. et al. (2020).** Detection of genomic G-quadruplexes in living cells using a small artificial protein. *Nucleic Acids Research* **48**(20), 11706–11720. https://doi.org/10.1093/nar/gkaa841 *(GSE133379 eG4/PQS comparison in Supplementary Note 1)*
+49. **Hu, J., Adar, S., Selby, C. P., Lieb, J. D., & Sancar, A. (2015).** Genome-wide analysis of human global and transcription-coupled excision repair of UV damage at single-nucleotide resolution. *Genes & Development* **29**(9), 948–960. https://doi.org/10.1101/gad.261271.115 *(GSE67941 XR-seq 25-bp binning artifact in Supplementary Note 1)*
+50. **Gittens, W. H. et al. (2019).** A nucleotide resolution map of Top2-linked DNA breaks in the yeast and human genome. *Nature Communications* **10**, 4846. https://doi.org/10.1038/s41467-019-12802-5 *(GSE136943)*
+51. **Lange, J. et al. (2016).** The landscape of mouse meiotic double-strand break formation, processing, and repair. *Cell* **167**(3), 695–708.e16. https://doi.org/10.1016/j.cell.2016.09.035 *(GSE84689)*
