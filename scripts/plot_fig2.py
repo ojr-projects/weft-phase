@@ -66,6 +66,7 @@ def gate(rec: dict) -> bool:
 ORDER = P["clustered_row_order"]
 assert len(ORDER) == 19 and set(ORDER) == set(P["arms"])
 T146, T147 = np.array(P["t_step_146"]), np.array(P["t_base_147"], float)
+BOTTOM_NAME = {"MMRd_pool": "MMRd pool"}  # short form under the strips; full name in the left list
 SIG_NAME = {"SBS4_LiverICGC": "SBS4 liver", "SBS4_LungNonPCAWG": "SBS4 lung", "MMRd_pool": "MMR-deficient pool"}
 GROUP_TAG = {"UV Minor-OUT": "UV light", "Bulky Minor-OUT": "bulky adducts", "5mC Deam": "5mC deamination",
              "Blood SHM": "hypermutation", "LiverUnk": "liver, unknown", "Clock": "clock-like", "APOBEC": "APOBEC",
@@ -215,13 +216,13 @@ LEG = [
     "Vermilion: minor groove facing out from the histone core (0°); blue: facing in (180°); purple: map-free "
     "scoring; greys: naked DNA and non-selective events. Without a naked-DNA partner, a profile cannot separate "
     "chromatin from DNA sequence preference.",
-    f"a) All {len(ORDER)} signatures on development chromosomes, ordered by hierarchical clustering of their "
-    "paired profiles. Each pair of strips is one signature: left, template score of the sequence around each "
+    f"a) All {len(ORDER)} signatures on development chromosomes, in hierarchically clustered order. "
+    "Each pair of strips is one signature: left, template score of the sequence around each "
     "mutation minus matched local twins (central 10 bp masked); right, mutation rate around mapped HeLa dyads "
-    "(trend removed, 3 bp mean; same central band hidden to match). Strips are scaled to their own spread, so "
-    "stripes show phase, not strength; needles give the phase by each route. Far left, 10.3 bp power over "
-    f"neighbouring periods on frozen held-out test chromosomes (filled, periodic): {N_TEST_PASS} of "
-    f"{len(TESTED)} tested signatures pass and both APOBEC signatures stay flat.",
+    "(trend removed, 3 bp mean; same central band hidden). Strips are scaled to their own spread, so stripes "
+    "show phase, not strength; needles and label colours give each route's phase. Far left, 10.3 bp power over "
+    f"neighbouring periods on held-out test chromosomes (filled, periodic): {N_TEST_PASS} of "
+    f"{len(TESTED)} tested signatures pass; both APOBEC signatures stay flat.",
     "b) Held-out test chromosomes: rate around mapped dyads as ridges (×, vertical magnification, shared within "
     "a pair; n.s., not significant on this map, see f). Blue crests sit in vermilion troughs; PFV spikes mark "
     "integrase docking.",
@@ -249,7 +250,7 @@ L = lambda x, y, let, t=None: fs.mm_letter(fig, H, x, y, let, t)  # noqa: E731
 FT = lambda x, y, t, **kw: fig.text(x / 180, 1 - y / (H / MM), t, **kw)  # noqa: E731
 DK = lambda c, f=0.3: fs.mix(c, "black", f)  # noqa: E731
 MONO = LinearSegmentedColormap.from_list("mono", ["#FFFFFF", "#000000"])
-MONO.set_bad("#E9E3F1")
+MONO.set_bad("#FFFFFF")  # masked band left as figure background
 
 
 def tidy(ax, left=True):
@@ -300,11 +301,12 @@ axs.text(GATE_R * 1.25, n - 0.5, "periodic", fontsize=SMALL - 1.6, color="#77777
 # right: one pair of vertical strips per signature (left, map-free; right, around mapped dyads), clustered
 CX, CY, CW, CH = 60.0, 11.0, 120.0, 63.0
 cv = A(CX, CY, CW, CH, data=True)
-PX0, PX1, ST, SH = 73.0 - CX, 177.0 - CX, 16.8 - CY, 37.0  # strip block, mm inside cv (ST from the top)
+PX0, PX1, ST, SH = 73.0 - CX, 177.0 - CX, 16.8 - CY, 36.0  # strip block, mm inside cv (ST from the top)
 pitch = (PX1 - PX0) / n
 WS, GIN = 2.3, 0.15
 YB = CH - ST - SH
 ypos = lambda p_: YB + (p_ + 73.5) / 147.0 * SH  # noqa: E731
+ypos1 = lambda p_: YB + (p_ + 73.0) / 146.0 * SH  # noqa: E731  (146 steps drawn over the same box)
 _mi = np.flatnonzero(MASKED)
 band = (-73 + _mi[0], -73 + _mi[-1] + 1)
 for i, k in enumerate(ORDER):
@@ -312,20 +314,23 @@ for i, k in enumerate(ORDER):
     x1 = PX0 + i * pitch
     x2 = x1 + WS + GIN
     cv.imshow(np.ma.masked_invalid(A1Z[i])[:, None], cmap=MONO, vmin=-2.2, vmax=2.2, aspect="auto",
-              interpolation="nearest", origin="lower", extent=(x1, x1 + WS, ypos(-73), ypos(73)))
+              interpolation="nearest", origin="lower", extent=(x1, x1 + WS, YB, YB + SH))
     cv.imshow(A2Z[i][:, None], cmap=MONO, vmin=-2.2, vmax=2.2, aspect="auto", interpolation="nearest",
-              origin="lower", extent=(x2, x2 + WS, ypos(-73.5), ypos(73.5)))
+              origin="lower", extent=(x2, x2 + WS, YB, YB + SH))
     # the same central band hidden on the dyad strip (display only: those rates are measured, not masked)
-    cv.add_patch(Rectangle((x2, ypos(band[0])), WS, ypos(band[1]) - ypos(band[0]), fc=MONO.get_bad(), ec="none",
-                           zorder=1))
-    for xs, y0_, y1_ in ((x1, ypos(-73), ypos(73)), (x2, ypos(-73.5), ypos(73.5))):
-        cv.add_patch(Rectangle((xs, y0_), WS, y1_ - y0_, fc="none", ec=INK, lw=0.35, zorder=2))
-    for xs, ph, r in ((x1, a["a1_phi_deg"], a["a1_r_nb"]), (x2, a["a2_phi_deg"], a["a2_r_nb"])):
+    for xs in (x1, x2):
+        cv.add_patch(Rectangle((xs, ypos1(band[0])), WS, ypos1(band[1]) - ypos1(band[0]), fc=MONO.get_bad(),
+                               ec="none", zorder=1))
+    for xs in (x1, x2):
+        cv.add_patch(Rectangle((xs, YB), WS, SH, fc="none", ec=INK, lw=0.35, zorder=2))
+    for xs, ph, r, nm in ((x1, a["a1_phi_deg"], a["a1_r_nb"], "Corduroy"), (x2, a["a2_phi_deg"], a["a2_r_nb"], "HeLa map")):
+        cv.text(xs + WS / 2, YB - 0.8, nm, rotation=90, ha="center", va="top", fontsize=SMALL - 1.4,
+                color=sel_color(ph, r))
         xc, yc, ln = xs + WS / 2, YB + SH + 2.0, 1.0
         cv.add_patch(plt.Circle((xc, yc), ln, fc="none", ec="#D0D0D0", lw=0.3))
         cv.plot([xc, xc + ln * math.cos(math.radians(ph))], [yc, yc + ln * math.sin(math.radians(ph))],
                 color=sel_color(ph, r), lw=0.9, solid_capstyle="round")
-    cv.text(x1 + WS + GIN / 2, YB - 1.0, SIG_NAME.get(k, k), rotation=90, ha="center", va="top",
+    cv.text(x1 + WS + GIN / 2, YB - 9.7, BOTTOM_NAME.get(k, SIG_NAME.get(k, k)), rotation=90, ha="center", va="top",
             fontsize=SMALL - 0.6)
 cv.set_xlim(0, CW)
 cv.set_ylim(0, CH)
@@ -339,9 +344,9 @@ cv.text(PX0 - 10.0, ypos(0), "position from the mutation (left)\nor nucleosome d
 cv.text(PX0 - 2.2, YB + SH + 2.0, "phase", fontsize=SMALL - 0.8, color=GREY, ha="right", va="center")
 cv.text(PX1 - pitch + 2 * WS + GIN + 0.9, ypos(0), "masked", rotation=90, ha="center", va="center",
         fontsize=SMALL - 1.4, color=MAPFREE)
-FT(CX + PX0, MY - 1.6, "left strip: map-free template score", fontsize=SMALL, color=MAPFREE, ha="left",
+FT(CX + PX0, MY - 1.6, "Corduroy: map-free template score", fontsize=SMALL, color=MAPFREE, ha="left",
    va="bottom")
-FT(CX + PX0 + 46, MY - 1.6, "right strip: mutation rate around mapped HeLa dyads", fontsize=SMALL, color=INK,
+FT(CX + PX0 + 46, MY - 1.6, "HeLa map: mutation rate around mapped dyads", fontsize=SMALL, color=INK,
    ha="left", va="bottom")
 
 # ---------------------------------------------------------------- (b) corduroy grill
