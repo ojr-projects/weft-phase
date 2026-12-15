@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import numpy as np
 
+from corduroy import experimental
 from corduroy._core import (
     TranslationalIndex as _TranslationalIndexRs,
     build_masked_gls_matrix_rs,
@@ -21,33 +22,36 @@ from corduroy._core import (
     run_structural_decomposition_json_rs,
     run_translational_scan_json_rs,
 )
+from corduroy.experimental import fit_heteroscedastic_gmm
 
 __version__ = "1.1.0"
 __all__ = [
     "__version__",
-    "TranslationalIndex",
-    "build_masked_gls_matrix_rs",
-    "compare_decomposition_macroblocks_json_rs",
-    "compare_decomposition_pair",
-    "compare_paired_a1_rs",
-    "compare_translational_pair",
-    "compare_translational_pair_json_rs",
-    "dpss0_rs",
-    "expand_win147_to_win501",
-    "expand_win147_to_win501_rs",
-    "fit_heteroscedastic_gmm",
-    "fit_heteroscedastic_gmm_json_rs",
-    "greedy_thin_rs",
-    "match_local_ktwins_rs",
-    "proj_gls_batch_rs",
-    "run_a1_from_matched_rs",
     "run_mapfree_scan",
-    "run_mapfree_scan_rs",
-    "run_structural_decomposition",
-    "run_structural_decomposition_json_rs",
+    "expand_win147_to_win501",
+    "TranslationalIndex",
     "run_translational_scan",
-    "run_translational_scan_json_rs",
+    "compare_translational_pair",
+    "run_structural_decomposition",
+    "compare_decomposition_pair",
+    "run_dyad_overlay",
+    "check_dyad_symmetry",
+    "experimental",
 ]
+
+
+def run_dyad_overlay(*args, **kwargs) -> dict:
+    """Expectation-normalized A2 physical dyad overlay (delegates to weft_phase.analysis)."""
+    from weft_phase.analysis import run_dyad_overlay as _impl
+
+    return _impl(*args, **kwargs)
+
+
+def check_dyad_symmetry(*args, **kwargs) -> dict:
+    """WW-SS palindrome dyad symmetry audit catching +/-1 bp export shifts."""
+    from weft_phase.analysis import check_dyad_symmetry as _impl
+
+    return _impl(*args, **kwargs)
 
 
 def run_mapfree_scan(
@@ -527,46 +531,6 @@ def compare_decomposition_pair(
         blocks_b_json=json.dumps(blocks_b),
         n_perm=n_perm,
         n_boot=n_boot,
-        seed=seed,
-    )
-    return json.loads(raw_js)
-
-
-def fit_heteroscedastic_gmm(
-    y: np.ndarray,
-    se: np.ndarray,
-    k_max: int = 4,
-    n_init: int = 12,
-    max_iter: int = 400,
-    tol: float = 1e-6,
-    n_boot: int = 199,
-    min_cluster_frac: float = 0.05,
-    feature_names: list[str] | None = None,
-    unit_ids: list[str] | None = None,
-    half_a_y: np.ndarray | None = None,
-    half_a_se: np.ndarray | None = None,
-    half_b_y: np.ndarray | None = None,
-    half_b_se: np.ndarray | None = None,
-    seed: int = 42,
-) -> dict:
-    """Fit Extreme-Deconvolution ECM heteroscedastic GMM with K=1 parametric bootstrap LRT and split-half gating."""
-    y_l = np.asarray(y, dtype=np.float64).tolist()
-    se_l = np.asarray(se, dtype=np.float64).tolist()
-    raw_js = fit_heteroscedastic_gmm_json_rs(
-        y_json=json.dumps(y_l),
-        se_json=json.dumps(se_l),
-        k_max=k_max,
-        n_init=n_init,
-        max_iter=max_iter,
-        tol=tol,
-        n_boot=n_boot,
-        min_cluster_frac=min_cluster_frac,
-        feature_names_json=json.dumps(feature_names) if feature_names is not None else None,
-        unit_ids_json=json.dumps(unit_ids) if unit_ids is not None else None,
-        half_a_y_json=json.dumps(np.asarray(half_a_y, dtype=np.float64).tolist()) if half_a_y is not None else None,
-        half_a_se_json=json.dumps(np.asarray(half_a_se, dtype=np.float64).tolist()) if half_a_se is not None else None,
-        half_b_y_json=json.dumps(np.asarray(half_b_y, dtype=np.float64).tolist()) if half_b_y is not None else None,
-        half_b_se_json=json.dumps(np.asarray(half_b_se, dtype=np.float64).tolist()) if half_b_se is not None else None,
         seed=seed,
     )
     return json.loads(raw_js)

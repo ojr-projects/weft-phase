@@ -1,0 +1,98 @@
+{
+  "benchmark": "Corduroy Rust Core vs Python weft_phase v1.1.0 (run_mapfree_scan, 1:8 K-twins, n_perm=500, n_boot=500)",
+  "proj_gls_exact_parity_max_diff": 0.0,
+  "scales": [
+    {
+      "label": "small_2k",
+      "seq_bp": 800000,
+      "n_events_input": 1998,
+      "n_a1_pairs": 1996,
+      "k_eff_mean": 7.254,
+      "n_perm": 500,
+      "n_boot": 500,
+      "python_times_sec": [
+        0.1266,
+        0.11,
+        0.1098
+      ],
+      "rust_times_sec": [
+        0.0813,
+        0.078,
+        0.0692
+      ],
+      "python_median_sec": 0.11,
+      "rust_median_sec": 0.078,
+      "speedup_factor": 1.41,
+      "py_phi_deg": 0.02,
+      "rs_phi_deg": 0.02,
+      "phi_diff_deg": 0.0,
+      "py_z": 8.904,
+      "rs_z": 8.903,
+      "py_R_nb": 17.197,
+      "rs_R_nb": 17.123
+    },
+    {
+      "label": "medium_8k",
+      "seq_bp": 2400000,
+      "n_events_input": 7998,
+      "n_a1_pairs": 7994,
+      "k_eff_mean": 7.257,
+      "n_perm": 500,
+      "n_boot": 500,
+      "python_times_sec": [
+        0.3638,
+        0.3115,
+        0.3142
+      ],
+      "rust_times_sec": [
+        0.1756,
+        0.1822,
+        0.1816
+      ],
+      "python_median_sec": 0.3142,
+      "rust_median_sec": 0.1816,
+      "speedup_factor": 1.73,
+      "py_phi_deg": 0.28,
+      "rs_phi_deg": 0.27,
+      "phi_diff_deg": 0.01,
+      "py_z": 15.45,
+      "rs_z": 15.449,
+      "py_R_nb": 17.24,
+      "rs_R_nb": 17.134
+    },
+    {
+      "label": "large_24k",
+      "seq_bp": 6000000,
+      "n_events_input": 23997,
+      "n_a1_pairs": 23987,
+      "k_eff_mean": 7.165,
+      "n_perm": 500,
+      "n_boot": 500,
+      "python_times_sec": [
+        0.9608,
+        0.9518,
+        0.8601
+      ],
+      "rust_times_sec": [
+        0.4494,
+        0.445,
+        0.4252
+      ],
+      "python_median_sec": 0.9518,
+      "rust_median_sec": 0.445,
+      "speedup_factor": 2.14,
+      "py_phi_deg": 0.18,
+      "rs_phi_deg": 0.19,
+      "phi_diff_deg": 0.01,
+      "py_z": 24.426,
+      "rs_z": 24.428,
+      "py_R_nb": 16.775,
+      "rs_R_nb": 16.717
+    }
+  ],
+  "full_5pillar_heldout_test_run": {
+    "elapsed_sec": 122.0,
+    "peak_vmhwm_gb": 6.85,
+    "n_chroms": 5
+  }
+}

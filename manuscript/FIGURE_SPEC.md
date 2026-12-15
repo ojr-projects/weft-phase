@@ -1,665 +1,127 @@
-# Abstract Figure Brief (`FIGURE_SPEC.md`) — Gemini Neon → Claude Opus
+# Abstract Figure Brief (`FIGURE_SPEC.md`) — `Corduroy` (Neon → Claude Opus 5.5)
 
-> **Division of Craft (`docs/MANUSCRIPT_PROTOCOL.md` §1):**
-> - **Section 1 (below, Owner: Gemini Neon):** Specifies ONLY abstract scientific purposes, decisive contrasts/baselines, honest caveats, verified read-only source artifact paths, the Suite-Level Mechanism & Biology Coverage Check, and exact governance inputs for mandatory `Extended Data Fig. 1`. **Zero chart types, layouts, subplot grids, or colors are prescribed.**
-> - **Section 2 (Owner: Claude Opus, Stage `M2`):** Full creative freedom to explore and design *Nature*-grade full-width publication composites (`~180 mm`) following the `WEFT v1` visual craft guiderails, build deterministic plotting scripts (`scripts/`), render rich for-dummies legends directly below every image in axis-label font size using **plain scientific terminology** (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens on main figures per §2.2 Rule 4), build mandatory `Extended Data Fig. 1` (`figures/edfig1_governance.pdf` + `.png` via `scripts/plot_edfig1_governance.py`), and visually audit every rendered output.
+> **Division of Craft & Visual Guiderails (`docs/MANUSCRIPT_PROTOCOL.md` §§1–2.4 & Pass 25 `Steers 83–84`):**
+> - **Gemini Neon fills Section 1 ONLY** — stating the *abstract scientific message*, decisive comparison, honest caveats, and verified source data paths. **Do NOT prescribe chart types, layouts, colors, or subplot grids** (except noting O.J.R.'s three repo-codified signature directives in `MANUSCRIPT_PROTOCOL.md` §1: paired monochrome SBS matrices, consistency-scaled cfDNA curve bundles, and isometric 3D ridged "corduroy grill" comparisons).
+> - **Claude Opus 5.5 fills Section 2** — with full creative freedom to explore visual encodings under the `WEFT v1` composite density/variety/color guiderails, build deterministic plotting scripts (`scripts/plot_fig*.py` and `scripts/plot_process_governance.py`), write canonical §2.3–§2.4 baked-in for-dummies legends directly below each image in axis-label font size (`#BDBDBD` hairline, bold `Fig. N | Title.`, hanging-indent `a)` `b)` `c)` with balanced DP anti-runt wrapping, British English, Sentence case, zero `pre-registered`/`locked test` labels, and plain scientific split names with zero `DEV`/`VAL_DEV`/`VAULT_FINAL`/vault/SHA256/code tokens), and visually audit every rendered output.
+> - **Mandatory `M2` Round-1 Repository Process Diagram (`figures/process_governance.pdf` + `.png`):** Repo-only documentation (`NOT Extended Data Fig. 1`, `NOT` embedded in PDF, `NOT` cited in manuscript prose).
 
 ---
 
 ## Stage / Milestone
-- **Project:** `weft-phase` — *Map-Free Nucleosome Rotational Geometry Across Human Cancer, Retroviral Integration, DNA Damage, and Plasma Cell-Free DNA*
-- **Stage:** `Mode C — M1 (Neon Abstract Brief) → M2 (Opus Figure Design & Build)`
+- **Project:** `weft-phase` (`Corduroy` Tool Manuscript)
+- **Stage:** `MANUSCRIPT M1 -> M2` (Post-Pass 25 `AUDIT 3` Clearance, `6852015`)
 
 ---
 
 ## Section 1 — Abstract Message Brief (Owner: Gemini Neon)
 
-### Figure 1 (Abstract Purpose — Inner Mechanism, Information-Theoretic Foundations & Calibration)
-- **Core Takeaway (1–2 plain sentences):** Explain *mechanistically* why single-locus phase-unknown nucleosome calling hits a hard information-theoretic squaring-loss ceiling (and why prior autocorrelation baselines owed most of their apparent MNase gain to non-periodic lag-5 poly(dA:dT) drift), whereas pooling events with masked-support 16-dinucleotide Kirchhoff rank-12 projection (`WEFT-Phase`) extracts ~2× more rotational Fisher information than single-channel `WW-SS` with zero mask-edge spectral bias—and why auditing dyad palindrome symmetry catches silent 1-bp (`35°`) reference-map coordinate shifts before physical overlay.
+### Figure 1 — The `Corduroy` Three-Pillar Engine, `1:8` K-Twins Power Gain, Calibration & Dyad Audit
+- **Core Takeaway (1–2 plain sentences):** Single-locus nucleosome detection hits a hard phase-unknown information ceiling, whereas pooling events via **Corduroy**'s Rust-accelerated 3-pillar engine (`1:8` local `K`-twins matching with `[200, 1500]` bp sparse fallback, masked-GLS Kirchhoff rank-12 projection, `Q1` translational core-vs-flank scoring, and macro-block diagnostics) gains SNR cleanly toward the theoretical $\sqrt{2}$ ceiling while removing local composition bias. On real held-out data, switching from `1:1` to `1:8` local controls sharpens phase precision (`1.5×–4.1×`), boosts UV photolesion SNR `3.09×`, rescues weaker cancer signatures, germline strata, and mononucleosomal cfDNA midpoints, executes `2.1×–7.7×` faster in Rust at `< 10⁻¹³` numerical parity, and catches silent `±1 bp` dyad coordinate shifts (`+145.2° -> -179.8°`).
 - **Decisive Contrast / Baseline:**
-  1. *Single-window ceiling & baseline failure:* Phase-unknown vs. phase-known rotational AUROC vs. the closed-form ceiling $1 - \frac{1}{2}e^{-\lambda/4}$ across mouse chemical (`837,983` pairs), mouse same-cell MNase (`388,674` pairs), and yeast chemical (`3,644` pairs) development sets; plus asymmetric `M_acf` (`0.5205`) vs. pure non-periodic slope `R(30) - R(5)` (`0.5371`) vs. slope-balanced `SymNo5` (`0.5058`) vs. phase-marginalized 1st-order Markov (`0.6209` MNase / `0.6860` chemical / `0.8146` yeast).
-  2. *Kirchhoff rank-12 spectral mechanism:* Eigenvalue spectrum of the 16-dinucleotide complex covariance showing exact rank-12 structure (4 near-zero Kirchhoff constraints) and `1.85–2.28×` Fisher information gain over 1-channel `WW-SS` across central exclusion masks `M = 0, 5, 6, 10, 12, 15 bp`, plus synthetic phase/mask oracle exactness (to numerical precision, zero $2f_0$ leakage).
-  3. *Real-genome null calibration & dyad coordinate audit:* Calibrated Type-I error across `200` disjoint real-genome pseudo-event replicates (`mean N = 454–694`; `240` in-window) and high-`N` pooled controls; plus the human HeLa chemical dyad (`GSE296340`) symmetry audit showing raw `shift = 0` (`+145.15°`) vs. adopted `-1 bp` (`-179.81°`) vs. `-2 bp` (`-144.78°`).
-- **Honest Caveat / Boundary to Preserve Visually:** Explicitly reflect that single-window phase-invariant cross-spectral detection (`S_cross`) was empirically falsified on mouse MNase (`0.5182` vs. `0.5270`) and retired; set-wise map-free inference requires pooling events (not single-locus calling); and the `200` disjoint real-genome null replicates operate at moderate per-replicate `N = 454–694` (`240` in-window) supplemented by the high-`N` pooled verification.
+  - `1:8` K-twins vs. `1:1` matched local control (empirical SNR / phase-CI gain vs. theoretical `(1 + 1/K)σ²` variance shrinkage, plus rescued vs. null arms).
+  - Rust `corduroy` runtime vs. Python `weft_phase` (`2.1×–7.7×` speedup across event scales + `122.0 s` / `6.85 GB` full 5-pillar held-out chromosome execution).
+  - Calibrated Type-I error on disjoint real-genome macro-block Rademacher nulls vs. an oracle-fail unstratified/unmatched control that rejects falsely; `WW-SS` symmetry audit rescuing the `-1 bp` HeLa chemical dyad offset (`GSE296340`).
+- **Honest Caveat / Boundary to Preserve Visually:** Keep the `±200–500 bp` primary band vs. `[200, 1500] bp` sparse fallback distinction visible (`K_eff`), disclose that `1:8` local controls break exact event-level pair symmetry (requiring macro-block Rademacher flips), and note plainly that pooling requires sample sizes on the order of `N >= 5,000` (not single-locus nucleosome calling). On manuscript figure text, refer to development/validation/test chromosome partitions in plain English (*development*, *frozen held-out validation*, *frozen held-out test chromosomes*).
 - **Verified Source Artifacts (Read-Only Inputs):**
-  - `results/sandbox_v02_single_window_theory.json` (generated by `pilot/sandbox_v02_single_window_theory.py`)
-  - `results/cp1_g1b_claimB.json` (generated by `pilot/cp1_g1b_claimB_scross.py`)
-  - `results/sandbox_v01_mc_null_calibration.json` (generated by `pilot/sandbox_phase_mc.py`)
-  - `results/sandbox_v07_null_and_power_audit.json` (generated by `pilot/sandbox_v07_null_and_power_audit.py`)
-  - `results/audit3_vault_dyads_qc.json` (generated by `pilot/audit3_stage_vault.py`)
-  - `weft_phase/data/mouse_esc_templates_v1.json` (exported frozen mouse ESC templates)
+  - `results/corduroy_fig1_rust_bench.json` (generated by `investigations/export_corduroy_bench.py`)
+  - `investigations/k_twins_power/results/arms_dev.json`
+  - `investigations/k_twins_power/results/valdev_replication.json`
+  - `investigations/k_twins_power/results/null_calibration.json`
+  - `investigations/k_twins_power/results/oracle_fail_check.json`
+  - `results/v2_all_splits_summary.json`
+  - `results/sandbox_v07_null_and_power_audit.json`
+  - `results/audit3_vault_dyads_qc.json`
 
-### Figure 2 (Abstract Purpose — Mandatory "Shape of the Data" Cross-Domain Rotational Panorama & Cross-Species Concordance)
-- **Core Takeaway (1–2 plain sentences):** Showcase the full breadth and topography of the rotational phasing landscape across *all* four tested human biological systems (`19` pan-cancer somatic signatures, `10` retroviral/transposon integration arms, `17` DNA damage/repair/DSB/plasma cfDNA/germline arms, and `20` pioneer vs. non-pioneer transcription factors), with the single-shot locked test-set confirmations, validation-holdout retirements, and flat/negative controls contextualized directly onto that complete landscape—and demonstrate that a single frozen mouse embryonic stem cell template (`7.6 KB`, zero human nucleosome maps) blindly predicts human minor-groove-out (`~0°`) versus minor-groove-in (`~±180°`) phase across all `10/10` Tier-1 locked test-set arms and `1/1` Tier-2 replicated arm (`SBS7c`) to within `< 10°` of physical human HeLa chemical dyads.
+### Figure 2 — Pan-Domain Rotational Validation, Paired Cancer Signature Matrices & Germline Phasing *(Mandatory "Shape of the Data" Panorama)*
+- **Core Takeaway (1–2 plain sentences):** A single frozen `7.6 KB` mouse ESC chemical-dyad template predicts human rotational phasing (`~0°` minor-groove-out vs. `~±180°` minor-groove-in) blindly across cancer mutagenesis, retroviral integration, UV photolesions, and germline variants without target-species nucleosome maps. Across the full 19-signature human cancer panel, map-free `[-73, +73]` bp rank-12 projections reproduce the phase-aligned spatial banding of `-1 bp`-corrected human HeLa H4S47C dyads (`O.J.R.` paired monochrome square heatmaps), while `16`-dinucleotide rank-12 projection clears held-out arms where single-channel `WW-SS` fails (`SBS1`, `PFV`, `MLV`, `SBS7d`, `1000G`) and isometric 3D ridged "corduroy grill" waveforms align the `10.3 bp` grooves across diverse biological systems.
 - **Decisive Contrast / Baseline:**
-  1. *Complete system breadth ("Shape of the Data" Panorama):* Display the full spectrum of effect sizes, narrowband selectivities, and rotational phases across all tested biological arms on the development set (including flat cancer controls `SBS3`, `MMRd`, `SBS2`, `SBS13`, `SBS9`, `SBS22`; linker-enriched `TOP2` DSBs & broadband `SPO11`; retired `HIV-1` and mononucleosomal `cfDNA` midpoints; and the 20 bulk TFBS arms where bound-over-unbound rotational excess collapses once unbound motif self-periodicity is controlled) with the locked test-set confirmed hits clearly highlighted against that full background.
-  2. *Cross-species map-free (`A1`, mouse template) vs. physical human dyad (`A2`) phase & amplitude replication:* Show tight phase concordance across the three disjoint chromosome tiers (development, validation holdout, locked test set: `max |Δφ vs. development| = 9.56°`, amplitude ratios `0.814×–1.116×`), keeping all four locked test-set reporting tallies strictly separate (`10/10` Tier-1 `A2`, `1/1` Tier-2 `SBS7c` + `SHL ±3.5` `PASS`, `1/1` separate sequence-level `1000G` germline, `2/2` extended healthy `cfDNA` donors — never quoting `11/11`).
-- **Honest Caveat / Boundary to Preserve Visually:**
-  - Never conflate map-free `A1` template-norm amplitudes with physical `A2` relative-rate amplitudes (`Steer 30k`).
-  - Include circular phase uncertainty / arc width where intervals are wide (`Steer 30d`).
-  - Keep retired validation-holdout arms (`HIV-1`, mononucleosomal `cfDNA` midpoints, 6 Tier-2 somatic arms) and retired development-set TFBS arms (`3/20` passing `A2` on development, `0/5` replicating on validation holdout, no negative boundary claimed) visibly distinguished rather than hidden.
-  - Use plain scientific terminology on all labels and axes (e.g., *development set*, *validation holdout*, *locked test set* — zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens).
+  - Broad 19-signature cancer landscape (`results/corduroy_sbs19_spatial_profiles_dev.json`): map-free `A1` `[-73, +73]` bp profile matrix vs. physical `-1 bp` HeLa `A2` matrix in identical hierarchically clustered row order (**O.J.R. explicit directive:** top-down monochrome black–white square matrices with aligned 10.3 bp stripes, labelled honestly as development-chromosome spatial profiles with held-out test confirmation overlaid cleanly alongside).
+  - Signature **Corduroy** isometric 3D ridged "grill" comparison (`results/audit3_vault_track1.json`, `results/audit3_vault_track2.json`, `results/audit3_vault_track4.json`, `results/v2_vault_final_ktwins.json`): held-out `~0°` vs. `~180°` 10.3-bp waves across `SBS7a`, `SBS17b`, `PFV WT vs. Naked`, `UV CPD Cellular vs. Naked`, `cfDNA 5′`, and `1000G` rare non-CpG.
+  - Paired cellular-versus-naked causal benchmarks on held-out test chromosomes: `PFV` cellular (`~180°`, plus cryo-EM `SHL ±3.5` docking spikes absent in `piggyBat`) vs. flat paired naked DNA; `UV CPD` cellular (`+3.1°`) vs. weak opposite-phase naked DNA (`-176.0°`); plus validation falsification showing naked `UV (6-4)PP` generates a physical map artifact (`R_nb = 11.25`) while failing map-free `A1` (`R_nb = 0.18`).
+  - Real-data incumbent comparison: Kirchhoff `16`-dinucleotide rank-12 vs. single-channel `WW-SS` on real held-out test arms (`SBS1`, `SBS7d`, `PFV`, `MLV`, `cfDNA IH01`, `1000G`).
+  - `1000 Genomes` rare `AC=2–5` non-CpG germline variants (`chr20` / `chr16+20`): minor-groove-in periodicity (`+157° to -160°`) contrasting with CpG minor-groove-out, detected map-free where somatic HeLa dyad overlays are null (`R_nb = 1.21, p = 0.333`).
+- **Honest Caveat / Boundary to Preserve Visually:** Clearly distinguish development-set 19-signature spatial heatmaps from held-out test-set held-out benchmarks; include flat negative controls (`SBS2`/`SBS13`, `HIV-1` broadband `R_nb = 1.33`); emphasize that unpaired overlays alone cannot separate intrinsic DNA sequence effects from chromatin without paired naked controls.
 - **Verified Source Artifacts (Read-Only Inputs):**
-  - `results/sandbox_v01_pancancer_atlas.json` (`pilot/sandbox_v01_pancancer_atlas.py`)
-  - `results/sandbox_v03_retroviral_causal.json` (`pilot/sandbox_v03_retroviral_causal.py`)
-  - `results/sandbox_v04_pioneer_tfs.json` (`pilot/sandbox_v04_pioneer_tfs.py`)
-  - `results/sandbox_v05_track4_atlas.json` (`pilot/sandbox_v05_damage_dsb_cfdna_germline.py`)
-  - `results/audit2_valdev_summary.json` (`pilot/audit2_valdev_runner.py`)
-  - `results/audit3_vault_summary.json`, `results/audit3_vault_track1.json`, `results/audit3_vault_track2.json`, `results/audit3_vault_track4.json` (`pilot/audit3_vault_runner.py`)
+  - `results/corduroy_sbs19_spatial_profiles_dev.json` (generated by `investigations/export_sbs19_spatial_profiles_dev.py`)
+  - `results/audit3_vault_summary.json`
+  - `results/audit3_vault_track1.json`, `results/audit3_vault_track2.json`, `results/audit3_vault_track4.json`
+  - `results/v2_vault_final_ktwins.json`
+  - `results/audit2_valdev_track4.json` (for `UV (6-4)PP` naked validation-set falsification)
+  - `results/sandbox_v03_retroviral_causal.json` (for `piggyBat` `SHL ±3.5` absence on development chroms)
 
-### Figure 3 (Abstract Purpose — Paired Causal Chromatin Specificity, Naked-DNA Controls & Structural Cryo-EM `SHL ±3.5` Docking)
-- **Core Takeaway (1–2 plain sentences):** Direct paired cellular-versus-*in vitro* naked-DNA controls prove that rotational phasing in both retroviral integration (`PFV`, minor-groove-in `~180°`) and UV photolesions (`CPD`, minor-groove-out `~0°`) is causally driven by nucleosomal chromatin rather than intrinsic DNA sequence affinity—while simultaneously recovering the cryo-EM `SHL ±3.5` (`±36.5 bp`) intasome-nucleosome docking spikes exclusively in cellular retroviruses and demonstrating empirically why naked-DNA controls are indispensable (because naked UV `CPD` retains a weak opposite-phase signal and naked UV `(6-4)` photoproducts produce a strong physical `A2` artifact).
+### Figure 3 — Cross-Phylum Conservation (~600 Myr) & Population-Scale Plasma cfDNA (`D = 278` Individuals)
+- **Core Takeaway (1–2 plain sentences):** The single frozen mouse ESC sequence template transfers cleanly across ~600 million years of evolution to *Drosophila melanogaster* (`6.5°` alignment to independent S2 MNase dyads) and *Caenorhabditis elegans* (`PATC < 275` primary UV CPD stratum) while staying calibrated on genome-matched `1:8` nulls. Across `278` unique healthy human plasma cfDNA individuals (`294` libraries, exact `N = 50,000` paired ends each), `Short 100–150 bp` 5′ cleavage ends lock tightly onto minor-groove-out orientation (`278/278` within `±10°`, circular SD `2.7°`), `16` technical repeat pairs isolate modest true biological variance (`~27%` variance share), and `1:8` K-twins rescues population-wide minor-groove-in phasing at `160–175 bp` mononucleosomal midpoints (`98.9% < 0`).
 - **Decisive Contrast / Baseline:**
-  1. *Retroviral paired causal contrast (locked test set):* Cellular `PFV WT` (`+179.24°`, `amp = 0.305`, `R_nb = 8.87`, `p_FWER <= 0.001`) vs. paired deproteinized naked human DNA (`amp = 0.008`, `R_nb = 0.50`, `p_FWER = 0.254`; direct paired swap `p <= 0.001`, 1,000 draws; `A_rot diff = +1.703`, 95% CI `[+1.496, +1.921]`), alongside `MLV_K562_WT` replication (`-174.80°`, `amp = 0.216`, `R_nb = 11.55`, `p_FWER <= 0.001`) and the structural `SHL ±3.5` (`±36.5 bp`) twin docking spikes (`PFV WT − Naked = +2.218`, 95% CI `[+1.860, +2.597]`, `p <= 0.001`, 1,000 draws; absent in naked DNA and in non-retroviral `piggyBat` on development set).
-  2. *UV photolesion paired causal contrast (locked test set):* Cellular UV `CPD` (`GSE119249` A375: `+3.09°`, `amp = 0.078`, `R_nb = 72.71`, `p_FWER <= 0.001`) vs. paired naked UV `CPD` DNA (weak opposite-phase signal: `amp = 0.012`, `R_nb = 3.29`, `p_FWER = 0.039`, `φ = -175.95°`; direct paired cellular-minus-naked swap `A_rot diff = +0.515`, `p_swap <= 0.001`, 1,000 draws), plus independent lymphoblastoid `GM12878` UV `CPD` replication (`-7.20°`, `amp = 0.041`, `R_nb = 29.40`, `p_FWER <= 0.001`).
-  3. *Naked-DNA falsification warning (`F3`, validation holdout):* Naked UV `(6-4)` photoproducts (`GSE98025`) showing strong physical `A2` periodicity (`amp = 0.046`, `R_nb = 11.25`, `p_FWER <= 0.001`, `φ = -176.1°`) despite null map-free `A1` (`R_nb = 0.18`), illustrating why unpaired physical overlays cannot claim chromatin causality.
-- **Honest Caveat / Boundary to Preserve Visually:**
-  - **Mandatory Steer 42(a):** Never label naked UV `CPD` `A2` as "null" or "flat"; explicitly depict and state its weak opposite-phase signal (`amp = 0.012, R_nb = 3.29, p_FWER = 0.039, φ = -176.0°`) contrasted against the far stronger opposite-phase cellular wave.
-  - **Mandatory Steer 42(b):** Write all permutation-floor p-values as `p <= 0.001 (1,000 draws)`.
-  - Note clearly that `MLV_K562_WT` and `UV CPD GM12878` are unpaired replications (consistent with chromatin phasing) and that the `SHL ±3.5` window was chosen on the development set (`Steer 30c`) with `p` as a bootstrap proportion.
+  - Cross-phylum *in vivo* UV CPD vs. matched naked-DNA controls (`D. melanogaster` `dm6` Rep 1/2 + S2 MNase bridge; *C. elegans* `ce11` `PATC < 275` primary vs. `< 100`, whole-genome, `No-UV`, and `PATC >= 275` repeat confound) plus calibrated `1:8` real-genome nulls (`dm6` & `ce11`).
+  - Population cfDNA (`D = 278` unique individuals = `246` Cristiano + `32` Jiang, vs. matched `50,000`-event human null `sd = 0.0093` and `16` technical repeat pairs): **O.J.R. explicit consistency-scaled curve/trace directive** showing the tight overlap of `Short 100–150 bp` individuals alongside rescued `Mono 160–175 bp` minor-groove-in cohort distributions and cohort depth/fragment-length sensitivity (`Cristiano` vs. `Jiang`).
+- **Honest Caveat / Boundary to Preserve Visually:** Note *C. elegans* germline `PATC >= 275` repeat stress test (`p = 0.16–0.49`, confounding naked/No-UV outside mask without stratification), *Drosophila* No-UV lacking genomic coordinates (`No-UV` tested in worm), and unique-site read collapsing saturating amplitude `s_0` (noting equal-depth / read-weighted confirmation).
 - **Verified Source Artifacts (Read-Only Inputs):**
-  - `results/audit3_vault_track2.json`, `results/audit3_vault_track4.json`, `results/audit3_vault_summary.json` (`pilot/audit3_vault_runner.py`)
-  - `results/audit2_valdev_track4.json`, `results/audit2_valdev_summary.json` (`pilot/audit2_valdev_runner.py`)
-  - `results/sandbox_v03_retroviral_causal.json` (for `piggyBat` non-retroviral `SHL ±3.5` comparator)
+  - `results/v2_track5_cross_phylum_ktwins.json`
+  - `results/track5_posthoc_equal_depth.json`
+  - `results/v2_track6_healthy_cfdna_ktwins.json`
+  - `results/v2_track6_unique_donors_summary.json`
 
-### Figure 4 (Abstract Purpose — Opposite-Phase Cancer Mutagenesis, Healthy Plasma `cfDNA` Donor Replication & Map-Free Germline Discovery)
-- **Core Takeaway (1–2 plain sentences):** Show `WEFT-Phase` resolving opposite-phase biological geometry across three clinically and evolutionarily important regimes: (i) somatic cancer signatures spanning exact minor-groove-out (`SBS7a/c/d`, `SBS1`) vs. exact minor-groove-in (`SBS17a/b` at `+179.99°`), surviving higher-order `3/5/7`-mer conditioning and `M = 5–15 bp` masking where Kirchhoff rank-12 rescues `SBS1` that 1-channel `WW-SS` misses; (ii) per-donor replication of short-fragment 5'-end minor-groove-out phasing across three healthy human plasma `cfDNA` donors (`IH02`, `IH01`, `BH01`) revealing consistent phase (`< 4°` spread) alongside `1.8×` inter-donor amplitude variation; and (iii) map-free detection of rare non-CpG human germline periodicity (`1000G`) via rank-12 projection in a compartment where somatic HeLa chemical dyad overlay is completely null.
+### Figure 4 — Map-Free Translational Core-vs-Flank Scoring (`Q1`) & Elongating RNA Pol II Chromatin Phasing
+- **Core Takeaway (1–2 plain sentences):** Extending Corduroy across `±250 bp` windows enables `Q1` translational core-versus-flank coherence scoring (`p_coh_cmf`, `coh_on_minus_sb_core`) calibrated against local `1:8` twin controls, confirming strong cellular-versus-naked chromatin specificity on retroviral `PFV` (`+0.301`) and `UV CPD` (`+0.0099`). On previously unseen held-out test chromosomes, `Q1` discovers translational nucleosome phasing around elongating RNA polymerase II active sites (`PRO-seq`, `41-bp` central footprint masked, `mr = 20`) significantly exceeding strand-oriented `7-mer`-matched gene-body controls across all four libraries from two independent laboratories (`K562_NHS +0.00681`, `K562_HS30 +0.00397`, `DLD1_Parental_0h +0.00834`, `DLD1_NELFC_0h +0.00344`; all `p <= 0.001`, 999 permutations), while `7-mer`-control-versus-`7-mer`-control oracles are cleanly null (`p = 0.26–0.80`).
 - **Decisive Contrast / Baseline:**
-  1. *Cancer opposite-phase waves & higher-order `k`-mer / mask robustness:* Locked test-set `SBS7a/d/c` & `SBS1` (minor-groove-out `~0°`) vs. `SBS17a/b` (minor-groove-in `~±180°`, including `SBS17b` at `+179.99°`, `amp = 0.385`), paired with development-set `3/5/7`-mer amplitude/phase stability and `M = 5, 10, 15 bp` mask stability across focal signatures vs. flat negative controls (`SBS3` `p = 0.035, R_nb = 1.2` at `k = 7`; `MMRd_pool` `p = 0.78`), highlighting `SBS1` where rank-12 (`R_nb = 5.51, z = 6.30`) succeeds while 1-channel `WW-SS` (`R_nb = 0.44, z = 1.61`) fails.
-  2. *Healthy plasma `cfDNA` per-donor replication (`D = 3`, locked test set):* Short (`100–150 bp`) 5'-end cleavage curves and parameters for all three Snyder et al. healthy donors (`IH02`: `amp = 0.076, φ = +1.16°, R_nb = 12.23`; `IH01`: `amp = 0.122, φ = +4.72°, R_nb = 10.64`; `BH01`: `amp = 0.134, φ = +1.72°, R_nb = 21.62`; all `p_FWER <= 0.001`, 1,000 draws), explicitly contrasting the tight `< 4°` phase agreement against the `1.8×` amplitude spread.
-  3. *Separate sequence-level (`A1`-only) germline discovery (`1000G` `chr16 + chr20` rare `AC = 2–5` non-CpG, locked test set):* Map-free Kirchhoff rank-12 (`z = 3.55, R_nb = 4.28, P* = 10.44 bp, p_FWER <= 0.001` [1,000 draws], `φ = +167.18°`, 95% CI `[143.1°, -168.3°]`, arc width `48.6°`; development `z = 4.88` to test `z = 3.55`) directly contrasted against borderline 1-channel `WW-SS` (`R_nb = 1.93, p_FWER = 0.057`) and the null descriptive overlay onto somatic HeLa chemical dyads (`R_nb = 1.21, p = 0.333`).
-- **Honest Caveat / Boundary to Preserve Visually:**
-  - **Mandatory Steer 42(d):** Display all three `cfDNA` donor amplitudes (`0.076`, `0.122`, `0.134`) and state clearly that `D = 3` supports per-donor replication (*"consistent with"*), NOT donor-level population inference.
-  - **Mandatory Steer 42(e):** Report `1000G` `WW-SS` (`R_nb = 1.93, p = 0.057`) directly beside `rank-12` (`R_nb = 4.28, p <= 0.001`), report both development (`4.88`) and locked test-set (`3.55`) z-scores, include the circular CI arc width (`48.6°`), and classify this arm strictly as a sequence-level (`A1`-only) signal, NOT a physical dyad overlay hit.
-  - **Mandatory Steer 30(f):** In the `3/5/7`-mer stability panel, report amplitudes at `f0` and explicitly note `SBS3` `p = 0.035` at `k = 7` (failing `R_nb = 1.2 < 2.0`).
+  - `Q1` `compare_pair` (`p_coh_cmf` diff & CIs across development, frozen validation, and frozen held-out test chromosomes): `PFV WT − Naked`, `UV CPD Cell − Naked`, and all `4` `PRO-seq Elongating − 7-mer Gene-Body Control` libraries vs. inline `ctrl_7mer_1 − ctrl_7mer_2` null oracles (`P = 0.26–0.80`).
+  - Strand-flip orientation symmetry check (`phi_outer` inverting cleanly `-69°/-90° -> +69°/+90°` under strand reversal) and `3N×3M` null calibration behavior exposing why uniform controls fail `7-mer` oracles whereas strand-oriented `7-mer` gene-body controls pass.
+- **Honest Caveat / Boundary to Preserve Visually (`Steers 83, 84c, 84d, 84e`):**
+  1. **Steer 83:** Do **NOT** depict or label `Paused` Pol II as a passed negative control or claim phasing is "elongating-specific relative to paused". If `Paused` subsets are shown at all for completeness, explicitly display their small sample sizes (`n = 1,400–1,715` on test chromosomes), wide CIs straddling zero, and nominal `p = 0.032` (`K562_NHS`) / `0.029` (`DLD1_NELFC_0h`), noting they are underpowered and uninformative.
+  2. **Steer 84c:** State explicitly that rotational phasing for `PFV` and `UV CPD` on the held-out test chromosomes was already known from the earlier rotational pipeline before testing translational `Q1`. Disclose that `K562` `7-mer`-controlled `PRO-seq` was tested on held-out test chromosomes for the first time (`DLD-1` replicated across 3 splits).
+  3. **Steer 84d & 84e:** Write floor $p$-values strictly as `p <= 0.001` (`999` draws). Do **NOT** present descriptive `5b` physical dyad overlays as confirmatory physical proof of Pol II positioning; omit or relegate `5b` instability to `Supplementary Note 1`.
 - **Verified Source Artifacts (Read-Only Inputs):**
-  - `results/audit3_vault_track1.json`, `results/audit3_vault_track4.json`, `results/audit3_vault_summary.json` (`pilot/audit3_vault_runner.py`)
-  - `results/sandbox_v06_kmer_mask_robustness.json` (`pilot/sandbox_v06_kmer_and_mask_robustness.py`)
-  - `results/sandbox_v05c_germline_1kgp.json` (`pilot/sandbox_v05c_germline_1kgp.py`)
+  - `investigations/structural_decomposition/results/corduroy_endpoints_vault_final.json`
+  - `investigations/structural_decomposition/results/corduroy_endpoints_val_dev_addendum.json`
+  - `investigations/structural_decomposition/results/corduroy_endpoints_val_dev.json`
+  - `investigations/structural_decomposition/results/corduroy_final_dev_benchmark.json`
+  - `investigations/structural_decomposition/results/pass18_cal_q1_q4_dev.json` (`3N×3M` `Q1` calibration only; keep categorical calls out)
+
+### Figure 5 — Pooled-Signal Diagnostics: Nucleosome-Assay GC Bias & Between-Donor Confounding
+- **Core Takeaway (1–2 plain sentences):** Corduroy's Pillar 3 macro-block diagnostics protect biological interpretation against hidden pooling artefacts. Across `10-kb` genomic blocks on held-out test chromosomes, `H4S47C` chemical cleavage (`ρ = +0.067`) and `MNase` (`ρ = -0.051`) exhibit opposing rotational-amplitude correlations with block GC content (`Δρ = +0.118`, `95% CI [+0.101, +0.134]`, `p <= 0.001` under `999` `>= 5 Mb` circular chromosome shifts), replicating consistently across all three chromosome splits; meanwhile, although `SBS17b` exhibits real between-donor rotational heterogeneity (`I² = 50.7%`, `τ²_DL = 0.0264`, `p <= 0.001`), donor-level technical and sequence-composition covariates (`Model A2`) account for **63%** (`R²_het = 0.628`) of between-donor variance on the held-out test set, leaving biological tumour/co-signature terms (`Model B`) non-replicating across splits (`+0.001` / `+0.050` / `-0.007`).
+- **Decisive Contrast / Baseline:**
+  - **Assay GC Bias (`EP4`):** `GSE296340` H4S47C chemical dyads vs. `GSE36979` human LCL MNase dyads across `10-kb` `block_gc` quantiles/clusters under `>= 5 Mb` circular chromosome-shift null (`999` shifts) and `5-Mb` block-bootstrap CIs across development, validation, and held-out test chromosomes. Secondary compartments (`near_tss`, `exonic`, `ctcf_bound`) may appear only if explicitly tagged **exploratory** (`Steer 84f`, noting `rho_chem = +0.005, p = 0.404` in exonic blocks).
+  - **Cautionary Donor Attribution (`EP3` / `EP3b`):** Sequential DerSimonian–Laird meta-regression `Model A1` (technical/purity/depth, `R²_het = 0.372` test) → `Model A2` (+ compartment & `CTT`, **`R²_het = 0.628` test** vs. `0.739` val / `0.822` dev) → non-gating `Model B` (+ tumour type, `SBS17a`, `SBS18`) shown across all three splits side-by-side (`+0.0013 [p=0.641]`, `+0.0497 [p=0.003]`, `-0.0069 [p=0.453]`).
+- **Honest Caveat / Boundary to Preserve Visually (`Steers 81, 84a–b, 84f`):**
+  - Lead with the **held-out test-set** `A2` effect (`R²_het = 0.63`, never `0.82` alone, showing shrinkage across dev/val/test cleanly).
+  - Show all three `Model B` cross-split values explicitly and state zero positive or negative biological tissue/mechanism claim in either direction (`Steer 81` cautionary diagnostic scope).
+  - Label `EP4` secondary compartments explicitly as **exploratory**.
+- **Verified Source Artifacts (Read-Only Inputs):**
+  - `investigations/structural_decomposition/results/corduroy_endpoints_vault_final.json`
+  - `investigations/structural_decomposition/results/corduroy_endpoints_val_dev_addendum.json`
+  - `investigations/structural_decomposition/results/corduroy_endpoints_val_dev.json`
+  - `investigations/structural_decomposition/results/corduroy_final_dev_benchmark.json`
 
 ---
 
 ### Suite-Level Mechanism & Biology Coverage Check (`M1` Neon → `M2` Opus)
+- **Competitor-Improvement / Real-Data Contrast Plots:**
+  1. `1:8` K-twins vs. `1:1` baseline directly on real development and held-out chromosomes (`Fig. 1`: empirical SNR/CI narrowing toward $\sqrt{2}$, UV `3.09×` SNR, and rescued arms).
+  2. Kirchhoff `16`-dinucleotide rank-12 vs. single-channel `WW-SS` directly on held-out test chromosomes (`Fig. 2`: arms where `WW-SS` fails `R_nb < 2` while rank-12 passes cleanly).
+  3. Strand-oriented `7-mer` gene-body control vs. uniform control on `PRO-seq` (`Fig. 4`: showing uniform control failure on pseudo-`7mer` oracles vs. clean `7-mer` control calibration).
 - **Inner Statistical / Numerical Mechanism Exposed Visually:**
-  1. *Kirchhoff rank-12 spectral covariance projection:* Explicitly show the 16-dinucleotide eigenvalue drop after rank 12 (the 4 Kirchhoff flow-conservation zero modes) and the concrete `1.85–2.28×` Fisher-information gain over 1-channel `WW-SS`, paired with three real-data rescues where rank-12 succeeds and 1-channel `WW-SS` fails (`SBS1` `M=5`: `R_nb 0.44 → 5.51`; `PFV WT` `M=12` locked test set: `R_nb 1.99 → 3.66`; and `1000G` rare non-CpG germline locked test set: `R_nb 1.93 → 4.28`).
-  2. *Single-window noncoherent squaring loss & baseline red-noise leakage:* Show the mechanical gap between phase-known and phase-unknown rotational AUROC alongside the `M_acf` lag-5 poly(dA:dT) red-noise decomposition (`R(30) - R(5)` beating `M_acf` while slope-balanced `SymNo5` collapses).
-  3. *Masked-GLS $2f_0$ leakage elimination & expectation-normalized `O_perm / E_perm` shift null:* Expose the narrowband ON `[10.0, 10.6] bp` vs. sideband `[7.5, 9.0] U [11.5, 13.5] bp` spectral separation (never linearly bridging un-evaluated period gaps!) and the `-1 bp` dyad palindrome symmetry diagnostic (`+145.15° → -179.81°`).
-  4. *Bound-vs-unbound motif self-periodicity cancellation:* Highlight in Figure 2 (or an Extended Data inset if warranted) how bulk TFBS raw periodicity (`CTCF`, `TP53`, `ESR1`, `YY1`) is mirrored identically within `1°–4°` in local score-matched unbound motifs, collapsing once unbound affinity is divided out.
-- **Remaining Interesting Biology Audit (Buried in Tables/JSONs?):**
-  - Audited all committed JSONs across Tracks 1–4 (`sandbox_v01`–`v07`, `audit2_valdev_*`, `audit3_vault_*`):
-    - **Represented in Main Figs 1–4:** `SHL ±3.5` cryo-EM intasome docking spikes (`PFV` vs. naked & `piggyBat`), `SBS1` heptamer-robust `5mC` deamination phasing rescued by rank-12, `UV CPD` naked-DNA weak opposite-phase signal (`-176°`) + naked `6-4PP` `A2` artifact (`F3`), `cfDNA` `1.8×` inter-donor amplitude variation with `< 4°` phase coherence across `IH02`/`IH01`/`BH01`, and `1000G` rare non-CpG germline sequence-only phasing where somatic HeLa dyads are null.
-    - **Secondary verified findings appropriately placed in Main Fig 2 panorama or Supplementary Tables (Opus may optionally add an Extended Data figure in `M2` if it strengthens clarity):** (a) `UV CPD` `0 h` vs. `24 h` NER repair damping in NHF1 (`GSE98025`, single-sample per time point — development set only); (b) `TOP2` CC-seq linker-enrichment / dyad-depletion (`core = 0.929 < edge = 1.122`) vs. mouse `SPO11` broadband AT-rich hotspot hill; (c) Track 3 bound-vs-unbound motif self-periodicity (`CTCF`, `TP53`, `ESR1`, `YY1`) + `PFV` positive control running identically through the Track 3 TF pipeline (`A1 z = 22.6`, `A2 amp = 20.5%`, `R_nb = 3.27`).
+  - K-twins control variance reduction (`2σ² -> (1+1/K)σ²`) and adaptive `[200, 500] -> [200, 1500]` sparse fallback behavior (`K_eff`).
+  - Masked-support GLS orthogonal quadratic detrending + Kirchhoff rank-12 dinucleotide weighting (plus `-1 bp` dyad palindrome symmetry restoration).
+  - `±250 bp` translational window contrast (`±50 bp` core vs. `±[100, 250] bp` flanks) and Slepian `10.3 bp` coherent vs. sideband projection.
+  - Circular chromosome shift (`>= 5 Mb`) preserving autocorrelation under `EP4` GC-isochore drift, `10-kb` block Rademacher flips preserving clustering in `EP3`, and sequential DL `τ²_DL` attenuation in `EP3b`.
+- **Remaining Interesting Biology Audit:**
+  - Verified findings covered: all 19 SBS spatial patterns (`A1` vs `A2` monochrome heatmaps), cryo-EM `SHL ±3.5` PFV docking (`vs piggyBat`), naked `UV (6-4)PP` warning, `1000G` germline non-CpG IN vs CpG OUT beyond HeLa dyads, ~600 Myr *Drosophila*/*C. elegans* transfer (`PATC` barrier), `278`-individual plasma cfDNA `Short 5′` vs rescued `Mono` midpoint inversion, elongating RNA Pol II translational phasing across 2 cell lines / 2 labs, chemical vs MNase GC sign-flip (`EP4`), and `SBS17b` technical/compartment attribution (`EP3b`). Zero remaining confirmed biological discoveries are omitted. *(Negative/unvalidated items belong concisely in `Supplementary Note 1`, not main figures.)*
 
 ---
 
-### Extended Data Fig. 1 — Research & Audit Governance Cycle (`M2` Mandatory)
-- **Core Takeaway:** Procedural context for **Methods §4.1** (explicitly NOT an empirical claim in its own right): transparently chronicles the entire `WEFT-Phase` lifecycle from `Pre-CP0` / `CP0` / `CP1` through `SANDBOX` (`DEV`), `AUDIT 1` (`DEV` freeze), `AUDIT 2` (`VAL_DEV` single look), `AUDIT 3` (`VAULT_FINAL` single look, then spent), and pre-release packaging—displaying every external audit pass, steer waffle, cryptographic freeze, killed/retired arm, withdrawn claim, and post-unblinding/provenance disclosure so reviewers can inspect anti-leakage hygiene at a glance.
-- **Verified Governance & Result Inputs (MUST Be Parsed Programmatically with `assert` Checks in `scripts/plot_edfig1_governance.py`):**
-  - `docs/audit/AUDIT_LOG.md` — **13 external Claude Fable audit passes** (Passes 1–13) and **42 numbered steers** (`Steer 1` through `Steer 42`), with exact `[BLOCKING]`, `[WORDING]`, and `[WAIVED — O.J.R.]` (`Steer 8`) tags.
-  - `AUDIT_STATE.md` — complete checkpoint & steer ledger (`Pre-CP0`, `CP0`, `CP1`, `CP2` killed, `AUDIT 1` Pass 8 `0cce49b`, `AUDIT 2` Pass 9 `766b81a`, `AUDIT 3` Pass 13 `eb6ae29`, plus pre-release `c2cb1d2` / `cceac8a`).
-  - `LAB_NOTEBOOK.md` — chronological Entries `0` through `11`.
-  - `KILL_REPORT.md` — `CP1` Claim B (`S_cross`) falsification record (`8d9d39f`).
-  - `splits/SPLIT_PROTOCOL.md` & `splits/AUDIT3_LOCK.json` — SHA256-locked chromosome splits (`human`: `DEV` 11 chroms `51.15%`, `VAL_DEV` 6 chroms `25.34%`, `VAULT_FINAL` 5 chroms `23.51%`; `mouse` & `yeast`) and 58-hash pre-flight lockfile (`eab2d7cc...`).
-  - Confirmatory result JSONs parsed directly for pass/fail dot ledgers:
-    - `results/cp1_g1b_claimB.json` (`Claim B` kill)
-    - `results/audit2_valdev_summary.json` (`10/12` Tier-1, `3/9` Tier-2, `F1` indeterminate, `F2` `0/5` null, `F3` naked `6-4PP` recurs)
-    - `results/audit3_vault_summary.json` (`10/10` Tier-1 `A2`, `1/1` Tier-2 `SBS7c` & `SHL ±3.5` `PASS`, `1/1` separate `1000G` `A1`-only `PASS`, `2/2` extended healthy `cfDNA` donors `PASS`)
-    - `results/sandbox_v04_pioneer_tfs.json` (`summary_steer26`: `3/20` `A2` on `DEV`, `0/20` both `A1+A2`, Track 3 retired)
-- **Known Failures, Withdrawn Claims, Waivers & Provenance Disclosures to Include Explicitly (Zero Sandbagging):**
-  1. **Killed Branch (`CP1` / `CP2`):** Claim B phase-invariant single-window `S_cross` killed on `G1.B(iii)` (`M_acf 0.5270` vs. `M_scross 0.5182`, `ΔAUROC = -0.00881`); Stage-2 Rust crate cancelled.
-  2. **`G1.0` Deviation:** `TA-AT` channel `NOT MET` on yeast/mouse dyads due to `±3.5 bp` cleavage-proximal spikes (logged honestly; O.J.R. signed off; `WW-SS` passed).
-  3. **O.J.R. Waiver:** **Steer 8** (`[WAIVED — O.J.R.]`, Stage-1 breadth/debt cap/synonymous-codon power arm, 2026-12-02).
-  4. **Withdrawn/Narrowed `SANDBOX` Claims (Passes 7–8):** `"240×"` PFV ratio withdrawn (replaced by direct `A_rot`/amplitude contrast); `"9/9 at p=0.001"` Track 2 claim withdrawn; `"6-4PP Cell/Naked 23.2"` withdrawn (naked `6-4PP` stronger in `A2`); `"opposite-phase germline 4/4"` withdrawn (only `Rare AC=2–5 non-CpG` clears 16-cell Bonferroni); `"8/8 strengthen"` Track 1 `k`-mer phrasing narrowed to amplitude/phase stability; Track 3 pioneer core/edge eviction & negative-boundary claim withdrawn (`SOX2` `R_nb = 1.961 < 2.0`, exact `3/20` on `DEV`, `0/5` on `VAL_DEV`).
-  5. **Validation-Holdout (`AUDIT 2`) Retirements (Never Carried to `VAULT_FINAL`):** `HIV1_293T_WT` (`Tier-1` fail `R_nb=1.52`), `cfDNA_Mono_160_175_Midpoint` (`Tier-1` fail `Delta_nb` lo95 `< 0`), `6` Tier-2 somatic arms (`SBS18`, `SBS5`, `SBS40`, `SBS12`, `SBS4_Lung`, `SBS4_Liver`), `F1` APOBEC (indeterminate), `F2` Track 3 TFs (`0/5` fail), and `F3` naked `6-4PP` (`A2` hit recurs, forcing `"consistent with"` wording for all unpaired arms).
-  6. **Provenance Disclosures (`Steers 31, 35, 40, 41, 42f`):** `AUDIT 2` uncommitted script/re-summarize provenance gap (`Steer 31`, remedied via hard-refusal lockfile + 26/26 refusal tests for `AUDIT 3`), aborted `DEV` pre-check script (`Steer 35`), EC2 Spot reclamation right after `S3_EC2_ARCHIVE_COMPLETE` (`Steer 41d`), and `AGENTS.md` doc-only commit at `08:33:28 UTC` during local `AUDIT 3` Track 1–2 run (`Steer 42f`).
-  7. **Pre-Release Closures (`c2cb1d2`, `cceac8a`):** Steer 26/34 single end-to-end `DEV` Track 3 rerun, Steer 30 docstring/default cleanup, Steer 42(g) legibility fixes, and 7 bugs caught & fixed in `weft_phase` by fresh internal review subagent.
+### Repository Process Diagram (`process_governance`, Repo-Only, `M2` Mandatory)
+- **Core Takeaway:** Internal/GitHub repository documentation only (**NOT** `Extended Data Fig. 1`, **NOT** embedded in the manuscript PDF, and **NOT** cited in manuscript prose): programmatically audited chronology spanning the complete 25-pass, 84-steer research arc (`weft-phase v1.0.0` `Passes 1–13` → `Track 5 & Track 6` `Passes 14–16` → `v1.1.0 K-twins` → `Corduroy` Sovereign Rust `Stages 1–2C` `Passes 17–25`).
+- **Verified Governance & Result Inputs (Parsed Programmatically with `assert` Checks):**
+  - `docs/audit/AUDIT_LOG.md` (all 25 passes & 84 steers `[BLOCKING]` / `[WORDING]` / `[WAIVED]`), `AUDIT_STATE.md`, `LAB_NOTEBOOK.md`
+  - Lock & split manifests: `splits/CORDUROY_DEV_LOCK.json`, `splits/human_chrom_splits.tsv`, `docs/AUDIT2_PREREGISTRATION.md`, `docs/AUDIT3_PREREGISTRATION.md`, `docs/AUDIT4_V2_KTWINS_PREREGISTRATION.md`, `docs/PREREGISTRATION_CROSS_PHYLUM_AND_HEALTHY_CFDNA.md`, `docs/CORDUROY_VAL_DEV_PREREGISTRATION.md`, `docs/CORDUROY_VAL_DEV_ADDENDUM_PREREGISTRATION.md`, `docs/CORDUROY_VAULT_FINAL_PREREGISTRATION.md`
+  - Confirmatory JSONs: `results/audit2_valdev_summary.json`, `results/audit3_vault_summary.json`, `results/v2_all_splits_summary.json`, `results/track5_cross_phylum_uv.json`, `results/track6_unique_donors_summary.json`, `results/v2_track5_cross_phylum_ktwins.json`, `results/v2_track6_unique_donors_summary.json`, `investigations/structural_decomposition/results/corduroy_endpoints_val_dev.json`, `investigations/structural_decomposition/results/corduroy_endpoints_val_dev_addendum.json`, `investigations/structural_decomposition/results/corduroy_endpoints_vault_final.json`
+- **Known Failures, Withdrawn Claims, Waivers & Post-Unblinding Bugs to Include Explicitly:**
+  - **Killed / Retired Arms & Methods:** Phase-invariant single-window `S_cross` killed at `CP1` (lag-5 `poly(dA:dT)` drift in autocorrelation baseline); `TA–AT` single-channel spike failure; `Track 3` 20 TFs retired (`0/5` val replication, motif self-periodicity); `HIV-1` (`R_nb < 2` / broadband) & `6` weak Tier-2 SBS signatures retired at `AUDIT 2 v1` (later rescued by `1:8` K-twins in `v2` except `HIV-1` & `SBS4_LiverICGC`); `eG4/PQS` killed at `mr = 20`; `XR-seq` (`25-bp` bin aliasing); `Q1` categorical labels (`14–25%` null FPR); `Q2`/`Q3` real-arm distance/shape claims; `Q4` unoriented `SHL` mixture confounding; incoherent `q_adj`; `Stage 2C GMM` (`0/35` replicated discrete clusters); `EP5b` physical dyad overlay dropped from confirmatory gating (`Steer 77`, 20-draw floor, split instability); `Paused` PRO-seq removed as a negative control (`Steers 82–83`, underpowered).
+  - **Withdrawn / Narrowed Claims:** `UV 6-4PP` `23.2×` ratio (`Steer 22`); `SOX2` pioneer count (`3/20` not `4/20`, `Steer 26`); `SBS17b` within-donor density gradient (`Steer 64`); `EP3b` `Model B` `"adds nothing beyond A2"` withdrawn pre-unseal (`Steer 81`: `+0.001 / +0.050 / -0.007`).
+  - **Waivers:** `Steer 8` (`[WAIVED — O.J.R.]`); `Track 5/6` pre-execution script-commit timing / provenance remediation (`Steer 43` closed after Pass 16 O.J.R. waiver).
+  - **Coordinate & Post-Unblinding Bugs Fixed Transparently:** Silent `-1 bp` HeLa `GSE296340` shift (`Steer 19`); `GSE119249` `hg19` vs `hg38` build bug in first `v2` vault run (re-executed with `--update-uv-gse119249` before final `v2` lock); `D_min_bp = 200` / sort order mismatch caught on aborted pre-`VAL_DEV` `Corduroy` staging (`Pass 20b–c`, `0` endpoints evaluated before fix).
 
 ---
 
-### Extended Data Fig. 3 — Locked Test-Set Dyad-Centered Phase-Comparison Couplet/Trio Stack *(O.J.R. Post-M6.5 Addition)*
-- **Core Takeaway (1–2 plain sentences):** Give readers an unobstructed, full-147-bp (±73 bp around symmetry-corrected human HeLa chemical dyads) visual proof of every locked test-set rotational phase comparison—including the six unfolded somatic cancer signatures (which only appear folded into a single turn in Main Fig. 4a), the peak-for-peak alignment from primary UV photolesions to UV melanoma and 5-methylcytosine deamination mutations, cross-genus retroviral convergence with PFV's unique SHL ±3.5 docking spikes, and the visibly flat somatic HeLa dyad overlay for 1000 Genomes rare non-CpG germline variants contrasted against the three-donor plasma cfDNA mean wave.
-- **Explicit User Preference (O.J.R.):** Modeled on the comprehension-first design of `results/fig_audit3_vault_curves_breakdown.png` (vertical stack of wide, clean 2–3 curve comparison tracks rather than a cluttered multi-line overlay, with a **black dashed mean line** overlaid on every same-phase pair/group comparison). All styling, palette, axis scaling, annotations, and baked-in legend craft remain strictly Claude Opus's domain.
-- **Decisive Comparisons (6 Tracks — ALL Strictly Locked Test Set Only, Zero Split Mixing):**
-  1. *Antiphase Cancer Showcase:* `SBS7a` (UV melanoma, minor-groove-out, `+1.74°`) vs. `SBS17b` (proposed 5-FU/ROS, minor-groove-in, `+179.99°`) — opposite peaks and troughs across all 14 helical turns (antiphase pair, so no shared mean).
-  2. *Within-UV Somatic Consistency:* `SBS7a` vs. `SBS7d` vs. `SBS7c` + **black dashed group mean** — all three UV melanoma signatures locking in phase around `0°`.
-  3. *Minor-Groove-In Somatic Replication:* `SBS17a` (`+178.75°`, amp `0.378`) vs. `SBS17b` (`+179.99°`, amp `0.385`) + **black dashed pair mean** — near-identical twin antiphase waves.
-  4. *Primary Lesion → Somatic Mutation & 5mC Deamination Alignment:* `UV CPD (A375 cells)` vs. `SBS7a` vs. `SBS1` + **black dashed group mean** — linking direct cellular UV photolesions (`+3.09°`) to UV melanoma mutations (`+1.74°`) and clock-like 5-methylcytosine deamination (`+6.49°`) peak-for-peak.
-  5. *Cross-Genus Retroviral Phase Convergence & Structural Docking:* `PFV WT (cells)` (`+179.24°`, with twin ±36.5 bp SHL ±3.5 docking spikes) vs. `MLV (K562)` (`−174.80°`, lacking ±36.5 bp spikes) + **black dashed pair mean** — illustrating shared 10.3-bp minor-groove-in bending alongside PFV-specific intasome docking.
-  6. *Somatic-Map Null (Germline) vs. Positive Plasma cfDNA Mean:* `1000G rare non-CpG` overlaid on somatic HeLa chemical dyads (visibly flat, `R = 1.21`, `P = 0.333`) contrasted against the three-donor healthy plasma `cfDNA` 5'-end curves (`IH02`, `IH01`, `BH01`) + **black dashed 3-donor mean** (`+1.2°` to `+4.7°`).
-- **Honest Caveats to Preserve Visually:**
-  - All curves are strictly locked test-set (`VAULT_FINAL`) physical overlays on symmetry-corrected (−1 bp) HeLa chemical dyads (`Li et al., 2026`); plain scientific labels only (zero `VAULT_FINAL`/`A2` tokens).
-  - Unpaired arms (`SBS*`, `MLV`, `cfDNA`) are described as *consistent with* nucleosome rotational phasing; `cfDNA` retains the `D = 3` per-donor replication caveat; `1000G` germline is explicitly marked null on somatic HeLa dyads (with its sequence-level map-free confirmation shown in Main Fig. 4d).
-- **Verified Read-Only Source Artifacts:**
-  - `results/audit3_vault_track1.json` (`plot_curves`: `SBS7a`, `SBS7d`, `SBS7c`, `SBS1`, `SBS17a`, `SBS17b`; `ww_dyad_curve`)
-  - `results/audit3_vault_track2.json` (`plot_curves`: `PFV_Cellular_WT_hg38`, `MLV_K562_WT`)
-  - `results/audit3_vault_track4.json` (`plot_curves`: `UV_CPD_Cellular_GSE119249`, `cfDNA_Short_100_150_5pEnd`, `cfDNA_IH01_Short_100_150_5pEnd`, `cfDNA_BH01_Short_100_150_5pEnd`, `Germline_1000G_Rare_AC2_5_nonCpG`)
-
----
-
-### Extended Data Fig. 4 — Unplotted Mechanistic Contrasts, Artifacts & Negative-Control Dyad-Curve Stack *(O.J.R. Post-M6.5 Addition)*
-- **Core Takeaway (1–2 plain sentences):** Directly visualize the four non-locked-test mechanistic contrasts and negative controls currently discussed only in prose and Supplementary Tables (§2.3 and §2.5): the naked `(6-4)` photoproduct physical-only artifact, single-sample UV CPD repair damping between 0 h and 24 h, the contrasting non-rotational dyad profiles of `TOP2` and `SPO11` double-strand breaks, and how transcription-factor raw periodicity mirrors unbound motif self-periodicity before collapsing to flatness in the bound-over-unbound contrast.
-- **Explicit User Preference (O.J.R.):** Same clean vertical stack of wide 2–3 curve comparison tracks (with black dashed pair means where comparing same-phase pairs such as raw bound vs. unbound TF motif), clearly tagging each track's exact chromosome split (validation holdout or development set) so zero split conflation is possible.
-- **Decisive Comparisons (4 Tracks — Split Explicitly Labelled on Every Track):**
-  1. *Naked-DNA Physical-Only Artifact (§2.3):* `UV (6-4)PP naked DNA` (`R = 11.25`, `P ≤ 0.001`, phase `−176.1°` on validation holdout; or `R = 14.47` on development set) vs. `UV (6-4)PP cellular` (`R = 0.21`, `P = 0.052`, flat on development set) — visually demonstrating why an unpaired physical overlay can produce a crisp 10.3-bp wave on deproteinized DNA without histones. *(If plotting both from `sandbox_v05_track4_atlas.json` for strict same-split pairing, note in the legend that naked `(6-4)PP` recurred identically on the validation holdout at `R = 11.25`; or overlay validation-holdout naked `(6-4)PP` from `audit2_valdev_track4.json` with explicit split annotation — Opus's call!)*
-  2. *UV CPD Nucleotide Excision Repair Damping (§2.5, development set, single-sample descriptive):* `NHF1 UV CPD 0 h` (amp `0.0175`, `R = 2.66`, `P ≤ 0.001`) vs. `NHF1 UV CPD 24 h` (amp `0.0032`, `R = 0.51`, `P = 0.099`) — visibly showing the 10.3-bp physical wave flattening after 24 h of repair, explicitly labelled *development set, single sample per time point, descriptive*.
-  3. *Non-Rotational Double-Strand Break Architectures (§2.5, development set):* `TOP2 CC-seq etoposide (RPE-1)` (`R = 0.28`, sharp dyad-core depletion / linker enrichment) vs. `Mouse meiotic SPO11 DSBs` (`R = 0.46`, broadband AT-rich dyad hill) — visually illustrating why both fail narrowband 10.3-bp selectivity for distinct structural reasons.
-  4. *Transcription-Factor Motif Self-Periodicity Trap (§2.5, development set):* Illustrative high-raw-signal TF (e.g. `CTCF` or `TP53`) showing raw bound profile (`r_b ∝ plot_curves_bu * plot_curves_u`, normalized to mean 1) nearly overlapping its local score-matched unbound motif profile (`plot_curves_u`) + **black dashed pair mean**, paired with the collapsed flat bound-over-unbound ratio (`plot_curves_bu`, `R = 0.25` for `CTCF` / `0.49` for `TP53`) — and optionally juxtaposed against `PFV WT` positive control (`plot_curves_bu`, `R = 3.27`) if cleaner!
-- **Honest Caveats to Preserve Visually:**
-  - Every track MUST explicitly display its chromosome split (*development set* or *validation holdout*) so readers never mistake exploratory/falsification curves for locked test-set confirmations.
-  - Track 2 (`NHF1 0 h vs 24 h`) MUST state *single sample per time point, descriptive*.
-  - Track 4 (TF motif self-periodicity) MUST retain the Steer 26 caveat (*no universal negative boundary claimed; 3/20 pass physical bound/unbound on development, 0/5 replicate on validation*).
-- **Verified Read-Only Source Artifacts:**
-  - `results/sandbox_v05_track4_atlas.json` (`plot_curves`: `UV_64PP_Cellular_GSE98025`, `UV_64PP_NakedDNA_GSE98025`, `UV_CPD_0h_NHF1_GSE98025`, `UV_CPD_24h_NHF1_GSE98025`, `TOP2_CCseq_VP16_RPE1`, `SPO11_Meiotic_DSB_Mouse`)
-  - `results/audit2_valdev_track4.json` (`plot_curves`: `UV_64PP_NakedDNA_GSE98025`)
-  - `results/sandbox_v04_pioneer_tfs.json` (`plot_curves_bu`, `plot_curves_u`, `ww_dyad_curve`; note exact reconstruction `r_b = (r_bu * r_u) / mean(r_bu * r_u)` from `pilot/sandbox_v04_pioneer_tfs.py` L739–740)
-
----
-
-### Post-Review Tier-Upgrade Brief (Neon → Opus 5.5, 2026-12-11 — `af48974` Governance & New Main Fig. 5)
-
-> **All visual design, layout, chart types, palettes, and baked-in legends remain strictly Claude Opus 5.5's creative domain.** Below are only the abstract scientific messages, mandatory bug fixes, verified read-only source JSONs, and `af48974` governance updates.
-
-#### A. Mandatory Fixes to Existing Figures & Governance Renumbering
-1. **`Fig. 1` fixes (`scripts/plot_fig1.py`):**
-   - **Panel c (`0.621` bar label bug):** Fix the mislabelled `0.621` bar (`Markov1_PhaseMarg_pm5bp`) from `"dinucleotide composition"` to **`"phase-marginalised first-order Markov"`** (stationary dinucleotide composition is `0.5970` in Table 1).
-   - **Panel i (dyad symmetry audit):** Add the **unshifted (`0 bp`) mouse (`−179.9°`, `837,983` dyads, `GSE82127`) and yeast (`−179.1°`, `3,644` dyads, `GSE36063`) chemical-map controls** from `results/cp1_g10_positive_control.json` processed in the identical 0-based coordinate convention alongside the human HeLa (`GSE296340`) `0 / −1 / −2 bp` shifts (`+145.2° → −179.8° → −144.8°`), using diplomatic wording (*"in our processing of the deposited bigWig tracks, a −1 bp shift restores palindromic symmetry"*).
-   - **Panel b, g, h wording polish:** Replace `"Bayes-optimal ceiling"` with `"equal-covariance mean-shift bound"` in panel b; note continuous `rank-12` gains (`14/14` tighter phase SE, `13/14` higher `z`) and caveat germline selection circularity (`13/13` vs. `8/13` non-germline arms) in panel g; replace `"to within 0.00°"` with `"to numerical precision"` and note the `416,317`-event high-$N$ pooled check in panel h.
-2. **`Fig. 4` & `Extended Data Fig. 2` (formerly ED Fig. 3) wording polish:**
-   - Reframe 1000G germline as **map-free replication of Pich et al. (2018)** where the somatic HeLa dyad overlay (`amp = 0.016`, 95% CI `0.006–0.029`, `62,740` in-window events) is underpowered (~44% joint power at 50k for 2% signal) rather than `"maps miss it"`.
-   - Remove overprecision (`+179.99°, within 0.01°` → `+180.0°`, CI width `4.5°`).
-   - On `Fig. 4c`, keep the three-donor Snyder physical-overlay comparison on symmetry-corrected HeLa dyads and point readers to **Fig. 5** for the `D = 294` map-free healthy plasma donor population.
-3. **`af48974` Governance & Extended Data Renumbering (Mandatory):**
-   - Move `edfig1_governance` to **repository-only `figures/process_governance.{pdf,png}`** (`scripts/plot_process_governance.py`, legend title **`Repository Process Diagram | Research, audit and split timeline.`**), kept in the repo and **NEVER embedded in `manuscript/weft_phase_manuscript.pdf` or cited in prose**.
-   - Renumber the three scientific Extended Data figures cleanly starting at `Extended Data Fig. 1`:
-     - **`Extended Data Fig. 1`** = Power calibration (`edfig1_power`)
-     - **`Extended Data Fig. 2`** = Frozen held-out test-set dyad-centred phase comparison stack (`edfig2_locked_curves`)
-     - **`Extended Data Fig. 3`** = Mechanistic controls, artefacts and negative-control dyad-curve stack (`edfig3_mechanistic_controls`)
-   - Ensure `scripts/build_manuscript_pdf.py` enforces ALL `docs/MANUSCRIPT_PROTOCOL.md` §2.3–§2.4 rules (including vertically centered table rows `\renewcommand{\tabularxcolumn}[1]{m{#1}}` + `m{...}` columns, `\busyrowsep` on busy tables, zero forbidden process/vault/SHA256/ED-Note-1 leaks, exact AI model versions **Gemini Neon / Claude Fable 5.2 / Claude Opus 5.5**, and embedding `Figs. 1–5` + `Extended Data Figs. 1–3`).
-
-#### B. NEW Main Figure 5 (Abstract Purpose — `D = 278` Unique Healthy Plasma cfDNA Individuals [`294` Libraries] & Cross-Phylum ~700 Myr Map-Free Validation — *Updated for Pass 15 Steers 44–49*)
-- **Core Takeaway (1–2 plain sentences):** Demonstrate the two scientific frontiers that map-free rotational phasing uniquely unlocks without target-species or matched-tissue nucleosome maps: (1) a true individual-level healthy plasma cfDNA population distribution across `278` unique individuals (`294` libraries: `246` Cristiano + `16` technical repeat libraries, and `32` Jiang; equal `N = 50,000` paired ends/library) where `rank-12` sharpens phase and amplitude dispersion over `WW/SS` (`3.4°` vs. `5.1°`; `0.017` vs. `0.024`; descriptive `R ≥ 2` `278/278` vs. `178/278`, while both give positive `s₀` and phase within `±30°` in every individual) and the 16 technical repeat pairs show most spread at 50k pairs is subsampling noise (true biological SD `< 0.01`), and (2) blind cross-phylum transfer across ~700 million years to *Drosophila melanogaster* (`3/3` evaluable criteria + withheld fly dyad bridge within `7.7°` point estimate, CI `−45° to +24°`) and *Caenorhabditis elegans* (which lacks a base-pair-resolution chemical nucleosome map), leading with the pre-specified primary `PATC < 275` stratum (`Rep 1`: `+0.096, −12.7°`; `Rep 2`: `+0.086, −2.6°`) alongside the stricter `PATC < 100` cut and inside-PATC sequence confound.
-- **Decisive Contrasts / Baselines to Convey (Pass 15 Steers 44–49 Sync):**
-  1. *Healthy plasma cfDNA population (`D = 278` unique individuals from `results/track6_unique_donors_summary.json`, `294` total libraries):*
-     - Unbiased signed `0°` projected amplitude distribution (`rank-12` mean `+0.196`, 95% CI `[+0.195, +0.198]`, SD `0.017`, `278/278 > 0`) vs. 200-replicate variance-calibrated matched-`50,000` human pseudo-event null (`+0.001 ± 0.011`, >17 SD separation), plus tight phase concentration around `0°` (circular mean `+0.7°`, SD `3.4°`, `278/278` within `±15°`), and the 16 technical repeat pairs (per-library SD `0.0101` ≈ `0.0112` null SD, implying biological SD `< 0.01`).
-     - Real-population `rank-12` vs. `WW/SS` on identical subsampled events: lead with continuous dispersion (`phase SD 3.4°` vs. `5.1°`, `amp SD 0.017` vs. `0.024`), noting `WW/SS` also yields positive `s₀` and phase within `±30°` in every individual and descriptive `R ≥ 2` is `278/278` (`100%`) vs. `178/278` (`64.0%`; `294` vs. `185` across all 294 libraries).
-     - Honest inter-cohort & covariate contrast: Cristiano (`D = 246`, `+0.200`, `+0.5°`) vs. Jiang (`D = 32`, `+0.169`, `+1.7°`; `1.18×` amplitude shift, `P = 4.3 × 10⁻¹⁸`) and fragment-length association (`partial r = −0.18`, `P = 0.002`).
-  2. *Cross-phylum Drosophila melanogaster (`dm6`, `GSE267055`) + withheld S2 dyad bridge:*
-     - Blind mouse-template `0 h` CPD cells minus naked (`6-mer` local controls): `Rep 1` `s₀ = +0.175` `[+0.148, +0.204]`, `φ = −1.9°`; `Rep 2` `s₀ = +0.114` `[+0.084, +0.139]`, `φ = +3.5°` (both swap `P ≤ 0.001`; `3/3` evaluable criteria since `No-UV` has no coordinates; fly naked alone `−0.021` `[−0.041, −0.002]`; variance-calibrated 70k null `6.0%–6.5%`).
-     - Withheld *Drosophila* S2 dyad map evaluated after map-free projection in the same frozen run (`428,003` valid dyads, `shift = 0`, `pal_r = 0.977`): pooled `Cells − Naked` `φ = −8.4°` (`95% CI −45.3° to +23.9°`, point estimate within `7.7°` of blind map-free).
-  3. *Cross-phylum Caenorhabditis elegans (`ce11`, `GSE280347`) + PATC stratification:*
-     - Lead with the **pre-specified primary `outside PATC (< 275, 6-mer)`** (`Rep 1`: `s₀ = +0.096` `[+0.068, +0.125]`, `φ = −12.7°` `[−30.0°, +4.9°]`; `Rep 2`: `s₀ = +0.086` `[+0.060, +0.113]`, `φ = −2.6°` `[−21.9°, +15.4°]`; both `P ≤ 0.001`; variance-calibrated 73k null `4.0%`), alongside the stricter `outside PATC (< 100, 6-mer)` sensitivity cut (`+0.104, +5.8°`; `+0.087, +13.5°`), and the `inside PATC (≥ 100, 4-mer)` confound stress test (reporting both replicates honestly: naked `−0.220` / `−0.052`, No-UV `−0.110` / `−0.218`, while noting no control arm is significantly minor-groove-out anywhere).
-     - Label `8 / 24 / 48 h` CPD repair as *descriptive (sign/phase only; amplitudes non-comparable due to unique-site saturation)* and `(6-4)PP` as *exploratory*.
-- **Verified Read-Only Source Artifacts:**
-  - `results/track6_unique_donors_summary.json` (`pilot/track6_retabulate_unique_donors.py` — zero-rerun `D = 278` unique individuals + `16` repeat pairs!)
-  - `results/track6_healthy_cfdna_population.json` (`pilot/track6_healthy_cfdna_population.py` — per-library points)
-  - `results/track5_cross_phylum_uv.json` (`pilot/track5_cross_phylum_uv.py`)
-  - `results/track5_stage_and_sequence_qc.json` (`pilot/track5_stage_and_qc.py`)
-  - `results/cp1_g10_positive_control.json` (for unshifted mouse & yeast controls in `Fig. 1i`)
-
-#### C. Second-Round Review & Section 6 Cut-Down Addendum (Neon → Opus 5.5, 2026-12-11)
-
-> **All visual design, layout, chart types, palettes and baked-in legend typography remain strictly Claude Opus 5.5's creative domain.** Below are only the abstract message corrections, caption-length reductions and new read-only source JSON from the second-round review overhaul.
-
-1. **Halve ALL baked-in figure captions (`Figs. 1–5` and `Extended Data Figs. 1–3`):**
-   - Per the second-round review cut-down, captions should state cleanly *what is plotted, what colours/symbols mean and any critical caveat*—rather than repeating every result number and statistic already shown in Main Tables 1–2 and the text. Cut each baked-in legend by roughly half while keeping full plain-English accessibility.
-2. **`Fig. 3` title & wording soften (`scripts/plot_fig3.py`):**
-   - Remove *"chromatin, not DNA sequence, sets the rotational phase"* and remove *"blind"* for the `±36.5 bp` docking window (that window was fixed on development chromosomes). State plainly that paired cellular-versus-naked controls separate chromatin phasing from naked-DNA sequence preference, while naked `(6-4)` photoproducts show why unpaired overlays can mislead.
-3. **`Fig. 4d` & `Extended Data Fig. 2f` germline signed physical projection (`scripts/plot_fig4.py`, `scripts/plot_edfig2_locked_curves.py`):**
-   - Replace the unsigned physical magnitude interval (`1.6%, 95% CI 0.6%–2.9%`, which cannot cross zero) with the **signed physical projection onto the development direction**: `+1.6%` (`95% CI +0.4% to +2.8%`; `A_rot_dev_dir / 5.7297` from `results/audit3_vault_track4.json`) alongside `R = 1.21, P = 0.333`.
-4. **`Fig. 5` cross-phylum & plasma wording sync (`scripts/plot_fig5.py`):**
-   - **Map-free replication framing:** Present *Drosophila* (`Morledge-Hampton et al. 2025`, S2 CPD-seq) and *C. elegans* (`Kose et al. 2025`, whole-animal *in vivo* **Damage-seq** — NOT "CPD-seq" and NOT "cellular") as **map-free cross-phylum replications** of published rotational UV damage using only the frozen mouse template (never "blind prediction of unknown biology").
-   - **Fly bridge:** Name the withheld fly map explicitly as an **MNase-derived** S2 dyad map (`−8.4°`, CI `−45.3° to +23.9°`, replicate gaps `17°` & `15°`, dyad WW/SS `−170.4°` carried uncorrected at shift 0; avoid leading with *"within 8°"*).
-   - **Controls & post-hoc equal-depth / all-4-pairings check:** State controls plainly (*"controls show small minor-groove-in signals, opposite in sign to the in vivo effect, in roughly a quarter of tests"*; unify PATC wording in one direction: `PATC < 275`, `PATC < 100`, `PATC ≥ 100`; remove inconsistent `0.06–0.14` vs `0.06–0.18` range). Incorporate or cite the new post-hoc sensitivity verification from **`results/track5_posthoc_equal_depth.json`** (`ecc346b`), confirming that equal-read-depth downsampling (`9.13M` fly; `10.01M` worm), uncollapsed read-weighted thinning and all four worm pairings (`Rep 1/2 × Nak 1/2`) preserve and strengthen the outward-facing signal (`+0.098 to +0.140` in worm `PATC < 275`; `+0.204` and `+0.177` read-weighted in fly).
-   - **Plasma baseline:** Frame as a population baseline + threefold batch-over-biology design constraint (`278` unique FinaleDB base sample IDs = `246` Cristiano + `32` Jiang; `16` Rep-suffixed repeat pairs; biological SD `< 0.01` within Cristiano vs. `0.031` inter-cohort shift); lead `rank-12` vs `WW/SS` with continuous dispersion (`phase SD 3.4° vs 5.1°`, `amp SD 0.017 vs 0.024`).
-5. **`Fig. 1` minor caption sync (`scripts/plot_fig1.py`):**
-   - In panel g, lead with strictly tighter phase SE on all 14 arms (drop `"higher z on 13 of 14"`); in panel h, keep high-$N$ map-free (`largest z = 1.19`) distinct from high-$N$ 4-mer overlay (`R = 3.45, P = 0.09`).
-6. **PDF build script sync (`scripts/build_manuscript_pdf.py`):**
-   - Update line 683 expected table counts from `3` Main / `7` Supplementary to **`2` Main Tables (`Table 1–2`) / `8` Supplementary Tables (`S1–S8`)**, and recompile the slimmed `manuscript/weft_phase_manuscript.pdf`.
-   - Also update `figures/process_governance.{pdf,png}` (repo-only, never in PDF) to reflect Steers 43–49 closed (`Pass 16 waived — O.J.R.`) and the post-hoc equal-depth/all-4-pairings sensitivity check (`ecc346b`).
-- **Additional Verified Read-Only Source Artifact:**
-  - `results/track5_posthoc_equal_depth.json` (`pilot/track5_posthoc_equal_depth.py`, commit `ecc346b` — post-hoc equal-depth, read-weighted & all-4-worm-pairings sensitivity check)
-
----
-
-## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus — Stage `M2`)
-
-**Status:** M2 complete (Claude Opus), built on `6cd8fef`; revised at M5 (Claude Opus, on `88be6b0`; see §2.9). Every input below was read-only.
-
-### 2.0 Build, Determinism & Suite-Wide Design System
-- **Scripts:** `scripts/figstyle_phase.py` (shared style), `scripts/plot_fig1.py` … `scripts/plot_fig5.py`, `scripts/plot_edfig1_power.py`, `plot_edfig2_locked_curves.py`, `plot_edfig3_mechanistic_controls.py`, and the repository-only `plot_process_governance.py`.
-- **Run:** from `scripts/`, run `python plot_<name>.py`. Needs matplotlib ≥ 3.8, numpy, scipy and pillow. Each script reads `results/*.json`, `weft_phase/data/mouse_esc_templates_v1.json`, `splits/` and `docs/audit/` and writes `figures/<stem>.png` (300 dpi) and `.pdf`.
-- **Determinism:** PNG/PDF metadata is stripped. Re-running all nine scripts gave byte-identical PNGs (md5-verified, 2026-12-11).
-- **Fail-loud checks:** every headline number on a canvas is either read from a JSON or `assert`ed against it. If the source changes, the script stops; it does not silently redraw. Examples:
-  - closed-form ceilings against `sandbox_v02`;
-  - the kill ordering 0.518 < 0.527;
-  - 66 development-set arms = 19 + 12 + 15 + 20;
-  - the validation 10/12 and 3/9 counts;
-  - naked CPD P < 0.05 and R > 2 (Steer 42a);
-  - the 15 passes and 49 steers in the audit log.
-- **Layout:** full width (180 mm), DejaVu Sans. Axis labels and the baked-in legend are 7 pt; ticks are 6.2 pt.
-- **Semantic palette (CVD-safe, the same in every figure):**
-
-  | Hue | Hex | Meaning |
-  |---|---|---|
-  | vermilion | `#D55E00` | minor groove **out** (~0°) |
-  | blue | `#0072B2` | minor groove **in** (~180°) |
-  | purple | `#6A3D9A` | map-free rank-12 template |
-  | lilac | `#B39DDB` | single-channel WW/SS |
-  | greys | | naked DNA, controls and other comparators |
-  | red | `#C62828` | failed / retired |
-  | amber | | withdrawn claims and SHA256 locks (process diagram) |
-
-- **Spectra** are always drawn broken across the period gaps that were not evaluated (9.0–10.0 and 10.6–11.5 bp); the ON band and the sidebands are shaded.
-- **Terminology:** a scan of every Text artist on the four main-figure canvases (titles, ticks, annotations and legends) finds zero `DEV` / `VAL_DEV` / `VAULT_FINAL` / `A1` / `A2` / `R_nb` / `p_FWER` / underscore code tokens.
-  - Display terms are *development set*, *validation holdout*, *locked test set*, *map-free estimator (mouse template)*, *physical overlay*, *narrowband selectivity R* and $A_{\mathrm{rot}}$.
-  - The process diagram keeps repository stage names on purpose (its legend says so) so that the audit logs can be traced.
-
-### 2.1 Figure 1 — `figures/fig1_mechanism.{png,pdf}` (inner mechanism, ceiling, calibration)
-- **Design:** three rows of three panels. Read top to bottom: *why single windows fail → why rank-12 works → why the test can be trusted*.
-  - **a** Pipeline schematic.
-  - **b** Phase-known vs phase-unknown AUROC ceiling curves against λ, with theory and measured points for the mouse chemical, mouse MNase and yeast maps.
-  - **c** MNase baseline lollipop. Non-periodic statistics beat the periodic ones; the CP1 kill (0.518 vs 0.527) is annotated.
-  - **d** 16-eigenvalue spectrum with the four Kirchhoff zero modes.
-  - **e** 4×4 arrow grid of each dinucleotide's complex template weight, rank-12 vs WW/SS. This is the inner-mechanism panel.
-  - **f** Fisher-information gain against the mask M.
-  - **g** *(x-axis is phase standard error since §2.16)* *(M5)* Held-out head-to-head: all 14 locked-test confirmations scored by WW/SS and by rank-12 on identical events and masks, with joint-gate pass/fail. Rank-12 passes 14/14, WW/SS 8/14 (asserted from the JSONs). This is the mandatory real-data competitor plot (protocol §1.2). The development-set SBS1 rescue (R 0.44 → 5.51) now lives only in Fig. 4b.
-  - **h** Null rejection rates for 7 map-free configurations plus the physical overlay, with a binomial 95% band.
-  - **i** Polar dyad-symmetry audit: 0 / −1 / −2 bp shifts.
-- **Baked-in legend (verbatim):**
-
-> **Fig. 1 | Single genomic windows cannot read nucleosome rotation; pooled events projected onto a frozen 16-dinucleotide template can, and the test is calibrated.**
->
-> Rotational phase says where events concentrate on the nucleosome: 0° = minor groove facing out, 180° = facing in. In every figure: vermilion = out, blue = in, purple = the map-free 16-dinucleotide template, lilac = the conventional single-channel WW/SS (A/T versus G/C) template, grey = comparators.
->
-> **a)** Sequence around pooled events is turned into a ~10.3-bp spectrum and projected onto a template learned once from mouse chemical maps.
->
-> **b)** Equal-covariance reference curves for telling one nucleosome window from background, with rotational phase known or unknown. Filled = theory, open = measured; composition differences let measured values pass the curve.
->
-> **c)** Single-window accuracy on the mouse MNase map (0.5 = chance). Statistics that ignore periodicity (grey) do best.
->
-> **d)** Eigenvalues of the dinucleotide covariance: rank 12, with 1 exact zero and 3 near-zero (~10⁻⁵) modes, because each dinucleotide's last base starts the next.
->
-> **e)** Template weights: arrow length = weight, angle = phase.
->
-> **f)** Rotational information gained over WW/SS when the central M bp are masked. The gain is smaller on MNase and yeast maps.
->
-> **g)** Phase standard error of both templates on the same test-set events: the 16-dinucleotide template is tighter in all 14 arms. Filled = also passes the map-free criterion (P ≤ 0.05, R ≥ 2), open = fails, red label = WW/SS fails. Germline (†) is left out of the pass count because it was chosen for passing under the 16-dinucleotide template only.
->
-> **h)** False-positive rates on real sequence with no nucleosome signal: filled = P ≤ 0.05, open = also R ≥ 2, band = 95% range expected at 5%. In larger pooled checks, map-free scans stayed null (largest z = 1.19), while one 4-mer map-based overlay reached R = 3.45 at P = 0.09: R alone can mislead.
->
-> **i)** A correctly centred dyad map has a WW/SS phase of ±180°. In our processing of the deposited HeLa tracks, a −1 bp shift restores this; all overlays use it.
-
-### 2.2 Figure 2 — `figures/fig2_panorama.{png,pdf}` (mandatory shape-of-the-data panorama)
-- **Design:**
-  - **a (hero panorama)** All 66 development-set arms on one polar "compass".
-    - angle = phase; radius = log R;
-    - marker shape = system; filled = selective;
-    - numbered rings = the 13 locked-test confirmations; × = validation retirements.
-    - This shows the whole landscape, controls included, with every confirmed result placed on it.
-  - **b** Phase ladder: development / validation / locked test (95% CI), plus the blind mouse-template prediction (purple diamond).
-  - **c** Amplitude ratio, physical overlay only (Steer 30k).
-  - **d** Funnel by system and stage, plus **four separate tally badges** (10/10 · 1/1 + docking · 1/1 · 2/2; never 11/11, Steer 42c).
-  - **e** Transcription-factor dumbbell: raw bound → bound/unbound, with Δφ. Includes the PFV positive control, 3/20 and no negative boundary (Steer 26).
-- **Baked-in legend (verbatim):**
-
-> **Fig. 2 | The whole rotational landscape of four human biological systems, and the arms that replicated on two disjoint sets of held-out chromosomes.**
->
-> **a)** All 66 arms tested on the development set. Angle = rotational phase on HeLa chemical nucleosome dyads (top, minor groove out; bottom, in); distance from the centre = narrowband selectivity R (log scale; dashed circle R = 2). Symbol shape = system; filled = selective (R ≥ 2 and P ≤ 0.05), open grey = not. Numbered rings = later confirmed on the test set; small × = did not replicate on the validation set. Transcription factors are bound-over-unbound motif contrasts; 2 germline arms left with no events are not drawn.
->
-> **b)** Confirmed arms: phase relative to the expected orientation on the development (open grey), validation (small grey) and test set (filled, 95% interval). Purple diamond = map-free prediction from the mouse template. Shading = the ±30° tolerance fixed in advance. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
->
-> **c)** Test-set divided by development amplitude, map-based overlay only (band fixed in advance, 0.5–2×). Plasma donors IH01 and BH01 (rows 8–9) have no development data and are compared with donor IH02.
->
-> **d)** Arms per system at each stage. Transcription factors entered validation as negative controls only. The four test-set outcome classes below are not pooled.
->
-> **e)** 20 transcription factors: the periodicity of bound sites (filled) is matched by unbound copies of the same motif (phase difference at right) and collapses once these are divided out (open). Low power for some factors means no general negative claim. Foamy virus (PFV, bottom) is a positive control for the statistics only.
-
-### 2.3 Figure 3 — `figures/fig3_paired_causal.{png,pdf}` (paired causal controls, SHL ±3.5)
-- **Design:**
-  - **a** Paired-design schematic.
-  - **b** PFV cells vs naked vs MLV dyad curves. The twin ±36.5 bp spikes are marked; the swap test is annotated with $A_{\mathrm{rot}}$ in raw units (Steer 30j).
-  - **c** SHL ±3.5 forest across the three disjoint chromosome sets, plus piggyBat. The window was fixed on the development set and P is a bootstrap proportion (Steer 30c).
-  - **d** UV CPD: A375 cells / naked / GM12878. The naked curve is drawn and annotated as a **weak opposite-phase signal, not null** (Steer 42a).
-  - **e** Polar phasors (square-root amplitude).
-  - **f** Log–log plot of map-free R against physical R. The naked (6-4)PP validation-holdout artefact is isolated in the "physical-only" quadrant (F3).
-- **P-value format:** permutation floors are written as "P ≤ 0.001 (1,000 draws)" (Steer 42b).
-- **Baked-in legend (verbatim):**
-
-> **Fig. 3 | Paired naked-DNA controls separate chromatin phasing from DNA sequence preference in foamy-virus integration and UV damage.**
->
-> Curves are event rates around human nucleosome dyads relative to the local sequence expectation (1 = no preference), test set unless marked. Vermilion ticks = minor groove out, blue ticks = in.
->
-> **a)** The same integrase or UV dose is applied to living cells and to naked DNA. Sequence preference would appear in both, a chromatin effect only in cells.
->
-> **b)** Foamy-virus (PFV) integration in cells (blue) and naked DNA (grey), with murine leukaemia virus (MLV, thin blue) unpaired. Spikes at ±36.5 bp match the known intasome–nucleosome contact. $A_{\mathrm{rot}}$ = cells-minus-naked contrast, in raw units.
->
-> **c)** Excess integration at ±36.5 bp, cells minus naked DNA, with bootstrap 95% intervals on three disjoint chromosome sets. The window was fixed on the development set. The piggyBat transposon is a comparator.
->
-> **d)** UV cyclobutane pyrimidine dimers (CPD) in A375 cells (vermilion) and naked DNA (grey), with GM12878 cells (thin) unpaired. Naked DNA is not flat: it carries a weak wave of opposite phase.
->
-> **e)** The same arms as arrows: angle = phase, length = amplitude (square-root scale).
->
-> **f)** Why pairing matters: naked-DNA UV (6-4) photoproducts (validation set) give a strong map-based overlay with no map-free signal, reflecting intrinsic naked-DNA photochemistry: a periodic overlay can arise without chromatin, and unpaired arms are only consistent with nucleosome phasing. On development chromosomes the exploratory paired cells-minus-naked contrast faces outward (sequence scan +0.071, P ≤ 0.001).
-
-### 2.4 Figure 4 — `figures/fig4_cancer_cfdna_germline.{png,pdf}` (cancer, plasma DNA, germline)
-- **Design:**
-  - **a** Helical-turn fold heatmap. The 21-bp high-passed r(d) is averaged by position within the 10.3-bp turn and shown over two turns. The WW/SS reference row is on top; UV / SBS1 rows are out, SBS17a/b rows are in. This exposes the mechanism as a picture rather than a score.
-  - **b** Robustness dot matrix, 10 arms × (3/5/7-mer | rank-12 M5/10/15 | WW/SS M5/10/15), plus a Δφ column and *(M5)* a fixed-10.3-bp amplitude ratio column (7-mer / 3-mer, from the refreshed `approx_rel_amp_f0`; 0.93–1.25× for the eight periodic signatures). SBS3 at k = 7 (P = 0.035, R = 1.17) is called out.
-  - **c** The three plasma donors' curves (all three amplitudes, D = 3 caveat; Steer 42d), plus a phasor inset.
-  - **d** 1000G rank-12 broken spectrum, with:
-    - a CI-arc inset (arc 48.6°);
-    - WW/SS, HeLa overlay and development → locked-test z beside it;
-    - the result labelled sequence-level only (Steer 42e).
-  - **e** 16-cell germline z-grid with the Bonferroni + R ≥ 2 outline.
-- **Baked-in legend (verbatim):**
-
-> **Fig. 4 | Opposite rotational phases in cancer mutagenesis, consistent per-donor phasing of plasma DNA fragment ends, and map-free replication of germline periodicity.**
->
-> **a)** Mutation rate around human nucleosome dyads on the test set, folded over the 10.3-bp helical turn and shown twice; each row is scaled to its own maximum (dark = more). Top row: the dyad map's own WW/SS pattern. Causes in brackets follow the COSMIC catalogue; those of SBS17a/b are only proposed (reactive oxygen species, ROS; 5-fluorouracil, 5-FU).
->
-> **b)** Robustness on the development set: map-based overlay under 3-, 5- or 7-mer sequence matching (left) and map-free estimates at three masks M (right). Circle area = selectivity R; filled = R ≥ 2 and P ≤ 0.05, coloured by phase. Right columns: largest phase change and amplitude ratio between sequence matches (Supplementary Table S3). The two flat controls stay open; SBS1 needs the 16-dinucleotide template at small masks.
->
-> **c)** Short plasma DNA fragment ends from three healthy donors, test set. Phases agree but amplitudes differ. Inset: the same donors as arrows (angle = phase, length = amplitude).
->
-> **d)** Rare non-CpG germline variants (1000 Genomes), map-free, test set. Shading = the 10.0–10.6 bp signal band; gaps = periods not evaluated; inset = phase with its 95% interval. This replicates minor-groove-in periodicity reported by Pich et al. (2018). On HeLa dyads the same variants are not significant, but the test is underpowered: the signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%).
->
-> **e)** z score of all 16 germline analyses on the development set (16-dn. = 16-dinucleotide template). Outlined = P ≤ 0.05/16 and R ≥ 2.
-
-### 2.4a Figure 5 — `figures/fig5_cfdna_crossphylum.{png,pdf}` (plasma population and cross-phylum transfer)
-- **Script:** `scripts/plot_fig5.py`. Reads `results/track6_healthy_cfdna_population.json`, `results/track6_unique_donors_summary.json`, `results/track5_cross_phylum_uv.json` and `results/track5_stage_and_sequence_qc.json`.
-- **Panels:** **a** 278 samples (one library each) against fragment length, with the size-matched null, cohort histograms and the 16 repeat pairs; **b** rank-12 versus WW/SS: phase SD, amplitude SD, then the descriptive R ≥ 2 count; **c** cladogram with phase and s₀ forests; **d** withheld fly-map check; **e** every worm control arm by region and k-mer; **f** worm cells-minus-naked forest, PATC < 275 first.
-- **Audit Pass 15 applied on the canvas and in the legend:** unique base samples, not libraries, are the unit (Steer 44); the prespecified worm stratum PATC < 275 is primary (45b); fly No-UV not evaluable (45d); all outside-PATC and whole-genome control arms drawn, none described as null (46); amplitudes not comparable across depth (47); overlay interval shown and R ≥ 2 called descriptive (49a, b).
-- **Baked-in legend (verbatim):**
-
-> **Fig. 5 | One mouse-trained template reads nucleosome rotation in healthy human plasma DNA, and replicates published UV damage patterns in fly and worm without their nucleosome maps.**
->
-> Every estimate except d is map-free. The measure is the signed amplitude s₀: positive = events favour outward-facing minor grooves, negative = inward.
->
-> **a)** Short DNA fragment ends from 278 healthy plasma samples (dots; one library each, equal event numbers), with same-size null data (grey) and 16 repeat-library pairs (right). The shift between cohorts is about three times the biological spread within Cristiano, so studies must control for batch. Lengths are whole base pairs, spread sideways.
->
-> **b)** The same samples scored by both templates: phase, amplitude, and how many pass the descriptive cut-off R ≥ 2.
->
-> **c)** Phase and s₀ with 95% intervals (human: central 95% of samples; tree not to scale). Fly (Morledge-Hampton et al. 2025, S2 cells) and worm (Kose et al. 2025, whole animals) show UV cyclobutane pyrimidine dimers (CPD), in vivo minus naked DNA. Open diamonds = post-hoc read-weighted check; grey diamonds = naked DNA alone; grey bands = sampling noise (95%).
->
-> **d)** Fly check on an MNase-derived nucleosome map that the template never used. Left: CPD favour outward grooves in cells. Right: phase on that map (vermilion, pooled; 95% interval −45.3° to +23.9°) and map-free (purple); they differ by 17° and 15° in the single replicates.
->
-> **e)** Worm controls. Inside periodic A/T clusters (PATC score ≥ 100) they can mimic a strong inward signal. Elsewhere about a quarter of tests (10 of 36) show a small inward signal, opposite to the in vivo effect (purple band).
->
-> **f)** Worm in vivo minus naked DNA. The post-hoc rows equalise read depth or weight by reads, for all four replicate pairings. Repair times are descriptive and (6-4) photoproducts exploratory. No-UV controls are null at 6-mer equal depth, with small shifts in opposite directions under read-weighted 6-mer (+0.031, Rep 1) or 4-mer equal depth (−0.022, Rep 2).
-
-### 2.5 Repository process diagram — `figures/process_governance.{png,pdf}` (repository only; never in the PDF, never cited)
-- **Script:** `scripts/plot_process_governance.py`. It stops with an error when the audit log gains a pass it does not draw.
-- **Design:** modelled on `weft-repair` ED governance.
-  - Eight stage columns, from the scope review to release.
-  - 15 audit-pass circles on a spine, coloured by verdict, each with a steer waffle beneath: colour = steer kind; filled = BLOCKING, outlined = WORDING; Steer 8 waived (dot), Steer 6 partly waived (ring).
-  - Branching arms: Claim A/B, then Tracks 1–4. Track 3 is dashed and retired, labelled 3/20.
-  - Pre-registered pass/fail dot ledgers at the validation and locked-test looks; the four separate tallies are printed.
-  - A closed-claim comb with 20 entries.
-  - SHA256 padlocks: splits, `0cce49b`, `f718b07`, `eab2d7cc` (58 hashes).
-  - Three data-tier seal lanes.
-- **Parsing (`assert`-checked; the script fails if any check breaks):**
-  - pass headers 1–15 from `docs/audit/AUDIT_LOG.md`, each verdict confirmed by a phrase in that pass's body;
-  - first-occurrence steer definitions 1–49 → 33 BLOCKING / 16 WORDING, waived == [8], partly == [6], each cross-checked against the `AUDIT_STATE.md` ledger;
-  - the lock SHA256 recomputed;
-  - split fractions recomputed from `splits/human_chrom_splits.tsv` (51.15 / 25.34 / 23.51 %);
-  - ledgers read from `audit2_valdev_summary.json` / `audit3_vault_summary.json` (validation TF F2 0/5);
-  - each comb label's evidence token found verbatim in the committed record;
-  - commit dates read from `git`.
-- **Not parsed:** the steer-kind colour grouping is a hand-made editorial categorisation, and the legend says so.
-- **Baked-in legend (verbatim):**
-
-> **Repository Process Diagram | Research, audit and split timeline.**
->
-> Repository documentation only, not part of the paper. Read left to right through the shaded stage columns, whose repository names are kept so the logs can be traced. Methods were developed by an AI implementer (Gemini Neon) under the direction of the human investigator; every audit was by a separate model family (Claude Fable 5.2) that read code and results but never edited them.
->
-> **a)** Arms, tests and dead ends. Lines above the spine are the investigation arms (solid = carried to confirmation, dashed = exploratory or retired). Dots on each arm at a sealed look are its prespecified tests (filled = passed, open red = failed); every test-set test passed and there was no post-unblinding code change.
->
-> **b)** Stages, audits and steers. The spine runs from scope review and checkpoints (CP0, CP1) before any biology, through open exploration on the development set (DEV, 11 human chromosomes, 51.15% of autosomal sequence), an external read-only audit (AUDIT 1) that had to say GO before the validation set could be opened, a single look at the validation set (VAL_DEV, 6 chromosomes, 25.34%), hardening of the run safeguards and a single look at the final test set (VAULT_FINAL, 5 chromosomes, 23.51%), to packaging and manuscript. Circles are the 15 audit passes (vermilion = NO-GO, black = GO, ringed = conditional GO); the small squares under each are the auditor's numbered requests ('steers', 49 in total: 33 BLOCKING, filled, meaning work could not proceed until fixed; 16 WORDING, outlined, a change to how a result may be described). Square colour = kind of problem raised (our own grouping); a black dot marks the one steer waived in full by the investigator (Steer 8), a small ring the one waived in part (Steer 6). Padlocks mark SHA256 freezes made before a sealed look, including the 58-hash pre-unseal lock (eab2d7cc…). The last padlock is the cross-phylum and plasma DNA work (Tracks 5 and 6), frozen at 9ed0811 and run at 847779e; Pass 15 accepted its numbers but asked for seven changes (Steers 43–49), since made; the investigator closed them and waived a Pass 16. A later post-hoc check of read depth and replicate pairing (ecc346b) kept every in vivo-minus-naked signal; it has not been audited. The three dots are the fly (3 of 3 testable criteria), worm and plasma results. Track 6 read new donors on three final-test chromosomes, as it had prespecified.
->
-> **c)** What was closed at each point: red × = failed on data, orange × = claim withdrawn or narrowed after audit, grey ring = a deviation or a check that changed wording, ! = a provenance gap disclosed in the record.
->
-> **d)** Data tiers: open (DEV), sealed (hatched), looked at once (white dot) and spent (black).
-
-### 2.5a Extended Data Fig. 1 — `figures/edfig1_power.{png,pdf}` (power calibration; optional, added at M6 / Pass 14)
-- **Script:** `scripts/plot_edfig1_power.py`. Deterministic; reads `results/sandbox_v07_null_and_power_audit.json` (development set) and `results/audit3_vault_summary.json` (rug only).
-- **Why:** M5-1 showed that sample-size guidance is what readers act on. Table S5 Part B gives the numbers; this figure shows the shape. It is also the cleanest real-genome head-to-head of rank-12 against WW/SS at matched N.
-- **Panels:**
-  - **a** Physical overlay: joint power vs in-window N for 2%, 5% and 10% injected signal; ticks at the top mark the 13 confirmed locked-test physical arms at their in-window N (context only).
-  - **b** Map-free, M = 5 bp: rank-12 (purple) vs WW/SS (lilac), 10% solid and 5% dashed.
-  - **c** Map-free at M = 12 and 15 bp, 10% signal.
-- **Asserts:** the 80% operating points (5,000 / 20,000 / 100,000 for 10% / 5% / 2%); rank-12 never behind WW/SS wherever either has power ≥ 0.05; exactly one grid cell where WW/SS is nominally ahead (M = 5 bp, 5%, N = 20,000: 0.010 vs 0.008); 13 rug arms.
-- **Baked-in legend (verbatim):**
-
-> **Extended Data Fig. 1 | How many events are needed to detect a 10.3-bp rotational signal injected into real human sequence.**
->
-> Fraction of simulated experiments passing the full detection criterion (P ≤ 0.05, selectivity R ≥ 2 and the correct rotational sign; the map-based overlay also needs a positive lower 95% bound on the narrowband excess). Events from development-set chromosomes carry a 10.3-bp modulation of 2%, 5% or 10% of the mean rate. Dashed line = 80% power. All values: Supplementary Table S2 Part C.
->
-> **a)** Map-based overlay on a nucleosome map. Ticks = event counts of the 13 arms confirmed on the test set (their amplitudes differ, so they are not points on the curves).
->
-> **b)** Map-free estimator, mask M = 5 bp: purple = 16-dinucleotide template, lilac = WW/SS; solid = 10% signal, dashed = 5%. Without a map, roughly 10–20 times more events are needed.
->
-> **c)** As b, at the larger masks used for integration (M = 12 bp) and transcription-factor sites (M = 15 bp), 10% signal.
-
-### 2.5b Extended Data Fig. 2 — `figures/edfig2_locked_curves.{png,pdf}` (test-set dyad-curve stack; added post-M6.5)
-- **Script:** `scripts/plot_edfig2_locked_curves.py`. Deterministic; reads `results/audit3_vault_track1.json`, `audit3_vault_track2.json`, `audit3_vault_track4.json` (`plot_curves`) and `audit3_vault_summary.json` (headline numbers). Asserts each JSON's split tag contains `VAULT`, so no development or validation curve can enter.
-- **Design:** six full-width tracks, each a 2–4-curve comparison across the full ±73 bp, following O.J.R.'s `fig_audit3_vault_curves_breakdown.png` model. Each track has a two-row header: the italic title on one row and the curve key (phase, amplitude, R) on the next, so they never collide. Faint vermilion verticals mark minor-groove-out positions (0, ±10.3 … bp). Hue follows phase:
-  - vermilion family for outward-phase arms;
-  - blue family for inward-phase arms;
-  - grey for the null germline overlay.
-- **Mean lines:** a black dashed line marks the pointwise mean of every same-phase pair or group (tracks b–f). Track a is antiphase and has none. Track f averages only the three donors, not the null germline curve.
-  - Means that mix 146- and 147-point curves (track d: UV CPD with SBS7a and SBS1) are taken on the half-integer grid, with 147-point curves linearly interpolated. This is display only; no statistic uses it.
-- **Asserts:**
-  - SBS7a +1.74°/0.162; SBS17b +179.99°/0.385, within 0.01° of 180°; SBS17a +178.75°/0.378; SBS1/SBS7d/SBS7c phases;
-  - PFV +179.24°/0.305/N 6,497; MLV −174.8°/0.216/N 5,606; UV CPD +3.09°/0.078;
-  - donor amplitudes 0.076/0.122/0.134, phase spread ≤ 3.6°, all P = 0.001;
-  - germline on HeLa R 1.21, P 0.333; map-free R 4.282;
-  - every plotted arm has P_FWER = 0.001.
-- **Caveats on canvas/legend:** unpaired arms are "consistent with"; plasma DNA is D = 3 per-donor replication; germline is null on somatic HeLa, and its sequence-level result is in Fig. 4d. Track e notes that the paired naked control is in Fig. 3.
-- **Baked-in legend (verbatim):**
-
-> **Extended Data Fig. 2 | Every held-out rotational comparison, drawn in full across the nucleosome.**
->
-> Event rate relative to the local sequence expectation (1 = no preference) around 612,876 HeLa chemical dyads on the five test chromosomes. Faint vertical lines = minor groove out; black dashed line = mean of curves sharing a phase; amp. = amplitude, R = selectivity. All P ≤ 0.001 unless stated. Unpaired curves are consistent with nucleosome phasing but do not prove it (paired controls: Fig. 3).
->
-> **a)** UV signature SBS7a and SBS17b, half a turn apart.
->
-> **b)** The three UV signatures.
->
-> **c)** SBS17a and SBS17b, whose causes remain uncertain.
->
-> **d)** Direct UV photolesions (cyclobutane pyrimidine dimers, CPD) with UV and clock-like (SBS1) mutations.
->
-> **e)** Foamy virus (PFV) and murine leukaemia virus (MLV), cells only. The PFV spikes at ±36.5 bp are intasome contacts.
->
-> **f)** Plasma DNA fragment ends from three healthy donors, and rare germline variants. The germline test is not significant (R = 1.21, P = 0.333) but underpowered; its signed modulation at 180° is +1.6% (95% interval +0.4% to +2.8%). Map-free result: Fig. 4d.
-
-### 2.5c Extended Data Fig. 3 — `figures/edfig3_mechanistic_controls.{png,pdf}` (mechanistic contrasts and controls; added post-M6.5)
-- **Script:** `scripts/plot_edfig3_mechanistic_controls.py`. Deterministic; reads `results/sandbox_v05_track4_atlas.json` and `results/sandbox_v04_pioneer_tfs.json` (both asserted `DEV_ONLY`) and `results/audit2_valdev_track4.json` (asserted `VAL_DEV_ONLY`).
-- **Design:** four full-width tracks, same craft as ED Fig. 2. A grey tag at the right of every track header names its chromosome set ("development set"; track a adds "dotted curve: validation set"), so no curve can be mistaken for a test-set confirmation.
-- **Tracks:**
-  - **a** naked versus cellular (6-4)PP (development set). The validation-set naked curve is overlaid dotted and labelled; this was Opus's call between the two options in the brief. It shows the artifact recurring across chromosome sets without mixing splits in any statistic.
-  - **b** NHF1 CPD 0 h versus 24 h, labelled "one sample per time point".
-  - **c** TOP2 (RPE-1) versus mouse SPO11. SPO11 is overlaid on mouse chemical dyads (the pilot's own docstring). Its physical R = 1.21 is shown next to the brief's map-free R = 0.46, so the label is not ambiguous.
-  - **d** CTCF raw bound profile (reconstructed exactly as `r_b = r_bu·r_u / mean(r_bu·r_u)`, `pilot/sandbox_v04_pioneer_tfs.py` L739–740), the unbound motif profile, their dashed pair mean, and the bound ÷ unbound ratio. The ±15 bp motif core is shaded "masked motif core", because the ratio's only large excursion sits there. TP53 and the PFV positive control are given in the legend.
-- **Honesty edits made after visual inspection:** the brief's wording ("crisp wave", "erases") overstated what the curves show. In tracks a and b, a small 10.3-bp component rides on a broad nucleosome-scale hill shared by every curve. Titles and legend now say "gain a 10.3-bp component" and "damps the small 10.3-bp CPD component", and quote amplitudes (0.048 vs 0.009; 0.0175 vs 0.0032). The TOP2/SPO11 description was likewise narrowed to what is visible (edge rise and dyad depletion for TOP2; weak, irregular modulation for SPO11).
-- **Asserts:**
-  - naked dev R 14.47, P 0.001;
-  - cellular R 0.21, P 0.052;
-  - validation naked R 11.25 / −176.1° / 0.0457 / P 0.001, with map-free R 0.18 / P 0.091;
-  - NHF1 0 h 0.0175 / 2.66 / 0.001 and 24 h 0.0032 / 0.51 / 0.099, with map-free 3.309 → 2.542;
-  - TOP2 R 0.28; SPO11 physical 1.21 and map-free 0.46;
-  - Steer 26 summary 20 tested / 3 hits / 0 both;
-  - CTCF 0.253, TP53 0.486, PFV 3.272;
-  - bound–unbound phase differences 3.3° (CTCF) and 1.0° (TP53).
-- **Steer 26 caveat retained:** 3/20 on the development set, 0/5 replicated on the validation set, no general negative claim.
-- **Baked-in legend (verbatim):**
-
-> **Extended Data Fig. 3 | Controls that explain what a rotational wave does and does not prove.**
->
-> Event rates around nucleosome dyads (1 = local sequence expectation), from the development or validation set as marked; none from the test set. Human arms use the HeLa chemical map, mouse SPO11 the mouse chemical map. Faint vertical lines = minor groove out.
->
-> **a)** (6-4) photoproducts gain an inward-phase 10.3-bp wave on naked, histone-free DNA (it recurs on the validation set, dotted) but not in cells. An unpaired overlay can therefore mislead.
->
-> **b)** CPD in NHF1 fibroblasts: the small outward wave at 0 h has faded by 24 h, consistent with repair, although the map-free signal persists. One sample per time point, so descriptive only.
->
-> **c)** Etoposide-induced TOP2 breaks favour linker DNA, and meiotic SPO11 breaks vary irregularly. Neither shows a 10.3-bp wave.
->
-> **d)** CTCF, one of the 20 transcription factors in Fig. 2e: bound sites (dark) and score-matched unbound motifs (light) carry the same wave; dashed = their mean. Bound divided by unbound (grey) is flat outside the motif (shaded, masked in the test).
-
-### 2.6 Suite-Level Coverage Audit (M2)
-- **Shape-of-the-data panorama:** Fig. 2a. All 66 development-set arms across the four systems, with the 13 locked-test confirmations, the validation retirements and the flat controls placed on it.
-- **Inner mechanism exposed:**
-  - Kirchhoff rank-12 eigen-collapse (1d);
-  - per-dinucleotide complex weights (1e);
-  - Fisher gain (1f) and real-data rescues (1g);
-  - squaring-loss ceiling (1b) and red-noise baseline decomposition (1c);
-  - null calibration (1h) and the dyad-shift palindrome diagnostic (1i);
-  - broken ON/sideband spectra (4d);
-  - helical-turn fold (4a);
-  - bound/unbound self-periodicity cancellation (2e).
-- **Remaining verified biology not drawn (optional ED figure if Neon wants it in M3/M5):**
-  - UV CPD 0 h vs 24 h NER damping (NHF1, development set only, single sample per time point);
-  - TOP2 CC-seq linker enrichment (core 0.929 < edge 1.122) vs SPO11 broadband hill.
-  - Both appear only as points in the Fig. 2a panorama. I judged them too thin (one sample per time point; development set only) to merit main-figure curves.
-- **Added 2026-12-11:** Fig. 5 is the breadth panorama for Tracks 5–6 (all 278 samples, 5a–b; phylum forest, 5c), and 5e is the full worm control set.
-
-### 2.7 Steer Compliance Map
-| Steer | Where honoured |
-|---|---|
-| 26 (Track 3 = 3/20, no negative boundary) | Fig. 2d–e text + legend; process diagram Track 3 label & comb |
-| 30a (null per-replicate N 454–694; 240 in-window) | Fig. 1h legend |
-| 30c (SHL window chosen on development set; bootstrap P) | Fig. 3c annotation + legend |
-| 30d (circular CI width) | Fig. 2b CIs; Fig. 4d arc inset (48.6°) |
-| 30f (k-mer amplitude at f0; SBS3 p = 0.035 at k = 7) | SBS3 in Fig. 4b + legend; *(M5)* fixed-f0 amplitude now shown as the 7/3-mer ratio column in Fig. 4b (per-k values in Table S1B) |
-| 30j (A_rot raw units) | Fig. 3b annotation + legend |
-| 30k (never merge map-free & physical amplitudes) | Fig. 2c physical only, stated in legend; Fig. 3f uses R on separate axes |
-| 42a (naked CPD not null) | Fig. 3d curve + annotation + legend; script asserts P < 0.05 & R > 2 |
-| 42b (P ≤ 0.001 (1,000 draws)) | every permutation-floor P on Figs 3–4 |
-| 42c (four separate tallies; never 11/11) | Fig. 2d badges; process diagram ledger caption |
-| 42d (all three donor amplitudes; D = 3) | Fig. 4c curves, inset, legend |
-| 42e (WW/SS beside rank-12; dev & test z; A1-only) | Fig. 4d text block + legend |
-
-### 2.8 Discrepancies & Data Gaps Found While Building (for Neon)
-1. **Fisher-gain range.**
-   - Section 1 says 1.85–2.27×.
-   - Recomputed from the frozen templates it is **1.85–2.28×**: M = 6 gives 2.284, which rounds to 2.28.
-   - The figure shows 2.28×. Please carry 2.28× into the prose.
-2. **[RESOLVED at M5]** **Steer 30(f) "amplitude at f0" cannot be drawn from committed artefacts.** The builder's development-set-only v06 rerun (`88be6b0`) adds `approx_rel_amp_f0`; every other field is byte-identical to the previous JSON (verified). Fig. 4b now shows it.
-   - `results/sandbox_v06_kmer_mask_robustness.json` stores only the ON-band-maximum relative amplitude (`approx_rel_amp`), not the amplitude at f0.
-   - Fig. 4b therefore shows R and phase only, and its legend says the amplitude is not shown.
-   - Fixing this needs a builder-side rerun of v06 that emits f0 amplitude. Until then the prose should not claim f0 amplitude stability.
-3. **SBS3 at k = 7** is R = 1.17 (the brief rounded it to 1.2). The figure uses 1.17.
-4. **Germline arms:** two of the 17 damage-system arms (AC = 1 classes) have no events after filtering and are not drawn (Fig. 2a legend). So the panorama has 66 drawn arms, not 68.
-5. **Plasma donors IH01/BH01** have no development-set estimate. Their Fig. 2c amplitude ratio uses donor IH02 as the reference, as the legend states.
-6. **Track 3 PFV positive control** shows Δφ ≈ 26° between raw bound and the unbound contrast in Fig. 2e. This is real in the JSON, not a plotting artefact.
-
-### 2.9 M5 Revisions (Claude Opus, 2026-12-10)
-- **Fig. 2 legend fixes:**
-  - (a) The development set is "11 of 22 human autosomes, 51.15% of autosomal sequence" (was "one third"); now recomputed from `splits/human_chrom_splits.tsv` and asserted.
-  - (c) The extra plasma donors are "IH01 and BH01 (rows 8–9)" (was "12–13", which are PFV and MLV); row numbers now come from the panel ordering, not typed text.
-  - (e) The PFV positive control is described as sharing the two statistical functions, not "the same pipeline" (Steer 26).
-- **Fig. 1g:** replaced the three-arm rescue slope chart with the 14-arm held-out head-to-head (see §2.1).
-- **Fig. 4b:** added the fixed-f0 amplitude-ratio column; the legend no longer says the amplitude is not shown.
-- **ED Fig. 1:** the Mode C node is now parsed from `manuscript/MANUSCRIPT_CHECKLIST.md`, with contiguous ticked stages asserted. Pass/steer tallies are unchanged: the audit log has not changed since M2.
-- All five figures were re-rendered, re-inspected and re-scanned for code tokens (none on the main figures).
-
-### 2.10 Visual Audit Sign-Off (Claude Opus, 2026-12-10)
-- Every PNG was inspected at full resolution after its final render (several crop passes per figure).
-- I checked for:
-  - clipped or overlapping labels;
-  - legible tick and legend fonts;
-  - honest scales: log scales are labelled, the selectivity threshold is drawn, and spectra are not bridged across the gaps;
-  - legend–canvas parity.
-- Every headline number on a canvas matches its committed JSON through the in-script asserts.
-- Signed off: Fig. 1, Fig. 2, Fig. 3, Fig. 4, ED Fig. 1.
-
-
-### 2.11 M6 / Pass 14 Revisions (Claude Opus, 2026-12-10)
-- **Fig. 1:** (f) legend scopes the 1.85–2.28× Fisher gain to the mouse chemical-map template (smaller on MNase and yeast; Table 2), matching M5-2. (g) legend adds the M5-6 clause: 13 physical-overlay confirmations predicted blindly plus the sequence-level germline arm (computed as `len(H2H) - 1`).
-- **Figs 2b and 4a:** signature labels now read "SBS17a (proposed oxidative)" and "SBS17b (proposed 5-FU/ROS)", following COSMIC (SBS17a: reactive oxygen species only; SBS17b: ROS and 5-FU; cause unknown in most tumours). One legend sentence in each figure says so (`manuscript/refcheck_opus.md` R3).
-- **ED Fig. 1:** parses 14 audit passes (Pass 14 verdict phrase asserted); the closing comb mark now reads "Steers 26, 30, 42 closed (Pass 14)" and is asserted against the audit log; the Mode C node reads M1–M5 from the checklist. Tallies: 14 passes, 42 steers (29 blocking, 13 wording).
-- **ED Fig. 2:** new (§2.5a).
-- Re-rendered and inspected: Fig. 1, Fig. 2, Fig. 4, ED Fig. 1, ED Fig. 2. Fig. 3 unchanged. ED Fig. 2 renders byte-identically on repeat runs.
-- Signed off additionally: ED Fig. 2.
-
-### 2.12 §2.3 Standardisation and ED Figs 3–4 (Claude Opus, 2026-12-10, on `5ca17db`)
-- **Legend format (MANUSCRIPT_PROTOCOL §2.3 item 4), all eight figures:**
-  - line 1 is bold "Fig. N | …" or "Extended Data Fig. N | …";
-  - an optional overview of at most a few sentences, with no "How to read this figure" banners;
-  - each panel on its own line opening with a bold `a)`, set with a hanging indent;
-  - implemented once in `figstyle_phase.legend_block`, which recognises a leading `a)` label; `legend_height` uses the same layout, so canvas heights stay exact.
-- **ED Fig. 1:** gained on-canvas zone letters a–d (arms; spine and steers; closure comb; data-tier lanes). Its legend keeps repository stage names on purpose.
-- **Process-free figure text (§2.3 item 3), applied to Figs 1–4 and ED Figs 2–4 because their legends sit inside Results:**
-  - "locked test set" became "test set" (or "held-out test chromosomes"), and "validation holdout" became "validation set";
-  - "pre-registered" became "prespecified";
-  - "retired" became "set aside", "did not replicate" or "not carried forward";
-  - "survived two sealed replications" became "replicated on two disjoint sets of held-out chromosomes";
-  - the internal-auditor reference in Fig. 1h became "a separate high-N pooled check confirmed calibration".
-  - Process vocabulary now lives only in ED Fig. 1, Methods 4.1 and Extended Data Note 1. A canvas scan (Text artists matched against `DEV|VAULT|VAL_|A1|A2|R_nb|p_FWER|locked|holdout|pre-regist|retire|sealed|unseal|single-shot|how to read`) finds zero hits on Figs 1–4 and ED Figs 2–4.
-- **The §2.0 terminology bullet is superseded:** display terms are now *development set*, *validation set* and *test set*.
-- **No number changed on any canvas.** Every edit was to wording; all fail-loud asserts still pass.
-- **PDF:** ED Figs 3 and 4 were added to `ED_FIGS` in `scripts/build_manuscript_pdf.py` and placed in the Extended Data section before Extended Data Note 1.
-- **Re-rendered and inspected:** all eight figures. Main-figure legends were checked for one-line-per-panel layout, clipping and overlap.
-
-### 2.13 §2.4 House-Style Upgrade (Claude Opus, 2026-12-10, on `eea7df5`)
-- **Legend geometry (`scripts/figstyle_phase.py`):**
-  - A light-grey `#BDBDBD` 0.45-pt hairline sits 2 mm above every legend title. It spans the legend measure, with 5 mm left and right margins on the 180-mm canvas.
-  - The legend type is 7 pt sans with `line_h` 1.25. Gaps are 0.25 × lh after the title and 0.30 × lh between paragraphs.
-  - Each legend has one hanging indent, sized as measured_width(widest label + two spaces), so every panel's text shares a single gutter.
-  - The script asserts exactly one space after each `a)` label.
-- **Line wrapping:** the greedy `_wrap_px` was replaced by a balanced dynamic-programming wrapper, measured with the renderer.
-  - It keeps the line count minimal and minimises raggedness.
-  - It penalises a final line shorter than 25 % of the measure, or made of at most two words under 14 characters.
-  - It keeps relations, operators and number–unit pairs together (`P ≤ 0.05`, `M = 5`, `10.3 bp`).
-- **Wording:**
-  - British spelling: "leukaemia" (ED Fig. 3) and "artefact" (ED Fig. 4 track title, script docstrings).
-  - ED Fig. 4 track label "validation holdout" became "validation set".
-  - ED Fig. 1 now says "prespecified tests", "a single look" and "held-out data & prespecification".
-  - The ED Fig. 2 title was shortened to one concise headline.
-  - The Fig. 1f legend now cites Table 1, after the main tables were renumbered into citation order.
-- **Verbatim legends** in §2.1–2.5c were regenerated from the scripts' `LEG_TITLE` / `LEG`.
-- **No canvas number changed.** All fail-loud asserts pass. All eight figures were re-rendered, and every legend crop was inspected at full resolution.
-
-### 2.14 Tier upgrade, Fig. 5 and renumbering (Claude Opus, 2026-12-11)
-- **Numbering:** governance left the Extended Data and became the repository process diagram (§2.5). Old ED Figs 2, 3 and 4 are now ED Figs 1, 2 and 3. §§2.8–2.13 are dated logs and keep the old numbers.
-- **Fig. 1:** c, the 0.621 bar is now "first-order Markov, phase-marginalised" (dinucleotide composition is 0.597); b, equal-covariance mean-shift bound; i, unshifted mouse (837,983 dyads) and yeast (3,644 dyads) controls beside HeLa 0/−1/−2 bp.
-- **Fig. 2, Fig. 4, ED Fig. 2:** over-precise phases removed; germline described as a map-free replication of Pich et al. (2018) with an underpowered HeLa overlay.
-- **Fig. 3:** unchanged.
-- **PDF:** `scripts/build_manuscript_pdf.py` now applies the process-token gate to the whole paper, requires `m{...}` body columns and the exact model versions, and embeds Figs 1–5 and ED Figs 1–3. A rotated Results table waits for the next subsection, which removed a two-line page before Table 2. 43 pages, byte-identical on rebuild; each lint safeguard was broken on purpose and was caught.
-- **Visual audit:** all nine figure PNGs inspected. PDF pages were checked by decoding their text and figure placement; they have **not** been seen as images, because no PDF rasteriser is installed.
-- **For Neon:** superseded by §2.15.
-
-### 2.15 Sync to Pass 15 closure (Claude Opus, 2026-12-11, on `94da82d`)
-- **Fig. 5:** reads the 278-person summary. Panel a adds the 16 repeat pairs (per-library SD 0.0101 against 0.0112 for the null). Panel b leads with dispersion in place of the R scatter. PATC < 275 comes first in e and f.
-- **Fig. 4, ED Fig. 2:** the Fig. 5 pointers now say 278 people.
-- **Process diagram:** 15 passes, 49 steers; Tracks 5–6 result dots; Steers 43–49 shown as closed with Pass 16 waived (updated on `a102fb6`), as `AUDIT_STATE.md` records. The script stops when that status changes.
-- **PDF:** 46 pages, byte-identical on rebuild. Supplementary tables S2–S7 each open on a new page (S7's title had stranded), and supplementary rows are slightly tighter so Table S1 keeps its last rows. Pages checked by decoded text only; no rasteriser is installed.
-- **For Neon (all three fixed in `98ab5c2`):**
-  - The Abstract, §2.6 and Table S6 Part B say no control arm is significantly minor-groove-out. Worm naked Rep 2 (PATC < 100, 3-mer) is: +0.011, 95% interval +0.001 to +0.022, and Table S6 itself marks it with an asterisk. Pass 15 (Steer 46c) suggested that wording, so it needs an O.J.R./Pass 16 decision.
-  - Table S6 Part D and §2.6 keep some rounded values from the 294-library set. For 278 people: short length r = −0.45 (not −0.44), short fraction r = +0.54 (not +0.53), Cristiano GC r = +0.03 (not +0.02).
-  - "Biological SD below 0.01" was derived within Cristiano only (0.0136 total). The 278-person SD also contains the cohort shift.
-
-### 2.16 Caption cut, v2 sync and first full visual page audit (Claude Opus, 2026-12-11, on `d91cc44`)
-- **Captions:** Figs 1–5 and ED Figs 1–3 cut from 3,599 to about 1,950 words (46% shorter). Table pointers follow the S1–S8 renumbering.
-- **Fig. 1:** g plots phase standard error (rank-12 tighter in 14/14) instead of R; h separates the high-N map-free check from the one noisy 4-mer overlay.
-- **Fig. 3:** title no longer says chromatin rather than sequence "sets" the phase, or that docking was found blind.
-- **Fig. 4d, ED Fig. 2f:** signed germline projection +1.6% (+0.4% to +2.8%), from `A_rot_dev_dir / 5.7297`.
-- **Fig. 5:** v2 wording; post-hoc rows in f (equal depth and read-weighted, all four pairings, with the no-UV controls beside them), and read-weighted values as open diamonds in c.
-- **Process diagram (repository only):** Pass 16 waiver and the unaudited post-hoc check (`ecc346b`).
-- **PDF:** 42 pages, seen as images for the first time. Faults found and fixed: text pages after a figure ran past the foot and lost their page number; Table S2 Part C repeated an empty header; the link in reference 2 stopped at a bracket; wrapped rows sat on their rules; Table S1 split across pages. Sentence spacing is now even, and References follow on without a page break.
-- **For Neon (draft text, not changed here):**
-  - The 36 control tests (10 below zero) are worm-only and outside PATCs. §2.7, Table 2, Supplementary Note 1 and Table S7 Part B call them the full cross-phylum matrix, or say they include inside PATCs. Adding the three fly naked-DNA tests, all below zero, gives 13 of 39.
-  - "Both approaches strengthened the signal" holds for the 6-mer primary. At 4-mer, equal depth lowers fly Rep 1 (+0.175 to +0.170) and worm Rep 2 − Naked 2 (+0.086 to +0.074); all stay positive.
-  - Table 2's "No-UV − Naked null at equal depth" holds at 6-mer, PATC < 275. At 4-mer, No-UV 2 − Naked 2 is −0.022 (−0.038 to −0.004).
-
-### 2.17 Round-3 wording sync (Claude Opus, 2026-12-11, on `48a781e`)
-- **Fig. 5:** "people" is now "samples" throughout (unique FinaleDB base sample IDs) and the repeats are "16 repeat-library pairs". Panel f's legend states the no-UV exceptions, with values asserted from `track5_posthoc_equal_depth.json`.
-- **Fig. 4d, ED Fig. 2f:** the germline projection is described as "at 180°", the phase fixed in `audit3_vault_runner.py`.
-
-### 2.18 Round-4 field-native wording (Claude Opus, 2026-12-11, on `7ed8c8c`)
-- **Template name:** captions and canvas labels say "16-dinucleotide template" (shortened on crowded canvases to "16-dinucl." in Figs 4b and 5b, and "16-dn." in Fig. 4e, defined in its legend). "Rank-12" remains only in the Fig. 1d title, whose legend now gives the rank as 1 exact zero + 3 near-zero (~10⁻⁵) modes, checked against `sandbox_v02_single_window_theory.json`.
-- **Fig. 1b:** "equal-covariance reference curves" (title and legend).
-- **"Physical overlay" → "map-based overlay"** in Figs 1h, 2c, 2d tallies, 3f, 4b and ED Fig. 1.
-- **Fig. 2e, ED Fig. 3d:** "20 transcription factors" (count read from `sandbox_v04_pioneer_tfs.json`, excluding the PFV control).
-- **Fig. 3f, ED Fig. 3a:** naked (6-4) photoproducts reflect "intrinsic naked-DNA photochemistry"; Fig. 3f adds the exploratory development-set paired contrast (+0.071, P ≤ 0.001, asserted from `sandbox_v05_track4_atlas.json`).
-
+## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus 5.5)
+*(To be completed by Claude Opus 5.5 in Mode C Stage `M2`.)*
