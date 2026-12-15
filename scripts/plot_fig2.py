@@ -76,7 +76,13 @@ A1M = np.array([[np.nan if v is None else v for v in P["arms"][k]["a1_rank12_146
 A2M = np.array([P["arms"][k]["a2_hela_centered_147"] for k in ORDER])
 MASKED = np.isnan(A1M).all(axis=0)
 assert np.isnan(A1M).any(axis=0).sum() == MASKED.sum() == 10  # the central +/-5 bp around the mutation
-A1Z = A1M / np.nanstd(A1M, axis=1, keepdims=True)
+# 3-bp running mean, as for the dyad strips (display only); masked columns stay masked and their neighbours
+# average over the unmasked cells in the window
+with np.errstate(invalid="ignore"):
+    A1S = np.array([np.nanmean(np.stack([np.pad(r, 1, mode="edge")[j:j + len(r)] for j in range(3)]), axis=0)
+                    for r in A1M])
+A1S[:, MASKED] = np.nan
+A1Z = A1S / np.nanstd(A1S, axis=1, keepdims=True)
 A2D = np.array([r - np.polyval(np.polyfit(T147, r, 2), T147) for r in A2M])
 A2D = np.array([np.convolve(np.pad(r, 1, mode="edge"), np.ones(3) / 3, mode="valid") for r in A2D])
 A2Z = A2D / A2D.std(axis=1, keepdims=True)
@@ -219,7 +225,7 @@ LEG = [
     f"a) All {len(ORDER)} signatures on development chromosomes, in hierarchically clustered order. "
     "Each pair of strips is one signature: left, template score of the sequence around each "
     "mutation minus matched local twins (central 10 bp masked); right, mutation rate around mapped HeLa dyads "
-    "(trend removed, 3 bp mean; same central band hidden). Strips are scaled to their own spread, so stripes "
+    "(trend removed; same central band hidden). Strips are 3 bp means scaled to their own spread, so stripes "
     "show phase, not strength; needles and label colours give each route's phase. Far left, 10.3 bp power over "
     f"neighbouring periods on held-out test chromosomes (filled, periodic): {N_TEST_PASS} of "
     f"{len(TESTED)} tested signatures pass; both APOBEC signatures stay flat.",
