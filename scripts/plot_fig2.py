@@ -273,7 +273,7 @@ L(2, 5, "a", f"{len(ORDER)} cancer mutational signatures, development chromosome
 n = len(ORDER)
 MY, MH = 14.0, 46.0
 # left: mechanism tags and names are the row labels of the held-out test lollipops
-SX0, SW = 36.0, 22.0
+SX0, SW = 36.0, 17.0
 lab = A(0, MY, SX0, MH, data=True)
 rh = MH / n
 for i, k in enumerate(ORDER):
@@ -305,11 +305,11 @@ axs.set_xlabel("10.3 bp power /\nneighbouring periods", labelpad=1.5)
 FT(SX0 + SW / 2, MY - 1.6, "held-out test, map-free", fontsize=SMALL, color=MAPFREE, ha="center", va="bottom")
 axs.text(GATE_R * 1.25, n - 0.5, "periodic", fontsize=SMALL - 1.6, color="#777777", ha="left", va="center")
 # right: one pair of vertical strips per signature (left, map-free; right, around mapped dyads), clustered
-CX, CY, CW, CH = 60.0, 11.0, 120.0, 63.0
+CX, CY, CW, CH = 54.0, 11.0, 126.0, 63.0
 cv = A(CX, CY, CW, CH, data=True)
-PX0, PX1, ST, SH = 73.0 - CX, 177.0 - CX, 16.8 - CY, 36.0  # strip block, mm inside cv (ST from the top)
+PX0, PX1, ST, SH = 68.0 - CX, 177.0 - CX, 16.8 - CY, 36.0  # strip block, mm inside cv (ST from the top)
 pitch = (PX1 - PX0) / n
-WS, GIN = 2.3, 0.15
+WS, GIN = 1.72, 0.15  # gap between pairs: pitch - 2 WS - GIN = 2.15 mm
 YB = CH - ST - SH
 ypos = lambda p_: YB + (p_ + 73.5) / 147.0 * SH  # noqa: E731
 ypos1 = lambda p_: YB + (p_ + 73.0) / 146.0 * SH  # noqa: E731  (146 steps drawn over the same box)
@@ -332,7 +332,7 @@ for i, k in enumerate(ORDER):
     for xs, ph, r, nm in ((x1, a["a1_phi_deg"], a["a1_r_nb"], "Corduroy"), (x2, a["a2_phi_deg"], a["a2_r_nb"], "HeLa map")):
         cv.text(xs + WS / 2, YB - 0.8, nm, rotation=90, ha="center", va="top", fontsize=SMALL - 1.4,
                 color=sel_color(ph, r))
-        xc, yc, ln = xs + WS / 2, YB + SH + 2.0, 1.0
+        xc, yc, ln = xs + WS / 2, YB + SH + 1.9, 0.86
         cv.add_patch(plt.Circle((xc, yc), ln, fc="none", ec="#D0D0D0", lw=0.3))
         cv.plot([xc, xc + ln * math.cos(math.radians(ph))], [yc, yc + ln * math.sin(math.radians(ph))],
                 color=sel_color(ph, r), lw=0.9, solid_capstyle="round")
