@@ -206,7 +206,7 @@ LEG = [
     "chromatin from DNA sequence preference.",
     f"a) All {len(ORDER)} signatures on development chromosomes, in one clustered row order. Left, template score of "
     "the sequence around each mutation minus matched local twins (central 10 bp masked); right, mutation rate "
-    "around mapped HeLa dyads (trend removed, 3 bp mean). Rows are scaled to their own spread, so stripes show phase, "
+    "around mapped HeLa dyads (trend removed, 3 bp mean; the same central band is hidden to match). Rows are scaled to their own spread, so stripes show phase, "
     "not strength; needles give the phase by each route. Far right, 10.3 bp power over neighbouring periods on "
     f"frozen held-out test chromosomes (filled, periodic): {N_TEST_PASS} of {len(TESTED)} tested signatures pass "
     "and both APOBEC signatures stay flat.",
@@ -271,6 +271,9 @@ for ax, xl in ((ax1, "position relative to the mutation (bp)"), (ax2, "position 
         ax.spines[sp].set_visible(True)
         ax.spines[sp].set_linewidth(0.5)
     ax.tick_params(length=2.2, pad=1.5)
+# the same central columns hidden on the dyad panel (display only: those rates are measured, not masked)
+_mi = np.flatnonzero(MASKED)
+ax2.add_patch(Rectangle((-73 + _mi[0], 0), _mi[-1] + 1 - _mi[0], n, fc=MONO.get_bad(), ec="none", zorder=1))
 ax1.text(0, n / 2, "masked", rotation=90, ha="center", va="center", fontsize=SMALL - 1.4, color=MAPFREE)
 FT(MX1, MY - 1.6, "map-free: sequence template score", fontsize=SMALL, color=MAPFREE, ha="left",
    va="bottom")
