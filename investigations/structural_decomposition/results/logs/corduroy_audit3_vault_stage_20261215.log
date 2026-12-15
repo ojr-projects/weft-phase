@@ -1,0 +1,75 @@
+[stage_corduroy_final_assets] Authorized split=VAULT_FINAL (5 chroms)
+  Provenance: {"split": "VAULT_FINAL", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "e1c42cb6deb4066b730f313823b82284c8ec0a1e9bba9e843e9092ed7c3ecfc8", "head_sha": "a634cbbb9cf4a26ee6a784a353d0010276d8a20e", "authorized_commit": "46144804a76ccfa39f5508467ed5365fc3bacc3c", "caller_relpath": "investigations/stage_corduroy_final_assets.py", "caller_sha256": "846256f192570969f1db09ef8f1ac17071c8259366f695788258f106c7d3a31a"}
+  [Masks VAULT_FINAL] Staged -> /home/oliver/data/weft_phase_ext/corduroy_vault_cache/hg38_vault_masks.npz
+  [SBS17b VAULT_FINAL] Staged 110,229 thinned muts across 3484 donors -> track1_sbs17b_vault_win147.npz
+  [PFV PFV_Cellular_WT_hg38 VAULT_FINAL] Staged 17,756 thinned sites -> track2_PFV_Cellular_WT_hg38_vault.npz
+  [PFV PFV_InVitro_NakedDNA_hg38 VAULT_FINAL] Staged 262,162 thinned sites -> track2_PFV_InVitro_NakedDNA_hg38_vault.npz
+  [UV UV_CPD_Cellular_GSE119249 VAULT_FINAL] Staged 503,489 thinned sites -> track4_UV_CPD_Cellular_GSE119249_vault.npz
+  [UV UV_CPD_NakedDNA_GSE119249 VAULT_FINAL] Staged 481,972 thinned sites -> track4_UV_CPD_NakedDNA_GSE119249_vault.npz
+  [MNase VAULT_FINAL] Staged 440,414 thinned hg38 dyads -> /home/oliver/code/weft-phase/data/staged/human_gse36979_mnase_vault_dyads.tsv.gz
+  [PRO-seq VAULT_FINAL] PROseq_NHS_All: 762,101 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] PROseq_NHS_Paused: 40,603 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] PROseq_NHS_Elongating: 391,480 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] PROseq_HS30_All: 739,841 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] PROseq_HS30_Paused: 57,508 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] PROseq_HS30_Elongating: 359,500 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] DLD1_Parental_0h__ge2__el: 198,362 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] DLD1_Parental_0h__ge2__pa: 39,361 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] DLD1_NELFC_0h__ge2__el: 601,505 1-bp hg38 sites
+  [PRO-seq VAULT_FINAL] DLD1_NELFC_0h__ge2__pa: 66,743 1-bp hg38 sites
+{
+  "split": "VAULT_FINAL",
+  "dev_scratch_dir": null,
+  "provenance": {
+    "split": "VAULT_FINAL",
+    "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json",
+    "lock_sha256": "e1c42cb6deb4066b730f313823b82284c8ec0a1e9bba9e843e9092ed7c3ecfc8",
+    "head_sha": "a634cbbb9cf4a26ee6a784a353d0010276d8a20e",
+    "authorized_commit": "46144804a76ccfa39f5508467ed5365fc3bacc3c",
+    "caller_relpath": "investigations/stage_corduroy_final_assets.py",
+    "caller_sha256": "846256f192570969f1db09ef8f1ac17071c8259366f695788258f106c7d3a31a"
+  },
+  "assets": {
+    "hg38_masks": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/hg38_vault_masks.npz",
+      "sha256": "69c4d02ff003be3870e8f5316d2eb872000aeab7e525abdc360f758fe8e3b9d7"
+    },
+    "sbs17b_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/track1_sbs17b_vault_win147.npz",
+      "sha256": "678b6283058554a7fcca7562e47669bd1722dc1e7fad670d81db7b7353148d85"
+    },
+    "pfv_wt_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/track2_PFV_Cellular_WT_hg38_vault.npz",
+      "sha256": "c8d898f1b39726dfe7752a61f7611e8fb392013961ebc0dda1670fef823374c1"
+    },
+    "pfv_naked_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/track2_PFV_InVitro_NakedDNA_hg38_vault.npz",
+      "sha256": "e79f3e7997c0dd4dcffcbbca69c668b413591171eebd94e35ac07aa498126f74"
+    },
+    "uv_cell_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/track4_UV_CPD_Cellular_GSE119249_vault.npz",
+      "sha256": "95822e15f49bb4c8cdf8af6994547e885b514b4aa761940b34b17fe1cbef856d"
+    },
+    "uv_naked_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/track4_UV_CPD_NakedDNA_GSE119249_vault.npz",
+      "sha256": "ec2e484a95024cc8c09abcbc2d296d040ab88ff628e97e183655f1c65d3eb8c0"
+    },
+    "gse296340_chem_tsv": {
+      "path": "/home/oliver/code/weft-phase/data/staged/human_gse296340_interphase_vault_dyads_shiftm1.tsv.gz",
+      "sha256": "23e5fbb23b60d2199eafbafb5728e205be18d1841aae13518e3b65686d84e22b"
+    },
+    "gse36979_mnase_tsv": {
+      "path": "/home/oliver/code/weft-phase/data/staged/human_gse36979_mnase_vault_dyads.tsv.gz",
+      "sha256": "68056d82f349cc9c0495621f6cc1e4c245885da118663b05c7d487661c212363"
+    },
+    "proseq_gse89230_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/proseq_gse89230_vault.npz",
+      "sha256": "d38587a7ddfa046f6417686e904d9f15eeaa09c60791e04904c9dd4be4585a30"
+    },
+    "proseq_gse144786_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/corduroy_vault_cache/proseq_gse144786_vault.npz",
+      "sha256": "47dcedcd135768c9439a72c42bdf85b6bb208e8e7e959d5b477950f62eb15283"
+    }
+  },
+  "elapsed_sec": 393.5346784591675
+}

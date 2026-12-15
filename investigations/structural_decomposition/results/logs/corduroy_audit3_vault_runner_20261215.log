@@ -1,0 +1,26 @@
+[corduroy_final_runner] mode=VAULT_FINAL split=VAULT_FINAL (5 chroms)
+  Provenance: {"split": "VAULT_FINAL", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "e1c42cb6deb4066b730f313823b82284c8ec0a1e9bba9e843e9092ed7c3ecfc8", "head_sha": "a634cbbb9cf4a26ee6a784a353d0010276d8a20e", "authorized_commit": "46144804a76ccfa39f5508467ed5365fc3bacc3c", "caller_relpath": "investigations/corduroy_final_runner.py", "caller_sha256": "a5f23843dc2d4e8f8ce8feda5eed8b449a6c69fdf7f4e8844af6ed8ac5196d32"}
+
+=== Endpoint 1: PFV_WT - PFV_Naked (mr=6) ===
+  EP1 diff=+0.30136 CI95=[0.2557993493389408, 0.3486916370043929] P=0.0010 PASS=True
+
+=== Endpoint 2: UV_CPD_Cell - UV_CPD_Naked (mr=1) ===
+  EP2 diff=+0.00990 CI95=[0.007507530856088541, 0.011921580818071969] P=0.0010 PASS=True
+
+=== Endpoint 3 + 3b: SBS17b Donor Heterogeneity & Confound Attribution ===
+  EP3 I2=50.7% p_het=0.0010 tau2_dl=0.02642 PASS=True | EP3b A1=0.3723 A2=0.6280 B_dR2=-0.0069 (P_add=0.4525) PASS=True
+
+=== Endpoint 4: GSE296340 Chem - GSE36979 MNase Compartment Contrast (mr=1) ===
+  EP4 block_gc diff=+0.1177 CI95=[0.1012334236506569, 0.13402499916360808] P_shift=0.0010 PASS=True
+
+=== Endpoint 5: PRO-seq Elongating (mr=20 vs 7-mer TxCtrl) & Non-Gating Descriptive Dyad Companion ===
+  EP5a K562_NHS: diff_7merCtrl=+0.00681 CI95=[0.004026816176942763, 0.009804726734707862] P=0.0010 | oracle=-0.00015 (P=0.262) | Paused_p=0.032 PASS=True
+  EP5a K562_HS30: diff_7merCtrl=+0.00397 CI95=[0.0022387201916283126, 0.006019178520457995] P=0.0010 | oracle=-0.00011 (P=0.360) | Paused_p=0.835 PASS=True
+  EP5a DLD1_Parental_0h: diff_7merCtrl=+0.00834 CI95=[0.006015135671833549, 0.011632731994002462] P=0.0010 | oracle=-0.00018 (P=0.362) | Paused_p=0.943 PASS=True
+  EP5a DLD1_NELFC_0h: diff_7merCtrl=+0.00344 CI95=[0.002129216259775356, 0.004936312531640709] P=0.0010 | oracle=-0.00004 (P=0.802) | Paused_p=0.029 PASS=True
+  EP5b(desc,non-gating) K562_NHS: R_nb=3.19 max_on=0.02892 P*=10.44 p_emp_mon=0.048 20p7_pass=0/20 | prox-dist=+0.00164 (P=0.602)
+  EP5b(desc,non-gating) K562_HS30: R_nb=0.90 max_on=0.00812 P*=10.50 p_emp_mon=0.048 20p7_pass=1/20 | prox-dist=+0.00333 (P=0.116)
+  EP5b(desc,non-gating) DLD1_Parental_0h: R_nb=12.02 max_on=0.10503 P*=10.29 p_emp_mon=0.048 20p7_pass=0/20 | prox-dist=+0.00570 (P=0.068)
+  EP5b(desc,non-gating) DLD1_NELFC_0h: R_nb=1.78 max_on=0.01370 P*=10.39 p_emp_mon=0.048 20p7_pass=1/20 | prox-dist=+0.00072 (P=0.708)
+
+[COMPLETE] Wrote /home/oliver/code/weft-phase/investigations/structural_decomposition/results/corduroy_endpoints_vault_final.json in 122.0s (VmHWM=6.85 GB)

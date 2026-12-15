@@ -1,9 +1,9 @@
 {
   "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
-  "mode": "VAULT_FINAL_AUTHORIZED",
+  "mode": "DEV_ONLY",
   "val_dev_sealed": true,
-  "vault_final_sealed": false,
+  "vault_final_sealed": true,
   "authorized_val_dev_commit": null,
-  "authorized_vault_final_commit": "46144804a76ccfa39f5508467ed5365fc3bacc3c",
-  "policy_note": "O.J.R. written authorization (2026-12-15 12:21 UTC) naming 46144804a76ccfa39f5508467ed5365fc3bacc3c: single-shot AUDIT 3 (VAULT_FINAL: EP1-EP5a + non-gating descriptive 5b) per Pass 24 (d020cdd); VAL_DEV strictly sealed."
+  "authorized_vault_final_commit": null,
+  "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
 }
