@@ -1,0 +1,895 @@
+{
+  "meta": {
+    "split": "DEV",
+    "chroms": [
+      "chr1",
+      "chr11",
+      "chr13",
+      "chr15",
+      "chr17",
+      "chr19",
+      "chr22",
+      "chr3",
+      "chr5",
+      "chr7",
+      "chr9"
+    ],
+    "provenance": {
+      "mode": "DEV_ONLY"
+    },
+    "elapsed_sec": 143.3729932308197
+  },
+  "global_dev_baseline": {
+    "ref_phi_deg": -179.9706709980042,
+    "donor_summary": {
+      "n_donors": 282,
+      "n_block_clusters": 69029,
+      "n_perm_donor": 999,
+      "p_donor_perm_floor": 0.001,
+      "top10_share": 0.5457319163941533,
+      "i2_pct": 65.20529551451965,
+      "p_donor_het": 0.001
+    },
+    "k_donors_valid_dl": 180,
+    "tau2_dl_null": 0.028630428353818644,
+    "tau2_dl_benchmark": 0.028630428353818644,
+    "i2_dl_pct": 74.39836762788794,
+    "p_dl_chi2": 1.4612799973848193e-62,
+    "re_mean_c_rot": 0.9021876003380022
+  },
+  "univariate_meta_regressions": [
+    {
+      "feature": "frac_genebody",
+      "group": "compositional",
+      "description": "Fraction in protein-coding gene bodies",
+      "n_donors": 180,
+      "slope_per_1sd": -0.131562340684778,
+      "se": 0.013618922693960455,
+      "tau2_resid": 0.011365110816072659,
+      "r2_het": 0.6030408390813751,
+      "qm_wald_chi2": 93.32063254731835,
+      "p_wald": 4.447317101072358e-22,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": -0.33601774541283774,
+      "spearman_p": 3.996895412229645e-06
+    },
+    {
+      "feature": "frac_exonic",
+      "group": "compositional",
+      "description": "Fraction in exons",
+      "n_donors": 180,
+      "slope_per_1sd": -0.13162704606475842,
+      "se": 0.014932209671419965,
+      "tau2_resid": 0.011997098040633864,
+      "r2_het": 0.5809668688022362,
+      "qm_wald_chi2": 77.70377376210145,
+      "p_wald": 1.1971240718841319e-18,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": -0.26697998531050904,
+      "spearman_p": 0.000291268668733713
+    },
+    {
+      "feature": "frac_hotspot_1kb",
+      "group": "compositional",
+      "description": "Fraction in cohort DEV 1-kb hotspots (>=4 muts)",
+      "n_donors": 180,
+      "slope_per_1sd": 0.12841475365923943,
+      "se": 0.013186035468369215,
+      "tau2_resid": 0.01205292012987429,
+      "r2_het": 0.5790171218913424,
+      "qm_wald_chi2": 94.84214481310572,
+      "p_wald": 2.0618878240571228e-22,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": 0.38589996908344315,
+      "spearman_p": 8.794663854863859e-08
+    },
+    {
+      "feature": "frac_near_tss",
+      "group": "compositional",
+      "description": "Fraction near TSS bins",
+      "n_donors": 180,
+      "slope_per_1sd": -0.12816395450504814,
+      "se": 0.014441733026398767,
+      "tau2_resid": 0.012559283894828386,
+      "r2_het": 0.5613309120066565,
+      "qm_wald_chi2": 78.75772702192083,
+      "p_wald": 7.021356237705867e-19,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": -0.3103763136360481,
+      "spearman_p": 2.231988180014173e-05
+    },
+    {
+      "feature": "frac_ctcf",
+      "group": "compositional",
+      "description": "Fraction near CTCF bins",
+      "n_donors": 180,
+      "slope_per_1sd": -0.12222448221196387,
+      "se": 0.015107762935181877,
+      "tau2_resid": 0.014212472173076179,
+      "r2_het": 0.5035885597855346,
+      "qm_wald_chi2": 65.45097030906177,
+      "p_wald": 5.957789595342489e-16,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": -0.25894653018782815,
+      "spearman_p": 0.00044812351582348005
+    },
+    {
+      "feature": "mean_block_gc",
+      "group": "compositional",
+      "description": "Mean 10-kb block GC at DEV SBS17b sites",
+      "n_donors": 180,
+      "slope_per_1sd": -0.10619528040926136,
+      "se": 0.014011560583245668,
+      "tau2_resid": 0.015076380131049857,
+      "r2_het": 0.4734140913040509,
+      "qm_wald_chi2": 57.44303981064083,
+      "p_wald": 3.479101800875337e-14,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": -0.2730145992160252,
+      "spearman_p": 0.00020885985032931487
+    },
+    {
+      "feature": "mean_posterior",
+      "group": "technical",
+      "description": "Mean P(SBS17b | sample, ctx)",
+      "n_donors": 180,
+      "slope_per_1sd": 0.09344516217950297,
+      "se": 0.015128631224291696,
+      "tau2_resid": 0.017942736926694448,
+      "r2_het": 0.3732983417168714,
+      "qm_wald_chi2": 38.15174185962368,
+      "p_wald": 6.545128754798872e-10,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": 0.19312530222126195,
+      "spearman_p": 0.009390595853660033
+    },
+    {
+      "feature": "trinuc_CTT_frac",
+      "group": "compositional",
+      "description": "C[T>G]T fraction among DEV SBS17b",
+      "n_donors": 180,
+      "slope_per_1sd": -0.08735347470111125,
+      "se": 0.01581855602167003,
+      "tau2_resid": 0.02088116446106412,
+      "r2_het": 0.270665314433584,
+      "qm_wald_chi2": 30.49486364487073,
+      "p_wald": 3.347516237257282e-08,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": -0.29538616862390776,
+      "spearman_p": 5.682750029575252e-05
+    },
+    {
+      "feature": "sbs28_pos",
+      "group": "biological",
+      "description": "SBS28 co-occurrence (>0)",
+      "n_donors": 180,
+      "slope_per_1sd": -0.05079316415132378,
+      "se": 0.013975444957057092,
+      "tau2_resid": 0.021252283871713615,
+      "r2_het": 0.25770290234309234,
+      "qm_wald_chi2": 13.209283093598707,
+      "p_wald": 0.00027856590678791357,
+      "p_perm_1000": 0.002997002997002997,
+      "spearman_rho": -0.1373366842798329,
+      "spearman_p": 0.06599620360827864
+    },
+    {
+      "feature": "trinuc_TTT_frac",
+      "group": "compositional",
+      "description": "T[T>G]T fraction among DEV SBS17b",
+      "n_donors": 180,
+      "slope_per_1sd": 0.0643308164599597,
+      "se": 0.015462732555625218,
+      "tau2_resid": 0.023317208038489978,
+      "r2_het": 0.1855794908014362,
+      "qm_wald_chi2": 17.308747317585922,
+      "p_wald": 3.177209316343012e-05,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": 0.27066081351014665,
+      "spearman_p": 0.00023800874696417032
+    },
+    {
+      "feature": "accuracy",
+      "group": "technical",
+      "description": "SigProfiler reconstruction accuracy",
+      "n_donors": 180,
+      "slope_per_1sd": 0.0801654394794352,
+      "se": 0.01566960208324894,
+      "tau2_resid": 0.023622732826701902,
+      "r2_het": 0.1749081594320202,
+      "qm_wald_chi2": 26.1732961638133,
+      "p_wald": 3.1210889204370887e-07,
+      "p_perm_1000": 0.000999000999000999,
+      "spearman_rho": 0.18164385159635163,
+      "spearman_p": 0.014672373411144513
+    },
+    {
+      "feature": "sbs17b_frac",
+      "group": "technical",
+      "description": "SBS17b fraction of sample SNVs",
+      "n_donors": 180,
+      "slope_per_1sd": 0.051790319800559585,
+      "se": 0.015133958614098804,
+      "tau2_resid": 0.025235723884957834,
+      "r2_het": 0.11856981065419625,
+      "qm_wald_chi2": 11.710949319513638,
+      "p_wald": 0.0006213341398383657,
+      "p_perm_1000": 0.001998001998001998,
+      "spearman_rho": 0.1866271592744632,
+      "spearman_p": 0.012124451447699844
+    },
+    {
+      "feature": "is_upper_gi",
+      "group": "biological",
+      "description": "Upper-GI adenocarcinoma (Eso-AdenoCA + Stomach-AdenoCA)",
+      "n_donors": 180,
+      "slope_per_1sd": 0.05138935342138072,
+      "se": 0.01796620192881135,
+      "tau2_resid": 0.02683562154759923,
+      "r2_het": 0.06268878635132358,
+      "qm_wald_chi2": 8.181515429372508,
+      "p_wald": 0.00423193913674521,
+      "p_perm_1000": 0.004995004995004995,
+      "spearman_rho": 0.1291014371950831,
+      "spearman_p": 0.08412342929531742
+    },
+    {
+      "feature": "frac_on_chem_dyad",
+      "group": "compositional",
+      "description": "Fraction within +/-73 bp of HeLa GSE296340 dyads",
+      "n_donors": 180,
+      "slope_per_1sd": -0.04456208861635798,
+      "se": 0.018718141765283292,
+      "tau2_resid": 0.02695508012798819,
+      "r2_het": 0.05851635208269601,
+      "qm_wald_chi2": 5.667683781577454,
+      "p_wald": 0.017280257879564952,
+      "p_perm_1000": 0.00999000999000999,
+      "spearman_rho": -0.14738124364056446,
+      "spearman_p": 0.04834236634169289
+    },
+    {
+      "feature": "matched_frac",
+      "group": "technical",
+      "description": "1:8 twin matched fraction on DEV",
+      "n_donors": 180,
+      "slope_per_1sd": 0.025724355719020823,
+      "se": 0.018651789807992515,
+      "tau2_resid": 0.027184467312923646,
+      "r2_het": 0.05050434534285064,
+      "qm_wald_chi2": 1.9021641293934264,
+      "p_wald": 0.16783628402354972,
+      "p_perm_1000": 0.18081918081918083,
+      "spearman_rho": 0.0034651310895736204,
+      "spearman_p": 0.9631780461604846
+    },
+    {
+      "feature": "mmrd_pos",
+      "group": "biological",
+      "description": "MMRd signature co-occurrence (>0)",
+      "n_donors": 180,
+      "slope_per_1sd": -0.051065076496557955,
+      "se": 0.01833009441361448,
+      "tau2_resid": 0.027703063583935518,
+      "r2_het": 0.03239088002535728,
+      "qm_wald_chi2": 7.761015840338761,
+      "p_wald": 0.0053385926200410164,
+      "p_perm_1000": 0.014985014985014986,
+      "spearman_rho": -0.18210535615119824,
+      "spearman_p": 0.01441818733890224
+    },
+    {
+      "feature": "sbs5_40_frac",
+      "group": "biological",
+      "description": "SBS5+SBS40 clock-like fraction of SNVs",
+      "n_donors": 180,
+      "slope_per_1sd": -0.04691657258520837,
+      "se": 0.017218575933316254,
+      "tau2_resid": 0.027932280463786617,
+      "r2_het": 0.02438482168007483,
+      "qm_wald_chi2": 7.424344157191216,
+      "p_wald": 0.00643472741761982,
+      "p_perm_1000": 0.006993006993006993,
+      "spearman_rho": -0.2038828358899966,
+      "spearman_p": 0.006047138841459072
+    },
+    {
+      "feature": "is_pcawg",
+      "group": "technical",
+      "description": "PCAWG (1) vs nonPCAWG (0)",
+      "n_donors": 180,
+      "slope_per_1sd": -0.0012031141744390972,
+      "se": 0.01636546612431249,
+      "tau2_resid": 0.02820516685862195,
+      "r2_het": 0.014853480008795383,
+      "qm_wald_chi2": 0.005404517506178364,
+      "p_wald": 0.9413959710318348,
+      "p_perm_1000": 0.9330669330669331,
+      "spearman_rho": -0.006566610209751989,
+      "spearman_p": 0.9302840280488551
+    },
+    {
+      "feature": "log10_n_matched_dev",
+      "group": "technical",
+      "description": "log10 DEV matched pairs",
+      "n_donors": 180,
+      "slope_per_1sd": 0.023998606453056025,
+      "se": 0.016720032071766207,
+      "tau2_resid": 0.028416132441485758,
+      "r2_het": 0.007484900668777605,
+      "qm_wald_chi2": 2.060145222687922,
+      "p_wald": 0.1511957604051791,
+      "p_perm_1000": 0.15184815184815184,
+      "spearman_rho": 0.07530884838694413,
+      "spearman_p": 0.3150110625549597
+    },
+    {
+      "feature": "sbs18_frac",
+      "group": "biological",
+      "description": "SBS18 (ROS/8-oxoG) fraction of SNVs",
+      "n_donors": 180,
+      "slope_per_1sd": 0.033446327758751074,
+      "se": 0.017345453914262017,
+      "tau2_resid": 0.028581208342721064,
+      "r2_het": 0.0017191503560237686,
+      "qm_wald_chi2": 3.718138335037134,
+      "p_wald": 0.05382435130939631,
+      "p_perm_1000": 0.053946053946053944,
+      "spearman_rho": 0.13531831181026824,
+      "spearman_p": 0.07011339762822558
+    },
+    {
+      "feature": "log10_sbs17b_total",
+      "group": "technical",
+      "description": "log10 genome-wide SBS17b count",
+      "n_donors": 180,
+      "slope_per_1sd": 0.011913304061401269,
+      "se": 0.01684671064634784,
+      "tau2_resid": 0.028822561876127896,
+      "r2_het": 0.0,
+      "qm_wald_chi2": 0.5000739358578311,
+      "p_wald": 0.4794676372163703,
+      "p_perm_1000": 0.5014985014985015,
+      "spearman_rho": 0.03095674862059996,
+      "spearman_p": 0.679948224257301
+    },
+    {
+      "feature": "sbs17a_ratio",
+      "group": "biological",
+      "description": "SBS17a / (SBS17a + SBS17b)",
+      "n_donors": 180,
+      "slope_per_1sd": 0.01711935793581375,
+      "se": 0.017132190101137663,
+      "tau2_resid": 0.028854373309810246,
+      "r2_het": 0.0,
+      "qm_wald_chi2": 0.9985025429271742,
+      "p_wald": 0.3176731201339396,
+      "p_perm_1000": 0.3116883116883117,
+      "spearman_rho": -0.03190326445429008,
+      "spearman_p": 0.6707247705294839
+    }
+  ],
+  "nested_models": {
+    "model_A1_pure_tech_purity": {
+      "features": [
+        "intercept",
+        "is_pcawg",
+        "sbs17b_frac",
+        "mean_posterior",
+        "accuracy",
+        "log10_n_matched_dev"
+      ],
+      "k": 180,
+      "p_params": 6,
+      "df_model": 5,
+      "df_resid": 174,
+      "tau2_resid": 0.01633541613906827,
+      "r2_het": 0.4294386399954264,
+      "i2_resid_pct": 61.49330580903571,
+      "q_fe_resid": 451.86948310101786,
+      "q_re_resid": 182.16441562001847,
+      "qm_wald_chi2": 55.065811351376304,
+      "p_wald": 1.2652943952907518e-10,
+      "p_f": 3.1675651710010112e-09,
+      "delta_tau2": 0.012295012214750375,
+      "p_perm_1000": 0.000999000999000999,
+      "coefficients": [
+        {
+          "name": "intercept",
+          "beta": 0.8909414116662165,
+          "se": 0.01501989045489583,
+          "z": 59.31743739021801
+        },
+        {
+          "name": "is_pcawg",
+          "beta": 0.010889724733991829,
+          "se": 0.014111222263459339,
+          "z": 0.7717066977387567
+        },
+        {
+          "name": "sbs17b_frac",
+          "beta": 0.007114255957449078,
+          "se": 0.03486956232440317,
+          "z": 0.20402481371182069
+        },
+        {
+          "name": "mean_posterior",
+          "beta": 0.08679509249894007,
+          "se": 0.023671417994514284,
+          "z": 3.666662154293179
+        },
+        {
+          "name": "accuracy",
+          "beta": 0.05415167634855411,
+          "se": 0.017261900787407445,
+          "z": 3.137063352145886
+        },
+        {
+          "name": "log10_n_matched_dev",
+          "beta": -0.05056244450010938,
+          "se": 0.029622062277280637,
+          "z": -1.7069184456778852
+        }
+      ]
+    },
+    "model_A2_tech_plus_comp": {
+      "features": [
+        "intercept",
+        "is_pcawg",
+        "sbs17b_frac",
+        "mean_posterior",
+        "accuracy",
+        "log10_n_matched_dev",
+        "mean_block_gc",
+        "frac_genebody",
+        "frac_exonic",
+        "frac_near_tss",
+        "frac_on_chem_dyad",
+        "frac_hotspot_1kb",
+        "trinuc_CTT_frac"
+      ],
+      "k": 180,
+      "p_params": 13,
+      "df_model": 12,
+      "df_resid": 167,
+      "tau2_resid": 0.005097308925485381,
+      "r2_het": 0.8219618350626069,
+      "i2_resid_pct": 32.68307913810725,
+      "q_fe_resid": 248.08027144113862,
+      "q_re_resid": 169.471497258971,
+      "qm_wald_chi2": 215.6580798602543,
+      "p_wald": 1.8852073229323042e-39,
+      "p_f": 2.0543024497611246e-24,
+      "delta_tau2": 0.023533119428333263,
+      "delta_r2_het_above_A1": 0.3925231950671805,
+      "added_comp_qm_wald": 114.55173149038619,
+      "added_comp_df": 7,
+      "added_comp_p_wald": 1.0418237568734307e-21,
+      "added_comp_p_perm_1000": 0.000999000999000999,
+      "p_perm_1000": 0.000999000999000999,
+      "coefficients": [
+        {
+          "name": "intercept",
+          "beta": 0.8823305490819032,
+          "se": 0.012595676755545043,
+          "z": 70.05026932701107
+        },
+        {
+          "name": "is_pcawg",
+          "beta": 0.00042909417805115133,
+          "se": 0.01118888302137577,
+          "z": 0.038350045954666755
+        },
+        {
+          "name": "sbs17b_frac",
+          "beta": -0.010855372804885362,
+          "se": 0.02898599376902019,
+          "z": -0.374504075705951
+        },
+        {
+          "name": "mean_posterior",
+          "beta": 0.022255057320273733,
+          "se": 0.021483820223264935,
+          "z": 1.0358985082259076
+        },
+        {
+          "name": "accuracy",
+          "beta": 0.05032970286280458,
+          "se": 0.014722360513606373,
+          "z": 3.4185892144326977
+        },
+        {
+          "name": "log10_n_matched_dev",
+          "beta": -0.014531779445777302,
+          "se": 0.023561986416407905,
+          "z": -0.6167467881934513
+        },
+        {
+          "name": "mean_block_gc",
+          "beta": 0.012627085006896188,
+          "se": 0.02987610848337412,
+          "z": 0.4226482513250709
+        },
+        {
+          "name": "frac_genebody",
+          "beta": -0.027657806193922795,
+          "se": 0.029866471003967245,
+          "z": -0.9260486848362143
+        },
+        {
+          "name": "frac_exonic",
+          "beta": -0.047016270631979,
+          "se": 0.02624694969316515,
+          "z": -1.7913041774992353
+        },
+        {
+          "name": "frac_near_tss",
+          "beta": 0.012974212939905779,
+          "se": 0.033638675416642665,
+          "z": 0.38569333599523403
+        },
+        {
+          "name": "frac_on_chem_dyad",
+          "beta": 0.004516763226192074,
+          "se": 0.01712467869715887,
+          "z": 0.2637575458242871
+        },
+        {
+          "name": "frac_hotspot_1kb",
+          "beta": 0.07394709221483263,
+          "se": 0.019196871026032954,
+          "z": 3.852038809582701
+        },
+        {
+          "name": "trinuc_CTT_frac",
+          "beta": -0.06975417062918421,
+          "se": 0.016294156214211656,
+          "z": -4.280931747072922
+        }
+      ]
+    },
+    "model_B_tech_comp_plus_biology": {
+      "features": [
+        "intercept",
+        "is_pcawg",
+        "sbs17b_frac",
+        "mean_posterior",
+        "accuracy",
+        "log10_n_matched_dev",
+        "mean_block_gc",
+        "frac_genebody",
+        "frac_exonic",
+        "frac_near_tss",
+        "frac_on_chem_dyad",
+        "frac_hotspot_1kb",
+        "trinuc_CTT_frac",
+        "ct_Lymph-BNHL",
+        "ct_Panc-AdenoCA",
+        "ct_Stomach-AdenoCA",
+        "ct_Other_rare",
+        "sbs17a_ratio",
+        "sbs18_frac"
+      ],
+      "added_biological_features": [
+        "ct_Lymph-BNHL",
+        "ct_Panc-AdenoCA",
+        "ct_Stomach-AdenoCA",
+        "ct_Other_rare",
+        "sbs17a_ratio",
+        "sbs18_frac"
+      ],
+      "k": 180,
+      "p_params": 19,
+      "df_model": 18,
+      "df_resid": 161,
+      "tau2_resid": 0.0050593127611015445,
+      "r2_het": 0.823288960312508,
+      "i2_resid_pct": 32.16411160655765,
+      "q_fe_resid": 237.33749761809526,
+      "q_re_resid": 165.5428272528107,
+      "qm_wald_chi2": 220.56436361989086,
+      "p_wald": 7.446623969817002e-37,
+      "p_f": 6.159264948680143e-22,
+      "delta_r2_het_above_A2": 0.0013271252499010844,
+      "delta_tau2_above_A2": 3.7996164383836614e-05,
+      "added_block_qm_wald": 4.257621996299327,
+      "added_block_df": 6,
+      "added_block_p_wald": 0.6418577275033899,
+      "added_block_p_perm_1000": 0.6303696303696303,
+      "coefficients": [
+        {
+          "name": "intercept",
+          "beta": 0.8829136647443602,
+          "se": 0.012623607082931884,
+          "z": 69.94147227048356
+        },
+        {
+          "name": "is_pcawg",
+          "beta": 0.009335897046140393,
+          "se": 0.01365508944938471,
+          "z": 0.6836935840475994
+        },
+        {
+          "name": "sbs17b_frac",
+          "beta": -0.020133791678916935,
+          "se": 0.030604906376323116,
+          "z": -0.6578615674019198
+        },
+        {
+          "name": "mean_posterior",
+          "beta": 0.02242794027292873,
+          "se": 0.022188167668573882,
+          "z": 1.0108063274055048
+        },
+        {
+          "name": "accuracy",
+          "beta": 0.05086622923022628,
+          "se": 0.01760588050893672,
+          "z": 2.8891613347260114
+        },
+        {
+          "name": "log10_n_matched_dev",
+          "beta": 0.0007370598590068222,
+          "se": 0.025604732845396508,
+          "z": 0.02878607886507743
+        },
+        {
+          "name": "mean_block_gc",
+          "beta": 0.014946074945280094,
+          "se": 0.03001481891422103,
+          "z": 0.4979565256746773
+        },
+        {
+          "name": "frac_genebody",
+          "beta": -0.03612335884741015,
+          "se": 0.030426928934082036,
+          "z": -1.1872167225837698
+        },
+        {
+          "name": "frac_exonic",
+          "beta": -0.04062262858378729,
+          "se": 0.026901877809041755,
+          "z": -1.5100294809209927
+        },
+        {
+          "name": "frac_near_tss",
+          "beta": -0.001597355982678586,
+          "se": 0.03508232749563957,
+          "z": -0.045531642188709504
+        },
+        {
+          "name": "frac_on_chem_dyad",
+          "beta": 0.0034155570457333525,
+          "se": 0.017335491971988245,
+          "z": 0.1970268309230808
+        },
+        {
+          "name": "frac_hotspot_1kb",
+          "beta": 0.06743500000267433,
+          "se": 0.02087752857541887,
+          "z": 3.230027910586699
+        },
+        {
+          "name": "trinuc_CTT_frac",
+          "beta": -0.06637516717190198,
+          "se": 0.01741248653529309,
+          "z": -3.811929274854985
+        },
+        {
+          "name": "ct_Lymph-BNHL",
+          "beta": -0.005398108644930094,
+          "se": 0.017417890819147405,
+          "z": -0.3099174693985324
+        },
+        {
+          "name": "ct_Panc-AdenoCA",
+          "beta": 0.017439566952892435,
+          "se": 0.015226714028767508,
+          "z": 1.1453270167118283
+        },
+        {
+          "name": "ct_Stomach-AdenoCA",
+          "beta": 0.01801384258822341,
+          "se": 0.01581574473246212,
+          "z": 1.138981621981395
+        },
+        {
+          "name": "ct_Other_rare",
+          "beta": 0.02092110393158836,
+          "se": 0.01786475644674346,
+          "z": 1.1710825162355927
+        },
+        {
+          "name": "sbs17a_ratio",
+          "beta": -0.008682230592224033,
+          "se": 0.014431332695630884,
+          "z": -0.6016236182298393
+        },
+        {
+          "name": "sbs18_frac",
+          "beta": 0.0004901175548100989,
+          "se": 0.014333016769325784,
+          "z": 0.034195003236094985
+        }
+      ]
+    },
+    "pcawg_metastatic_vs_primary": {
+      "n_donors": 113,
+      "n_metastatic": 0,
+      "n_primary": 113,
+      "status": "SKIPPED_INSUFFICIENT_METASTATIC"
+    }
+  },
+  "tissue_breakdown": [
+    {
+      "cancer_type": "Eso-AdenoCA",
+      "n_donors": 89,
+      "n_pcawg": 78,
+      "n_nonpcawg": 11,
+      "re_mean_c_rot": 0.9462384242847136,
+      "re_se": 0.013964226676518166,
+      "within_tissue_tau2_dl": 0.007166194113319818,
+      "within_tissue_i2_pct": 50.22948840318612,
+      "within_tissue_p_q": 6.374479402953724e-08,
+      "mean_sbs17b_frac": 0.2655729688778522,
+      "mean_sbs17a_ratio": 0.3269323997370374,
+      "mean_block_gc": 0.37825284292237665,
+      "mean_frac_hotspot_1kb": 0.106594631395972,
+      "mean_frac_on_chem_dyad": 0.3424650348974717,
+      "median_n_matched": 434
+    },
+    {
+      "cancer_type": "Stomach-AdenoCA",
+      "n_donors": 61,
+      "n_pcawg": 15,
+      "n_nonpcawg": 46,
+      "re_mean_c_rot": 0.8845357132798736,
+      "re_se": 0.03841024828742139,
+      "within_tissue_tau2_dl": 0.0639363214739896,
+      "within_tissue_i2_pct": 81.50319718477438,
+      "within_tissue_p_q": 6.176242800046608e-38,
+      "mean_sbs17b_frac": 0.19490291351035638,
+      "mean_sbs17a_ratio": 0.33872635743601665,
+      "mean_block_gc": 0.38245864643222777,
+      "mean_frac_hotspot_1kb": 0.09692742170329972,
+      "mean_frac_on_chem_dyad": 0.34929262744571005,
+      "median_n_matched": 196
+    },
+    {
+      "cancer_type": "Lymph-BNHL",
+      "n_donors": 11,
+      "n_pcawg": 11,
+      "n_nonpcawg": 0,
+      "re_mean_c_rot": 0.6217631221326366,
+      "re_se": 0.07609265238113438,
+      "within_tissue_tau2_dl": 0.03508180103666808,
+      "within_tissue_i2_pct": 65.10416851676439,
+      "within_tissue_p_q": 0.0014158061472871219,
+      "mean_sbs17b_frac": 0.14485086753727547,
+      "mean_sbs17a_ratio": 0.23121373254853486,
+      "mean_block_gc": 0.3801813771682136,
+      "mean_frac_hotspot_1kb": 0.06345253021867246,
+      "mean_frac_on_chem_dyad": 0.3262441194843543,
+      "median_n_matched": 110
+    },
+    {
+      "cancer_type": "Panc-AdenoCA",
+      "n_donors": 9,
+      "n_pcawg": 7,
+      "n_nonpcawg": 2,
+      "re_mean_c_rot": 0.9683414109537476,
+      "re_se": 0.11418302525313878,
+      "within_tissue_tau2_dl": 0.07535731658263194,
+      "within_tissue_i2_pct": 69.82884397227193,
+      "within_tissue_p_q": 0.0008568610283923762,
+      "mean_sbs17b_frac": 0.16664755518783647,
+      "mean_sbs17a_ratio": 0.26854355288092824,
+      "mean_block_gc": 0.3837998147411969,
+      "mean_frac_hotspot_1kb": 0.09833362913915566,
+      "mean_frac_on_chem_dyad": 0.34903023349499923,
+      "median_n_matched": 114
+    },
+    {
+      "cancer_type": "Breast-cancer",
+      "n_donors": 4,
+      "n_pcawg": 0,
+      "n_nonpcawg": 4,
+      "re_mean_c_rot": 0.9470870753644953,
+      "re_se": 0.07305982346698817,
+      "within_tissue_tau2_dl": 0.0,
+      "within_tissue_i2_pct": 0.0,
+      "within_tissue_p_q": 0.5630783267522903,
+      "mean_sbs17b_frac": 0.23898900171596546,
+      "mean_sbs17a_ratio": 0.18973923937844744,
+      "mean_block_gc": 0.38540187893952704,
+      "mean_frac_hotspot_1kb": 0.0826330059013626,
+      "mean_frac_on_chem_dyad": 0.3486586492067896,
+      "median_n_matched": 90
+    },
+    {
+      "cancer_type": "Liver-HCC",
+      "n_donors": 2,
+      "n_pcawg": 2,
+      "n_nonpcawg": 0,
+      "re_mean_c_rot": 0.1418234717086873,
+      "re_se": 0.16178846134037664,
+      "within_tissue_tau2_dl": 0.0,
+      "within_tissue_i2_pct": 0.0,
+      "within_tissue_p_q": 0.7586120635295599,
+      "mean_sbs17b_frac": 0.054436077351734724,
+      "mean_sbs17a_ratio": 0.07961931290622098,
+      "mean_block_gc": 0.4247620710898271,
+      "mean_frac_hotspot_1kb": 0.021991816998326204,
+      "mean_frac_on_chem_dyad": 0.3838571694253301,
+      "median_n_matched": 94
+    },
+    {
+      "cancer_type": "Skin-Melanoma",
+      "n_donors": 1,
+      "n_pcawg": 1,
+      "n_nonpcawg": 0,
+      "re_mean_c_rot": 1.0599781908614865,
+      "re_se": 0.10213655770370549,
+      "within_tissue_tau2_dl": 0.0,
+      "within_tissue_i2_pct": 0.0,
+      "within_tissue_p_q": 1.0,
+      "mean_sbs17b_frac": 0.26360196359173654,
+      "mean_sbs17a_ratio": 0.15171959848609512,
+      "mean_block_gc": 0.38440263473053893,
+      "mean_frac_hotspot_1kb": 0.08742514970059881,
+      "mean_frac_on_chem_dyad": 0.3473053892215569,
+      "median_n_matched": 383
+    },
+    {
+      "cancer_type": "Bone-Osteosarc",
+      "n_donors": 1,
+      "n_pcawg": 1,
+      "n_nonpcawg": 0,
+      "re_mean_c_rot": 0.6631814898447812,
+      "re_se": 0.31188591054028436,
+      "within_tissue_tau2_dl": 0.0,
+      "within_tissue_i2_pct": 0.0,
+      "within_tissue_p_q": 1.0,
+      "mean_sbs17b_frac": 0.12052585064074238,
+      "mean_sbs17a_ratio": 0.19364375461936437,
+      "mean_block_gc": 0.40182033898305086,
+      "mean_frac_hotspot_1kb": 0.06779661016949153,
+      "mean_frac_on_chem_dyad": 0.4406779661016949,
+      "median_n_matched": 57
+    },
+    {
+      "cancer_type": "Biliary-AdenoCA",
+      "n_donors": 1,
+      "n_pcawg": 0,
+      "n_nonpcawg": 1,
+      "re_mean_c_rot": 1.2024100661319066,
+      "re_se": 0.20580041678527133,
+      "within_tissue_tau2_dl": 0.0,
+      "within_tissue_i2_pct": 0.0,
+      "within_tissue_p_q": 1.0,
+      "mean_sbs17b_frac": 0.24937485792225506,
+      "mean_sbs17a_ratio": 0.14028213166144202,
+      "mean_block_gc": 0.4134131474103586,
+      "mean_frac_hotspot_1kb": 0.11553784860557768,
+      "mean_frac_on_chem_dyad": 0.4103585657370518,
+      "median_n_matched": 111
+    },
+    {
+      "cancer_type": "Panc-Endocrine",
+      "n_donors": 1,
+      "n_pcawg": 0,
+      "n_nonpcawg": 1,
+      "re_mean_c_rot": 0.8915767368891728,
+      "re_se": 0.20269839406952253,
+      "within_tissue_tau2_dl": 0.0,
+      "within_tissue_i2_pct": 0.0,
+      "within_tissue_p_q": 1.0,
+      "mean_sbs17b_frac": 0.19397887044244977,
+      "mean_sbs17a_ratio": 0.3598951507208388,
+      "mean_block_gc": 0.3740501945525292,
+      "mean_frac_hotspot_1kb": 0.10894941634241245,
+      "mean_frac_on_chem_dyad": 0.3229571984435798,
+      "median_n_matched": 118
+    }
+  ]
+}
