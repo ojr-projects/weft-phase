@@ -62,6 +62,7 @@ VAULT_CACHE = Path("/home/oliver/data/weft_phase_ext/corduroy_vault_cache")
 # Frozen from DEV chr-wide unit_1read in pass22_proseq_independent_dev.json (1.5 * unit_1read)
 DLD1_PARENTAL_CUTOFF_GE2 = 1.4367749691009521
 DLD1_NELFC_CUTOFF_GE2 = 0.5258505195379257
+VAULT_CHEM_DYADS_SHA256 = "23e5fbb23b60d2199eafbafb5728e205be18d1841aae13518e3b65686d84e22b"
 
 
 def _sha256_file(path: Path) -> str:
@@ -73,6 +74,17 @@ def _sha256_file(path: Path) -> str:
                 break
             h.update(chunk)
     return h.hexdigest()
+
+
+def verify_vault_chem_dyads_sha256(chem_path: Path, expected_sha256: str = VAULT_CHEM_DYADS_SHA256) -> str:
+    """Verify legacy vault chemical dyad table SHA256 before reading (Steer 78c)."""
+    actual = _sha256_file(chem_path)
+    if actual != expected_sha256:
+        raise RuntimeError(
+            f"REFUSED (Steer 78c): Vault chemical dyad SHA256 mismatch for {chem_path}: "
+            f"got {actual}, expected {expected_sha256}"
+        )
+    return actual
 
 
 def _download(url: str, dst: Path) -> Path:
@@ -1148,21 +1160,40 @@ def stage_proseq_gse144786_for_split(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Unified Corduroy split asset stager (DEV, VAL_DEV, VAULT_FINAL).")
     parser.add_argument("--split", default="DEV", choices=["DEV", "VAL_DEV", "VAULT_FINAL"])
+    parser.add_argument(
+        "--dev-scratch-dir",
+        default=None,
+        help="DEV-only scratch root to run full raw->cache staging without touching committed/cached DEV files (Steer 78b).",
+    )
     args = parser.parse_args()
 
     caller = Path(__file__)
     # VERY FIRST STATEMENT: enforce hard split & vault lock + caller tracking
     lock_info = enforce_corduroy_split_lock(args.split, caller_path=caller)
+    if args.dev_scratch_dir is not None and args.split != "DEV":
+        raise PermissionError("REFUSED: --dev-scratch-dir is only permitted when --split DEV")
+
     t0 = time.time()
     chroms = split_chroms_tuple(args.split)
+    scratch_root = Path(args.dev_scratch_dir) if args.dev_scratch_dir is not None else None
+    out_cache = (scratch_root / "cache") if scratch_root is not None else None
+    out_staged = (scratch_root / "staged") if scratch_root is not None else None
+    out_proseq = out_cache
+    if out_cache is not None:
+        out_cache.mkdir(parents=True, exist_ok=True)
+    if out_staged is not None:
+        out_staged.mkdir(parents=True, exist_ok=True)
+
     print(f"[stage_corduroy_final_assets] Authorized split={args.split} ({len(chroms)} chroms)", flush=True)
+    if scratch_root is not None:
+        print(f"  [DEV raw scratch mode] root={scratch_root}", flush=True)
     if "_provenance" in lock_info:
         print(f"  Provenance: {json.dumps(lock_info['_provenance'])}", flush=True)
 
     import corduroy
 
     hg38_seqs = load_hg38_seqs_for_split(args.split, chroms)
-    mask_npz = stage_hg38_masks_for_split(args.split, chroms, hg38_seqs, caller)
+    mask_npz = stage_hg38_masks_for_split(args.split, chroms, hg38_seqs, caller, out_dir=out_cache)
     zm = guarded_np_load(mask_npz, args.split, caller_path=caller)
     win147_ok = {c: zm[f"win_{c}"] for c in chroms}
     win501 = {c: corduroy.expand_win147_to_win501(win147_ok[c].astype(np.uint8)) for c in chroms}
@@ -1171,29 +1202,44 @@ def main() -> None:
     chem_tsv = STAGED_DIR / f"human_gse296340_interphase_{_dyad_tag(args.split)}_dyads_shiftm1.tsv.gz"
     if not chem_tsv.exists():
         raise FileNotFoundError(f"Missing required GSE296340 staged file for {args.split}: {chem_tsv}")
-
-    # Shared liftover & GENCODE TSS/TES only needed if caches don't exist yet
-    fast_lo = None
     if args.split == "VAULT_FINAL":
+        verify_vault_chem_dyads_sha256(chem_tsv)
+
+    # Shared liftover & GENCODE TSS/TES needed for VAULT_FINAL or fresh DEV-from-raw scratch staging
+    fast_lo = None
+    tx_tuple = None
+    if args.split == "VAULT_FINAL" or scratch_root is not None:
         hg19_seqs = load_hg19_seqs_for_split(args.split, chroms)
         fast_lo = FastChainLiftOverAnySplit(DATA_DIR / "ref" / "hg19ToHg38.over.chain.gz", chroms, args.split)
+        tx_tuple = _load_gencode_tss_tes_any_split(args.split, chroms)
     else:
         hg19_seqs = None
 
-    s17_npz = stage_sbs17b_for_split(args.split, chroms, hg38_seqs, win147_ok, caller, fast_lo=fast_lo, hg19_seqs=hg19_seqs)
+    s17_npz = stage_sbs17b_for_split(
+        args.split,
+        chroms,
+        hg38_seqs,
+        win147_ok,
+        caller,
+        fast_lo=fast_lo,
+        hg19_seqs=hg19_seqs,
+        out_dir=out_cache,
+        legacy_track1_check=(scratch_root is None),
+    )
     del hg19_seqs
     gc.collect()
 
-    pfv_wt_npz = stage_pfv_for_split("PFV_Cellular_WT_hg38", args.split, chroms, hg38_seqs, win147_ok, caller)
-    pfv_nak_npz = stage_pfv_for_split("PFV_InVitro_NakedDNA_hg38", args.split, chroms, hg38_seqs, win147_ok, caller)
-    uv_cell_npz = stage_uv_for_split("UV_CPD_Cellular_GSE119249", args.split, chroms, hg38_seqs, win147_ok, caller, fast_lo=fast_lo)
-    uv_nak_npz = stage_uv_for_split("UV_CPD_NakedDNA_GSE119249", args.split, chroms, hg38_seqs, win147_ok, caller, fast_lo=fast_lo)
-    mnase_tsv = stage_mnase_for_split(args.split, chroms, hg38_seqs, win147_ok)
-    pro89_npz = stage_proseq_gse89230_for_split(args.split, chroms, hg38_seqs, win501, caller, fast_lo=fast_lo)
-    pro144_npz = stage_proseq_gse144786_for_split(args.split, chroms, hg38_seqs, win501, caller, fast_lo=fast_lo)
+    pfv_wt_npz = stage_pfv_for_split("PFV_Cellular_WT_hg38", args.split, chroms, hg38_seqs, win147_ok, caller, out_dir=out_cache)
+    pfv_nak_npz = stage_pfv_for_split("PFV_InVitro_NakedDNA_hg38", args.split, chroms, hg38_seqs, win147_ok, caller, out_dir=out_cache)
+    uv_cell_npz = stage_uv_for_split("UV_CPD_Cellular_GSE119249", args.split, chroms, hg38_seqs, win147_ok, caller, fast_lo=fast_lo, out_dir=out_cache)
+    uv_nak_npz = stage_uv_for_split("UV_CPD_NakedDNA_GSE119249", args.split, chroms, hg38_seqs, win147_ok, caller, fast_lo=fast_lo, out_dir=out_cache)
+    mnase_tsv = stage_mnase_for_split(args.split, chroms, hg38_seqs, win147_ok, out_dir=out_staged)
+    pro89_npz = stage_proseq_gse89230_for_split(args.split, chroms, hg38_seqs, win501, caller, fast_lo=fast_lo, tx_tuple=tx_tuple, out_dir=out_proseq)
+    pro144_npz = stage_proseq_gse144786_for_split(args.split, chroms, hg38_seqs, win501, caller, fast_lo=fast_lo, tx_tuple=tx_tuple, out_dir=out_proseq)
 
     manifest = {
         "split": args.split,
+        "dev_scratch_dir": str(scratch_root) if scratch_root is not None else None,
         "provenance": lock_info.get("_provenance", {"mode": lock_info.get("mode", "DEV_ONLY")}),
         "assets": {
             "hg38_masks": {"path": str(mask_npz), "sha256": _sha256_file(mask_npz)},
@@ -1209,6 +1255,8 @@ def main() -> None:
         },
         "elapsed_sec": time.time() - t0,
     }
+    if scratch_root is not None:
+        (scratch_root / "stage_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps(manifest, indent=2), flush=True)
 
 

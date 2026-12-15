@@ -5,9 +5,9 @@ STRICT SPLIT GUARD:
 - Very first statement in `main()` calls `enforce_corduroy_split_lock(lock_split, caller_path=Path(__file__))`.
 - All `.npz` and `.tsv.gz` reads route through `guarded_np_load` / `guarded_gzip_open`.
 - Every parser loop checks `chrom_allowed(c, chrom_set, lock_split)` as its VERY FIRST statement.
-- Implements Pass 22 Pre-Registrations:
-  * `docs/CORDUROY_VAL_DEV_ADDENDUM_PREREGISTRATION.md` (`--mode VAL_DEV_ADDENDUM`: EP3b + EP5)
-  * `docs/CORDUROY_VAULT_FINAL_PREREGISTRATION.md` (`--mode VAULT_FINAL` / `--mode DEV_FULL`: lean EP1-EP5)
+- Implements Pass 23 Pre-Registrations (Option 1, Steers 77-79):
+  * `docs/CORDUROY_VAL_DEV_ADDENDUM_PREREGISTRATION.md` (`--mode VAL_DEV_ADDENDUM`: EP3b + DLD-1 EP5a vs 7-mer TxCtrl + non-gating descriptive EP5b)
+  * `docs/CORDUROY_VAULT_FINAL_PREREGISTRATION.md` (`--mode VAULT_FINAL` / `--mode DEV_FULL`: lean EP1-EP5a + non-gating descriptive EP5b)
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import gzip
 import json
 import sys
 import time
+import zlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -47,7 +48,6 @@ from investigations.corduroy_valdev_runner import (
     _outer_phi_15_65,
     _proj_and_se_on_ref_angle,
     _read_vmhwm_gb,
-    _sample_tx_ctrl,
     circular_shift_compartments,
     compute_global_donor_tau2_dl,
 )
@@ -63,6 +63,7 @@ from investigations.stage_corduroy_final_assets import (
     load_hg19_seqs_for_split,
     load_hg38_seqs_for_split,
     split_chroms_tuple,
+    verify_vault_chem_dyads_sha256,
 )
 
 DATA_DIR = REPO_ROOT / "data"
@@ -105,20 +106,55 @@ def _load_encode_summits_split(path: Path, target_chroms: tuple[str, ...], split
     return {c: np.unique(np.asarray(by_c[c], dtype=np.int64)) for c in target_chroms}
 
 
-def _load_gencode_all_masks(
+def _load_gencode_gb_masks_only(
     split: str,
     target_chroms: tuple[str, ...],
     win501: dict[str, np.ndarray],
-    seq_lens: dict[str, int],
-) -> tuple[dict[str, set[int]], dict[str, set[int]], dict[int, dict[str, np.ndarray]], dict[str, np.ndarray], dict[str, np.ndarray]]:
-    """Load TSS/exon 10kb bins, strand-specific elongating gb_masks, and full base-level tx/exon masks."""
+) -> dict[int, dict[str, np.ndarray]]:
+    """Load ONLY strand-specific elongating gb_masks (`+1`, `-1`) to keep peak RAM minimal."""
     target_set = set(target_chroms)
-    tss_bins: dict[str, set[int]] = {c: set() for c in target_chroms}
-    exon_bins: dict[str, set[int]] = {c: set() for c in target_chroms}
     gb_masks = {
         1: {c: np.zeros(win501[c].size, dtype=bool) for c in target_chroms},
         -1: {c: np.zeros(win501[c].size, dtype=bool) for c in target_chroms},
     }
+    with gzip.open(GTF_PATH, "rt", encoding="ascii", errors="ignore") as fh:
+        for line in fh:
+            if line[0] == "#":
+                continue
+            p = line.split("\t", 8)
+            c = p[0]
+            if not chrom_allowed(c, target_set, split):  # VERY FIRST GUARD
+                continue
+            if p[2] != "transcript":
+                continue
+            attrs = p[8]
+            if 'gene_type "protein_coding"' not in attrs and 'transcript_type "protein_coding"' not in attrs:
+                continue
+            s0, e0 = int(p[3]) - 1, int(p[4]) - 1
+            st = 1 if p[6] == "+" else -1
+            pos = s0 if st > 0 else e0
+            lo = max(s0 + 500, pos + 1000) if st > 0 else (s0 + 500)
+            hi = (e0 - 500) if st > 0 else min(e0 - 500, pos - 1000)
+            if hi >= lo:
+                lo_c = max(252, lo)
+                hi_c = min(len(gb_masks[st][c]) - 253, hi)
+                if hi_c >= lo_c:
+                    gb_masks[st][c][lo_c : hi_c + 1] = True
+    for st in (1, -1):
+        for c in target_chroms:
+            gb_masks[st][c] &= win501[c]
+    return gb_masks
+
+
+def _load_gencode_ep3b_ep4_masks(
+    split: str,
+    target_chroms: tuple[str, ...],
+    seq_lens: dict[str, int],
+) -> tuple[dict[str, set[int]], dict[str, set[int]], dict[str, np.ndarray], dict[str, np.ndarray]]:
+    """Load TSS/exon 10kb bins and base-level tx/exon masks (AFTER `hg38_seqs` is freed)."""
+    target_set = set(target_chroms)
+    tss_bins: dict[str, set[int]] = {c: set() for c in target_chroms}
+    exon_bins: dict[str, set[int]] = {c: set() for c in target_chroms}
     tx_masks = {c: np.zeros(seq_lens[c], dtype=bool) for c in target_chroms}
     ex_masks = {c: np.zeros(seq_lens[c], dtype=bool) for c in target_chroms}
 
@@ -148,22 +184,12 @@ def _load_gencode_all_masks(
                 tss_bins[c].add(blk)
                 tss_bins[c].add(max(0, blk - 1))
                 tss_bins[c].add(blk + 1)
-                lo = max(s0 + 500, pos + 1000) if st > 0 else (s0 + 500)
-                hi = (e0 - 500) if st > 0 else min(e0 - 500, pos - 1000)
-                if hi >= lo:
-                    lo_c = max(252, lo)
-                    hi_c = min(len(gb_masks[st][c]) - 253, hi)
-                    if hi_c >= lo_c:
-                        gb_masks[st][c][lo_c : hi_c + 1] = True
             else:
                 if e_c > s_c:
                     ex_masks[c][s_c:e_c] = True
                 for b in range(s0 // 10_000, e0 // 10_000 + 1):
                     exon_bins[c].add(b)
-    for st in (1, -1):
-        for c in target_chroms:
-            gb_masks[st][c] &= win501[c]
-    return tss_bins, exon_bins, gb_masks, tx_masks, ex_masks
+    return tss_bins, exon_bins, tx_masks, ex_masks
 
 
 def _reconstruct_sbs17b_donor_meta(
@@ -546,7 +572,7 @@ def evaluate_ep3_and_ep3b(
             "c_rot_proj": float(mu_i),
             "se": float(se_i),
             "vi": float(se_i ** 2),
-            "log10_n_matched_dev": float(np.log10(max(1, n_m))),
+            "log10_n_matched_split": float(np.log10(max(1, n_m))),
             "mean_posterior": float(mean_p17_by_did[dv_id]),
             "mean_block_gc": float(s_gc / max(1, n_raw)),
             "frac_genebody": float(n_tx / max(1, n_raw)),
@@ -592,7 +618,7 @@ def evaluate_ep3_and_ep3b(
                 cnt_ge += 1
         return qm_add, int(idx_add.size), p_w, float((cnt_ge + 1) / (n_perm + 1))
 
-    tech_pure = ["is_pcawg", "sbs17b_frac", "mean_posterior", "accuracy", "log10_n_matched_dev"]
+    tech_pure = ["is_pcawg", "sbs17b_frac", "mean_posterior", "accuracy", "log10_n_matched_split"]
     comp_names = ["mean_block_gc", "frac_genebody", "frac_exonic", "frac_near_tss", "frac_on_chem_dyad", "frac_hotspot_1kb", "trinuc_CTT_frac"]
     tech_names = tech_pure + comp_names
 
@@ -717,93 +743,274 @@ def _hist_around_dyads_fast(
     return counts
 
 
-def _dyad_overlay_1000(
-    pd_a: dict[str, np.ndarray],
-    sd_a: dict[str, np.ndarray],
-    dyad_by_c_st: dict[str, tuple[np.ndarray, np.ndarray]],
-    gb_masks: dict[int, dict[str, np.ndarray]],
-    chrom_lens: dict[str, int],
-    chroms: tuple[str, ...],
+_DNA_LUT = np.full(256, 4, dtype=np.uint8)
+_DNA_LUT[ord("A")] = 0
+_DNA_LUT[ord("C")] = 1
+_DNA_LUT[ord("G")] = 2
+_DNA_LUT[ord("T")] = 3
+
+PROSEQ_7MER_SEEDS = {
+    "K562_NHS": 20262301,
+    "K562_HS30": 20262302,
+    "DLD1_Parental_0h": 20262303,
+    "DLD1_NELFC_0h": 20262304,
+}
+
+
+def _kmer7_codes_for_seq(seq_bytes_u8: np.ndarray, strand: int) -> tuple[np.ndarray, np.ndarray]:
+    """Compute centered strand-oriented 7-mer integer codes (`0..16383`) and valid A/C/G/T mask."""
+    n = seq_bytes_u8.size
+    k = 7
+    h = 3
+    valid = np.zeros(n, dtype=bool)
+    codes = np.zeros(n, dtype=np.uint16)
+    if n < k:
+        return codes, valid
+    is_n = (seq_bytes_u8 >= 4).astype(np.int32)
+    cs_n = np.concatenate((np.zeros(1, dtype=np.int32), np.cumsum(is_n, dtype=np.int32)))
+    valid[h : n - h] = (cs_n[k:] - cs_n[:-k]) == 0
+    safe = np.where(seq_bytes_u8 < 4, seq_bytes_u8, 0).astype(np.uint16)
+    acc = np.zeros(n - k + 1, dtype=np.uint16)
+    if strand == 1:
+        for j in range(k):
+            acc = (acc << 2) | safe[j : n - k + 1 + j]
+    else:
+        for j in range(k - 1, -1, -1):
+            acc = (acc << 2) | (3 - safe[j : n - k + 1 + j])
+    codes[h : n - h] = acc
+    return codes, valid
+
+
+def _build_csr_k7(elig_pos: np.ndarray, elig_codes: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    n_states = 16384
+    order = np.argsort(elig_codes, kind="mergesort")
+    sorted_pos = elig_pos[order].astype(np.int32, copy=False)
+    sorted_codes = elig_codes[order]
+    counts = np.bincount(sorted_codes, minlength=n_states).astype(np.int64, copy=False)
+    starts = np.empty(n_states, dtype=np.int64)
+    starts[0] = 0
+    starts[1:] = np.cumsum(counts[:-1])
+    return sorted_pos, starts, counts
+
+
+def _sample_k7_positions(
+    obs_codes: np.ndarray,
+    sorted_pos: np.ndarray,
+    starts: np.ndarray,
+    counts: np.ndarray,
     rng: np.random.Generator,
-    n_dyad_sh: int = 1000,
-) -> dict:
-    """Pre-registered 1,000-dyad-shift physical GSE296340 overlay normalized by TxCtrl."""
-    tx_p, tx_s = _sample_tx_ctrl(pd_a, sd_a, gb_masks, chroms, rng)
-    obs_c = _hist_around_dyads_fast(dyad_by_c_st, pd_a, sd_a, chrom_lens, chroms)
-    exp_c = _hist_around_dyads_fast(dyad_by_c_st, tx_p, tx_s, chrom_lens, chroms)
+) -> np.ndarray:
+    if obs_codes.size == 0:
+        return np.empty(0, dtype=np.int64)
+    cnt = counts[obs_codes]
+    ok = cnt > 0
+    if not np.any(ok):
+        return np.empty(0, dtype=np.int64)
+    k_ok = obs_codes[ok]
+    c_ok = counts[k_ok]
+    off = np.floor(rng.random(k_ok.size) * c_ok).astype(np.int64)
+    res = sorted_pos[starts[k_ok] + off].astype(np.int64)
+    res.sort()
+    return res
+
+
+def _score_hist_vs_expected(obs_c: np.ndarray, exp_c: np.ndarray, s1_ctx: tuple) -> dict:
+    taper, t_arr, f_on, e_on, e_sb, e_f0 = s1_ctx
     obs_tot = max(1.0, float(obs_c.sum()))
     exp_tot = max(1.0, float(exp_c.sum()))
     scale = exp_tot / obs_tot
-    r_d = (obs_c / np.maximum(exp_c, 1.0)) * scale
-    excess = r_d - 1.0
+    r_d = (obs_c / np.maximum(exp_c, 1e-9)) * scale
+    sig = r_d - 1.0
+    det = sig - np.polyval(np.polyfit(t_arr, sig, 2), t_arr)
+    w = taper * det
+    son = np.abs(w @ e_on) ** 2
+    ssb = np.abs(w @ e_sb) ** 2
+    max_on = float(np.max(son))
+    max_sb = float(np.max(ssb))
+    p_star = float(1.0 / f_on[int(np.argmax(son))])
+    r_nb = float(max_on / max_sb) if max_sb > 0 else 0.0
+    phi = float(np.rad2deg(np.angle(np.conj(complex(w @ e_f0)))))
+    return {
+        "norm_r_s1_max_on": max_on,
+        "norm_r_s1_max_sb": max_sb,
+        "norm_r_s1_r_nb": r_nb,
+        "norm_r_p_star_bp": p_star,
+        "norm_r_phi_rate_deg": phi,
+        "n_obs_in_dyad_window": int(round(obs_tot)),
+        "entry_m73_m1_rel_rate": float(obs_c[:73].sum() / max(1e-9, exp_c[:73].sum()) * scale),
+        "dyad_0_rel_rate": float(obs_c[73] / max(1e-9, exp_c[73]) * scale),
+        "exit_p1_p73_rel_rate": float(obs_c[74:].sum() / max(1e-9, exp_c[74:].sum()) * scale),
+        "r_d_147": [round(float(x), 4) for x in r_d],
+    }
+
+
+def _prepare_proseq_7mer_controls_and_descriptive_overlay(
+    hg38_seqs: dict[str, str],
+    gb_masks: dict[int, dict[str, np.ndarray]],
+    gse29_dyads: dict[str, np.ndarray],
+    all_4_el: dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray]]],
+    ep5a_lib_names: tuple[str, ...],
+    chroms: tuple[str, ...],
+    seq_lens: dict[str, int],
+) -> tuple[
+    dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray]]],
+    dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray]]],
+    dict[str, dict],
+]:
+    """Generate strand-oriented 7-mer gene-body TxCtrl draws & non-gating exact E_7mer(d) overlay."""
+    all_libs = tuple(all_4_el.keys())
+    ep5a_set = set(ep5a_lib_names)
+    ctrl1: dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray]]] = {lb: ({}, {}) for lb in ep5a_lib_names}
+    ctrl2: dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray]]] = {lb: ({}, {}) for lb in ep5a_lib_names}
+
+    n_p7 = 20
+    exp_7mer_exact = {lb: np.zeros(147, dtype=np.float64) for lb in all_libs}
+    hist_pseudo7 = {lb: np.zeros((n_p7, 147), dtype=np.float64) for lb in all_libs}
+    match_stats = {lb: {"n_raw": 0, "n_in_gb": 0, "n_7mer_ok": 0} for lb in all_libs}
+
+    dyad_by_c_st: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for c in chroms:
+        dy = gse29_dyads[c]
+        p_in = gb_masks[1][c][dy]
+        m_in = gb_masks[-1][c][dy]
+        ok = p_in ^ m_in
+        dyad_by_c_st[c] = (dy[ok], np.where(p_in[ok], 1, -1).astype(np.int8))
+
+    d_grid = np.arange(-73, 74, dtype=np.int64)[None, :]
+    for c in chroms:
+        sb = np.frombuffer(hg38_seqs[c].encode("ascii"), dtype=np.uint8)
+        b = _DNA_LUT[sb]
+        del sb
+        dy_c, dst_c = dyad_by_c_st[c]
+        c_off = zlib.crc32(c.encode("ascii")) % 100000
+        rng_c = {lb: np.random.default_rng(PROSEQ_7MER_SEEDS[lb] + c_off) for lb in all_libs}
+
+        acc1_p, acc1_s = {lb: [] for lb in ep5a_lib_names}, {lb: [] for lb in ep5a_lib_names}
+        acc2_p, acc2_s = {lb: [] for lb in ep5a_lib_names}, {lb: [] for lb in ep5a_lib_names}
+
+        for s_val in (1, -1):
+            k7, v7 = _kmer7_codes_for_seq(b, s_val)
+            elig_mask = gb_masks[s_val][c] & v7
+            elig_pos = np.flatnonzero(elig_mask).astype(np.int32)
+            if elig_pos.size == 0:
+                del k7, v7, elig_mask
+                continue
+            sp7, st7, cnt7 = _build_csr_k7(elig_pos, k7[elig_pos])
+            dy_s = np.sort(dy_c[dst_c == s_val])
+            one_dy = {c: (dy_s, np.full(dy_s.size, s_val, dtype=np.int8))}
+
+            for lb in all_libs:
+                pa = all_4_el[lb][0][c]
+                sa = all_4_el[lb][1][c]
+                pa_s = pa[sa == s_val]
+                match_stats[lb]["n_raw"] += int(pa_s.size)
+                if pa_s.size == 0:
+                    continue
+                pa_s = pa_s[elig_mask[pa_s]]
+                match_stats[lb]["n_in_gb"] += int(pa_s.size)
+                if pa_s.size == 0:
+                    continue
+                obs_k7 = k7[pa_s]
+                match_stats[lb]["n_7mer_ok"] += int(np.sum(cnt7[obs_k7] > 0))
+
+                n_obs7 = np.bincount(obs_k7, minlength=16384).astype(np.float64)
+                w7 = np.where(cnt7 > 0, n_obs7 / np.maximum(cnt7, 1), 0.0)
+                if dy_s.size > 0:
+                    for b0 in range(0, dy_s.size, 25000):
+                        sub_dy = dy_s[b0 : b0 + 25000]
+                        pgrid = sub_dy[:, None] + s_val * d_grid
+                        mvalid = elig_mask[pgrid]
+                        exp_7mer_exact[lb] += np.sum(np.where(mvalid, w7[k7[pgrid]], 0.0), axis=0)
+
+                if lb in ep5a_set:
+                    r7_1 = _sample_k7_positions(obs_k7, sp7, st7, cnt7, rng_c[lb])
+                    r7_2 = _sample_k7_positions(obs_k7, sp7, st7, cnt7, rng_c[lb])
+                    acc1_p[lb].append(r7_1)
+                    acc1_s[lb].append(np.full(r7_1.size, s_val, dtype=np.int8))
+                    acc2_p[lb].append(r7_2)
+                    acc2_s[lb].append(np.full(r7_2.size, s_val, dtype=np.int8))
+
+                if dy_s.size > 0:
+                    for di in range(n_p7):
+                        dp = _sample_k7_positions(obs_k7, sp7, st7, cnt7, rng_c[lb])
+                        hist_pseudo7[lb][di] += _hist_around_dyads_fast(
+                            one_dy, {c: dp}, {c: np.full(dp.size, s_val, dtype=np.int8)}, seq_lens, (c,)
+                        )
+            del k7, v7, elig_mask, elig_pos, sp7, st7, cnt7
+            gc.collect()
+
+        for lb in ep5a_lib_names:
+            for dst_d, tmp_p, tmp_s in ((ctrl1[lb], acc1_p[lb], acc1_s[lb]), (ctrl2[lb], acc2_p[lb], acc2_s[lb])):
+                if tmp_p:
+                    pa_c = np.concatenate(tmp_p)
+                    sa_c = np.concatenate(tmp_s)
+                    oi = np.lexsort((sa_c, pa_c))
+                    dst_d[0][c], dst_d[1][c] = pa_c[oi], sa_c[oi]
+                else:
+                    dst_d[0][c] = np.empty(0, dtype=np.int64)
+                    dst_d[1][c] = np.empty(0, dtype=np.int8)
+        del b
+        gc.collect()
 
     taper = dpss(147, 1.0, Kmax=1)[0]
     t_arr = np.arange(-73, 74, dtype=np.float64)
     f_on = np.linspace(1.0 / 10.6, 1.0 / 10.0, 13)
     f_sb = np.concatenate([np.linspace(1.0 / 9.0, 1.0 / 7.5, 25), np.linspace(1.0 / 13.5, 1.0 / 11.5, 25)])
-    e_on = np.exp(-2j * np.pi * np.outer(t_arr, f_on))
-    e_sb = np.exp(-2j * np.pi * np.outer(t_arr, f_sb))
+    s1_ctx = (
+        taper,
+        t_arr,
+        f_on,
+        np.exp(-2j * np.pi * np.outer(t_arr, f_on)),
+        np.exp(-2j * np.pi * np.outer(t_arr, f_sb)),
+        np.exp(-2j * np.pi * t_arr / 10.3),
+    )
 
-    def _s1_vals(sig: np.ndarray) -> tuple[float, float, float, complex]:
-        det = sig - np.polyval(np.polyfit(t_arr, sig, 2), t_arr)
-        w = taper * det
-        son = np.abs(w @ e_on) ** 2
-        ssb = np.abs(w @ e_sb) ** 2
-        m_on = float(np.max(son))
-        m_sb = float(np.max(ssb))
-        p_st = float(1.0 / f_on[int(np.argmax(son))])
-        z0 = complex(w @ np.exp(-2j * np.pi * t_arr / 10.3))
-        return m_on, m_sb, p_st, z0
-
-    max_on, max_sb, p_star, z_f0 = _s1_vals(excess)
-    r_nb = float(max_on / max_sb) if max_sb > 0 else 0.0
-    phi_rate = float(np.rad2deg(np.angle(np.conj(z_f0))))
-
-    cnt_ge = 0
-    for _ in range(n_dyad_sh):
-        sh_map = {c: int(rng.choice([-1, 1]) * rng.integers(250, 501)) for c in chroms}
-        o_sh = _hist_around_dyads_fast(dyad_by_c_st, pd_a, sd_a, chrom_lens, chroms, shift_map=sh_map)
-        e_sh = _hist_around_dyads_fast(dyad_by_c_st, tx_p, tx_s, chrom_lens, chroms, shift_map=sh_map)
-        r_sh = (o_sh / np.maximum(e_sh, 1.0)) * (max(1.0, float(e_sh.sum())) / max(1.0, float(o_sh.sum()))) - 1.0
-        m_sh, _, _, _ = _s1_vals(r_sh)
-        if m_sh >= max_on - 1e-12:
-            cnt_ge += 1
-    p_fwer = float((cnt_ge + 1) / (n_dyad_sh + 1))
-
-    overlay_pass = bool(r_nb >= 2.0 and (10.0 <= p_star <= 10.6) and p_fwer <= 0.01)
-    return {
-        "pass": overlay_pass,
-        "n_unambiguous_genebody_dyads": int(sum(v[0].size for v in dyad_by_c_st.values())),
-        "n_obs_in_dyad_window": int(obs_c.sum()),
-        "n_txctrl_in_dyad_window": int(exp_c.sum()),
-        "norm_r_s1_max_on": max_on,
-        "norm_r_s1_r_nb": r_nb,
-        "norm_r_p_star_bp": p_star,
-        "norm_r_phi_rate_deg": phi_rate,
-        "norm_r_dyad_shift_p_fwer_1000": p_fwer,
-        "entry_m73_m1_rel_rate": float(obs_c[:73].sum() / max(1.0, exp_c[:73].sum()) * scale),
-        "dyad_0_rel_rate": float(obs_c[73] / max(1.0, exp_c[73]) * scale),
-        "exit_p1_p73_rel_rate": float(obs_c[74:].sum() / max(1.0, exp_c[74:].sum()) * scale),
-        "r_d_147": [round(float(x), 4) for x in r_d],
-    }
+    desc_5b: dict[str, dict] = {}
+    n_unamb = int(sum(v[0].size for v in dyad_by_c_st.values()))
+    for lb in all_libs:
+        pd_a, sd_a = all_4_el[lb]
+        obs_c = _hist_around_dyads_fast(dyad_by_c_st, pd_a, sd_a, seq_lens, chroms)
+        obs_s = _score_hist_vs_expected(obs_c, exp_7mer_exact[lb], s1_ctx)
+        p7_scores = [_score_hist_vs_expected(hist_pseudo7[lb][di], exp_7mer_exact[lb], s1_ctx) for di in range(n_p7)]
+        n_p7_hit = sum(1 for d in p7_scores if d["norm_r_s1_r_nb"] >= 2.0 and (10.0 <= d["norm_r_p_star_bp"] <= 10.6))
+        p_emp_mon = float((sum(1 for d in p7_scores if d["norm_r_s1_max_on"] >= obs_s["norm_r_s1_max_on"] - 1e-12) + 1) / (n_p7 + 1))
+        p_emp_rnb = float((sum(1 for d in p7_scores if d["norm_r_s1_r_nb"] >= obs_s["norm_r_s1_r_nb"] - 1e-12) + 1) / (n_p7 + 1))
+        desc_5b[lb] = {
+            "n_unambiguous_genebody_dyads": n_unamb,
+            "match_stats": match_stats[lb],
+            **obs_s,
+            "p_emp_vs_20_pseudo7_max_on": p_emp_mon,
+            "p_emp_vs_20_pseudo7_r_nb": p_emp_rnb,
+            "oracle_20_pseudo7_vs_7mer_exact": {
+                "n_pass_rnb2_period": int(n_p7_hit),
+                "median_r_nb": float(np.median([d["norm_r_s1_r_nb"] for d in p7_scores])),
+                "max_r_nb": float(np.max([d["norm_r_s1_r_nb"] for d in p7_scores])),
+                "median_max_on": float(np.median([d["norm_r_s1_max_on"] for d in p7_scores])),
+                "max_max_on": float(np.max([d["norm_r_s1_max_on"] for d in p7_scores])),
+            },
+        }
+    return ctrl1, ctrl2, desc_5b
 
 
 def _evaluate_ep5a_arm(
     idx: corduroy.TranslationalIndex,
     pd_a: dict[str, np.ndarray],
     sd_a: dict[str, np.ndarray],
+    tx_p: dict[str, np.ndarray],
+    tx_s: dict[str, np.ndarray],
+    tx2_p: dict[str, np.ndarray],
+    tx2_s: dict[str, np.ndarray],
     pa_p: dict[str, np.ndarray],
     pa_s: dict[str, np.ndarray],
-    gb_masks: dict[int, dict[str, np.ndarray]],
     tmpl: list[float],
     chroms: tuple[str, ...],
-    rng_tx: np.random.Generator,
 ) -> dict:
-    tx_p, tx_s = _sample_tx_ctrl(pd_a, sd_a, gb_masks, chroms, rng_tx)
     sc_real = idx.scan(pd_a, strands_by_c=sd_a, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
     sc_flip = idx.scan(pd_a, strands_by_c={c: (-sd_a[c]).astype(np.int8) for c in chroms}, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
     sc_ctrl = idx.scan(tx_p, strands_by_c=tx_s, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
     cmp_tx = idx.compare_pair(pd_a, tx_p, strands_a=sd_a, strands_b=tx_s, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
+    cmp_tx2 = idx.compare_pair(pd_a, tx2_p, strands_a=sd_a, strands_b=tx2_s, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
+    cmp_oracle = idx.compare_pair(tx_p, tx2_p, strands_a=tx_s, strands_b=tx2_s, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
     sc_paused = idx.scan(pa_p, strands_by_c=pa_s, template=tmpl, mask_radius=20, thin_bp=200, max_events=150_000, k_twins=8, n_perm=999, n_boot=200, seed=42)
 
     q1_r = sc_real["q1"]
@@ -819,14 +1026,17 @@ def _evaluate_ep5a_arm(
     )
     return {
         "pass": pass_5a,
+        "control_type": "strand_oriented_7mer_genebody_txctrl",
         "n_matched_real": int(sc_real["n_matched_pairs"]),
         "n_matched_tx_ctrl": int(sc_ctrl["n_matched_pairs"]),
         "q1_p_coh_cmf": q1_r["p_coh_core_minus_flank"],
         "q1_coh_on_minus_sb": q1_r["coh_on_minus_sb_core"],
         "phi_outer_15_65_deg": _outer_phi_15_65(sc_real),
         "phi_outer_15_65_flipped_deg": _outer_phi_15_65(sc_flip),
-        "tx_ctrl_p_coh_cmf": sc_ctrl["q1"]["p_coh_core_minus_flank"],
-        "real_minus_tx_ctrl_compare_pair": d_tx,
+        "tx_ctrl_7mer_q1_p_coh_cmf": sc_ctrl["q1"]["p_coh_core_minus_flank"],
+        "real_minus_7mer_tx_ctrl_compare_pair": d_tx,
+        "real_minus_7mer_rep2_compare_pair": cmp_tx2["p_coh_cmf_diff"],
+        "oracle_7mer1_minus_7mer2_compare_pair": cmp_oracle["p_coh_cmf_diff"],
         "paused_negative_control": {
             "n_matched": int(sc_paused["n_matched_pairs"]),
             "q1_p_coh_cmf": sc_paused["q1"]["p_coh_core_minus_flank"],
@@ -873,21 +1083,33 @@ def _proximal_vs_distal_descriptive(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Unified pre-registered Corduroy runner (DEV_FULL, VAL_DEV_ADDENDUM, VAULT_FINAL).")
     parser.add_argument("--mode", default="DEV_FULL", choices=["DEV_FULL", "VAL_DEV_ADDENDUM", "VAULT_FINAL"])
+    parser.add_argument(
+        "--dev-scratch-dir",
+        default=None,
+        help="DEV-only scratch root staged from raw inputs via stage_corduroy_final_assets.py --dev-scratch-dir (Steer 78b).",
+    )
     args = parser.parse_args()
 
     lock_split = "DEV" if args.mode == "DEV_FULL" else ("VAL_DEV" if args.mode == "VAL_DEV_ADDENDUM" else "VAULT_FINAL")
     caller = Path(__file__)
     # VERY FIRST STATEMENT: hard split/vault lock & caller verification
     lock_info = enforce_corduroy_split_lock(lock_split, caller_path=caller)
+    if args.dev_scratch_dir is not None and args.mode != "DEV_FULL":
+        raise PermissionError("REFUSED: --dev-scratch-dir is only permitted when --mode DEV_FULL")
+
     t0 = time.time()
     chroms = split_chroms_tuple(lock_split)
     chrom_set = set(chroms)
 
+    scratch_root = Path(args.dev_scratch_dir) if args.dev_scratch_dir is not None else None
     print(f"[corduroy_final_runner] mode={args.mode} split={lock_split} ({len(chroms)} chroms)", flush=True)
+    if scratch_root is not None:
+        print(f"  [DEV raw scratch mode] root={scratch_root}", flush=True)
     if "_provenance" in lock_info:
         print(f"  Provenance: {json.dumps(lock_info['_provenance'])}", flush=True)
 
-    cdir = VAULT_CACHE if lock_split == "VAULT_FINAL" else K_TWINS_CACHE
+    cdir = (scratch_root / "cache") if scratch_root is not None else (VAULT_CACHE if lock_split == "VAULT_FINAL" else K_TWINS_CACHE)
+    pc_dir = (scratch_root / "cache") if scratch_root is not None else _proseq_cache_dir_for_split(lock_split)
     stag = _split_tag(lock_split)
     dtag = _dyad_tag(lock_split)
 
@@ -917,11 +1139,12 @@ def main() -> None:
     # Load SBS17b cache + donor metadata BEFORE deleting hg38_seqs
     s17_legacy = cdir / f"track1_{lock_split.lower()}_win147.npz"
     s17_new = cdir / f"track1_sbs17b_{stag}_win147.npz"
-    s17_path = s17_legacy if (lock_split in ("DEV", "VAL_DEV") and s17_legacy.exists()) else s17_new
+    s17_path = s17_legacy if (scratch_root is None and lock_split in ("DEV", "VAL_DEV") and s17_legacy.exists()) else s17_new
     z_s17 = guarded_np_load(s17_path, lock_split, caller_path=caller)
     s17_p = {c: z_s17[f"SBS17b__{c}__p"] for c in chroms}
     s17_g = {c: z_s17[f"SBS17b__{c}__d"] for c in chroms}
     if "donor_labels" in z_s17.files:
+        sbs17b_meta_branch = "donor_labels_cache"
         labels_arr = z_s17["donor_labels"].tolist()
         id_to_label = {i: lbl for i, lbl in enumerate(labels_arr)}
         mean_p17_by_did = {}
@@ -935,21 +1158,59 @@ def main() -> None:
                 donor_sub_counts[dv][sv] += 1
         mean_p17_by_did = {dv: d_p17[dv] / d_n[dv] for dv in d_n}
     else:
+        sbs17b_meta_branch = "legacy_reconstructed"
         id_to_label, mean_p17_by_did, donor_sub_counts = _reconstruct_sbs17b_donor_meta(
             lock_split, chroms, hg38_seqs, win147_ok, s17_p, s17_g
         )
     del z_s17, win147_ok
     gc.collect()
 
-    # Build TranslationalIndex and IMMEDIATELY free hg38_seqs (~saves 5 GB RAM)
+    # Load chem dyads + PRO-seq + gene-body masks BEFORE building TranslationalIndex (~saves 4 GB peak RAM)
+    chem_path = STAGED_DIR / f"human_gse296340_interphase_{dtag}_dyads_shiftm1.tsv.gz"
+    if lock_split == "VAULT_FINAL":
+        verify_vault_chem_dyads_sha256(chem_path)
+    gse29 = _load_staged_tsv_split(chem_path, lock_split, chroms, caller)
+    z_89 = guarded_np_load(pc_dir / f"proseq_gse89230_{stag}.npz", lock_split, caller_path=caller)
+    z_144 = guarded_np_load(pc_dir / f"proseq_gse144786_{stag}.npz", lock_split, caller_path=caller)
+
+    pro_5a_specs = {}
+    if args.mode in ("DEV_FULL", "VAULT_FINAL"):
+        for cond in ("NHS", "HS30"):
+            pro_5a_specs[f"K562_{cond}"] = (
+                {c: z_89[f"PROseq_{cond}_Elongating__{c}__p"] for c in chroms},
+                {c: z_89[f"PROseq_{cond}_Elongating__{c}__s"] for c in chroms},
+                {c: z_89[f"PROseq_{cond}_Paused__{c}__p"] for c in chroms},
+                {c: z_89[f"PROseq_{cond}_Paused__{c}__s"] for c in chroms},
+            )
+    for lib in ("DLD1_Parental_0h", "DLD1_NELFC_0h"):
+        pro_5a_specs[lib] = (
+            {c: z_144[f"{lib}__ge2__el__{c}__p"] for c in chroms},
+            {c: z_144[f"{lib}__ge2__el__{c}__s"] for c in chroms},
+            {c: z_144[f"{lib}__ge2__pa__{c}__p"] for c in chroms},
+            {c: z_144[f"{lib}__ge2__pa__{c}__s"] for c in chroms},
+        )
+    all_4_el = {
+        "K562_NHS": ({c: z_89[f"PROseq_NHS_Elongating__{c}__p"] for c in chroms}, {c: z_89[f"PROseq_NHS_Elongating__{c}__s"] for c in chroms}),
+        "K562_HS30": ({c: z_89[f"PROseq_HS30_Elongating__{c}__p"] for c in chroms}, {c: z_89[f"PROseq_HS30_Elongating__{c}__s"] for c in chroms}),
+        "DLD1_Parental_0h": pro_5a_specs["DLD1_Parental_0h"][:2],
+        "DLD1_NELFC_0h": pro_5a_specs["DLD1_NELFC_0h"][:2],
+    }
+    del z_89, z_144
+
+    gb_masks = _load_gencode_gb_masks_only(lock_split, chroms, win501)
+    ctrl_7m_1, ctrl_7m_2, desc_5b_arms = _prepare_proseq_7mer_controls_and_descriptive_overlay(
+        hg38_seqs, gb_masks, gse29, all_4_el, tuple(pro_5a_specs.keys()), chroms, seq_lens
+    )
+    del gb_masks
+    gc.collect()
+
+    # Build TranslationalIndex and IMMEDIATELY free hg38_seqs & win501 (~saves 3 GB RAM)
     idx = corduroy.TranslationalIndex(hg38_seqs, win501)
-    del hg38_seqs
+    del hg38_seqs, win501
     gc.collect()
 
     tmpl = json.loads(TMPL_PATH.read_text(encoding="utf-8"))["template"]
-    gse29 = _load_staged_tsv_split(STAGED_DIR / f"human_gse296340_interphase_{dtag}_dyads_shiftm1.tsv.gz", lock_split, chroms, caller)
-    tss_bins, exon_bins, gb_masks, tx_masks, ex_masks = _load_gencode_all_masks(lock_split, chroms, win501, seq_lens)
-    del win501
+    tss_bins, exon_bins, tx_masks, ex_masks = _load_gencode_ep3b_ep4_masks(lock_split, chroms, seq_lens)
     ctcf_peaks = _load_encode_summits_split(CHIP_DIR / "CTCF_ENCFF769AUF.bed.gz", chroms, lock_split)
     ctcf_bins = {c: {int(p) // 10_000 for p in ctcf_peaks[c]} for c in chroms}
 
@@ -1018,7 +1279,12 @@ def main() -> None:
 
     if args.mode in ("DEV_FULL", "VAULT_FINAL"):
         print("\n=== Endpoint 4: GSE296340 Chem - GSE36979 MNase Compartment Contrast (mr=1) ===", flush=True)
-        gse36 = _load_staged_tsv_split(STAGED_DIR / f"human_gse36979_mnase_{dtag}_dyads.tsv.gz", lock_split, chroms, caller)
+        mnase_path = (
+            (scratch_root / "staged" / f"human_gse36979_mnase_{dtag}_dyads.tsv.gz")
+            if scratch_root is not None
+            else (STAGED_DIR / f"human_gse36979_mnase_{dtag}_dyads.tsv.gz")
+        )
+        gse36 = _load_staged_tsv_split(mnase_path, lock_split, chroms, caller)
         dec_chem = idx.decompose(gse29, mask_radius=1, thin_bp=200, max_events=150_000, k_twins=8, include_macro_blocks=True, seed=42)
         dec_mnase = idx.decompose(gse36, mask_radius=1, thin_bp=200, max_events=150_000, k_twins=8, include_macro_blocks=True, seed=42)
         ep4_comp = circular_shift_compartments(dec_chem, dec_mnase, seq_lens, gc_by_blk, tss_bins, exon_bins, ctcf_bins, chroms, n_shifts=999, n_boot_5mb=500, seed=20262004)
@@ -1030,76 +1296,47 @@ def main() -> None:
         }
         del gse36
 
-    # Endpoint 5: Flagship Biology — PRO-seq Map-Free & Physical GSE296340 Dyad Overlay
-    print("\n=== Endpoint 5: PRO-seq Elongating (mr=20) & Physical GSE296340 Dyad Overlay ===", flush=True)
-    pc_dir = _proseq_cache_dir_for_split(lock_split)
-    z_89 = guarded_np_load(pc_dir / f"proseq_gse89230_{stag}.npz", lock_split, caller_path=caller)
-    z_144 = guarded_np_load(pc_dir / f"proseq_gse144786_{stag}.npz", lock_split, caller_path=caller)
-
-    pro_5a_specs = {}
-    if args.mode in ("DEV_FULL", "VAULT_FINAL"):
-        for cond in ("NHS", "HS30"):
-            pro_5a_specs[f"K562_{cond}"] = (
-                {c: z_89[f"PROseq_{cond}_Elongating__{c}__p"] for c in chroms},
-                {c: z_89[f"PROseq_{cond}_Elongating__{c}__s"] for c in chroms},
-                {c: z_89[f"PROseq_{cond}_Paused__{c}__p"] for c in chroms},
-                {c: z_89[f"PROseq_{cond}_Paused__{c}__s"] for c in chroms},
-            )
-    for lib in ("DLD1_Parental_0h", "DLD1_NELFC_0h"):
-        pro_5a_specs[lib] = (
-            {c: z_144[f"{lib}__ge2__el__{c}__p"] for c in chroms},
-            {c: z_144[f"{lib}__ge2__el__{c}__s"] for c in chroms},
-            {c: z_144[f"{lib}__ge2__pa__{c}__p"] for c in chroms},
-            {c: z_144[f"{lib}__ge2__pa__{c}__s"] for c in chroms},
-        )
-
-    all_4_el = {
-        "K562_NHS": ({c: z_89[f"PROseq_NHS_Elongating__{c}__p"] for c in chroms}, {c: z_89[f"PROseq_NHS_Elongating__{c}__s"] for c in chroms}),
-        "K562_HS30": ({c: z_89[f"PROseq_HS30_Elongating__{c}__p"] for c in chroms}, {c: z_89[f"PROseq_HS30_Elongating__{c}__s"] for c in chroms}),
-        "DLD1_Parental_0h": pro_5a_specs["DLD1_Parental_0h"][:2],
-        "DLD1_NELFC_0h": pro_5a_specs["DLD1_NELFC_0h"][:2],
-    }
-    del z_89, z_144
-
-    # Unambiguous strand-specific gene-body dyads for 5b
-    dyad_by_c_st: dict[str, tuple[np.ndarray, np.ndarray]] = {}
-    for c in chroms:
-        dy = gse29[c]
-        p_in = gb_masks[1][c][dy]
-        m_in = gb_masks[-1][c][dy]
-        ok = p_in ^ m_in
-        dyad_by_c_st[c] = (dy[ok], np.where(p_in[ok], 1, -1).astype(np.int8))
-
-    rng_tx = np.random.default_rng(20262071)
-    rng_ov = np.random.default_rng(20262202)
+    # Endpoint 5: Confirmatory EP5a (Q1 mr=20 vs 7-mer TxCtrl) + Non-Gating Descriptive Exact E_7mer(d) Companion
+    print("\n=== Endpoint 5: PRO-seq Elongating (mr=20 vs 7-mer TxCtrl) & Non-Gating Descriptive Dyad Companion ===", flush=True)
     ep5a_arms = {}
     for arm, (ep, es, pp, ps) in pro_5a_specs.items():
-        r5a = _evaluate_ep5a_arm(idx, ep, es, pp, ps, gb_masks, tmpl, chroms, rng_tx)
-        d_tx = r5a["real_minus_tx_ctrl_compare_pair"]
+        r5a = _evaluate_ep5a_arm(
+            idx, ep, es, ctrl_7m_1[arm][0], ctrl_7m_1[arm][1], ctrl_7m_2[arm][0], ctrl_7m_2[arm][1], pp, ps, tmpl, chroms
+        )
+        d_tx = r5a["real_minus_7mer_tx_ctrl_compare_pair"]
+        d_or = r5a["oracle_7mer1_minus_7mer2_compare_pair"]
         print(
-            f"  EP5a {arm}: diff_TxCtrl={d_tx['estimate']:+.5f} CI95={d_tx['ci95']} P={d_tx['p_two_sided']:.4f} "
-            f"Paused_p={r5a['paused_negative_control']['q1_p_coh_cmf']['p_two_sided']:.3f} PASS={r5a['pass']}",
+            f"  EP5a {arm}: diff_7merCtrl={d_tx['estimate']:+.5f} CI95={d_tx['ci95']} P={d_tx['p_two_sided']:.4f} "
+            f"| oracle={d_or['estimate']:+.5f} (P={d_or['p_two_sided']:.3f}) "
+            f"| Paused_p={r5a['paused_negative_control']['q1_p_coh_cmf']['p_two_sided']:.3f} PASS={r5a['pass']}",
             flush=True,
         )
         ep5a_arms[arm] = r5a
 
-    ep5b_arms = {}
     for arm, (ep, es) in all_4_el.items():
-        ov = _dyad_overlay_1000(ep, es, dyad_by_c_st, gb_masks, seq_lens, chroms, rng_ov, n_dyad_sh=1000)
         pd_desc = _proximal_vs_distal_descriptive(idx, ep, es, gse29, tmpl, chroms)
-        ov["proximal_vs_distal_descriptive"] = pd_desc
+        desc_5b_arms[arm]["proximal_vs_distal_descriptive"] = pd_desc
+        d5b = desc_5b_arms[arm]
         print(
-            f"  EP5b {arm}: R_nb={ov['norm_r_s1_r_nb']:.2f} P*={ov['norm_r_p_star_bp']:.2f} "
-            f"p_FWER={ov['norm_r_dyad_shift_p_fwer_1000']:.4f} PASS={ov['pass']} | "
-            f"prox-dist={pd_desc['proximal_minus_distal_diff']['estimate']:+.5f} (P={pd_desc['proximal_minus_distal_diff']['p_two_sided']:.3f})",
+            f"  EP5b(desc,non-gating) {arm}: R_nb={d5b['norm_r_s1_r_nb']:.2f} max_on={d5b['norm_r_s1_max_on']:.5f} "
+            f"P*={d5b['norm_r_p_star_bp']:.2f} p_emp_mon={d5b['p_emp_vs_20_pseudo7_max_on']:.3f} "
+            f"20p7_pass={d5b['oracle_20_pseudo7_vs_7mer_exact']['n_pass_rnb2_period']}/20 "
+            f"| prox-dist={pd_desc['proximal_minus_distal_diff']['estimate']:+.5f} (P={pd_desc['proximal_minus_distal_diff']['p_two_sided']:.3f})",
             flush=True,
         )
-        ep5b_arms[arm] = ov
 
     results["endpoint_5_proseq"] = {
-        "pass": all(v["pass"] for v in ep5a_arms.values()) and all(v["pass"] for v in ep5b_arms.values()),
-        "endpoint_5a_mapfree": {"pass": all(v["pass"] for v in ep5a_arms.values()), "arms": ep5a_arms},
-        "endpoint_5b_physical_dyad_overlay": {"pass": all(v["pass"] for v in ep5b_arms.values()), "arms": ep5b_arms},
+        "pass": all(v["pass"] for v in ep5a_arms.values()),
+        "endpoint_5a_mapfree": {
+            "pass": all(v["pass"] for v in ep5a_arms.values()),
+            "control": "strand_oriented_7mer_genebody_txctrl",
+            "arms": ep5a_arms,
+        },
+        "endpoint_5b_descriptive_non_gating": {
+            "gating": False,
+            "note": "Non-gating descriptive companion using exact analytical E_7mer(d) (Option 1 after Pass 22 Steer 77); NOT a pass/fail endpoint.",
+            "arms": desc_5b_arms,
+        },
     }
 
     out_names = {
@@ -1107,19 +1344,21 @@ def main() -> None:
         "VAL_DEV_ADDENDUM": "corduroy_endpoints_val_dev_addendum.json",
         "VAULT_FINAL": "corduroy_endpoints_vault_final.json",
     }
-    out_path = RES_DIR / out_names[args.mode]
+    out_path = (scratch_root / "corduroy_dev_from_raw_benchmark.json") if scratch_root is not None else (RES_DIR / out_names[args.mode])
     payload = {
         "meta": {
             "mode": args.mode,
             "split": lock_split,
             "chroms": list(chroms),
+            "dev_scratch_dir": str(scratch_root) if scratch_root is not None else None,
+            "sbs17b_meta_branch": sbs17b_meta_branch,
             "provenance": lock_info.get("_provenance", {"mode": lock_info.get("mode", "DEV_ONLY")}),
             "elapsed_sec": time.time() - t0,
             "peak_vmhwm_gb": _read_vmhwm_gb(),
         },
         **results,
     }
-    RES_DIR.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"\n[COMPLETE] Wrote {out_path} in {payload['meta']['elapsed_sec']:.1f}s (VmHWM={payload['meta']['peak_vmhwm_gb']:.2f} GB)", flush=True)
 
