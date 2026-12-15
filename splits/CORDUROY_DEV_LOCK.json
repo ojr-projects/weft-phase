@@ -1,9 +1,9 @@
 {
   "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
-  "mode": "VAL_DEV_AUTHORIZED",
-  "val_dev_sealed": false,
+  "mode": "DEV_ONLY",
+  "val_dev_sealed": true,
   "vault_final_sealed": true,
-  "authorized_val_dev_commit": "676a30668291454ad5e6f399d858f140d88824a9",
+  "authorized_val_dev_commit": null,
   "authorized_vault_final_commit": null,
-  "policy_note": "O.J.R. (2026-12-15): Authorized single-shot VAL_DEV unlock for Corduroy Endpoints 1-4 and Exploratory E only (Pass 20c cleared at 154e7b8; VAULT_FINAL remains sealed)."
+  "policy_note": "O.J.R. (2026-12-15): VAL_DEV re-sealed immediately after single-shot Pass 21 (AUDIT 2) run of Corduroy Endpoints 1-4 and Exploratory E (authorized 676a306, unlocked 07f7eae); VAULT_FINAL remains sealed."
 }

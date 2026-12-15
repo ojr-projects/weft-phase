@@ -430,5 +430,33 @@
   - `/home/oliver/micromamba/envs/chimera/bin/python -O -m unittest tests/test_corduroy_lock.py -v`: **`3/3 OK`** (`0.063s`).
   - `/home/oliver/micromamba/envs/chimera/bin/python -m unittest tests/test_stage_assets.py tests/test_corduroy_parity.py -v`: **`9/9 OK`** (`1.462s`).
 
+---
+
+## Entry 19b — Pass 21 (`AUDIT 2`) Single-Shot `VAL_DEV` Execution & Re-Seal (`2026-12-15`)
+
+- **Authorization & Provenance Chain (`Run Conditions 1–6`):**
+  - Authorised commit (`<AUTH_SHA>`): `676a30668291454ad5e6f399d858f140d88824a9` (Condition 1 diffs vs `49118f5` and `2bfe929` both `0` bytes).
+  - Single-file unlock commit (`<UNLOCK_SHA>`): `07f7eae5ef4c8f81815dd4fa94cbdf0abe4719cf` (`git diff --name-only` vs `<AUTH_SHA>` strictly `splits/CORDUROY_DEV_LOCK.json`, `lock_sha256 = d84be29cd26b939588bd6722f654ae022cd2964285951dfafc05a16ab2784752`, `vault_final_sealed = true`).
+  - Pre-run & post-reseal `.so` SHA256 (`rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so`): `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1` (unchanged).
+  - Zero commits made while unlocked (`Condition 6`); immediate re-seal to `DEV_ONLY` (`val_dev_sealed = true, vault_final_sealed = true, authorized_*_commit = null`) verified with `python -O -m unittest tests/test_corduroy_lock.py -v` (`3/3 OK`, `0.059s`).
+- **Single-Shot Staging (`investigations/stage_corduroy_split_assets.py --split VAL_DEV`, `221.7s`):**
+  - Full log: [`investigations/structural_decomposition/results/logs/corduroy_valdev_stage_20261215.log`](investigations/structural_decomposition/results/logs/corduroy_valdev_stage_20261215.log) (`caller_sha256 = 020e46903af227dd16c906527d5472a24911e7c5b5ebed50e57c90c44cb9b825`).
+  - Staged MNase (`GSE36979`): `436,873` thinned `hg38` dyads -> `data/staged/human_gse36979_mnase_valdev_dyads.tsv.gz` (`sha256 = ebf15b023d79fe491bc400a7675b9ca03ad56040e7a2cebc909fec54707d2705`).
+  - Verified Chemical dyads (`GSE296340`): `data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz` (`sha256 = e31503f4e5d8985432f74a5fcd4ce7f758ad076eedf9bc2be4f34a6ef831a9e8`).
+  - Staged `PRO-seq` (`GSE89230`): `/home/oliver/data/weft_phase_ext/stage2b_dev_cache/proseq_gse89230_val_dev.npz` (`sha256 = 613308034ef896510851490b46f10c78c0cc923d1dc6a89db2ea628cc7f76a7e`; `NHS All 702,115 / Paused 41,291 / Elongating 343,289`; `HS30 All 688,186 / Paused 57,875 / Elongating 324,242`).
+  - Raw event counts: `sbs17b_raw = 110,584`, `pfv_wt_raw = 20,449`, `pfv_naked_raw = 265,134`, `uv_cell_raw = 539,073`, `uv_naked_raw = 514,685`.
+- **Single-Shot Endpoints Runner (`investigations/corduroy_valdev_runner.py --split VAL_DEV`, `68.1s`, `VmHWM = 6.18 GB`):**
+  - Full log: [`investigations/structural_decomposition/results/logs/corduroy_valdev_runner_20261215.log`](investigations/structural_decomposition/results/logs/corduroy_valdev_runner_20261215.log) (`caller_sha256 = 72ebeb35c1b7edbf8463ee3679c94a0fc7d3ceb382c8a83fede8d5e7b2233260`); output JSON: [`investigations/structural_decomposition/results/corduroy_endpoints_val_dev.json`](investigations/structural_decomposition/results/corduroy_endpoints_val_dev.json).
+  - **Every Pre-Registered Endpoint (1–4) and Exploratory Endpoint (E) Passed on `VAL_DEV`:**
+    - **Endpoint 1 (`PFV_WT - PFV_Naked`, `mr=6`):** `pass = true`, `diff = +0.29368`, `95% CI [+0.25155, +0.34362]`, `z = 13.36`, `P = 0.001` (`n_wt = 9,338`, `n_naked = 112,555`; `DEV` benchmark: `+0.24823 [+0.22145, +0.28398], P = 0.001`).
+    - **Endpoint 2 (`UV_CPD_Cell - UV_CPD_Naked`, `mr=1`):** `pass = true`, `diff = +0.00774`, `95% CI [+0.00535, +0.01029]`, `z = 6.74`, `P = 0.001` (`n_cell = 132,629`, `n_naked = 132,966`; `DEV`: `+0.00805 [+0.00602, +0.01012], P = 0.001`).
+    - **Endpoint 3 (`SBS17b Between-Donor Heterogeneity`, `mr=6`):** `pass = true`, `n_matched = 41,342`, `n_donors = 281`, `n_block_clusters = 40,735`, `I^2 = 53.4%`, `p_donor_het = 0.001`, `top10_share = 0.5439`, global `tau^2_DL = +0.03045` `95% CI [+0.01215, +0.05195]` (`k = 156/282`, `I^2_DL = 67.3%`, `ref_phi = -179.66°`; `DEV`: `I^2 = 65.2%, p_donor_het = 0.001, tau^2_DL = +0.02863 [+0.01197, +0.05000]`).
+    - **Endpoint 4 (`GSE296340 Chem - GSE36979 MNase Compartment Contrast`, `mr=1`, `38,129` shared `10-kb` blocks, `144` `5-Mb` clusters):** `pass = true`; primary `block_gc`: `rho_chem = +0.0797 [+0.0691, +0.0905]`, `rho_mnase = -0.0529 [-0.0640, -0.0425]`, `diff = +0.1327` `95% CI [+0.1163, +0.1501]`, `P_shift = 0.001` (`DEV`: `diff = +0.1154 [+0.1029, +0.1270], P_shift = 0.001`). Secondary compartments all positive with `P_shift = 0.001`: `near_tss diff = +0.0485 [+0.0313, +0.0637]`, `exonic diff = +0.0380 [+0.0198, +0.0547]`, `ctcf_bound diff = +0.0527 [+0.0354, +0.0707]`.
+    - **Exploratory Endpoint E (`PRO-seq Elongating`, `mr=20` vs `TxCtrl`):** `pass = true`:
+      - `PROseq_HS30_Elongating` (`n = 50,523` vs `TxCtrl 135,158`): `pCoh = +0.00402 (P=0.001)`, `on_sb = +0.04340 (P=0.001)`, `phi_outer = -63.2° -> +63.6°`, `TxCtrl = -0.00008 (P=0.286)`, `diff_vs_TxCtrl = +0.00410 [+0.00238, +0.00653], P = 0.001`, `exploratory_pass = true`.
+      - `PROseq_NHS_Elongating` (`n = 51,459` vs `TxCtrl 135,090`): `pCoh = +0.00501 (P=0.001)`, `on_sb = +0.05640 (P=0.001)`, `phi_outer = -66.6° -> +66.9°`, `TxCtrl = -0.00011 (P=0.123)`, `diff_vs_TxCtrl = +0.00512 [+0.00281, +0.00780], P = 0.001`, `exploratory_pass = true`.
+  - *(Zero §6 items were evaluated on `VAL_DEV`; `VAULT_FINAL` remains sealed.)*
+
+
 
 

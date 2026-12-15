@@ -1,0 +1,20 @@
+[corduroy_valdev_runner] split=VAL_DEV (6 chroms)
+  Provenance: {"split": "VAL_DEV", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "d84be29cd26b939588bd6722f654ae022cd2964285951dfafc05a16ab2784752", "head_sha": "07f7eae5ef4c8f81815dd4fa94cbdf0abe4719cf", "authorized_commit": "676a30668291454ad5e6f399d858f140d88824a9", "caller_relpath": "investigations/corduroy_valdev_runner.py", "caller_sha256": "72ebeb35c1b7edbf8463ee3679c94a0fc7d3ceb382c8a83fede8d5e7b2233260"}
+
+=== Endpoint 1: PFV_WT - PFV_Naked (mr=6) ===
+  EP1 diff=+0.29368 CI95=[0.2515480017500211, 0.3436166532396856] P=0.0010 PASS=True
+
+=== Endpoint 2: UV_CPD_Cell - UV_CPD_Naked (mr=1) ===
+  EP2 diff=+0.00774 CI95=[0.0053540943362291905, 0.010292192947519676] P=0.0010 PASS=True
+
+=== Endpoint 3: SBS17b Between-Donor Heterogeneity (mr=6) ===
+  EP3 n_donors=281 I2=53.4% p_donor_het=0.0010 | global tau2_dl=0.03045 CI95=[0.012151844938454347, 0.051947410896617134] (k=156) PASS=True
+
+=== Endpoint 4: GSE296340 Chem - GSE36979 MNase Compartment Contrast (mr=1) ===
+  EP4 block_gc: rho_chem=+0.0797 rho_mnase=-0.0529 diff=+0.1327 CI95=[0.11628058865578259, 0.15013807976408414] P_shift=0.0010 PASS=True
+
+=== Endpoint E (Exploratory): PRO-seq Elongating (mr=20) + TxCtrl Contrast ===
+  EP-E PROseq_HS30_Elongating: pCoh=+0.00402 on_sb=+0.04340 phi=-63.2->+63.6 | diff_vs_TxCtrl=+0.00410 CI95=[0.002377843892447706, 0.006531972729884256] P=0.0010 PASS=True
+  EP-E PROseq_NHS_Elongating: pCoh=+0.00501 on_sb=+0.05640 phi=-66.6->+66.9 | diff_vs_TxCtrl=+0.00512 CI95=[0.002809867173792794, 0.007801587491711367] P=0.0010 PASS=True
+
+[COMPLETE] Wrote /home/oliver/code/weft-phase/investigations/structural_decomposition/results/corduroy_endpoints_val_dev.json in 68.1s (VmHWM=6.18 GB)

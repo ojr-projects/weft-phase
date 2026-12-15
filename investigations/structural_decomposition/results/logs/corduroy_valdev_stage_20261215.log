@@ -1,0 +1,41 @@
+[stage_corduroy_split_assets] Authorized split=VAL_DEV (6 chroms)
+  Provenance: {"split": "VAL_DEV", "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json", "lock_sha256": "d84be29cd26b939588bd6722f654ae022cd2964285951dfafc05a16ab2784752", "head_sha": "07f7eae5ef4c8f81815dd4fa94cbdf0abe4719cf", "authorized_commit": "676a30668291454ad5e6f399d858f140d88824a9", "caller_relpath": "investigations/stage_corduroy_split_assets.py", "caller_sha256": "020e46903af227dd16c906527d5472a24911e7c5b5ebed50e57c90c44cb9b825"}
+  [MNase VAL_DEV] Staged 436,873 thinned hg38 dyads -> /home/oliver/code/weft-phase/data/staged/human_gse36979_mnase_valdev_dyads.tsv.gz
+  [PRO-seq VAL_DEV] PROseq_NHS_All: 702,115 1-bp hg38 sites
+  [PRO-seq VAL_DEV] PROseq_NHS_Paused: 41,291 1-bp hg38 sites
+  [PRO-seq VAL_DEV] PROseq_NHS_Elongating: 343,289 1-bp hg38 sites
+  [PRO-seq VAL_DEV] PROseq_HS30_All: 688,186 1-bp hg38 sites
+  [PRO-seq VAL_DEV] PROseq_HS30_Paused: 57,875 1-bp hg38 sites
+  [PRO-seq VAL_DEV] PROseq_HS30_Elongating: 324,242 1-bp hg38 sites
+{
+  "split": "VAL_DEV",
+  "provenance": {
+    "split": "VAL_DEV",
+    "lock_path": "/home/oliver/code/weft-phase/splits/CORDUROY_DEV_LOCK.json",
+    "lock_sha256": "d84be29cd26b939588bd6722f654ae022cd2964285951dfafc05a16ab2784752",
+    "head_sha": "07f7eae5ef4c8f81815dd4fa94cbdf0abe4719cf",
+    "authorized_commit": "676a30668291454ad5e6f399d858f140d88824a9",
+    "caller_relpath": "investigations/stage_corduroy_split_assets.py",
+    "caller_sha256": "020e46903af227dd16c906527d5472a24911e7c5b5ebed50e57c90c44cb9b825"
+  },
+  "assets": {
+    "gse296340_chem_tsv": {
+      "path": "/home/oliver/code/weft-phase/data/staged/human_gse296340_interphase_valdev_dyads_shiftm1.tsv.gz",
+      "sha256": "e31503f4e5d8985432f74a5fcd4ce7f758ad076eedf9bc2be4f34a6ef831a9e8"
+    },
+    "gse36979_mnase_tsv": {
+      "path": "/home/oliver/code/weft-phase/data/staged/human_gse36979_mnase_valdev_dyads.tsv.gz",
+      "sha256": "ebf15b023d79fe491bc400a7675b9ca03ad56040e7a2cebc909fec54707d2705"
+    },
+    "proseq_npz": {
+      "path": "/home/oliver/data/weft_phase_ext/stage2b_dev_cache/proseq_gse89230_val_dev.npz",
+      "sha256": "613308034ef896510851490b46f10c78c0cc923d1dc6a89db2ea628cc7f76a7e"
+    },
+    "sbs17b_raw": 110584,
+    "pfv_wt_raw": 20449,
+    "pfv_naked_raw": 265134,
+    "uv_cell_raw": 539073,
+    "uv_naked_raw": 514685
+  },
+  "elapsed_sec": 221.6803002357483
+}
