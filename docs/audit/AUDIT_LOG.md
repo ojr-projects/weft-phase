@@ -2276,3 +2276,74 @@ No committed script runs any endpoint on `VAL_DEV`. The dyad maps and PRO-seq ha
   4. `vault_final_sealed` stays `true`.
   5. Every endpoint is reported, pass or fail, as the runner wrote it. Nothing in §6 of the pre-registration is evaluated on `VAL_DEV`.
   6. No commit other than the lock commit while the split is unlocked.
+
+---
+
+## Pass 21 — `AUDIT 2`: single-shot `VAL_DEV` run of Endpoints 1–4 and exploratory E, commit `715b291` / `docs/audit/HANDOFF_AUDIT_21_VAL_DEV.md` (2026-12-15)
+
+**Verdict: `AUDIT 2` PASSED.** Run Conditions 1–6 of Pass 20c were all met, and I verified each one against git, the lock file, the logs and file timestamps rather than against the handoff. All four pre-registered endpoints and exploratory E meet their frozen pass rules on `VAL_DEV`; I recomputed every pass flag from the raw numbers in the JSON. `VAL_DEV` and `VAULT_FINAL` are sealed again. `VAL_DEV` is now spent for these five endpoints. **`VAULT_FINAL` is not cleared for unlock by this pass** (see "Follow-up" below). One new `[WORDING]` steer (76); no blocking steers.
+
+### Scope declaration
+
+- **Read in full:** `docs/audit/HANDOFF_AUDIT_21_VAL_DEV.md`; `results/logs/corduroy_valdev_stage_20261215.log`; `results/logs/corduroy_valdev_runner_20261215.log`; `splits/CORDUROY_DEV_LOCK.json` (at `676a306`, `07f7eae` and HEAD); `LAB_NOTEBOOK.md` Entries 19a and 19b (as diffs of `676a306` and `715b291`); the `AUDIT_STATE.md` diff in `715b291`.
+- **Read by script:** `corduroy_endpoints_val_dev.json` (every endpoint, provenance block, pass flags recomputed) against `corduroy_endpoints_dev_benchmark.json`.
+- **Run by me:** `git diff`/`git log` for Conditions 1 and 6; `sha256sum` of the `.so`, of the runner and staging scripts at `676a306`, of the lock file at `07f7eae`, and of the three staged `VAL_DEV` assets; `find -newermt` over the repo and the external data directories for files written on 2026-12-15; `python -O -m unittest tests/test_corduroy_lock.py` (3/3 OK).
+- **Not read:** any `VAL_DEV` or `VAULT_FINAL` data content (I hashed the three staged `VAL_DEV` assets but did not open them); the runner, guard, staging script and Rust engine were not re-read because they are byte-identical to the versions audited at Passes 20–20c (Condition 1); `docs/CORDUROY_VAL_DEV_PREREGISTRATION.md` was not re-read (unchanged since Pass 20); `tests/test_corduroy_parity.py` and `tests/test_stage_assets.py` were not re-run this pass (code unchanged; builder reports 9/9 before unlock).
+- **Not run:** no re-run of staging or runner on any split. The `VAL_DEV` numbers are the builder's single run; I verified provenance and arithmetic, not the computation.
+- **Inference:** the single-shot conclusion rests on timestamps (below), which a determined actor could forge; I have no reason to think so. The O.J.R. authorisation at 00:06 UTC is recorded by the builder in Entry 19a; I take it as given.
+
+### Run Conditions 1–6
+
+| # | Condition | Evidence | Result |
+|---|---|---|---|
+| 1 | `676a306` has no code diff; unlock commit touches only the lock | `git diff --stat 49118f5 676a306` over engine/guard/runner/loaders/lock-test: empty. `git diff --stat 2bfe929 676a306 -- investigations tests rust splits`: empty. `676a306` itself changes only `LAB_NOTEBOOK.md`. `git diff --name-only 676a306 07f7eae`: `splits/CORDUROY_DEV_LOCK.json` only (`VAL_DEV_AUTHORIZED`, authorised commit `676a306…`, `vault_final_sealed` still `true`). | Met |
+| 2 | `.so` hash logged before the run, unchanged after | Entry 19a, committed at `676a306` (00:08:50) before the unlock (00:09:04), records `68a1a948…36d85c1`. My own `sha256sum` after re-seal gives the same value. | Met |
+| 3 | Staging then runner, once each, full output committed | Both logs committed. Provenance in logs and JSON: `head_sha 07f7eae`, `authorized_commit 676a306`, `lock_sha256 d84be29c…4752` (= lock file at `07f7eae`), staging `caller_sha256 020e4690…b825` and runner `caller_sha256 72ebeb35…3260` (= the scripts at `676a306`, hashed by me from git). Staged asset hashes in the log equal my hashes of the files on disk. Timeline: unlock commit 00:09:04; staging log closed 00:12:53 after 221.7 s (so it started about 00:09:11); runner output written 00:14:09 after 68.1 s (started about 00:13:01); lock re-sealed on disk 00:14:21. There is no gap in which a second staging or runner run could fit. | Met |
+| 4 | `VAULT_FINAL` sealed throughout | `vault_final_sealed: true` and `authorized_vault_final_commit: null` at `676a306`, `07f7eae` and HEAD. No vault asset exists among files written today. | Met |
+| 5 | Every endpoint reported; nothing from §6 | JSON top-level keys are exactly the four endpoints, E and `meta`. Files written on 2026-12-15 anywhere in the repo or the external data directories: the MNase `VAL_DEV` dyads, the PRO-seq `VAL_DEV` cache, two logs, the endpoint JSON, the lock, and three documentation files. Nothing else. `git diff --stat 2bfe929 HEAD -- investigations tests rust` shows only the JSON and two logs added. | Met |
+| 6 | No commit while unlocked | `07f7eae` → `715b291` are consecutive; `715b291` contains the re-seal together with results, logs and documentation. | Met |
+
+Lock state now: `mode DEV_ONLY`, `val_dev_sealed true`, `vault_final_sealed true`, both authorised commits `null`; `test_corduroy_lock.py -O` 3/3 OK (run by me). Tracked tree clean.
+
+### Results (`VAL_DEV`, chr4/6/12/14/18/21) against the `DEV` benchmark
+
+| Endpoint | Frozen pass rule | `VAL_DEV` | `DEV` | Pass (recomputed) |
+|---|---|---|---|---|
+| 1. PFV WT − naked, `p_coh` contrast | est > 0, CI low > 0, P ≤ 0.01 | +0.29368 [0.25155, 0.34362], P at floor 0.001 (n 9,338 / 112,555) | +0.24823 [0.22145, 0.28398] | Yes |
+| 2. UV CPD cell − naked, `p_coh` contrast | same | +0.00774 [0.00535, 0.01029], P at floor 0.001 (n 132,629 / 132,966) | +0.00805 [0.00602, 0.01012] | Yes |
+| 3. SBS17b donor heterogeneity | `p_donor_het` ≤ 0.01 and τ² CI low > 0 | P at floor 0.001 (999 perms); I² 53.4%; τ² 0.03045 [0.01215, 0.05195], k = 156 of 282 donors; n 41,342 | I² 65.2%; τ² 0.02863 [0.01197, 0.05000] | Yes |
+| 4. Chemical − MNase, rho(c_rot, block GC) | block-bootstrap CI low > 0 and shift P ≤ 0.01 | chem +0.0797, MNase −0.0529, diff +0.1327 [0.1163, 0.1501], P at floor 0.001; 38,129 blocks, 144 clusters | diff +0.1154 [0.1029, 0.1270] | Yes |
+| E (exploratory), HS30 elongating | all seven sub-conditions | `p_coh` +0.00402; on − sideband +0.04340; phase −63.2° → +63.6° flipped; TxCtrl −0.00008 (P 0.286); real − TxCtrl +0.00410 [0.00238, 0.00653], P at floor 0.001 | +0.00413; +0.04789; −67.3° → +67.7°; +0.00402 [0.00288, 0.00528] | Yes |
+| E (exploratory), NHS elongating | all seven sub-conditions | `p_coh` +0.00501; +0.05640; −66.6° → +66.9°; TxCtrl −0.00011 (P 0.123); real − TxCtrl +0.00512 [0.00281, 0.00780], P at floor 0.001 | +0.00525; +0.05989; −60.1° → +60.4°; +0.00536 [0.00422, 0.00670] | Yes |
+
+Every number in the handoff, Entry 19b and `AUDIT_STATE.md` matches the JSON. Effect sizes on `VAL_DEV` sit inside or next to the `DEV` intervals for all endpoints, with no sign of the shrinkage that over-fitting on `DEV` would produce. Endpoint 1 is somewhat larger on `VAL_DEV`; the two intervals overlap. Endpoint 4's three secondary features (near-TSS, exonic, CTCF-bound) are also positive, and remain descriptive as pre-registered.
+
+### What this does and does not establish
+
+These limits were set at Passes 19–20 and still apply:
+
+- **Hold-out type.** `VAL_DEV` is held-out chromosomes of the same datasets, donors and libraries. Passing it rules out chromosome-level over-fitting and noise; it is not independent replication in new samples.
+- **Endpoints 1 and 2.** The legacy rotational results for these arms were already known on `VAL_DEV` chromosomes from earlier project work. Only the new `p_coh` contrast was blind.
+- **Endpoint 3.** The supported claim is that SBS17b phase preference differs between donors. τ² is a descriptive size, estimated on 156 of 282 donors, with no attribution to any covariate.
+- **Endpoint 4.** This is a difference between two mapping chemistries in how their rotational calls track GC. It does not say which map is correct.
+- **Endpoint E.** Exploratory. It shows excess over a gene-body transcribed-strand control within one PRO-seq study (GSE89230). The strand-flip sub-condition is an algebraic identity (Pass 19) and adds no evidence. A chromatin origin is not shown.
+- **Aborted staging at `16b236e` (Pass 20b).** That attempt read `VAL_DEV` inputs into memory and crashed before computing or writing anything. It should stay in the provenance record alongside this run.
+
+### Follow-up: what is and is not cleared
+
+- **`VAULT_FINAL` unlock: not cleared.** `AUDIT 2` clearance is one of two preconditions; the other is a separate written O.J.R. unseal order naming an exact clean commit. Before I would clear that commit I need a further audit pass on: (a) a `VAULT_FINAL` pre-registration listing exactly the confirmed endpoints, with the same frozen pass rules and the legacy-known arms tagged; (b) the runner and staging script exercised for `--split VAULT_FINAL` code paths without reading vault data, including an oracle-fail test that the guard refuses the vault under the present lock and under a `VAL_DEV`-only unlock; (c) the same Run Conditions 1–6. Steer 74 showed that a staging branch that has never been run is where the defect sits.
+- **Cleared now:** drafting that `VAULT_FINAL` pre-registration, and drafting follow-up pre-registrations for new questions. New questions (for example an SBS17b donor covariate, or E in an independent non-GSE89230 PRO-seq library) must start on `DEV` and cannot reuse `VAL_DEV` for these five endpoints, which is now spent.
+- **Not cleared:** any evaluation of the deferred §6 items on `VAL_DEV` or `VAULT_FINAL` without its own audited pre-registration.
+
+### New steers
+
+**Steer 76 `[WORDING]` — permutation floors and claim language downstream of this run.**
+(a) All six reported P values sit at the resolution floor of their null (1/1000 or the `compare_pair` floor). Write them as "P ≤ 0.001 (floor)" in `AUDIT_STATE.md`, the notebook summary and any later text, not "P = 0.001".
+(b) Wherever these results are summarised, call E "exploratory" every time, describe the hold-out as "held-out chromosomes" and not as replication in independent data, and carry the Endpoint 1–2 legacy-known tag.
+(c) `AUDIT_STATE.md` still reads "awaiting Pass 21"; update it to record this verdict and that `VAULT_FINAL` is sealed and not yet cleared.
+
+### Sign-off
+
+`AUDIT 2` passed at `715b291`. Open steers: 76 `[WORDING]`. `VAL_DEV` and `VAULT_FINAL` sealed; `VAULT_FINAL` has never been unlocked or read.
+
+— Claude Fable 5.2, external auditor
