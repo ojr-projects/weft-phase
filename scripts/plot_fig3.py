@@ -490,8 +490,8 @@ ax2.text(19.5, 0.287, f"phase {m(CR['rank12']['phase_distribution']['circular_me
          fontsize=SMALL - 1.1, color="#555555", linespacing=1.05)
 
 # ---------------------------------------------------------------- (g) technical repeats + variance budget
-L(77, 129, "g", "repeat libraries")
-axg = A(86, 133, 22, 17)
+L(74, 129, "g", "repeat libraries")
+axg = A(80, 133, 22, 17)
 order = np.argsort([a["rank12"]["signed_0deg"] for a, b in pairs])
 for j, idx in enumerate(order):
     a, b = pairs[idx]
@@ -507,7 +507,7 @@ spines(axg, left=False)
 axg.set_xlabel("short-end amplitude", labelpad=1.5)
 axg.text(0.161, len(pairs) - 0.8, "● first", fontsize=SMALL - 1.2, color=OUT, va="center")
 axg.text(0.161, len(pairs) - 3.0, "○ repeat", fontsize=SMALL - 1.2, color=OUT, va="center")
-axv = A(86, 160.5, 22, 3.0, data=True)
+axv = A(80, 160.5, 22, 3.0, data=True)
 axv.set_xlim(0, 1)
 axv.set_ylim(0, 1)
 axv.add_patch(Rectangle((0, 0), 1 - bio_share, 1, fc=CTRL, ec="none"))
@@ -515,12 +515,12 @@ axv.add_patch(Rectangle((1 - bio_share, 0), bio_share, 1, fc=OUT, ec="none"))
 axv.text((1 - bio_share) / 2, 0.5, "technical", ha="center", va="center", fontsize=SMALL - 1.2, color=INK)
 axv.text(1 - bio_share / 2, 0.5, f"{round(100 * bio_share):d}%", ha="center", va="center", fontsize=SMALL - 1.2,
          color="white", fontweight="bold")
-axv.text(-0.03, 0.5, "variance", ha="right", va="center", fontsize=SMALL - 1.2, color="#555555")
+axv.text(0.0, -0.35, "variance", ha="left", va="top", fontsize=SMALL - 1.2, color="#555555")
 axv.text(1.0, -0.35, "biology", ha="right", va="top", fontsize=SMALL - 1.2, color=DK(OUT, 0.25))
 
 # ---------------------------------------------------------------- (h) null calibration
-L(112, 129, "h", "false positives")
-axh = A(128, 137, 16, 20)
+L(106, 129, "h", "false positives")
+axh = A(122, 137, 16, 20)
 hrows = list(NULLS.items())
 axh.add_patch(Rectangle((2, -0.6), 6.5, len(hrows) + 0.2, fc="#EEEEEE", ec="none", zorder=0))
 axh.axvline(5, color="#777777", lw=0.6, ls=(0, (2, 1.5)), zorder=0.5)

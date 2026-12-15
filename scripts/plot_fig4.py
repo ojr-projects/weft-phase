@@ -287,8 +287,6 @@ def panel_flip(ax, D: dict) -> None:
     ax.set_ylabel("Phase, strands reversed (°)")
     dev = max(abs(D["pro"][l][s]["phi"] + D["pro"][l][s]["phif"]) for l in LIBS for s in SPLITS)
     D["flip_dev"] = dev
-    ax.text(-lim * 0.97, lim * 0.03, f"{4 * len(SPLITS)} library ×\nchromosome sets;\nlargest departure\nfrom mirror {dev:.1f}°",
-            fontsize=SMALL - 0.4, ha="left", va="bottom", linespacing=1.05)
     # library marker key
     hs = [Line2D([], [], ls="", marker=LIB_MK[l], ms=3.4, mfc=NAKED, mec="white", mew=0.3, label=LIB_SHORT[l])
           for l in LIBS]
@@ -482,11 +480,13 @@ def legend_text(D: dict, P: dict) -> tuple[str, list[str]]:
          f"signal onto the {P['period']:.1f}-bp period in the core (up to {P['core_hi']} bp) and the flanks "
          f"({P['flank_lo']}–{P['flank_hi']} bp); the central {2 * mr + 1} bp is masked, and "
          f"{P['k_twins']} sequence-matched twins {ints(P['d_min'])}–{ints(P['d_max'])} bp away are subtracted.")
+    dev = max(abs(D["pro"][l][s]["phi"] + D["pro"][l][s]["phif"]) for l in LIBS for s in SPLITS)
     b = (f"b) Software check: reversing strand labels inverts the phase {P['outer'][0]}–{P['outer'][1]} bp from "
-         "the site, confirming symmetric strand handling.")
-    c = ("c) Cells minus naked DNA (95% confidence intervals) for PFV integration and UV CPD lesions on "
-         "development, frozen held-out validation and frozen held-out test chromosomes; rotational phasing of "
-         "both on the test chromosomes was already known before translational scoring.")
+         f"the site in all {4 * len(SPLITS)} library-by-chromosome sets (within {dev:.1f}° of the mirror line), "
+         "confirming symmetric strand handling.")
+    c = ("c) Cells minus naked DNA (95% intervals) for PFV integration and UV CPD lesions on development, "
+         "frozen held-out validation and frozen held-out test chromosomes; rotational phasing of both on the "
+         "test chromosomes was already known.")
     d = (f"d) PRO-seq 3′ ends minus a strand-oriented 7-mer-matched gene-body control in four libraries from two "
          f"laboratories; test p-values sit at the floor of {P['n_perm']} permutations. DLD-1 replicates on all "
          f"three chromosome sets; K562 was untested against this control on held-out chromosomes before the test "

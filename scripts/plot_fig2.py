@@ -282,7 +282,7 @@ for i, k in enumerate(ORDER):
     a = P["arms"][k]
     y = MH - (i + 0.5) * rh
     lab.text(MX1 - 1.2, y, SIG_NAME.get(k, k), ha="right", va="center", fontsize=SMALL - 0.6)
-    lab.text(2.0, y, GROUP_TAG[a["group"]], ha="left", va="center", fontsize=SMALL - 1.6, color="#777777")
+    lab.text(2.0, y, GROUP_TAG[a["group"]], ha="left", va="center", fontsize=SMALL - 0.6, color="#555555")
     for xc, ph, r in ((gap * 0.27, a["a1_phi_deg"], a["a1_r_nb"]), (gap * 0.73, a["a2_phi_deg"], a["a2_r_nb"])):
         col, ln = sel_color(ph, r), rh * 0.44
         mid.add_patch(plt.Circle((xc, y), ln, fc="none", ec="#D0D0D0", lw=0.3))
@@ -409,7 +409,7 @@ axv.set_ylabel("10.3 bp power /\nneighbouring periods", labelpad=1.5)
 axv.text(1.22, GATE_R * 1.12, "periodic", fontsize=SMALL - 1.6, color="#777777", ha="right", va="bottom")
 
 # ---------------------------------------------------------------- (e) head-to-head
-EX = 66.0
+EX = 62.0
 L(EX, RY, "e", "16 dinucleotides versus one channel")
 axe = A(EX + 12, RY + 5, 42, 26)
 LIM = (0.015, 40)

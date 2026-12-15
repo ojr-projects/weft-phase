@@ -340,10 +340,8 @@ def panel_a(ax, D) -> None:
         ax.text(X(sgn * edge), yb - 0.6, f"fallback to {wide:,} bp", fontsize=SMALL, ha=ha, va="top", color=MAPFREE)
 
     # estimator and variance bars (theory, not data)
-    y0 = 12.6
+    y0 = 14.6
     ax.text(1.0, y0 + 5.4, "score = event − mean of its K twins", fontsize=SMALL, ha="left", va="center", color=INK)
-    ax.text(1.0, y0 + 0.4, f"each window: mask centre ±{D['mask']:.0f} bp,\nGLS detrend, project on the\nrank-12 template",
-            fontsize=SMALL, ha="left", va="center", color=DIM, linespacing=1.05)
     bx, u = 50.0, 10.0  # bar origin, mm per sigma^2
     ax.text(bx - 5.0, y0 + 5.4, "noise variance of the score", fontsize=SMALL, ha="left", va="center", color=INK)
     rows = (("1:1", 2.0, ONE, y0 + 2.7), (f"1:{K}", 1.0 + 1.0 / K, HERO, y0 + 0.3))
@@ -749,9 +747,9 @@ def legend_text(D, dinfo=None) -> tuple[str, list[str]]:
     body = [
         "Corduroy pools thousands of events and compares each with up to K nearby sequence-matched controls "
         "(K-twins).",
-        f"a) Schematic. Each event window is scored against K windows on the same trinucleotide {dmin}–{dmax} bp "
+        f"a) Each event window (centre ±{D['mask']:.0f} bp masked, detrended, projected on the template) is scored against K same-trinucleotide windows {dmin}–{dmax} bp "
         f"away ({dmin}–{wide:,} bp when too few exist); averaging K controls cuts noise variance from 2σ² towards "
-        f"σ², a signal-to-noise gain of at most √2. Dots: twins found per event in {t['n']} arms on frozen "
+        f"σ², a signal-to-noise gain of at most √2. Dots: twins found per event in {t["n"]} arms on "
         f"held-out test chromosomes (open: {len(t['fb'])} arms using the wider band).",
         f"b) Scores of overlapping windows are correlated (ρ = {D['rho10']:.2f} at 10 bp) but nearly independent "
         f"in the control band (mean |ρ| = {D['rho_band']:.2f}).",
