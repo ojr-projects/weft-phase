@@ -313,11 +313,126 @@ def legend_height(title: str, body: list[str], width_in: float = FIG_W, size: fl
 
 def save(fig, stem: str) -> None:
     FIG_DIR.mkdir(exist_ok=True)
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    Wpx, Hpx = fig.canvas.get_width_height()
+    bad = [t.get_text() for t in fig.findobj(plt.Text) if t.get_visible() and t.get_text().strip()
+           and (lambda b: b.x0 < -1 or b.y0 < -1 or b.x1 > Wpx + 1 or b.y1 > Hpx + 1)
+           (t.get_window_extent(r))]
+    assert not bad, f"text clipped by the canvas: {bad}"
     fig.savefig(FIG_DIR / f"{stem}.png", dpi=300, metadata={"Software": None})
     fig.savefig(FIG_DIR / f"{stem}.pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None,
                                                    "Creator": None})
     plt.close(fig)
     print(f"wrote figures/{stem}.png and figures/{stem}.pdf")
+
+
+# --- millimetre layout + the signature isometric "corduroy grill" -----------
+
+W_MM = 180.0  # the full-width canvas measure, in millimetres
+
+
+def mm_axes(fig, H: float, x: float, y_top: float, w: float, h: float, data: bool = False,
+            polar: bool = False):
+    """Axes placed in millimetres across and from the top of a canvas ``H`` inches tall.
+
+    ``data=True`` gives a blank drawing surface whose data units are millimetres."""
+    ax = fig.add_axes([x / W_MM, 1 - (y_top + h) / (H / MM), w / W_MM, h / (H / MM)], polar=polar)
+    if data:
+        ax.set_xlim(0, w)
+        ax.set_ylim(0, h)
+        ax.axis("off")
+    return ax
+
+
+def mm_letter(fig, H: float, x: float, y: float, let: str, title: str | None = None) -> None:
+    """Bold panel letter + italic subtitle, positioned in millimetres (y from the canvas top)."""
+    fig.text(x / W_MM, 1 - y / (H / MM), let, fontsize=PANEL, fontweight="bold", va="baseline")
+    if title:
+        fig.text((x + 4.4) / W_MM, 1 - y / (H / MM), title, fontsize=SUB, style="italic", va="baseline")
+
+
+def mix(c, target, f: float):
+    from matplotlib.colors import to_rgb
+    a, b = np.array(to_rgb(c)), np.array(to_rgb(target))
+    return tuple(a * (1 - f) + b * f)
+
+
+def ssqrt(v):
+    """Signed square root: turns coherent power into an amplitude-like ridge height."""
+    v = np.asarray(v, float)
+    return np.sign(v) * np.sqrt(np.abs(v))
+
+
+def grill(ax, xs, heights, colors, x0, y0, width, sx, sy, hscale, ribbon=0.78, base=0.7,
+          grain=2, z0=2):
+    """Isometric stack of extruded ridges ("wales") in millimetre coordinates.
+
+    ``heights[0]`` is the back ridge, ``heights[-1]`` the front one. Each wale is a top ribbon
+    shaded by its local slope (light from the upper left) over a front face carrying a fine
+    vertical thread, so aligned 10.3 bp crests read as parallel corduroy. Ridge height is strictly
+    linear in the value passed in (mm = ``hscale`` x value). Returns each ridge's (x, y) origin."""
+    from matplotlib.collections import LineCollection, PolyCollection
+
+    xs = np.asarray(xs, float)
+    u = (xs - xs[0]) / (xs[-1] - xs[0]) * width
+    n, org = len(heights), []
+    for i, (h, col) in enumerate(zip(heights, colors)):
+        ox, oy = x0 + (n - 1 - i) * sx, y0 + (n - 1 - i) * sy
+        org.append((ox, oy))
+        z = z0 + i * 0.02
+        yv = oy + hscale * np.asarray(h, float)
+        bot = min(oy, yv.min()) - base
+        rx, ry = ribbon * sx, ribbon * sy
+        slope = np.diff(yv) / np.diff(u)
+        lit = np.tanh(slope * 0.9)
+        quads = [[(ox + u[j], yv[j]), (ox + u[j + 1], yv[j + 1]),
+                  (ox + u[j + 1] + rx, yv[j + 1] + ry), (ox + u[j] + rx, yv[j] + ry)]
+                 for j in range(len(u) - 1)]
+        cols = [mix(mix(col, "white", 0.38), "white" if s > 0 else "black", 0.40 * abs(s)) for s in lit]
+        ax.add_collection(PolyCollection(quads, facecolors=cols, edgecolors=cols, linewidths=0.25,
+                                         zorder=z))
+        ax.add_patch(plt.Polygon([(ox + u[-1], bot), (ox + u[-1], yv[-1]),
+                                  (ox + u[-1] + rx, yv[-1] + ry), (ox + u[-1] + rx, bot + ry)],
+                                 fc=mix(col, "black", 0.25), ec="none", zorder=z))
+        if i < n - 1:  # floor to the next ridge, so a dipping neighbour never shows through
+            fl = min(bot - sy, oy - sy + hscale * float(np.min(heights[i + 1])))
+            ax.add_patch(plt.Polygon([(ox, bot), (ox + u[-1], bot), (ox + u[-1] - sx, fl), (ox - sx, fl)],
+                                     fc=mix(col, "white", 0.12), ec="none", zorder=z + 0.003))
+        ax.add_patch(plt.Polygon([(ox, bot), *zip(ox + u, yv), (ox + u[-1], bot)],
+                                 fc=mix(col, "white", 0.12), ec="none", zorder=z + 0.004))
+        if grain:
+            ax.add_collection(LineCollection(
+                [[(ox + a, bot), (ox + a, b)] for a, b in zip(u[1::grain], yv[1::grain])],
+                colors="white", linewidths=0.22, alpha=0.33, zorder=z + 0.006))
+        ax.plot(ox + u, yv, color=mix(col, "black", 0.30), lw=0.5, zorder=z + 0.008,
+                solid_joinstyle="round")
+    return org
+
+
+def iso_xaxis(ax, x0, y0, width, xs, ticks, label, base=0.7, fmt=None, pad=0.6):
+    """Plain axis beneath an isometric grill, in millimetre coordinates."""
+    y = y0 - base - pad
+    ax.plot([x0, x0 + width], [y, y], color=INK, lw=0.6)
+    lo, hi = xs[0], xs[-1]
+    for t in ticks:
+        a = x0 + (t - lo) / (hi - lo) * width
+        ax.plot([a, a], [y, y - 0.9], color=INK, lw=0.6)
+        ax.text(a, y - 1.4, (fmt(t) if fmt else f"{t:+d}".replace("-", "−").replace("+0", "0")),
+                fontsize=TICK, ha="center", va="top")
+    if label:
+        ax.text(x0 + width / 2, y - 4.4, label, fontsize=AX, ha="center", va="top")
+
+
+def height_ruler(ax, x, y, hscale, ticks, labels, title=None):
+    """Vertical ruler beside a grill; ticks are in plotted-height units."""
+    ax.plot([x, x], [y, y + hscale * ticks[-1]], color=INK, lw=0.6)
+    for t, s in zip(ticks, labels):
+        ax.plot([x - 0.9, x], [y + hscale * t] * 2, color=INK, lw=0.6)
+        ax.text(x - 1.3, y + hscale * t, s, fontsize=TICK, ha="right", va="center")
+    if title:
+        ax.text(x - 1.0, y + hscale * ticks[-1] + 1.8, title, fontsize=SMALL, ha="left", va="bottom",
+                linespacing=1.15)
 
 
 def broken_spectrum(ax, freqs, vals, **kw):
