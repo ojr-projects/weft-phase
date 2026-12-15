@@ -362,9 +362,11 @@ def panel_e(ax, D) -> None:
     ax.plot([], [], "s", ms=2.6, mfc="white", mec="#555555", mew=0.6, label="validation")
     ax.legend(loc="upper center", bbox_to_anchor=(0.47, 1.02), fontsize=SMALL, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.25,
               title="other chromosome sets", title_fontsize=SMALL)
-    h = D["het"]["test"]["donor_summary"]
+    # I² from the same DerSimonian–Laird fit and donor set as τ² (the permutation I² uses all donors)
+    g = D["het"]["test"]["global_tau2_dl"]
+    assert g["n_donors_valid_dl"] == m["k_donors_valid_dl"]
     ax.text(3.45, 0.055,
-            f"{m['k_donors_valid_dl']} donors\nI² = {h['i2_pct']:.1f}%\n{pstr(h['p_donor_het'], D['pfloor'])}",
+            f"{m['k_donors_valid_dl']} donors\nI² = {g['i2_dl_pct']:.1f}%",
             fontsize=SMALL, ha="right", va="top", linespacing=1.15)
     ax.set_xticks(range(4))
     ax.set_xticklabels([lab[s] for s in stages], fontsize=TICK - 0.3, linespacing=1.0)
@@ -447,8 +449,8 @@ def legend_text(D) -> tuple[str, list[str]]:
     h = het["test"]
     lo, hi = t["rho_diff_ci95_5mb_boot"]
     tci = h["global_tau2_dl"]["tau2_dl_ci95"]
-    title = ("Fig. 5 | Pooled-signal diagnostics expose an assay-specific GC bias and technical "
-             "confounding of between-donor differences.")
+    title = ("Fig. 5 | Pooled-signal diagnostics expose an assay-specific GC bias and technical and "
+             "composition confounding of between-donor differences.")
     over = ("Rotational amplitude is the strength of the 10-bp nucleosome rotational signal; development, frozen "
             "held-out validation and frozen held-out test chromosomes are disjoint sets.")
     body = [

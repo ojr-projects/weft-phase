@@ -198,15 +198,17 @@ LEG = [
     f"{SP_D} and {SP_C} and to plasma cell-free DNA ends, with no nucleosome map.",
     "b) UV damage (pyrimidine dimers) in living animals minus naked DNA, as the 10.3 bp amplitude towards groove out "
     "(dots, 95% intervals; ticks, shorter 4- and 3-base contexts; needles, phase). Primary contrasts are positive and "
-    "outward, far beyond the grey 95% null range. Worm strata exclude germline PATC repeats (score ≥ 275 or ≥ 100); "
-    f"the repeat-only stratum is a small stress test (p = {stress_p[0]:.2f}–{stress_p[1]:.2f}), and unirradiated worms "
-    "show no outward signal. Unirradiated flies lack coordinates and were not tested.",
+    "outward, beyond the grey 95% null range. Worm strata exclude germline PATC repeats (score ≥ 275 or ≥ 100); "
+    f"the repeat-only stratum is a stress test (p = {stress_p[0]:.2f}–{stress_p[1]:.2f}), and unirradiated worms "
+    "show no consistent outward signal. Unirradiated flies lack coordinates and were not tested.",
     f"c) Fly phase from independent S2-cell nucleosome dyads matches the map-free phase within {dphi_bridge:.1f}° "
     "(arcs, 95% intervals).",
-    f"d) All {N_IND} healthy individuals ({len(cris)} Cristiano et al., {len(jian)} Jiang et al.; "
-    f"{C['n_sub_equal_per_donor']:,} fragments each). Each faint strand is one person's profile rebuilt from the fitted "
-    "amplitude and phase; dark line, mean. Short-fragment ends (top) face out; mononucleosome midpoints (bottom) face "
-    "in. Right, each person's value at 0° beside 200 matched null draws (grey).",
+    f"d) All {N_IND} individuals ({len(cris)} Cristiano et al., {len(jian)} Jiang et al.; "
+    f"{C['n_sub_equal_per_donor']:,} fragments each). Each faint strand is one person's profile rebuilt from fitted "
+    "amplitude and phase; dark line, mean. Short ends (top) face out; mononucleosome midpoints (bottom) lean "
+    f"in ({100 * mono_neg:.1f}% of people) but are not selective for the period (median selectivity "
+    f"{MONO['rank12']['R_nb_median']:.2f}; {round(100 * MONO['rank12']['frac_R_nb_ge_2']):d}% reach 2). "
+    "Right, values at 0° beside 200 matched null draws (grey).",
     f"e) The same people as phasors (angle, phase; radius, amplitude): all {N_IND} short-fragment phases lie within "
     "±10° of groove out.",
     "f) Amplitude differs by cohort and follows the share of short fragments, not depth; phase does not differ "
@@ -324,8 +326,8 @@ axb.set_xlabel("signed amplitude towards groove out", labelpad=1.5)
 axb.text(1.96 * null_sd_fly + 0.004, min(blocks["fly"]) + 1.0, "null 95%", fontsize=SMALL - 1.1, color="#777777",
          va="center", ha="left")
 i_st = [i for i, r in enumerate(ROWS) if r[4] == "stress"]
-axb.text(0.028, i_st[0] + 0.36, f"{pfmt(stress_p[0])}–{stress_p[1]:.2f}", fontsize=SMALL - 1.2,
-         color="#777777", ha="left", va="bottom")
+axb.text(0.028, i_st[0] + 1.0, f"{pfmt(stress_p[0])}–{stress_p[1]:.2f}", fontsize=SMALL - 1.2,
+         color="#777777", ha="left", va="center")
 
 # ---------------------------------------------------------------- (c) fly dyad bridge (phase dial)
 L(135, 5, "c", "fly, independent dyads")
@@ -447,7 +449,7 @@ for a_, b_, col in ((ms0, mim, IN), (s0, im, OUT)):
                                  shrinkB=0), zorder=5)
 FT(150, 112.0, f"short ends: {PD['n_within_10deg_of_0']}/{N_IND} within ±10°,\ncircular SD "
    f"{PD['circular_sd_deg']:.1f}°", fontsize=SMALL - 0.7, ha="center", va="top", color=DK(OUT), linespacing=1.1)
-FT(150, 119.0, "mononucleosome midpoints:\nspread around groove in", fontsize=SMALL - 0.7, ha="center", va="top",
+FT(150, 119.0, "mononucleosome midpoints:\ninward on average, not selective", fontsize=SMALL - 0.7, ha="center", va="top",
    color=DK(IN), linespacing=1.1)
 
 # ---------------------------------------------------------------- (f) cohort sensitivity

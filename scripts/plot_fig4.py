@@ -482,8 +482,8 @@ def legend_text(D: dict, P: dict) -> tuple[str, list[str]]:
          f"signal onto the {P['period']:.1f}-bp period in the core (up to {P['core_hi']} bp) and the flanks "
          f"({P['flank_lo']}–{P['flank_hi']} bp); the central {2 * mr + 1} bp is masked, and "
          f"{P['k_twins']} sequence-matched twins {ints(P['d_min'])}–{ints(P['d_max'])} bp away are subtracted.")
-    b = (f"b) Phase {P['outer'][0]}–{P['outer'][1]} bp from the site inverts when strand labels are reversed "
-         "(shades as in c): the signal follows transcription direction.")
+    b = (f"b) Software check: reversing strand labels inverts the phase {P['outer'][0]}–{P['outer'][1]} bp from "
+         "the site, confirming symmetric strand handling.")
     c = ("c) Cells minus naked DNA (95% confidence intervals) for PFV integration and UV CPD lesions on "
          "development, frozen held-out validation and frozen held-out test chromosomes; rotational phasing of "
          "both on the test chromosomes was already known before translational scoring.")
@@ -521,7 +521,7 @@ def main() -> None:
     fs.mm_letter(fig, H, 3, 5, "a", "Core-versus-flank scoring window")
     axa = fs.mm_axes(fig, H, 3, 6, 124, 40, data=True)
     panel_schematic(axa, P, 124, 40)
-    fs.mm_letter(fig, H, 131, 5, "b", "Strand-flip symmetry")
+    fs.mm_letter(fig, H, 131, 5, "b", "Strand-handling check")
     axb = fs.mm_axes(fig, H, 145, 9, 32, 30)
     panel_flip(axb, D)
 
