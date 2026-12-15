@@ -2643,3 +2643,92 @@ Supporting values: `q1 p_coh` +0.00631 / +0.00360 and on−sideband +0.06869 / +
 - Seal: `VAL_DEV` and `VAULT_FINAL` sealed at `c5ad1e4`. No Corduroy script has read `VAULT_FINAL`; no vault cache or result file exists.
 
 — Claude Fable 5.2, external auditor
+
+---
+
+## Pass 25 — `AUDIT 3`: single-shot `VAULT_FINAL` run, Steers 78(g)/81/82, and Mode C clearance, commit `60eb7e1` / `docs/audit/HANDOFF_AUDIT_25_VAULT_FINAL.md` (2026-12-15)
+
+**Verdict: `AUDIT 3` PASSED.** The vault run was single-shot, met Pass 24 Run Conditions 1–7, kept `VAL_DEV` sealed throughout, and every registered gate passed on the held-out chromosomes (`chr2, chr8, chr10, chr16, chr20`): `EP1`, `EP2`, `EP3`, `EP3b`, `EP4`, and `EP5a` in all four libraries. I recomputed every `pass` flag from the raw numbers in the JSON using the rules in the frozen runner. No failure-policy branch was triggered. Steers 78 and 81 are closed; Steer 82 is closed.
+
+**Mode C (manuscript and figures): cleared**, bound by Steers 83 and 84 below. `VAULT_FINAL` is spent: any further analysis touching those chromosomes is exploratory and must be labelled so.
+
+### Scope declaration
+
+- **Read in full:** `docs/audit/HANDOFF_AUDIT_25_VAULT_FINAL.md`; both run logs (`corduroy_audit3_vault_stage_20261215.log`, `corduroy_audit3_vault_runner_20261215.log`); `corduroy_endpoints_vault_final.json` (tabulated by script: `meta`, `EP1`–`EP4` every field, `EP5a` all arms, descriptive `5b`); `splits/CORDUROY_DEV_LOCK.json` at `4614480`, `a634cbb` and `HEAD`; the full diffs of `LAB_NOTEBOOK.md` and `AUDIT_STATE.md` in `4614480` and `60eb7e1` (Entries 24a, 24b).
+- **Read in part (grep):** the `pass` expressions in `investigations/corduroy_final_runner.py`.
+- **Not re-read:** the runner, stager, guard, tests and Rust source beyond that grep. Their bytes are unchanged since `9fc7aac` (diff and SHA256 checked), where I read them at Passes 22–23.
+- **Not read:** the content of any staged `VAULT_FINAL` or `VAL_DEV` data file (I hashed the ten staged vault assets without parsing them). `manuscript/` and all untracked files.
+- **Run by me:** `git` diffs/logs; SHA256 of `.so`, runner, stager, lock blob, pinned dyad table and the ten staged assets; a file-mtime survey of the repo and the external data directory; `python -O -m unittest tests/test_corduroy_lock.py tests/test_corduroy_vault_safeguards.py` (6/6 OK, lock sealed); a JSON tabulation script. **Not run:** the stager or runner in any mode. I did not reproduce any vault number; the check is logs ↔ JSON ↔ handoff ↔ notebook agreement plus provenance.
+- **Inference:** "one staging run and one runner run" rests on commit times, file mtimes and the absence of other new files. O.J.R.'s unseal order is quoted by the builder; I take it from the lock commit's policy note and the notebook, not from an independent record.
+
+### Run Conditions 1–7
+
+| # | Condition | Finding |
+|---|---|---|
+| 1 | Authorised commit is docs-only and carries Steer 81 | `4614480` (12:16:22) changes only `AUDIT_STATE.md` and `LAB_NOTEBOOK.md` above my `d020cdd`. Entry 24a records Steer 81 (a)–(c) as written and Steer 82. Diff vs `9fc7aac` over `investigations`, `tests`, `rust`, `splits` and both pre-registrations: the three `AUDIT 2B` outputs plus one line of the lock file (the re-seal `policy_note`). Both pre-registration hashes unchanged (`70eb6ec8…`, `6fa6744f…`). ✓ |
+| 2 | Unlock touches only the lock; `VAL_DEV` stays sealed | `4614480 → a634cbb` (12:23:11) changes only `splits/CORDUROY_DEV_LOCK.json`: `mode VAULT_FINAL_AUTHORIZED`, `vault_final_sealed false`, **`val_dev_sealed true`**, authorised commit `4614480…`. ✓ |
+| 3 | Hashes before and after; tests | `.so` `68a1a948…`, runner `a5f23843…`, stager `846256f1…`, pinned dyads `23e5fbb2…` recorded in Entry 24a before the unlock; identical from my own hashes now and of the two scripts at `4614480`. Both logs carry the matching `caller_sha256`, `head_sha a634cbb`, `authorized_commit 4614480`, and `lock_sha256 e1c42cb6…`, equal to my hash of the lock blob at `a634cbb`. Safeguard tests 6/6 under `-O`, re-run by me. ✓ |
+| 4 | One staging run, one runner run, `VAULT_FINAL` mode | First staged file 12:23:54, staging log 12:29:57 (393.5 s); runner log and JSON 12:32:07 (122.0 s, 6.85 GB). `dev_scratch_dir: null`. The stager log records the pinned dyad table at `23e5fbb2…`. My hashes of all ten staged assets equal the hashes in the stager log. The schedule leaves no room for a second run (inference). ✓ |
+| 5 | Verbatim reporting, no rescue | All `pass` values in the handoff, notebook and `AUDIT_STATE.md` equal the JSON. No threshold edit, no re-staging. ✓ |
+| 6 | Zero commits while unlocked; immediate re-seal | `a634cbb`'s only child is `60eb7e1`, which re-seals (`DEV_ONLY`, both sealed, authorised commits null). Lock on disk re-sealed 12:32:14, seven seconds after the runner finished. ✓ |
+| 7 | No competing job | Peak 6.85 GB; clean completion. ✓ |
+
+Files written during the window: the eight vault caches, the staged vault MNase dyad table, the result JSON, two logs, the lock and docs. No `VAL_DEV` file was modified after the `AUDIT 2B` run. Diff `9fc7aac..HEAD` over code, tests, Rust and pre-registrations contains only result JSONs and logs.
+
+### Results, recomputed from the JSON
+
+| Endpoint | Rule in the frozen runner | `DEV` | `VAL_DEV` | **`VAULT_FINAL`** | Pass |
+|---|---|---|---|---|---|
+| `EP1` PFV WT − naked | est > 0, CI lo > 0, P ≤ 0.01 | +0.248 | +0.294 | **+0.30136** [+0.2558, +0.3487] | ✓ |
+| `EP2` UV CPD cell − naked | same | +0.00805 | +0.00774 | **+0.00990** [+0.00751, +0.01192] | ✓ |
+| `EP3` SBS17b donor heterogeneity | `p_donor_het ≤ 0.01`, `tau²_DL` CI lo > 0 | 0.0286 | 0.0305 | **0.02642** [0.0120, 0.0433], k = 150 | ✓ |
+| `EP3b` `A2 R²_het` | `≥ 0.40`, `p_perm ≤ 0.01` | 0.822 | 0.739 | **0.628** | ✓ |
+| `EP3b` `Model B` `ΔR²` above `A2` | reported, not gated | +0.0013 (P 0.641) | +0.0497 (P 0.003) | **−0.0069 (P 0.453)** | n/a |
+| `EP4` chem − MNase, `rho(c_rot, block GC)` | CI lo > 0, `p_shift ≤ 0.01` | +0.115 | +0.133 | **+0.1177** [+0.1012, +0.1340] | ✓ |
+| `EP5a` K562 NHS, real − 7-mer control | q1 > 0, on−sideband > 0, diff > 0 with CI lo > 0, each P ≤ 0.01 | +0.00525 | not run | **+0.00681** [+0.00403, +0.00980] | ✓ |
+| `EP5a` K562 HS30 | same | +0.00414 | not run | **+0.00397** [+0.00224, +0.00602] | ✓ |
+| `EP5a` DLD1 Parental | same | +0.00693 | +0.00619 | **+0.00834** [+0.00602, +0.01163] | ✓ |
+| `EP5a` DLD1 NELFC | same | +0.00329 | +0.00358 | **+0.00344** [+0.00213, +0.00494] | ✓ |
+
+Every P for a gated contrast is the permutation floor (0.001), not a measured magnitude. For `EP5a` the control-minus-control oracle is null in all four libraries (−0.00015 P 0.262; −0.00011 P 0.360; −0.00018 P 0.362; −0.00004 P 0.802), the control alone is null (P 0.076 to 0.920), and the second control draw agrees with the first to within 0.0002. The descriptive `5b` block has `gating: false` and no `pass` key at any depth.
+
+### Findings
+
+1. **`EP5a` is the cleanest result.** The two K562 libraries were tested against the 7-mer control on held-out chromosomes here for the first time and passed, with effect sizes close to `DEV`. The DLD-1 libraries now pass on three splits.
+2. **`Model B` was null on the vault** (−0.0069, P 0.453). Two of three splits are null, one is not. Under the Steer 81 rule, committed at `4614480` before the unlock, this supports no claim in either direction. The handoff applies the rule correctly and does not reinstate "adds nothing".
+3. **`A2 R²_het` shrinks from 0.82 to 0.74 to 0.63** across `DEV`, `VAL_DEV`, vault. The gate (0.40) holds everywhere, but the covariate set was chosen on `DEV`, so the `DEV` value is optimistic. The honest effect size is the vault value. See Steer 84.
+4. **Paused controls are not a negative control anywhere.** On the vault, n is 1,400–1,715 per library; K562 NHS is +0.0152 (P 0.032) and DLD1 NELFC is +0.0129 (P 0.029), both with bootstrap intervals that include zero and both point estimates larger than the elongating effect. The builder reported estimate, interval and P and made no null claim, which satisfies Steer 82. The data cannot support "elongating-specific" or "absent at paused sites". See Steer 83.
+5. **`EP1` and `EP2` are not blind confirmations on the vault.** The legacy pipeline had already measured rotational PFV and UV results on these chromosomes; the JSON flags both with `legacy_rotational_known: true` and the handoff says so. They confirm the new translational statistic under a frozen rule, on chromosomes where the direction of the biology was already known.
+6. **Descriptive `5b` remains unstable** (`R_nb` 3.19 / 0.90 / 12.02 / 1.78; K562 HS30 below 1). Correctly labelled non-gating with the 20-draw floor. It cannot carry a dyad-position claim.
+7. **`EP4` secondary compartments** (near-TSS, exonic, CTCF) are unregistered descriptives. In the exonic compartment the chemical-map correlation is itself null (`rho_chem` +0.005, P 0.404); the difference comes from the MNase side.
+8. **Metadata branch note.** The vault run used `sbs17b_meta_branch: donor_labels_cache`; the `AUDIT 2B` run used `legacy_reconstructed`. Both branches gave byte-identical `EP3b` on `DEV` at Pass 23, so I do not treat this as a discrepancy.
+
+### Prior steers
+
+| Steer | Status |
+|---|---|
+| 78(g) | **Closed.** Unseal order named the audited docs-only commit; run conditions met. Steer 78 is closed in full. |
+| 81 `[BLOCKING]` | **Closed.** Rule recorded in Entry 24a and `AUDIT_STATE.md` at `4614480`, 6 min 49 s before the unlock commit, pre-registrations untouched; vault `Model B` reported beside `DEV` and `VAL_DEV` with no tissue or mechanism claim. |
+| 82 `[WORDING]` | **Closed.** DLD1 Parental `VAL_DEV` Paused wording corrected in Entry 23b and `AUDIT_STATE.md`; vault Paused values reported with n, estimate, interval and P. |
+
+### New steers (bind the manuscript; checked at manuscript review)
+
+**Steer 83 `[WORDING]`.** The manuscript must not describe the Paused subsets as a negative control or claim that phasing is specific to elongating Pol II relative to paused Pol II. Supported statement: elongating Pol II sites show coherence above a strand-oriented 7-mer-matched gene-body control in four libraries from two laboratories, replicated on held-out chromosomes. If Paused is mentioned, give n and intervals and say it is underpowered, including the two nominal vault values (P 0.032, P 0.029).
+
+**Steer 84 `[WORDING]`.** Reporting rules for Mode C:
+- (a) Headline effect sizes are the held-out vault values, or all three splits side by side. Never the `DEV` value alone. This matters most for `EP3b` (`A2` 0.63 on the vault, not 0.82).
+- (b) `EP3b` is reported with all three `Model B` values and the Steer 81 limits. `EP3`/`EP3b` stay a cautionary diagnostic.
+- (c) State that rotational PFV and UV results on the final hold-out chromosomes were known from the earlier pipeline before `EP1`/`EP2` were run there.
+- (d) Every P at the permutation floor is written as `≤ 0.001`, with the number of permutations.
+- (e) The dyad-overlay analysis (`5b`) appears only as a descriptive companion, with its 20-draw floor and its instability across chromosome sets. No dyad-position or "direct physical proof" language.
+- (f) `EP4` secondary compartments are labelled exploratory.
+- (g) Anything computed after today on the hold-out chromosomes is labelled exploratory.
+
+### Sign-off
+
+- `AUDIT 3`: **PASSED**, 6/6 registered gates (`EP5a` 4/4 libraries), single shot.
+- Open blocking steers: none. Open wording steers: 83, 84 (manuscript).
+- Seal: `VAL_DEV` and `VAULT_FINAL` sealed at `60eb7e1`; both are spent.
+- Mode C manuscript and figures: **cleared**.
+
+— Claude Fable 5.2, external auditor
