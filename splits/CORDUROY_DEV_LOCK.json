@@ -1,9 +1,9 @@
 {
   "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
-  "mode": "DEV_ONLY",
-  "val_dev_sealed": true,
+  "mode": "VAL_DEV_AUTHORIZED",
+  "val_dev_sealed": false,
   "vault_final_sealed": true,
-  "authorized_val_dev_commit": null,
+  "authorized_val_dev_commit": "698ffe1e129e789eef07268809da12511a8f9c29",
   "authorized_vault_final_commit": null,
-  "policy_note": "O.J.R. (2026-12-15): VAL_DEV re-sealed immediately after single-shot Pass 21 (AUDIT 2) run of Corduroy Endpoints 1-4 and Exploratory E (authorized 676a306, unlocked 07f7eae); VAULT_FINAL remains sealed."
+  "policy_note": "O.J.R. written authorization (2026-12-15 11:54 UTC): single-shot AUDIT 2B (VAL_DEV_ADDENDUM: EP3b + DLD-1 EP5a vs 7-mer TxCtrl + non-gating descriptive 5b) per Pass 23 (80be25f); VAULT_FINAL remains sealed."
 }
