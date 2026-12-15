@@ -2554,3 +2554,92 @@ The descriptive 5b numbers on `DEV` now look as expected from Pass 22: against t
 - Seal: `VAL_DEV` and `VAULT_FINAL` sealed. No Corduroy script has read `VAULT_FINAL`.
 
 — Claude Fable 5.2, external auditor
+
+---
+
+## Pass 24 — `AUDIT 2B`: single-shot `VAL_DEV_ADDENDUM` run, Steer 80, and `AUDIT 3` gate check, commit `c5ad1e4` / `docs/audit/HANDOFF_AUDIT_24_VAL_DEV_ADDENDUM.md` (2026-12-15)
+
+**Verdict: `AUDIT 2B` PASSED.** The run was single-shot, met Pass 23 Run Conditions 1–7, and both registered gates passed on held-out `VAL_DEV` chromosomes: `EP3b` (`A2 R²_het = 0.7385`, `p_perm ≤ 0.001` floor) and `EP5a` for both DLD-1 libraries against the 7-mer-matched control. I recomputed all three `pass` flags from the raw numbers in the JSON. Steer 80 is closed. Steer 78(a) is satisfied.
+
+**One result did not replicate, and it is not a gate:** `Model B` (tissue + `sbs17a_ratio` + `sbs18_frac`) adds `ΔR² = +0.0497`, `P_add_perm = 0.003` above `A2` on `VAL_DEV`, against `+0.0013`, `P = 0.641` on `DEV`. The statement "tissue / `sbs17a` / `sbs18` adds nothing beyond `A2`" is therefore withdrawn as a supported claim (Steer 81). The builder reported the number faithfully in the handoff, notebook and `AUDIT_STATE.md`.
+
+**`AUDIT 3` (`VAULT_FINAL`): cleared for O.J.R.'s separate written unseal order**, under the run conditions at the end of this entry. This pass is the "further audit pass on the final commit" of Steer 78(g); what remains of 78(g) is the unseal order itself and the run conditions. Steer 81 must be recorded in the authorised commit before the unlock.
+
+### Scope declaration
+
+- **Read in full:** `docs/audit/HANDOFF_AUDIT_24_VAL_DEV_ADDENDUM.md`; both run logs (`corduroy_audit2b_valdev_stage_20261215.log`, `corduroy_audit2b_valdev_runner_20261215.log`); `corduroy_endpoints_val_dev_addendum.json` (tabulated by script, every field of `meta`, `EP3b`, `EP5a`, descriptive `5b`); `splits/CORDUROY_DEV_LOCK.json` at `698ffe1`, `816b75d` and `HEAD`; the full diffs of `LAB_NOTEBOOK.md` and `AUDIT_STATE.md` in `698ffe1` and `c5ad1e4` (Entries 22 edit, 23a, 23b).
+- **Read in part (grep):** both pre-registration files for `EP3b`/`Model B` wording and run conditions; `LAB_NOTEBOOK.md`, `AUDIT_STATE.md` for Steer 80 phrases; `corduroy_final_dev_benchmark.json` for the `DEV` comparison values.
+- **Not re-read:** `corduroy_final_runner.py`, `stage_corduroy_final_assets.py`, `corduroy_guard.py`, the tests and the Rust source. Their bytes are unchanged since `9fc7aac` (diff and SHA256 checked), where I read them at Passes 22–23.
+- **Not read:** any `VAL_DEV` or `VAULT_FINAL` data content. I hashed `proseq_gse144786_val_dev.npz` without opening it. `manuscript/` and the untracked files were not read.
+- **Run by me:** `git` diffs/logs, SHA256 of `.so`/runner/stager/lock/new cache, file-mtime survey of the repo and the external data directory, `python -O -m unittest tests/test_corduroy_lock.py tests/test_corduroy_vault_safeguards.py` (6/6 OK, lock sealed), a JSON tabulation script. **Not run:** the stager or runner in any mode. I did not reproduce any `VAL_DEV` number; the check is logs ↔ JSON ↔ handoff agreement plus provenance.
+- **Inference:** "no second run happened" rests on commit times, file mtimes and the absence of other new files, not on a tamper-proof record.
+
+### Run Conditions 1–7
+
+| # | Condition | Finding |
+|---|---|---|
+| 1 | Authorised commit frozen; unlock touches only the lock | `git diff 9fc7aac 698ffe1` over `investigations`, `tests`, `rust`, `splits` and both pre-registrations is empty (`698ffe1` changed only `AUDIT_STATE.md`, `LAB_NOTEBOOK.md`). `698ffe1 → 816b75d` changes only `splits/CORDUROY_DEV_LOCK.json`: `mode VAL_DEV_AUTHORIZED`, `val_dev_sealed false`, authorised commit `698ffe1…`, `vault_final_sealed true`. ✓ |
+| 2 | Hashes before and after | `.so` `68a1a948…`, runner `a5f23843…`, stager `846256f1…` recorded in Entry 23a at `698ffe1` (before unlock); same values from my own hash now and of the two scripts at `698ffe1`. Both logs carry the matching `caller_sha256`, `head_sha 816b75d`, `authorized_commit 698ffe1`, and `lock_sha256 a03b9fd6…`, which equals my hash of the lock blob at `816b75d`. ✓ |
+| 3 | Single-shot staging then runner | Unlock commit 11:56:16; staging log and new cache 11:56:48 (26.4 s); runner log and JSON 11:59:20 (143.2 s, 6.19 GB). The interval leaves no room for a second run (inference). ✓ |
+| 4 | Only the registered outputs written | New files in the window: `proseq_gse144786_val_dev.npz` (my SHA256 `5b59f2c4…` matches the log), the result JSON, two logs, docs. All other `VAL_DEV` caches keep earlier mtimes and were logged as "Using existing". No `corduroy_vault_cache` directory and no vault result file exist. ✓ |
+| 5 | Scope of the run | JSON top-level keys are `meta`, `endpoint_3b_…`, `endpoint_5_proseq` only. `EP5a` arms are the two DLD-1 libraries only. No `EP1`–`EP4`, no K562 `5a`. Descriptive `5b` has `gating: false` and no `pass` key at any depth. ✓ |
+| 6 | Zero commits while unlocked; immediate re-seal | `816b75d`'s only child is `c5ad1e4`, which re-seals (`DEV_ONLY`, both sealed, authorised commits null). Lock file on disk re-sealed 11:59:30. ✓ |
+| 7 | Memory / no competing job | Peak 6.19 GB on a 15 GB machine; run completed without error. ✓ |
+
+`git diff 9fc7aac HEAD` over `investigations`, `tests`, `rust` and both pre-registrations shows only the result JSON and the two logs added.
+
+### Results, recomputed from the JSON
+
+| Endpoint | `VAL_DEV` | `DEV` (frozen benchmark) | Registered rule | Pass |
+|---|---|---|---|---|
+| `EP3b` `A1 R²_het` | 0.3328 (k = 156) | 0.4294 (k = 180) | — | — |
+| `EP3b` `A2 R²_het` | **0.7385**, `p_perm` 0.001 (floor) | 0.8220 | `≥ 0.40` and `p_perm ≤ 0.01` | ✓ |
+| `EP3b` `Model B` `ΔR²` above `A2` | **+0.0497**, `p_wald` 0.0051, `p_perm` **0.003** | +0.0013, `p_perm` 0.641 | reported, not gated | n/a |
+| `EP5a` DLD1 Parental, real − 7-mer control | **+0.00619** [+0.00433, +0.00886], P 0.001 (floor) | +0.00693 | est > 0, CI lo > 0, P ≤ 0.01, plus `q1` and on−sideband > 0 at P ≤ 0.01 | ✓ |
+| `EP5a` DLD1 NELFC, real − 7-mer control | **+0.00358** [+0.00225, +0.00501], P 0.001 (floor) | +0.00329 | same | ✓ |
+
+Supporting values: `q1 p_coh` +0.00631 / +0.00360 and on−sideband +0.06869 / +0.03931 (all P 0.001 floor); second control draw +0.00627 / +0.00352; control-minus-control oracle +0.00008 (P 0.727) / −0.00006 (P 0.735); control alone +0.00012 (P 0.209) / +0.00002 (P 0.811). The control-minus-control check is the oracle-fail proof that the contrast does not pass without real signal, and it is null in both libraries. Effect sizes are close to `DEV`. All P values of 0.001 are the permutation floor, not a measured magnitude.
+
+### Findings
+
+1. **`Model B` disagrees between splits.** Same six added terms on both splits (`Lymph-BNHL`, `Panc-AdenoCA`, `Stomach-AdenoCA`, `Other_rare`, `sbs17a_ratio`, `sbs18_frac`). `DEV`: nothing. `VAL_DEV`: about 5 points of heterogeneity, P 0.003. I do not know which split is typical. The `VAL_DEV` model has 19 parameters on 156 donors, so the estimate is noisy, but the permutation P is what it is. `A2` also explains less on `VAL_DEV` (0.74 vs 0.82). Consequences: (a) the gate is unaffected, since it was defined on `A2` only; (b) the sentence in `docs/CORDUROY_VAL_DEV_ADDENDUM_PREREGISTRATION.md` §"Cautionary Wording Scope" — that `cancer_type` / `sbs17a_ratio` / `sbs18_frac` "adds nothing beyond them" — is no longer supported; (c) vault exclusion 6 (no positive tissue or mechanism claim) cites only the `DEV` value, but the exclusion itself still stands and is the right rule. A `VAL_DEV` hit on a non-gated term is also not grounds for a tissue claim: that would be rescuing an unregistered contrast. See Steer 81.
+2. **Paused control in DLD1 Parental is uninformative, not null-by-evidence.** Estimate +0.01033, CI [−0.0126, +0.0468], P 0.107, n = 1,502 (on `DEV`: −0.00209, n = 3,821). The point estimate is larger than the elongating effect and the interval contains it. It is not part of the pass rule. See Steer 82.
+3. **Descriptive `5b` is unstable across splits**, as expected for a non-gating quantity: `R_nb` 1.64 / 3.35 / 4.30 / 5.38 on `VAL_DEV` vs 5.64 / 1.42 / 9.61 / 3.88 on `DEV`; K562 NHS falls below 2.0 here and K562 HS30 rises above it. `p_emp = 0.048` is the 20-draw floor in every library. The handoff labels it non-gating and states the floor. No steer; it confirms the Pass 22 decision to drop it as a gate.
+4. **Outer phase differs by library** (`phi_outer` −91.6° Parental, −35.0° NELFC; `DEV` −91.6°, −48.8°). Descriptive only; no claim rests on it.
+5. **Control scope, restated.** K562 `EP5a` has been tested on held-out chromosomes only against the uniform control (Pass 21); its 7-mer-controlled test exists on `DEV` only. The vault run will be the first held-out 7-mer-controlled K562 test. The handoff and Entry 23a state this.
+
+### Prior steers
+
+| Steer | Status |
+|---|---|
+| 78(a) `AUDIT 2B` run and audited | **Satisfied** (this pass). |
+| 78(b)–(f) | Satisfied at Pass 23; files unchanged since. Safeguard tests 6/6 under `-O` re-run by me after re-seal. |
+| 78(g) | Audit pass on the final commit: **done** (this pass). Remaining: O.J.R.'s written unseal order and the run conditions below. Stays open until the `AUDIT 3` audit. |
+| 80(a) | **Closed.** Entry 22 now reads "Unchanged Under 7-mer and 9-mer Controls on `DEV`" and states the K562 HS30 9-mer control `+0.00019, P = 0.029`. No "Immunity Proven" / "immune" remains except the steer's own description in `AUDIT_STATE.md`. |
+| 80(b) | **Closed.** Control-scope disclosure recorded in Entry 23a at `698ffe1`, before the unlock, and repeated in the handoff and Entry 23b. |
+| 80(c) | **Closed.** "Non-gating" and the 20-draw floor appear wherever descriptive `5b` is reported. |
+
+### New steers
+
+**Steer 81 `[BLOCKING]` (for `AUDIT 3`; docs only).** Before the vault unlock, record in `LAB_NOTEBOOK.md` and `AUDIT_STATE.md`, in the authorised commit: (a) the claim that tissue / `sbs17a` / `sbs18` "adds nothing beyond `A2`" is withdrawn, because `Model B` was null on `DEV` (`+0.0013`, P 0.641) and non-null on `VAL_DEV` (`+0.0497`, P 0.003); (b) the fixed reading of the vault `Model B` number, whatever it is: it is reported alongside the `DEV` and `VAL_DEV` values, it is not a gate, and it supports no tissue or mutational-mechanism claim in either direction (exclusion 6 stands); (c) the supported `EP3b` statement is limited to "donor-level technical and compartment covariates account for most between-donor variance (`A2`)". Do **not** edit either pre-registration file: their hashes (`70eb6ec8…`, `6fa6744f…`) must stay frozen. This entry, committed before any unseal order, is the dated record of the rule.
+
+**Steer 82 `[WORDING]`.** Do not describe the DLD1 Parental Paused control on `VAL_DEV` as a passed or null negative control. Say it is underpowered (n = 1,502) and not distinguishable from zero or from the elongating effect. Give the estimate and interval, not only the P value.
+
+### `AUDIT 3` run conditions (bind the vault run; I check each at the `AUDIT 3` audit)
+
+1. O.J.R.'s written unseal order names the authorised commit. That commit differs from `c5ad1e4` only in docs outside the frozen set (`AUDIT_STATE.md`, `LAB_NOTEBOOK.md`, `docs/audit/*`), carries the Steer 81 record, and has an empty diff vs `9fc7aac` over `investigations`, `tests`, `rust` and both pre-registration files, apart from the three `AUDIT 2B` output files already committed.
+2. The unlock commit changes only `splits/CORDUROY_DEV_LOCK.json`, with `vault_final_sealed: false` and **`val_dev_sealed: true`**.
+3. `.so`, runner and stager SHA256 recorded before the unlock and after the re-seal, equal to `68a1a948…`, `a5f23843…`, `846256f1…`; safeguard tests 6/6 under `-O` before and after.
+4. One staging run and one runner run (`--mode VAULT_FINAL`), full logs committed, no `--dev-scratch-dir`, the pinned dyad table hash `23e5fbb2…` verified by the stager.
+5. Every `pass` boolean reported verbatim. A failed endpoint is handled by the registered failure policy (pre-registration §4.3). No rerun, no threshold change, no re-staging after a failure. If the run crashes before writing results, stop, re-seal, and report to me before any retry.
+6. Zero commits while unlocked; immediate re-seal to `DEV_ONLY` with both splits sealed.
+7. No competing heavy job on the machine during the run.
+
+### Sign-off
+
+- `AUDIT 2B`: **PASSED** (`EP3b` gate, `EP5a` DLD1 Parental, `EP5a` DLD1 NELFC), with `Model B` reported as non-replicating across splits.
+- Closed this pass: 78(a), 80. Open: 78(g) (unseal order + run conditions), 81 `[BLOCKING]`, 82 `[WORDING]`.
+- `VAULT_FINAL`: cleared for O.J.R.'s separate written unseal order, subject to Steer 81 being in the authorised commit and Run Conditions 1–7 above.
+- Seal: `VAL_DEV` and `VAULT_FINAL` sealed at `c5ad1e4`. No Corduroy script has read `VAULT_FINAL`; no vault cache or result file exists.
+
+— Claude Fable 5.2, external auditor
