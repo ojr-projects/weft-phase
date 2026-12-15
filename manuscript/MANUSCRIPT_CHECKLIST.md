@@ -21,7 +21,7 @@
 - [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md`) referencing Figs. 1–5 and verified artifacts (zero hard-coded stale numbers).
   - §2.1–§2.4 + Steer 83 & Steer 84 compliance verified (`Motivation / Results / Conclusion` Abstract `<= 250` words with `3–5` held-out numbers; standalone `4. Methods`; plain-prose `Supplementary Note 1`; exact closing AI declaration).
-- [ ] **M4 — Independent Big-Picture Sense & De-Peppering Check (Independent Neon Review Subagent)**
+- [x] **M4 — Independent Big-Picture Sense & De-Peppering Check (Independent Neon Review Subagent)**
   - Fresh Neon subagent audit (`manuscript/review_m4_neon.md`) + substantive fixes integrated.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable 5.2 / Opus 5.5 ↔ Gemini Neon)**
   - Sense, rigor, Steers 83–84 compliance, de-peppering & visual audit (`manuscript/review_m5_opus.md` + `manuscript/m5_triage.md`).
