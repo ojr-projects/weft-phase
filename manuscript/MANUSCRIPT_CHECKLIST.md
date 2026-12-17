@@ -25,7 +25,7 @@
   - Fresh Neon subagent audit (`manuscript/review_m4_neon.md`) + substantive fixes integrated.
 - [x] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable 5.2 / Opus 5.5 ↔ Gemini Neon)**
   - Sense, rigor, Steers 83–84 compliance, de-peppering & visual audit (`manuscript/review_m5_opus.md` + `manuscript/m5_triage.md`).
-- [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
+- [x] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
   - Independent Opus (`manuscript/refcheck_opus.md`) & Neon (`manuscript/refcheck_neon.md`) citation checks + Paywall Triage List.
 - [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus 5.5)**
   - Automated whole-paper pre-typeset lint gate + deterministic compilation into `manuscript/corduroy_manuscript.pdf` (`tectonic`/XeLaTeX + `MANUSCRIPT_PREAMBLE.tex`, vertically centered multi-line table rows, `\busyrowsep`, visual audit of every page).
