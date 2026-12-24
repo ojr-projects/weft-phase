@@ -1,0 +1,199 @@
+{
+  "gate": "G1_BLINDED_FEASIBILITY",
+  "split_scope": "human_DEV_11_odd_autosomes_ONLY",
+  "signature_meta": {
+    "pcawg_uv_donors_sig": 83,
+    "pcawg_uv_white_gray": {
+      "Whitelist": 83
+    },
+    "pcawg_excluded": {
+      "sbs7_below_thresh": 24
+    },
+    "nonpcawg_uv_samples_sig": 118,
+    "nonpcawg_excluded": {
+      "eye_melanoma_excluded": 46,
+      "skin_melanoma_sbs7_zero": 47,
+      "skin_melanoma_sbs7_low": 10
+    }
+  },
+  "pcawg_raw_dev_counts": {
+    "raw_SNP": 3513620,
+    "raw_DNP": 66140,
+    "raw_TNP": 415,
+    "raw_DEL": 24255,
+    "raw_INS": 7830,
+    "raw_ONP": 6
+  },
+  "nonpcawg_raw_dev_counts": {
+    "raw_DEL": 20077,
+    "raw_DNP": 131068,
+    "raw_INS": 5895,
+    "raw_SNP": 7622782,
+    "raw_TNP": 720,
+    "raw_INDEL": 58854
+  },
+  "dedup_dropped_nonpcawg": 0,
+  "dedup_matches": [],
+  "pcawg_qc": {
+    "donors_passed_uv_lock": 50,
+    "split_cc_tt_snp_pairs_detected": 0,
+    "snps_excluded_near_other_call_2bp": 5081,
+    "rcca_or_accg_snv_hg19": 91772,
+    "masked_out_win148": 64195,
+    "liftover_fail": 253,
+    "pcawg_rcca_dnp_cctt_valid": 932,
+    "hg38_4mer_mismatch": 3,
+    "n_rcca_thinned": 24289,
+    "n_accg_thinned": 3012,
+    "n_pcawg_tandem_table": 25218,
+    "tc_excluded_donors": []
+  },
+  "nonpcawg_qc": {
+    "donors_passed_uv_lock": 118,
+    "split_cc_tt_snp_pairs_detected": 11867,
+    "snps_excluded_near_other_call_2bp": 38887,
+    "rcca_or_accg_snv_hg19": 198881,
+    "masked_out_win148": 140024,
+    "liftover_fail": 915,
+    "hg38_4mer_mismatch": 25,
+    "n_rcca_thinned": 51519,
+    "n_accg_thinned": 6361,
+    "n_pcawg_tandem_table": 0,
+    "tc_excluded_donors": []
+  },
+  "band_attrition_comparison": {
+    "band_200_500": {
+      "ACCA": {
+        "n": 49090,
+        "mean_keff": 2.575,
+        "attrition_keff0_pct": 18.95,
+        "keff8_pct": 2.85
+      },
+      "GCCA": {
+        "n": 26718,
+        "mean_keff": 2.845,
+        "attrition_keff0_pct": 20.53,
+        "keff8_pct": 7.78
+      }
+    },
+    "band_200_1500": {
+      "ACCA": {
+        "n": 49090,
+        "mean_keff": 6.555,
+        "attrition_keff0_pct": 2.24,
+        "keff8_pct": 60.63
+      },
+      "GCCA": {
+        "n": 26718,
+        "mean_keff": 6.388,
+        "attrition_keff0_pct": 2.49,
+        "keff8_pct": 58.49
+      }
+    }
+  },
+  "rcca_matched_m6_200_1500": {
+    "n_before_matching": 75808,
+    "n_matched": 74044,
+    "n_acca": 47991,
+    "n_gcca": 26053,
+    "n_1stC": 34050,
+    "n_2ndC": 39994,
+    "p_2ndC": 0.5401,
+    "n_non_cds": 71527,
+    "n_cds": 2517,
+    "n_pcawg": 23751,
+    "n_nonpcawg": 50293,
+    "n_donors": 168,
+    "kish_donors_count": 60.64,
+    "kish_donors_weight": 60.19,
+    "n_strata_total": 336,
+    "n_strata_informative": 335,
+    "informative_event_pct": 100.0,
+    "mean_k_eff": 6.651,
+    "attrition_pct": 2.33,
+    "sum_w": 18167.94
+  },
+  "power_mde_80pct_2df": {
+    "c_1_to_8": 0.185,
+    "deff_assumed": 1.4,
+    "mde_delta_bio_pp": 7.27,
+    "mde_dp_half_obs_pp": 1.07
+  },
+  "spatial_acf_sequence_score": {
+    "d_r12_re_f0": {
+      "40": {
+        "n_pairs": 808,
+        "r": 0.16385
+      },
+      "100": {
+        "n_pairs": 777,
+        "r": 0.0619
+      },
+      "200": {
+        "n_pairs": 578,
+        "r": -0.02014
+      },
+      "500": {
+        "n_pairs": 478,
+        "r": -0.08025
+      },
+      "1000": {
+        "n_pairs": 408,
+        "r": -0.10188
+      },
+      "2000": {
+        "n_pairs": 348,
+        "r": 0.07498
+      },
+      "5000": {
+        "n_pairs": 334,
+        "r": -0.04374
+      }
+    },
+    "d_r12_im_f0": {
+      "40": {
+        "n_pairs": 808,
+        "r": 0.08235
+      },
+      "100": {
+        "n_pairs": 777,
+        "r": 0.04866
+      },
+      "200": {
+        "n_pairs": 578,
+        "r": -0.04511
+      },
+      "500": {
+        "n_pairs": 478,
+        "r": -0.08266
+      },
+      "1000": {
+        "n_pairs": 408,
+        "r": -0.1641
+      },
+      "2000": {
+        "n_pairs": 348,
+        "r": 0.02821
+      },
+      "5000": {
+        "n_pairs": 334,
+        "r": 0.05342
+      }
+    }
+  },
+  "gate_g1_checks": {
+    "n_pooled_ge_5000": true,
+    "n_acca_ge_5000": true,
+    "kish_donors_ge_15": true,
+    "twin_attrition_lt_5pct": true,
+    "mean_keff_ge_5": true,
+    "synth_strand_pass": true,
+    "null_fpr_le_6p5pct": true,
+    "oracle1_shift_gt_25pct": true,
+    "oracle2_unstrat_accg_gt_25pct": false,
+    "oracle2_strat_accg_le_6p5pct": true
+  },
+  "gate_g1_pass": false,
+  "peak_rss_gb": 13.25,
+  "elapsed_sec": 211.77
+}
