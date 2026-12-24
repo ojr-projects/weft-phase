@@ -2,6 +2,20 @@
 
 Project plan, drafted 24 Dec 2026; critically reviewed and revised 24 Dec 2026. Built on the Corduroy engine (`weft-phase` v1.1.0).
 
+## Second review and recommended next experiment
+
+**Read [Does evolution preserve the face of DNA presented to histones?](rotational-periodicity-second-review.md) before implementing §§3–8.** This is a proposed change in scientific direction. The first review is retained below as a record. No new split or analysis is authorised here.
+
+My priority is to predict where a later substitution will restore a disrupted rotational setting, then test that prediction directly on ancestral and descendant DNA. Two changes can restore the GC count equally well yet differ in their effect on the exposed DNA face. The decisive control is whether the preferred spacing reverses with the direction of the second change. In parallel, use independent losses of plant gene-body methylation to ask whether reduced CpG turnover preserves rotational order.
+
+Three issues change the earlier feasibility verdict.
+
+- The proposed WW/SS step score is exactly zero for every A↔T and G↔C change. Its conservative-class power forecasts and four-phase sign test need replacement.
+- Ancestral-twin subtraction estimates a preference relative to available sites. Estimating net creation or erosion requires the change in the sequence itself across all mutation opportunities.
+- The proposed fly final arm 3L has prior DEV exposure. Reconcile the split history and the existing human and yeast seals before any new outcome access.
+
+The [second review](rotational-periodicity-second-review.md) gives the estimands, physical validation, competing explanations, primary literature, evidence requirements and decision sequence. The numerical forecasts and proposed go/no-go rules below remain historical proposals pending a new registration.
+
 ---
 
 ## Review Status & Changelog (24 Dec 2026)
