@@ -56,6 +56,10 @@ RC_LUT = np.array([3, 2, 1, 0, 4], dtype=np.uint8)
 WIN_OFFS_148 = np.arange(-73, 75, dtype=np.int64)  # length 148: [p0-73 : p0+75]
 
 # Fixed 64 3-mer lut isn't needed; distinct 3-mer count uses bitmask over 64 codes.
+# Continuous dense diagnostic period grid across unsampled ON/SB gaps (`Steer 88`)
+DENSE_PERIODS: np.ndarray = np.linspace(7.0, 16.0, 181, dtype=np.float64)
+DENSE_FREQS: np.ndarray = 1.0 / DENSE_PERIODS
+
 # Assert coordinate invariant with frozen weft_phase.dsp
 assert T_STEP_147_HALF.size == 147 and float(T_STEP_147_HALF[73]) == 0.0, (
     "T_STEP_147_HALF must place central CC step (73, 74) at t = 0.0"
@@ -118,6 +122,62 @@ def load_fasta_encoded(fasta_path: str | Path, chroms: set[str] | frozenset[str]
     if missing:
         raise ValueError(f"Missing chromosomes in {fasta_path}: {sorted(missing)}")
     return out
+
+
+def build_win148_mask_single_chrom(
+    chrom: str,
+    seq_b: np.ndarray,
+    umap_bed: str | Path,
+    rmsk_txt: str | Path,
+    trf_txt: str | Path,
+) -> np.ndarray:
+    """Memory-light single-chromosome `win148_ok[p0]` builder (`Steer 85` < 12 GB RAM)."""
+    assert_dev_only(chrom)
+    c_target = norm_chrom(chrom)
+    L = seq_b.size
+    bm = np.zeros(L, dtype=bool)
+    with _open_text(umap_bed) as fh:
+        for line in fh:
+            if not line or line[0] == "#" or line.startswith(("track", "browser")):
+                continue
+            parts = line.split("\t", 5)
+            if len(parts) < 3 or norm_chrom(parts[0]) != c_target:
+                continue
+            if len(parts) >= 5 and parts[4].strip() not in ("1", "1.0", ""):
+                continue
+            st = max(0, int(parts[1]))
+            en = min(L, int(parts[2]))
+            if en > st:
+                bm[st:en] = True
+    bm &= (seq_b < 4)
+    with _open_text(rmsk_txt) as fh:
+        for line in fh:
+            if not line or line[0] == "#":
+                continue
+            parts = line.split("\t", 8)
+            if len(parts) < 8 or norm_chrom(parts[5]) != c_target:
+                continue
+            st = max(0, int(parts[6]))
+            en = min(L, int(parts[7]))
+            if en > st:
+                bm[st:en] = False
+    with _open_text(trf_txt) as fh:
+        for line in fh:
+            if not line or line[0] == "#":
+                continue
+            parts = line.split("\t", 4)
+            if len(parts) < 4 or norm_chrom(parts[1]) != c_target:
+                continue
+            st = max(0, int(parts[2]))
+            en = min(L, int(parts[3]))
+            if en > st:
+                bm[st:en] = False
+    cs = np.concatenate([[0], np.cumsum(bm, dtype=np.int32)])
+    w = np.zeros(L, dtype=bool)
+    if L > 160:
+        p_idx = np.arange(80, L - 80, dtype=np.int64)
+        w[p_idx] = (cs[p_idx + 75] - cs[p_idx - 73]) == 148
+    return w
 
 
 def build_win148_masks(
@@ -449,20 +509,17 @@ def project_events_with_twins(
     }
 
 
-def compute_composition_features(wins_148: np.ndarray) -> np.ndarray:
-    """Compute standardized 12-feature cubic window composition baseline (`META_PLAN.md` 3.7 Rule 7).
+def compute_raw_comp4(wins_148: np.ndarray) -> np.ndarray:
+    """Raw unstandardized 4-feature window composition (`GC_frac`, `G_count`, `A_count`, `distinct_3mer_count`).
 
-    Base 4 features on unmasked 148-bp window: GC_frac, G_count, A_count, distinct_3mer_count.
-    Returns shape (N, 12) with standardized degrees 1, 2, 3.
+    Saved raw so CV folds standardize and cube strictly inside each training fold (`Steer 90`).
     """
     n = wins_148.shape[0]
     if n == 0:
-        return np.empty((0, 12), dtype=np.float64)
+        return np.empty((0, 4), dtype=np.float64)
     gc_frac = np.mean((wins_148 == 1) | (wins_148 == 2), axis=1).astype(np.float64)
     g_cnt = np.sum(wins_148 == 2, axis=1).astype(np.float64)
     a_cnt = np.sum(wins_148 == 0, axis=1).astype(np.float64)
-
-    # Exact distinct 3-mer count via 64-bit bitmask
     b0, b1, b2 = wins_148[:, :-2], wins_148[:, 1:-1], wins_148[:, 2:]
     valid = (b0 < 4) & (b1 < 4) & (b2 < 4)
     k3 = (b0.astype(np.int32) << 4) | (b1.astype(np.int32) << 2) | b2.astype(np.int32)
@@ -472,15 +529,19 @@ def compute_composition_features(wins_148: np.ndarray) -> np.ndarray:
         kb = k3[st:en]
         vb = valid[st:en]
         seen = np.zeros((en - st, 64), dtype=bool)
-        rr = np.arange(en - st)[:, None]
-        # Set bits iteratively across 146 3-mer offsets (fast & vectorized)
         for j in range(kb.shape[1]):
             vj = vb[:, j]
             if np.any(vj):
                 seen[np.nonzero(vj)[0], kb[vj, j]] = True
         distinct3[st:en] = seen.sum(axis=1)
+    return np.column_stack([gc_frac, g_cnt, a_cnt, distinct3])
 
-    base = np.column_stack([gc_frac, g_cnt, a_cnt, distinct3])
+
+def compute_composition_features(wins_148: np.ndarray) -> np.ndarray:
+    """Compute standardized 12-feature cubic window composition baseline (`META_PLAN.md` 3.7 Rule 7)."""
+    base = compute_raw_comp4(wins_148)
+    if base.shape[0] == 0:
+        return np.empty((0, 12), dtype=np.float64)
     mu = base.mean(axis=0, keepdims=True)
     sd = np.where(base.std(axis=0, keepdims=True) > 1e-12, base.std(axis=0, keepdims=True), 1.0)
     z = (base - mu) / sd
@@ -538,6 +599,92 @@ def residualize_matrix(X_target: np.ndarray, X_cov: np.ndarray) -> np.ndarray:
     """Outcome-blind OLS residualization of columns of `X_target` on `X_cov`."""
     beta, *_ = np.linalg.lstsq(X_cov, X_target, rcond=None)
     return X_target - X_cov @ beta
+
+
+def residualize_within_strata(
+    X_target: np.ndarray,
+    X_cov: np.ndarray,
+    donor_id: np.ndarray,
+    motif_id: np.ndarray,
+) -> np.ndarray:
+    """Exact Frisch-Waugh-Lovell within-`(donor, motif)` nuisance residualization (`Steer 90`).
+
+    Demeans BOTH `X_target` and `X_cov` within `(donor, motif)` strata before OLS so
+    orthogonality holds identically after stratum demeaning inside `mh_twoway_hotelling`.
+    """
+    s_key = donor_id.astype(np.int64) * 10 + motif_id.astype(np.int64)
+    u_s, s_inv = np.unique(s_key, return_inverse=True)
+    cnt_s = np.bincount(s_inv, minlength=u_s.size).astype(np.float64)[:, None]
+
+    def _demean(mat: np.ndarray) -> np.ndarray:
+        sums = np.zeros((u_s.size, mat.shape[1]), dtype=np.float64)
+        np.add.at(sums, s_inv, mat)
+        return mat - (sums / cnt_s)[s_inv]
+
+    Xt_c = _demean(np.asarray(X_target, dtype=np.float64))
+    Xc_c = _demean(np.asarray(X_cov, dtype=np.float64))
+    beta, *_ = np.linalg.lstsq(Xc_c, Xt_c, rcond=None)
+    return Xt_c - Xc_c @ beta
+
+
+def project_events_dense_single_chrom(
+    seq_b: np.ndarray,
+    motif_idx_c: dict[int, tuple[np.ndarray, np.ndarray]],
+    p0_c: np.ndarray,
+    strand_c: np.ndarray,
+    motif_c: np.ndarray,
+    P_dense: np.ndarray,
+    w_conj: np.ndarray,
+    k_twins: int = 8,
+    d_min: int = 200,
+    d_max: int = 1500,
+    seed: int = 42,
+    batch_size: int = 1024,
+    tw_chunk_size: int = 4096,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Twin-subtracted projection across dense continuous `DENSE_FREQS` for one chromosome (`Steer 88`).
+
+    Uses bounded `batch_size` and `tw_chunk_size` so `proj_gls_batch` never materializes a
+    multi-GB `(N_tw, 16, 181)` tensor (`Steer 85` <12 GB RSS compliance).
+    """
+    n = p0_c.size
+    F = P_dense.shape[1]
+    out = np.full((n, F), np.nan, dtype=np.complex128)
+    ke_all = np.zeros(n, dtype=np.int32)
+    for m_id in sorted(np.unique(motif_c).tolist()):
+        sub_idx = np.nonzero(motif_c == m_id)[0]
+        ip, is_ = motif_idx_c[m_id]
+        tw_p, tw_s, ke = sample_local_twins(
+            p0_c[sub_idx], strand_c[sub_idx], ip, is_,
+            k_twins=k_twins, d_min=d_min, d_max=d_max, seed=seed + m_id,
+        )
+        ke_all[sub_idx] = ke
+        matched = np.nonzero(ke >= 1)[0]
+        for st in range(0, matched.size, batch_size):
+            blk = matched[st : st + batch_size]
+            g_idx = sub_idx[blk]
+            w_ev = extract_oriented_148(seq_b, p0_c[g_idx], strand_c[g_idx])
+            assert_oriented_motifs(w_ev, np.full(g_idx.size, m_id, dtype=np.uint8))
+            ze = proj_gls_batch(w_ev, P_dense, [w_conj])[0]
+            lens = np.array([tw_p[j].size for j in blk], dtype=np.int64)
+            fp = np.concatenate([tw_p[j] for j in blk])
+            fs = np.concatenate([tw_s[j] for j in blk])
+            keys = (fp << 1) | fs.astype(np.int64)
+            uk, inv = np.unique(keys, return_inverse=True)
+            zt_u = np.empty((uk.size, F), dtype=np.complex128)
+            for ts in range(0, uk.size, tw_chunk_size):
+                te = min(ts + tw_chunk_size, uk.size)
+                w_tw = extract_oriented_148(seq_b, uk[ts:te] >> 1, (uk[ts:te] & 1).astype(np.uint8))
+                assert_oriented_motifs(w_tw, np.full(te - ts, m_id, dtype=np.uint8))
+                zt_u[ts:te] = proj_gls_batch(w_tw, P_dense, [w_conj])[0]
+            ends = np.cumsum(lens)
+            starts = np.empty_like(ends)
+            starts[0] = 0
+            starts[1:] = ends[:-1]
+            csum = np.zeros((fp.size + 1, F), dtype=np.complex128)
+            np.cumsum(zt_u[inv], axis=0, out=csum[1:])
+            out[g_idx] = ze - (csum[ends] - csum[starts]) / lens[:, None]
+    return out, ke_all
 
 
 def _prep_strata(donor_id: np.ndarray, motif_id: np.ndarray, y: np.ndarray) -> dict:

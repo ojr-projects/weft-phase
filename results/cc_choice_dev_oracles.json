@@ -1,35 +1,46 @@
 {
-  "common_midpoint_null": {
-    "n_draws": 1000,
-    "alpha": 0.05,
-    "fpr": 0.049,
-    "median_p": 0.5038,
-    "cgm_pd_fixed_count": 0,
+  "calibrated_fwl_shared_block_null": {
+    "n_draws_asymp": 200,
+    "n_draws_perm": 50,
+    "shared_10kb_block_logit_sd": 0.25,
+    "fpr_asymp_cgm": 0.065,
+    "fpr_within_stratum_perm": 0.04,
     "pass": true
   },
   "oracle_fail_1_shifted_1bp_anchor": {
     "n_draws": 200,
+    "total_event_phi_deg": -45.12,
     "fpr_broken_anchor": 1.0,
-    "mean_amp_broken": 0.15985,
-    "median_abs_phi_deg": 61.3,
+    "mean_amp_broken": 0.15695,
+    "median_abs_phi_deg": 61.56,
+    "median_abs_delta_phi_vs_total_deg": 106.69,
     "pass_gt_25pct": true
   },
-  "oracle_fail_2_unstratified_accg": {
+  "oracle_fail_2_original_twinned_unstratified_accg": {
+    "note": "Preserved verbatim from Pass 26; 4-mer twin subtraction + 11% ACCG attenuates unstratified bias.",
     "n_draws": 200,
-    "n_acca": 47991,
-    "n_accg": 6163,
-    "marginal_p2_acca": 0.5423,
-    "marginal_p2_accg": 0.4082,
-    "mean_d_acca": [
-      0.19368,
-      -0.18259
+    "n_acca": 45554,
+    "n_accg": 5373,
+    "marginal_p2_acca": 0.5421,
+    "marginal_p2_accg": 0.4087,
+    "fpr_unstratified_broken": 0.065,
+    "fpr_motif_stratified_fixed": 0.06,
+    "pass_broken_gt_25pct": false,
+    "pass_fixed_le_6p5pct": true
+  },
+  "oracle_fail_2b_prospective_full_ablation_accg": {
+    "note": "Prospective paired ablation (Steer 87): un-twinned unstratified z_ev vs full guarded (4-mer twins + motif-stratified + FWL).",
+    "n_draws": 200,
+    "mean_z_ev_acca": [
+      0.19702,
+      -0.16393
     ],
-    "mean_d_accg": [
-      0.08513,
-      -0.10516
+    "mean_z_ev_accg": [
+      -0.0118,
+      -0.02434
     ],
-    "fpr_unstratified_broken": 0.06,
-    "fpr_motif_stratified_fixed": 0.04,
+    "fpr_un_twinned_unstrat_broken": 0.105,
+    "fpr_full_guarded_fixed": 0.065,
     "pass_broken_gt_25pct": false,
     "pass_fixed_le_6p5pct": true
   },
@@ -63,15 +74,20 @@
     }
   },
   "gate_g1_checks": {
-    "n_pooled_ge_5000": true,
-    "n_acca_ge_5000": true,
+    "peak_rss_lt_12gb": true,
+    "n_primary_ge_5000": true,
+    "n_acca_primary_ge_5000": true,
     "kish_donors_ge_15": true,
     "twin_attrition_lt_5pct": true,
     "mean_keff_ge_5": true,
     "synth_strand_pass": true,
-    "null_fpr_le_6p5pct": true,
+    "calibrated_fwl_null_pass": true,
     "oracle1_shift_gt_25pct": true,
-    "oracle2_unstrat_accg_gt_25pct": false,
-    "oracle2_strat_accg_le_6p5pct": true
-  }
+    "oracle2_orig_twinned_gt_25pct": false,
+    "oracle2_orig_strat_le_6p5pct": true,
+    "oracle2b_ablation_broken_gt_25pct": false,
+    "oracle2b_ablation_fixed_le_6p5pct": true
+  },
+  "gate_g1_strict_original_pass": false,
+  "gate_g1_v2_amended_pass": false
 }

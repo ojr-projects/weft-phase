@@ -1,306 +1,231 @@
 {
-  "gate": "G2b_A1_A2_ALIGNMENT_DIAGNOSTIC",
-  "split_scope": "human_DEV_11_odd_autosomes_ONLY",
-  "n_matched_dev": 74044,
-  "twin_control_neutrality": {
+  "gate": "G2b_V2_A1_A2_ALIGNMENT_DIAGNOSTIC",
+  "split_scope": "11 DEV autosomes including chr22",
+  "manifest_g1_strict_original_pass": false,
+  "manifest_g1_v2_amended_pass": false,
+  "exploratory_g1_override_used": true,
+  "n_primary_dev": 70339,
+  "twin_control_descriptive": {
+    "note": "Descriptive twin difference only (no formal equivalence margin tested; Steer 93).",
     "z_ev_2ndC": {
-      "n": 39994,
-      "re": 0.23281,
-      "im": -0.20843,
-      "amp": 0.31248,
-      "phi_deg": -41.84
+      "n": 37961,
+      "re": 0.22268,
+      "im": -0.20426,
+      "amp": 0.30217,
+      "phi_deg": -42.53
     },
     "z_ev_1stC": {
-      "n": 34050,
-      "re": 0.16627,
-      "im": -0.15383,
-      "amp": 0.22652,
-      "phi_deg": -42.77
+      "n": 32378,
+      "re": 0.15732,
+      "im": -0.15022,
+      "amp": 0.21752,
+      "phi_deg": -43.68
     },
     "z_ev_diff_2nd_minus_1st": {
-      "n1": 39994,
-      "n0": 34050,
-      "re": 0.06653,
-      "im": -0.0546,
-      "amp": 0.08607,
-      "phi_deg": -39.38
+      "n1": 37961,
+      "n0": 32378,
+      "re": 0.06536,
+      "im": -0.05404,
+      "amp": 0.08481,
+      "phi_deg": -39.58
     },
     "z_ctrl_2ndC": {
-      "n": 39994,
-      "re": 0.00114,
-      "im": 0.00553,
-      "amp": 0.00564,
-      "phi_deg": 78.37
+      "n": 37961,
+      "re": 0.00156,
+      "im": 0.00538,
+      "amp": 0.0056,
+      "phi_deg": 73.78
     },
     "z_ctrl_1stC": {
-      "n": 34050,
-      "re": 0.01102,
-      "im": 0.00951,
-      "amp": 0.01456,
-      "phi_deg": 40.8
+      "n": 32378,
+      "re": 0.0114,
+      "im": 0.01086,
+      "amp": 0.01574,
+      "phi_deg": 43.62
     },
     "z_ctrl_diff_2nd_minus_1st": {
-      "n1": 39994,
-      "n0": 34050,
-      "re": -0.00988,
-      "im": -0.00399,
-      "amp": 0.01066,
-      "phi_deg": -158.04
+      "n1": 37961,
+      "n0": 32378,
+      "re": -0.00983,
+      "im": -0.00548,
+      "amp": 0.01126,
+      "phi_deg": -150.85
     },
-    "mean_abs_z_ev_2ndC": 2.27395,
-    "mean_abs_z_ev_1stC": 2.26581
+    "mean_abs_z_ev_2ndC": 2.27507,
+    "mean_abs_z_ev_1stC": 2.26692
   },
   "a1_unweighted_summary": {
     "r12_all": {
-      "n": 74044,
-      "re": 0.19653,
-      "im": -0.19068,
-      "amp": 0.27383,
-      "phi_deg": -44.14
+      "n": 70339,
+      "re": 0.1865,
+      "im": -0.18729,
+      "amp": 0.26431,
+      "phi_deg": -45.12
     },
     "r12_1stC": {
-      "n": 34050,
-      "re": 0.15525,
-      "im": -0.16334,
-      "amp": 0.22535,
-      "phi_deg": -46.45
+      "n": 32378,
+      "re": 0.14592,
+      "im": -0.16108,
+      "amp": 0.21735,
+      "phi_deg": -47.83
     },
     "r12_2ndC": {
-      "n": 39994,
-      "re": 0.23167,
-      "im": -0.21396,
-      "amp": 0.31536,
-      "phi_deg": -42.72
+      "n": 37961,
+      "re": 0.22111,
+      "im": -0.20964,
+      "amp": 0.30469,
+      "phi_deg": -43.47
     },
     "r12_diff_2nd_minus_1st": {
-      "n1": 39994,
-      "n0": 34050,
-      "re": 0.07642,
-      "im": -0.05062,
-      "amp": 0.09166,
-      "phi_deg": -33.52
+      "n1": 37961,
+      "n0": 32378,
+      "re": 0.07519,
+      "im": -0.04855,
+      "amp": 0.08951,
+      "phi_deg": -32.85
     },
     "r12_plus_all": {
-      "n": 36702,
-      "re": 0.19536,
-      "im": -0.19288,
-      "amp": 0.27453,
-      "phi_deg": -44.63
+      "n": 34909,
+      "re": 0.18355,
+      "im": -0.19227,
+      "amp": 0.26581,
+      "phi_deg": -46.33
     },
     "r12_minus_all": {
-      "n": 37342,
-      "re": 0.19768,
-      "im": -0.18853,
-      "amp": 0.27316,
-      "phi_deg": -43.64
+      "n": 35430,
+      "re": 0.18941,
+      "im": -0.18238,
+      "amp": 0.26294,
+      "phi_deg": -43.92
     },
     "r12_plus_diff_2nd_minus_1st": {
-      "n1": 19825,
-      "n0": 16877,
-      "re": 0.05489,
-      "im": -0.03397,
-      "amp": 0.06455,
-      "phi_deg": -31.75
+      "n1": 18819,
+      "n0": 16090,
+      "re": 0.04518,
+      "im": -0.03294,
+      "amp": 0.05591,
+      "phi_deg": -36.1
     },
     "r12_minus_diff_2nd_minus_1st": {
-      "n1": 20169,
-      "n0": 17173,
-      "re": 0.09758,
-      "im": -0.06699,
-      "amp": 0.11836,
-      "phi_deg": -34.47
+      "n1": 19142,
+      "n0": 16288,
+      "re": 0.10477,
+      "im": -0.06396,
+      "amp": 0.12275,
+      "phi_deg": -31.41
     },
     "ww_ss_all": {
-      "n": 74044,
-      "re": 0.19923,
-      "im": -0.17088,
-      "amp": 0.26248,
-      "phi_deg": -40.62
+      "n": 70339,
+      "re": 0.18568,
+      "im": -0.18026,
+      "amp": 0.25878,
+      "phi_deg": -44.15
     },
     "ww_ss_diff_2nd_minus_1st": {
-      "n1": 39994,
-      "n0": 34050,
-      "re": 0.0468,
-      "im": -0.05564,
-      "amp": 0.0727,
-      "phi_deg": -49.93
+      "n1": 37961,
+      "n0": 32378,
+      "re": 0.04313,
+      "im": -0.05064,
+      "amp": 0.06652,
+      "phi_deg": -49.58
     }
   },
-  "a1_vs_a2_correlation_and_sign": {
-    "n_events_hitting_dyad": 26551,
-    "n_events_outside_dyad": 47493,
-    "n_event_dyad_pairs": 26551,
-    "corr_a1_re_vs_cos_pyr": 0.2982,
-    "corr_a1_im_vs_plus_sin_pyr": 0.3116,
-    "corr_a1_im_vs_minus_sin_pyr": -0.3116,
-    "corr_a1_re_vs_minus_sin_pyr": 0.0017,
-    "corr_a1_im_vs_cos_pyr": 0.0018,
-    "mean_phase_diff_arg_a1_conj_a2pos_deg": -0.96,
-    "sign_convention_note": "session2 a2_mh_twoway_test uses exp(-i*2*pi*f0*d) = cos - i*sin, which is the exact complex conjugate of A1's cos + i*sin projection; conjugating A2 angles maps them onto A1's frame."
+  "a1_vs_a2_predictor_alignment": {
+    "n_events_hitting_dyad": 25185,
+    "n_events_outside_dyad": 45154,
+    "corr_a1_re_vs_cos_pyr": 0.2972,
+    "corr_a1_im_vs_plus_sin_pyr": 0.3113,
+    "corr_a1_im_vs_minus_sin_pyr": -0.3113,
+    "mean_phase_diff_arg_a1_conj_a2pos_deg": -1.1,
+    "note": "Predictor cross-moment reflects template alignment irrespective of choice outcome (Steer 89)."
   },
   "a1_vs_a2_subsets": {
-    "p_2ndC_hela_hit": 0.5441,
-    "p_2ndC_non_hela_hit": 0.5379,
-    "a1_hela_hit_all": {
-      "n": 26551,
-      "re": 0.25006,
-      "im": -0.20832,
-      "amp": 0.32546,
-      "phi_deg": -39.8
-    },
-    "a1_hela_hit_1stC": {
-      "n": 12104,
-      "re": 0.20547,
-      "im": -0.17304,
-      "amp": 0.26863,
-      "phi_deg": -40.1
-    },
-    "a1_hela_hit_2ndC": {
-      "n": 14447,
-      "re": 0.28742,
-      "im": -0.23787,
-      "amp": 0.37308,
-      "phi_deg": -39.61
-    },
-    "a1_hela_hit_diff_2nd_minus_1st": {
-      "n1": 14447,
-      "n0": 12104,
-      "re": 0.08194,
-      "im": -0.06483,
+    "note": "Outside-dyad contrast is descriptive only (`Steer 93`).",
+    "p_2ndC_hela_hit": 0.5443,
+    "p_2ndC_non_hela_hit": 0.5371,
+    "a1_hela_hit_diff": {
+      "n1": 13707,
+      "n0": 11478,
+      "re": 0.08279,
+      "im": -0.06374,
       "amp": 0.10448,
-      "phi_deg": -38.35
+      "phi_deg": -37.59
     },
-    "a1_non_hela_hit_diff_2nd_minus_1st": {
-      "n1": 25547,
-      "n0": 21946,
-      "re": 0.07259,
-      "im": -0.04245,
-      "amp": 0.08409,
-      "phi_deg": -30.32
+    "a1_outside_dyad_diff_descriptive": {
+      "n1": 24254,
+      "n0": 20900,
+      "re": 0.07025,
+      "im": -0.03987,
+      "amp": 0.08077,
+      "phi_deg": -29.58
     },
-    "a2pos_all": {
-      "n": 26551,
-      "re": 0.13774,
-      "im": -0.03565,
-      "amp": 0.14228,
-      "phi_deg": -14.51
+    "a2pos_diff": {
+      "n1": 13707,
+      "n0": 11478,
+      "re": 0.01052,
+      "im": -0.04022,
+      "amp": 0.04157,
+      "phi_deg": -75.34
     },
-    "a2pos_1stC": {
-      "n": 12104,
-      "re": 0.13266,
-      "im": -0.01424,
-      "amp": 0.13342,
-      "phi_deg": -6.13
+    "a2pos_plus_diff": {
+      "n1": 6771,
+      "n0": 5670,
+      "re": 0.00079,
+      "im": -0.0444,
+      "amp": 0.04441,
+      "phi_deg": -88.98
     },
-    "a2pos_2ndC": {
-      "n": 14447,
-      "re": 0.14199,
-      "im": -0.05359,
-      "amp": 0.15177,
-      "phi_deg": -20.68
+    "a2pos_minus_diff": {
+      "n1": 6936,
+      "n0": 5808,
+      "re": 0.02002,
+      "im": -0.03613,
+      "amp": 0.04131,
+      "phi_deg": -61.01
     },
-    "a2pos_diff_2nd_minus_1st": {
-      "n1": 14447,
-      "n0": 12104,
-      "re": 0.00934,
-      "im": -0.03935,
-      "amp": 0.04045,
-      "phi_deg": -76.65
+    "a2pos_acca_diff": {
+      "n1": 8739,
+      "n0": 7242,
+      "re": 0.00665,
+      "im": -0.03699,
+      "amp": 0.03759,
+      "phi_deg": -79.81
     },
-    "a2pos_plus_diff_2nd_minus_1st": {
-      "n1": 7130,
-      "n0": 5955,
-      "re": -0.00361,
-      "im": -0.04358,
-      "amp": 0.04373,
-      "phi_deg": -94.74
-    },
-    "a2pos_minus_diff_2nd_minus_1st": {
-      "n1": 7317,
-      "n0": 6149,
-      "re": 0.02187,
-      "im": -0.03526,
-      "amp": 0.04149,
-      "phi_deg": -58.2
-    },
-    "a2pos_acca_diff_2nd_minus_1st": {
-      "n1": 9233,
-      "n0": 7645,
-      "re": 0.00483,
-      "im": -0.03539,
-      "amp": 0.03571,
-      "phi_deg": -82.23
-    },
-    "a2pos_gcca_diff_2nd_minus_1st": {
-      "n1": 5214,
-      "n0": 4459,
-      "re": 0.01765,
-      "im": -0.04526,
-      "amp": 0.04858,
-      "phi_deg": -68.7
+    "a2pos_gcca_diff": {
+      "n1": 4968,
+      "n0": 4236,
+      "re": 0.01769,
+      "im": -0.04494,
+      "amp": 0.0483,
+      "phi_deg": -68.52
     }
   },
   "binned_p2_ndc_share": {
     "a2_cos_pyr": {
-      "n_hi_gt_0p5": 11490,
-      "p2_hi_pct": 54.6,
-      "n_lo_lt_m0p5": 6863,
-      "p2_lo_pct": 53.82,
-      "diff_hi_minus_lo_pp": 0.78
+      "n_hi": 10899,
+      "p2_hi_pct": 54.73,
+      "n_lo": 6541,
+      "p2_lo_pct": 53.84,
+      "diff_hi_minus_lo_pp": 0.88
     },
     "a2_sin_pyr": {
-      "n_hi_gt_0p5": 8175,
+      "n_hi": 7738,
       "p2_hi_pct": 52.16,
-      "n_lo_lt_m0p5": 9051,
-      "p2_lo_pct": 56.06,
-      "diff_hi_minus_lo_pp": -3.9
+      "n_lo": 8563,
+      "p2_lo_pct": 56.18,
+      "diff_hi_minus_lo_pp": -4.03
     },
-    "a1_re_all74k": {
-      "p2_q4_pct": 54.91,
-      "p2_q1_pct": 52.55,
-      "diff_q4_minus_q1_pp": 2.36,
-      "p2_gt0_pct": 54.76,
-      "p2_le0_pct": 53.14,
-      "diff_gt0_minus_le0_pp": 1.62
+    "a1_re_primary": {
+      "p2_q4_pct": 55.05,
+      "p2_q1_pct": 52.53,
+      "diff_q4_minus_q1_pp": 2.52,
+      "diff_gt0_minus_le0_pp": 1.59
     },
-    "a1_im_all74k": {
-      "p2_q4_pct": 53.38,
-      "p2_q1_pct": 55.03,
-      "diff_q4_minus_q1_pp": -1.65,
-      "p2_gt0_pct": 53.58,
-      "p2_le0_pct": 54.39,
-      "diff_gt0_minus_le0_pp": -0.81
-    }
-  },
-  "joint_ols_hela_hits_unclustered": {
-    "n_events": 26551,
-    "note": "Descriptive unclustered OLS comparing standardized A2 and A1 axes on identical HeLa-hit events.",
-    "terms": {
-      "intercept": {
-        "beta": 0.54412,
-        "se": 0.00305,
-        "z": 178.13
-      },
-      "A2_cos": {
-        "beta": 0.00037,
-        "se": 0.0032,
-        "z": 0.12
-      },
-      "A2_sin": {
-        "beta": -0.01262,
-        "se": 0.00321,
-        "z": -3.93
-      },
-      "A1_re": {
-        "beta": 0.01012,
-        "se": 0.0032,
-        "z": 3.16
-      },
-      "A1_im": {
-        "beta": -0.00418,
-        "se": 0.00321,
-        "z": -1.3
-      }
+    "a1_im_primary": {
+      "p2_q4_pct": 53.51,
+      "p2_q1_pct": 55.08,
+      "diff_q4_minus_q1_pp": -1.57,
+      "diff_gt0_minus_le0_pp": -0.76
     }
   }
 }
