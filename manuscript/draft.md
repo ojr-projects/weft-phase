@@ -145,7 +145,11 @@ $$\mathbf{P}(f) = (\mathbf{X}_U^\top \mathbf{X}_U)^{-1} \mathbf{X}_U^\top, \qqua
 
 Let $\mathbf{W}_{12} \in \mathbb{C}^{16 \times 1}$ denote the frozen rank-12 spectral eigenvector weighting the 16 dinucleotides extracted once from mouse embryonic stem cell H4S47C dyads [22]. Intuitively, projecting dinucleotide step indicators through $\mathbf{W}_{12}$ cancels global base-composition drift and combines minor-groove bending propensity across all 16 dinucleotides without using target-species nucleosome positions. Each event yields complex spectral projections $z_i(f)$.
 
-For each event $i$, Corduroy searches the identical chromosome, whole-window mask, and strand-consistent central trinucleotide pool at distance 200–500 bp (expanding adaptively to 200–1,500 bp only if zero twins fall inside 200–500 bp), sampling up to $K = 8$ twins without replacement and enforcing minimum spacing between twins. Differencing produces the locally balanced residual $d_i(f) = z_i(f) - \frac{1}{K_{\mathrm{eff}}} \sum_{k=1}^{K_{\mathrm{eff}}} z_{i,k}(f)$. Because shared local twins break individual symmetry ($d_i \neq_d -d_i$ when $K > 1$), hypothesis testing aggregates $d_i(f)$ into macro-cluster sums $S_1(f)$ across 10 kb genomic blocks or donors. Spectral selectivity is quantified by the narrowband ratio:
+For each event $i$, Corduroy searches the identical chromosome, whole-window mask, and strand-consistent central trinucleotide pool at distance 200–500 bp (expanding adaptively to 200–1,500 bp only if zero twins fall inside 200–500 bp), sampling up to $K = 8$ twins without replacement and enforcing minimum spacing between twins. Differencing produces the locally balanced residual:
+
+$$d_i(f) = z_i(f) - \frac{1}{K_{\mathrm{eff}}} \sum_{k=1}^{K_{\mathrm{eff}}} z_{i,k}(f)$$
+
+Because shared local twins break individual symmetry ($d_i \neq_d -d_i$ when $K > 1$), hypothesis testing aggregates $d_i(f)$ into macro-cluster sums $S_1(f)$ across 10 kb genomic blocks or donors. Spectral selectivity is quantified by the narrowband ratio:
 
 $$R_{\mathrm{nb}} = \frac{\max_{f \in \mathrm{on}} |S_1(f)|}{\max_{f \in \mathrm{sb}} |S_1(f)|}$$
 
@@ -320,7 +324,7 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 
 ---
 
-### Supplementary Table S1 | Paired 1:8 versus 1:1 local control comparison on held-out validation chromosomes and version comparison on held-out test chromosomes
+### Supplementary Table S1 | Paired 1:8 versus 1:1 local control comparison on held-out validation chromosomes and version comparison on held-out test chromosomes.
 
 | Arm | Clustering unit | Val $n$ | Val $Z$ (1:1) | Val $Z$ (1:8) | Val CI width (1:1 → 1:8, °) | Test pair ratio | Test CI narrowing |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -341,7 +345,7 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 
 ---
 
-### Supplementary Table S2 | Real-genome null calibration designs (matching Fig. 1f) and dyad symmetry check
+### Supplementary Table S2 | Real-genome null calibration designs (matching Fig. 1f) and dyad symmetry check.
 
 | Design | Control band (bp) | Replicates | Mean $n$ | $K = 1$ FPR | $K = 8$ FPR | Notes |
 |---|---|---:|---:|---:|---:|---|
@@ -356,11 +360,11 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 | Overlapping stride-10, per-event flips | 200–500 | 80 | — | 48.8% | 63.8% | Failing naive permutation oracle |
 | HeLa dyad shift check (0 → −1 → −2 bp) | — | 1 | 612,876 | — | — | +145.2° → −179.8° → −144.8° |
 
-*Note: Additional secondary calibration runs (M = 12 integrase mask: 2.5% and 4.5%; high-N 20-replicate block flips: 0.0% and 0.0%; CpG fallback: 5.0% and 4.0%) likewise remained calibrated.*
+*Note: Additional secondary calibration runs ($M = 12$ integrase mask: 2.5% and 4.5%; high-$N$ 20-replicate block flips: 0.0% and 0.0%; CpG fallback: 5.0% and 4.0%) likewise remained calibrated.*
 
 ---
 
-### Supplementary Table S3 | Complete cancer signature panel and germline strata (1000 Genomes)
+### Supplementary Table S3 | Complete cancer signature panel and germline strata (1000 Genomes).
 
 | Arm / stratum | Held-out test $n$ | Test $R_{\mathrm{nb}}$ (16-dinuc) | Test phase (°) | Test $p$ | Status |
 |---|---:|---:|---:|---:|---|
@@ -386,7 +390,7 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 
 ---
 
-### Supplementary Table S4 | Cross-phylum UV CPD sensitivity strata and equal-depth validation
+### Supplementary Table S4 | Cross-phylum UV CPD sensitivity strata and equal-depth validation.
 
 | Species | Stratum / comparison | Control contrast | Signed $\Delta(0^\circ)$ or $d$ | 95% CI | $p$ | Notes |
 |---|---|---|---:|---|---:|---|
@@ -401,7 +405,7 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 
 ---
 
-### Supplementary Table S5 | Population-scale healthy plasma cell-free DNA cohorts ($D = 278$ unique individuals)
+### Supplementary Table S5 | Population-scale healthy plasma cell-free DNA cohorts ($D = 278$ unique individuals).
 
 | Cohort / fragment class | Libraries / donors | Mean $0^\circ$ projection | Circular mean (°) | Circular SD (°) | Fraction minor groove out | Notes |
 |---|---:|---:|---:|---:|---:|---|
@@ -414,7 +418,7 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 
 ---
 
-### Supplementary Table S6 | Cross-partition translational controls, exploratory compartments, descriptive dyad overlays, and heterogeneity details
+### Supplementary Table S6 | Cross-partition translational controls, exploratory compartments, descriptive dyad overlays, and heterogeneity details.
 
 | Analysis / subset | Partition | Sample size ($n$ or blocks) | Estimate | 95% CI | $p$ | Classification |
 |---|---|---:|---:|---|---:|---|
@@ -434,7 +438,7 @@ Across held-out test chromosomes, promoter-proximal paused Pol II subsets carry 
 
 ---
 
-### Supplementary Table S7 | Public accessions, coordinate conventions, and excluded negative-control benchmarks
+### Supplementary Table S7 | Public accessions, coordinate conventions, and excluded negative-control benchmarks.
 
 | Dataset / benchmark | Public accession / source | Genome & event centre | Outcome in Corduroy | Reference |
 |---|---|---|---|---|

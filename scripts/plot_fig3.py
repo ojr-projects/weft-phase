@@ -188,19 +188,20 @@ mono_neg = 1 - MONO["rank12"]["frac_signed_0deg_gt_0"]
 bio_share = TV["bio_var_share_of_total_vs_tech"]
 
 # ============================================================================ legend
+SP_DR = r"$\it{Drosophila}$"
 SP_D, SP_C = r"$\it{D.}$ $\it{melanogaster}$", r"$\it{C.}$ $\it{elegans}$"
 LEG_TITLE = ("Fig. 3 | One frozen mouse sequence template reads nucleosome rotational phasing in flies, worms and the "
              f"plasma of {N_IND} healthy people.")
 LEG = [
     "Vermilion: minor groove facing out from the histone core (0°); blue: facing in (180°); greys: naked DNA, "
     "controls and nulls.",
-    f"a) A sequence template learned once from mouse embryonic stem cells is applied unchanged to UV damage in living "
-    f"{SP_D} and {SP_C} and to plasma cell-free DNA ends, with no nucleosome map.",
-    "b) UV damage (pyrimidine dimers) in living animals minus naked DNA, as the 10.3 bp amplitude towards groove out "
-    "(dots, 95% intervals; ticks, shorter 4- and 3-base contexts; needles, phase). Primary contrasts are positive and "
+    "a) A sequence template learned once from mouse embryonic stem cells is applied unchanged to UV damage in "
+    f"{SP_DR} S2 cells and living {SP_C} larvae, and to plasma cell-free DNA ends, with no nucleosome map.",
+    "b) UV damage (pyrimidine dimers) in S2 cells or living worms minus naked DNA, as the 10.3 bp amplitude towards "
+    "groove out (dots, 95% intervals; ticks, shorter 4- and 3-base contexts; needles, phase). Primary contrasts are positive and "
     "outward, beyond the grey 95% null range. Worm strata exclude germline PATC repeats (score ≥ 275 or ≥ 100); "
     f"the repeat-only stratum is a stress test (p = {stress_p[0]:.2f}–{stress_p[1]:.2f}), and unirradiated worms "
-    "show no consistent outward signal. Unirradiated flies lack coordinates and were not tested.",
+    "show no consistent outward signal. Unirradiated S2 cells lack coordinates and were not tested.",
     f"c) Fly phase from independent S2-cell nucleosome dyads matches the map-free phase within {dphi_bridge:.1f}° "
     "(arcs, 95% intervals).",
     f"d) All {N_IND} individuals ({len(cris)} Cristiano et al., {len(jian)} Jiang et al.; "
@@ -247,7 +248,7 @@ ax.text(21, 44.6, "frozen sequence template", ha="center", va="center", fontsize
 ax.text(21, 40.2, "learned once, mouse\nembryonic stem cells", ha="center", va="center", fontsize=SMALL - 0.6,
         color=INK, linespacing=1.05)
 tx = [7.0, 21.0, 35.0]
-labels = [(r"$\it{Drosophila}$", "UV damage,\nliving flies"), (r"$\it{C.}$ $\it{elegans}$", "UV damage,\nliving worms"),
+labels = [(SP_DR, "UV damage,\nS2 cells"), (r"$\it{C.}$ $\it{elegans}$", "UV damage,\nliving worms"),
           ("human", "plasma cell-\nfree DNA ends")]
 for x, (sp, what) in zip(tx, labels):
     ax.add_patch(FancyArrowPatch((21, 36.7), (x, 27.6), arrowstyle="-|>", mutation_scale=6, color=MAPFREE, lw=0.7,
@@ -269,7 +270,7 @@ ax.text(cx - rr - 0.5, cy, "minor groove\nin, 180°", ha="right", va="center", f
         linespacing=1.0)
 
 # ---------------------------------------------------------------- (b) cross-phylum strata landscape
-L(48, 5, "b", "UV damage, living animals minus naked DNA")
+L(48, 5, "b", "UV damage, cells or worms minus naked DNA")
 bx0, by0, bw, bh = 82, 9, 40, 44
 axb = A(bx0, by0, bw, bh)
 n = len(ROWS)
@@ -289,7 +290,7 @@ XLAB = XL[0] - (XL[1] - XL[0]) * 0.80
 for i, (g, s_, r, d, k) in enumerate(ROWS):
     yc = i + 0.5
     if d is None:
-        axb.text(XLAB, yc + 0.1, SP_D if g == "fly" else SP_C, ha="left", va="center", fontsize=SMALL, clip_on=False)
+        axb.text(XLAB, yc + 0.1, SP_D + " S2 cells" if g == "fly" else SP_C, ha="left", va="center", fontsize=SMALL, clip_on=False)
         continue
     six = d["6mer"]
     v, (lo, hi), ph_ = six["signed_diff_0deg"], six["signed_diff_0deg_boot95_ci"], six["phi_diff_deg"]

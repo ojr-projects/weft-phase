@@ -1,34 +1,32 @@
 #!/usr/bin/env python3
-"""Build the single publication PDF (Mode C M6.5): manuscript/draft.md + figures -> manuscript/weft_phase_manuscript.pdf.
+"""Build the single publication PDF (Mode C M6.5): manuscript/draft.md + figures -> manuscript/corduroy_manuscript.pdf.
 
 Deterministic. Converts the Markdown manuscript to LaTeX (XeTeX) and compiles it with Tectonic.
 
 Requirements
-  * Python >= 3.10 with ``markdown-it-py`` (CommonMark + GFM tables).
+  * Python >= 3.12 with ``markdown-it-py`` (CommonMark + GFM tables); ``pdftotext`` and ``pdfinfo`` (poppler).
   * Tectonic >= 0.15 (``tectonic`` on PATH, or ``~/.local/bin/tectonic``, or env ``TECTONIC``). Fonts
     (Latin Modern Roman / Math / Mono) come from the Tectonic TeX bundle.
 
 Preamble: the canonical docs/templates/MANUSCRIPT_PREAMBLE.tex (MANUSCRIPT_PROTOCOL §2.3), read verbatim; this
 script only substitutes __TITLE__ and appends a few typesetting-only additions (see PREAMBLE_EXTRA).
 
-Pre-typeset lint gate (§2.3 item 6 and §2.4 item 8); any failure aborts the build:
-  (i) author present, no "placeholder", date; (ii) Abstract = Motivation / Results / Conclusion, <= 275 words;
-  (iii) no vault / SHA256 / hill-climbing / audit-workflow token ANYWHERE in the paper (whole source, tables and
-  Supplementary Note 1 included; literal code spans, math and URLs excepted, so Table S7 may name files);
-  (iv) exact model versions in the closing AI declaration, no generic ones; (v) no inline backticks and (vi) no
-  bold in body prose; (vii) no duplicate figure captions; plus GitHub URL, no e-notation, no raw underscores,
-  table order and titles, vertically centred m{...} body columns, \\busyrowsep on every wrapped table, [n]
-  references with https://doi.org/, British spelling. The repository process diagram is never embedded.
+Lint gate (§2.3 item 6 and §2.4 item 8); any failure aborts the build and leaves the previous PDF in place:
+  * source lint, before compiling: author/date, Abstract structure and length, process tokens anywhere in the
+    paper, exact model versions, backticks, bold in prose, duplicate captions, section order, GitHub URL,
+    e-notation, raw underscores, table order / titles / citations, reference format and citation order, spelling;
+  * table lint, on the generated LaTeX: m{...} body columns only, \\busyrowsep on every wrapped table;
+  * output lint, on the text of the compiled PDF (figure legends included): process tokens, e-notation, raw
+    underscores, author metadata, each figure present exactly once.
+The repository process diagram is never embedded.
 
 Typography (docs/MANUSCRIPT_PROTOCOL.md §2.2), enforced here rather than by editing the source:
   * one body typeface (Latin Modern Roman, Roman + italic) with matching Latin Modern Math;
-  * bold only in headings, table/figure titles, structured Abstract labels and table cells; a bold run-in label
-    at the start of a list item in body text is set in italic instead;
-  * monospace only for literal paths, file names, URLs, CLI commands/flags, package names and commit hashes;
-    any other inline code span (internal labels such as split or steer names) is set in the body typeface;
-  * main figures go on their own full-width page (template macro \fullpagefigure, 15-mm margins) at the next
-    page break after the paragraph that first cites them, at their native 180-mm width, so the baked-in legends
-    keep their designed point size; Extended Data Figs. 1-3 form the Extended Data section; tables with nine or more columns are set on rotated (landscape) pages.
+  * bold only in headings, table titles, structured Abstract labels and table headers;
+  * monospace only for literal paths and URLs;
+  * main figures go on their own full-width page right after the text page that first cites them,
+    at their native 180-mm width, so the baked-in legends keep their designed point size;
+  * main tables float to a page top; each Supplementary table is one unbroken block with its title and note.
 
 Usage:  python3 scripts/build_manuscript_pdf.py [--keep-tex]
 """
@@ -43,22 +41,23 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+from datetime import date
 from pathlib import Path
 
 from markdown_it import MarkdownIt
 
 REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / "manuscript" / "draft.md"
-OUT = REPO / "manuscript" / "weft_phase_manuscript.pdf"
+OUT = REPO / "manuscript" / "corduroy_manuscript.pdf"
 FIG = REPO / "figures"
-MAIN_FIGS = {1: "fig1_mechanism", 2: "fig2_panorama", 3: "fig3_paired_causal", 4: "fig4_cancer_cfdna_germline",
-             5: "fig5_cfdna_crossphylum"}
-ED_FIGS = {1: "edfig1_power", 2: "edfig2_locked_curves", 3: "edfig3_mechanistic_controls"}
+MAIN_FIGS = {1: "fig1_engine_ktwins", 2: "fig2_pandomain_rotational", 3: "fig3_crossphylum_cfdna",
+             4: "fig4_translational_pol2", 5: "fig5_diagnostics_gc_donor"}
+N_TABLES, N_SUPP_TABLES = 2, 7
 TEMPLATE = REPO / "docs" / "templates" / "MANUSCRIPT_PREAMBLE.tex"
 AUTHOR = "Oliver J. Rimington"
+AVAIL, REFS, SUPP = "## Code and Data Availability", "## References", "## Supplementary Material"
 FIG_W_MM = 180  # native composite width (figstyle_phase.FIG_W)
 LANDSCAPE_MIN_COLS = 9
-CLI_WORDS = {"demo", "scan", "overlay", "check-dyads", "weft-phase", "weft_phase"}
 
 # ------------------------------------------------------------------------------------------- math protection
 MATH: list[str] = []
@@ -76,8 +75,11 @@ def protect_math(text: str) -> str:
 
 
 def restore_math(s: str) -> str:
-    s = re.sub(r"QMATHI(\d{4})Q", lambda m: "$" + MATH[int(m.group(1))] + "$", s)
-    return s
+    return re.sub(r"QMATHI(\d{4})Q", lambda m: "$" + tex_math(MATH[int(m.group(1))]) + "$", s)
+
+
+def tex_math(m: str) -> str:
+    return re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "{,}", m)  # 1,400 is one number, not a list
 
 
 # ------------------------------------------------------------------------------------------- inline rendering
@@ -95,6 +97,8 @@ def esc_char(c: str) -> str:
         return r"\_\hspace{0pt}"  # long repository identifiers may break after an underscore
     if c in SPECIAL:
         return SPECIAL[c]
+    if c == "\u2032":
+        return r"\ensuremath{'}"  # 5-prime / 3-prime
     if c in SUB:
         return rf"\ensuremath{{_{{{SUB[c]}}}}}"
     if c in SUP:
@@ -106,8 +110,30 @@ def esc_char(c: str) -> str:
     return c
 
 
-def esc(s: str) -> str:
+TIE_RE = [(re.compile(p), r) for p, r in (
+    (r"\b(Figs?\.|Figure|Tables?|Methods|Note|Pillar|Model|Rep|et) (?=[A-Z]?\d|al\.)", "\\1\u00a0"),
+    (r"\b([DC]\.) (?=melanogaster|elegans)", "\\1\u00a0"),
+    (r"(?<=\d) (?=(?:bp|kb|Mb|GB|KB|mm|s|min)\b)", "\u00a0"),
+    (r"(?<=\S) (?=\[\d+(?:[–,\s\d])*\])", "\u00a0"),
+    (r"(?<=[≤≥<>=]) (?=[\d−+])", "\u00a0"))]
+CITE_RE = re.compile(r"\[(\d+(?:(?:–|,[ \u00a0])\d+)*)\]")
+LINK_CITES = [True]  # off inside the reference list
+
+
+def esc_plain(s: str) -> str:
     return "".join(esc_char(c) for c in s)
+
+
+def esc(s: str) -> str:
+    """Escape text; tie cross-references, units and citations; link each citation number to its reference."""
+    for pat, rep in TIE_RE:
+        s = pat.sub(rep, s)
+    out, pos = [], 0
+    for m in CITE_RE.finditer(s) if LINK_CITES[0] else ():
+        out += [esc_plain(s[pos:m.start()]),
+                "[" + re.sub(r"\d+", lambda n: rf"\hyperlink{{ref-{n.group(0)}}}{{{n.group(0)}}}", m.group(1)) + "]"]
+        pos = m.end()
+    return "".join(out) + esc_plain(s[pos:])
 
 
 DOI_RE = re.compile(r"doi:(10\.\S+[^\s.,;])")
@@ -144,11 +170,12 @@ def text_out(s: str) -> str:
 
 
 def is_literal_code(c: str) -> bool:
-    return bool(re.search(r"[A-Za-z_]/", c) or c.endswith("/") or re.search(r"\.[A-Za-z]{2,4}$", c) or c.startswith("-") or c in CLI_WORDS
-                or c.startswith("weft-phase ") or re.fullmatch(r"[0-9a-f]{7,64}", c))
+    return bool(re.search(r"[A-Za-z_]/", c) or c.endswith("/") or re.search(r"\.[A-Za-z]{2,4}$", c) or c.startswith("-") or re.fullmatch(r"[0-9a-f]{7,64}", c))
 
 
 def code_out(c: str) -> str:
+    if c.startswith("https://"):
+        return url_out(c)
     if is_literal_code(c):
         c = c.replace("{", "").replace("}", "")
         if re.fullmatch(r"[0-9a-f]{7,64}", c):
@@ -175,6 +202,23 @@ def tie_last_words(children) -> None:
             return
 
 
+def tie_tail(children, chars: int = 14) -> None:
+    """Bind the last words of a paragraph, so its last line holds at least ~``chars`` characters."""
+    n = 0
+    for c in reversed(children):
+        if c.type not in ("text", "code_inline"):
+            continue
+        tail = ""
+        for ch in reversed(c.content):
+            if n >= chars:
+                return
+            if ch == " " and c.type == "text":
+                k = len(c.content) - len(tail) - 1
+                c.content = c.content[:k] + "\u00a0" + c.content[k + 1:]
+            tail += ch
+            n += 1
+
+
 def inline(children, ctx: str = "body") -> str:
     """ctx: body | heading | table | abstract.  Returns LaTeX."""
     out: list[str] = []
@@ -190,7 +234,7 @@ def inline(children, ctx: str = "body") -> str:
         elif t.type == "hardbreak":
             out.append(r"\\ ")
         elif t.type == "em_open":
-            out.append(r"\textit{")
+            out.append(r"\emph{")  # nested emphasis toggles back to Roman
         elif t.type == "em_close":
             out.append("}")
         elif t.type == "strong_open":
@@ -343,16 +387,17 @@ def bind_relations(rows) -> None:
             for t in c:
                 if t.type == "text":
                     t.content = BIND_RE.sub(lambda m: (m.group(1) and "\u00a0") + m.group(2) + "\u00a0", t.content)
+                    t.content = re.sub(r"\b([DC]\.) (?=melanogaster|elegans)", "\\1\u00a0", t.content)
+                    t.content = re.sub(r"(?<=\[)([−+]?[\d.]+), (?=[−+]?[\d.]+\])",
+                                       lambda m: m.group(1) + ("," + "\u00a0" if "." in m.group(1) else ", "), t.content)
 
 
 TABLE_LOG: list[dict] = []  # one entry per rendered table, checked by lint item (vii)
-TABLE_SEQ = [0]  # table number in document order (reset before the output pass)
-TABLE_BREAKS: dict[int, int] = {}  # table number -> body row that starts a new page (from the first compile)
-ARRAY_STRETCH = [1.15]  # 1.05 inside the Supplementary material: denser tables, no 2-4-row tail pages
+ARRAY_STRETCH = [1.15]  # 0.95 inside the Supplementary Material
 
 
 def render_table(rows, aligns, landscape: bool) -> str:
-    """Render one Markdown table as a longtable (cell text is restored afterwards: rendering is side-effect free)."""
+    """Render one Markdown table as an unbroken tabular (cell text is restored afterwards: rendering is side-effect free)."""
     saved = [(t, t.content) for r in rows for c in r for t in c]
     try:
         return _render_table(rows, aligns, landscape)
@@ -368,7 +413,7 @@ def _render_table(rows, aligns, landscape: bool) -> str:
     header_text = [[t.content for t in c] for c in rows[0]]
     bind_relations(rows)
     cells = [[cell_words(c, bold=(i == 0)) for c in r] for i, r in enumerate(rows)]
-    if sum(max(max(ws) for ws in col) for col in zip(*cells)) > (width_pt - 2 * tabsep * ncol) / 9.0 / SAFETY \
+    if sum(max(max(ws) for ws in col) for col in zip(*cells)) > (width_pt - 2 * tabsep * (ncol - 1)) / 9.0 / SAFETY \
             - PAD_PT / 9.0 * ncol:  # tied header relations would force type below 9 pt: let the header break
         for c, texts in zip(rows[0], header_text):
             for t, txt in zip(c, texts):
@@ -476,7 +521,7 @@ def _render_table(rows, aligns, landscape: bool) -> str:
             continue
         if size == r"\scriptsize" and chosen is not None:
             break
-        avail = (width_pt - 2 * tabsep * ncol) / pt / SAFETY - PAD_PT / pt * ncol  # in em of this size
+        avail = (width_pt - 2 * tabsep * (ncol - 1)) / pt / SAFETY - PAD_PT / pt * ncol  # in em of this size
         if sum(floor) > avail:
             continue
         w = allocate(avail)
@@ -493,39 +538,27 @@ def _render_table(rows, aligns, landscape: bool) -> str:
         just = {"right": r"\raggedleft", "center": r"\centering"}.get(a, r"\raggedright")
         spec.append(rf">{{{just}\arraybackslash}}m{{\dimexpr {frac:.4f}\linewidth-2\tabcolsep\relax}}")
     lines = [size, rf"\setlength{{\tabcolsep}}{{{tabsep:g}pt}}\renewcommand{{\arraystretch}}{{{ARRAY_STRETCH[0]:g}}}",
-             r"\begin{longtable}{@{}" + "".join(spec) + "@{}}", r"\toprule"]
+             r"\begin{tabular}{@{}" + "".join(spec) + "@{}}", r"\toprule"]
     head = " & ".join(r"\textbf{" + inline(c, "table") + "}" for c in rows[0]) + r" \\"
-    lines += [head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
-              r"\bottomrule", r"\endfoot", r"\bottomrule", r"\endlastfoot"]  # equal feet: the last row cannot outrun its rule
+    lines += [head, r"\midrule"]
     sep = r"\busyrowsep"  # template macro: thin black!22 0.3-pt rule
-    TABLE_SEQ[0] += 1
-    tid = TABLE_SEQ[0]
     for n, r in enumerate(rows[1:]):
-        if n and n == TABLE_BREAKS.get(tid):
-            lines.append(r"\newpage")  # balanced split: no 2-4-row tail page (second compile pass)
-        elif ruled and n:
+        if ruled and n:
             lines.append(sep)
         cells_tex = [inline(c, "table") for c in r]
-        cells_tex[0] = rf"\rowmark{{{tid}}}{{{n}}}" + cells_tex[0]
         lines.append(" & ".join(cells_tex) + r" \\")
-    lines += [r"\end{longtable}", r"\normalsize"]
+    lines += [r"\bottomrule", r"\end{tabular}"]
     TABLE_LOG.append(dict(rows=len(rows) - 1, max_body_lines=max(body_lines), seps=sum(x == sep for x in lines),
-                          broken=r"\newpage" in lines,
                           height_pt=sum(body_lines) * pt * 1.15 * 1.2 + (len(rows) - 2) * 1.5 * ruled))
     return "\n".join(lines)
 
 
 # ------------------------------------------------------------------------------------------- figures
-def fig_block(stem: str, label: str, defer: bool, toc_extra: str = "") -> str:
-    """Full-width figure page via the template's \\fullpagefigure. ``defer``: at the next natural page break
-    (afterpage), so the text page before it is not cut short."""
+def fig_block(stem: str, label: str) -> str:
+    """Full-width figure page as a page-only float: text flows on around it, and main tables stay at a page top."""
     pdf = FIG / f"{stem}.pdf"
     assert pdf.exists(), pdf
-    toc = rf"\addcontentsline{{toc}}{{subsection}}{{{label}}}"
-    if toc_extra:
-        toc = toc_extra + toc
-    page = rf"\fullpagefigurelabelled{{{pdf}}}{{{toc}}}"
-    return rf"\afterpage{{{page}}}" if defer else page
+    return rf"\fullpagefigurelabelled{{{pdf}}}{{\addcontentsline{{toc}}{{subsection}}{{{label}}}}}"
 
 
 # ------------------------------------------------------------------------------------------- document
@@ -533,15 +566,19 @@ def fig_block(stem: str, label: str, defer: bool, toc_extra: str = "") -> str:
 
 # typesetting-only additions appended after the canonical template (no change to its fonts, margins or links)
 PREAMBLE_EXTRA = r"""
-\makeatletter\newcommand{\rowmark}[2]{\write\@auxout{\string\rowpage{#1}{#2}{\thepage}}}\makeatother
-\newcommand{\rowpage}[3]{}
 \AtBeginDocument{\renewcommand{\mathbf}{\symbfup}\renewcommand{\boldsymbol}{\symbfit}}
-\usepackage{afterpage}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
 \setlength{\emergencystretch}{4em}\tolerance=1500
-\setlength{\LTpre}{4pt}\setlength{\LTpost}{6pt}
 \hypersetup{bookmarksnumbered=false,pdfproducer={}}
 \pagestyle{plain}
 \frenchspacing
+\relpenalty=10000 \binoppenalty=10000 % no line break inside an inline formula
+\AtBeginDocument{\abovedisplayshortskip=8pt plus 2pt}
+\hyphenation{Table Tables Methods Corduroy}
+% references: ragged right (no stretched lines beside unbreakable DOIs), slightly tighter
+\renewenvironment{preprintrefs}{\begingroup\small\linespread{1.05}\selectfont\interlinepenalty=10000
+  \begin{enumerate}[label={[\arabic*]},leftmargin=2.4em,itemsep=2pt,parsep=0pt,topsep=4pt]\raggedright}
+  {\end{enumerate}\endgroup}
 \renewcommand{\busyrowsep}{\arrayrulecolor{black!22}\specialrule{0.3pt}{1pt}{1pt}\arrayrulecolor{black}}
 """
 
@@ -551,18 +588,13 @@ def preamble(title: str) -> str:
     assert "__TITLE__" in tpl and f"pdfauthor={{{AUTHOR}}}" in tpl
     assert "\\usepackage{lineno}" not in tpl and "\\linenumbers" not in tpl  # no margin line numbers
     assert "lmroman10" in tpl and "latinmodern-math.otf" in tpl and "amsmath,amssymb" not in tpl and r"\usepackage{amssymb}" not in tpl
-    # same page as the template's \fullpagefigure, plus a bookmark anchor placed ON the figure page (an anchor set
-    # before the macro's \clearpage would itself fill a page and ship a blank one)
+    # same size as the template's \fullpagefigure, plus a bookmark anchor on the figure page
     gfx = re.search(r"\\includegraphics\[[^\]]*\]\{#1\}", tpl).group(0)
-    # two baselines of slack: a full-\textheight image plus the center environment's skips overflows tall figures
-    # onto an extra, blank page
-    gfx = gfx.replace(r"height=\textheight", r"height=\dimexpr\textheight-2\baselineskip\relax")
-    # no \newgeometry here: inside \afterpage it leaks its longer text block into the next text page (text ran past
-    # the page foot and the page number was lost). The figure is centred on the normal text block and overhangs it.
-    gfx = gfx.replace(r"\dimexpr\textheight-2\baselineskip\relax", "262mm")
+    # no \newgeometry inside a float: the figure is centred on the normal text block and overhangs it evenly
+    gfx = gfx.replace(r"height=\textheight", "height=262mm")
     assert "262mm" in gfx
-    labelled = (r"\newcommand{\fullpagefigurelabelled}[2]{\clearpage\thispagestyle{plain}\phantomsection#2"
-                r"\vbox to\dimexpr\textheight-\topskip\relax{\vss\hbox to\textwidth{\hss" + gfx + r"\hss}\vss}\clearpage}" + "\n")
+    labelled = (r"\newcommand{\fullpagefigurelabelled}[2]{\begin{figure}[p]\phantomsection#2"
+                r"\vbox to\dimexpr\textheight-\topskip\relax{\vss\hbox to\textwidth{\hss" + gfx + r"\hss}\vss}\end{figure}}" + "\n")
     return tpl.replace("__TITLE__", title) + PREAMBLE_EXTRA + labelled + "\\begin{document}\n"
 
 
@@ -574,7 +606,8 @@ FORBIDDEN = [r"vault", r"unseal", r"sha-?256", r"cryptograph", r"single[- ]shot"
              r"hill-?climb", r"goodhart", r"sandbag", r"VAL_?DEV", r"\bDEV\b", r"post-audit", r"adversarial audit",
              r"\bAUDIT [123]\b", r"audit (pass|steer)", r"\bsteers?\b", r"falsification gate", r"retir.*hypothesis",
              r"Extended Data Note", r"process_governance", r"edfig1_governance", r"Repository Process Diagram",
-             r"validation holdout", r"locked test"]
+             r"validation holdout", r"locked test", r"\baudit\w*"]
+DECLARED_AUDIT = "independent read-only code and statistical audits"  # the closing declaration's only use of the word
 MODELS = ("Gemini Neon", "Claude Fable 5.2", "Claude Opus 5.5")
 GENERIC_MODELS = r"Google Gemini models?|Anthropic Claude models?|Claude (Fable|Opus)(?! \d)"
 
@@ -592,8 +625,7 @@ def lint(raw: str) -> list[str]:
         errs.append(f"(i) author '{AUTHOR}' missing from the title block")
     if re.search(r"placeholder", raw, re.I):
         errs.append("(i) 'placeholder' string present")
-    if not re.search(r"\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|"
-                     r"December) \d{4}\b", head):
+    if not re.search(r"(?m)^\d{4}-\d{2}-\d{2}$", head):
         errs.append("(i) date missing from the title block")
     ab = section(raw, "## Abstract", "\n## ")
     labels = re.findall(r"^\*\*([A-Za-z ]+):\*\*", ab, re.M)
@@ -604,30 +636,32 @@ def lint(raw: str) -> list[str]:
     words = len(re.sub(r"[*#`$]|^-+$", " ", ab.replace("## Abstract", ""), flags=re.M).split())
     if words > 275:
         errs.append(f"(ii) Abstract has {words} words (> 275)")
-    plain = unprotected(raw)
+    if raw.count(DECLARED_AUDIT) != 1:
+        errs.append("(iv) AI declaration wording changed")
+    plain = unprotected(raw.replace(DECLARED_AUDIT, " " * len(DECLARED_AUDIT)))
     for n, ln in enumerate(plain.splitlines(), 1):
         for pat in FORBIDDEN:
             for m in re.finditer(pat, ln, 0 if "DEV" in pat or "AUDIT" in pat else re.I):
                 errs.append(f"(iii) process token '{m.group(0)}', draft line {n}: ...{ln[max(0, m.start() - 40):m.end() + 30]}...")
-    avail = section(raw, "## Code and data availability", "\n## References")
+    avail = section(raw, AVAIL, "\n" + REFS)
     if "*AI-assisted development and author responsibility.*" not in avail:
-        errs.append("(iv) closing AI declaration missing from Code and data availability")
+        errs.append("(iv) closing AI declaration missing from Code and Data Availability")
     errs += [f"(iv) AI declaration must name {m}" for m in MODELS if m not in avail]
     for m in re.finditer(GENERIC_MODELS, raw):
         errs.append(f"(iv) generic or unversioned model name: {m.group(0)}")
-    body = section(raw, "## Abstract", "\n## Code and data availability")
+    body = section(raw, "## Abstract", "\n" + AVAIL) + raw[raw.index("\n" + SUPP):]
     body = re.sub(r"```.*?```", "", body, flags=re.S)
     prose = [ln for ln in body.splitlines() if ln.strip() and not ln.startswith(("|", "#"))]
     for ln in prose:
         if "`" in ln:
             errs.append(f"(v) inline backtick in body prose: {ln[:90]}")
-        txt = re.sub(r"^\*\*(Motivation|Results|Conclusion):\*\*", "", ln)
+        txt = re.sub(r"^\*\*(Motivation|Results|Conclusion):\*\*|^\*\*Table \d+ \| [^*]+\*\*$", "", ln)
         if "**" in txt:
             errs.append(f"(vi) bold inside a body paragraph: {ln[:90]}")
     if re.search(r"^#+\s*Figure (Captions|Legends)", raw, re.M | re.I):
         errs.append("(vii) duplicate Figure Captions / Legends section")
     order = ["## Abstract", "## 1. Introduction", "## 2. Results", "## 3. Discussion", "## 4. Methods",
-             "## Code and data availability", "## References", "## Extended Data", "## Supplementary material"]
+             AVAIL, REFS, SUPP]
     pos = [raw.find(h + "\n") for h in order]
     if -1 in pos or pos != sorted(pos):
         errs.append(f"(order) section order must be {order}")
@@ -639,7 +673,7 @@ US_SPELLINGS = re.compile(
     r"neighbor\w*|generaliz\w*|regulariz\w*|characteriz\w*|standardiz\w*|normaliz\w*|centered|centering|"
     r"deproteiniz\w*|stabiliz\w*|catalog|visualiz\w*|minimiz\w*|maximiz\w*|optimiz\w*|summariz\w*|"
     r"behavior\w*|labeled|labeling|leukemi\w*|gray)\b", re.I)
-PROTECT_RE = re.compile(r"```.*?```|\$\$.*?\$\$|`[^`\n]*`|\$[^$\n]*\$|https?://\S+", re.S)
+PROTECT_RE = re.compile(r"```.*?```|!\[[^\]\n]*\]\([^)\n]*\)|\$\$.*?\$\$|`[^`\n]*`|\$[^$\n]*\$|https?://\S+", re.S)
 MPL_STRINGS = re.compile(r"^(center|center left|center right|upper center|lower center|center_baseline|"
                          r"[\w.]*color|gray|grey)$")  # option values and rcParams keys, not drawn text
 
@@ -666,10 +700,10 @@ def figure_text_strings(path: Path) -> list[tuple[int, str]]:
 def lint_24(raw: str) -> list[str]:
     """§2.4 item 8 pre-typeset assertions (i)-(viii); (vii) is asserted on the rendered tables after the build."""
     errs = []
-    refs = section(raw, "## References", "\n## Extended Data")
-    avail = section(raw, "## Code and data availability", "\n## References")
+    refs = section(raw, REFS, "\n" + SUPP)
+    avail = section(raw, AVAIL, "\n" + REFS)
     if "https://github.com/ojr-projects/weft-phase" not in avail:
-        errs.append("(i) Code and data availability lacks https://github.com/ojr-projects/weft-phase")
+        errs.append("(i) Code and Data Availability lacks https://github.com/ojr-projects/weft-phase")
     nonref = raw.replace(refs, "\n" * refs.count("\n"))
     prose = unprotected(nonref)
     for ln_no, ln in enumerate(prose.splitlines(), 1):
@@ -680,33 +714,33 @@ def lint_24(raw: str) -> list[str]:
         for m in US_SPELLINGS.finditer(ln):
             errs.append(f"(viii) US spelling '{m.group(0)}', draft line {ln_no}")
     # (iv) tables: headings numbered 1..k in order, and first citations in the same order
+    HEAD = {"Table": r"(?m)^\*\*Table ", "Supplementary Table": r"(?m)^### Supplementary Table S"}
     for prefix, pat in (("Table", r"(?<!Supplementary )Table (\d+)\b"), ("Supplementary Table", r"Supplementary Tables? S(\d+)\b")):
-        heads = [int(x) for x in re.findall(rf"(?m)^### {prefix} S?(\d+) \| ", raw)]
+        heads = [int(x) for x in re.findall(HEAD[prefix] + r"(\d+) \| ", raw)]
         if heads != list(range(1, len(heads) + 1)):
             errs.append(f"(iv) {prefix} headings out of order: {heads}")
-        need = 2 if prefix == "Table" else 8
+        need = N_TABLES if prefix == "Table" else N_SUPP_TABLES
         if len(heads) != need:
             errs.append(f"(iv) expected {need} {prefix}s, found {len(heads)}")
         first = []
-        for m in re.finditer(pat, re.sub(rf"(?m)^### {prefix} .*$", "", raw)):
+        for m in re.finditer(pat, re.sub(HEAD[prefix] + r".*$", "", raw)):
             if int(m.group(1)) not in first:
                 first.append(int(m.group(1)))
         if first != sorted(first):
             errs.append(f"(iv) {prefix}s first cited out of order: {first}")
-        for h in re.findall(rf"(?m)^### {prefix} S?\d+ \| (.*)$", raw):
-            if not h.endswith("."):
+        for h in re.findall(HEAD[prefix] + r"\d+ \| (.*)$", raw):
+            if not h.rstrip("*").endswith("."):
                 errs.append(f"(iv) {prefix} title lacks its trailing period: {h[:60]}")
     if not re.search(r"(?m)^### Supplementary Note 1 \| \S", raw):
         errs.append("(order) need a 'Supplementary Note 1 | Title' heading for the corrections cited in the text")
-    for kind, figs in (("Extended Data Fig.", ED_FIGS), ("Fig.", MAIN_FIGS)):
-        lead = r"(?<!Data )" if kind == "Fig." else ""
-        cited = {int(x) for x in re.findall(lead + re.escape(kind) + r" (\d+)", raw)}
-        if cited - set(figs):
-            errs.append(f"(order) {kind} {sorted(cited - set(figs))} cited but not built")
+    cited = {int(x) for x in re.findall(r"Figs?\. (\d+)", raw)}
+    marked = re.findall(r"(?m)^!\[Figure (\d+)\]\(\.\./figures/(\w+)\.png\)$", raw)
+    if cited != set(MAIN_FIGS) or {int(n): stem for n, stem in marked} != MAIN_FIGS or len(marked) != len(MAIN_FIGS):
+        errs.append(f"(order) figures cited {sorted(cited)} / marked {marked} do not match the figures built")
     tpl = TEMPLATE.read_text()
     if not re.search(r"(?m)^\\renewcommand\{\\tabularxcolumn\}\[1\]\{m\{#1\}\}", tpl):
         errs.append("(v) template lacks \\renewcommand{\\tabularxcolumn}[1]{m{#1}}")
-    entries = re.findall(r"(?m)^- (.*)$", refs)
+    entries = re.findall(r"(?m)^(\[\d+\] .*)$", refs)
     for k, e in enumerate(entries, 1):
         if not e.startswith(f"[{k}] "):
             errs.append(f"(vi) reference {k} must open with [{k}]: {e[:50]}")
@@ -714,8 +748,13 @@ def lint_24(raw: str) -> list[str]:
             errs.append(f"(vi) reference {k} needs an https://doi.org/ link: {e[:50]}")
         if not re.search(r"\*[^*]+\* \*\*[^*]+\*\*", e):
             errs.append(f"(vi) reference {k} needs '*Journal* **vol**': {e[:50]}")
-    if not entries:
-        errs.append("(vi) no references found")
+    seen: list[int] = []
+    for m in CITE_RE.finditer(nonref):
+        for part in m.group(1).split(", "):
+            a, _, b = part.partition("–")
+            seen += [n for n in range(int(a), int(b or a) + 1) if n not in seen]
+    if not entries or seen != list(range(1, len(entries) + 1)):
+        errs.append(f"(vi) {len(entries)} references, but first citations run {seen}")
     for f in sorted((REPO / "scripts").glob("plot_*.py")) + [REPO / "scripts" / "figstyle_phase.py"]:
         for line, txt in figure_text_strings(f):
             for m in US_SPELLINGS.finditer(txt):
@@ -752,10 +791,9 @@ def build_tex() -> str:
 
     blocks: list[dict] = []  # each: {kind, tex, ...}
     i = 0
-    list_stack: list[str] = []
     in_refs = False
-    item_first_inline = False
     n_ref = 0
+    LINK_CITES[0] = True
     while i < len(toks):
         t = toks[i]
         if t.type == "heading_open":
@@ -764,55 +802,45 @@ def build_tex() -> str:
             tie_last_words(inl.children)
             txt = inline(inl.children, "heading")
             plain = "".join(c.content for c in inl.children)
-            in_refs = plain.strip().endswith("References")
-            blocks.append(dict(kind="heading", level=lvl, tex=txt, plain=restore_math(esc(plain))))
+            if in_refs and n_ref:
+                blocks.append(dict(kind="raw", tex=r"\end{preprintrefs}"))
+            in_refs = plain.strip() == "References"
+            LINK_CITES[0] = not in_refs
+            # bookmark text: math reduced to its characters
+            mark = re.sub(r"QMATHI(\d{4})Q", lambda m: MATH[int(m.group(1))], plain)
+            blocks.append(dict(kind="heading", level=lvl, tex=txt, plain=esc_plain(mark), source=plain))
             i += 3
             continue
         if t.type == "paragraph_open":
             inl = toks[i + 1]
             content = inl.content.strip()
+            kids = inl.children
             if re.fullmatch(r"QMATHD\d{4}Q", content):
-                blocks.append(dict(kind="para", tex=r"\[" + MATH[int(content[6:10])] + r"\]", plain=""))
+                # same TeX paragraph as its lead-in sentence, so a page break cannot separate the two
+                blocks[-1]["tex"] += "\n" + r"\[" + tex_math(MATH[int(content[6:10])]) + r"\]"
+            elif kids[0].type == "image":
+                pass  # figure marker, checked by the lint; the figure is placed after its first citation
+            elif in_refs:
+                n_ref += 1
+                assert kids[0].type == "text" and kids[0].content.startswith(f"[{n_ref}] "), content[:60]
+                kids[0].content = kids[0].content[len(f"[{n_ref}] "):]  # the environment prints [n]
+                begin = r"\begin{preprintrefs}" if n_ref == 1 else ""
+                blocks.append(dict(kind="raw", tex=begin + rf"\item\hypertarget{{ref-{n_ref}}}{{}}" + inline(kids, "refs")))
+            elif re.match(r"\*\*Table \d+ \| ", content):
+                tie_last_words(kids)
+                blocks.append(dict(kind="caption", tex=inline(kids, "table"), plain=content))
+            elif content.startswith("*Note: "):  # table note: Roman, only its label in italic
+                assert kids[0].type == "em_open" and kids[-1].type == "em_close" and kids[1].content.startswith("Note: ")
+                kids = kids[1:-1]
+                kids[0].content = kids[0].content[len("Note: "):]
+                blocks.append(dict(kind="note", tex=r"{\small\emph{Note:} " + inline(kids) + r"\par}", plain=content))
             else:
                 ctx = "abstract" if re.match(r"\*\*(Motivation|Results|Conclusion):\*\*", content) else "body"
-                if list_stack and list_stack[-1] == "refs":
-                    n_ref += 1
-                    first = inl.children[0]
-                    assert first.type == "text" and first.content.startswith(f"[{n_ref}] "), \
-                        f"reference {n_ref} must open with [{n_ref}]: {content[:60]}"
-                    first.content = first.content[len(f"[{n_ref}] "):]  # the environment prints [n]
-                    ctx = "refs"
                 if content.startswith("*AI-assisted development"):
                     ctx = "declaration"
-                tex = inline(inl.children, ctx)
-                if list_stack and item_first_inline and content.startswith("**"):
-                    pass  # bold run-in label of a list item was converted to italic by inline()
-                item_first_inline = False
-                blocks.append(dict(kind="para", tex=tex, plain=content, in_list=bool(list_stack), refs=in_refs))
+                tie_tail(kids)
+                blocks.append(dict(kind="para", tex=inline(kids, ctx), plain=content))
             i += 3
-            continue
-        if t.type in ("bullet_list_open", "ordered_list_open"):
-            env = "itemize" if t.type == "bullet_list_open" else "enumerate"
-            if in_refs and env == "itemize":
-                blocks.append(dict(kind="raw", tex=r"\begin{preprintrefs}"))
-                list_stack.append("refs")
-            else:
-                blocks.append(dict(kind="raw", tex=rf"\begin{{{env}}}"))
-                list_stack.append(env)
-            i += 1
-            continue
-        if t.type in ("bullet_list_close", "ordered_list_close"):
-            env = list_stack.pop()
-            blocks.append(dict(kind="raw", tex=r"\end{preprintrefs}" if env == "refs" else rf"\end{{{env}}}"))
-            i += 1
-            continue
-        if t.type == "list_item_open":
-            blocks.append(dict(kind="raw", tex=r"\item"))
-            item_first_inline = True
-            i += 1
-            continue
-        if t.type == "list_item_close":
-            i += 1
             continue
         if t.type == "hr":
             i += 1
@@ -836,151 +864,80 @@ def build_tex() -> str:
             continue
         raise SystemExit(f"unhandled block token {t.type} at line {t.map}")
 
-    # ---- group landscape tables with their heading/caption blocks
-    out: list[str] = []
-    title = None
-    pending_fig = {n: False for n in MAIN_FIGS}
-    placed: set[int] = set()
-    cited: set[int] = set()
-    emitted: list[dict] = []
+    # ---- group each table with its title (caption paragraph or heading) and its note
+    seq: list[dict] = []
     for b in blocks:
-        emitted.append(b)
-    k = 0
-    seq: list = []
-    absorb = False
-    while k < len(emitted):
-        b = emitted[k]
-        if b["kind"] == "table" and wants_landscape(b):
-            # pull back preceding heading(s) + caption paragraphs into the landscape page, climbing through every
-            # enclosing heading that has no text of its own (e.g. "Supplementary Material" > "Table S1" > "Part A")
-            grab = []
-            while seq and seq[-1]["kind"] in ("para", "heading") and not seq[-1].get("in_list"):
-                prev = seq.pop()
-                grab.insert(0, prev)
-                if prev["kind"] == "heading":
-                    while seq and seq[-1]["kind"] == "heading" and seq[-1]["level"] < grab[0]["level"]:
-                        grab.insert(0, seq.pop())
-                    break
-            seq.append(dict(kind="landscape", inner=grab + [b]))
-            absorb = True
-        elif absorb and b["kind"] == "para" and not b.get("in_list"):
-            seq[-1]["inner"].append(b)  # a note after a rotated table stays on its page
+        if b["kind"] == "table":
+            title_block = seq.pop()
+            assert title_block["kind"] in ("caption", "heading"), "a table must directly follow its title"
+            seq.append(dict(b, title=title_block, note=None))
+        elif b["kind"] == "note":
+            assert seq[-1]["kind"] == "table" and seq[-1]["note"] is None, "a note must directly follow its table"
+            seq[-1]["note"] = b
         else:
-            absorb = False
             seq.append(b)
-        k += 1
+    assert not any(b["kind"] == "caption" for b in seq)
 
     def heading_tex(b) -> str:
-        if b["level"] == 1:
-            return ""
         cmd = {2: "section", 3: "subsection", 4: "subsubsection"}[b["level"]]
-        toc = {2: "section", 3: "subsection", 4: "subsubsection"}[b["level"]]
-        return rf"\{cmd}*{{{b['tex']}}}\phantomsection\addcontentsline{{toc}}{{{toc}}}{{{b['plain']}}}"
+        return rf"\{cmd}*{{{b['tex']}}}\phantomsection\addcontentsline{{toc}}{{{cmd}}}{{{b['plain']}}}"
 
-    def block_tex(b, landscape=False) -> str:
-        if b["kind"] == "heading":
-            return heading_tex(b)
-        if b["kind"] in ("para", "raw"):
-            return b["tex"]
-        if b["kind"] == "table":
-            return render_table(b["rows"], b["aligns"], landscape)
-        raise AssertionError(b)
+    def table_tex(b) -> str:
+        gap = r"\par\vspace{4pt}"
+        note = gap + b["note"]["tex"] if b["note"] else ""
+        if b["title"]["kind"] == "caption":  # main table: a float, so the text page before it is not cut short
+            return "\n".join([r"\begin{table}[!t]", r"{\small\raggedright\hyphenpenalty=10000 " + b["title"]["tex"]
+                              + r"\par}\vspace{4pt}{", render_table(b["rows"], b["aligns"], False), "}" + note,
+                              r"\end{table}"])
+        # supplementary table: title, table and note form one unbreakable box
+        land = wants_landscape(b)
+        box = "\n".join([r"\par\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{4pt}", heading_tex(b["title"]),
+                         "{" + render_table(b["rows"], b["aligns"], land), "}" + note,
+                         r"\end{minipage}\par\vspace{16pt plus 8pt}"])
+        return r"\begin{landscape}" + box + r"\end{landscape}" if land else box
 
-    TABLE_SEQ[0] = 0  # landscape probes above rendered tables too: number only the tables actually emitted
-    fig_re = {n: re.compile(rf"(?<!Data )(?<!Supplementary )(Figure|Fig\.)\s*{n}(?![0-9])") for n in MAIN_FIGS}
-    in_results = False
-    small_open = False
-    ed_done = False
-    held: list = []
-    front = False
-    front_lines: list[dict] = []
-    for b in seq:
-        if b["kind"] == "heading" and re.match(r"Supplementary Table S[1-9] ", b["plain"]):
-            out.append(r"\clearpage")  # a table title must not strand at the foot of the page before its table
-        if b["kind"] == "heading" and b["level"] == 1:
-            title = b
-            front = True
-            continue
-        if front:
-            if b["kind"] == "para" and not b.get("in_list"):
-                front_lines.append(b)
-                continue
-            assert [x["plain"] for x in front_lines][:1] == [AUTHOR], "title block must be: author, then date"
-            assert len(front_lines) == 2, front_lines
-            out.append(r"\preprinttitleblock{" + title["tex"] + "}{" + front_lines[1]["tex"] + "}")
-            front = False
+    out: list[str] = []
+    assert seq[0]["kind"] == "heading" and seq[0]["level"] == 1 and seq[1]["plain"] == AUTHOR, "title, author, date first"
+    title, stamp = seq[0], date.fromisoformat(seq[2]["plain"])
+    out.append(r"\preprinttitleblock{" + title["tex"] + "}{" + f"{stamp.day} {stamp:%B %Y}" + "}")
+    placed: set[int] = set()
+    cited: set[int] = set()
+    in_results = small_open = False
+    for b in seq[3:]:
         if b["kind"] == "heading" and b["level"] == 2:
-            if small_open:
-                out.append(r"\endgroup")
-                small_open = False
-            in_results = in_results or b["plain"].startswith("2. Results")
-            in_results = in_results and not b["plain"].startswith("3. Discussion")
-            if b["plain"].startswith("Supplementary material"):
-                out.append(r"\clearpage")
-            if b["plain"].startswith("Supplementary material"):
-                ARRAY_STRETCH[0] = 0.92  # keeps Table S2 Part C on one page
-                out.append(r"\begingroup\small")  # notes beside the tables, closed at the end of the document
+            in_results = b["source"].startswith("2. Results")
+            if b["source"] == "Supplementary Material":
+                ARRAY_STRETCH[0] = 0.95
+                out.append(r"\begingroup\small")  # follows the references directly: no short reference tail page
                 small_open = True
-            if b["plain"] == "Extended Data" and not ed_done:
-                # no stand-alone heading page: the section bookmark sits on the first Extended Data figure page,
-                # and each figure carries its own "Extended Data Fig. N |" title in its baked-in legend
-                for n, stem in ED_FIGS.items():
-                    if n == min(ED_FIGS):
-                        # the "Extended Data" header sits atop the first figure's page (template banner macro)
-                        anchor = (r"\phantomsection\addcontentsline{toc}{section}{Extended Data}"
-                                  rf"\addcontentsline{{toc}}{{subsection}}{{Extended Data Fig. {n}}}")
-                        assert (FIG / f"{stem}.pdf").exists()
-                        out.append(rf"\fullpagefigurebanner{{{anchor}Extended Data}}{{{FIG / (stem + '.pdf')}}}")
-                    else:
-                        out.append(fig_block(stem, f"Extended Data Fig. {n}", defer=False))
-                ed_done = True
-                continue
-        if ed_done and not small_open and b["kind"] == "para":
-            assert b["plain"].startswith("*(") and b["plain"].endswith(")*"), b["plain"][:80]
-            continue  # draft-only pointer to the embedded figures: it would strand on a page of its own
-        if b["kind"] == "heading" and held:
-            # a rotated page forces a page break: let the next subsection fill the portrait page first
-            held[1] -= 1
-            if held[1] < 0 or b["level"] == 2:
-                out.extend(held[0])
-                held = []
-        if b["kind"] == "landscape" and in_results:
-            held = [[r"\begin{landscape}", *(block_tex(x, landscape=True) for x in b["inner"]), r"\end{landscape}"], 1]
+        if b["kind"] == "table":
+            out.append(table_tex(b))
             continue
-        if b["kind"] == "landscape":
-            out.append(r"\begin{landscape}")
-            out.extend(block_tex(x, landscape=True) for x in b["inner"])
-            out.append(r"\end{landscape}")
-            continue
-        out.append(block_tex(b))
+        out.append(heading_tex(b) if b["kind"] == "heading" else b["tex"])
         if b["kind"] == "para" and in_results:
             # each figure after its first citation, but never ahead of a lower-numbered figure
-            cited.update(n for n in MAIN_FIGS if fig_re[n].search(b["plain"]))
+            cited.update(int(n) for n in re.findall(r"Figs?\.\s(\d+)", b["plain"]))
             for n, stem in MAIN_FIGS.items():
                 if n in placed:
                     continue
                 if n not in cited:
                     break
-                out.append(fig_block(stem, f"Figure {n}", defer=True))
+                out.append(fig_block(stem, f"Figure {n}"))
                 placed.add(n)
-    assert not held
-    if small_open:
-        out.append(r"\endgroup")
+    assert small_open
+    out.append(r"\endgroup")
     assert placed == set(MAIN_FIGS), f"main figures never cited in Results: {set(MAIN_FIGS) - placed}"
-    assert ed_done, "Extended Data figures not placed"
-    assert title is not None
     body = "\n\n".join(out)
     tex = preamble(title["plain"]) + body + "\n\\end{document}\n"
     assert "QMATH" not in tex, "unrestored math placeholder"
     assert "process_governance" not in tex and "edfig1_governance" not in tex, "process diagram is repository-only"
     # §2.4 lint (v): vertically centred body columns only
-    specs = re.findall(r"\\begin\{longtable\}\{(.*)\}", tex)
+    specs = re.findall(r"\\begin\{tabular\}\{(.*)\}", tex)
     assert len(specs) == len(TABLE_LOG) and not any(re.search(r"(?<![a-z])p\{", x) for x in specs) \
         and all("m{" in x for x in specs), "(v) table columns must be m{...}"
     # §2.4 lint (vii): every table whose body wraps carries \busyrowsep between all body rows; no other does
     for t in TABLE_LOG:
         want = t["rows"] - 1 if t["max_body_lines"] > 1 else 0
-        want -= bool(want) and t.get("broken", False)
         assert t["seps"] == want, f"(vii) busy-table rules: {t} (expected {want} separators)"
     print(f"lint: §2.4 (vii) busy-table rules verified on {len(TABLE_LOG)} tables "
           f"({sum(t['seps'] > 0 for t in TABLE_LOG)} ruled)")
@@ -994,59 +951,62 @@ def find_tectonic() -> str:
     raise SystemExit("tectonic not found (set TECTONIC=/path/to/tectonic)")
 
 
-def balanced_breaks(aux: str) -> dict[int, int]:
-    """From \\rowpage{table}{row}{page} records: for each table whose final page carries <= 4 body rows, the row
-    at which to start a new page so that its last two pages share the rows evenly."""
-    pages: dict[int, dict[int, int]] = {}
-    for t, n, pg in re.findall(r"\\rowpage\{(\d+)\}\{(\d+)\}\{(\d+)\}", aux):
-        pages.setdefault(int(t), {})[int(n)] = int(pg)
-    out = {}
-    for t, rows in pages.items():
-        last = max(rows.values())
-        tail = sorted(n for n, pg in rows.items() if pg == last)
-        prev = sorted(n for n, pg in rows.items() if pg == last - 1)
-        if prev and len(tail) <= 4:
-            out[t] = prev[0] + (len(prev) + len(tail) + 1) // 2
-    return out
+def lint_pdf(pdf: Path) -> None:
+    """Checks on the compiled PDF itself, so text baked into the embedded figures is covered too."""
+    def run(*cmd: str) -> str:
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    info, text = run("pdfinfo", str(pdf)), run("pdftotext", "-layout", str(pdf), "-")
+    flat = re.sub(r"\s+", " ", re.sub(r"(?<=[a-z])-\n\s*(?=[a-z])", "", run("pdftotext", str(pdf), "-")))
+    errs = [] if re.search(rf"(?m)^Author:\s+{re.escape(AUTHOR)}$", info) else ["PDF author metadata missing"]
+    prose = flat.replace(DECLARED_AUDIT, "")
+    for pat in FORBIDDEN + [r"placeholder", r"\bQMATH", r"(?<![\w.])\d+(\.\d+)?e[-+]\d+\b"]:
+        for m in re.finditer(pat, prose, 0 if "DEV" in pat or "AUDIT" in pat else re.I):
+            errs.append(f"'{m.group(0)}' in the PDF: ...{prose[max(0, m.start() - 50):m.end() + 40]}...")
+    a = flat.rindex("Code and Data Availability")
+    outside = flat[:a] + flat[flat.index("References", a):]
+    errs += [f"raw underscore in the PDF: ...{outside[max(0, m.start() - 40):m.end() + 30]}..."
+             for m in re.finditer("_", re.sub(r"https://\S+", "", outside))]
+    for n in MAIN_FIGS:
+        if (k := flat.count(f"Fig. {n} | ")) != 1:
+            errs.append(f"legend title of Fig. {n} appears {k} times")
+    errs += [f"{x} missing from the PDF" for x in MODELS if x not in flat]
+    if errs:
+        raise SystemExit("output lint failed:\n" + "\n".join(errs))
+    print(f"lint: compiled PDF passed ({re.search(r'Pages:\s+(\d+)', info).group(1)} pages, {len(text.split())} words)")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--keep-tex", action="store_true", help="also write manuscript/weft_phase_manuscript.tex")
+    ap.add_argument("--keep-tex", action="store_true", help="also write manuscript/corduroy_manuscript.tex")
     a = ap.parse_args()
-    env = dict(os.environ, SOURCE_DATE_EPOCH="1796860800", TZ="UTC")  # fixed timestamp -> reproducible PDF
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1797292800", TZ="UTC")  # fixed timestamp -> reproducible PDF
 
     def compile_once(td: str, tex: str) -> str:
-        p = Path(td) / "weft_phase_manuscript.tex"
+        p = Path(td) / "corduroy_manuscript.tex"
         p.write_text(tex)
         r = subprocess.run([find_tectonic(), "-X", "compile", "-Z", "deterministic-mode", "--keep-logs",
                             "--keep-intermediates", p.name], cwd=td, capture_output=True, text=True, env=env)
         if r.returncode != 0:
             sys.stderr.write((r.stdout + r.stderr)[-6000:])
             raise SystemExit("tectonic failed")
-        return r.stdout + r.stderr
+        return (Path(td) / "corduroy_manuscript.log").read_text(errors="replace")
 
     with tempfile.TemporaryDirectory() as td:
         tex = build_tex()
         log = compile_once(td, tex)
-        # tail-page hygiene (§2.4 item 7): a table whose last page holds <= 4 rows is split evenly instead
-        TABLE_BREAKS.update(balanced_breaks((Path(td) / "weft_phase_manuscript.aux").read_text()))
-        if TABLE_BREAKS:
-            print(f"balanced page splits for tables {sorted(TABLE_BREAKS)}; second pass")
-            tex = build_tex()
-            log = compile_once(td, tex)
-            left = balanced_breaks((Path(td) / "weft_phase_manuscript.aux").read_text())
-            assert not set(left) - set(TABLE_BREAKS), f"tail pages remain after balancing: {left}"
         if a.keep_tex:
             OUT.with_suffix(".tex").write_text(tex)
-        bad = [ln for ln in log.splitlines() if "Missing character" in ln or "Overfull \\hbox" in ln and "pt too wide" in ln]
+        bad = [ln for ln in log.splitlines() if "Missing character" in ln or "Overfull \\" in ln]
         missing = [ln for ln in bad if "Missing character" in ln]
         if missing:
             sys.stderr.write("\n".join(sorted(set(missing))[:20]) + "\n")
             raise SystemExit("missing glyphs in the chosen fonts")
+        if any("Overfull \\vbox" in ln for ln in bad):
+            raise SystemExit("a figure or table box is taller than its page:\n" + "\n".join(bad))
         for ln in sorted(set(bad))[:40]:
             print("warn:", ln.strip())
-        shutil.copyfile(Path(td) / "weft_phase_manuscript.pdf", OUT)
+        lint_pdf(Path(td) / "corduroy_manuscript.pdf")
+        shutil.copyfile(Path(td) / "corduroy_manuscript.pdf", OUT)
     print(f"wrote {OUT.relative_to(REPO)} ({OUT.stat().st_size / 1e6:.2f} MB)")
 
 

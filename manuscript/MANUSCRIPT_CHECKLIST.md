@@ -27,7 +27,7 @@
   - Sense, rigor, Steers 83–84 compliance, de-peppering & visual audit (`manuscript/review_m5_opus.md` + `manuscript/m5_triage.md`).
 - [x] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
   - Independent Opus (`manuscript/refcheck_opus.md`) & Neon (`manuscript/refcheck_neon.md`) citation checks + Paywall Triage List.
-- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus 5.5)**
+- [x] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus 5.5)**
   - Automated whole-paper pre-typeset lint gate + deterministic compilation into `manuscript/corduroy_manuscript.pdf` (`tectonic`/XeLaTeX + `MANUSCRIPT_PREAMBLE.tex`, vertically centered multi-line table rows, `\busyrowsep`, visual audit of every page).
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final figures + repo-only `process_governance` + typeset manuscript PDF + pruned 3-pillar `corduroy` package/CLI; Zenodo DOI minted on O.J.R. approval *(Resource Website: N/A — skipped by default)*.
