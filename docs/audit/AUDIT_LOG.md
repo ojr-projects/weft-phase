@@ -2857,3 +2857,111 @@ Session 2's GSE119249 chr22 build check supports hg19. The reported p = 0.003498
 **Editorial ceiling.** Exploratory DEV association with recorded single substitutions. No flagship biological result, second period, causal assignment or tight upper bound on biology. Preserve the negative decision and move on.
 
 — OpenAI Codex, independent Pass 27 review
+
+---
+
+## Pass 28 — `AUDIT 0`: Rotational Origin Stage 0 · 2026-12-25
+
+**`AUDIT 0` PASSES WITH CONDITIONS at `17b315d1d90794e8978024b4b66c3892bf1f9228`. Stage 1 is cleared to run on `DEV`, within the limits of Steer 107. Stage 2 stays closed for both pillars.** The seals and hashes hold and no outcome was read. Several Stage-0 headline counts do not mean what the handoff says, and one methylome reported as verified is not.
+
+*Auditor note: the charter names Claude Fable 5.2 for this role. This pass was run by Claude Opus 5.6.*
+
+### Rulings requested
+
+| Question | Ruling |
+|---|---|
+| (a) Pillar 1 scope | **4D-synonymous arm accepted as the only primary `DEV` arm, on the conditions in Steers 100–102. Focal-only intergenic arm rejected.** The 341 is already a focal-site count, so the proposed remedy adds nothing. |
+| (b) *B. rapa* | **Swap, but to the build the file proves it is on. "v1.5" is unsupported. Dropping is not an equivalent fallback.** *C. rubella* has the same fault (Steer 104). Neither blocks Stage 1. |
+| (c) `sacCer2 → sacCer3` | **Required, base by base.** Per-chromosome length deltas cannot be used as offsets (Steer 103). |
+| (d) Stage 1 | **Cleared with conditions** (Steer 107). |
+
+### Seal, blindness and hash checks
+
+- **Hashes:** all 13 ledger SHA256 values match disk, as does the frozen Corduroy binary (`68a1a948…`). The diff `a56c945..HEAD` is empty for `weft_phase/`, `rust/`, `splits/` and `manuscript/`. The lock is `DEV_ONLY` with both partitions sealed.
+- **Tests:** the three named files pass `10/10` under `python -O`.
+- **Blocks:** no file named for *Conringia* exists under `/home/oliver/data` or `/home/oliver/code`. The exposure script takes only names and sizes of the chr18 and chr20 VCFs.
+- **Outcomes:** no `scer` base is compared with an ancestral or relative call, and no `esal` substitution is computed. **Pass.** The literal claim of no test-branch reads is too strong (Steer 106).
+- **Crosswalk table:** the `DEV` length deltas reproduce. I did not recompute held-out chromosomes.
+- **Metrics:** by inspection, the `D_i` and `WW−SS` formulas agree with plan §2, and the lag kernel is orthogonal to constant and quadratic trends. I did not rerun the internal audit's numerical identity checks.
+
+Reproduce with `python -B docs/audit/pass28_origin_stage0_check.py {pillar1|liftover|compartments|build:<species>}`. The aligner settings and `DEV` inputs are the builder's own.
+
+### What the Pillar 1 counts show
+
+| Quantity | Handoff | Audit |
+|---|---:|---:|
+| Gap-free windows, five species | 1,514,737 | 1,514,737 |
+| Intergenic non-promoter, **focal base only** | "341 whole-147 bp" | 341 |
+| Intergenic non-promoter, **whole window** | not reported | **126** |
+| Non-CDS including promoter, whole window | not reported | 513 |
+| "Gap-free" windows containing an insertion in at least one relative | not reported | **76,390 (5.0%)** |
+| Disruptions kept, at least 120 unanimous flanking bases | 974 (290 at 4D) | 974 (290) |
+| Same, at least 100 bases | not reported | 6,537 (1,797) |
+| Same, no minimum | not reported | 7,071 (1,890) |
+| 4D-only thinning, 120 / 100 / no minimum | not reported | 455 / 3,346 / 3,582 |
+
+Restricting both steps to 4D sites changes the choice problem. At the submitted threshold the 290 sets have a median of **9** candidate sites, against 113 when all sites are allowed. Only **243/290** offer both GC directions.
+
+### Steers
+
+**Steer 100 [BLOCKING, before Stage 2] — Pillar 1 scope and compartment counts.** `win_ok & ~cds_c & ~prom_c` tests annotation at the centre base (`stage0_opportunity_audit.py:317-319`). Correct 341 and 1,114 to focal-site counts and report 126 as the whole-window figure. Focal intergenic sites with exonic flanks are what the 341 already contains, and they yield **0** disruptions. Drop that arm, or redesign the alignment before any outcome is read. The shortage partly reflects requiring five gap-free species: 749,138 of 1,530,722 non-CDS bases align in all five, but rarely in unbroken 147 bp runs. For the 4D arm:
+- (i) Restrict **both** the disruption and every second-step alternative to synonymous sites, and thin within that arm.
+- (ii) Define 4D status from the reconstructed ancestor. It currently comes from `scer` codons, which conditions on the test branch.
+- (iii) The synonymous null must preserve protein, per-gene codon usage and neighbouring context.
+- (iv) Sites in one reading frame are spaced in multiples of 3 bp. Show on simulated choices that 10.3 bp remains separable from codon periodicity and the sidebands at the lags actually available.
+- (v) Limit any claim to synonymous coding sites.
+
+**Steer 101 [BLOCKING, before Stage 2; design due at `AUDIT 1a`] — `R_ij` cannot test the hypothesis alone.** `harmonic_restoration_r_ij` returns the same `R_ij` for any ancestral background (3.8631 for three different `A_00`). For this linear harmonic, `A_00` cancels exactly. `R_ij` therefore depends only on lag, taper and the two GC directions. This is the lag-only kernel that plan §3.2 says must be beaten, and it holds for any fixed weights, not only uniform ones. A positive `β_restore` would show periodic co-substitution, not conservation of a pre-existing histone face. Register a primary term that depends on the masked ancestral register, tested **over and above** a full lag × GC-direction kernel. The code computes `align_with_masked_bg` and discards it. In my scratch run its median within-set correlation with `R_ij` was 0.34 (IQR −0.25 to 0.71), so the two look separable. Tabulate disagreement and power for that term.
+
+**Steer 102 [BLOCKING, before Stage 2] — Opportunity, disagreement and power evidence.**
+- (i) **Disagreement counts are uninformative.** `R_ij = −w_j²Δx_j² − I_ij`, so 974/974 against `I_ij` is close to guaranteed by algebra. Randomly permuting `R_ij` within sets gives 99.3% top-choice disagreement, so 96.2% and 94.0% are not evidence of separation either. Report within-set correlation and residual variance after the nuisance terms.
+- (ii) **"Both GC signs, 974/974" tests almost nothing** when every base in the window is allowed. Report common support by branch, gene and ancestral context, as the plan's `AUDIT 0` gate requires.
+- (iii) **The 120-base minimum is undisclosed and removes 86% of disruptions** (7,071 to 974). It selects highly conserved windows. Justify and freeze a threshold on blinded criteria.
+- (iv) **Insertions are invisible to the gap filter,** because `I` operations only advance the query. Exclude those windows or carry species-specific lags.
+- (v) **The second-step background is not yet `X_10`.** `spar` differs from the ancestral call at 14.1% of 4D candidate sites. Resolve or exclude them.
+- (vi) **`spar != anc` mixes stem changes with changes private to *S. paradoxus*.** Call these upper-bound candidates, not early disruptions.
+- (vii) **The MDE is `3.083/√N`,** with no nuisance overlap, set size, clustering or estimate of realised N. Remove "empirical" and simulate power on the frozen 4D sets.
+- (viii) **`Q_f` ACF does not measure dependence of the outcome.** Add variant-density and turnover ACF from non-test lineages, including lags of 40–250 bp.
+
+**Steer 103 [BLOCKING, first task in Stage 1] — Base-level liftover for GSE36063.** Aligning the two builds moves **6,642/8,176 (81.2%)** staged `DEV` dyads, and **4,172 (51.0%)** by at least 2 bp, about 70° of rotational phase. Offsets vary within chromosomes: chrXI runs from −5 to +362, and chrXIII is mostly +1 although its length delta is +2. Equal length is not proof of identical coordinates, so give chrVIII and chrXIV no exemption if they are ever unsealed. Either calibrate natively on the local `sacCer2` sequence, or use a chain or alignment map. For any lifted dyad, require an identical 147 bp sequence in both builds and report losses. Lift controls with dyads. Retract 437,987 bp and 279 disruptions until recomputed. GSE97290 replicate 1 chromosome lengths match `sacCer3` on all eight `DEV` chromosomes.
+
+**Steer 104 [BLOCKING, before any Pillar 2 work] — Methylome builds.** The check reads only the first 500 matching CG rows, all near one contig start. Sampling every 400th row genome-wide gives:
+
+| Species | Handoff | Genome-wide C/G match |
+|---|---:|---:|
+| *A. thaliana* | 500/500 | 1.0000 |
+| *E. salsugineum* | 500/500 | 0.9999 |
+| *A. lyrata* | 500/500 | 0.9994 |
+| ***C. rubella*** | **500/500, "verified"** | **0.2029** |
+| *B. rapa* | 85/500 | 0.1729 |
+
+*C. rubella* starts in register and then drifts by up to tens of kilobases, so its median mCG of 0.1244 and its gene counts are invalid. For *B. rapa*, the `allc` reaches 44.89 Mb on A09, while NCBI's Chiifu `Brapa_1.0` A09 is 37.16 Mb. Its coordinates span at least 314.9 Mb (ten chromosomes 283.8 Mb, 5,692 scaffolds 31.1 Mb), more than the published v1.5 total of 283.81 Mb. That argues strongly against v1.5 but does not identify the build. I could not read the GEO record. **Ruling:** obtain the original reference for both species, pin hashes, and require at least 99% C/G match on every major contig genome-wide. Methylation status can then transfer by orthologue, with sequence analysis on a newer assembly. If *B. rapa* cannot be resolved, substitute another verified `gbM`-retaining relative on the *Eutrema* side of the tree. Without one, the ancestral state rests on the *Arabidopsis*/*Capsella* side alone and Pillar 2 does not open. *(The phylogenetic placement is recalled, not checked here.)* Never use *Conringia* to fill the gap.
+
+**Steer 105 [BLOCKING, before any Pillar 2 work] — Ancestral `gbM` and introns.** The "ancestral" classes use *A. thaliana* alone, while the script header says four retained species. Label them *A. thaliana* status until a multi-species reconstruction exists. The 13,215 "gbM" genes come from a CG-only threshold with no CHG/CHH exclusion, so they can include transposon-like methylation. "Intron" CpGs are every non-CDS base. In coding genes, **281,982 of 525,897 (53.6%)** are exonic UTR. Rebuild introns from exon models and restate 329,944 and 176,921.
+
+**Steer 106 [WORDING] — Seal and provenance statements.**
+- (i) Replace "no test-branch reads" with the facts. `scer` sequence is the alignment reference and defines 4D sites, and the `esal` genome is loaded for its build check. Neither is used to call a substitution.
+- (ii) "Strictly sealed/unfetched" is wrong for yeast. Full `scer` and relative genomes, held-out chromosomes included, were fetched. The `DEV` filter follows.
+- (iii) Relatives are aligned whole to a `DEV`-only reference, so sequence from contigs matching held-out chromosomes can land on `DEV` paralogues. In *S. paradoxus* this is 307,448 of 5,342,618 aligned bases (5.8%). Only 2/974 disruptions sit in windows touched by such contigs in any relative, and no outcome is exposed. It still contradicts the stated block-inheritance rule, so filter by syntenic block before Stage 2.
+- (iv) `test_origin_safeguards.py` contains no metric identity tests, although the ledger calls it "Safeguard & identity".
+- (v) The guard matches names only. Add the *Conringia* assembly and sample accessions.
+
+**Steer 107 [BLOCKING] — Stage 1 clearance terms.** Cleared: identity tests, four oracles, physical calibration and Stipulation-S1 plots, on `DEV` only.
+- (i) Commit the 192-change, `WW−SS` zero, `D_i` brute-force and `R_ij` identity tests, each with a deliberately broken version that fails.
+- (ii) The oracles need variants or descendants. Use human `DEV`, `dm6`, or simulated changes on real `DEV` backgrounds. **Do not use real `scer` or `esal` descendant changes.** Report the broken and intact estimators together.
+- (iii) Finish Steer 103 before any GSE36063 result.
+- (iv) Lags 6–13 bp carry **0.04%** of the squared weight of the `Q_f` kernel, because its taper vanishes at 6 bp. `R_ij` peaks near 10 bp. Choose and freeze the taper before calibration, and report sensitivity.
+- (v) Keep `H4S47C`, `H3Q85C` and `MNase` separate, with matched off-structure controls and sidebands. Compare them with one hit definition. The Stage-0 counts use any dyad within ±73 bp for one map and a top-quartile base for the other.
+- (vi) Submit at `AUDIT 1a`. If the masked score does not predict physical direction on unseen `DEV` backgrounds, the histone-face claim is dropped as the plan states.
+
+**Steer 108 [WORDING] — Stage-0 figure.** The plotted values match the JSON and nothing is clipped. Panel a shows five bars that are equal or nearly so by construction. Replace it with the filtering funnel and the 4D choice-set sizes. Panel b needs uncertainty: 0.0397 at 2 kb is about 1.8 approximate standard errors for 2,035 pairs, so describe it as no clear autocorrelation. Panel c should say *A. thaliana* status and the threshold. Fly coverage belongs in a panel, not in the title of panel d. This is not a Stipulation-S1 plot, so no alignment sign-off is due.
+
+### Scope
+
+**Read in full:** handoff 28, the origin plan, all five `investigations/rotational_origin/` scripts, `test_origin_safeguards.py`, the opportunity JSON and the figure. **Read in part:** the exposure and staging JSONs, `AUDIT_STATE.md`, the `LAB_NOTEBOOK.md` diff and earlier log passes. **Data opened:** `DEV` yeast sequence and dyads, five *Saccharomyces* relatives (whole assemblies through the aligner), GSE97290 replicate 1 chromosome sizes, and Brassicaceae genomes, annotations and methylomes except *S. parvula*.
+
+**Not read or not verified:** `corduroy_guard.py`, the other two test files' source, the CEPH tables and `dm6` coverage (submitted values), GSE97290 signal and replicates 2–3, expression tables, literature claims in the plan, data-access statuses, and staged-file hashes. No `VAL_DEV`, `VAULT_FINAL` or *Conringia* outcome or map was opened. Pass 27's track is closed and its steers were not re-litigated.
+
+Sources for Steer 104: [NCBI `Brapa_1.0` report](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.1_Brapa_1.0/GCF_000309985.1_Brapa_1.0_assembly_report.txt), [v3.0 assembly paper, for the v1.5 total, via search summary](https://pmc.ncbi.nlm.nih.gov/articles/PMC6092429).
+
+— Claude Opus 5.6, external `AUDIT 0`
