@@ -1,0 +1,635 @@
+{
+  "stage": "STAGE0_STAGING_MANIFEST",
+  "guard_info": {
+    "mode": "DEV_ONLY",
+    "lock": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "authorized_val_dev_commit": null,
+      "authorized_vault_final_commit": null,
+      "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+    },
+    "human_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/human_chrom_splits.tsv",
+      "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_chroms": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_chroms": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ]
+    },
+    "yeast_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/yeast_chrom_splits.tsv",
+      "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_chroms": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_chroms": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ]
+    },
+    "f0_mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "f0_grid_delta_inv_bp": 8.243267997801174e-05,
+    "reserved_pillar2_holdout": "Conringia planisiliqua"
+  },
+  "reserved_pillar2_holdout_downloaded": false,
+  "conringia_guard_verified": true,
+  "ext_root": "/home/oliver/data/weft_phase_ext/rotational_origin_dev",
+  "n_files": 43,
+  "total_bytes": 1850554904,
+  "total_gb": 1.723,
+  "saccer2_to_saccer3_crosswalk": {
+    "crosswalk_all_16": {
+      "chrI": {
+        "sacCer3_refseq": "NC_001133.9",
+        "sacCer2_length_bp": 230208,
+        "sacCer3_length_bp": 230218,
+        "delta_bp": 10,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrII": {
+        "sacCer3_refseq": "NC_001134.8",
+        "sacCer2_length_bp": 813178,
+        "sacCer3_length_bp": 813184,
+        "delta_bp": 6,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "VAULT_FINAL"
+      },
+      "chrIII": {
+        "sacCer3_refseq": "NC_001135.5",
+        "sacCer2_length_bp": 316617,
+        "sacCer3_length_bp": 316620,
+        "delta_bp": 3,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrIV": {
+        "sacCer3_refseq": "NC_001136.10",
+        "sacCer2_length_bp": 1531919,
+        "sacCer3_length_bp": 1531933,
+        "delta_bp": 14,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "VAL_DEV"
+      },
+      "chrV": {
+        "sacCer3_refseq": "NC_001137.3",
+        "sacCer2_length_bp": 576869,
+        "sacCer3_length_bp": 576874,
+        "delta_bp": 5,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrVI": {
+        "sacCer3_refseq": "NC_001138.5",
+        "sacCer2_length_bp": 270148,
+        "sacCer3_length_bp": 270161,
+        "delta_bp": 13,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "VAULT_FINAL"
+      },
+      "chrVII": {
+        "sacCer3_refseq": "NC_001139.9",
+        "sacCer2_length_bp": 1090947,
+        "sacCer3_length_bp": 1090940,
+        "delta_bp": -7,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrVIII": {
+        "sacCer3_refseq": "NC_001140.6",
+        "sacCer2_length_bp": 562643,
+        "sacCer3_length_bp": 562643,
+        "delta_bp": 0,
+        "exact_length_match": true,
+        "within_1pct": true,
+        "split": "VAL_DEV"
+      },
+      "chrIX": {
+        "sacCer3_refseq": "NC_001141.2",
+        "sacCer2_length_bp": 439885,
+        "sacCer3_length_bp": 439888,
+        "delta_bp": 3,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrX": {
+        "sacCer3_refseq": "NC_001142.9",
+        "sacCer2_length_bp": 745742,
+        "sacCer3_length_bp": 745751,
+        "delta_bp": 9,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "VAULT_FINAL"
+      },
+      "chrXI": {
+        "sacCer3_refseq": "NC_001143.9",
+        "sacCer2_length_bp": 666454,
+        "sacCer3_length_bp": 666816,
+        "delta_bp": 362,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrXII": {
+        "sacCer3_refseq": "NC_001144.5",
+        "sacCer2_length_bp": 1078175,
+        "sacCer3_length_bp": 1078177,
+        "delta_bp": 2,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "VAL_DEV"
+      },
+      "chrXIII": {
+        "sacCer3_refseq": "NC_001145.3",
+        "sacCer2_length_bp": 924429,
+        "sacCer3_length_bp": 924431,
+        "delta_bp": 2,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrXIV": {
+        "sacCer3_refseq": "NC_001146.8",
+        "sacCer2_length_bp": 784333,
+        "sacCer3_length_bp": 784333,
+        "delta_bp": 0,
+        "exact_length_match": true,
+        "within_1pct": true,
+        "split": "VAULT_FINAL"
+      },
+      "chrXV": {
+        "sacCer3_refseq": "NC_001147.6",
+        "sacCer2_length_bp": 1091289,
+        "sacCer3_length_bp": 1091291,
+        "delta_bp": 2,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "DEV"
+      },
+      "chrXVI": {
+        "sacCer3_refseq": "NC_001148.4",
+        "sacCer2_length_bp": 948062,
+        "sacCer3_length_bp": 948066,
+        "delta_bp": 4,
+        "exact_length_match": false,
+        "within_1pct": true,
+        "split": "VAL_DEV"
+      }
+    },
+    "dev_fasta_path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/sacCer3_dev.fa.gz",
+    "dev_fasta_sha256": "14b2ecca5075fb3babb386dc7a2984eabd7a738e7c1e9e14ef7ce2e14e8f8cea",
+    "dev_chroms_written": [
+      "chrI",
+      "chrIII",
+      "chrV",
+      "chrVII",
+      "chrIX",
+      "chrXI",
+      "chrXIII",
+      "chrXV"
+    ],
+    "all_16_exact_length_match": false
+  },
+  "files": [
+    {
+      "group": "saccharomyces",
+      "key": "scer_R64_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/scer_R64.genomic.fna.gz",
+      "size_bytes": 3843460,
+      "sha256": "1ec41f951b35f2752d5065edeafe6972455609d4383fb36dae12519a60b27a73",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "scer_R64_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/scer_R64.genomic.gff.gz",
+      "size_bytes": 2203839,
+      "sha256": "bbcb56dec2d2a00101fb85be4752fbda9895e27023e0c5e08340fc30d0ad5510",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "spar_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/079/055/GCF_002079055.1_ASM207905v1/GCF_002079055.1_ASM207905v1_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/spar.genomic.fna.gz",
+      "size_bytes": 3810050,
+      "sha256": "e0be773e187be52c34da283eddab55c9ed031ae246f5ca33dfe042b0cf49cb73",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "spar_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/079/055/GCF_002079055.1_ASM207905v1/GCF_002079055.1_ASM207905v1_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/spar.genomic.gff.gz",
+      "size_bytes": 905661,
+      "sha256": "a406137ddc4252c9fe999906b4be127c1c1036dbeba64e9ded97be763cd6b38f",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "smik_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/947/241/705/GCF_947241705.1_Smik-IFO1815/GCF_947241705.1_Smik-IFO1815_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/smik.genomic.fna.gz",
+      "size_bytes": 3832684,
+      "sha256": "1860243a89381be7e0cd842327aa253ececef17a298b16ee4620f2f7db321ce6",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "smik_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/947/241/705/GCF_947241705.1_Smik-IFO1815/GCF_947241705.1_Smik-IFO1815_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/smik.genomic.gff.gz",
+      "size_bytes": 866434,
+      "sha256": "4ed56f0b8becf67480f14a50e5e0fcfe8043a6e9565a014b32097356079742e7",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "sjur_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/290/405/GCA_900290405.1_SacJureiUoM1/GCA_900290405.1_SacJureiUoM1_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/sjur.genomic.fna.gz",
+      "size_bytes": 3775330,
+      "sha256": "531b478e23fddfb02d2b8058eb7b6e6cf7e701d15f77c4a3a4d25f636633226f",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "sjur_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/290/405/GCA_900290405.1_SacJureiUoM1/GCA_900290405.1_SacJureiUoM1_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/sjur.genomic.gff.gz",
+      "size_bytes": 224935,
+      "sha256": "c97d5141e7f33995a8b1daf80c54f5a2bf096d167863e6d9cbe428bce3c23ab9",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "skud_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/947/243/775/GCF_947243775.1_Skud-IFO1802/GCF_947243775.1_Skud-IFO1802_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/skud.genomic.fna.gz",
+      "size_bytes": 3783342,
+      "sha256": "3c16e282e1b5f307d477b3e37735d5f18d16c89943e143c7bc14a4b4a6e8237d",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "skud_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/947/243/775/GCF_947243775.1_Skud-IFO1802/GCF_947243775.1_Skud-IFO1802_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/skud.genomic.gff.gz",
+      "size_bytes": 871863,
+      "sha256": "486f543d1c5fb5aa34546e902ca290e32799015504c94091bf8de632bc66a3cc",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "suva_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/947/243/795/GCA_947243795.1_Suva-ZP964/GCA_947243795.1_Suva-ZP964_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/suva.genomic.fna.gz",
+      "size_bytes": 3706321,
+      "sha256": "f00f513b2f40c3048dc61c2ac317dd0b9d886782920ceb35ef7c5e2f11970b1d",
+      "cached": true
+    },
+    {
+      "group": "saccharomyces",
+      "key": "suva_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/947/243/795/GCA_947243795.1_Suva-ZP964/GCA_947243795.1_Suva-ZP964_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/suva.genomic.gff.gz",
+      "size_bytes": 378615,
+      "sha256": "6a2483f057d82ca56f7ec4d285c892ef241cfd35c56e2a1f89c03a64b877f2a9",
+      "cached": true
+    },
+    {
+      "group": "yeast_h3q85c_gse97290",
+      "key": "GSM2561057_Dyads_H3_CC_rep_1.bw",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2561nnn/GSM2561057/suppl/GSM2561057_Dyads_H3_CC_rep_1.bw",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/yeast_h3q85c_gse97290/GSM2561057_Dyads_H3_CC_rep_1.bw",
+      "size_bytes": 10064746,
+      "sha256": "cbc70dffe166d0f5dfe55e908bfc87b81a80889381b4c78f4d18d9f15a8b83ae",
+      "cached": true
+    },
+    {
+      "group": "yeast_h3q85c_gse97290",
+      "key": "GSM2561058_Dyads_H3_CC_rep_2.bw",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2561nnn/GSM2561058/suppl/GSM2561058_Dyads_H3_CC_rep_2.bw",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/yeast_h3q85c_gse97290/GSM2561058_Dyads_H3_CC_rep_2.bw",
+      "size_bytes": 8556133,
+      "sha256": "f644149b3ce56185b29c430ffd033bab284448df67f034c398665f36c5dfba94",
+      "cached": true
+    },
+    {
+      "group": "yeast_h3q85c_gse97290",
+      "key": "GSM2561059_Dyads_H3_CC_rep_3.bw",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2561nnn/GSM2561059/suppl/GSM2561059_Dyads_H3_CC_rep_3.bw",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/yeast_h3q85c_gse97290/GSM2561059_Dyads_H3_CC_rep_3.bw",
+      "size_bytes": 7220516,
+      "sha256": "635fceed9560eaae95f4651b7aa9377b13eb8eacd2b7a5aa3d1ec4cb8915564d",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "atha_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/GCF_000001735.4_TAIR10.1_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/atha.genomic.fna.gz",
+      "size_bytes": 37482399,
+      "sha256": "a182f3c71662973dc636cacd7722588c9bbe3c8ea6ce62b1bae7dac940545d47",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "atha_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/GCF_000001735.4_TAIR10.1_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/atha.genomic.gff.gz",
+      "size_bytes": 22213077,
+      "sha256": "d6a3aa3c00df97cf0a458608572fbe721424a4740e64e9ddef9398c4eef7db5f",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "alyr_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/004/255/GCF_000004255.2_v.1.0/GCF_000004255.2_v.1.0_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/alyr.genomic.fna.gz",
+      "size_bytes": 57580207,
+      "sha256": "2ff53c7b052e69b374c03e9a87983eb9f677737ab118ba2f4d61b0ba05f7faa5",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "alyr_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/004/255/GCF_000004255.2_v.1.0/GCF_000004255.2_v.1.0_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/alyr.genomic.gff.gz",
+      "size_bytes": 9517187,
+      "sha256": "1aab0db0d78c0b903c62a7d2a274e1010553ddc1388683439b23fb6e4f74df29",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "alyr_assembly_report",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/004/255/GCF_000004255.2_v.1.0/GCF_000004255.2_v.1.0_assembly_report.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/alyr.assembly_report.txt",
+      "size_bytes": 68345,
+      "sha256": "6e9257ef77264816d0b4127475b86365048fb5ac4af47902398a1776f314d180",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "crub_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/375/325/GCF_000375325.1_Caprub1_0/GCF_000375325.1_Caprub1_0_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/crub.genomic.fna.gz",
+      "size_bytes": 40666834,
+      "sha256": "5be21f884ac3b9335ba2cbe0bd68ef73c3a93da35b772f51e578486c1a79ef78",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "crub_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/375/325/GCF_000375325.1_Caprub1_0/GCF_000375325.1_Caprub1_0_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/crub.genomic.gff.gz",
+      "size_bytes": 8150280,
+      "sha256": "b31c7c7cf529ecc22b72ab5e5b56793d35db2366c4c062966f92a598d53dd235",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "crub_assembly_report",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/375/325/GCF_000375325.1_Caprub1_0/GCF_000375325.1_Caprub1_0_assembly_report.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/crub.assembly_report.txt",
+      "size_bytes": 71565,
+      "sha256": "dfd15f1005cec4512650a6bd8ba7fc69092e52e732cddc193c2d8e71cbaded86",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "brap_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/GCF_000309985.3_CAAS_Brap_v3.01_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/brap.genomic.fna.gz",
+      "size_bytes": 104758881,
+      "sha256": "0c54244d47dfbabcaa9026acb029dd660dc7774c0f485c1b701b79ecc3a63ae9",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "brap_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/GCF_000309985.3_CAAS_Brap_v3.01_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/brap.genomic.gff.gz",
+      "size_bytes": 14219550,
+      "sha256": "fe620103e518dee9f5f758e1ab88758d309a5ff5b4474f11c485478912c771b0",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "brap_assembly_report",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/GCF_000309985.3_CAAS_Brap_v3.01_assembly_report.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/brap.assembly_report.txt",
+      "size_bytes": 106732,
+      "sha256": "f4804aaca94f361d457db9aa28de27c17e7ffcb8e1a03dd1c740c690d072168c",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "esal_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/478/725/GCF_000478725.1_Eutsalg1_0/GCF_000478725.1_Eutsalg1_0_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/esal.genomic.fna.gz",
+      "size_bytes": 73586560,
+      "sha256": "1b752fa5f96ee7a2252280fc30938549ba3f2fdfecc9d9ab950cc5c182008cbd",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "esal_gff",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/478/725/GCF_000478725.1_Eutsalg1_0/GCF_000478725.1_Eutsalg1_0_genomic.gff.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/esal.genomic.gff.gz",
+      "size_bytes": 7980299,
+      "sha256": "cb2d67f1798741003488bbecdd7a692ba7eab84295048c10ed9c8f548e3071ce",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "esal_assembly_report",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/478/725/GCF_000478725.1_Eutsalg1_0/GCF_000478725.1_Eutsalg1_0_assembly_report.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/esal.assembly_report.txt",
+      "size_bytes": 59402,
+      "sha256": "8b7a0d51f4245d0ecebe8ea323ea1df0d37916d8a6fe02fe3b6d0226ade9df24",
+      "cached": true
+    },
+    {
+      "group": "brassicaceae_dev",
+      "key": "sparv_fna",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/218/505/GCA_000218505.1_Eutrema_parvulum_v01/GCA_000218505.1_Eutrema_parvulum_v01_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/sparv.genomic.fna.gz",
+      "size_bytes": 43894554,
+      "sha256": "1002350fc319ed3f6b6f1ec901de5926f63dc413cadf6a60eea7a7a238f6b399",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942114_E_salsugineum_shandong_allc_total.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942114/suppl/GSM1942114_E_salsugineum_shandong_allc_total.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942114_E_salsugineum_shandong_allc_total.tsv.gz",
+      "size_bytes": 397331193,
+      "sha256": "748958526f3b9c2e78d46145cc36a599a28de3d6008d437f9d9604f8c3653bc4",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942115_B_rapa_allc_total.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942115/suppl/GSM1942115_B_rapa_allc_total.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942115_B_rapa_allc_total.tsv.gz",
+      "size_bytes": 358548994,
+      "sha256": "c6c1bb99e066b0bf4d7e8e7bbb01859e38906d09e53daeec469eb56e0cc72bf8",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942117_A_thaliana_allc_total.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942117/suppl/GSM1942117_A_thaliana_allc_total.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942117_A_thaliana_allc_total.tsv.gz",
+      "size_bytes": 167797136,
+      "sha256": "288cc6f5c1d82af7a37bcf6cc5f75b60d2256e41799efa83b1f8f2c722e3c336",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942118_A_lyrata_allc_total.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942118/suppl/GSM1942118_A_lyrata_allc_total.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942118_A_lyrata_allc_total.tsv.gz",
+      "size_bytes": 261703324,
+      "sha256": "45fb50bade78b15db97eeb3e11fa30009481d41d9ca9a46ad307f2968e320da3",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942119_C_rubella_allc_total.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942119/suppl/GSM1942119_C_rubella_allc_total.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942119_C_rubella_allc_total.tsv.gz",
+      "size_bytes": 186190560,
+      "sha256": "c47fbf5301244427f9a56ae7efc31f5406cf548a0e4b1edd6abd75508409bc9c",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942123_E_salsugineum_shandong_fpkm.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942123/suppl/GSM1942123_E_salsugineum_shandong_fpkm.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942123_E_salsugineum_shandong_fpkm.tsv.gz",
+      "size_bytes": 154687,
+      "sha256": "a1c14d7cf4f84564617211d5e852a9bd1cb7069a34365ede12b77547f4f588bf",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942125_A_lyrata_fpkm.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942125/suppl/GSM1942125_A_lyrata_fpkm.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942125_A_lyrata_fpkm.tsv.gz",
+      "size_bytes": 169372,
+      "sha256": "5d446a660e4946e1076887438fc976d7d3ed5e1c524a0c50a4cc56d1a1d6f9e0",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942126_C_rubella_fpkm.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942126/suppl/GSM1942126_C_rubella_fpkm.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942126_C_rubella_fpkm.tsv.gz",
+      "size_bytes": 154048,
+      "sha256": "8e3ef0036641c8dc419e04268affbfd93121f26f0b6e9d74546ed7816040b195",
+      "cached": true
+    },
+    {
+      "group": "gse75071_gbm",
+      "key": "GSM1942134_A_thaliana_Col_0_fpkm_rep1.tsv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1942nnn/GSM1942134/suppl/GSM1942134_A_thaliana_Col_0_fpkm_rep1.tsv.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942134_A_thaliana_Col_0_fpkm_rep1.tsv.gz",
+      "size_bytes": 180145,
+      "sha256": "238651cba8d19560e0cf7bfab57b991ae316ad6aa3dd625720ab16811e0ca3ae",
+      "cached": true
+    },
+    {
+      "group": "ceph_dnms",
+      "key": "third_gen.dnms.txt",
+      "url": "https://raw.githubusercontent.com/quinlan-lab/ceph-dnm-manuscript/master/data/third_gen.dnms.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/ceph_dnms/third_gen.dnms.txt",
+      "size_bytes": 3141751,
+      "sha256": "7098120f4e770a0491daf6cd8cac7c73024316b1ac6b5cf56858b1e853439bd0",
+      "cached": true
+    },
+    {
+      "group": "ceph_dnms",
+      "key": "second_gen.dnms.txt",
+      "url": "https://raw.githubusercontent.com/quinlan-lab/ceph-dnm-manuscript/master/data/second_gen.dnms.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/ceph_dnms/second_gen.dnms.txt",
+      "size_bytes": 625746,
+      "sha256": "236aed18bead33181e526fee5d1472b6c48d5cdb0ed251c8ed32876c1c9c71e2",
+      "cached": true
+    },
+    {
+      "group": "ceph_dnms",
+      "key": "gonosomal.dnms.txt",
+      "url": "https://raw.githubusercontent.com/quinlan-lab/ceph-dnm-manuscript/master/data/gonosomal.dnms.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/ceph_dnms/gonosomal.dnms.txt",
+      "size_bytes": 64074,
+      "sha256": "be162de8ae0c5ad215083806c517990d1f859e902efb0987d2f4d20bfdd9da42",
+      "cached": true
+    },
+    {
+      "group": "ceph_dnms",
+      "key": "post-pgcs.dnms.txt",
+      "url": "https://raw.githubusercontent.com/quinlan-lab/ceph-dnm-manuscript/master/data/post-pgcs.dnms.txt",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/ceph_dnms/post-pgcs.dnms.txt",
+      "size_bytes": 94073,
+      "sha256": "a66c45291e8b81c3083105ce91a54641e2c4aa90de975daae450d9b8b28b427b",
+      "cached": true
+    }
+  ],
+  "elapsed_sec": 4.37
+}

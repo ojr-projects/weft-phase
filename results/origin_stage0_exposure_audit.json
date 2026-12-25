@@ -1,0 +1,274 @@
+{
+  "stage": "STAGE0_EXPOSURE_AUDIT",
+  "outcome_data_read": false,
+  "guard_info": {
+    "mode": "DEV_ONLY",
+    "lock": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "authorized_val_dev_commit": null,
+      "authorized_vault_final_commit": null,
+      "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+    },
+    "human_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/human_chrom_splits.tsv",
+      "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_chroms": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_chroms": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ]
+    },
+    "yeast_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/yeast_chrom_splits.tsv",
+      "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_chroms": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_chroms": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ]
+    },
+    "f0_mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "f0_grid_delta_inv_bp": 8.243267997801174e-05,
+    "reserved_pillar2_holdout": "Conringia planisiliqua"
+  },
+  "frozen_frequency_convention": {
+    "mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "period_bp": 10.3,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "corduroy_grid_period_bp": 10.2913,
+    "abs_delta_inv_bp": 8.243e-05
+  },
+  "species_exposure_and_split_lock": {
+    "human_hg38": {
+      "split_source": "splits/human_chrom_splits.tsv",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_sealed": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_sealed": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ],
+      "prior_exposure": "1000G chr22 DEV, chr18 VAL_DEV (spent), chr20 VAULT_FINAL (spent); somatic/UV/cfDNA/PRO-seq across all 3 legacy splits.",
+      "origin_role": "Calibration / mutational-input arm ONLY (DEV 11 autosomes; chr18 & chr20 hard-blocked)."
+    },
+    "saccharomyces_cerevisiae": {
+      "split_source": "splits/yeast_chrom_splits.tsv",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_sealed": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_sealed": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ],
+      "build_crosswalk": "sacCer2 -> sacCer3 1-to-1 chromosome identity only (14/16 differ in length by -7..+362 bp within <1%; see origin_stage0_staging_manifest.json)",
+      "prior_exposure": "GSE36063 H4S47C DEV dyads already staged locally for template/benchmark checks; phylogenetic ordered-pair outcomes UNEXPOSED.",
+      "origin_role": "Pillar 1 DEV clade (ordered-pair test strictly on 8 DEV chromosomes; orthologous windows in S. paradoxus/S. mikatae/S. jurei/S. kudriavzevii/S. uvarum inherit exact DEV/VAL_DEV/VAULT_FINAL chromosome assignment).",
+      "chemical_map_separation": {
+        "H4S47C": "GSE36063 (local staged DEV)",
+        "H3Q85C": "GSE97290 (separate assay; NEVER pooled with H4S47C)"
+      }
+    },
+    "schizosaccharomyces_pombe": {
+      "prior_exposure": "None in repo.",
+      "origin_role": "Stage-1 H4S47C cross-species physical calibration ONLY (GSE46975; corrected from typo GSE57179)."
+    },
+    "drosophila_melanogaster_dm6": {
+      "prior_exposure_scan": {
+        "investigations/translational_positioning/run_stage2_dev.py": {
+          "chr2L": 2,
+          "chr2R": 0,
+          "chr3L": 2,
+          "chr3R": 0,
+          "chrX": 0,
+          "S2_nucleosome_map": 1
+        },
+        "pilot/run_v2_track5_cross_phylum.py": {
+          "DM6_CHROMS": 10,
+          "chr2L": 0,
+          "chr2R": 0,
+          "chr3L": 0,
+          "chr3R": 0,
+          "chrX": 0,
+          "GSE267055": 3
+        },
+        "pilot/track5_cross_phylum_uv.py": {
+          "DM6_CHROMS": 10,
+          "chr2L": 1,
+          "chr2R": 1,
+          "chr3L": 1,
+          "chr3R": 1,
+          "chrX": 2,
+          "GSE267055": 6
+        }
+      },
+      "invalid_legacy_proposal": "dm6 chr3L as fresh VAULT_FINAL is RETIRED/WITHDRAWN (chr2L/chr3L exposed in translational_positioning DEV; all 5 major arms exposed in Track 5 UV).",
+      "origin_role": "Mapped-vs-masked calibration arm (Langley 2014 reproduction on S2 map) \u2014 NOT a fresh VAULT_FINAL holdout.",
+      "stage3_unexposed_transfer_clade": "Non-dm6 closed drosophilid clade from Kim et al. 2021 (PRJNA675888), reserved unopened until post-AUDIT 1b."
+    },
+    "brassicaceae_pillar2": {
+      "dev_loss_transition": "Eutrema salsugineum (with retained close sister Schrenkiella parvula + A. thaliana, A. lyrata, C. rubella + Aethionema arabicum outgroup).",
+      "stage3_sealed_holdout_transition": "Conringia planisiliqua (independent CMT3/gbM loss; HARD-BLOCKED by origin_guard.py \u2014 zero downloads or reads until Stage 3).",
+      "prior_exposure": "None in repo."
+    }
+  },
+  "human_pedigree_and_sperm_access_inventory": {
+    "ceph_3gen_quinlan_2019": {
+      "access": "OPEN (GitHub raw TSV)",
+      "url": "https://github.com/quinlan-lab/ceph-dnm-manuscript",
+      "stage0_staged": true,
+      "note": "Check exact callable territory and family structure before Stage-2 J(mu)."
+    },
+    "decode_halldorsson_2019_aau1043": {
+      "access": "OPEN_SUPPLEMENT_BROWSER_REQUIRED (403 to automated HEAD)",
+      "url": "https://www.science.org/doi/suppl/10.1126/science.aau1043/suppl_file/aau1043_datas5_revision1.tsv",
+      "stage0_staged": false,
+      "note": "Verify overlap with Jonsson 2017 & site-level callability before pooling."
+    },
+    "genomics_england_2025_garcia_salinas": {
+      "access": "MANAGED_ACCESS (GEL Research Environment TRE)",
+      "doi": "10.1038/s41467-025-59750-x",
+      "stage0_staged": false
+    },
+    "neville_2025_sperm_nanoseq": {
+      "access": "MANAGED_ACCESS (EGA EGAD00001015590 / EGAD00001015592)",
+      "doi": "10.1038/s41586-025-09448-3",
+      "stage0_staged": false
+    },
+    "qin_2026_infant_wgs": {
+      "access": "RESTRICTED_COHORT (summary/application required)",
+      "doi": "10.1038/s41591-026-04585-2",
+      "stage0_staged": false
+    }
+  },
+  "local_weft_germline_dir_audit": [
+    {
+      "name": "1000g_30x_chr18.annotated.vcf.gz",
+      "size_mb": 594.91,
+      "origin_guard_status": "HARD_BLOCKED_HELD_OUT"
+    },
+    {
+      "name": "1000g_30x_chr20.annotated.vcf.gz",
+      "size_mb": 506.75,
+      "origin_guard_status": "HARD_BLOCKED_HELD_OUT"
+    },
+    {
+      "name": "1000g_30x_chr22.annotated.vcf.gz",
+      "size_mb": 344.47,
+      "origin_guard_status": "DEV_OR_REF"
+    },
+    {
+      "name": "AdamsEA_Bayer_model_data.tar.gz",
+      "size_mb": 491.23,
+      "origin_guard_status": "DEV_OR_REF"
+    },
+    {
+      "name": "chr22_a3_bench.tsv.gz",
+      "size_mb": 40.7,
+      "origin_guard_status": "DEV_OR_REF"
+    },
+    {
+      "name": "roulette_chr22.tsv.gz",
+      "size_mb": 384.39,
+      "origin_guard_status": "DEV_OR_REF"
+    }
+  ],
+  "physical_assay_separation_policy": {
+    "H4S47C": [
+      "mouse GSE82127",
+      "human GSE296340 (-1 bp shift)",
+      "S. cerevisiae GSE36063",
+      "S. pombe GSE46975"
+    ],
+    "H3Q85C": [
+      "S. cerevisiae GSE97290"
+    ],
+    "MNase": [
+      "human GSE36979",
+      "mouse GSE82127 MNase",
+      "D. melanogaster S2"
+    ],
+    "rule": "Never pool distinct cleavage chemistries in a single reference benchmark or training set."
+  }
+}
