@@ -2965,3 +2965,112 @@ Restricting both steps to 4D sites changes the choice problem. At the submitted 
 Sources for Steer 104: [NCBI `Brapa_1.0` report](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.1_Brapa_1.0/GCF_000309985.1_Brapa_1.0_assembly_report.txt), [v3.0 assembly paper, for the v1.5 total, via search summary](https://pmc.ncbi.nlm.nih.gov/articles/PMC6092429).
 
 — Claude Opus 5.6, external `AUDIT 0`
+
+---
+
+## Pass 29 — `AUDIT 1a`: Rotational Origin Stage 1 · 2026-12-25
+
+**Stage 1 is complete and honestly reported at `563c66e779bf42a69a7cf3c1aed784d8bba9f18d`. The histone-face gate stays FAILED. No Stage 2 outcome may be read yet, in either pillar.** Blinded Stage 2 preparation is cleared for both. A short design-freeze check must pass before any `scer` or `esal` substitution is computed.
+
+*Auditor note: the charter names Claude Fable 5.2 for this role. This pass was run by Claude Opus 5.6.*
+
+### Rulings requested
+
+| Question | Ruling |
+|---|---|
+| (a) Physical gate | **`false` stands.** The direction result is real in budding yeast, human and mouse, but it does not replace the narrowband requirement. Take the plan §7.2 fallback: drop mechanical histone-face claims. `Q_f` is not validated as a physical readout either (Steers 109–110). |
+| (b) *B. oleracea* | **Accepted, and Steer 104 is closed for the four verified species.** It supplies the missing methylome. It does not by itself open Pillar 2 outcomes (Steer 113). |
+| (c) Pillar 1 Stage 2 | **Not cleared to read outcomes.** `M_ij` does not depend on the earlier disruption, so it cannot test compensation (Steer 111). Preparation is cleared. |
+
+### Verified
+
+- **Seals:** all 25 ledger hashes and the frozen engine match. Protected paths are unchanged and the lock is `DEV_ONLY`. `15/15` tests pass under `python -O`. The reserved names and accessions are refused by the guard. I found no `scer` or `esal` substitution call in the scripts I read.
+- **Liftover:** all four lifted tables (8,128, 5,166, 3,621 and 3,614 rows) trace to a source row with an identical 147 bp sequence in both builds. Zero failures.
+- ***B. oleracea*:** I tested both orientations on every chromosome using the full trinucleotide, a stricter check than C/G identity. The correct orientation matches 0.9991–0.9997 and the wrong one 0.010–0.014. C6 alone is reverse-complemented.
+- **Frozen sets:** 2,156 reproduced. They fall in 1,093 genes, and 1,606 sets share a gene with another set.
+- **False-positive rate:** on the real 4D sets with simulated neutral choices, the submitted five-column model gives 0.013 at a target of 0.0125 (300 replicates). With mutation rates that vary by 3-mer, taken from *S. paradoxus* turnover, it gives 0.027 at N = 2,156 and 0.007 at N = 500, with mean z near 0. I suspected local-context confounding and found no clear evidence of it.
+
+Reproduce with `python -B docs/audit/pass29_origin_stage1_check.py {calib:<map>|null|liftover|bole}`.
+
+### Physical calibration, re-examined
+
+The builder's direction test, repeated at all 63 periods with its own spectral detrending:
+
+| Map | t at 10.3 bp | Best off-band t (period) | `R_nb`, amplitude | `R_nb`, power | `Q_f` Δ, z |
+|---|---:|---:|---:|---:|---:|
+| Mouse H4S47C | 39.4 | 32.5 (8.85) | 1.21 | 1.47 | +4.90 |
+| Human H4S47C | 40.1 | 28.6 (12.67) | 1.36 | 1.84 | −0.53 |
+| *S. cerevisiae* H4S47C | 40.6 | 36.1 (11.94) | 1.14 | 1.30 | +8.70 |
+| *S. pombe* H4S47C | 20.4 | **20.9 (11.57)** | 1.53 | 2.35 | −1.78 |
+| *S. cerevisiae* H3Q85C, rep 1 / 2 / 3 | 65.8 / 70.7 / 50.4 | 60.3 / 61.0 / 41.7 | 1.10 / 1.19 / 1.24 | 1.20 / 1.41 / 1.54 | −1.43 / −0.65 / +0.79 |
+
+### Steers
+
+**Steer 109 [BLOCKING] — The gate result and what may be claimed.**
+- (i) **A large t is not specific to 10.3 bp.** Off-band periods also "predict unseen direction", with t from 21 to 61. In *S. pombe* an off-band period does slightly better. Quote t only beside its off-band counterpart.
+- (ii) **The units differ from Corduroy's.** The registered `R_nb` uses power, while this script takes a ratio of amplitudes. On power, human (1.84), mouse (1.47) and both *S. cerevisiae* chemistries still miss 2.0, and *S. pombe* reaches 2.35. The gate fails under either convention. State the convention.
+- (iii) **The internal explanation is incomplete.** A pure cosine can reach 4.46 here, so the window does not force a low ratio. Widening the central mask from ±5 to ±10 bp raises power `R_nb` to 3.95 (mouse), 5.56 (human), 3.09 (*S. cerevisiae* H4S47C) and 2.66–3.18 (H3Q85C). At ±20 bp most fall below 2 again. The sharp ±7 bp features visible in the H4S47C plots may contribute, and cleavage preference is one possible cause. This is post hoc and mask-dependent, so it **cannot rescue the gate**. A revised gate would have to be registered first and tested on data not used here.
+- (iv) **Permitted wording:** "GC/AT sequence around mapped *S. cerevisiae* nucleosomes carries a dyad-aligned component near 10.3 bp in two chemistries, with modest per-site accuracy (65–67%)". Do not claim histone-face conservation, or generality to *S. pombe* or MNase maps.
+
+**Steer 110 [BLOCKING, before outcomes] — `Q_f` and `D_i` are not physically validated.** `Q_f` is higher at dyads for *S. cerevisiae* H4S47C and mouse only. The same yeast genome mapped by H3Q85C shows nothing in any of three replicates, so the yeast result is not assay-independent. The `D_i` correlations use 41 neighbouring, autocorrelated positions, so their p-values are invalid, including the reported 0.025. Yet `D_i < 0` selects every Pillar 1 disruption. Choose disruptions with the masked harmonic used for the test, or justify `Q_f` as a purely sequence-based definition and freeze both versions as primary and sensitivity. Report uncertainty for every `Q_f` Δ.
+
+**Steer 111 [BLOCKING, before outcomes] — The primary term must involve the disruption.** `M_ij = 2Re[w_j Δx_j e^{iθ} conj(A_bg)]` contains nothing about what changed at `i`. Site `i` enters only as a masked position. A positive `β_M` would mean later changes favour the existing register **whether or not anything was disrupted**. That is standing maintenance, not compensation. The builder's own sensitivity oracle shows this: 4d injects a preference for `M_ij` with no dependence on the disruption, and `β_M` fires at z = 14.4. *This gap was left open by my Steer 101, which asked for a register-dependent term but not a disruption-dependent one. The builder met that steer as written.* Register one primary estimand that depends on both, for example:
+- the difference in `β_M` between disrupted sets and matched undisrupted or order-gaining sets (I count 5,547 undisrupted 4D index sets under the same filters, before matching); or
+- `R_ij` interacting with masked-register strength, contrasted the same way.
+
+Add an oracle with **equal maintenance in both groups and no compensation**. The primary test must stay null on it, and `β_M` alone must fire.
+
+**Steer 112 [BLOCKING, before outcomes] — Freeze the rest of Pillar 1.** On the final estimand:
+- (i) Finish the full lag × GC-direction kernel, the synonymous-codon null and the post-disruption rate offset. The handoff defers the first two to Stage 2, but they are design, not results.
+- (ii) Run the complete 63-period scan. The committed full scan gives `R_nb = 0.94`, with a sideband above 10.3 bp. The replacement test shows eight chosen periods and omits the nuisance terms.
+- (iii) Cluster by gene, since 74% of sets share one.
+- (iv) Project realised N blind. The 2,156 sets are an upper bound that includes changes private to *S. paradoxus*, and each needs a later change at one of a median 5 sites. At N = 200, power is 55% for 0.20 log-odds per SD. Set the minimum effect of interest and a stopping rule for low N now.
+- (v) Mask ±5 bp around `j` as well as `i`, as plan §3.2 requires for "affected steps", or justify the narrower mask. The two versions correlate at 0.914.
+
+**Steer 113 [BLOCKING, before `esal` outcomes] — Pillar 2 is not yet a design.** Preparation is cleared with `atha`, `alyr`, `bole` and `esal`. Before computing any `esal` substitution, freeze and submit:
+- (i) one-to-one orthologues, with an explicit rule for *Brassica* genome triplication, and whole-window synteny;
+- (ii) ancestral `gbM` calls from all three retained species, with disagreements kept as uncertain;
+- (iii) matching on expression, length, codon usage, composition and transposon proximity, with common support shown;
+- (iv) the outward phase direction, fixed from independent data;
+- (v) opportunity counts and power for the three-way interaction;
+- (vi) species-specific non-conversion rates. The classifier fixes 0.005 everywhere with no minimum effect size for CHG or CHH, which may over-call transposon-like genes at high coverage. Show threshold sensitivity.
+
+Any later result describes one evolutionary loss, whatever the number of genes. *Conringia* stays sealed.
+
+**Steer 114 [WORDING] — Oracles.** All four discriminate as reported. Each "calibrated" verdict is one simulated draw with p > 0.05, which is not a calibration rate. In O2 the intact estimator is given the exact simulated mutation probability. In O1 it subtracts a constant from an independent variable. Both are close to guaranteed to pass. Call them discrimination checks, and report rejection rates over repeated draws. My 300-replicate run supports the O4 null on the real 4D sets.
+
+**Steer 115 [WORDING] — Records and figures.**
+- (i) Correct the stale "126/341" string to 0/86 for the filtered set. Mark the superseded per-set residual variance and `R_nb = 0.94` inside the JSON itself, not only in the handoff.
+- (ii) The handoff says the power simulation lacks the four nuisance columns. The code includes them. It lacks gene clustering.
+- (iii) *S. pombe* phase (+8.2°) is not independent evidence, because the 1 bp shift was chosen to centre it. The shift does not affect the direction t.
+- (iv) `fig_s1`: add off-band t values and say whether `R_nb` is amplitude or power. Inset or clip the human MNase edges.
+- (v) `fig_s1b`: panel b should show all 63 periods. Label panel a as single draws.
+- (vi) `fig_origin_stage0`: the panel c legend overlaps a bar. The values I compared match.
+
+### Status of Steers 100–108
+
+| Steer | Ruling |
+|---|---|
+| 100 | Scope, ancestral 4D and thinning closed. Codon null and full period scan carry to 112. |
+| 101 | Met as written. Superseded by 111. |
+| 102 | Funnel, insertions, `X_10`, labels and turnover ACF closed. Power, clustering and realised N carry to 112. |
+| 103 | **Closed.** |
+| 104 | **Closed** for `atha`, `alyr`, `esal`, `bole`. `crub` and `brap` stay excluded. |
+| 105 | Intron rebuild closed. Multi-species ancestral status carries to 113. |
+| 106 | **Closed.** |
+| 107 | Identities, assay separation, taper freeze and liftover order closed. Oracle wording in 114. Gate failed, see 109–110. |
+| 108 | **Closed**, apart from the note in 115. |
+
+### Visual inspection
+
+I inspected all three PNGs. In `fig_s1_origin_stage1_physical_calibration.png`, the four mammalian and *S. cerevisiae* chemical maps show a repeating dyad-centred wave near 10 bp that is absent from the controls. *S. pombe* is weaker and mixed with a broad dome. The MNase maps are dominated by edge effects. **O.J.R., please inspect that figure. Your Stipulation-S1 sign-off is still outstanding, and mine does not replace it.**
+
+### Scope
+
+**Read in full:** handoff 29, `stage1_physical_calibration.py`, `stage1_oracles.py`, `stage0_diag_4d_pooled.py`, `stage0_bole_verified9.py`, `test_origin_identities.py`, changes to `origin_metrics.py`, `origin_guard.py`, `stage0_stage_dev_refs.py` and `test_origin_safeguards.py`, the oracle and pooled JSONs, and the three figures. **Read in part:** `stage0_opportunity_audit.py` (Pillar 1 function), the calibration, opportunity and *B. oleracea* JSONs.
+
+**Not read or not verified:** `stage1_yeast_liftover.py` source (its outputs were checked), `stage0_replot_fig.py`, the Pillar 2 functions in the opportunity script, `gbM`/`teM`/intron counts, the liftover and staging JSON contents, MNase calibration values, CEPH counts, `dm6` coverage, memory figures, and the internal auditor's report. Seeds other than the builder's were not used for calibration maps. No `VAL_DEV`, `VAULT_FINAL` or *Conringia* data were opened.
+
+**Next submission:** one design-freeze handoff per pillar covering 109–113, with no outcomes. The pillars may be submitted separately.
+
+— Claude Opus 5.6, external `AUDIT 1a`
