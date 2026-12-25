@@ -1,0 +1,1306 @@
+{
+  "stage": "STAGE1_YEAST_LIFTOVER_STEER103",
+  "guard_info": {
+    "mode": "DEV_ONLY",
+    "lock": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "authorized_val_dev_commit": null,
+      "authorized_vault_final_commit": null,
+      "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+    },
+    "human_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/human_chrom_splits.tsv",
+      "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_chroms": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_chroms": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ]
+    },
+    "yeast_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/yeast_chrom_splits.tsv",
+      "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_chroms": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_chroms": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ]
+    },
+    "f0_mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "f0_grid_delta_inv_bp": 8.243267997801174e-05,
+    "reserved_pillar2_holdout": "Conringia planisiliqua"
+  },
+  "gse36063_lifted_tables": {
+    "yeast_gse36063_dev_dyads.tsv.gz": {
+      "source": "/home/oliver/code/weft-phase/data/staged/yeast_gse36063_dev_dyads.tsv.gz",
+      "lifted_path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/lifted_saccer3/yeast_gse36063_dev_dyads_sacCer3_lifted.tsv.gz",
+      "lifted_sha256": "cf62beaf0005512a17b12713e11cff1791eccb879d22c5e763df148efd787a0e",
+      "totals": {
+        "input_dev": 8176,
+        "kept_identical_147bp": 8128,
+        "moved_nonzero": 6642,
+        "moved_ge_2bp": 4172,
+        "dropped_seq147_mismatch": 48
+      },
+      "per_chrom": {
+        "chrI": {
+          "input": 305,
+          "kept": 292,
+          "moved_nonzero": 302,
+          "moved_ge_2bp": 115,
+          "dropped_seq147_mismatch": 13,
+          "top_offsets": [
+            [
+              -1,
+              180
+            ],
+            [
+              -2,
+              38
+            ],
+            [
+              6,
+              23
+            ],
+            [
+              2,
+              13
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "offset_range": [
+            -3,
+            9
+          ]
+        },
+        "chrIII": {
+          "input": 498,
+          "kept": 496,
+          "dropped_seq147_mismatch": 2,
+          "moved_nonzero": 328,
+          "moved_ge_2bp": 326,
+          "top_offsets": [
+            [
+              0,
+              169
+            ],
+            [
+              4,
+              139
+            ],
+            [
+              3,
+              122
+            ],
+            [
+              2,
+              64
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrV": {
+          "input": 879,
+          "kept": 878,
+          "moved_nonzero": 659,
+          "dropped_seq147_mismatch": 1,
+          "moved_ge_2bp": 455,
+          "top_offsets": [
+            [
+              4,
+              223
+            ],
+            [
+              0,
+              220
+            ],
+            [
+              1,
+              203
+            ],
+            [
+              5,
+              179
+            ],
+            [
+              2,
+              51
+            ]
+          ],
+          "offset_range": [
+            0,
+            5
+          ]
+        },
+        "chrVII": {
+          "input": 1617,
+          "kept": 1605,
+          "moved_nonzero": 1504,
+          "moved_ge_2bp": 1474,
+          "dropped_seq147_mismatch": 12,
+          "top_offsets": [
+            [
+              -5,
+              558
+            ],
+            [
+              -4,
+              380
+            ],
+            [
+              -3,
+              232
+            ],
+            [
+              -6,
+              221
+            ],
+            [
+              0,
+              113
+            ]
+          ],
+          "offset_range": [
+            -7,
+            1
+          ]
+        },
+        "chrIX": {
+          "input": 684,
+          "kept": 683,
+          "moved_nonzero": 505,
+          "moved_ge_2bp": 428,
+          "dropped_seq147_mismatch": 1,
+          "top_offsets": [
+            [
+              3,
+              349
+            ],
+            [
+              0,
+              179
+            ],
+            [
+              1,
+              77
+            ],
+            [
+              2,
+              68
+            ],
+            [
+              4,
+              10
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrXI": {
+          "input": 1071,
+          "moved_nonzero": 1059,
+          "kept": 1061,
+          "dropped_seq147_mismatch": 10,
+          "moved_ge_2bp": 943,
+          "top_offsets": [
+            [
+              356,
+              231
+            ],
+            [
+              357,
+              229
+            ],
+            [
+              358,
+              227
+            ],
+            [
+              -5,
+              197
+            ],
+            [
+              -1,
+              96
+            ]
+          ],
+          "offset_range": [
+            -5,
+            362
+          ]
+        },
+        "chrXIII": {
+          "input": 1457,
+          "kept": 1456,
+          "moved_nonzero": 1023,
+          "dropped_seq147_mismatch": 1,
+          "moved_ge_2bp": 18,
+          "top_offsets": [
+            [
+              1,
+              975
+            ],
+            [
+              0,
+              434
+            ],
+            [
+              -1,
+              29
+            ],
+            [
+              2,
+              18
+            ]
+          ],
+          "offset_range": [
+            -1,
+            2
+          ]
+        },
+        "chrXV": {
+          "input": 1665,
+          "kept": 1657,
+          "moved_nonzero": 1262,
+          "dropped_seq147_mismatch": 8,
+          "moved_ge_2bp": 413,
+          "top_offsets": [
+            [
+              -1,
+              613
+            ],
+            [
+              0,
+              401
+            ],
+            [
+              1,
+              230
+            ],
+            [
+              3,
+              168
+            ],
+            [
+              2,
+              131
+            ]
+          ],
+          "offset_range": [
+            -2,
+            3
+          ]
+        }
+      }
+    },
+    "yeast_gse36063_dev_ctrls.tsv.gz": {
+      "source": "/home/oliver/code/weft-phase/data/staged/yeast_gse36063_dev_ctrls.tsv.gz",
+      "lifted_path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/lifted_saccer3/yeast_gse36063_dev_ctrls_sacCer3_lifted.tsv.gz",
+      "lifted_sha256": "51416dcf180e2fd6d1d207135a8eeeed2054889d90b76e082cffbd724b2addd3",
+      "totals": {
+        "input_dev": 5216,
+        "kept_identical_147bp": 5166,
+        "moved_nonzero": 4369,
+        "dropped_seq147_mismatch": 50,
+        "moved_ge_2bp": 2804
+      },
+      "per_chrom": {
+        "chrI": {
+          "input": 240,
+          "kept": 232,
+          "moved_nonzero": 234,
+          "dropped_seq147_mismatch": 8,
+          "moved_ge_2bp": 113,
+          "top_offsets": [
+            [
+              -1,
+              115
+            ],
+            [
+              9,
+              44
+            ],
+            [
+              -2,
+              24
+            ],
+            [
+              6,
+              20
+            ],
+            [
+              -3,
+              11
+            ]
+          ],
+          "offset_range": [
+            -3,
+            9
+          ]
+        },
+        "chrIII": {
+          "input": 264,
+          "kept": 262,
+          "dropped_seq147_mismatch": 2,
+          "moved_nonzero": 191,
+          "moved_ge_2bp": 191,
+          "top_offsets": [
+            [
+              4,
+              78
+            ],
+            [
+              0,
+              72
+            ],
+            [
+              3,
+              61
+            ],
+            [
+              2,
+              51
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrV": {
+          "input": 578,
+          "kept": 573,
+          "moved_nonzero": 449,
+          "dropped_seq147_mismatch": 5,
+          "moved_ge_2bp": 317,
+          "top_offsets": [
+            [
+              4,
+              144
+            ],
+            [
+              1,
+              131
+            ],
+            [
+              0,
+              129
+            ],
+            [
+              5,
+              116
+            ],
+            [
+              2,
+              48
+            ]
+          ],
+          "offset_range": [
+            0,
+            5
+          ]
+        },
+        "chrVII": {
+          "input": 1158,
+          "kept": 1137,
+          "moved_nonzero": 1083,
+          "dropped_seq147_mismatch": 21,
+          "moved_ge_2bp": 1071,
+          "top_offsets": [
+            [
+              -5,
+              401
+            ],
+            [
+              -4,
+              306
+            ],
+            [
+              -6,
+              158
+            ],
+            [
+              -3,
+              144
+            ],
+            [
+              0,
+              75
+            ]
+          ],
+          "offset_range": [
+            -7,
+            1
+          ]
+        },
+        "chrIX": {
+          "input": 392,
+          "kept": 390,
+          "moved_nonzero": 264,
+          "moved_ge_2bp": 232,
+          "dropped_seq147_mismatch": 2,
+          "top_offsets": [
+            [
+              3,
+              191
+            ],
+            [
+              0,
+              128
+            ],
+            [
+              2,
+              37
+            ],
+            [
+              1,
+              32
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrXI": {
+          "input": 618,
+          "kept": 613,
+          "moved_nonzero": 603,
+          "moved_ge_2bp": 565,
+          "dropped_seq147_mismatch": 5,
+          "top_offsets": [
+            [
+              356,
+              198
+            ],
+            [
+              357,
+              112
+            ],
+            [
+              358,
+              109
+            ],
+            [
+              -5,
+              102
+            ],
+            [
+              -1,
+              36
+            ]
+          ],
+          "offset_range": [
+            -6,
+            362
+          ]
+        },
+        "chrXIII": {
+          "input": 875,
+          "kept": 874,
+          "moved_nonzero": 677,
+          "dropped_seq147_mismatch": 1,
+          "moved_ge_2bp": 20,
+          "top_offsets": [
+            [
+              1,
+              639
+            ],
+            [
+              0,
+              198
+            ],
+            [
+              2,
+              20
+            ],
+            [
+              -1,
+              17
+            ]
+          ],
+          "offset_range": [
+            -1,
+            2
+          ]
+        },
+        "chrXV": {
+          "input": 1091,
+          "kept": 1085,
+          "moved_nonzero": 868,
+          "dropped_seq147_mismatch": 6,
+          "moved_ge_2bp": 295,
+          "top_offsets": [
+            [
+              -1,
+              429
+            ],
+            [
+              0,
+              221
+            ],
+            [
+              1,
+              141
+            ],
+            [
+              3,
+              121
+            ],
+            [
+              2,
+              99
+            ]
+          ],
+          "offset_range": [
+            -2,
+            3
+          ]
+        }
+      }
+    },
+    "yeast_gse36063_dev_matched_dyads.tsv.gz": {
+      "source": "/home/oliver/code/weft-phase/data/staged/yeast_gse36063_dev_matched_dyads.tsv.gz",
+      "lifted_path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/lifted_saccer3/yeast_gse36063_dev_matched_dyads_sacCer3_lifted.tsv.gz",
+      "lifted_sha256": "363eaba37393f3cff6b7a4f85a016bc2dba71e0bb998c80f27c91d56e8dfe896",
+      "totals": {
+        "input_dev": 3644,
+        "moved_nonzero": 2970,
+        "kept_identical_147bp": 3621,
+        "moved_ge_2bp": 1852,
+        "dropped_seq147_mismatch": 23
+      },
+      "per_chrom": {
+        "chrI": {
+          "input": 114,
+          "moved_nonzero": 114,
+          "kept": 109,
+          "moved_ge_2bp": 41,
+          "dropped_seq147_mismatch": 5,
+          "top_offsets": [
+            [
+              -1,
+              70
+            ],
+            [
+              -2,
+              13
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              7,
+              4
+            ]
+          ],
+          "offset_range": [
+            -3,
+            9
+          ]
+        },
+        "chrIII": {
+          "input": 154,
+          "kept": 152,
+          "dropped_seq147_mismatch": 2,
+          "moved_nonzero": 102,
+          "moved_ge_2bp": 101,
+          "top_offsets": [
+            [
+              0,
+              51
+            ],
+            [
+              4,
+              41
+            ],
+            [
+              3,
+              40
+            ],
+            [
+              2,
+              19
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrV": {
+          "input": 397,
+          "kept": 397,
+          "moved_nonzero": 298,
+          "moved_ge_2bp": 208,
+          "top_offsets": [
+            [
+              4,
+              109
+            ],
+            [
+              0,
+              99
+            ],
+            [
+              1,
+              90
+            ],
+            [
+              5,
+              82
+            ],
+            [
+              2,
+              16
+            ]
+          ],
+          "offset_range": [
+            0,
+            5
+          ]
+        },
+        "chrVII": {
+          "input": 838,
+          "kept": 832,
+          "moved_nonzero": 774,
+          "moved_ge_2bp": 755,
+          "dropped_seq147_mismatch": 6,
+          "top_offsets": [
+            [
+              -5,
+              287
+            ],
+            [
+              -4,
+              203
+            ],
+            [
+              -3,
+              117
+            ],
+            [
+              -6,
+              105
+            ],
+            [
+              0,
+              64
+            ]
+          ],
+          "offset_range": [
+            -7,
+            1
+          ]
+        },
+        "chrIX": {
+          "input": 252,
+          "kept": 251,
+          "moved_nonzero": 180,
+          "moved_ge_2bp": 152,
+          "dropped_seq147_mismatch": 1,
+          "top_offsets": [
+            [
+              3,
+              124
+            ],
+            [
+              0,
+              72
+            ],
+            [
+              1,
+              28
+            ],
+            [
+              2,
+              23
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrXI": {
+          "input": 442,
+          "moved_nonzero": 437,
+          "kept": 434,
+          "dropped_seq147_mismatch": 8,
+          "moved_ge_2bp": 379,
+          "top_offsets": [
+            [
+              358,
+              93
+            ],
+            [
+              356,
+              92
+            ],
+            [
+              -5,
+              84
+            ],
+            [
+              357,
+              82
+            ],
+            [
+              -1,
+              47
+            ]
+          ],
+          "offset_range": [
+            -5,
+            362
+          ]
+        },
+        "chrXIII": {
+          "input": 648,
+          "kept": 648,
+          "moved_nonzero": 464,
+          "moved_ge_2bp": 9,
+          "top_offsets": [
+            [
+              1,
+              446
+            ],
+            [
+              0,
+              184
+            ],
+            [
+              -1,
+              9
+            ],
+            [
+              2,
+              9
+            ]
+          ],
+          "offset_range": [
+            -1,
+            2
+          ]
+        },
+        "chrXV": {
+          "input": 799,
+          "kept": 798,
+          "moved_nonzero": 601,
+          "dropped_seq147_mismatch": 1,
+          "moved_ge_2bp": 207,
+          "top_offsets": [
+            [
+              -1,
+              298
+            ],
+            [
+              0,
+              197
+            ],
+            [
+              1,
+              96
+            ],
+            [
+              3,
+              85
+            ],
+            [
+              2,
+              64
+            ]
+          ],
+          "offset_range": [
+            -2,
+            3
+          ]
+        }
+      }
+    },
+    "yeast_gse36063_dev_matched_ctrls.tsv.gz": {
+      "source": "/home/oliver/code/weft-phase/data/staged/yeast_gse36063_dev_matched_ctrls.tsv.gz",
+      "lifted_path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/lifted_saccer3/yeast_gse36063_dev_matched_ctrls_sacCer3_lifted.tsv.gz",
+      "lifted_sha256": "e9c3fb5da18dc74ac818c58d6bd8d5ac6b10c055f8d3b95d9f4fa1b1a843cdb7",
+      "totals": {
+        "input_dev": 3644,
+        "kept_identical_147bp": 3614,
+        "moved_nonzero": 3078,
+        "dropped_seq147_mismatch": 30,
+        "moved_ge_2bp": 1965
+      },
+      "per_chrom": {
+        "chrI": {
+          "input": 114,
+          "kept": 110,
+          "moved_nonzero": 113,
+          "dropped_seq147_mismatch": 4,
+          "moved_ge_2bp": 60,
+          "top_offsets": [
+            [
+              -1,
+              50
+            ],
+            [
+              9,
+              26
+            ],
+            [
+              -2,
+              12
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              -3,
+              5
+            ]
+          ],
+          "offset_range": [
+            -3,
+            9
+          ]
+        },
+        "chrIII": {
+          "input": 154,
+          "kept": 152,
+          "dropped_seq147_mismatch": 2,
+          "moved_nonzero": 118,
+          "moved_ge_2bp": 118,
+          "top_offsets": [
+            [
+              4,
+              51
+            ],
+            [
+              3,
+              37
+            ],
+            [
+              0,
+              35
+            ],
+            [
+              2,
+              29
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrV": {
+          "input": 397,
+          "kept": 395,
+          "moved_nonzero": 322,
+          "dropped_seq147_mismatch": 2,
+          "moved_ge_2bp": 227,
+          "top_offsets": [
+            [
+              4,
+              103
+            ],
+            [
+              1,
+              94
+            ],
+            [
+              5,
+              83
+            ],
+            [
+              0,
+              75
+            ],
+            [
+              2,
+              36
+            ]
+          ],
+          "offset_range": [
+            0,
+            5
+          ]
+        },
+        "chrVII": {
+          "input": 838,
+          "kept": 827,
+          "moved_nonzero": 781,
+          "moved_ge_2bp": 774,
+          "dropped_seq147_mismatch": 11,
+          "top_offsets": [
+            [
+              -5,
+              286
+            ],
+            [
+              -4,
+              219
+            ],
+            [
+              -6,
+              112
+            ],
+            [
+              -3,
+              112
+            ],
+            [
+              0,
+              57
+            ]
+          ],
+          "offset_range": [
+            -7,
+            1
+          ]
+        },
+        "chrIX": {
+          "input": 252,
+          "kept": 250,
+          "moved_nonzero": 169,
+          "moved_ge_2bp": 148,
+          "dropped_seq147_mismatch": 2,
+          "top_offsets": [
+            [
+              3,
+              123
+            ],
+            [
+              0,
+              83
+            ],
+            [
+              2,
+              22
+            ],
+            [
+              1,
+              21
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "offset_range": [
+            0,
+            4
+          ]
+        },
+        "chrXI": {
+          "input": 442,
+          "moved_nonzero": 432,
+          "kept": 439,
+          "moved_ge_2bp": 403,
+          "dropped_seq147_mismatch": 3,
+          "top_offsets": [
+            [
+              356,
+              137
+            ],
+            [
+              -5,
+              80
+            ],
+            [
+              358,
+              78
+            ],
+            [
+              357,
+              77
+            ],
+            [
+              -1,
+              28
+            ]
+          ],
+          "offset_range": [
+            -5,
+            362
+          ]
+        },
+        "chrXIII": {
+          "input": 648,
+          "kept": 647,
+          "moved_nonzero": 504,
+          "dropped_seq147_mismatch": 1,
+          "moved_ge_2bp": 19,
+          "top_offsets": [
+            [
+              1,
+              472
+            ],
+            [
+              0,
+              144
+            ],
+            [
+              2,
+              19
+            ],
+            [
+              -1,
+              12
+            ]
+          ],
+          "offset_range": [
+            -1,
+            2
+          ]
+        },
+        "chrXV": {
+          "input": 799,
+          "kept": 794,
+          "moved_nonzero": 639,
+          "dropped_seq147_mismatch": 5,
+          "moved_ge_2bp": 216,
+          "top_offsets": [
+            [
+              -1,
+              324
+            ],
+            [
+              0,
+              158
+            ],
+            [
+              1,
+              97
+            ],
+            [
+              3,
+              88
+            ],
+            [
+              2,
+              78
+            ]
+          ],
+          "offset_range": [
+            -2,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "gse97290_saccer3_length_check": {
+    "GSM2561057_Dyads_H3_CC_rep_1.bw": {
+      "all_8_dev_exact_match": true,
+      "chroms": {
+        "chrI": {
+          "bw_len": 230218,
+          "sacCer3_len": 230218,
+          "exact_match": true
+        },
+        "chrIII": {
+          "bw_len": 316620,
+          "sacCer3_len": 316620,
+          "exact_match": true
+        },
+        "chrV": {
+          "bw_len": 576874,
+          "sacCer3_len": 576874,
+          "exact_match": true
+        },
+        "chrVII": {
+          "bw_len": 1090940,
+          "sacCer3_len": 1090940,
+          "exact_match": true
+        },
+        "chrIX": {
+          "bw_len": 439888,
+          "sacCer3_len": 439888,
+          "exact_match": true
+        },
+        "chrXI": {
+          "bw_len": 666816,
+          "sacCer3_len": 666816,
+          "exact_match": true
+        },
+        "chrXIII": {
+          "bw_len": 924431,
+          "sacCer3_len": 924431,
+          "exact_match": true
+        },
+        "chrXV": {
+          "bw_len": 1091291,
+          "sacCer3_len": 1091291,
+          "exact_match": true
+        }
+      }
+    },
+    "GSM2561058_Dyads_H3_CC_rep_2.bw": {
+      "all_8_dev_exact_match": true,
+      "chroms": {
+        "chrI": {
+          "bw_len": 230218,
+          "sacCer3_len": 230218,
+          "exact_match": true
+        },
+        "chrIII": {
+          "bw_len": 316620,
+          "sacCer3_len": 316620,
+          "exact_match": true
+        },
+        "chrV": {
+          "bw_len": 576874,
+          "sacCer3_len": 576874,
+          "exact_match": true
+        },
+        "chrVII": {
+          "bw_len": 1090940,
+          "sacCer3_len": 1090940,
+          "exact_match": true
+        },
+        "chrIX": {
+          "bw_len": 439888,
+          "sacCer3_len": 439888,
+          "exact_match": true
+        },
+        "chrXI": {
+          "bw_len": 666816,
+          "sacCer3_len": 666816,
+          "exact_match": true
+        },
+        "chrXIII": {
+          "bw_len": 924431,
+          "sacCer3_len": 924431,
+          "exact_match": true
+        },
+        "chrXV": {
+          "bw_len": 1091291,
+          "sacCer3_len": 1091291,
+          "exact_match": true
+        }
+      }
+    },
+    "GSM2561059_Dyads_H3_CC_rep_3.bw": {
+      "all_8_dev_exact_match": true,
+      "chroms": {
+        "chrI": {
+          "bw_len": 230218,
+          "sacCer3_len": 230218,
+          "exact_match": true
+        },
+        "chrIII": {
+          "bw_len": 316620,
+          "sacCer3_len": 316620,
+          "exact_match": true
+        },
+        "chrV": {
+          "bw_len": 576874,
+          "sacCer3_len": 576874,
+          "exact_match": true
+        },
+        "chrVII": {
+          "bw_len": 1090940,
+          "sacCer3_len": 1090940,
+          "exact_match": true
+        },
+        "chrIX": {
+          "bw_len": 439888,
+          "sacCer3_len": 439888,
+          "exact_match": true
+        },
+        "chrXI": {
+          "bw_len": 666816,
+          "sacCer3_len": 666816,
+          "exact_match": true
+        },
+        "chrXIII": {
+          "bw_len": 924431,
+          "sacCer3_len": 924431,
+          "exact_match": true
+        },
+        "chrXV": {
+          "bw_len": 1091291,
+          "sacCer3_len": 1091291,
+          "exact_match": true
+        }
+      }
+    }
+  },
+  "policy": "Equal chromosome length is never proof of coordinate identity; lifted dyads & controls require exact 147 bp sequence match.",
+  "peak_rss_gb_decimal": 0.1072,
+  "elapsed_sec": 0.56
+}

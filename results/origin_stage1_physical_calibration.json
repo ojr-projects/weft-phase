@@ -1,0 +1,538 @@
+{
+  "stage": "STAGE1_PHYSICAL_CALIBRATION_STEER107",
+  "guard_info": {
+    "mode": "DEV_ONLY",
+    "lock": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "authorized_val_dev_commit": null,
+      "authorized_vault_final_commit": null,
+      "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+    },
+    "human_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/human_chrom_splits.tsv",
+      "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_chroms": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_chroms": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ]
+    },
+    "yeast_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/yeast_chrom_splits.tsv",
+      "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_chroms": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_chroms": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ]
+    },
+    "f0_mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "f0_grid_delta_inv_bp": 8.243267997801174e-05,
+    "reserved_pillar2_holdout": "Conringia planisiliqua"
+  },
+  "assay_separation_policy": "H4S47C, H3Q85C, and MNase are evaluated and plotted strictly separately (never pooled).",
+  "primary_taper_frozen": "outer_cos (flat on [6, 59], cosine roll-off on [60, 73])",
+  "maps": [
+    {
+      "name": "Mouse_GSE82127_H4S47C",
+      "assay": "H4S47C",
+      "n_valid_dyads": 25000,
+      "n_valid_ctrls": 25000,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": 8e-05,
+          "Q_f_off_ctrl": -0.00303,
+          "Q_f_delta": 0.00311,
+          "R_nb_63pt": 5.981,
+          "on_band_max": 0.00353,
+          "sideband_max": 0.00059
+        },
+        "flat": {
+          "Q_f_on_dyad": 0.0006,
+          "Q_f_off_ctrl": -0.00358,
+          "Q_f_delta": 0.00417,
+          "R_nb_63pt": 4.295,
+          "on_band_max": 0.00433,
+          "sideband_max": 0.00101
+        },
+        "hann": {
+          "Q_f_on_dyad": 0.00065,
+          "Q_f_off_ctrl": -0.00214,
+          "Q_f_delta": 0.0028,
+          "R_nb_63pt": 4.565,
+          "on_band_max": 0.00353,
+          "sideband_max": 0.00077
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": 1.68,
+        "A_bg_R_nb_63pt": 1.206,
+        "A_bg_on_band_max": 0.01548,
+        "A_bg_sideband_max": 0.01283,
+        "cv_mean_proj": 0.015852,
+        "cv_se": 0.000405,
+        "cv_t": 39.18,
+        "cv_p_one_sided": 0.0,
+        "cv_directional_acc": 0.5983,
+        "on_vs_off_t": 28.3,
+        "on_vs_off_p": 7.530767979555865e-175,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": 0.1671,
+        "p_value": 0.29648932310385906
+      }
+    },
+    {
+      "name": "Human_GSE296340_H4S47C_m1",
+      "assay": "H4S47C",
+      "n_valid_dyads": 25000,
+      "n_valid_ctrls": 25000,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": 0.00116,
+          "Q_f_off_ctrl": 0.00152,
+          "Q_f_delta": -0.00036,
+          "R_nb_63pt": 0.418,
+          "on_band_max": 0.0005,
+          "sideband_max": 0.00119
+        },
+        "flat": {
+          "Q_f_on_dyad": 0.00129,
+          "Q_f_off_ctrl": 0.00101,
+          "Q_f_delta": 0.00028,
+          "R_nb_63pt": 0.482,
+          "on_band_max": 0.00073,
+          "sideband_max": 0.00152
+        },
+        "hann": {
+          "Q_f_on_dyad": 0.00202,
+          "Q_f_off_ctrl": 0.00175,
+          "Q_f_delta": 0.00027,
+          "R_nb_63pt": 0.696,
+          "on_band_max": 0.00168,
+          "sideband_max": 0.00241
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": -1.63,
+        "A_bg_R_nb_63pt": 1.371,
+        "A_bg_on_band_max": 0.01629,
+        "A_bg_sideband_max": 0.01189,
+        "cv_mean_proj": 0.016288,
+        "cv_se": 0.000409,
+        "cv_t": 39.82,
+        "cv_p_one_sided": 0.0,
+        "cv_directional_acc": 0.5995,
+        "on_vs_off_t": 28.45,
+        "on_vs_off_p": 1.2172328416351933e-176,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": 0.2396,
+        "p_value": 0.13141889119845934
+      }
+    },
+    {
+      "name": "Scerevisiae_GSE36063_lifted",
+      "assay": "H4S47C",
+      "n_valid_dyads": 8128,
+      "n_valid_ctrls": 5166,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": 0.01413,
+          "Q_f_off_ctrl": -2e-05,
+          "Q_f_delta": 0.01415,
+          "R_nb_63pt": 4.32,
+          "on_band_max": 0.01502,
+          "sideband_max": 0.00348
+        },
+        "flat": {
+          "Q_f_on_dyad": 0.01423,
+          "Q_f_off_ctrl": 2e-05,
+          "Q_f_delta": 0.01422,
+          "R_nb_63pt": 3.706,
+          "on_band_max": 0.0152,
+          "sideband_max": 0.0041
+        },
+        "hann": {
+          "Q_f_on_dyad": 0.01238,
+          "Q_f_off_ctrl": -0.00037,
+          "Q_f_delta": 0.01275,
+          "R_nb_63pt": 5.393,
+          "on_band_max": 0.0135,
+          "sideband_max": 0.0025
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": 0.33,
+        "A_bg_R_nb_63pt": 1.137,
+        "A_bg_on_band_max": 0.0306,
+        "A_bg_sideband_max": 0.0269,
+        "cv_mean_proj": 0.0306,
+        "cv_se": 0.000754,
+        "cv_t": 40.59,
+        "cv_p_one_sided": 0.0,
+        "cv_directional_acc": 0.6736,
+        "on_vs_off_t": 24.59,
+        "on_vs_off_p": 5.787879917263504e-130,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": 0.3489,
+        "p_value": 0.025372513933006744
+      }
+    },
+    {
+      "name": "Spombe_GSE46975_H4S47C",
+      "assay": "H4S47C",
+      "n_valid_dyads": 24999,
+      "n_valid_ctrls": 24999,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": -0.00532,
+          "Q_f_off_ctrl": -0.004,
+          "Q_f_delta": -0.00132,
+          "R_nb_63pt": 0.138,
+          "on_band_max": 0.00028,
+          "sideband_max": 0.00204
+        },
+        "flat": {
+          "Q_f_on_dyad": -0.00572,
+          "Q_f_off_ctrl": -0.00399,
+          "Q_f_delta": -0.00173,
+          "R_nb_63pt": -0.306,
+          "on_band_max": -0.00033,
+          "sideband_max": 0.00109
+        },
+        "hann": {
+          "Q_f_on_dyad": -0.00443,
+          "Q_f_off_ctrl": -0.00221,
+          "Q_f_delta": -0.00222,
+          "R_nb_63pt": -0.173,
+          "on_band_max": -0.00039,
+          "sideband_max": 0.00222
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": 8.15,
+        "A_bg_R_nb_63pt": 1.591,
+        "A_bg_on_band_max": 0.01407,
+        "A_bg_sideband_max": 0.00884,
+        "cv_mean_proj": 0.009116,
+        "cv_se": 0.000444,
+        "cv_t": 20.53,
+        "cv_p_one_sided": 6.013254580640262e-94,
+        "cv_directional_acc": 0.553,
+        "on_vs_off_t": 13.82,
+        "on_vs_off_p": 2.26728345818857e-43,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": 0.2776,
+        "p_value": 0.07882694619610377
+      },
+      "verified_wwss_offset_bp": -1
+    },
+    {
+      "name": "Scerevisiae_GSE97290_H3Q85C",
+      "assay": "H3Q85C",
+      "n_valid_dyads": 32636,
+      "n_valid_ctrls": 32626,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": 0.00394,
+          "Q_f_off_ctrl": 0.00497,
+          "Q_f_delta": -0.00103,
+          "R_nb_63pt": 0.224,
+          "on_band_max": 0.0005,
+          "sideband_max": 0.00222
+        },
+        "flat": {
+          "Q_f_on_dyad": 0.00472,
+          "Q_f_off_ctrl": 0.00532,
+          "Q_f_delta": -0.0006,
+          "R_nb_63pt": 0.08,
+          "on_band_max": 0.00019,
+          "sideband_max": 0.00241
+        },
+        "hann": {
+          "Q_f_on_dyad": 0.00314,
+          "Q_f_off_ctrl": 0.00406,
+          "Q_f_delta": -0.00092,
+          "R_nb_63pt": 0.422,
+          "on_band_max": 0.00076,
+          "sideband_max": 0.00181
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": -10.58,
+        "A_bg_R_nb_63pt": 1.097,
+        "A_bg_on_band_max": 0.02573,
+        "A_bg_sideband_max": 0.02346,
+        "cv_mean_proj": 0.025668,
+        "cv_se": 0.000389,
+        "cv_t": 65.96,
+        "cv_p_one_sided": 0.0,
+        "cv_directional_acc": 0.6455,
+        "on_vs_off_t": 46.17,
+        "on_vs_off_p": 0.0,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": 0.0979,
+        "p_value": 0.5426476688251657
+      }
+    },
+    {
+      "name": "Dmelanogaster_S2_MNase",
+      "assay": "MNase",
+      "n_valid_dyads": 25000,
+      "n_valid_ctrls": 24999,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": -0.00142,
+          "Q_f_off_ctrl": -0.00017,
+          "Q_f_delta": -0.00125,
+          "R_nb_63pt": -0.155,
+          "on_band_max": -0.00035,
+          "sideband_max": 0.00227
+        },
+        "flat": {
+          "Q_f_on_dyad": -0.00103,
+          "Q_f_off_ctrl": 7e-05,
+          "Q_f_delta": -0.0011,
+          "R_nb_63pt": 0.056,
+          "on_band_max": 0.00015,
+          "sideband_max": 0.00267
+        },
+        "hann": {
+          "Q_f_on_dyad": 8e-05,
+          "Q_f_off_ctrl": 0.00048,
+          "Q_f_delta": -0.00041,
+          "R_nb_63pt": 0.041,
+          "on_band_max": 4e-05,
+          "sideband_max": 0.00106
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": 10.53,
+        "A_bg_R_nb_63pt": 0.388,
+        "A_bg_on_band_max": 0.00215,
+        "A_bg_sideband_max": 0.00554,
+        "cv_mean_proj": 0.002075,
+        "cv_se": 0.000469,
+        "cv_t": 4.43,
+        "cv_p_one_sided": 4.815573467604733e-06,
+        "cv_directional_acc": 0.5113,
+        "on_vs_off_t": 3.17,
+        "on_vs_off_p": 0.001538644018771319,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": -0.4731,
+        "p_value": 0.0017843505844662945
+      }
+    },
+    {
+      "name": "Human_GSE36979_MNase",
+      "assay": "MNase",
+      "n_valid_dyads": 25000,
+      "n_valid_ctrls": 25000,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": -0.0003,
+          "Q_f_off_ctrl": 0.00058,
+          "Q_f_delta": -0.00087,
+          "R_nb_63pt": 0.807,
+          "on_band_max": 0.00099,
+          "sideband_max": 0.00122
+        },
+        "flat": {
+          "Q_f_on_dyad": -0.00051,
+          "Q_f_off_ctrl": 0.00032,
+          "Q_f_delta": -0.00083,
+          "R_nb_63pt": 0.637,
+          "on_band_max": 0.00084,
+          "sideband_max": 0.00131
+        },
+        "hann": {
+          "Q_f_on_dyad": 0.00052,
+          "Q_f_off_ctrl": 0.00062,
+          "Q_f_delta": -0.0001,
+          "R_nb_63pt": 1.438,
+          "on_band_max": 0.0017,
+          "sideband_max": 0.00118
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": -3.03,
+        "A_bg_R_nb_63pt": 0.515,
+        "A_bg_on_band_max": 0.00606,
+        "A_bg_sideband_max": 0.01178,
+        "cv_mean_proj": 0.006029,
+        "cv_se": 0.00041,
+        "cv_t": 14.72,
+        "cv_p_one_sided": 2.3280000718703702e-49,
+        "cv_directional_acc": 0.5401,
+        "on_vs_off_t": 11.09,
+        "on_vs_off_p": 1.5454224493531401e-28,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": -0.1249,
+        "p_value": 0.43635218150194605
+      }
+    },
+    {
+      "name": "Mouse_GSE82127_MNase",
+      "assay": "MNase",
+      "n_valid_dyads": 25000,
+      "n_valid_ctrls": 25000,
+      "taper_sensitivity": {
+        "outer_cos": {
+          "Q_f_on_dyad": -0.00109,
+          "Q_f_off_ctrl": -0.00187,
+          "Q_f_delta": 0.00078,
+          "R_nb_63pt": 1.147,
+          "on_band_max": 0.00125,
+          "sideband_max": 0.00109
+        },
+        "flat": {
+          "Q_f_on_dyad": -0.00106,
+          "Q_f_off_ctrl": -0.0021,
+          "Q_f_delta": 0.00104,
+          "R_nb_63pt": 1.571,
+          "on_band_max": 0.00134,
+          "sideband_max": 0.00085
+        },
+        "hann": {
+          "Q_f_on_dyad": -0.00034,
+          "Q_f_off_ctrl": -0.00097,
+          "Q_f_delta": 0.00063,
+          "R_nb_63pt": 1.594,
+          "on_band_max": 0.00113,
+          "sideband_max": 0.00071
+        }
+      },
+      "unseen_cv_masked_flank": {
+        "phase_deg": 2.21,
+        "A_bg_R_nb_63pt": 0.327,
+        "A_bg_on_band_max": 0.00163,
+        "A_bg_sideband_max": 0.005,
+        "cv_mean_proj": 0.000487,
+        "cv_se": 0.000403,
+        "cv_t": 1.21,
+        "cv_p_one_sided": 0.11368268336361909,
+        "cv_directional_acc": 0.5028,
+        "on_vs_off_t": 2.09,
+        "on_vs_off_p": 0.03663347637118502,
+        "passed_unseen_direction": false
+      },
+      "d_i_vs_physical_wwss": {
+        "pearson_r_center41bp": -0.2931,
+        "p_value": 0.06290653079058706
+      }
+    }
+  ],
+  "saccer2_native_parity_check": {
+    "name": "Scerevisiae_GSE36063_nativeS2",
+    "assay": "H4S47C",
+    "n_valid_dyads": 8176,
+    "n_valid_ctrls": 5216,
+    "taper_sensitivity": {
+      "outer_cos": {
+        "Q_f_on_dyad": 0.0141,
+        "Q_f_off_ctrl": 5e-05,
+        "Q_f_delta": 0.01405,
+        "R_nb_63pt": 4.126,
+        "on_band_max": 0.01486,
+        "sideband_max": 0.0036
+      },
+      "flat": {
+        "Q_f_on_dyad": 0.01422,
+        "Q_f_off_ctrl": 4e-05,
+        "Q_f_delta": 0.01417,
+        "R_nb_63pt": 3.562,
+        "on_band_max": 0.01509,
+        "sideband_max": 0.00424
+      },
+      "hann": {
+        "Q_f_on_dyad": 0.01235,
+        "Q_f_off_ctrl": -0.00034,
+        "Q_f_delta": 0.01269,
+        "R_nb_63pt": 5.059,
+        "on_band_max": 0.01339,
+        "sideband_max": 0.00265
+      }
+    },
+    "unseen_cv_masked_flank": {
+      "phase_deg": 0.3,
+      "A_bg_R_nb_63pt": 1.134,
+      "A_bg_on_band_max": 0.03072,
+      "A_bg_sideband_max": 0.02708,
+      "cv_mean_proj": 0.030619,
+      "cv_se": 0.000752,
+      "cv_t": 40.73,
+      "cv_p_one_sided": 0.0,
+      "cv_directional_acc": 0.6736,
+      "on_vs_off_t": 24.73,
+      "on_vs_off_p": 2.2848235165879495e-131,
+      "passed_unseen_direction": false
+    },
+    "d_i_vs_physical_wwss": {
+      "pearson_r_center41bp": 0.3492,
+      "p_value": 0.025249956057715416
+    }
+  },
+  "all_h4s47c_passed_unseen_direction": false,
+  "stage1_histone_face_gate_passed": false,
+  "all_8_maps_passed_unseen_direction": false,
+  "peak_rss_gb_decimal": 3.4625,
+  "elapsed_sec": 52.85
+}

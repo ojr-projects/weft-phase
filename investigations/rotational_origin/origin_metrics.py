@@ -20,24 +20,57 @@ RC_BASE = np.array([3, 2, 1, 0, 4], dtype=np.uint8)
 
 LAG_MIN_DEFAULT = 6
 LAG_MAX_DEFAULT = 73
+TAPER_MODE_DEFAULT = "outer_cos"
+OUTER_COS_FLAT_END = 59
+
+
+def build_lag_taper(
+    lags: np.ndarray,
+    lag_min: int = LAG_MIN_DEFAULT,
+    lag_max: int = LAG_MAX_DEFAULT,
+    taper_mode: str = TAPER_MODE_DEFAULT,
+) -> np.ndarray:
+    """Construct lag taper over `[lag_min, lag_max]`.
+
+    Modes:
+      - `outer_cos` (frozen primary, Steer 107(iv)): `1.0` on `[lag_min, 59]`, smooth cosine
+        roll-off `0.5 * (1 + cos(pi * (d - 59) / (lag_max - 59)))` on `[60, lag_max]`.
+        Preserves sensitivity at `6–13 bp` (~12–13% of squared weight vs 0.04% for Hann).
+      - `flat`: uniform `1.0` on `[lag_min, lag_max]`.
+      - `hann`: legacy `sin^2(pi * u)` edge taper (retained for sensitivity comparison only).
+    """
+    lags_f = lags.astype(np.float64)
+    if taper_mode == "flat":
+        return np.ones_like(lags_f)
+    if taper_mode == "hann":
+        u = (lags_f - float(lag_min)) / max(float(lag_max - lag_min), 1.0)
+        return np.maximum(np.sin(np.pi * u) ** 2, 1e-6)
+    if taper_mode == "outer_cos":
+        flat_end = min(float(OUTER_COS_FLAT_END), float(lag_max - 1))
+        t = np.ones_like(lags_f)
+        mask = lags_f > flat_end
+        if np.any(mask):
+            frac = (lags_f[mask] - flat_end) / max(float(lag_max) - flat_end, 1.0)
+            t[mask] = 0.5 * (1.0 + np.cos(np.pi * np.clip(frac, 0.0, 1.0)))
+        return np.maximum(t, 1e-6)
+    raise ValueError(f"Unknown taper_mode={taper_mode!r}; expected 'outer_cos', 'flat', or 'hann'.")
 
 
 def build_detrended_lag_kernel(
     freq_inv_bp: float = ORIGIN_F0_INV_BP,
     lag_min: int = LAG_MIN_DEFAULT,
     lag_max: int = LAG_MAX_DEFAULT,
+    taper_mode: str = TAPER_MODE_DEFAULT,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return `(lags, k_f)` for `d in [lag_min, lag_max]` with constant + smooth trend removed.
 
-    Uses a Hann-like symmetric taper over `[lag_min, lag_max]`, removes the weighted
-    constant and linear+quadratic lag trend (weighted GLS projection), and scales to
-    unit L2 norm so every frequency across the 63-point sideband grid has equal norm.
+    Removes weighted constant and linear+quadratic lag trend (weighted GLS projection),
+    applies `taper_mode`, and scales to unit L2 norm so every frequency across the 63-point
+    sideband grid has equal norm.
     """
     lags = np.arange(lag_min, lag_max + 1, dtype=np.float64)
-    # Smooth cosine-bell edge taper on [lag_min, lag_max]
     u = (lags - lag_min) / max(float(lag_max - lag_min), 1.0)
-    taper = np.sin(np.pi * u) ** 2
-    taper = np.maximum(taper, 1e-6)
+    taper = build_lag_taper(lags, lag_min=lag_min, lag_max=lag_max, taper_mode=taper_mode)
     w_sqrt = np.sqrt(taper)
 
     raw = np.cos(2.0 * np.pi * freq_inv_bp * lags)
@@ -59,9 +92,12 @@ def build_symmetric_window_kernel(
     freq_inv_bp: float = ORIGIN_F0_INV_BP,
     lag_min: int = LAG_MIN_DEFAULT,
     lag_max: int = LAG_MAX_DEFAULT,
+    taper_mode: str = TAPER_MODE_DEFAULT,
 ) -> np.ndarray:
     """Return 1D kernel array indexed by offset `d + half_width` for `d in [-half_width, +half_width]`."""
-    lags, k_pos = build_detrended_lag_kernel(freq_inv_bp=freq_inv_bp, lag_min=lag_min, lag_max=lag_max)
+    lags, k_pos = build_detrended_lag_kernel(
+        freq_inv_bp=freq_inv_bp, lag_min=lag_min, lag_max=lag_max, taper_mode=taper_mode
+    )
     sym = np.zeros(2 * half_width + 1, dtype=np.float64)
     for d, v in zip(lags.tolist(), k_pos.tolist()):
         if d <= half_width:
@@ -75,11 +111,14 @@ def sequence_q_f(
     lag_min: int = LAG_MIN_DEFAULT,
     lag_max: int = LAG_MAX_DEFAULT,
     freq_inv_bp: float = ORIGIN_F0_INV_BP,
+    taper_mode: str = TAPER_MODE_DEFAULT,
 ) -> float:
     """Compute sequence-level rotational order `Q_f(X)` on a callable, gap-free encoded window."""
     x = BASE_X_GC[seq_b]
     ok = (seq_b < 4).astype(np.float64)
-    lags, k_pos = build_detrended_lag_kernel(freq_inv_bp=freq_inv_bp, lag_min=lag_min, lag_max=lag_max)
+    lags, k_pos = build_detrended_lag_kernel(
+        freq_inv_bp=freq_inv_bp, lag_min=lag_min, lag_max=lag_max, taper_mode=taper_mode
+    )
     n = seq_b.size
     num = 0.0
     den = 0.0
@@ -191,6 +230,90 @@ def harmonic_restoration_r_ij(
         "align_with_masked_bg": align_bg_j,
         "lag_bp": float(lag_j_minus_i),
     }
+
+
+def masked_register_restoration_m_ij(
+    dx_j: float,
+    lag_j_minus_i: int,
+    w_j: float,
+    a_bg_ij: complex,
+    freq_inv_bp: float = ORIGIN_F0_INV_BP,
+) -> dict[str, float]:
+    """Primary Pillar-1 masked ancestral-register term `M_ij(b_j)` (Steer 101).
+
+    `a_bg_ij` MUST be the untwinned complex harmonic of the ancestral window with
+    BOTH sites `i` and `j` masked identically across all competing alternatives.
+    Returns:
+      - `m_ij`: `2 * Re[w_j * dx_j * exp(2j*pi*f0*(j-i)) * conj(a_bg_ij)]`
+      - `m_hat_ij`: unit-phase-normalized `m_ij / max(|a_bg_ij|, 1e-12)` (0.0 if `|a_bg_ij| == 0`)
+      - `a_bg_mag`: `|a_bg_ij|`
+    """
+    d2 = w_j * dx_j * np.exp(2j * np.pi * freq_inv_bp * float(lag_j_minus_i))
+    m_ij = float(2.0 * (d2 * np.conj(a_bg_ij)).real)
+    mag = float(abs(a_bg_ij))
+    m_hat = float(m_ij / mag) if mag > 1e-12 else 0.0
+    return {"m_ij": m_ij, "m_hat_ij": m_hat, "a_bg_mag": mag}
+
+
+def decompose_delta_abs_a_sq(
+    x_i_00: float,
+    x_j_00: float,
+    dx_i: float,
+    dx_j: float,
+    lag_j_minus_i: int,
+    w_i: float,
+    w_j: float,
+    a_bg_ij: complex,
+    freq_inv_bp: float = ORIGIN_F0_INV_BP,
+) -> dict[str, float]:
+    """Exact algebraic decomposition of `|A_11|^2 - |A_10|^2` (origin at `i`).
+
+    Where `A_00 = a_bg_ij + w_i*x_i_00 + w_j*x_j_00*e^{i*theta}`, `A_10 = A_00 + w_i*dx_i`,
+    and `A_11 = A_10 + w_j*dx_j*e^{i*theta}` with `theta = 2*pi*f0*(j-i)`:
+      `|A_11|^2 - |A_10|^2 == w_j^2*(x_{j,11}^2 - x_{j,00}^2)
+                              + 2*w_i*w_j*x_{i,10}*dx_j*cos(theta)
+                              + M_ij(b_j)`.
+    """
+    phase = np.exp(2j * np.pi * freq_inv_bp * float(lag_j_minus_i))
+    a_00 = a_bg_ij + w_i * x_i_00 + w_j * x_j_00 * phase
+    a_10 = a_00 + w_i * dx_i
+    a_11 = a_10 + w_j * dx_j * phase
+    lhs = float(abs(a_11) ** 2 - abs(a_10) ** 2)
+    x_i_10 = x_i_00 + dx_i
+    x_j_11 = x_j_00 + dx_j
+    self_j = float((w_j ** 2) * (x_j_11 ** 2 - x_j_00 ** 2))
+    pair_term = float(2.0 * w_i * w_j * x_i_10 * dx_j * np.cos(2.0 * np.pi * freq_inv_bp * float(lag_j_minus_i)))
+    m_ij = masked_register_restoration_m_ij(dx_j, lag_j_minus_i, w_j, a_bg_ij, freq_inv_bp=freq_inv_bp)["m_ij"]
+    rhs = self_j + pair_term + m_ij
+    return {
+        "lhs_delta_abs_a_sq": lhs,
+        "rhs_sum": rhs,
+        "self_j_term": self_j,
+        "pair_term": pair_term,
+        "m_ij_term": m_ij,
+        "abs_err": abs(lhs - rhs),
+    }
+
+
+def dinuc_central_step_delta(
+    left_base: int,
+    ref_base: int,
+    alt_base: int,
+    right_base: int,
+    g16: np.ndarray,
+    freq_inv_bp: float = ORIGIN_F0_INV_BP,
+) -> complex:
+    """Evaluate unmasked 16-dinucleotide central-step harmonic change over `t in {-0.5, +0.5}`.
+
+    `g16` is a length-16 vector indexed by `4*u + v` (`A=0, C=1, G=2, T=3`).
+    """
+    if left_base >= 4 or ref_base >= 4 or alt_base >= 4 or right_base >= 4:
+        return 0j
+    em = np.exp(-1j * np.pi * freq_inv_bp)
+    ep = np.exp(+1j * np.pi * freq_inv_bp)
+    dl = float(g16[4 * left_base + alt_base] - g16[4 * left_base + ref_base])
+    dr = float(g16[4 * alt_base + right_base] - g16[4 * ref_base + right_base])
+    return complex(dl * em + dr * ep)
 
 
 def ww_ss_central_step_delta(

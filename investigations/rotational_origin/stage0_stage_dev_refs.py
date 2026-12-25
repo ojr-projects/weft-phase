@@ -49,12 +49,22 @@ BRASSICACEAE_ASSEMBLIES = {
     "brap": ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/", "GCF_000309985.3_CAAS_Brap_v3.01", True),
     "esal": ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/478/725/GCF_000478725.1_Eutsalg1_0/", "GCF_000478725.1_Eutsalg1_0", True),
     "sparv": ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/218/505/GCA_000218505.1_Eutrema_parvulum_v01/", "GCA_000218505.1_Eutrema_parvulum_v01", False),
+    "bole": ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/695/525/GCF_000695525.1_BOL/", "GCF_000695525.1_BOL", True),
 }
 
 def _gsm_url(fn: str) -> str:
     gsm = fn.split("_", 1)[0]
     prefix = gsm[:-3] + "nnn"
     return f"https://ftp.ncbi.nlm.nih.gov/geo/samples/{prefix}/{gsm}/suppl/{fn}"
+
+
+SPOMBE_ASSEMBLY = (
+    "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/002/945/GCF_000002945.1_ASM294v2/",
+    "GCF_000002945.1_ASM294v2",
+)
+GSE46975_SPOMBE_FILES = {
+    "GSM1142337_Spombe_Exp1_alignment.txt.gz": _gsm_url("GSM1142337_Spombe_Exp1_alignment.txt.gz"),
+}
 
 
 GSE97290_H3Q85C_FILES = {
@@ -72,6 +82,7 @@ GSE75071_FILES = {
     for fn in (
         "GSM1942114_E_salsugineum_shandong_allc_total.tsv.gz",
         "GSM1942115_B_rapa_allc_total.tsv.gz",
+        "GSM1942116_B_oleracea_allc_total.tsv.gz",
         "GSM1942117_A_thaliana_allc_total.tsv.gz",
         "GSM1942118_A_lyrata_allc_total.tsv.gz",
         "GSM1942119_C_rubella_allc_total.tsv.gz",
@@ -237,10 +248,17 @@ def main() -> None:
         _fetch("brassicaceae_dev", f"{sp}_fna", f"{base}{stem}_genomic.fna.gz", EXT_OUT / "brassicaceae_dev" / f"{sp}.genomic.fna.gz")
         if has_gff:
             _fetch("brassicaceae_dev", f"{sp}_gff", f"{base}{stem}_genomic.gff.gz", EXT_OUT / "brassicaceae_dev" / f"{sp}.genomic.gff.gz")
-        if sp in ("esal", "alyr", "crub", "brap"):
+        if sp in ("esal", "alyr", "crub", "brap", "bole"):
             _fetch("brassicaceae_dev", f"{sp}_assembly_report", f"{base}{stem}_assembly_report.txt", EXT_OUT / "brassicaceae_dev" / f"{sp}.assembly_report.txt")
     for fn, url in GSE75071_FILES.items():
         _fetch("gse75071_gbm", fn, url, EXT_OUT / "brassicaceae_dev" / "gse75071" / fn)
+
+    print("[4b/5] S. pombe ASM294v2 + GSE46975 H4S47C (cross-species physical calibration ONLY)...", flush=True)
+    sp_base, sp_stem = SPOMBE_ASSEMBLY
+    _fetch("spombe_h4s47c_gse46975", "spombe_fna", f"{sp_base}{sp_stem}_genomic.fna.gz", EXT_OUT / "spombe_h4s47c_gse46975" / "spombe_ASM294v2.genomic.fna.gz")
+    _fetch("spombe_h4s47c_gse46975", "spombe_assembly_report", f"{sp_base}{sp_stem}_assembly_report.txt", EXT_OUT / "spombe_h4s47c_gse46975" / "spombe_ASM294v2.assembly_report.txt")
+    for fn, url in GSE46975_SPOMBE_FILES.items():
+        _fetch("spombe_h4s47c_gse46975", fn, url, EXT_OUT / "spombe_h4s47c_gse46975" / fn)
 
     print("[5/5] Open CEPH 3-generation phased DNMs...", flush=True)
     for fn, url in CEPH_FILES.items():

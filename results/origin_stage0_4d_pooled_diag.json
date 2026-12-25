@@ -1,0 +1,30 @@
+{
+  "stage": "STAGE0_4D_POOLED_DIAG",
+  "guard_mode": "DEV_ONLY",
+  "n_sets": 2156,
+  "n_total_opp_rows": 21624,
+  "pooled_M_ij_vs_8_nuisances": {
+    "pooled_R2": 0.1604,
+    "pooled_resid_var_frac": 0.8396,
+    "within_set_fixed_effect_R2": 0.1541,
+    "within_set_fixed_effect_resid_var_frac": 0.8459
+  },
+  "proper_M_ij_f_score_z_on_true_10p3_sim": {
+    "7.5bp": -0.28,
+    "8.5bp": 1.03,
+    "10.0bp": 10.89,
+    "10.3bp": 12.86,
+    "10.6bp": 11.07,
+    "12.0bp": 1.58,
+    "13.5bp": 0.42,
+    "3.0bp_codon": 0.13
+  },
+  "spar_turnover_acf_lags_118_122": {
+    "118": -0.0178,
+    "119": -0.0166,
+    "120": 0.0386,
+    "121": -0.0159,
+    "122": -0.017
+  },
+  "elapsed_sec": 45.48
+}

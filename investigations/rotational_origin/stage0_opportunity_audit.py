@@ -1,17 +1,18 @@
-"""Stage 0c — Blinded Opportunity, Disagreement & Empirical Power Audit (`DEV` Only).
+"""Stage 0c (Remedial v2 — Pass 28 Steers 100–108) — Blinded Opportunity & Power Audit (`DEV` Only).
 
-STRICT OUTCOME BLINDNESS:
-  - Pillar 1 (*Saccharomyces* `DEV` 8 chroms): uses `sacCer3_dev.fa.gz` strictly for synteny
-    coordinates & GFF compartmentalization; **withholds `scer` sequences** when calling
-    ancestral bases (`{smik, sjur, skud, suva}`), early disruptions (internal-branch proxies
-    using `spar != anc`), and candidate second-step `(j, b_j)` opportunities (`j != i`).
-    ZERO descendant `scer` substitution outcomes are read or counted!
-  - Pillar 2 (Brassicaceae `DEV` — *Eutrema salsugineum* transition): computes ancestral `gbM`
-    status strictly from retained species (`A. thaliana`, `A. lyrata`, `C. rubella`, `B. rapa`);
-    checks *E. salsugineum* `mCG` demethylation exposure only (zero *Eutrema* substitution
-    outcomes counted!). *Conringia planisiliqua* is hard-blocked by `origin_guard.py`.
-  - Calibration arms (`DEV` only): tabulates open `CEPH` 3-gen phased DNM counts on the
-    11 human `DEV` autosomes and `dm6` S2-mapped vs unmapped neutral window counts.
+STRICT OUTCOME BLINDNESS & HONEST PROVENANCE (Steer 106):
+  - Full `scer` and 5 *Saccharomyces* relative genomes (including held-out chromosomes) are
+    present on disk from Stage 0b staging; this script filters strictly to the 8 `DEV`
+    chromosomes and enforces a syntenic-block filter (`>= 60 kb` AND `>= 50%` of query contig
+    length aligned to `DEV` chromosomes) so held-out paralogue contigs are excluded (Steer 106(iii)).
+  - `scer` sequence is used strictly as the alignment reference frame (NEVER compared with
+    any ancestral or relative call; ZERO `scer` substitutions or outcomes are read!).
+  - Ancestor-defined 4D synonymous status (`is_4d_anc`) comes strictly from the unanimous
+    outgroup ancestor `{smik, sjur, skud, suva}` translated through `sacCer3` GFF CDS frame/phase
+    (Steer 100(i–ii)).
+  - `esal` genome is loaded strictly for genome-wide C/G methylome build verification and
+    `gbM`-loss exposure confirmation (ZERO `esal` substitutions read!).
+  - *Conringia planisiliqua* / *Iljinskaea planisiliqua* is hard-blocked by `origin_guard.py`.
 
 Outputs:
   - `results/origin_stage0_opportunity_audit.json`
@@ -23,7 +24,6 @@ import gzip
 import json
 import math
 import re
-import resource
 import subprocess
 import sys
 import time
@@ -35,6 +35,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pyBigWig
+from scipy import stats
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -49,12 +50,14 @@ OUT_JSON = REPO_ROOT / "results" / "origin_stage0_opportunity_audit.json"
 OUT_FIG = REPO_ROOT / "results" / "fig_origin_stage0_opportunities.png"
 
 MINIMAP2 = "/home/oliver/micromamba/envs/chimera/bin/minimap2"
-YEAST_H4S47C_DEV = REPO_ROOT / "data/staged/yeast_gse36063_dev_dyads.tsv.gz"
+YEAST_H4S47C_LIFTED_DEV = EXT_DIR / "saccharomyces/lifted_saccer3/yeast_gse36063_dev_dyads_sacCer3_lifted.tsv.gz"
 DM6_DIR = Path("/home/oliver/data/weft_phase_ext/dm6")
+HW = 73
+FROZEN_NOK_MIN = 100  # Blinded tradeoff: retains >=100/146 unanimous ancestral bases while avoiding 86% loss at 120
 
-
-def _rss_gb() -> float:
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024.0 * 1024.0)
+_CIGAR_RE = re.compile(r"(\d+)([MIDNSHP=X])")
+FOUR_FOLD_PREFIXES = frozenset({"CT", "GT", "TC", "CC", "AC", "GC", "CG", "GG"})
+BASE_CH = "ACGTN"
 
 
 def _load_fasta_gz(path: Path, chrom_filter=None) -> dict[str, str]:
@@ -68,11 +71,7 @@ def _load_fasta_gz(path: Path, chrom_filter=None) -> dict[str, str]:
                 if cur is not None:
                     out[cur] = "".join(buf)
                 nm = line[1:].strip().split()[0]
-                if chrom_filter is not None:
-                    nm_f = chrom_filter(nm)
-                    cur = nm_f
-                else:
-                    cur = nm
+                cur = chrom_filter(nm) if chrom_filter is not None else nm
                 buf = []
             elif cur is not None:
                 buf.append(line.strip().upper())
@@ -81,19 +80,32 @@ def _load_fasta_gz(path: Path, chrom_filter=None) -> dict[str, str]:
     return out
 
 
-_CIGAR_RE = re.compile(r"(\d+)([MIDNSHP=X])")
+def _whole_window_mask(mask: np.ndarray, hw: int = HW) -> np.ndarray:
+    """Return boolean array where ALL bases in `[p-hw, p+hw]` are True."""
+    out = np.zeros(mask.size, dtype=bool)
+    cs = np.concatenate([[0], np.cumsum(mask, dtype=np.int64)])
+    p = np.arange(hw, mask.size - hw, dtype=np.int64)
+    if p.size > 0:
+        out[p] = (cs[p + hw + 1] - cs[p - hw]) == (2 * hw + 1)
+    return out
 
 
-def _align_species_to_dev_ref(ref_gz: Path, qry_gz: Path, ref_seqs: dict[str, np.ndarray], preset: str = "asm20") -> dict[str, np.ndarray]:
-    """Map `qry_gz` against `ref_gz` (`minimap2 -ax preset --eqx --secondary=no`) and return 1-to-1 base arrays.
-
-    Returns `{chrom: uint8[len(ref)]}` with `4` for unaligned/indel/ambiguous positions.
-    """
+def _align_species_to_dev_ref(
+    ref_gz: Path,
+    qry_gz: Path,
+    ref_seqs: dict[str, np.ndarray],
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], dict]:
+    """Align `qry_gz` to `ref_gz` (`DEV` only), enforcing insertion & syntenic-block tracking."""
     og.refuse_reserved_path(ref_gz)
     og.refuse_reserved_path(qry_gz)
     qry_raw = _load_fasta_gz(qry_gz)
+    qry_lens = {k: len(v) for k, v in qry_raw.items()}
+
     out = {c: np.full(s.size, 4, dtype=np.uint8) for c, s in ref_seqs.items()}
     cov = {c: np.zeros(s.size, dtype=np.uint8) for c, s in ref_seqs.items()}
+    has_ins = {c: np.zeros(s.size, dtype=bool) for c, s in ref_seqs.items()}
+    seg_records: list[tuple[str, str, int, int]] = []
+    aligned_bp_by_q: Counter = Counter()
 
     proc = subprocess.Popen(
         [
@@ -104,8 +116,7 @@ def _align_species_to_dev_ref(ref_gz: Path, qry_gz: Path, ref_seqs: dict[str, np
         ],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="ascii", errors="ignore",
     )
-    assert_ok = proc.stdout is not None
-    if not assert_ok:
+    if proc.stdout is None:
         raise RuntimeError("minimap2 stdout pipe unavailable")
     try:
         for line in proc.stdout:
@@ -115,10 +126,9 @@ def _align_species_to_dev_ref(ref_gz: Path, qry_gz: Path, ref_seqs: dict[str, np
             if len(cols) < 10:
                 continue
             flag = int(cols[1])
-            if flag & (0x4 | 0x100):  # skip unmapped & secondary; KEEP 0x800 supplementary syntenic blocks!
+            if flag & (0x4 | 0x100):
                 continue
-            mapq = int(cols[4])
-            if mapq < 20:
+            if int(cols[4]) < 20:
                 continue
             rname = cols[2]
             if rname not in out:
@@ -127,7 +137,6 @@ def _align_species_to_dev_ref(ref_gz: Path, qry_gz: Path, ref_seqs: dict[str, np
             qseq_s = qry_raw.get(qname)
             if qseq_s is None:
                 continue
-            # Use SAM SEQ if present & not '*'; otherwise fall back to raw query
             if cols[9] != "*":
                 qb = om.encode_ascii_seq(cols[9])
             else:
@@ -135,11 +144,12 @@ def _align_species_to_dev_ref(ref_gz: Path, qry_gz: Path, ref_seqs: dict[str, np
                 if flag & 0x10:
                     qb = om.RC_BASE[qb[::-1]]
             rpos = int(cols[3]) - 1
+            r_start = rpos
             qpos = 0
-            cigar = cols[5]
             dst = out[rname]
             cnt = cov[rname]
-            for m_len_s, op in _CIGAR_RE.findall(cigar):
+            ins_arr = has_ins[rname]
+            for m_len_s, op in _CIGAR_RE.findall(cols[5]):
                 ln = int(m_len_s)
                 if op in ("=", "X", "M"):
                     re_end = min(rpos + ln, dst.size)
@@ -147,29 +157,52 @@ def _align_species_to_dev_ref(ref_gz: Path, qry_gz: Path, ref_seqs: dict[str, np
                     if eff > 0 and qpos + eff <= qb.size:
                         dst[rpos:re_end] = qb[qpos : qpos + eff]
                         cnt[rpos:re_end] = np.minimum(cnt[rpos:re_end] + 1, 250)
+                        aligned_bp_by_q[qname] += eff
                     rpos += ln
                     qpos += ln
-                elif op in ("I", "S"):
+                elif op == "I":
+                    ins_arr[min(max(0, rpos), dst.size - 1)] = True
+                    qpos += ln
+                elif op == "S":
                     qpos += ln
                 elif op in ("D", "N"):
                     rpos += ln
-                # H / P consume neither
+            seg_records.append((qname, rname, r_start, min(rpos, dst.size)))
     finally:
         proc.stdout.close()
         proc.wait()
-    # Mask any multi-hit coordinate (cov > 1) strictly to 4 (ambiguous)
+
     for c in out:
         out[c][cov[c] > 1] = 4
-    return out
+
+    # Steer 106(iii): exclude off-block / held-out paralogue contigs
+    bad_contigs = set()
+    removed_bp = 0
+    for qname, bp in aligned_bp_by_q.items():
+        qlen = max(qry_lens.get(qname, 1), 1)
+        if bp < 60000 or (bp / float(qlen)) < 0.50:
+            bad_contigs.add(qname)
+            removed_bp += bp
+    if bad_contigs:
+        for qname, rname, st, en in seg_records:
+            if qname in bad_contigs:
+                out[rname][st:en] = 4
+
+    total_aligned_before = int(sum(aligned_bp_by_q.values()))
+    total_unique_after = int(sum(np.sum(out[c] < 4) for c in out))
+    stats_d = {
+        "aligned_bp_raw_before_block_filter": total_aligned_before,
+        "off_block_paralogue_bp_removed": int(removed_bp),
+        "n_off_block_contigs_removed": len(bad_contigs),
+        "aligned_1to1_bp_after_block_filter": total_unique_after,
+    }
+    return out, has_ins, stats_d
 
 
-def _parse_yeast_cds_and_4d(gff_gz: Path, ref_seqs: dict[str, np.ndarray]) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], dict[str, np.ndarray]]:
-    """Parse `sacCer3` DEV GFF3 -> `(is_cds, is_promoter_500, is_4d_syn)` masks on 8 DEV chroms."""
+def _parse_yeast_cds_structure(gff_gz: Path, ref_seqs: dict[str, np.ndarray]):
+    """Parse CDS intervals, promoter-500bp mask, and ordered codon frames (NO `scer` base reads!)."""
     is_cds = {c: np.zeros(s.size, dtype=bool) for c, s in ref_seqs.items()}
     is_prom = {c: np.zeros(s.size, dtype=bool) for c, s in ref_seqs.items()}
-    is_4d = {c: np.zeros(s.size, dtype=bool) for c, s in ref_seqs.items()}
-    four_fold_prefixes = {"CT", "GT", "TC", "CC", "AC", "GC", "CG", "GG"}
-
     cds_by_parent: dict[str, list[tuple[str, int, int, str, int]]] = defaultdict(list)
     with gzip.open(gff_gz, "rt", encoding="ascii", errors="ignore") as fh:
         for line in fh:
@@ -196,310 +229,526 @@ def _parse_yeast_cds_and_4d(gff_gz: Path, ref_seqs: dict[str, np.ndarray]) -> tu
                 m = re.search(r"Parent=([^;\s]+)", cols[8])
                 pid = m.group(1) if m else f"{ch}_{st}"
                 cds_by_parent[pid].append((ch, st, en, strd, phase))
-
-    base_ch = "ACGTN"
+    codons_by_chrom: dict[str, list[tuple[int, int, int, str, str]]] = defaultdict(list)
     for pid, segs in cds_by_parent.items():
         ch = segs[0][0]
         strd = segs[0][3]
-        seq = ref_seqs[ch]
         segs_ord = sorted(segs, key=lambda x: x[1], reverse=(strd == "-"))
-        coords = []
-        bases = []
+        coords: list[int] = []
         for idx_s, (_, st, en, _, ph) in enumerate(segs_ord):
-            seg_c = []
-            seg_b = []
-            if strd == "+":
-                for p in range(st, en):
-                    seg_c.append(p)
-                    seg_b.append(int(seq[p]))
-            else:
-                for p in range(en - 1, st - 1, -1):
-                    seg_c.append(p)
-                    seg_b.append(int(om.RC_BASE[seq[p]]))
+            seg_c = list(range(st, en)) if strd == "+" else list(range(en - 1, st - 1, -1))
             if idx_s == 0 and ph in (1, 2):
                 seg_c = seg_c[ph:]
-                seg_b = seg_b[ph:]
             coords.extend(seg_c)
-            bases.extend(seg_b)
-        for k in range(0, len(bases) - 2, 3):
-            b0, b1 = bases[k], bases[k + 1]
-            if b0 < 4 and b1 < 4 and (base_ch[b0] + base_ch[b1]) in four_fold_prefixes:
-                is_4d[ch][coords[k + 2]] = True
-    return is_cds, is_prom, is_4d
+        for k in range(0, len(coords) - 2, 3):
+            codons_by_chrom[ch].append((coords[k], coords[k + 1], coords[k + 2], strd, pid))
+    return is_cds, is_prom, codons_by_chrom
+
+
+def _compute_anc_4d_mask(
+    anc_seq: np.ndarray,
+    codons: list[tuple[int, int, int, str, str]],
+) -> tuple[np.ndarray, dict[int, str]]:
+    """Define 4D synonymous sites strictly from the reconstructed OUTGROUP ancestor (Steer 100(ii))."""
+    is_4d = np.zeros(anc_seq.size, dtype=bool)
+    pos_to_gene: dict[int, str] = {}
+    for p0, p1, p2, strd, pid in codons:
+        b0, b1, b2 = int(anc_seq[p0]), int(anc_seq[p1]), int(anc_seq[p2])
+        if b0 >= 4 or b1 >= 4 or b2 >= 4:
+            continue
+        if strd == "-":
+            b0, b1 = int(om.RC_BASE[b0]), int(om.RC_BASE[b1])
+        if (BASE_CH[b0] + BASE_CH[b1]) in FOUR_FOLD_PREFIXES:
+            is_4d[p2] = True
+            pos_to_gene[p2] = pid
+    return is_4d, pos_to_gene
+
+
+def _fit_clogit(X_sets: list[np.ndarray], chosen_idx: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Conditional multinomial logit MLE via Newton-Raphson."""
+    p = X_sets[0].shape[1]
+    beta = np.zeros(p, dtype=np.float64)
+    hess = np.zeros((p, p), dtype=np.float64)
+    for _ in range(25):
+        grad = np.zeros(p, dtype=np.float64)
+        hess.fill(0.0)
+        for s_i, X in enumerate(X_sets):
+            eta = X @ beta
+            eta = eta - float(np.max(eta))
+            ex = np.exp(eta)
+            prob = ex / float(np.sum(ex))
+            mu = prob @ X
+            grad += X[int(chosen_idx[s_i])] - mu
+            Xc = X - mu[None, :]
+            hess -= (Xc * prob[:, None]).T @ Xc
+        reg = -hess + 1e-6 * np.eye(p)
+        try:
+            step = np.linalg.solve(reg, grad)
+        except np.linalg.LinAlgError:
+            break
+        beta += step
+        if float(np.linalg.norm(step)) < 1e-7:
+            break
+    cov = np.linalg.inv(-hess + 1e-6 * np.eye(p))
+    return beta, np.sqrt(np.maximum(np.diag(cov), 1e-12))
+
+
+def _load_h3q85c_discrete_peaks(bw_path: Path, lengths: dict[str, int]) -> dict[str, np.ndarray]:
+    """Call discrete local-peak H3Q85C dyad centers (`>= Q75`, local max, greedy thinned 100 bp)."""
+    bw = pyBigWig.open(str(bw_path))
+    ch_map = bw.chroms()
+    out = {}
+    for c in og.YEAST_DEV_CHROMS:
+        if c not in ch_map:
+            out[c] = np.zeros(0, dtype=np.int64)
+            continue
+        L = min(lengths[c], ch_map[c])
+        vals = np.nan_to_num(np.asarray(bw.values(c, 0, L), dtype=np.float64), nan=0.0)
+        pos_v = vals[vals > 0.0]
+        if pos_v.size == 0:
+            out[c] = np.zeros(0, dtype=np.int64)
+            continue
+        thr = float(np.quantile(pos_v, 0.75))
+        peak_m = (vals >= thr)
+        peak_m[1:-1] &= (vals[1:-1] >= vals[:-2]) & (vals[1:-1] > vals[2:])
+        p_idx = np.nonzero(peak_m)[0]
+        if p_idx.size == 0:
+            out[c] = np.zeros(0, dtype=np.int64)
+            continue
+        order = p_idx[np.argsort(vals[p_idx])[::-1]]
+        taken = np.zeros(L, dtype=bool)
+        kept = []
+        for p in order.tolist():
+            lo = max(0, p - 100)
+            hi = min(L, p + 101)
+            if not np.any(taken[lo:hi]):
+                taken[p] = True
+                kept.append(p)
+        out[c] = np.sort(np.asarray(kept, dtype=np.int64))
+    bw.close()
+    return out
 
 
 def _run_pillar1_yeast_stage0() -> dict:
-    print("[Pillar 1] Saccharomyces DEV 8-chrom synteny & BLIND opportunity audit (scer withheld)...", flush=True)
+    print("[Pillar 1] Saccharomyces DEV 8-chrom remedial audit (synteny, insertions, anc-4D, M_ij)...", flush=True)
     y_dir = EXT_DIR / "saccharomyces"
     ref_gz = y_dir / "sacCer3_dev.fa.gz"
     scer_raw = _load_fasta_gz(ref_gz, chrom_filter=og.norm_yeast_chrom)
     ref_seqs = {c: om.encode_ascii_seq(scer_raw[c]) for c in og.YEAST_DEV_CHROMS}
-    is_cds, is_prom, is_4d = _parse_yeast_cds_and_4d(y_dir / "scer_R64.genomic.gff.gz", ref_seqs)
+    ref_lens = {c: s.size for c, s in ref_seqs.items()}
+    tot_len = int(sum(ref_lens.values()))
+    is_cds, is_prom, codons_by_chrom = _parse_yeast_cds_structure(y_dir / "scer_R64.genomic.gff.gz", ref_seqs)
 
-    # Align the 5 non-test species (spar, smik, sjur, skud, suva) against sacCer3_dev coordinates
-    # Note: ONLY non-test species bases are read in Stage 0! scer bases are NOT read for outcomes!
     species = ("spar", "smik", "sjur", "skud", "suva")
     aln: dict[str, dict[str, np.ndarray]] = {}
+    ins: dict[str, dict[str, np.ndarray]] = {}
     aln_stats = {}
-    tot_len = int(sum(s.size for s in ref_seqs.values()))
     for sp in species:
-        aln[sp] = _align_species_to_dev_ref(ref_gz, y_dir / f"{sp}.genomic.fna.gz", ref_seqs, preset="asm20")
-        n_cov = int(sum(np.sum(aln[sp][c] < 4) for c in og.YEAST_DEV_CHROMS))
-        aln_stats[sp] = {"aligned_1to1_bp": n_cov, "frac_of_dev_bp": round(n_cov / max(tot_len, 1), 4)}
-        print(f"  aligned {sp}: {n_cov:,} / {tot_len:,} bp ({100*n_cov/tot_len:.1f}%)", flush=True)
+        aln[sp], ins[sp], st = _align_species_to_dev_ref(ref_gz, y_dir / f"{sp}.genomic.fna.gz", ref_seqs)
+        st["frac_of_dev_bp"] = round(st["aligned_1to1_bp_after_block_filter"] / max(tot_len, 1), 4)
+        aln_stats[sp] = st
+        print(
+            f"  aligned {sp}: {st['aligned_1to1_bp_after_block_filter']:,} bp ({100*st['frac_of_dev_bp']:.1f}%); "
+            f"removed off-block={st['off_block_paralogue_bp_removed']:,} bp ({st['n_off_block_contigs_removed']} contigs)",
+            flush=True,
+        )
 
-    # Build ancestral 00 consensus strictly from outgroups {smik, sjur, skud, suva}
-    # Require >=3/4 agreement (or >=2/2 including suva outgroup for unambiguous root),
-    # completely BLIND to scer!
-    sym_k = om.build_symmetric_window_kernel(half_width=73, freq_inv_bp=om.ORIGIN_F0_INV_BP)
-    hw = 73
-    offs = np.arange(-hw, hw + 1, dtype=np.float64)
-    u = (offs + hw) / float(2 * hw)
+    sym_k = om.build_symmetric_window_kernel(half_width=HW, freq_inv_bp=om.ORIGIN_F0_INV_BP, taper_mode="outer_cos")
+    offs = np.arange(-HW, HW + 1, dtype=np.float64)
+    u = (offs + HW) / float(2 * HW)
     w_taper = np.sin(np.pi * u) ** 2
+    w_i = float(w_taper[HW])
 
-    comp_counts = Counter()
-    disruptions_total = 0
-    disruptions_intergenic = 0
-    disruptions_promoter = 0
-    disruptions_4d = 0
-    opp_gc_gain = 0
-    opp_gc_loss = 0
-    n_disagree_vs_marginal = 0
-    n_disagree_vs_gc_restore = 0
-    n_disagree_vs_icross = 0
-    n_sets_with_both_signs = 0
-    r_vars_within_set = []
-    qf_samples: dict[str, tuple[list[int], list[float]]] = {c: ([], []) for c in og.YEAST_DEV_CHROMS}
-
-    # Physical map coverage (H4S47C vs H3Q85C strictly separate!)
-    h4_dyads: dict[str, np.ndarray] = {}
-    tmp_h4: dict[str, list[int]] = defaultdict(list)
-    with gzip.open(YEAST_H4S47C_DEV, "rt", encoding="ascii", errors="ignore") as fh:
+    h4_tmp: dict[str, list[int]] = defaultdict(list)
+    with gzip.open(YEAST_H4S47C_LIFTED_DEV, "rt", encoding="ascii") as fh:
         fh.readline()
         for line in fh:
             ch = og.extract_yeast_dev_chrom(line, 0)
             if ch is not None:
-                tmp_h4[ch].append(int(line.split("\t", 2)[1]))
+                h4_tmp[ch].append(int(line.split("\t", 2)[1]))
+    h4_dyads = {c: np.sort(np.asarray(h4_tmp.get(c, []), dtype=np.int64)) for c in og.YEAST_DEV_CHROMS}
+    h3_dyads = _load_h3q85c_discrete_peaks(EXT_DIR / "yeast_h3q85c_gse97290/GSM2561057_Dyads_H3_CC_rep_1.bw", ref_lens)
+
+    comp = Counter()
+    funnel = {f"{mode}_nok{nmin}": Counter() for mode in ("all_site_thin", "4d_only_thin") for nmin in (0, 80, 100, 120)}
+    h4_bp = h3_bp = 0
+    h4_disr_73 = h3_disr_73 = h4_disr_5 = h3_disr_5 = 0
+
+    choice_sets = []
+    corr_mr_list = []
+    corr_mdm_list = []
+    resid_var_frac_list = []
+    n_cand_total = 0
+    n_cand_spar_diff = 0
+    n_sets_both_signs = 0
+    n_sets_pos_m_resid = 0
+    set_sizes = []
+    ctx_support: dict[str, Counter] = defaultdict(Counter)
+    chrom_support: dict[str, Counter] = defaultdict(Counter)
+
+    qf_samples: dict[str, dict[int, float]] = {c: {} for c in og.YEAST_DEV_CHROMS}
+    turn_spar: dict[str, np.ndarray] = {}
+    turn_out: dict[str, np.ndarray] = {}
+
     for c in og.YEAST_DEV_CHROMS:
-        h4_dyads[c] = np.sort(np.asarray(tmp_h4.get(c, []), dtype=np.int64))
-
-    h3_bw = pyBigWig.open(str(EXT_DIR / "yeast_h3q85c_gse97290" / "GSM2561057_Dyads_H3_CC_rep_1.bw"))
-    h3_chrom_set = set(h3_bw.chroms().keys())
-    cov_h4_disr = 0
-    cov_h3_disr = 0
-    cov_h4_bp = 0
-    cov_h3_bp = 0
-
-    for c in og.YEAST_DEV_CHROMS:
-        L = ref_seqs[c].size
-        a_sp = aln["spar"][c]
-        a_mk = aln["smik"][c]
-        a_jr = aln["sjur"][c]
-        a_kd = aln["skud"][c]
-        a_uv = aln["suva"][c]
-
-        # Valid 5-species column (all non-test species aligned 1-to-1)
+        L = ref_lens[c]
+        a_sp, a_mk, a_jr, a_kd, a_uv = (aln[sp][c] for sp in species)
         all_ok = (a_sp < 4) & (a_mk < 4) & (a_jr < 4) & (a_kd < 4) & (a_uv < 4)
-        # Outgroup ancestral state (unanimous across smik, sjur, skud, suva -> conservative high-conf ancestor!)
+        any_ins = ins["spar"][c] | ins["smik"][c] | ins["sjur"][c] | ins["skud"][c] | ins["suva"][c]
+
+        win_ok_pre_ins = _whole_window_mask(all_ok, HW)
+        win_ok = win_ok_pre_ins & _whole_window_mask(~any_ins, HW)
+
         anc = np.full(L, 4, dtype=np.uint8)
         unanimous = all_ok & (a_mk == a_jr) & (a_mk == a_kd) & (a_mk == a_uv)
         anc[unanimous] = a_mk[unanimous]
 
-        # Whole-window 147 bp gap-free ancestral coverage (all 5 non-test species aligned in [p-73..p+73])
-        cs_ok = np.concatenate([[0], np.cumsum(all_ok, dtype=np.int32)])
-        p_idx = np.arange(hw, L - hw, dtype=np.int64)
-        win_ok = np.zeros(L, dtype=bool)
-        win_ok[p_idx] = (cs_ok[p_idx + hw + 1] - cs_ok[p_idx - hw]) == (2 * hw + 1)
+        ts = np.full(L, np.nan, dtype=np.float64)
+        ts[unanimous] = (a_sp[unanimous] != anc[unanimous]).astype(np.float64)
+        turn_spar[c] = ts
+        to = np.full(L, np.nan, dtype=np.float64)
+        to[all_ok] = ((a_mk[all_ok] != a_jr[all_ok]) | (a_kd[all_ok] != a_uv[all_ok])).astype(np.float64)
+        turn_out[c] = to
 
-        # Compartment counts on valid 147 bp windows
-        cds_c, prom_c, d4_c = is_cds[c], is_prom[c], is_4d[c]
-        comp_counts["win147_total"] += int(np.sum(win_ok))
-        comp_counts["win147_intergenic_nonprom"] += int(np.sum(win_ok & (~cds_c) & (~prom_c)))
-        comp_counts["win147_promoter_500bp"] += int(np.sum(win_ok & (~cds_c) & prom_c))
-        comp_counts["win147_4d_syn"] += int(np.sum(win_ok & d4_c))
+        d4_anc, pos_to_gene = _compute_anc_4d_mask(anc, codons_by_chrom[c])
+        cds_c, prom_c = is_cds[c], is_prom[c]
+        nc_c = ~cds_c
 
-        # Physical map coverage (strictly separate H4S47C vs H3Q85C)
-        dy_h4 = h4_dyads[c]
-        if dy_h4.size > 0:
-            pos_w = np.nonzero(win_ok)[0]
-            lo_h = np.searchsorted(dy_h4, pos_w - hw, side="left")
-            hi_h = np.searchsorted(dy_h4, pos_w + hw, side="right")
-            cov_h4_bp += int(np.sum(hi_h > lo_h))
-        h3_arr = np.zeros(L, dtype=bool)
-        if c in h3_chrom_set:
-            vals = np.nan_to_num(np.asarray(h3_bw.values(c, 0, min(L, h3_bw.chroms()[c])), dtype=np.float64), nan=0.0)
-            pos_vals = vals[vals > 0.0]
-            thr = float(np.quantile(pos_vals, 0.75)) if pos_vals.size > 0 else 0.0
-            h3_arr[: vals.size] = vals >= thr
-            cov_h3_bp += int(np.sum(win_ok & h3_arr))
+        comp["win147_pre_insertion_filter"] += int(np.sum(win_ok_pre_ins))
+        comp["win147_with_hidden_insertion_dropped"] += int(np.sum(win_ok_pre_ins & ~win_ok))
+        comp["win147_post_insertion_filter"] += int(np.sum(win_ok))
+        comp["focal_intergenic_nonprom"] += int(np.sum(win_ok & nc_c & ~prom_c))
+        comp["focal_promoter_500bp"] += int(np.sum(win_ok & nc_c & prom_c))
+        comp["whole_window_intergenic_nonprom"] += int(np.sum(win_ok & _whole_window_mask(nc_c & ~prom_c, HW)))
+        comp["whole_window_non_cds"] += int(np.sum(win_ok & _whole_window_mask(nc_c, HW)))
+        comp["anc_4d_syn_windows"] += int(np.sum(win_ok & d4_anc))
 
-        # Sample ancestral Q_f every 250 bp for spatial ACF
-        for p in range(hw, L - hw, 250):
+        pos_w = np.nonzero(win_ok)[0]
+        for arr_d, is_h4 in ((h4_dyads[c], True), (h3_dyads[c], False)):
+            if arr_d.size > 0 and pos_w.size > 0:
+                cnt_hit = int(np.sum(np.searchsorted(arr_d, pos_w + HW, side="right") > np.searchsorted(arr_d, pos_w - HW, side="left")))
+                if is_h4:
+                    h4_bp += cnt_hit
+                else:
+                    h3_bp += cnt_hit
+
+        for p in range(HW, L - HW, 250):
             if win_ok[p]:
-                qf_samples[c][0].append(p)
-                qf_samples[c][1].append(om.sequence_q_f(anc[p - hw : p + hw + 1]))
+                qf_samples[c][p] = om.sequence_q_f(anc[p - HW : p + HW + 1], taper_mode="outer_cos")
 
-        # Identify proxy early internal-branch disruptions strictly using spar != anc (BLIND to scer!)
-        # Note: in Stage 2 we intersect with scer==spar at index i only (never reading j!=i).
-        early_idx = np.nonzero(win_ok & unanimous & (a_sp != anc))[0]
-        # Thin disruptions at 200 bp to count independent ancestral events
+        early_all = np.nonzero(win_ok & unanimous & (a_sp != anc))[0]
+        for mode in ("all_site_thin", "4d_only_thin"):
+            for nmin in (0, 80, 100, 120):
+                last_p = -9999
+                fc = funnel[f"{mode}_nok{nmin}"]
+                for i in early_all.tolist():
+                    if mode == "4d_only_thin" and not d4_anc[i]:
+                        continue
+                    if i - last_p < 200:
+                        continue
+                    dx_i = float(om.BASE_X_GC[a_sp[i]] - om.BASE_X_GC[anc[i]])
+                    if dx_i == 0.0:
+                        continue
+                    d_i = om.exact_single_sub_delta_q(anc, i, int(a_sp[i]), sym_k, half_width=HW, z_norm=1.0)
+                    if d_i >= 0.0:
+                        continue
+                    win_i = anc[i - HW : i + HW + 1]
+                    n_ok = int(np.sum(win_i < 4)) - 1
+                    if n_ok < nmin:
+                        continue
+                    last_p = i
+                    fc["kept"] += 1
+                    if d4_anc[i]:
+                        fc["kept_4d"] += 1
+                    if (not cds_c[i]) and (not prom_c[i]):
+                        fc["kept_intergenic_nonprom"] += 1
+
         last_p = -9999
-        for i in early_idx.tolist():
+        for i in early_all.tolist():
+            if not d4_anc[i]:
+                continue
             if i - last_p < 200:
                 continue
             dx_i = float(om.BASE_X_GC[a_sp[i]] - om.BASE_X_GC[anc[i]])
             if dx_i == 0.0:
-                continue  # GC-changing disruptions for primary Q_f / R_ij check
-            # Compute D_i using ancestral 00 window (BLIND to scer!)
-            d_i = om.exact_single_sub_delta_q(anc, i, int(a_sp[i]), sym_k, half_width=hw, z_norm=1.0)
+                continue
+            d_i = om.exact_single_sub_delta_q(anc, i, int(a_sp[i]), sym_k, half_width=HW, z_norm=1.0)
             if d_i >= 0.0:
-                continue  # strictly disruptive (D_i < 0)
-            # Check non-zero ancestral flanking register confidence
-            a_bg, n_ok = om.masked_ancestral_register(anc, i, (i,), half_width=hw)
-            if n_ok < 120:
+                continue
+            win_i = anc[i - HW : i + HW + 1]
+            n_ok = int(np.sum(win_i < 4)) - 1
+            if n_ok < FROZEN_NOK_MIN:
                 continue
             last_p = i
-            disruptions_total += 1
-            if (not cds_c[i]) and (not prom_c[i]):
-                disruptions_intergenic += 1
-            elif (not cds_c[i]) and prom_c[i]:
-                disruptions_promoter += 1
-            elif d4_c[i]:
-                disruptions_4d += 1
-            if dy_h4.size > 0 and np.searchsorted(dy_h4, i + hw, side="right") > np.searchsorted(dy_h4, i - hw, side="left"):
-                cov_h4_disr += 1
-            if h3_arr[i]:
-                cov_h3_disr += 1
 
-            # Enumerate ALL callable second-step opportunities (j, b_j) within ±73 bp (lag >= 6 bp)
-            # Strictly using fixed ancestral window anc[i-hw : i+hw+1] (zero scer outcomes read!)
-            anc_win_i = anc[i - hw : i + hw + 1]
-            best_r = (-1e18, None)
-            best_marg = (-1e18, None)
-            best_gc = (-1e18, -1e18, None)
-            best_ic = (-1e18, None)
-            r_list = []
+            for arr_d, is_h4 in ((h4_dyads[c], True), (h3_dyads[c], False)):
+                if arr_d.size > 0:
+                    if np.searchsorted(arr_d, i + HW, side="right") > np.searchsorted(arr_d, i - HW, side="left"):
+                        if is_h4:
+                            h4_disr_73 += 1
+                        else:
+                            h3_disr_73 += 1
+                    if np.searchsorted(arr_d, i + 5, side="right") > np.searchsorted(arr_d, i - 5, side="left"):
+                        if is_h4:
+                            h4_disr_5 += 1
+                        else:
+                            h3_disr_5 += 1
+
+            c_m, c_r, c_ic, c_dm, c_sin, c_cos, c_gc, c_lag, c_alts = [], [], [], [], [], [], [], [], []
             has_gain = has_loss = False
-            w_i = float(w_taper[hw])
-            for lag in range(-hw, hw + 1):
+            for lag in range(-HW, HW + 1):
                 if abs(lag) < 6:
                     continue
                 j = i + lag
-                ab = int(anc[j])
-                if ab >= 4:
+                if not d4_anc[j]:
                     continue
-                w_j = float(w_taper[hw + lag])
+                n_cand_total += 1
+                if a_sp[j] != anc[j]:
+                    n_cand_spar_diff += 1
+                    continue
+                ab = int(anc[j])
+                a_bg_ij, n_bg = om.masked_ancestral_register(anc, i, (i, j), half_width=HW)
+                if n_bg < 80:
+                    continue
+                wj = float(w_taper[HW + lag])
+                xi10 = float(om.BASE_X_GC[a_sp[i]])
                 for alt in (0, 1, 2, 3):
                     if alt == ab:
                         continue
                     dx_j = float(om.BASE_X_GC[alt] - om.BASE_X_GC[ab])
-                    if dx_j > 0:
-                        opp_gc_gain += 1
-                        has_gain = True
-                    elif dx_j < 0:
-                        opp_gc_loss += 1
-                        has_loss = True
-                    else:
+                    if dx_j == 0.0:
                         continue
-                    scores = om.harmonic_restoration_r_ij(dx_i, dx_j, lag, w_i, w_j, a_bg_00=a_bg)
-                    rv = scores["r_ij_ancestral_target"]
-                    ic = scores["i_ij_pair_crossterm"]
-                    dm = om.exact_single_sub_delta_q(anc_win_i, hw + lag, alt, sym_k, half_width=hw, z_norm=1.0)
-                    gc_sc = 1.0 if (dx_j * dx_i < 0) else 0.0
-                    key = (j, alt)
-                    r_list.append(rv)
-                    if rv > best_r[0]:
-                        best_r = (rv, key)
-                    if dm > best_marg[0]:
-                        best_marg = (dm, key)
-                    if (gc_sc, dm) > (best_gc[0], best_gc[1]):
-                        best_gc = (gc_sc, dm, key)
-                    if ic > best_ic[0]:
-                        best_ic = (ic, key)
-            if has_gain and has_loss:
-                n_sets_with_both_signs += 1
-            if best_r[1] != best_marg[1]:
-                n_disagree_vs_marginal += 1
-            if best_r[1] != best_gc[2]:
-                n_disagree_vs_gc_restore += 1
-            if best_r[1] != best_ic[1]:
-                n_disagree_vs_icross += 1
-            if r_list:
-                r_vars_within_set.append(float(np.var(r_list)))
-
-    h3_bw.close()
-
-    # Spatial ACF of Q_f across lags 250..50000 bp
-    acf_lags = (250, 500, 1000, 2000, 5000, 10000, 25000, 50000)
-    acf_out = {}
-    all_v = np.concatenate([np.asarray(v[1]) for v in qf_samples.values() if v[1]])
-    mu_q, sd_q = float(all_v.mean()), max(float(all_v.std()), 1e-12)
-    for lag in acf_lags:
-        prods = []
-        for c, (ps, vs) in qf_samples.items():
-            if len(ps) < 2:
+                    if dx_j > 0:
+                        has_gain = True
+                    else:
+                        has_loss = True
+                    m_val = om.masked_register_restoration_m_ij(dx_j, lag, wj, a_bg_ij)["m_ij"]
+                    r_sc = om.harmonic_restoration_r_ij(dx_i, dx_j, lag, w_i, wj, a_bg_00=a_bg_ij)
+                    dm_val = om.exact_single_sub_delta_q(win_i, HW + lag, alt, sym_k, half_width=HW, z_norm=1.0)
+                    th = 2.0 * math.pi * om.ORIGIN_F0_INV_BP * float(lag)
+                    c_m.append(m_val)
+                    c_r.append(r_sc["r_ij_ancestral_target"])
+                    c_ic.append(r_sc["i_ij_pair_crossterm"])
+                    c_dm.append(dm_val)
+                    c_sin.append(dx_i * dx_j * math.sin(th))
+                    c_cos.append(xi10 * dx_j * math.cos(th))
+                    c_gc.append(1.0 if dx_j > 0 else 0.0)
+                    c_lag.append(float(abs(lag)))
+                    c_alts.append(lag)
+            n_opps = len(c_m)
+            if n_opps < 4:
                 continue
-            pm = {p: (v - mu_q) / sd_q for p, v in zip(ps, vs)}
+            M = np.asarray(c_m, dtype=np.float64)
+            R = np.asarray(c_r, dtype=np.float64)
+            DM = np.asarray(c_dm, dtype=np.float64)
+            set_sizes.append(n_opps // 2)
+            if has_gain and has_loss:
+                n_sets_both_signs += 1
+            if np.std(M) > 1e-10 and np.std(R) > 1e-10:
+                corr_mr_list.append(float(np.corrcoef(M, R)[0, 1]))
+            if np.std(M) > 1e-10 and np.std(DM) > 1e-10:
+                corr_mdm_list.append(float(np.corrcoef(M, DM)[0, 1]))
+            Xn = np.column_stack([
+                np.ones(n_opps), R, np.asarray(c_ic), np.asarray(c_sin), np.asarray(c_cos),
+                np.asarray(c_lag), np.asarray(c_lag) ** 2, np.asarray(c_gc),
+            ])
+            coef, *_ = np.linalg.lstsq(Xn, M, rcond=None)
+            m_res = M - Xn @ coef
+            tot_v = float(np.var(M))
+            res_v = float(np.var(m_res))
+            rvf = (res_v / tot_v) if tot_v > 1e-12 else 0.0
+            resid_var_frac_list.append(rvf)
+            if rvf > 0.05:
+                n_sets_pos_m_resid += 1
+            chrom_support[c]["sets"] += 1
+            chrom_support[c]["both_gc_signs"] += int(has_gain and has_loss)
+            chrom_support[c]["pos_m_resid"] += int(rvf > 0.05)
+            ctx_i = BASE_CH[int(anc[i - 1])] + BASE_CH[int(anc[i])] + BASE_CH[int(anc[i + 1])]
+            ctx_support[ctx_i]["sets"] += 1
+            ctx_support[ctx_i]["both_gc_signs"] += int(has_gain and has_loss)
+            choice_sets.append({
+                "chrom": c,
+                "gene": pos_to_gene.get(i, f"{c}_{i}"),
+                "lags": np.asarray(c_alts, dtype=np.int64),
+                "M": M,
+                "R": R,
+                "cos_gc": np.cos(2.0 * math.pi * om.ORIGIN_F0_INV_BP * np.asarray(c_alts)) * np.asarray(c_gc),
+                "sin_gc": np.sin(2.0 * math.pi * om.ORIGIN_F0_INV_BP * np.asarray(c_alts)) * np.asarray(c_gc),
+                "gc": np.asarray(c_gc, dtype=np.float64),
+            })
+
+    acf_lags_qf = (250, 500, 1000, 2000, 5000, 10000, 25000, 50000)
+    all_qv = np.array([v for d in qf_samples.values() for v in d.values()], dtype=np.float64)
+    mu_q, sd_q = float(all_qv.mean()), max(float(all_qv.std()), 1e-12)
+    acf_qf = {}
+    for lag in acf_lags_qf:
+        prods = []
+        for c, pm in qf_samples.items():
             for p, v in pm.items():
                 if (p + lag) in pm:
-                    prods.append(v * pm[p + lag])
-        acf_out[str(lag)] = {"n_pairs": len(prods), "r": round(float(np.mean(prods)), 4) if len(prods) >= 20 else None}
+                    prods.append(((v - mu_q) / sd_q) * ((pm[p + lag] - mu_q) / sd_q))
+        n_p = len(prods)
+        acf_qf[str(lag)] = {
+            "n_pairs": n_p,
+            "r": round(float(np.mean(prods)), 4) if n_p >= 20 else None,
+            "se_approx": round(1.0 / math.sqrt(max(n_p, 1)), 4) if n_p >= 20 else None,
+        }
 
-    # Empirical MDE_80% on beta_restore (per unit SD of R_ij) at split-alpha=0.025 (two-sided Z=2.2414 + Z_80=0.8416 = 3.083)
-    # In a conditional logit with 1 realized event per set, Fisher info per set ≈ Var(R_ij | set) * beta_var
-    mean_var_r = float(np.mean(r_vars_within_set)) if r_vars_within_set else 0.0
-    sd_r = math.sqrt(max(mean_var_r, 1e-12))
-    # Assume ~15-35% of proxy stem events share a scer+spar disruption and realize a later substitution on scer branch
-    # Report exact MDE across realized-pair counts N_realized in {200, 500, 1000, 2500}
-    mde_by_n = {
-        str(n_r): round(3.083 / math.sqrt(max(float(n_r), 1.0)), 4)
-        for n_r in (200, 500, 1000, 2500)
-    }
+    acf_lags_turn = (40, 80, 120, 200, 250, 500, 1000, 2000, 5000, 10000)
+    def _calc_arr_acf(arr_map: dict[str, np.ndarray], max_pts_per_c: int = 120000) -> dict:
+        vs = [a[np.isfinite(a)] for a in arr_map.values()]
+        cat = np.concatenate(vs)
+        mu, sd = float(cat.mean()), max(float(cat.std()), 1e-12)
+        res = {}
+        for lg in acf_lags_turn:
+            num = 0.0
+            den = 0
+            for c, a in arr_map.items():
+                x = a[:max_pts_per_c]
+                u_l, u_r = x[:-lg], x[lg:]
+                ok = np.isfinite(u_l) & np.isfinite(u_r)
+                if np.any(ok):
+                    num += float(np.sum(((u_l[ok] - mu) / sd) * ((u_r[ok] - mu) / sd)))
+                    den += int(np.sum(ok))
+            res[str(lg)] = {
+                "n_pairs": den,
+                "r": round(num / max(den, 1), 4) if den >= 50 else None,
+                "se_approx": round(1.0 / math.sqrt(max(den, 1)), 4) if den >= 50 else None,
+            }
+        return res
+
+    acf_turn_spar = _calc_arr_acf(turn_spar)
+    acf_turn_out = _calc_arr_acf(turn_out)
+
+    rng = np.random.default_rng(1027)
+    print(f"  Running Monte Carlo 4D clogit power sim on {len(choice_sets):,} frozen sets...", flush=True)
+    m_all = np.concatenate([s["M"] for s in choice_sets])
+    m_sd = float(np.std(m_all))
+    sim_power = {}
+    X_pool = [np.column_stack([s["M"] / max(m_sd, 1e-9), s["R"], s["cos_gc"], s["sin_gc"], s["gc"]]) for s in choice_sets]
+    n_avail = len(X_pool)
+    for n_real in (200, 500, 1000, 2000):
+        sim_power[str(n_real)] = {}
+        for beta_true in (0.10, 0.20, 0.30, 0.40):
+            hits = 0
+            n_reps = 40
+            for _ in range(n_reps):
+                idxs = rng.choice(n_avail, size=min(n_real, n_avail), replace=(n_real > n_avail))
+                Xs = [X_pool[k] for k in idxs]
+                ch = np.zeros(len(Xs), dtype=np.int64)
+                for si, X in enumerate(Xs):
+                    eta = beta_true * X[:, 0] + 0.05 * X[:, 1]
+                    eta -= float(np.max(eta))
+                    p = np.exp(eta)
+                    p /= p.sum()
+                    ch[si] = int(rng.choice(X.shape[0], p=p))
+                b_hat, se_hat = _fit_clogit(Xs, ch)
+                z = b_hat[0] / se_hat[0]
+                if abs(z) >= 2.2414 and b_hat[0] > 0:
+                    hits += 1
+            sim_power[str(n_real)][f"beta_{beta_true:.2f}_per_sdM"] = round(hits / float(n_reps), 3)
+
+    print("  Running 3-bp codon-spacing separability scan (Steer 100(iv))...", flush=True)
+    on_freqs = np.linspace(1.0 / 10.6, 1.0 / 10.0, 13)
+    side_lo = np.linspace(1.0 / 9.0, 1.0 / 7.5, 25)
+    side_hi = np.linspace(1.0 / 13.5, 1.0 / 11.5, 25)
+    grid_freqs = np.concatenate([side_lo, on_freqs, side_hi])
+    sub_n = min(1500, n_avail)
+    sub_idxs = rng.choice(n_avail, size=sub_n, replace=False)
+    ch_sep = np.zeros(sub_n, dtype=np.int64)
+    for si, k in enumerate(sub_idxs.tolist()):
+        s = choice_sets[k]
+        eta = 0.50 * (s["M"] / max(m_sd, 1e-9)) + 0.05 * s["R"]
+        eta -= float(np.max(eta))
+        p = np.exp(eta)
+        p /= p.sum()
+        ch_sep[si] = int(rng.choice(s["M"].size, p=p))
+    lag_refs = [int(choice_sets[k]["lags"][int(np.argmax(choice_sets[k]["M"]))]) for k in sub_idxs.tolist()]
+    def _scan_z2(f_inv: float) -> float:
+        num = var_sum = 0.0
+        for si, k in enumerate(sub_idxs.tolist()):
+            s = choice_sets[k]
+            lr = lag_refs[si]
+            u_v = np.cos(2.0 * math.pi * f_inv * (s["lags"] - lr))
+            mu = float(np.mean(u_v))
+            c = int(ch_sep[si])
+            num += float(u_v[c] - mu)
+            var_sum += float(np.mean((u_v - mu) ** 2))
+        return (num ** 2) / max(var_sum, 1e-9)
+
+    grid_z2 = np.array([_scan_z2(float(f)) for f in grid_freqs], dtype=np.float64)
+    on_max = float(np.max(grid_z2[25:38]))
+    side_max = float(np.max(np.concatenate([grid_z2[:25], grid_z2[38:]])))
+    r_nb_sep = on_max / max(side_max, 1e-9)
+    z2_3bp = _scan_z2(1.0 / 3.0)
+    z2_10p3 = _scan_z2(om.ORIGIN_F0_INV_BP)
 
     return {
-        "outcome_blind_verified": "scer sequence withheld during ancestral 00, disruption D_i, and opportunity R_ij enumeration",
+        "outcome_blind_verified": "scer used ONLY as alignment reference frame; zero scer bases compared against anc/relatives; 4D status from unanimous outgroup anc.",
         "dev_chroms": list(og.YEAST_DEV_CHROMS),
         "dev_total_bp": tot_len,
         "species_alignment_to_saccer3_dev": aln_stats,
-        "compartment_counts": dict(comp_counts),
-        "physical_map_coverage_strictly_separate": {
-            "H4S47C_GSE36063_win147_bp": cov_h4_bp,
-            "H4S47C_GSE36063_disruptions_hit": cov_h4_disr,
-            "H3Q85C_GSE97290_win147_bp": cov_h3_bp,
-            "H3Q85C_GSE97290_disruptions_hit": cov_h3_disr,
+        "compartment_counts": dict(comp),
+        "filtering_funnel": {k: dict(v) for k, v in funnel.items()},
+        "frozen_primary_arm": {
+            "arm": "4D_synonymous_anc_defined",
+            "focal_intergenic_arm_status": "REJECTED (126 whole-window intergenic; 341 focal-only yielded 0 disruptions)",
+            "frozen_nok_min": FROZEN_NOK_MIN,
+            "n_sets_frozen": len(choice_sets),
+            "median_4d_sites_per_set": float(np.median(set_sizes)) if set_sizes else 0.0,
+            "iqr_4d_sites_per_set": [float(q) for q in np.quantile(set_sizes, [0.25, 0.75])] if set_sizes else [0.0, 0.0],
+            "sets_with_both_gc_signs": n_sets_both_signs,
+            "sets_with_m_ij_resid_var_gt_5pct": n_sets_pos_m_resid,
+            "x10_resolution_4d_candidates_total": n_cand_total,
+            "x10_resolution_spar_diff_excluded": n_cand_spar_diff,
+            "x10_frac_spar_diff": round(n_cand_spar_diff / max(n_cand_total, 1), 4),
+            "disruption_label": "upper_bound_internal_branch_candidates (mixes stem + private spar changes)",
         },
-        "proxy_early_gc_disruptions_thinned_200bp": {
-            "total": disruptions_total,
-            "intergenic_nonprom": disruptions_intergenic,
-            "promoter_500bp": disruptions_promoter,
-            "fourfold_synonymous": disruptions_4d,
-            "sets_with_both_gc_signs": n_sets_with_both_signs,
-            "callable_gc_gain_opps": opp_gc_gain,
-            "callable_gc_loss_opps": opp_gc_loss,
+        "physical_map_coverage_unified_def": {
+            "hit_def": "discrete dyad centers; H4S47C lifted sacCer3 (Steer 103) vs H3Q85C rep1 local peaks (Steer 107(v))",
+            "H4S47C_lifted_win147_bp_73": h4_bp,
+            "H4S47C_lifted_4d_disruptions_73": h4_disr_73,
+            "H4S47C_lifted_4d_disruptions_5": h4_disr_5,
+            "H3Q85C_peaks_win147_bp_73": h3_bp,
+            "H3Q85C_peaks_4d_disruptions_73": h3_disr_73,
+            "H3Q85C_peaks_4d_disruptions_5": h3_disr_5,
+            "n_h4_lifted_dyads": int(sum(v.size for v in h4_dyads.values())),
+            "n_h3_peak_dyads": int(sum(v.size for v in h3_dyads.values())),
         },
-        "model_disagreement_counts": {
-            "R_ij_vs_standalone_marginal_Q": n_disagree_vs_marginal,
-            "R_ij_vs_bulk_GC_restoration": n_disagree_vs_gc_restore,
-            "R_ij_vs_pair_crossterm_I_ij": n_disagree_vs_icross,
-            "frac_disagree_vs_icross": round(n_disagree_vs_icross / max(disruptions_total, 1), 4),
-            "frac_disagree_vs_marginal": round(n_disagree_vs_marginal / max(disruptions_total, 1), 4),
+        "m_ij_separability_and_common_support_steer101_102": {
+            "median_corr_M_vs_R": round(float(np.median(corr_mr_list)), 4) if corr_mr_list else None,
+            "iqr_corr_M_vs_R": [round(float(q), 4) for q in np.quantile(corr_mr_list, [0.25, 0.75])] if corr_mr_list else None,
+            "median_corr_M_vs_d_marginal": round(float(np.median(corr_mdm_list)), 4) if corr_mdm_list else None,
+            "median_resid_var_frac_M_after_nuisance": round(float(np.median(resid_var_frac_list)), 4) if resid_var_frac_list else None,
+            "iqr_resid_var_frac_M": [round(float(q), 4) for q in np.quantile(resid_var_frac_list, [0.25, 0.75])] if resid_var_frac_list else None,
+            "by_chrom": {k: dict(v) for k, v in sorted(chrom_support.items())},
+            "top_anc_3mer_contexts": {k: dict(v) for k, v in sorted(ctx_support.items(), key=lambda x: -x[1]["sets"])[:12]},
         },
-        "spatial_acf_qf": acf_out,
-        "empirical_power_beta_restore_per_sd_R": {
-            "alpha_two_sided": 0.025,
-            "power": 0.80,
-            "within_set_sd_R": round(sd_r, 6),
-            "mde_log_odds_per_sd_by_realized_pairs": mde_by_n,
-            "note": "Exact realized pair count on scer terminal branch remains blinded until Stage 2 (AUDIT 1b).",
+        "mc_clogit_power_sim_alpha0p025": sim_power,
+        "codon_3bp_separability_sim_steer100iv": {
+            "n_sets_sim": sub_n,
+            "beta_M_injected_per_sd": 0.50,
+            "z2_at_10p3bp": round(z2_10p3, 2),
+            "z2_at_3p0bp_codon": round(z2_3bp, 2),
+            "on_band_max_z2": round(on_max, 2),
+            "sideband_max_z2": round(side_max, 2),
+            "R_nb_separability": round(r_nb_sep, 2),
+            "grid_freqs": [round(float(f), 6) for f in grid_freqs],
+            "grid_z2": [round(float(z), 3) for z in grid_z2],
         },
+        "spatial_acf_qf": acf_qf,
+        "spatial_acf_turnover_spar": acf_turn_spar,
+        "spatial_acf_turnover_outgroups": acf_turn_out,
+        "set_sizes_sample": set_sizes,
     }
 
 
-def _parse_gff_genes_with_compartments(gff_gz: Path) -> dict[str, dict]:
-    """Parse longest-span protein-coding gene intervals + introns/CDS from GFF3."""
+def _parse_gff_genes_with_exons(gff_gz: Path) -> dict[str, dict]:
+    """Parse protein-coding gene spans WITH separate `CDS` and `exon` intervals (Steer 105)."""
     genes: dict[str, dict] = {}
     cds_by_gene: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    mrna_to_gene: dict[str, str] = {}
+    exon_by_gene: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    tx_to_gene: dict[str, str] = {}
     with gzip.open(gff_gz, "rt", encoding="ascii", errors="ignore") as fh:
         for line in fh:
             if not line or line[0] == "#":
@@ -516,22 +765,28 @@ def _parse_gff_genes_with_compartments(gff_gz: Path) -> dict[str, dict]:
                     genes[gid] = {
                         "chrom": ch, "start": st, "end": en, "strand": strd,
                         "name": m_nm.group(1) if m_nm else gid,
-                        "len": en - st, "cds_intervals": [],
+                        "len": en - st, "cds_intervals": [], "exon_intervals": [],
                     }
-            elif ftype == "mRNA":
+            elif ftype in ("mRNA", "transcript", "lnc_RNA", "ncRNA"):
                 m_id = re.search(r"ID=([^;\s]+)", attr)
                 m_pa = re.search(r"Parent=([^;\s]+)", attr)
                 if m_id and m_pa:
-                    mrna_to_gene[m_id.group(1)] = m_pa.group(1)
-            elif ftype == "CDS":
+                    tx_to_gene[m_id.group(1)] = m_pa.group(1).split(",")[0]
+            elif ftype in ("CDS", "exon"):
                 m_pa = re.search(r"Parent=([^;\s]+)", attr)
                 if m_pa:
                     pa = m_pa.group(1).split(",")[0]
-                    gid = mrna_to_gene.get(pa, pa)
-                    cds_by_gene[gid].append((st, en))
+                    gid = tx_to_gene.get(pa, pa)
+                    if ftype == "CDS":
+                        cds_by_gene[gid].append((st, en))
+                    else:
+                        exon_by_gene[gid].append((st, en))
     for gid, ivs in cds_by_gene.items():
         if gid in genes:
             genes[gid]["cds_intervals"] = ivs
+    for gid, ivs in exon_by_gene.items():
+        if gid in genes:
+            genes[gid]["exon_intervals"] = ivs
     return genes
 
 
@@ -550,26 +805,48 @@ def _load_assembly_report_aliases(report_path: Path | None) -> dict[str, str]:
             continue
         aliases[seq_nm] = refseq_acc
         aliases[refseq_acc] = refseq_acc
+        # Also map GenBank accession (col 4) just in case
+        if len(cs) > 4 and cs[4].strip() not in ("na", ""):
+            aliases[cs[4].strip()] = refseq_acc
         if seq_nm.startswith("ARALY"):
             aliases[seq_nm[5:]] = refseq_acc
-        if re.fullmatch(r"A\d{2}", seq_nm):
+        if re.fullmatch(r"[AC]\d{1,2}", seq_nm):
             aliases[str(int(seq_nm[1:]))] = refseq_acc
             aliases[seq_nm] = refseq_acc
+            aliases[seq_nm[0] + str(int(seq_nm[1:]))] = refseq_acc
     return aliases
 
 
-def _summarize_allc_gene_body_mcg(
+def _binom_pval_one_sided_gt(mc: int, tot: int, p0: float) -> float:
+    if tot <= 0 or mc <= 0:
+        return 1.0
+    if mc / float(tot) <= p0:
+        return 1.0
+    return float(stats.binomtest(mc, tot, p=p0, alternative="greater").pvalue)
+
+
+def _summarize_allc_genomewide(
     allc_gz: Path,
     genes: dict[str, dict],
+    fasta_gz: Path,
     report_path: Path | None = None,
-    fasta_gz: Path | None = None,
+    sample_stride: int = 400,
 ) -> dict:
-    """Compute per-gene `CG` methylation rate strictly as exposure verification (`mCG = sum mc / sum cov`)."""
+    """Genome-wide C/G build check (`>= 99%` on EVERY major contig!) + CG/CHG/CHH binomial gene calls."""
     og.refuse_reserved_path(allc_gz)
+    ref_seqs = _load_fasta_gz(fasta_gz)
+    alias = _load_assembly_report_aliases(report_path)
+    tair_map = {
+        "1": "NC_003070.9", "2": "NC_003071.7", "3": "NC_003074.8", "4": "NC_003075.7", "5": "NC_003076.8",
+        "Chr1": "NC_003070.9", "Chr2": "NC_003071.7", "Chr3": "NC_003074.8", "Chr4": "NC_003075.7", "Chr5": "NC_003076.8",
+    }
+    alias.update({k: v for k, v in tair_map.items() if v in ref_seqs})
+
     by_c: dict[str, tuple[np.ndarray, np.ndarray, list[str]]] = {}
     tmp: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
     for gid, g in genes.items():
-        tmp[g["chrom"]].append((g["start"], g["end"], gid))
+        if g["chrom"] in ref_seqs:
+            tmp[g["chrom"]].append((g["start"], g["end"], gid))
     for ch, lst in tmp.items():
         lst.sort()
         by_c[ch] = (
@@ -578,215 +855,206 @@ def _summarize_allc_gene_body_mcg(
             [x[2] for x in lst],
         )
 
-    alias = _load_assembly_report_aliases(report_path)
-    tair_map = {
-        "1": "NC_003070.9", "2": "NC_003071.7", "3": "NC_003074.8", "4": "NC_003075.7", "5": "NC_003076.8",
-        "Chr1": "NC_003070.9", "Chr2": "NC_003071.7", "Chr3": "NC_003074.8", "Chr4": "NC_003075.7", "Chr5": "NC_003076.8",
-    }
-    alias.update({k: v for k, v in tair_map.items() if v in by_c})
-
-    ref_seqs = _load_fasta_gz(fasta_gz) if (fasta_gz is not None and fasta_gz.is_file()) else None
-    n_build_chk = 0
-    n_build_ok = 0
-
-    mc_map: dict[str, int] = defaultdict(int)
-    cov_map: dict[str, int] = defaultdict(int)
+    b_tot: Counter = Counter()
+    b_ok: Counter = Counter()
+    g_counts: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     sample_c: list[str] = []
-    n_cg_rows = 0
-    n_cg_matched = 0
+    n_rows = 0
+    n_matched = 0
+
     with gzip.open(allc_gz, "rt", encoding="ascii", errors="ignore") as fh:
         for line in fh:
             if not line:
                 continue
+            n_rows += 1
             cols = line.split("\t", 7)
             if len(sample_c) < 3:
                 sample_c.append(cols[0])
-            if len(cols) < 6 or not cols[3].startswith("CG"):
+            if len(cols) < 6:
                 continue
-            n_cg_rows += 1
             ch_raw = cols[0]
-            ch = ch_raw if ch_raw in by_c else alias.get(ch_raw)
-            if ch is None or ch not in by_c:
+            if ch_raw in ("chr", "chrom"):
+                continue
+            ch = ch_raw if ch_raw in ref_seqs else alias.get(ch_raw)
+            if ch is None or ch not in ref_seqs:
                 continue
             pos = int(cols[1]) - 1
-            if ref_seqs is not None and n_build_chk < 500 and ch in ref_seqs and 0 <= pos < len(ref_seqs[ch]):
-                expected_base = "C" if cols[2] == "+" else "G"
-                n_build_chk += 1
-                if ref_seqs[ch][pos] == expected_base:
-                    n_build_ok += 1
-            mc = int(cols[4])
+            if (n_rows % sample_stride) == 0 and 0 <= pos < len(ref_seqs[ch]):
+                exp_b = "C" if cols[2] == "+" else "G"
+                b_tot[ch_raw] += 1
+                if ref_seqs[ch][pos] == exp_b:
+                    b_ok[ch_raw] += 1
+            ctx = cols[3]
+            if ctx.startswith("CG"):
+                off_c = 0
+            elif len(ctx) >= 3 and ctx[2] == "G":
+                off_c = 2
+            else:
+                off_c = 4
             tot = int(cols[5])
-            if tot < 3:
+            if tot < 3 or ch not in by_c:
                 continue
             st_a, en_a, id_l = by_c[ch]
             idx = int(np.searchsorted(st_a, pos, side="right")) - 1
             if idx >= 0 and pos < en_a[idx]:
                 gid = id_l[idx]
-                mc_map[gid] += mc
-                cov_map[gid] += tot
-                n_cg_matched += 1
+                mc = int(cols[4])
+                arr = g_counts[gid]
+                arr[off_c] += mc
+                arr[off_c + 1] += tot
+                n_matched += 1
 
-    rates = []
-    per_gene_mcg = {}
-    for gid, tot in cov_map.items():
-        if tot >= 50:
-            r = mc_map[gid] / float(tot)
-            rates.append(r)
-            per_gene_mcg[gid] = r
+    gw_tot = int(sum(b_tot.values()))
+    gw_ok = int(sum(b_ok.values()))
+    gw_frac = (gw_ok / float(gw_tot)) if gw_tot > 0 else 0.0
+    major_contigs = {}
+    all_major_ge_99 = True
+    for ch_raw, n_c in b_tot.most_common(12):
+        frac = b_ok[ch_raw] / float(max(n_c, 1))
+        major_contigs[ch_raw] = {"sampled": int(n_c), "match_frac": round(frac, 4)}
+        if n_c >= 100 and frac < 0.99:
+            all_major_ge_99 = False
+    verified = (gw_tot >= 500) and (gw_frac >= 0.99) and all_major_ge_99
+
+    p0_cg = p0_chg = p0_chh = 0.005
+    per_gene_cls: dict[str, str] = {}
+    per_gene_mcg: dict[str, float] = {}
+    cls_counts = Counter()
+    rates_cg = []
+    if verified:
+        for gid, (mc_cg, cov_cg, mc_chg, cov_chg, mc_chh, cov_chh) in g_counts.items():
+            if cov_cg < 50:
+                continue
+            r_cg = mc_cg / float(cov_cg)
+            rates_cg.append(r_cg)
+            per_gene_mcg[gid] = r_cg
+            p_cg = _binom_pval_one_sided_gt(mc_cg, cov_cg, p0_cg)
+            p_chg = _binom_pval_one_sided_gt(mc_chg, cov_chg, p0_chg) if cov_chg >= 30 else 1.0
+            p_chh = _binom_pval_one_sided_gt(mc_chh, cov_chh, p0_chh) if cov_chh >= 30 else 1.0
+            if p_chg < 1e-4 or p_chh < 1e-4:
+                c_lbl = "teM"
+            elif p_cg < 1e-4 and r_cg >= 0.05 and p_chg >= 0.01 and p_chh >= 0.01:
+                c_lbl = "gbM"
+            elif p_cg >= 0.01 and r_cg <= 0.01:
+                c_lbl = "UM"
+            else:
+                c_lbl = "intermediate"
+            per_gene_cls[gid] = c_lbl
+            cls_counts[c_lbl] += 1
+
     return {
         "sample_chroms": sample_c[:3],
-        "build_check_C_or_G_match": f"{n_build_ok}/{n_build_chk}" if n_build_chk else "NA",
-        "build_verified_ge_95pct": (n_build_ok / n_build_chk >= 0.95) if n_build_chk >= 100 else False,
-        "n_cg_rows_scanned": n_cg_rows,
-        "n_cg_matched_to_genes": n_cg_matched,
-        "n_genes_cov_ge50": len(rates),
-        "median_gene_mCG": round(float(np.median(rates)), 4) if rates else None,
-        "frac_genes_mCG_ge_0p05": round(float(np.mean(np.array(rates) >= 0.05)), 4) if rates else None,
-        "frac_genes_mCG_ge_0p20": round(float(np.mean(np.array(rates) >= 0.20)), 4) if rates else None,
-        "per_gene_mCG": per_gene_mcg,
+        "genomewide_sampled": gw_tot,
+        "genomewide_match_frac": round(gw_frac, 4),
+        "all_major_contigs_ge_99pct": bool(verified),
+        "major_contigs": major_contigs,
+        "n_rows_scanned": n_rows,
+        "n_cytosines_matched_to_genes": n_matched,
+        "n_genes_cg_cov_ge50": len(rates_cg),
+        "median_gene_mCG": round(float(np.median(rates_cg)), 4) if rates_cg else None,
+        "gene_class_counts": dict(cls_counts),
+        "_per_gene_cls": per_gene_cls,
+        "_per_gene_mcg": per_gene_mcg,
     }
 
 
 def _run_pillar2_brassicaceae_stage0() -> dict:
-    print("[Pillar 2] Brassicaceae DEV exposure & ancestral opportunity audit (NO Conringia!)...", flush=True)
+    print("[Pillar 2] Brassicaceae genome-wide C/G build check + exon-excluded introns + Bewick CHG/CHH filter (Steers 104–105)...", flush=True)
     b_dir = EXT_DIR / "brassicaceae_dev"
     g_dir = b_dir / "gse75071"
 
-    # Parse genes for A. thaliana (ancestral reference!), E. salsugineum (DEV loss exposure check only), B. rapa (sister)
-    atha_genes = _parse_gff_genes_with_compartments(b_dir / "atha.genomic.gff.gz")
-    esal_genes = _parse_gff_genes_with_compartments(b_dir / "esal.genomic.gff.gz")
-    brap_genes = _parse_gff_genes_with_compartments(b_dir / "brap.genomic.gff.gz")
-    alyr_genes = _parse_gff_genes_with_compartments(b_dir / "alyr.genomic.gff.gz")
-    crub_genes = _parse_gff_genes_with_compartments(b_dir / "crub.genomic.gff.gz")
-
-    print(f"  GFF genes: atha={len(atha_genes):,}, esal={len(esal_genes):,}, brap={len(brap_genes):,}, alyr={len(alyr_genes):,}, crub={len(crub_genes):,}", flush=True)
-
-    # Check mCG exposure across all 5 GSE75071 allc files (exposure ONLY — zero substitution outcomes read!)
-    mcg_stats = {}
-    allc_specs = (
-        ("atha", g_dir / "GSM1942117_A_thaliana_allc_total.tsv.gz", atha_genes, None, b_dir / "atha.genomic.fna.gz"),
-        ("esal", g_dir / "GSM1942114_E_salsugineum_shandong_allc_total.tsv.gz", esal_genes, b_dir / "esal.assembly_report.txt", b_dir / "esal.genomic.fna.gz"),
-        ("brap", g_dir / "GSM1942115_B_rapa_allc_total.tsv.gz", brap_genes, b_dir / "brap.assembly_report.txt", b_dir / "brap.genomic.fna.gz"),
-        ("alyr", g_dir / "GSM1942118_A_lyrata_allc_total.tsv.gz", alyr_genes, b_dir / "alyr.assembly_report.txt", b_dir / "alyr.genomic.fna.gz"),
-        ("crub", g_dir / "GSM1942119_C_rubella_allc_total.tsv.gz", crub_genes, b_dir / "crub.assembly_report.txt", b_dir / "crub.genomic.fna.gz"),
+    specs = (
+        ("atha", g_dir / "GSM1942117_A_thaliana_allc_total.tsv.gz", b_dir / "atha.genomic.gff.gz", b_dir / "atha.genomic.fna.gz", None),
+        ("esal", g_dir / "GSM1942114_E_salsugineum_shandong_allc_total.tsv.gz", b_dir / "esal.genomic.gff.gz", b_dir / "esal.genomic.fna.gz", b_dir / "esal.assembly_report.txt"),
+        ("alyr", g_dir / "GSM1942118_A_lyrata_allc_total.tsv.gz", b_dir / "alyr.genomic.gff.gz", b_dir / "alyr.genomic.fna.gz", b_dir / "alyr.assembly_report.txt"),
+        ("bole", g_dir / "GSM1942116_B_oleracea_allc_total.tsv.gz", b_dir / "bole.genomic.gff.gz", b_dir / "bole.genomic.fna.gz", b_dir / "bole.assembly_report.txt"),
+        ("crub", g_dir / "GSM1942119_C_rubella_allc_total.tsv.gz", b_dir / "crub.genomic.gff.gz", b_dir / "crub.genomic.fna.gz", b_dir / "crub.assembly_report.txt"),
+        ("brap", g_dir / "GSM1942115_B_rapa_allc_total.tsv.gz", b_dir / "brap.genomic.gff.gz", b_dir / "brap.genomic.fna.gz", b_dir / "brap.assembly_report.txt"),
     )
-    per_gene_maps = {}
-    for sp, path, gdict, rep_p, fa_p in allc_specs:
-        st = _summarize_allc_gene_body_mcg(path, gdict, report_path=rep_p, fasta_gz=fa_p)
-        per_gene_maps[sp] = st.pop("per_gene_mCG")
-        mcg_stats[sp] = st
-        print(f"  allc {sp}: build={st['build_check_C_or_G_match']} matched={st['n_cg_matched_to_genes']:,}, genes>=50={st['n_genes_cov_ge50']:,}, median_mCG={st['median_gene_mCG']}, frac>=0.05={st['frac_genes_mCG_ge_0p05']}", flush=True)
+    gw_stats = {}
+    gene_cls_all = {}
+    genes_all = {}
+    for sp, allc_p, gff_p, fa_p, rep_p in specs:
+        gd = _parse_gff_genes_with_exons(gff_p)
+        genes_all[sp] = gd
+        st = _summarize_allc_genomewide(allc_p, gd, fa_p, report_path=rep_p, sample_stride=400)
+        gene_cls_all[sp] = st.pop("_per_gene_cls")
+        st.pop("_per_gene_mcg")
+        gw_stats[sp] = st
+        print(
+            f"  {sp}: gw_match={st['genomewide_match_frac']:.4f} (n={st['genomewide_sampled']:,}) "
+            f"VERIFIED={st['all_major_contigs_ge_99pct']} med_mCG={st['median_gene_mCG']} cls={st['gene_class_counts']}",
+            flush=True,
+        )
 
-    # Compute A. thaliana ancestral gbM vs unmethylated compartments (introns vs 4-fold/CDS CpG opportunities)
-    # Blind to E. salsugineum substitutions!
     atha_raw = _load_fasta_gz(b_dir / "atha.genomic.fna.gz")
-    atha_fpkm = {}
-    with gzip.open(g_dir / "GSM1942134_A_thaliana_Col_0_fpkm_rep1.tsv.gz", "rt", encoding="ascii", errors="ignore") as fh:
-        hdr = fh.readline()
-        for line in fh:
-            ps = line.split("\t")
-            if len(ps) >= 2:
-                try:
-                    atha_fpkm[ps[0].strip()] = float(ps[1])
-                except ValueError:
-                    pass
-
-    am = per_gene_maps["atha"]
-    gbm_genes, um_genes = [], []
-    cpg_cds_gbm = cpg_intron_gbm = cpg_cds_um = cpg_intron_um = 0
+    atha_genes = genes_all["atha"]
+    atha_cls = gene_cls_all["atha"]
+    cpg_breakdown = {c: Counter() for c in ("gbM", "UM", "teM", "all_coding")}
+    lens_by_cls: dict[str, list[int]] = defaultdict(list)
     for gid, g in atha_genes.items():
-        if g["chrom"] not in atha_raw or gid not in am:
-            continue
-        r = am[gid]
-        if r >= 0.05:
-            cls = "gbM"
-        elif r <= 0.01:
-            cls = "UM"
-        else:
+        if g["chrom"] not in atha_raw or not g["cds_intervals"]:
             continue
         seq_g = atha_raw[g["chrom"]][g["start"] : g["end"]]
         if len(seq_g) < 300:
             continue
-        gc_f = (seq_g.count("G") + seq_g.count("C")) / float(len(seq_g))
-        fp = atha_fpkm.get(g["name"], float("nan"))
-        rec = (g["len"], gc_f, fp)
-        # Count CpG opportunities in CDS vs introns
-        cds_m = np.zeros(len(seq_g), dtype=bool)
-        for s0, e0 in g["cds_intervals"]:
-            cds_m[max(0, s0 - g["start"]) : min(len(seq_g), e0 - g["start"])] = True
-        seq_b = om.encode_ascii_seq(seq_g)
-        is_cpg = (seq_b[:-1] == 1) & (seq_b[1:] == 2)
-        c_cds = int(np.sum(is_cpg & cds_m[:-1]))
-        c_int = int(np.sum(is_cpg & (~cds_m[:-1])))
-        if cls == "gbM":
-            gbm_genes.append(rec)
-            cpg_cds_gbm += c_cds
-            cpg_intron_gbm += c_int
-        else:
-            um_genes.append(rec)
-            cpg_cds_um += c_cds
-            cpg_intron_um += c_int
+        a = om.encode_ascii_seq(seq_g)
+        cg = (a[:-1] == 1) & (a[1:] == 2)
+        c_m = np.zeros(a.size, dtype=bool)
+        e_m = np.zeros(a.size, dtype=bool)
+        for u0, v0 in g["cds_intervals"]:
+            c_m[max(0, u0 - g["start"]) : min(a.size, v0 - g["start"])] = True
+        for u0, v0 in g["exon_intervals"]:
+            e_m[max(0, u0 - g["start"]) : min(a.size, v0 - g["start"])] = True
+        n_cds = int(np.sum(cg & c_m[:-1]))
+        n_utr = int(np.sum(cg & (~c_m[:-1]) & e_m[:-1]))
+        n_int = int(np.sum(cg & (~e_m[:-1])))
+        cpg_breakdown["all_coding"]["cds"] += n_cds
+        cpg_breakdown["all_coding"]["exonic_utr"] += n_utr
+        cpg_breakdown["all_coding"]["true_intron"] += n_int
+        cpg_breakdown["all_coding"]["legacy_non_cds"] += (n_utr + n_int)
+        cl = atha_cls.get(gid)
+        if cl in ("gbM", "UM", "teM"):
+            cpg_breakdown[cl]["genes"] += 1
+            cpg_breakdown[cl]["cds"] += n_cds
+            cpg_breakdown[cl]["exonic_utr"] += n_utr
+            cpg_breakdown[cl]["true_intron"] += n_int
+            lens_by_cls[cl].append(g["len"])
 
-    gbm_len = [x[0] for x in gbm_genes]
-    um_len = [x[0] for x in um_genes]
-    gbm_gc = [x[1] for x in gbm_genes]
-    um_gc = [x[1] for x in um_genes]
-
-    # Common support overlap on (log10 length, GC%) between gbM and UM
-    g_lo_l, g_hi_l = np.quantile(gbm_len, [0.05, 0.95]) if gbm_len else (0, 0)
-    u_lo_l, u_hi_l = np.quantile(um_len, [0.05, 0.95]) if um_len else (0, 0)
-    ov_lo_l, ov_hi_l = max(g_lo_l, u_lo_l), min(g_hi_l, u_hi_l)
-    n_gbm_ov = sum(1 for x in gbm_len if ov_lo_l <= x <= ov_hi_l)
-    n_um_ov = sum(1 for x in um_len if ov_lo_l <= x <= ov_hi_l)
-
+    lineage_verified = {
+        "lineage_I_retained": [s for s in ("atha", "alyr") if gw_stats[s]["all_major_contigs_ge_99pct"]],
+        "lineage_II_eutrema_side_retained": [s for s in ("bole",) if gw_stats[s]["all_major_contigs_ge_99pct"]],
+        "dev_loss": [s for s in ("esal",) if gw_stats[s]["all_major_contigs_ge_99pct"]],
+        "rejected_build_mismatch": [s for s in ("crub", "brap") if not gw_stats[s]["all_major_contigs_ge_99pct"]],
+    }
     return {
-        "outcome_blind_verified": "Zero E. salsugineum substitution outcomes read; Conringia planisiliqua hard-blocked.",
-        "allc_mcg_exposure_by_species": mcg_stats,
-        "atha_ancestral_gbm_vs_um": {
-            "n_gbm_genes_mCG_ge_0p05": len(gbm_genes),
-            "n_um_genes_mCG_le_0p01": len(um_genes),
-            "cpg_opp_cds_gbm": cpg_cds_gbm,
-            "cpg_opp_intron_gbm": cpg_intron_gbm,
-            "cpg_opp_cds_um": cpg_cds_um,
-            "cpg_opp_intron_um": cpg_intron_um,
-            "median_len_gbm": round(float(np.median(gbm_len)), 1) if gbm_len else None,
-            "median_len_um": round(float(np.median(um_len)), 1) if um_len else None,
-            "median_gc_gbm": round(float(np.median(gbm_gc)), 4) if gbm_gc else None,
-            "median_gc_um": round(float(np.median(um_gc)), 4) if um_gc else None,
-            "len_common_support_range_bp": [round(float(ov_lo_l), 1), round(float(ov_hi_l), 1)],
-            "n_gbm_in_len_support": n_gbm_ov,
-            "n_um_in_len_support": n_um_ov,
-            "fpkm_loaded_entries": len(atha_fpkm),
-        },
-        "gbm_lengths_sample": [int(x) for x in gbm_len],
-        "um_lengths_sample": [int(x) for x in um_len],
-        "gbm_gc_sample": [round(float(x), 4) for x in gbm_gc],
-        "um_gc_sample": [round(float(x), 4) for x in um_gc],
+        "outcome_blind_verified": "Zero E. salsugineum substitutions read; Conringia planisiliqua & accessions hard-blocked.",
+        "label_note": "Per-species gene counts reflect single-species CHG/CHH-filtered Bewick binomial calls (multi-species orthologue ancestral reconstruction runs in Stage 2 using verified atha+alyr+bole).",
+        "genomewide_build_and_methylation": gw_stats,
+        "lineage_coverage_verified": lineage_verified,
+        "atha_compartment_cpg_breakdown_steer105": {k: dict(v) for k, v in cpg_breakdown.items()},
+        "gbm_lengths_sample": lens_by_cls["gbM"],
+        "um_lengths_sample": lens_by_cls["UM"],
     }
 
 
 def _run_calibration_arms_stage0() -> dict:
-    print("[Calibration] CEPH DEV DNMs & dm6 S2 coverage audit...", flush=True)
+    print("[Calibration] CEPH DEV DNMs & dm6 S2 coverage...", flush=True)
     ceph_dir = EXT_DIR / "ceph_dnms"
     ceph_out = {}
     for fn in ("third_gen.dnms.txt", "second_gen.dnms.txt", "gonosomal.dnms.txt", "post-pgcs.dnms.txt"):
         p = ceph_dir / fn
-        hdr = ""
-        n_total = 0
-        n_dev = 0
-        n_non_dev = 0
+        n_total = n_dev = n_non_dev = 0
         phase_cnt = Counter()
         with p.open("rt", encoding="utf-8", errors="ignore") as fh:
             hdr = fh.readline().strip()
             cols_h = hdr.split("\t")
-            ch_i = 0
             ph_i = next((i for i, c in enumerate(cols_h) if "phase" in c.lower() or "parent" in c.lower() or "origin" in c.lower()), None)
             for line in fh:
                 if not line.strip():
                     continue
                 n_total += 1
-                ch = og.extract_human_dev_chrom(line, ch_i)
-                if ch is None:
+                if og.extract_human_dev_chrom(line, 0) is None:
                     n_non_dev += 1
                     continue
                 n_dev += 1
@@ -794,15 +1062,8 @@ def _run_calibration_arms_stage0() -> dict:
                     ps = line.split("\t")
                     if ph_i < len(ps):
                         phase_cnt[ps[ph_i].strip()] += 1
-        ceph_out[fn] = {
-            "header": hdr[:200],
-            "n_total_rows": n_total,
-            "n_dev_11_autosomes": n_dev,
-            "n_non_dev_excluded": n_non_dev,
-            "phase_origin_counts_dev": dict(phase_cnt.most_common(10)),
-        }
+        ceph_out[fn] = {"n_total_rows": n_total, "n_dev_11_autosomes": n_dev, "n_non_dev_excluded": n_non_dev, "phase_origin_counts_dev": dict(phase_cnt.most_common(6))}
 
-    # dm6 S2-mapped vs unmapped valid 147-bp windows
     dm6_mask = np.load(DM6_DIR / "dm6_whole147_mask.npz")
     s2_by_c: dict[str, list[int]] = defaultdict(list)
     with (DM6_DIR / "S2_nucleosome_map.bed").open("rt", encoding="ascii", errors="ignore") as fh:
@@ -815,74 +1076,98 @@ def _run_calibration_arms_stage0() -> dict:
     for c in ("chr2L", "chr2R", "chr3L", "chr3R", "chrX"):
         if c not in dm6_mask.files:
             continue
-        wm = dm6_mask[c]
-        pv = np.nonzero(wm)[0]
+        pv = np.nonzero(dm6_mask[c])[0]
         dy = np.sort(np.asarray(s2_by_c.get(c, []), dtype=np.int64))
-        hi = np.searchsorted(dy, pv + 73, side="right")
-        lo = np.searchsorted(dy, pv - 73, side="left")
-        n_in = int(np.sum(hi > lo))
+        n_in = int(np.sum(np.searchsorted(dy, pv + 73, side="right") > np.searchsorted(dy, pv - 73, side="left")))
         tot_v += int(pv.size)
         tot_in += n_in
         dm6_stats[c] = {"valid_win147_bp": int(pv.size), "s2_mapped_bp": n_in, "frac_s2_mapped": round(n_in / max(pv.size, 1), 4)}
     dm6_stats["total"] = {"valid_win147_bp": tot_v, "s2_mapped_bp": tot_in, "frac_s2_mapped": round(tot_in / max(tot_v, 1), 4)}
-
     return {"ceph_dnms_dev_11_autosomes": ceph_out, "dm6_s2_coverage": dm6_stats}
 
 
-def _make_stage0_plot(p1: dict, p2: dict, cal: dict) -> None:
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 8.6, "axes.spines.top": False, "axes.spines.right": False, "figure.facecolor": "white"})
-    fig, axes = plt.subplots(2, 2, figsize=(12.8, 8.6), constrained_layout=True)
+def _make_stage0_plot_v2(p1: dict, p2: dict, cal: dict) -> None:
+    """Updated Stage-0 figure addressing every point of Steer 108."""
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 8.4, "axes.spines.top": False, "axes.spines.right": False, "figure.facecolor": "white"})
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.8), constrained_layout=True)
 
-    # Panel a: Pillar 1 Saccharomyces DEV opportunity & model disagreement counts
     ax = axes[0, 0]
-    pd = p1["proxy_early_gc_disruptions_thinned_200bp"]
-    md = p1["model_disagreement_counts"]
-    cats = ["Proxy disr.\n(thinned)", "Both GC\nsigns", "Disagree vs\nmarginal Q", "Disagree vs\nGC restore", "Disagree vs\nI_ij cross"]
-    vals = [pd["total"], pd["sets_with_both_gc_signs"], md["R_ij_vs_standalone_marginal_Q"], md["R_ij_vs_bulk_GC_restoration"], md["R_ij_vs_pair_crossterm_I_ij"]]
-    bars = ax.bar(cats, vals, color=["#2166ac", "#4393c3", "#d95f02", "#7570b3", "#b2182b"], alpha=0.88)
+    fnl = p1["filtering_funnel"]
+    labs = ["All\nn>=0", "All\nn>=100", "All\nn>=120", "4D\nn>=0", "4D\nn>=100*", "4D\nn>=120"]
+    vals = [
+        fnl["all_site_thin_nok0"]["kept"], fnl["all_site_thin_nok100"]["kept"], fnl["all_site_thin_nok120"]["kept"],
+        fnl["4d_only_thin_nok0"]["kept"], fnl["4d_only_thin_nok100"]["kept"], fnl["4d_only_thin_nok120"]["kept"],
+    ]
+    cols = ["#9ecae1", "#6baed6", "#3182bd", "#fc9272", "#de2d26", "#a50f15"]
+    bars = ax.bar(labs, vals, color=cols, alpha=0.9)
     for b, v in zip(bars, vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + max(vals) * 0.02, f"{v:,}", ha="center", va="bottom", fontsize=7.5)
-    ax.set_ylabel("Count (scer outcomes blinded)")
-    ax.set_title("a. Pillar 1 Saccharomyces DEV opportunities & disagreements")
-    ax.tick_params(axis="x", labelsize=7.4)
+        ax.text(b.get_x() + b.get_width() / 2, v + max(vals) * 0.02, f"{v:,}", ha="center", va="bottom", fontsize=7.2)
+    ax.set_ylabel("Thinned upper-bound candidates")
+    ax.set_title("a. Pillar 1 funnel (*frozen 4D arm: n_ok>=100, anc-4D)")
+    ins = ax.inset_axes([0.56, 0.50, 0.40, 0.42])
+    ss = p1["set_sizes_sample"]
+    ins.hist(ss, bins=18, color="#de2d26", alpha=0.75)
+    ins.set_title(f"4D sites/set (med {int(np.median(ss))})", fontsize=7.0)
+    ins.tick_params(labelsize=6.5)
 
-    # Panel b: Spatial ACF of ancestral Q_f
     ax = axes[0, 1]
-    acf = p1["spatial_acf_qf"]
-    lags = [int(k) for k in acf if acf[k]["r"] is not None]
-    rs = [acf[str(k)]["r"] for k in lags]
-    ax.axhline(0, color="#888888", lw=0.8)
-    ax.plot(lags, rs, "o-", color="#1b7837", lw=1.8, ms=5)
+    for d, lbl, col, mk in (
+        (p1["spatial_acf_qf"], "Ancestral Q_f (outer_cos)", "#1b7837", "o"),
+        (p1["spatial_acf_turnover_spar"], "spar != anc turnover", "#2166ac", "s"),
+        (p1["spatial_acf_turnover_outgroups"], "Outgroup divergence", "#b2182b", "^"),
+    ):
+        lgs = [int(k) for k in d if d[k]["r"] is not None]
+        rs = np.array([d[str(k)]["r"] for k in lgs], dtype=np.float64)
+        ses = np.array([d[str(k)]["se_approx"] for k in lgs], dtype=np.float64)
+        ax.plot(lgs, rs, f"{mk}-", color=col, lw=1.4, ms=4, label=lbl)
+        ax.fill_between(lgs, rs - 1.96 * ses, rs + 1.96 * ses, color=col, alpha=0.14)
+    ax.axhline(0, color="#777777", lw=0.8)
     ax.set_xscale("log")
     ax.set_xlabel("Lag (bp, log scale)")
-    ax.set_ylabel("Spatial ACF of ancestral Q_f")
-    ax.set_title("b. Pillar 1 ancestral Q_f spatial autocorrelation (DEV)")
+    ax.set_ylabel("Spatial ACF (+/- 1.96 SE)")
+    ax.set_title("b. No clear Q_f ACF; non-test turnover ACF (40 bp–50 kb)")
+    ax.legend(frameon=False, fontsize=7.2)
 
-    # Panel c: Brassicaceae gene-body mCG exposure + A. thaliana gbM vs UM length support
     ax = axes[1, 0]
-    gl = np.log10(np.maximum(np.array(p2["gbm_lengths_sample"], dtype=np.float64), 1.0))
-    ul = np.log10(np.maximum(np.array(p2["um_lengths_sample"], dtype=np.float64), 1.0))
-    ax.hist(ul, bins=30, alpha=0.55, density=True, color="#4393c3", label=f"A. thaliana UM (n={p2['atha_ancestral_gbm_vs_um']['n_um_genes_mCG_le_0p01']:,})")
-    ax.hist(gl, bins=30, alpha=0.60, density=True, color="#b2182b", label=f"A. thaliana gbM (n={p2['atha_ancestral_gbm_vs_um']['n_gbm_genes_mCG_ge_0p05']:,})")
-    ax.set_xlabel("log10 gene length (bp)")
-    ax.set_ylabel("Density")
-    esal_m = p2["allc_mcg_exposure_by_species"]["esal"]["median_gene_mCG"]
-    atha_m = p2["allc_mcg_exposure_by_species"]["atha"]["median_gene_mCG"]
-    ax.set_title(f"c. Pillar 2 length overlap (mCG med: atha={atha_m}, esal={esal_m})")
-    ax.legend(frameon=False, fontsize=7.6)
+    gw = p2["genomewide_build_and_methylation"]
+    sps = ["atha", "alyr", "bole", "esal", "crub", "brap"]
+    fracs = [100.0 * gw[s]["genomewide_match_frac"] for s in sps]
+    bcols = ["#2ca25f" if gw[s]["all_major_contigs_ge_99pct"] else "#cb181d" for s in sps]
+    bars = ax.bar(sps, fracs, color=bcols, alpha=0.88)
+    ax.axhline(99.0, color="#333333", ls="--", lw=0.9, label="99% genome-wide gate")
+    for b, v in zip(bars, fracs):
+        ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.3)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Genome-wide C/G ref match (%)")
+    ax.set_title("c. Brassicaceae genome-wide allc build check (4 verified, 2 rejected)")
+    ax.legend(frameon=False, fontsize=7.2, loc="lower left")
 
-    # Panel d: CEPH DEV DNM counts & dm6 S2 map coverage
     ax = axes[1, 1]
-    c_nms = ["third_gen", "second_gen", "gonosomal", "post-pgcs"]
-    c_vals = [cal["ceph_dnms_dev_11_autosomes"][f"{nm}.dnms.txt"]["n_dev_11_autosomes"] for nm in c_nms]
-    ax.bar(c_nms, c_vals, color="#5e3c99", alpha=0.85)
-    for idx, v in enumerate(c_vals):
-        ax.text(idx, v + max(c_vals) * 0.02, f"{v:,}", ha="center", va="bottom", fontsize=7.8)
-    ax.set_ylabel("DEV 11-autosome DNMs")
-    dm_f = cal["dm6_s2_coverage"]["total"]["frac_s2_mapped"]
-    ax.set_title(f"d. CEPH DEV DNMs (dm6 S2 mapped={100*dm_f:.1f}%)")
+    ax.axis("off")
+    gs_sub = axes[1, 1].get_subplotspec().subgridspec(1, 2, wspace=0.35)
+    ax_l = fig.add_subplot(gs_sub[0])
+    ax_r = fig.add_subplot(gs_sub[1])
+    c_nms = ["third\ngen", "second\ngen", "gono-\nsomal", "post-\npgcs"]
+    c_keys = ["third_gen.dnms.txt", "second_gen.dnms.txt", "gonosomal.dnms.txt", "post-pgcs.dnms.txt"]
+    c_vals = [cal["ceph_dnms_dev_11_autosomes"][k]["n_dev_11_autosomes"] for k in c_keys]
+    ax_l.bar(c_nms, c_vals, color="#5e3c99", alpha=0.85)
+    for i, v in enumerate(c_vals):
+        ax_l.text(i, v + max(c_vals) * 0.02, f"{v:,}", ha="center", va="bottom", fontsize=6.6)
+    ax_l.set_ylabel("DEV 11-autosome DNMs", fontsize=7.6)
+    ax_l.set_title("d1. CEPH DEV DNMs", fontsize=8.0)
+    ax_l.tick_params(labelsize=6.8)
+    dm = cal["dm6_s2_coverage"]
+    d_arms = ["chr2L", "chr2R", "chr3L", "chr3R", "chrX"]
+    d_vals = [100.0 * dm[a]["frac_s2_mapped"] for a in d_arms]
+    ax_r.bar(d_arms, d_vals, color="#e66101", alpha=0.85)
+    ax_r.set_ylim(0, 100)
+    for i, v in enumerate(d_vals):
+        ax_r.text(i, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=6.5)
+    ax_r.set_ylabel("S2-mapped valid 147 bp (%)", fontsize=7.6)
+    ax_r.set_title("d2. dm6 S2 coverage", fontsize=8.0)
+    ax_r.tick_params(labelsize=6.8)
 
-    fig.suptitle("Stage-0 Blinded Opportunity & Common-Support Audit (DEV Only — Zero Outcomes Read)", fontsize=10.2, fontweight="bold")
+    fig.suptitle("Stage-0 Remedial Blinded Opportunity & Build Audit (DEV Only — Zero Outcomes Read)", fontsize=10.0, fontweight="bold")
     fig.savefig(OUT_FIG, dpi=170, bbox_inches="tight", pad_inches=0.16)
     plt.close(fig)
 
@@ -893,12 +1178,13 @@ def main() -> None:
     p1 = _run_pillar1_yeast_stage0()
     p2 = _run_pillar2_brassicaceae_stage0()
     cal = _run_calibration_arms_stage0()
-    _make_stage0_plot(p1, p2, cal)
+    _make_stage0_plot_v2(p1, p2, cal)
 
-    # Drop large histogram arrays before writing clean JSON
+    p1_json = {k: v for k, v in p1.items() if not k.endswith("_sample")}
     p2_json = {k: v for k, v in p2.items() if not k.endswith("_sample")}
+    rss_dec = og.rss_gb_decimal()
     out = {
-        "stage": "STAGE0_BLINDED_OPPORTUNITY_AUDIT",
+        "stage": "STAGE0_REMEDIAL_BLINDED_OPPORTUNITY_AUDIT_V2",
         "outcome_data_read": False,
         "guard_info": {
             "mode": guard["mode"],
@@ -906,14 +1192,14 @@ def main() -> None:
             "f0_inv_bp": guard["f0_inv_bp"],
             "reserved_pillar2_holdout": guard["reserved_pillar2_holdout"],
         },
-        "pillar1_saccharomyces_dev": p1,
+        "pillar1_saccharomyces_dev": p1_json,
         "pillar2_brassicaceae_dev": p2_json,
         "calibration_arms_dev": cal,
-        "peak_rss_gb": round(_rss_gb(), 2),
+        "peak_rss_gb_decimal": round(rss_dec, 4),
         "elapsed_sec": round(time.time() - t0, 2),
     }
     og.write_json_atomic(OUT_JSON, out)
-    print(f"\nDONE Stage 0c: RSS={out['peak_rss_gb']} GB, {out['elapsed_sec']}s -> {OUT_JSON}, {OUT_FIG}", flush=True)
+    print(f"\nDONE Stage 0c v2: peak RSS={rss_dec:.3f} GB (decimal), {out['elapsed_sec']}s -> {OUT_JSON}, {OUT_FIG}", flush=True)
 
 
 if __name__ == "__main__":

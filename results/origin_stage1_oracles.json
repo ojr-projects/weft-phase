@@ -1,0 +1,175 @@
+{
+  "stage": "STAGE1_REAL_GENOME_ORACLES_STEER107II",
+  "guard_info": {
+    "mode": "DEV_ONLY",
+    "lock": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "authorized_val_dev_commit": null,
+      "authorized_vault_final_commit": null,
+      "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+    },
+    "human_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/human_chrom_splits.tsv",
+      "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_chroms": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_chroms": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ]
+    },
+    "yeast_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/yeast_chrom_splits.tsv",
+      "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_chroms": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_chroms": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ]
+    },
+    "f0_mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "f0_grid_delta_inv_bp": 8.243267997801174e-05,
+    "reserved_pillar2_holdout": "Conringia planisiliqua"
+  },
+  "sequence_background": "hg38 chr22 (DEV only); ZERO real scer/esal descendant changes used.",
+  "oracles": {
+    "oracle1": {
+      "oracle": "1_ref_vs_ancestral_twins",
+      "n_sites": 120000,
+      "chr22_real_mean_ReA_CpG": -0.002104,
+      "chr22_real_mean_ReA_TpG": 0.000889,
+      "broken_ref_matched": {
+        "pearson_r_daf": 0.00962,
+        "p_value": 0.0008627327266751405,
+        "common_minus_rare": 0.000984,
+        "failed_as_expected": true
+      },
+      "intact_anc_matched": {
+        "pearson_r_daf": -0.00224,
+        "p_value": 0.4378829213197955,
+        "common_minus_rare": -0.000659,
+        "calibrated_pass": true
+      }
+    },
+    "oracle2": {
+      "oracle": "2_cpg_motif_survivorship",
+      "n_ancestral_cpg": 6000,
+      "n_mutated": 1279,
+      "n_survived": 4721,
+      "broken_descendant_survivorship": {
+        "mean_phase_survived_minus_anc": -0.0038,
+        "t_stat": -3.954,
+        "p_value": 7.796717662341806e-05,
+        "mean_phase_survived_vs_zero_p": 2.4604096857215215e-12,
+        "failed_as_expected": true
+      },
+      "intact_unconditional_anc_opp_with_offset": {
+        "mean_residual_phase_score": 6.9e-05,
+        "t_stat": 0.199,
+        "p_value": 0.8422239994516427,
+        "calibrated_pass": true
+      }
+    },
+    "oracle3": {
+      "oracle": "3_unconditioned_ws_sw_pooling",
+      "n_sites": 30349,
+      "n_mut_ws": 3306,
+      "n_mut_sw": 902,
+      "broken_unconditioned_pool": {
+        "diff_mut_minus_unmut_ReA": 0.007956,
+        "t_stat": 7.952,
+        "p_value": 2.347650179052756e-15,
+        "failed_as_expected": true
+      },
+      "intact_gc_direction_stratified": {
+        "ws_diff_ReA": 0.000141,
+        "ws_p_value": 0.9129532412838436,
+        "sw_diff_ReA": 0.000533,
+        "sw_p_value": 0.8116011711912674,
+        "stratified_z": 0.214,
+        "stratified_p_value": 0.8306953400758781,
+        "calibrated_pass": true
+      }
+    },
+    "oracle4": {
+      "oracle": "4_blind_pair_count_and_lag_only_r_ij",
+      "n_sets": 1000,
+      "broken_4a_naive_10bp_count": {
+        "obs_near_10bp": 254,
+        "exp_near_10bp": 149.5,
+        "p_value": 7.985144061089585e-18,
+        "failed_as_expected": true
+      },
+      "broken_4b_r_ij_only_on_lag_only": {
+        "beta_R": 0.2612,
+        "se_R": 0.0147,
+        "z_R": 17.825,
+        "p_value": 4.540165787868749e-71,
+        "failed_as_expected": true
+      },
+      "intact_4c_m_ij_over_nuisance_on_lag_only": {
+        "beta_M": -0.0709,
+        "se_M": 0.2614,
+        "z_M": -0.271,
+        "p_value": 0.7863756213276797,
+        "beta_R_absorbed": 0.2608,
+        "calibrated_pass": true
+      },
+      "sensitivity_4d_m_ij_on_true_register": {
+        "beta_M_true_injected": 3.5,
+        "beta_M_est": 3.377,
+        "se_M": 0.2346,
+        "z_M": 14.396,
+        "p_value": 5.460583597326445e-47,
+        "detected_pass": true
+      }
+    }
+  },
+  "all_4_oracles_discriminated": true,
+  "peak_rss_gb_decimal": 1.0341,
+  "elapsed_sec": 12.06
+}

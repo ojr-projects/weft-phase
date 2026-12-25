@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import resource
 import sys
 from pathlib import Path
 from typing import Any
@@ -83,12 +84,26 @@ RESERVED_HOLDOUT_TOKENS: tuple[str, ...] = (
     "conringia",
     "planisiliqua",
     "cplanisiliqua",
+    "iljinskaea",
+    "gca_900108845",
+    "samea4523483",
+    "samea4537240",
+    "samea4640842",
+    "samea6915125",
+    "samea6915126",
+    "samn10862814",
+    "txid311912",
     "1000g_30x_chr18",
     "1000g_30x_chr20",
     "valdev",
     "val_dev",
     "vault_final",
 )
+
+
+def rss_gb_decimal() -> float:
+    """Return peak process RSS in strict decimal gigabytes (bytes / 1e9)."""
+    return (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024.0) / 1e9
 
 
 def sha256_file(path: Path | str) -> str:

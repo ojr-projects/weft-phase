@@ -1,5 +1,5 @@
 {
-  "stage": "STAGE0_BLINDED_OPPORTUNITY_AUDIT",
+  "stage": "STAGE0_REMEDIAL_BLINDED_OPPORTUNITY_AUDIT_V2",
   "outcome_data_read": false,
   "guard_info": {
     "mode": "DEV_ONLY",
@@ -8,7 +8,7 @@
     "reserved_pillar2_holdout": "Conringia planisiliqua"
   },
   "pillar1_saccharomyces_dev": {
-    "outcome_blind_verified": "scer sequence withheld during ancestral 00, disruption D_i, and opportunity R_ij enumeration",
+    "outcome_blind_verified": "scer used ONLY as alignment reference frame; zero scer bases compared against anc/relatives; 4D status from unanimous outgroup anc.",
     "dev_chroms": [
       "chrI",
       "chrIII",
@@ -22,118 +22,575 @@
     "dev_total_bp": 5337078,
     "species_alignment_to_saccer3_dev": {
       "spar": {
-        "aligned_1to1_bp": 4798985,
-        "frac_of_dev_bp": 0.8992
+        "aligned_bp_raw_before_block_filter": 5342618,
+        "off_block_paralogue_bp_removed": 307448,
+        "n_off_block_contigs_removed": 8,
+        "aligned_1to1_bp_after_block_filter": 4762612,
+        "frac_of_dev_bp": 0.8924
       },
       "smik": {
-        "aligned_1to1_bp": 4565990,
-        "frac_of_dev_bp": 0.8555
+        "aligned_bp_raw_before_block_filter": 5119845,
+        "off_block_paralogue_bp_removed": 789371,
+        "n_off_block_contigs_removed": 8,
+        "aligned_1to1_bp_after_block_filter": 4070424,
+        "frac_of_dev_bp": 0.7627
       },
       "sjur": {
-        "aligned_1to1_bp": 4571322,
-        "frac_of_dev_bp": 0.8565
+        "aligned_bp_raw_before_block_filter": 5051259,
+        "off_block_paralogue_bp_removed": 261132,
+        "n_off_block_contigs_removed": 8,
+        "aligned_1to1_bp_after_block_filter": 4534317,
+        "frac_of_dev_bp": 0.8496
       },
       "skud": {
-        "aligned_1to1_bp": 4477499,
-        "frac_of_dev_bp": 0.8389
+        "aligned_bp_raw_before_block_filter": 4914343,
+        "off_block_paralogue_bp_removed": 231957,
+        "n_off_block_contigs_removed": 8,
+        "aligned_1to1_bp_after_block_filter": 4452693,
+        "frac_of_dev_bp": 0.8343
       },
       "suva": {
-        "aligned_1to1_bp": 4360145,
-        "frac_of_dev_bp": 0.817
+        "aligned_bp_raw_before_block_filter": 4771605,
+        "off_block_paralogue_bp_removed": 547031,
+        "n_off_block_contigs_removed": 8,
+        "aligned_1to1_bp_after_block_filter": 4031614,
+        "frac_of_dev_bp": 0.7554
       }
     },
     "compartment_counts": {
-      "win147_total": 1514737,
-      "win147_intergenic_nonprom": 341,
-      "win147_promoter_500bp": 1114,
-      "win147_4d_syn": 192249
+      "win147_pre_insertion_filter": 1260431,
+      "win147_with_hidden_insertion_dropped": 63306,
+      "win147_post_insertion_filter": 1197125,
+      "focal_intergenic_nonprom": 86,
+      "focal_promoter_500bp": 220,
+      "whole_window_intergenic_nonprom": 0,
+      "whole_window_non_cds": 90,
+      "anc_4d_syn_windows": 47214
     },
-    "physical_map_coverage_strictly_separate": {
-      "H4S47C_GSE36063_win147_bp": 437987,
-      "H4S47C_GSE36063_disruptions_hit": 279,
-      "H3Q85C_GSE97290_win147_bp": 89313,
-      "H3Q85C_GSE97290_disruptions_hit": 48
+    "filtering_funnel": {
+      "all_site_thin_nok0": {
+        "kept": 5586,
+        "kept_4d": 1235
+      },
+      "all_site_thin_nok80": {
+        "kept": 5583,
+        "kept_4d": 1235
+      },
+      "all_site_thin_nok100": {
+        "kept": 5216,
+        "kept_4d": 1191
+      },
+      "all_site_thin_nok120": {
+        "kept": 792,
+        "kept_4d": 224
+      },
+      "4d_only_thin_nok0": {
+        "kept": 2458,
+        "kept_4d": 2458
+      },
+      "4d_only_thin_nok80": {
+        "kept": 2458,
+        "kept_4d": 2458
+      },
+      "4d_only_thin_nok100": {
+        "kept": 2346,
+        "kept_4d": 2346
+      },
+      "4d_only_thin_nok120": {
+        "kept": 347,
+        "kept_4d": 347
+      }
     },
-    "proxy_early_gc_disruptions_thinned_200bp": {
-      "total": 974,
-      "intergenic_nonprom": 0,
-      "promoter_500bp": 2,
-      "fourfold_synonymous": 290,
-      "sets_with_both_gc_signs": 974,
-      "callable_gc_gain_opps": 133752,
-      "callable_gc_loss_opps": 87684
+    "frozen_primary_arm": {
+      "arm": "4D_synonymous_anc_defined",
+      "focal_intergenic_arm_status": "REJECTED (126 whole-window intergenic; 341 focal-only yielded 0 disruptions)",
+      "frozen_nok_min": 100,
+      "n_sets_frozen": 2156,
+      "median_4d_sites_per_set": 5.0,
+      "iqr_4d_sites_per_set": [
+        3.0,
+        6.0
+      ],
+      "sets_with_both_gc_signs": 1263,
+      "sets_with_m_ij_resid_var_gt_5pct": 57,
+      "x10_resolution_4d_candidates_total": 12827,
+      "x10_resolution_spar_diff_excluded": 2015,
+      "x10_frac_spar_diff": 0.1571,
+      "disruption_label": "upper_bound_internal_branch_candidates (mixes stem + private spar changes)"
     },
-    "model_disagreement_counts": {
-      "R_ij_vs_standalone_marginal_Q": 937,
-      "R_ij_vs_bulk_GC_restoration": 916,
-      "R_ij_vs_pair_crossterm_I_ij": 974,
-      "frac_disagree_vs_icross": 1.0,
-      "frac_disagree_vs_marginal": 0.962
+    "physical_map_coverage_unified_def": {
+      "hit_def": "discrete dyad centers; H4S47C lifted sacCer3 (Steer 103) vs H3Q85C rep1 local peaks (Steer 107(v))",
+      "H4S47C_lifted_win147_bp_73": 349122,
+      "H4S47C_lifted_4d_disruptions_73": 736,
+      "H4S47C_lifted_4d_disruptions_5": 68,
+      "H3Q85C_peaks_win147_bp_73": 1059783,
+      "H3Q85C_peaks_4d_disruptions_73": 2094,
+      "H3Q85C_peaks_4d_disruptions_5": 170,
+      "n_h4_lifted_dyads": 8128,
+      "n_h3_peak_dyads": 32642
+    },
+    "m_ij_separability_and_common_support_steer101_102": {
+      "median_corr_M_vs_R": 0.6096,
+      "iqr_corr_M_vs_R": [
+        -0.4258,
+        0.9283
+      ],
+      "median_corr_M_vs_d_marginal": 0.7642,
+      "median_resid_var_frac_M_after_nuisance": 0.0,
+      "iqr_resid_var_frac_M": [
+        0.0,
+        0.0
+      ],
+      "by_chrom": {
+        "chrI": {
+          "sets": 107,
+          "both_gc_signs": 66,
+          "pos_m_resid": 3
+        },
+        "chrIII": {
+          "sets": 120,
+          "both_gc_signs": 85,
+          "pos_m_resid": 1
+        },
+        "chrIX": {
+          "sets": 214,
+          "both_gc_signs": 122,
+          "pos_m_resid": 4
+        },
+        "chrV": {
+          "sets": 251,
+          "both_gc_signs": 147,
+          "pos_m_resid": 9
+        },
+        "chrVII": {
+          "sets": 308,
+          "both_gc_signs": 164,
+          "pos_m_resid": 7
+        },
+        "chrXI": {
+          "sets": 335,
+          "both_gc_signs": 202,
+          "pos_m_resid": 8
+        },
+        "chrXIII": {
+          "sets": 466,
+          "both_gc_signs": 278,
+          "pos_m_resid": 14
+        },
+        "chrXV": {
+          "sets": 355,
+          "both_gc_signs": 199,
+          "pos_m_resid": 11
+        }
+      },
+      "top_anc_3mer_contexts": {
+        "CAG": {
+          "sets": 130,
+          "both_gc_signs": 66
+        },
+        "CTG": {
+          "sets": 114,
+          "both_gc_signs": 71
+        },
+        "TGG": {
+          "sets": 106,
+          "both_gc_signs": 65
+        },
+        "CCA": {
+          "sets": 100,
+          "both_gc_signs": 66
+        },
+        "TTG": {
+          "sets": 83,
+          "both_gc_signs": 45
+        },
+        "CAA": {
+          "sets": 80,
+          "both_gc_signs": 45
+        },
+        "GTG": {
+          "sets": 67,
+          "both_gc_signs": 38
+        },
+        "CTA": {
+          "sets": 64,
+          "both_gc_signs": 37
+        },
+        "CAC": {
+          "sets": 64,
+          "both_gc_signs": 35
+        },
+        "TAG": {
+          "sets": 57,
+          "both_gc_signs": 39
+        },
+        "CCG": {
+          "sets": 53,
+          "both_gc_signs": 37
+        },
+        "CGG": {
+          "sets": 53,
+          "both_gc_signs": 32
+        }
+      }
+    },
+    "mc_clogit_power_sim_alpha0p025": {
+      "200": {
+        "beta_0.10_per_sdM": 0.225,
+        "beta_0.20_per_sdM": 0.55,
+        "beta_0.30_per_sdM": 0.925,
+        "beta_0.40_per_sdM": 0.975
+      },
+      "500": {
+        "beta_0.10_per_sdM": 0.35,
+        "beta_0.20_per_sdM": 0.95,
+        "beta_0.30_per_sdM": 1.0,
+        "beta_0.40_per_sdM": 1.0
+      },
+      "1000": {
+        "beta_0.10_per_sdM": 0.6,
+        "beta_0.20_per_sdM": 1.0,
+        "beta_0.30_per_sdM": 1.0,
+        "beta_0.40_per_sdM": 1.0
+      },
+      "2000": {
+        "beta_0.10_per_sdM": 0.95,
+        "beta_0.20_per_sdM": 1.0,
+        "beta_0.30_per_sdM": 1.0,
+        "beta_0.40_per_sdM": 1.0
+      }
+    },
+    "codon_3bp_separability_sim_steer100iv": {
+      "n_sets_sim": 1500,
+      "beta_M_injected_per_sd": 0.5,
+      "z2_at_10p3bp": 71.03,
+      "z2_at_3p0bp_codon": 0.0,
+      "on_band_max_z2": 72.03,
+      "sideband_max_z2": 76.96,
+      "R_nb_separability": 0.94,
+      "grid_freqs": [
+        0.111111,
+        0.112037,
+        0.112963,
+        0.113889,
+        0.114815,
+        0.115741,
+        0.116667,
+        0.117593,
+        0.118519,
+        0.119444,
+        0.12037,
+        0.121296,
+        0.122222,
+        0.123148,
+        0.124074,
+        0.125,
+        0.125926,
+        0.126852,
+        0.127778,
+        0.128704,
+        0.12963,
+        0.130556,
+        0.131481,
+        0.132407,
+        0.133333,
+        0.09434,
+        0.094811,
+        0.095283,
+        0.095755,
+        0.096226,
+        0.096698,
+        0.09717,
+        0.097642,
+        0.098113,
+        0.098585,
+        0.099057,
+        0.099528,
+        0.1,
+        0.074074,
+        0.074611,
+        0.075148,
+        0.075684,
+        0.076221,
+        0.076758,
+        0.077295,
+        0.077831,
+        0.078368,
+        0.078905,
+        0.079442,
+        0.079979,
+        0.080515,
+        0.081052,
+        0.081589,
+        0.082126,
+        0.082662,
+        0.083199,
+        0.083736,
+        0.084273,
+        0.084809,
+        0.085346,
+        0.085883,
+        0.08642,
+        0.086957
+      ],
+      "grid_z2": [
+        57.436,
+        50.874,
+        47.267,
+        46.602,
+        48.308,
+        51.066,
+        53.214,
+        53.641,
+        52.285,
+        49.81,
+        47.049,
+        44.608,
+        42.733,
+        41.501,
+        41.146,
+        42.079,
+        44.611,
+        48.715,
+        53.998,
+        59.8,
+        65.319,
+        69.855,
+        73.115,
+        75.31,
+        76.962,
+        72.027,
+        71.646,
+        71.53,
+        71.568,
+        71.585,
+        71.406,
+        70.923,
+        70.141,
+        69.166,
+        68.15,
+        67.225,
+        66.462,
+        65.872,
+        50.996,
+        50.109,
+        50.047,
+        50.973,
+        52.921,
+        55.767,
+        59.225,
+        62.888,
+        66.305,
+        69.058,
+        70.819,
+        71.37,
+        70.621,
+        68.642,
+        65.687,
+        62.182,
+        58.638,
+        55.541,
+        53.248,
+        51.961,
+        51.736,
+        52.531,
+        54.24,
+        56.717,
+        59.784
+      ]
     },
     "spatial_acf_qf": {
       "250": {
-        "n_pairs": 3113,
-        "r": -0.0261
+        "n_pairs": 2420,
+        "r": -0.0155,
+        "se_approx": 0.0203
       },
       "500": {
-        "n_pairs": 2505,
-        "r": -0.0036
+        "n_pairs": 1954,
+        "r": -0.0238,
+        "se_approx": 0.0226
       },
       "1000": {
-        "n_pairs": 2157,
-        "r": -0.0098
+        "n_pairs": 1647,
+        "r": -0.0391,
+        "se_approx": 0.0246
       },
       "2000": {
-        "n_pairs": 2035,
-        "r": 0.0397
+        "n_pairs": 1554,
+        "r": 0.0552,
+        "se_approx": 0.0254
       },
       "5000": {
-        "n_pairs": 1908,
-        "r": -0.0055
+        "n_pairs": 1452,
+        "r": -0.0091,
+        "se_approx": 0.0262
       },
       "10000": {
-        "n_pairs": 1851,
-        "r": -0.0082
+        "n_pairs": 1400,
+        "r": 0.0282,
+        "se_approx": 0.0267
       },
       "25000": {
-        "n_pairs": 1754,
-        "r": -0.0039
+        "n_pairs": 1355,
+        "r": -0.0212,
+        "se_approx": 0.0272
       },
       "50000": {
-        "n_pairs": 1670,
-        "r": 0.0159
+        "n_pairs": 1247,
+        "r": 0.0204,
+        "se_approx": 0.0283
       }
     },
-    "empirical_power_beta_restore_per_sd_R": {
-      "alpha_two_sided": 0.025,
-      "power": 0.8,
-      "within_set_sd_R": 3.425309,
-      "mde_log_odds_per_sd_by_realized_pairs": {
-        "200": 0.218,
-        "500": 0.1379,
-        "1000": 0.0975,
-        "2500": 0.0617
+    "spatial_acf_turnover_spar": {
+      "40": {
+        "n_pairs": 269579,
+        "r": -0.0149,
+        "se_approx": 0.0019
       },
-      "note": "Exact realized pair count on scer terminal branch remains blinded until Stage 2 (AUDIT 1b)."
+      "80": {
+        "n_pairs": 266396,
+        "r": -0.016,
+        "se_approx": 0.0019
+      },
+      "120": {
+        "n_pairs": 294202,
+        "r": 0.0371,
+        "se_approx": 0.0018
+      },
+      "200": {
+        "n_pairs": 262879,
+        "r": -0.0141,
+        "se_approx": 0.002
+      },
+      "250": {
+        "n_pairs": 261232,
+        "r": -0.0157,
+        "se_approx": 0.002
+      },
+      "500": {
+        "n_pairs": 255879,
+        "r": -0.0143,
+        "se_approx": 0.002
+      },
+      "1000": {
+        "n_pairs": 250044,
+        "r": -0.0093,
+        "se_approx": 0.002
+      },
+      "2000": {
+        "n_pairs": 244873,
+        "r": -0.0056,
+        "se_approx": 0.002
+      },
+      "5000": {
+        "n_pairs": 235750,
+        "r": 0.0015,
+        "se_approx": 0.0021
+      },
+      "10000": {
+        "n_pairs": 226712,
+        "r": -0.0003,
+        "se_approx": 0.0021
+      }
+    },
+    "spatial_acf_turnover_outgroups": {
+      "40": {
+        "n_pairs": 548164,
+        "r": -0.0325,
+        "se_approx": 0.0014
+      },
+      "80": {
+        "n_pairs": 545055,
+        "r": -0.0373,
+        "se_approx": 0.0014
+      },
+      "120": {
+        "n_pairs": 542882,
+        "r": 0.1311,
+        "se_approx": 0.0014
+      },
+      "200": {
+        "n_pairs": 539236,
+        "r": -0.0389,
+        "se_approx": 0.0014
+      },
+      "250": {
+        "n_pairs": 536852,
+        "r": -0.0397,
+        "se_approx": 0.0014
+      },
+      "500": {
+        "n_pairs": 527302,
+        "r": -0.0367,
+        "se_approx": 0.0014
+      },
+      "1000": {
+        "n_pairs": 513472,
+        "r": -0.0262,
+        "se_approx": 0.0014
+      },
+      "2000": {
+        "n_pairs": 496838,
+        "r": -0.0094,
+        "se_approx": 0.0014
+      },
+      "5000": {
+        "n_pairs": 475898,
+        "r": 0.0031,
+        "se_approx": 0.0014
+      },
+      "10000": {
+        "n_pairs": 452851,
+        "r": 0.0056,
+        "se_approx": 0.0015
+      }
     }
   },
   "pillar2_brassicaceae_dev": {
-    "outcome_blind_verified": "Zero E. salsugineum substitution outcomes read; Conringia planisiliqua hard-blocked.",
-    "allc_mcg_exposure_by_species": {
+    "outcome_blind_verified": "Zero E. salsugineum substitutions read; Conringia planisiliqua & accessions hard-blocked.",
+    "label_note": "Per-species gene counts reflect single-species CHG/CHH-filtered Bewick binomial calls (multi-species orthologue ancestral reconstruction runs in Stage 2 using verified atha+alyr+bole).",
+    "genomewide_build_and_methylation": {
       "atha": {
         "sample_chroms": [
           "chr",
           "1",
           "1"
         ],
-        "build_check_C_or_G_match": "500/500",
-        "build_verified_ge_95pct": true,
-        "n_cg_rows_scanned": 4996110,
-        "n_cg_matched_to_genes": 2520170,
-        "n_genes_cov_ge50": 30412,
+        "genomewide_sampled": 94467,
+        "genomewide_match_frac": 1.0,
+        "all_major_contigs_ge_99pct": true,
+        "major_contigs": {
+          "1": {
+            "sampled": 23765,
+            "match_frac": 1.0
+          },
+          "5": {
+            "sampled": 21389,
+            "match_frac": 1.0
+          },
+          "3": {
+            "sampled": 18933,
+            "match_frac": 1.0
+          },
+          "2": {
+            "sampled": 15551,
+            "match_frac": 1.0
+          },
+          "4": {
+            "sampled": 14829,
+            "match_frac": 1.0
+          }
+        },
+        "n_rows_scanned": 37787113,
+        "n_cytosines_matched_to_genes": 18170825,
+        "n_genes_cg_cov_ge50": 30412,
         "median_gene_mCG": 0.0229,
-        "frac_genes_mCG_ge_0p05": 0.4467,
-        "frac_genes_mCG_ge_0p20": 0.2702
+        "gene_class_counts": {
+          "gbM": 10335,
+          "UM": 13016,
+          "intermediate": 4232,
+          "teM": 2829
+        }
       },
       "esal": {
         "sample_chroms": [
@@ -141,29 +598,69 @@
           "scaffold_1",
           "scaffold_1"
         ],
-        "build_check_C_or_G_match": "500/500",
-        "build_verified_ge_95pct": true,
-        "n_cg_rows_scanned": 10858868,
-        "n_cg_matched_to_genes": 3711161,
-        "n_genes_cov_ge50": 28338,
+        "genomewide_sampled": 194539,
+        "genomewide_match_frac": 0.9999,
+        "all_major_contigs_ge_99pct": true,
+        "major_contigs": {
+          "scaffold_1": {
+            "sampled": 18221,
+            "match_frac": 1.0
+          },
+          "scaffold_2": {
+            "sampled": 17060,
+            "match_frac": 1.0
+          },
+          "scaffold_3": {
+            "sampled": 14010,
+            "match_frac": 1.0
+          },
+          "scaffold_5": {
+            "sampled": 13673,
+            "match_frac": 1.0
+          },
+          "scaffold_4": {
+            "sampled": 12237,
+            "match_frac": 1.0
+          },
+          "scaffold_6": {
+            "sampled": 12152,
+            "match_frac": 1.0
+          },
+          "scaffold_7": {
+            "sampled": 11069,
+            "match_frac": 1.0
+          },
+          "scaffold_9": {
+            "sampled": 10781,
+            "match_frac": 1.0
+          },
+          "scaffold_8": {
+            "sampled": 10582,
+            "match_frac": 1.0
+          },
+          "scaffold_10": {
+            "sampled": 9605,
+            "match_frac": 1.0
+          },
+          "scaffold_11": {
+            "sampled": 9126,
+            "match_frac": 1.0
+          },
+          "scaffold_13": {
+            "sampled": 8465,
+            "match_frac": 1.0
+          }
+        },
+        "n_rows_scanned": 77816107,
+        "n_cytosines_matched_to_genes": 24965639,
+        "n_genes_cg_cov_ge50": 28338,
         "median_gene_mCG": 0.005,
-        "frac_genes_mCG_ge_0p05": 0.1785,
-        "frac_genes_mCG_ge_0p20": 0.1559
-      },
-      "brap": {
-        "sample_chroms": [
-          "chr",
-          "1",
-          "1"
-        ],
-        "build_check_C_or_G_match": "85/500",
-        "build_verified_ge_95pct": false,
-        "n_cg_rows_scanned": 10903147,
-        "n_cg_matched_to_genes": 4516574,
-        "n_genes_cov_ge50": 39258,
-        "median_gene_mCG": 0.163,
-        "frac_genes_mCG_ge_0p05": 0.6828,
-        "frac_genes_mCG_ge_0p20": 0.4594
+        "gene_class_counts": {
+          "UM": 20502,
+          "intermediate": 2344,
+          "teM": 5362,
+          "gbM": 130
+        }
       },
       "alyr": {
         "sample_chroms": [
@@ -171,14 +668,122 @@
           "scaffold_1",
           "scaffold_1"
         ],
-        "build_check_C_or_G_match": "500/500",
-        "build_verified_ge_95pct": true,
-        "n_cg_rows_scanned": 7308719,
-        "n_cg_matched_to_genes": 3229687,
-        "n_genes_cov_ge50": 31511,
+        "genomewide_sampled": 122495,
+        "genomewide_match_frac": 0.9994,
+        "all_major_contigs_ge_99pct": true,
+        "major_contigs": {
+          "scaffold_1": {
+            "sampled": 20848,
+            "match_frac": 1.0
+          },
+          "scaffold_6": {
+            "sampled": 15691,
+            "match_frac": 1.0
+          },
+          "scaffold_7": {
+            "sampled": 15272,
+            "match_frac": 1.0
+          },
+          "scaffold_3": {
+            "sampled": 15160,
+            "match_frac": 0.9951
+          },
+          "scaffold_4": {
+            "sampled": 13817,
+            "match_frac": 1.0
+          },
+          "scaffold_5": {
+            "sampled": 12940,
+            "match_frac": 1.0
+          },
+          "scaffold_8": {
+            "sampled": 12526,
+            "match_frac": 1.0
+          },
+          "scaffold_2": {
+            "sampled": 11249,
+            "match_frac": 1.0
+          },
+          "scaffold_9": {
+            "sampled": 1230,
+            "match_frac": 0.9967
+          },
+          "scaffold_10": {
+            "sampled": 167,
+            "match_frac": 1.0
+          },
+          "scaffold_11": {
+            "sampled": 124,
+            "match_frac": 1.0
+          },
+          "scaffold_14": {
+            "sampled": 73,
+            "match_frac": 1.0
+          }
+        },
+        "n_rows_scanned": 48998201,
+        "n_cytosines_matched_to_genes": 21280348,
+        "n_genes_cg_cov_ge50": 31511,
         "median_gene_mCG": 0.1527,
-        "frac_genes_mCG_ge_0p05": 0.6531,
-        "frac_genes_mCG_ge_0p20": 0.4451
+        "gene_class_counts": {
+          "UM": 7000,
+          "intermediate": 3665,
+          "teM": 6321,
+          "gbM": 14525
+        }
+      },
+      "bole": {
+        "sample_chroms": [
+          "chr",
+          "1",
+          "1"
+        ],
+        "genomewide_sampled": 332038,
+        "genomewide_match_frac": 0.9265,
+        "all_major_contigs_ge_99pct": false,
+        "major_contigs": {
+          "3": {
+            "sampled": 48497,
+            "match_frac": 1.0
+          },
+          "9": {
+            "sampled": 40511,
+            "match_frac": 1.0
+          },
+          "4": {
+            "sampled": 39273,
+            "match_frac": 1.0
+          },
+          "2": {
+            "sampled": 38900,
+            "match_frac": 1.0
+          },
+          "7": {
+            "sampled": 35980,
+            "match_frac": 1.0
+          },
+          "5": {
+            "sampled": 35368,
+            "match_frac": 1.0
+          },
+          "1": {
+            "sampled": 32671,
+            "match_frac": 1.0
+          },
+          "8": {
+            "sampled": 31581,
+            "match_frac": 1.0
+          },
+          "6": {
+            "sampled": 29257,
+            "match_frac": 0.1658
+          }
+        },
+        "n_rows_scanned": 144092242,
+        "n_cytosines_matched_to_genes": 36615547,
+        "n_genes_cg_cov_ge50": 0,
+        "median_gene_mCG": null,
+        "gene_class_counts": {}
       },
       "crub": {
         "sample_chroms": [
@@ -186,40 +791,175 @@
           "scaffold_1",
           "scaffold_1"
         ],
-        "build_check_C_or_G_match": "500/500",
-        "build_verified_ge_95pct": true,
-        "n_cg_rows_scanned": 5258292,
-        "n_cg_matched_to_genes": 2363712,
-        "n_genes_cov_ge50": 26893,
-        "median_gene_mCG": 0.1244,
-        "frac_genes_mCG_ge_0p05": 0.6055,
-        "frac_genes_mCG_ge_0p20": 0.4182
+        "genomewide_sampled": 94818,
+        "genomewide_match_frac": 0.2039,
+        "all_major_contigs_ge_99pct": false,
+        "major_contigs": {
+          "scaffold_1": {
+            "sampled": 14537,
+            "match_frac": 0.1954
+          },
+          "scaffold_7": {
+            "sampled": 12556,
+            "match_frac": 0.1828
+          },
+          "scaffold_6": {
+            "sampled": 12138,
+            "match_frac": 0.1872
+          },
+          "scaffold_3": {
+            "sampled": 11156,
+            "match_frac": 0.1874
+          },
+          "scaffold_4": {
+            "sampled": 10822,
+            "match_frac": 0.2033
+          },
+          "scaffold_2": {
+            "sampled": 9922,
+            "match_frac": 0.1729
+          },
+          "scaffold_5": {
+            "sampled": 9719,
+            "match_frac": 0.2145
+          },
+          "scaffold_8": {
+            "sampled": 9598,
+            "match_frac": 0.1838
+          },
+          "scaffold_9": {
+            "sampled": 265,
+            "match_frac": 0.2377
+          },
+          "scaffold_10": {
+            "sampled": 255,
+            "match_frac": 0.3412
+          },
+          "scaffold_11": {
+            "sampled": 221,
+            "match_frac": 0.1629
+          },
+          "scaffold_12": {
+            "sampled": 201,
+            "match_frac": 0.1841
+          }
+        },
+        "n_rows_scanned": 38122174,
+        "n_cytosines_matched_to_genes": 16058814,
+        "n_genes_cg_cov_ge50": 0,
+        "median_gene_mCG": null,
+        "gene_class_counts": {}
+      },
+      "brap": {
+        "sample_chroms": [
+          "chr",
+          "1",
+          "1"
+        ],
+        "genomewide_sampled": 182125,
+        "genomewide_match_frac": 0.1749,
+        "all_major_contigs_ge_99pct": false,
+        "major_contigs": {
+          "9": {
+            "sampled": 28186,
+            "match_frac": 0.176
+          },
+          "2": {
+            "sampled": 19948,
+            "match_frac": 0.1716
+          },
+          "6": {
+            "sampled": 19057,
+            "match_frac": 0.1724
+          },
+          "5": {
+            "sampled": 18187,
+            "match_frac": 0.1759
+          },
+          "1": {
+            "sampled": 18139,
+            "match_frac": 0.1708
+          },
+          "7": {
+            "sampled": 17923,
+            "match_frac": 0.1795
+          },
+          "3": {
+            "sampled": 17800,
+            "match_frac": 0.1753
+          },
+          "8": {
+            "sampled": 15181,
+            "match_frac": 0.179
+          },
+          "4": {
+            "sampled": 14101,
+            "match_frac": 0.1684
+          },
+          "10": {
+            "sampled": 13473,
+            "match_frac": 0.1792
+          },
+          "Scaffold1034": {
+            "sampled": 122,
+            "match_frac": 0.2623
+          },
+          "Scaffold1010": {
+            "sampled": 2,
+            "match_frac": 0.0
+          }
+        },
+        "n_rows_scanned": 80566387,
+        "n_cytosines_matched_to_genes": 34221353,
+        "n_genes_cg_cov_ge50": 0,
+        "median_gene_mCG": null,
+        "gene_class_counts": {}
       }
     },
-    "atha_ancestral_gbm_vs_um": {
-      "n_gbm_genes_mCG_ge_0p05": 13215,
-      "n_um_genes_mCG_le_0p01": 11992,
-      "cpg_opp_cds_gbm": 604547,
-      "cpg_opp_intron_gbm": 329944,
-      "cpg_opp_cds_um": 386494,
-      "cpg_opp_intron_um": 176921,
-      "median_len_gbm": 2703.0,
-      "median_len_um": 1457.0,
-      "median_gc_gbm": 0.3886,
-      "median_gc_um": 0.3854,
-      "len_common_support_range_bp": [
-        595.7,
-        3303.4
+    "lineage_coverage_verified": {
+      "lineage_I_retained": [
+        "atha",
+        "alyr"
       ],
-      "n_gbm_in_len_support": 8119,
-      "n_um_in_len_support": 9812,
-      "fpkm_loaded_entries": 33602
+      "lineage_II_eutrema_side_retained": [],
+      "dev_loss": [
+        "esal"
+      ],
+      "rejected_build_mismatch": [
+        "crub",
+        "brap"
+      ]
+    },
+    "atha_compartment_cpg_breakdown_steer105": {
+      "gbM": {
+        "genes": 9967,
+        "cds": 502811,
+        "exonic_utr": 130861,
+        "true_intron": 125171
+      },
+      "UM": {
+        "genes": 10456,
+        "cds": 383944,
+        "exonic_utr": 91143,
+        "true_intron": 55191
+      },
+      "teM": {
+        "genes": 2158,
+        "cds": 76751,
+        "exonic_utr": 16078,
+        "true_intron": 27072
+      },
+      "all_coding": {
+        "cds": 1146646,
+        "exonic_utr": 281868,
+        "true_intron": 243860,
+        "legacy_non_cds": 525728
+      }
     }
   },
   "calibration_arms_dev": {
     "ceph_dnms_dev_11_autosomes": {
       "third_gen.dnms.txt": {
-        "header": "chrom\tstart\tend\tnew_sample_id\tnew_family_id\tref\talt\tmut\tnew_paternal_id\tnew_maternal_id\tkid_ref_depth\tkid_alt_depth\tkid_total_depth\tkid_allele_balance\tmom_ref_depth\tmom_alt_depth\tmom_total_depth\tdad_r",
         "n_total_rows": 24975,
         "n_dev_11_autosomes": 12097,
         "n_non_dev_excluded": 12878,
@@ -230,7 +970,6 @@
         }
       },
       "second_gen.dnms.txt": {
-        "header": "chrom\tstart\tend\tnew_sample_id\tnew_family_id\tref\talt\tmut\tnew_paternal_id\tnew_maternal_id\tkid_ref_depth\tkid_alt_depth\tkid_total_depth\tkid_allele_balance\tmom_ref_depth\tmom_alt_depth\tmom_total_depth\tdad_r",
         "n_total_rows": 4671,
         "n_dev_11_autosomes": 2251,
         "n_non_dev_excluded": 2420,
@@ -241,7 +980,6 @@
         }
       },
       "gonosomal.dnms.txt": {
-        "header": "chrom\tstart\tend\tnew_sample_id\tnew_family_id\tref\talt\tmut\tnew_paternal_id\tnew_maternal_id\tkid_ref_depth\tkid_alt_depth\tkid_total_depth\tkid_allele_balance\tmom_ref_depth\tmom_alt_depth\tmom_total_depth\tdad_r",
         "n_total_rows": 475,
         "n_dev_11_autosomes": 244,
         "n_non_dev_excluded": 231,
@@ -251,7 +989,6 @@
         }
       },
       "post-pgcs.dnms.txt": {
-        "header": "chrom\tstart\tend\tnew_sample_id\tnew_family_id\tref\talt\tmut\tnew_paternal_id\tnew_maternal_id\tkid_ref_depth\tkid_alt_depth\tkid_total_depth\tkid_allele_balance\tmom_ref_depth\tmom_alt_depth\tmom_total_depth\tdad_r",
         "n_total_rows": 720,
         "n_dev_11_autosomes": 334,
         "n_non_dev_excluded": 386,
@@ -295,6 +1032,6 @@
       }
     }
   },
-  "peak_rss_gb": 1.23,
-  "elapsed_sec": 174.7
+  "peak_rss_gb_decimal": 1.3271,
+  "elapsed_sec": 780.23
 }

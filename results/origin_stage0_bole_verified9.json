@@ -1,0 +1,111 @@
+{
+  "stage": "STAGE0_BOLE_VERIFIED_9OF9_STEER104",
+  "guard_mode": "DEV_ONLY",
+  "c6_orientation_discovery": "GSM1942116 chr 6 is EXACT reverse complement of RefSeq NC_027753.1 (pos_ref0 = L - pos_1based, strand flipped); verified 1.0000 match.",
+  "genomewide_sampled": 332038,
+  "genomewide_ok": 332038,
+  "genomewide_match_frac": 1.0,
+  "all_9_chroms_ge_99pct": true,
+  "by_chromosome": {
+    "1": {
+      "refseq": "NC_027748.1",
+      "rc_transform": false,
+      "sampled": 32671,
+      "ok": 32671,
+      "match_frac": 1.0
+    },
+    "2": {
+      "refseq": "NC_027749.1",
+      "rc_transform": false,
+      "sampled": 38900,
+      "ok": 38900,
+      "match_frac": 1.0
+    },
+    "3": {
+      "refseq": "NC_027750.1",
+      "rc_transform": false,
+      "sampled": 48497,
+      "ok": 48497,
+      "match_frac": 1.0
+    },
+    "4": {
+      "refseq": "NC_027751.1",
+      "rc_transform": false,
+      "sampled": 39273,
+      "ok": 39273,
+      "match_frac": 1.0
+    },
+    "5": {
+      "refseq": "NC_027752.1",
+      "rc_transform": false,
+      "sampled": 35368,
+      "ok": 35368,
+      "match_frac": 1.0
+    },
+    "6": {
+      "refseq": "NC_027753.1",
+      "rc_transform": true,
+      "sampled": 29257,
+      "ok": 29257,
+      "match_frac": 1.0
+    },
+    "7": {
+      "refseq": "NC_027754.1",
+      "rc_transform": false,
+      "sampled": 35980,
+      "ok": 35980,
+      "match_frac": 1.0
+    },
+    "8": {
+      "refseq": "NC_027755.1",
+      "rc_transform": false,
+      "sampled": 31581,
+      "ok": 31581,
+      "match_frac": 1.0
+    },
+    "9": {
+      "refseq": "NC_027756.1",
+      "rc_transform": false,
+      "sampled": 40511,
+      "ok": 40511,
+      "match_frac": 1.0
+    }
+  },
+  "n_rows_scanned": 144092242,
+  "n_cytosines_matched_to_genes": 37328454,
+  "n_genes_cg_cov_ge50": 45937,
+  "median_gene_mCG": 0.0798,
+  "gene_class_counts": {
+    "UM": 11399,
+    "teM": 12089,
+    "gbM": 14556,
+    "intermediate": 7893
+  },
+  "compartment_cpg_breakdown": {
+    "gbM": {
+      "genes": 13792,
+      "cds": 747285,
+      "exonic_utr": 117750,
+      "true_intron": 175908
+    },
+    "UM": {
+      "genes": 10040,
+      "cds": 379853,
+      "exonic_utr": 58893,
+      "true_intron": 56199
+    },
+    "teM": {
+      "genes": 10490,
+      "cds": 452177,
+      "exonic_utr": 52897,
+      "true_intron": 371776
+    },
+    "all_coding": {
+      "cds": 2037926,
+      "exonic_utr": 293288,
+      "true_intron": 710335
+    }
+  },
+  "peak_rss_gb_decimal": 0.8213,
+  "elapsed_sec": 218.71
+}

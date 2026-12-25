@@ -49,6 +49,11 @@ class TestOriginSafeguards(unittest.TestCase):
             "/home/oliver/code/WEFT/data/germline/1000g_30x_chr20.annotated.vcf.gz",
             "/data/val_dev/yeast.fa",
             "/data/vault_final/human.fa",
+            "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/108/845/GCA_900108845.1/",
+            "/data/SAMEA4523483.fastq.gz",
+            "/data/SAMN10862814_leaf.fa.gz",
+            "/data/Iljinskaea_planisiliqua.fa.gz",
+            "/data/txid311912_reads.fq.gz",
         ):
             with self.assertRaises(RuntimeError):
                 og.refuse_reserved_path(bad)
