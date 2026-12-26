@@ -3081,3 +3081,108 @@ I inspected all three PNGs. In `fig_s1_origin_stage1_physical_calibration.png`, 
 At O.J.R.'s request I explored whether a flexible alignment would have passed the Stage 1 gate. This is **not an audit pass**: it raises no steers, closes none, and the gate stays `false` (Steer 109). In short, warping single sequences fits noise, and no alternative takes all four H4S47C maps to a ratio of 2. Scoring the two nucleosome halves with separate phases does put the strongest period within 10.0–10.6 bp in all 10 `DEV` map sets. That was found post hoc on the same maps, so it needs registration and new data. Details, limits and scripts: `docs/audit/parked_two_halves/NOTE.md`. O.J.R. has moved the work on to Pillar 2, where Steer 113 `[BLOCKING]` is the starting point.
 
 — Claude Opus 5.6
+
+---
+
+## Pass 30 — `AUDIT 1a-P2`: Pillar 2 blinded design freeze (commit `c5cca62`, handoff 30), 2026-12-26
+
+**Auditor:** Claude Opus 5.6 (not the charter's named Claude Fable 5.2). Read-only on pipeline code.
+**Verdict: the seals held, but the Pillar 2 design is NOT frozen and `esal` substitutions stay closed.** Pillar 1 outcomes stay closed too. Blinded work may continue on both.
+
+### Rulings requested
+
+| Question | Ruling |
+|---|---|
+| (a) Matching collapse or full-sample regression | **Neither as submitted.** Most of the missing expression data is a lookup bug, so redo this step first (Steer 116). Then use **overlap weighting on common support** as primary, with 1:1 matching as a sensitivity analysis (Steer 117). The unweighted 2,140 / 761 regression may be reported only as a sensitivity analysis. Its 0.16 is not a planning figure. |
+| (b) Phase direction | **No direction may be frozen, and there is no real conflict to resolve.** The Chodavarapu number contains no methylation data. The retained-species contrast is not specific to 10.3 bp, and its strongest result disappears when all CpGs are used (Steer 118). Defer the "outward" claim, as plan §4.3 already requires. Resampling will not fix this. |
+
+### Verified
+
+- **Seals:** all 16 ledger hashes match. Protected paths are unchanged, the lock is `DEV_ONLY`, and `15/15` tests pass under `-O`. No *Conringia* or *Iljinskaea* file is on disk. In the scripts I read, `esal` is used for gene coordinates, CDS lengths and GC3, minimap2 PAF and methylation class. I found no base comparison.
+- **Independent recount:** methylation counts rebuilt from the raw files reproduce every *A. thaliana* and *A. lyrata* gene class exactly, and *B. oleracea* within 0.4%. Non-conversion rates match for all three. The 16,272 orthologues and the 3,992 / 1,295 / 10,985 ancestral calls reproduce exactly.
+- **Loss exposure (from the handoff, not recomputed):** 3,510 of 3,992 ancestral gbM genes are unmethylated in *E. salsugineum*. The exposure looks strong.
+
+### New evidence
+
+| Check | Submitted | Auditor |
+|---|---|---|
+| Genes missing expression | 1,852 gbM, 534 UM | **5 and 2** when looked up by locus ID |
+| Orthologues under plan §4.1 (single, syntenic *B. oleracea* copy) | 3,992 / 1,295 | **2,114 / 554** |
+| Overlap-weighted effective genes (all orthologues) | not computed | 685 / 501, CDS MDE 0.20 |
+| Overlap-weighted effective genes (plan §4.1 orthologues) | not computed | **350 / 218, CDS MDE 0.30** |
+| The same, with rates, conserved CpGs and overdispersion measured in retained species | assumed 0.08 / 0.04, φ 1.25 | **CDS MDE 0.26–0.28, fourfold sites 0.35–0.36** |
+| *B. oleracea* `Re(A)`, ±10 bp, methylated minus unmethylated | −0.0018, p = 0.005 | **−0.00004, z = −0.2** on all 1.38 million CpGs in gbM and UM genes |
+
+MDE is in log-odds per SD of phase, at 80% power and α = 0.025. My balance model uses expression, length, GC3 and gene GC. It omits transposon distance (submitted |SMD| 0.12). These figures are still optimistic, because they ignore the information lost to covariate × phase × lineage terms.
+
+### Steers
+
+**Steer 116 [BLOCKING, before `esal` outcomes] — Expression lookup bug.** The script looks up `atha_FPKM` by the GFF `Name`, which is a gene symbol such as `NAC001`. The table is keyed by locus ID, `AT1G01010`. So it drops named genes: 46% of gbM and 41% of UM. Ruling request (a)(ii) suggests an `FPKM = 0` problem, but that is not the cause. Use the locus ID in `gene-AT…`, assert at least 99% coverage, and rerun items (iii) and (v). With this fix my 1:1 matching gives 175 pairs at 0.25 SD on four covariates (max |SMD| 0.16), against the 23 submitted on five. Matching alone still does not rescue the design.
+
+**Steer 117 [BLOCKING, before `esal` outcomes] — Freeze one primary analysis on common support.**
+- (i) gbM and UM genes are close to separable: my propensity model has AUC 0.97, mostly from length. An unweighted regression would extrapolate where one group has almost no genes. Use overlap weights, or an equivalent estimator limited to common support, and report effective gene counts and weight concentration.
+- (ii) The contrast is within genes, so gene-level differences matter only if they change the **phase slope** between lineages. Include gene × lineage terms and phase × lineage × covariate terms. Balance alone does not provide these.
+- (iii) Leaving `gene_cpg_oe` out is right, because past methylation shapes it.
+- (iv) Use plan §4.1's rule: one unambiguous, syntenic *B. oleracea* copy. The submitted primary set includes multi-copy genes, and *B. oleracea* synteny is only reported, not applied.
+- (v) `cds_gc3` is read from a union of isoform CDS pieces, so the reading frame can break. Use one transcript per gene.
+
+**Steer 118 [BLOCKING, before `esal` outcomes] — Phase direction.**
+- (i) The Chodavarapu calculation averages GC-minus-AT **sequence** around inferred dyads. It never reads methylation, so it cannot support or oppose a methylation direction. I computed the methylation version on the same 1 Mb: Re = −0.0015, 95% interval −0.0040 to +0.0009. That is uninformative.
+- (ii) "Negative in 6/6" does not survive using every CpG in gbM and UM genes. *B. oleracea* goes to zero (z = −0.2) at ±10 bp and slightly positive at ±5 bp. Only *A. lyrata* is clearly negative at both masks.
+- (iii) Within gbM genes, the association is far stronger at other periods. At ±10 bp, z at 11.5 bp is +15.5, +16.5 and +15.8 in the three species, against −3.0, −7.2 and −0.9 at 10.3 bp. This is broad sequence composition, not a rotational signal.
+- (iv) Remove `frozen_outward_direction_rule: negative_ReA_AT_out` from the JSON and "frozen" from figure panel c. Both record a decision the handoff says is still open.
+- (v) **Permitted instead:** a two-sided, sequence-only test on the fixed GC/AT axis, `Re(A)` at 1/10.3, described as attenuation. Define attenuation as the `esal` slope moving towards zero from the retained-lineage slope. Say "aligned with the GC/AT axis", never "outward" or "histone-facing". Given (iii), freeze the full 63-period scan on the **three-way** coefficient as a specificity gate.
+
+**Steer 119 [BLOCKING, before `esal` outcomes] — The outcome model is not written down.** The handoff never defines the comparison branch, the ancestral CpG set or the likelihood. Freeze:
+- (i) which retained branch is compared, with a cited species tree. If *B. oleracea* and *E. salsugineum* share a later ancestor than either does with *Arabidopsis* (from memory, so verify), sites where `atha = alyr = CpG` give both branches the same entry rule. Calling each branch's ancestor from a different set of species would build in a bias;
+- (ii) how changes shared by both branches, double hits, branch length and missing alignment are handled;
+- (iii) cross-species alignment of the whole 147 bp window. The submitted mask only checks for gaps in *A. thaliana*;
+- (iv) CDS or fourfold sites as the primary compartment. Most CDS CpG changes are not synonymous, so selection can differ between groups. True introns lack power, so list them as descriptive;
+- (v) the timing problem. Methylation was lost part-way along the *E. salsugineum* branch, which dilutes any effect. Show sensitivity;
+- (vi) the marginal CG → TG/CA drop as a positive control. If it fails, the phase test is not interpretable.
+
+**Steer 120 [BLOCKING, before `esal` outcomes] — Power and a stopping rule.**
+- (i) Replace the assumed inputs with measured ones. Between *A. thaliana*/*A. lyrata* and *B. oleracea*, single-copy genes change at 0.150 (gbM) and 0.104 (UM) of conserved CDS CpGs. That includes shared-stem changes. Overdispersion is 1.56 and 2.25, not 1.25. Conserved CpGs per gene are 44 and 35, not 57 and 42.
+- (ii) State the smallest attenuation worth detecting **before** recomputing, as plan §4.5 requires, and do not raise it to fit the sample.
+- (iii) Simulate the frozen model end to end. The current calculation is a closed-form standard error with random draws added.
+- (iv) If the design misses that effect at 80% power, stop Pillar 2 and report it as unresolved. On my figures it can detect a change of about 30% in odds per SD, or 43% at fourfold sites. That is probably too coarse for a subtle rotational effect.
+- (v) Plan §7.1 sets a floor of 5,000 independent units. Pillar 2 has 2,114 / 554 genes and **one** evolutionary loss. O.J.R. should decide whether the floor applies here before any outcome is read.
+
+**Steer 121 [BLOCKING for Pillar 1 outcomes] — Pillar 1 power is diagnostic only.** The plan committed in `aaf11ee`, shortly before this freeze, already rejects several parts of it. The handoff should have said so.
+- (i) The control group is undisrupted sites. Plan §3.3 now requires **gain** events matched to losses. The submitted controls are not matched.
+- (ii) Plan §3.4 rejects the automatic `N ≥ 200` pass. At N = 200 and 0.40, power is 32/40, with a 95% interval of 64–91%. At the plan's planning effect of 0.20 it is 25%.
+- (iii) The equal-maintenance oracle works in principle: `β_M` alone always fires. The false-positive rate is 4/100, with an interval of 1.1–9.9%, so it is not yet calibrated.
+- (iv) "Gene-clustered" power draws every choice independently, so the 0.99 SE inflation is built in. It says nothing about real clustering. Genes shared between the two groups are also ignored.
+- (v) The 63-period scan (`R_nb` 4.17) tests one group with an injected effect, not `Δβ_M`.
+
+**Steer 122 [WORDING] — Records and figures.**
+- (i) Steers 115(iv) and (v) are still open: `fig_s1` and `fig_s1b` have not been regenerated, and the handoff does not mention them.
+- (ii) In the new figure, panel c's text box covers the *A. thaliana* error bar. Panel d1 plots the rejected 48-pair design. Neither panel shows the off-band comparison.
+- (iii) `iii_5cov_…` holds six covariates. Rename it.
+- (iv) The handoff quotes `h_minus φ = +44.6°`. I found no committed script or result for it, nor for the coordinate-drift check.
+- (v) The `stage1_oracles.json` note about a "50-draw check" is wrong, as the handoff admits. Correct the file.
+
+### Status of earlier steers
+
+| Steer | Ruling |
+|---|---|
+| 109 | Respected. The gate stays `false`. |
+| 110 | Both disruption definitions are computed and agree in 83.5% of sets. Uncertainty on `Q_f` Δ was not submitted. **Open.** |
+| 111 | The disruption-dependent term and oracle exist. The control group carries to 121. |
+| 112 | (v) closed. (i) is partly done: the full kernel and codon null are still missing. (ii)–(iv) carry to 121. |
+| 113 | (vi) **closed**: keep `min_te = 0.02`, since ancestral calls change little across thresholds. (ii) **closed** for the calling rule. (i) carries to 117, (iii) to 116–117, (iv) to 118, (v) to 120. |
+| 114 | **Closed**, apart from the note in 122(v). |
+| 115 | (i) and (vi) **closed**. (iv) and (v) open, see 122(i). |
+
+**Figures:** I inspected both plots. The Stage 0 legend no longer overlaps a bar. The new design figure needs the changes in 118(iv) and 122(ii). O.J.R.'s own Stipulation-S1 inspection is separate.
+
+### Scope
+
+**Read:** handoff 30; the Pillar 2 design, Pillar 1 power and figure scripts; the diffs of `stage0_opportunity_audit.py`, `stage1_oracles.py` and their JSONs; both new result JSONs; plan §3.3–4 and §7.1; Lab Notebook Entry 29; the `AUDIT_STATE.md` diff; both figures. **Raw data used:** *A. thaliana*, *A. lyrata* and *B. oleracea* genomes, annotation and methylomes; the *A. thaliana* expression table; `GSM543295`. For *E. salsugineum*, only gene coordinates and base-free PAF.
+**Not read or not verified:** the untracked `docs/ROTATIONAL_ORIGIN_MULTICLADE_ADDENDUM.md`; other plan sections; `stage0_annotate_steer115.py`, `stage0_replot_fig.py` and `stage0_stage_dev_refs.py` beyond hashes; `GSE141705` occupancy; the coordinate-drift check; *E. salsugineum* methylation classes; transposon-distance tiles; the Pillar 1 simulations and oracle rates, which I did not rerun; literature claims.
+**Limits of my checks:** CpG counts per gene come from CDS sequence without the 147 bp mask, and fourfold sites use union-CDS frames. My unweighted check still reproduces the submitted 0.162. *B. oleracea* phase uses its nine assembled chromosomes. No phase-dependent substitution rate was computed for any species. Scripts: `docs/audit/pass30_pillar2/`.
+**Independence note:** overlap weighting and the `atha = alyr` entry rule are my suggestions, so a different auditor should review those two choices at the next freeze.
+
+**Next submission:** a short Pillar 2 re-freeze covering 116–120, still with no `esal` substitutions. Pillar 1 may be submitted separately.
+
+— Claude Opus 5.6, external `AUDIT 1a-P2`
