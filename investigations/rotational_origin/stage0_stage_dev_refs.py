@@ -76,6 +76,17 @@ GSE97290_H3Q85C_FILES = {
     )
 }
 
+# Chodavarapu 2010 GSM543295 was checked and RETIRED for genome-wide TAIR10 (internal indels shift
+# cut-edge +5 bp by 5 Mb -> TAIR7/8). Retained strictly for the verified 0-bp-drift chr4 [0..1 Mb] aux check:
+GSE21673_TAIR8_AUX_FILES = {
+    "GSM543295_ArabidopsisMNase1.txt.gz": _gsm_url("GSM543295_ArabidopsisMNase1.txt.gz"),
+}
+# Native TAIR10 A. thaliana MNase-seq (GSE141705 pooled high-digestion nucleosomes, 10-bp binned occupancy only):
+GSE141705_ATHA_MNASE_FILES = {
+    "GSE141705_MNase_HD_pooled.bed.gz": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE141nnn/GSE141705/suppl/GSE141705_MNase_HD_pooled.bed.gz",
+    "GSE141705_MNase_HD_pooled.bigwig": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE141nnn/GSE141705/suppl/GSE141705_MNase_HD_pooled.bigwig",
+}
+
 # Bewick 2016 (GSE75071) allc methylomes & fpkm tables (E. salsugineum DEV loss + retained outgroups/sister)
 GSE75071_FILES = {
     fn: _gsm_url(fn)
@@ -252,6 +263,10 @@ def main() -> None:
             _fetch("brassicaceae_dev", f"{sp}_assembly_report", f"{base}{stem}_assembly_report.txt", EXT_OUT / "brassicaceae_dev" / f"{sp}.assembly_report.txt")
     for fn, url in GSE75071_FILES.items():
         _fetch("gse75071_gbm", fn, url, EXT_OUT / "brassicaceae_dev" / "gse75071" / fn)
+    for fn, url in GSE21673_TAIR8_AUX_FILES.items():
+        _fetch("chodavarapu2010_TAIR8_chr4_0_1Mb_aux_only", fn, url, EXT_OUT / "brassicaceae_dev" / "chodavarapu2010" / fn)
+    for fn, url in GSE141705_ATHA_MNASE_FILES.items():
+        _fetch("gse141705_atha_mnase", fn, url, EXT_OUT / "brassicaceae_dev" / "gse141705" / fn)
 
     print("[4b/5] S. pombe ASM294v2 + GSE46975 H4S47C (cross-species physical calibration ONLY)...", flush=True)
     sp_base, sp_stem = SPOMBE_ASSEMBLY

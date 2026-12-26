@@ -78,9 +78,9 @@
   "reserved_pillar2_holdout_downloaded": false,
   "conringia_guard_verified": true,
   "ext_root": "/home/oliver/data/weft_phase_ext/rotational_origin_dev",
-  "n_files": 50,
-  "total_bytes": 4075046726,
-  "total_gb": 3.795,
+  "n_files": 53,
+  "total_bytes": 4182286210,
+  "total_gb": 3.895,
   "saccer2_to_saccer3_crosswalk": {
     "crosswalk_all_16": {
       "chrI": {
@@ -229,7 +229,7 @@
       }
     },
     "dev_fasta_path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/saccharomyces/sacCer3_dev.fa.gz",
-    "dev_fasta_sha256": "e85e4b171d08e5c2acccca95855fcfef8122443668f963011dad67cc6c8402fc",
+    "dev_fasta_sha256": "8bff8e1733e2d746a974fa931a617dab02c93f93677fc4770f5af7289d535a3c",
     "dev_chroms_written": [
       "chrI",
       "chrIII",
@@ -520,7 +520,7 @@
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/bole.genomic.fna.gz",
       "size_bytes": 131548667,
       "sha256": "11cd6e9eb26846504ff8d2a656da7aad36e7dbb62e42516a8920d7cf90fe8e08",
-      "cached": false
+      "cached": true
     },
     {
       "group": "brassicaceae_dev",
@@ -529,7 +529,7 @@
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/bole.genomic.gff.gz",
       "size_bytes": 14471124,
       "sha256": "73e2f1ea0d0e193068d6005f8f4300271b87e6f9ba364118235d7160b6eca489",
-      "cached": false
+      "cached": true
     },
     {
       "group": "brassicaceae_dev",
@@ -538,7 +538,7 @@
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/bole.assembly_report.txt",
       "size_bytes": 3227931,
       "sha256": "37a3813a6f0b6d67ba669ec611bb8724f616cdfdc3d9fcd409a02eb4650aaad0",
-      "cached": false
+      "cached": true
     },
     {
       "group": "gse75071_gbm",
@@ -565,7 +565,7 @@
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse75071/GSM1942116_B_oleracea_allc_total.tsv.gz",
       "size_bytes": 662686706,
       "sha256": "7519a4333b0391d7b631857716395c6c8b5087130eea951b4bc1654eba01ef24",
-      "cached": false
+      "cached": true
     },
     {
       "group": "gse75071_gbm",
@@ -631,13 +631,40 @@
       "cached": true
     },
     {
+      "group": "chodavarapu2010_TAIR8_chr4_0_1Mb_aux_only",
+      "key": "GSM543295_ArabidopsisMNase1.txt.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM543nnn/GSM543295/suppl/GSM543295_ArabidopsisMNase1.txt.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/chodavarapu2010/GSM543295_ArabidopsisMNase1.txt.gz",
+      "size_bytes": 75329116,
+      "sha256": "d17aa3ea764656d2bb894f81b73dbe32e6d3d8f4f7c014a2e1fb817675962492",
+      "cached": true
+    },
+    {
+      "group": "gse141705_atha_mnase",
+      "key": "GSE141705_MNase_HD_pooled.bed.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE141nnn/GSE141705/suppl/GSE141705_MNase_HD_pooled.bed.gz",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse141705/GSE141705_MNase_HD_pooled.bed.gz",
+      "size_bytes": 4652493,
+      "sha256": "699a8d482ae75dc8e08147115de0b229d754ac6ba9ad24b04b0e37897ab011f5",
+      "cached": true
+    },
+    {
+      "group": "gse141705_atha_mnase",
+      "key": "GSE141705_MNase_HD_pooled.bigwig",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE141nnn/GSE141705/suppl/GSE141705_MNase_HD_pooled.bigwig",
+      "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/brassicaceae_dev/gse141705/GSE141705_MNase_HD_pooled.bigwig",
+      "size_bytes": 27257875,
+      "sha256": "bee0191f6ddd7a5f77d3aefa0ba06f9f25c053226e0662acda4fcd1578feff60",
+      "cached": true
+    },
+    {
       "group": "spombe_h4s47c_gse46975",
       "key": "spombe_fna",
       "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/002/945/GCF_000002945.1_ASM294v2/GCF_000002945.1_ASM294v2_genomic.fna.gz",
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/spombe_h4s47c_gse46975/spombe_ASM294v2.genomic.fna.gz",
       "size_bytes": 3989633,
       "sha256": "ded51f0ece73431629183e612bbeb545af1ea5309baae176db431f461b483dad",
-      "cached": false
+      "cached": true
     },
     {
       "group": "spombe_h4s47c_gse46975",
@@ -646,7 +673,7 @@
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/spombe_h4s47c_gse46975/spombe_ASM294v2.assembly_report.txt",
       "size_bytes": 1486,
       "sha256": "473b498733f819cdfdfa147eac89ed98f66013aa36f9ab2b6a42192689f1da96",
-      "cached": false
+      "cached": true
     },
     {
       "group": "spombe_h4s47c_gse46975",
@@ -655,7 +682,7 @@
       "path": "/home/oliver/data/weft_phase_ext/rotational_origin_dev/spombe_h4s47c_gse46975/GSM1142337_Spombe_Exp1_alignment.txt.gz",
       "size_bytes": 1408566275,
       "sha256": "6b08ad104972139a374bdc7915cc0e108d5ba3222e05eaee999f741ae7c0445e",
-      "cached": false
+      "cached": true
     },
     {
       "group": "ceph_dnms",
@@ -694,5 +721,5 @@
       "cached": true
     }
   ],
-  "elapsed_sec": 140.12
+  "elapsed_sec": 5.81
 }

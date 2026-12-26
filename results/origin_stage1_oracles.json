@@ -1,5 +1,5 @@
 {
-  "stage": "STAGE1_REAL_GENOME_ORACLES_STEER107II",
+  "stage": "STAGE1_REAL_GENOME_DISCRIMINATION_CHECKS_STEER107II_114",
   "guard_info": {
     "mode": "DEV_ONLY",
     "lock": {
@@ -169,7 +169,18 @@
       }
     }
   },
+  "repeated_draw_rejection_rates_steer114": {
+    "n_replicates": 50,
+    "alpha": 0.05,
+    "note": "Steer 114: O1-O3 repeated draws on real hg38 chr22 DNA (O4 repeated 300-draw null already verified by Pass 29 external audit; O4 50-draw check is in single-draw record).",
+    "oracle1_broken_rej_rate": 0.86,
+    "oracle1_intact_rej_rate": 0.02,
+    "oracle2_broken_rej_rate": 1.0,
+    "oracle2_intact_rej_rate": 0.04,
+    "oracle3_broken_rej_rate": 1.0,
+    "oracle3_intact_rej_rate": 0.04
+  },
   "all_4_oracles_discriminated": true,
-  "peak_rss_gb_decimal": 1.0341,
-  "elapsed_sec": 12.06
+  "peak_rss_gb_decimal": 1.0539,
+  "elapsed_sec": 13.21
 }

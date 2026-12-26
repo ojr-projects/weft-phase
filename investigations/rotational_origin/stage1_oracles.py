@@ -1,10 +1,11 @@
-"""Stage 1 (Steer 107(ii)) — Four Prospective Real-Genome Oracle-Fail Checks (`DEV` Only).
+"""Stage 1 (Steer 107(ii) & Steer 114) — Four Prospective Real-Genome Discrimination Checks (`DEV` Only).
 
 ZERO real `scer` or `esal` descendant changes are read or simulated from those branches.
-All four oracles run on real `hg38` `chr22` (`DEV`) sequence backgrounds (using simulated
+All four checks run on real `hg38` `chr22` (`DEV`) sequence backgrounds (using simulated
 neutral/biased variants or phase-blind mutations), demonstrating side-by-side that:
   - Broken estimators FAIL (produce strong false signals), while
-  - Intact registered estimators PASS (remain calibrated near zero / nominal p).
+  - Intact registered estimators PASS (remain calibrated near zero over 50 repeated draws;
+    Steer 114: called discrimination checks, reporting empirical rejection rates at α=0.05).
 
 Outputs:
   - `results/origin_stage1_oracles.json`
@@ -510,9 +511,74 @@ def main() -> None:
         and o4["intact_4c_m_ij_over_nuisance_on_lag_only"]["calibrated_pass"]
         and o4["sensitivity_4d_m_ij_on_true_register"]["detected_pass"]
     )
+    # Steer 114: 50-replicate empirical rejection rates (α=0.05) on fixed chr22 backgrounds
+    n_rep = 50
+    rng_r = np.random.default_rng(20261227)
+    o1_b = o1_i = o2_b = o2_i = o3_b = o3_i = 0
+    # Precompute O1, O2, O3 real-genome vectors once for speed
+    ok_c = (seq < 4)
+    cs_c = np.concatenate([[0], np.cumsum(ok_c, dtype=np.int64)])
+    cand_c = np.arange(HW + 2, seq.size - HW - 2, 10, dtype=np.int64)
+    cand_c = cand_c[(cs_c[cand_c + HW + 1] - cs_c[cand_c - HW]) == (2 * HW + 1)]
+    cpg_all_r = cand_c[(seq[cand_c] == 1) & (seq[cand_c + 1] == 2)]
+    tpg_all_r = cand_c[(seq[cand_c] == 3) & (seq[cand_c + 1] == 2)]
+    cpg_p1 = rng_r.choice(cpg_all_r, size=min(120000, cpg_all_r.size), replace=False)
+    tpg_p1 = rng_r.choice(tpg_all_r, size=min(120000, tpg_all_r.size), replace=False)
+    a_cpg_r1 = _masked_flank_score_batch(seq, cpg_p1).real
+    a_tpg_r1 = _masked_flank_score_batch(seq, tpg_p1).real
+    mu_cg, mu_tg = float(a_cpg_r1.mean()), float(a_tpg_r1.mean())
+    a_cpg_r = a_cpg_r1[:6000]
+    p_mut_o2 = 1.0 / (1.0 + np.exp(1.3 - 4.0 * a_cpg_r))
+    ok_d = np.array([np.all(seq[p - HW : p + HW + 1] < 4) for p in dyads_chr22.tolist()], dtype=bool)
+    pos_d = dyads_chr22[ok_d]
+    re_d = _masked_flank_score_batch(seq, pos_d).real
+    is_w_d = (seq[pos_d] == 0) | (seq[pos_d] == 3)
+    p_mut_d = np.where(is_w_d, 0.25, 0.05)
+    dx_d = np.where(is_w_d, 1.0, -1.0)
+    for _ in range(n_rep):
+        # O1 (full 120k CpG pool matching primary O1 check)
+        daf = rng_r.beta(0.6, 1.4, size=a_cpg_r1.size)
+        ref_der = rng_r.random(a_cpg_r1.size) < daf
+        if stats.pearsonr(daf, -(a_cpg_r1 - np.where(ref_der, mu_tg, mu_cg))).pvalue < 0.05:
+            o1_b += 1
+        if stats.pearsonr(daf, -(a_cpg_r1 - mu_cg)).pvalue < 0.05:
+            o1_i += 1
+        # O2
+        mut2 = rng_r.random(a_cpg_r.size) < p_mut_o2
+        if stats.ttest_1samp(a_cpg_r[~mut2] - mu_cg, 0.0).pvalue < 0.05:
+            o2_b += 1
+        if stats.ttest_1samp((mut2.astype(np.float64) - p_mut_o2) * a_cpg_r, 0.0).pvalue < 0.05:
+            o2_i += 1
+        # O3
+        mut3 = rng_r.random(pos_d.size) < p_mut_d
+        if stats.ttest_1samp(dx_d[mut3] * re_d[mut3], 0.0).pvalue < 0.05:
+            o3_b += 1
+        mw, uw = mut3 & is_w_d, (~mut3) & is_w_d
+        ms, us = mut3 & (~is_w_d), (~mut3) & (~is_w_d)
+        dw = float(re_d[mw].mean() - re_d[uw].mean())
+        vw = float(re_d[mw].var(ddof=1) / mw.sum() + re_d[uw].var(ddof=1) / uw.sum())
+        ds = float(re_d[ms].mean() - re_d[us].mean())
+        vs = float(re_d[ms].var(ddof=1) / ms.sum() + re_d[us].var(ddof=1) / us.sum())
+        zs = (dw / vw + ds / vs) / math.sqrt(1.0 / vw + 1.0 / vs)
+        if float(2.0 * stats.norm.sf(abs(zs))) < 0.05:
+            o3_i += 1
+
+    rep_rates = {
+        "n_replicates": n_rep,
+        "alpha": 0.05,
+        "note": "Steer 114: O1-O3 repeated draws on real hg38 chr22 DNA (O4 repeated 300-draw null already verified by Pass 29 external audit; O4 50-draw check is in single-draw record).",
+        "oracle1_broken_rej_rate": round(o1_b / n_rep, 3),
+        "oracle1_intact_rej_rate": round(o1_i / n_rep, 3),
+        "oracle2_broken_rej_rate": round(o2_b / n_rep, 3),
+        "oracle2_intact_rej_rate": round(o2_i / n_rep, 3),
+        "oracle3_broken_rej_rate": round(o3_b / n_rep, 3),
+        "oracle3_intact_rej_rate": round(o3_i / n_rep, 3),
+    }
+    print(f"  Steer 114 50-rep rejection rates (α=0.05): {rep_rates}", flush=True)
+
     rss_dec = og.rss_gb_decimal()
     payload = {
-        "stage": "STAGE1_REAL_GENOME_ORACLES_STEER107II",
+        "stage": "STAGE1_REAL_GENOME_DISCRIMINATION_CHECKS_STEER107II_114",
         "guard_info": guard_info,
         "sequence_background": "hg38 chr22 (DEV only); ZERO real scer/esal descendant changes used.",
         "oracles": {
@@ -521,6 +587,7 @@ def main() -> None:
             "oracle3": o3,
             "oracle4": o4,
         },
+        "repeated_draw_rejection_rates_steer114": rep_rates,
         "all_4_oracles_discriminated": all_passed,
         "peak_rss_gb_decimal": round(rss_dec, 4),
         "elapsed_sec": round(time.time() - t0, 2),

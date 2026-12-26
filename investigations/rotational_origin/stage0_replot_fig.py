@@ -93,7 +93,7 @@ def main() -> None:
     ax.set_ylim(0, 114)
     ax.set_ylabel("Genome-wide C/G ref match (%)")
     ax.set_title("c. Brassicaceae genome-wide allc check (4 verified, 2 rejected; *C6 RC)")
-    ax.legend(frameon=False, fontsize=7.2, loc="lower left")
+    ax.legend(frameon=False, fontsize=7.2, loc="upper right")
 
     # Panel d: CEPH DEV DNMs + dm6 S2 coverage
     axes[1, 1].axis("off")

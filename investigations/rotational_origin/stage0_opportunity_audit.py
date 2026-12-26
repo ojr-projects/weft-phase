@@ -692,7 +692,10 @@ def _run_pillar1_yeast_stage0() -> dict:
         "filtering_funnel": {k: dict(v) for k, v in funnel.items()},
         "frozen_primary_arm": {
             "arm": "4D_synonymous_anc_defined",
-            "focal_intergenic_arm_status": "REJECTED (126 whole-window intergenic; 341 focal-only yielded 0 disruptions)",
+            "focal_intergenic_arm_status": (
+                f"REJECTED ({comp['whole_window_intergenic_nonprom']} whole-window intergenic; "
+                f"{comp['focal_intergenic_nonprom']} focal-only non-promoter windows post-insertion filter)"
+            ),
             "frozen_nok_min": FROZEN_NOK_MIN,
             "n_sets_frozen": len(choice_sets),
             "median_4d_sites_per_set": float(np.median(set_sizes)) if set_sizes else 0.0,

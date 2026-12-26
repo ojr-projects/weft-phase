@@ -103,7 +103,7 @@
     },
     "frozen_primary_arm": {
       "arm": "4D_synonymous_anc_defined",
-      "focal_intergenic_arm_status": "REJECTED (126 whole-window intergenic; 341 focal-only yielded 0 disruptions)",
+      "focal_intergenic_arm_status": "REJECTED (0 whole-window intergenic; 86 focal-only non-promoter windows post-insertion filter)",
       "frozen_nok_min": 100,
       "n_sets_frozen": 2156,
       "median_4d_sites_per_set": 5.0,
@@ -232,7 +232,8 @@
           "sets": 53,
           "both_gc_signs": 32
         }
-      }
+      },
+      "_superseded_note_steer115i": "SUPERSEDED (df collapse: 8 nuisance cols fitted per set on ~10 rows). See results/origin_stage0_4d_pooled_diag.json: pooled_resid_var_frac=0.8396, within_set_fixed_effect_resid_var_frac=0.8459."
     },
     "mc_clogit_power_sim_alpha0p025": {
       "200": {
@@ -397,7 +398,8 @@
         54.24,
         56.717,
         59.784
-      ]
+      ],
+      "_superseded_note_steer115i": "SUPERSEDED (omits nuisance columns; full 63-period scan with full nuisance columns is in results/origin_stage2_prep_pillar1_blind_power.json -> full_63_period_scan_with_nuisance_steer112ii)."
     },
     "spatial_acf_qf": {
       "250": {
