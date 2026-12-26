@@ -3099,7 +3099,7 @@ At O.J.R.'s request I explored whether a flexible alignment would have passed th
 ### Verified
 
 - **Seals:** all 16 ledger hashes match. Protected paths are unchanged, the lock is `DEV_ONLY`, and `15/15` tests pass under `-O`. No *Conringia* or *Iljinskaea* file is on disk. In the scripts I read, `esal` is used for gene coordinates, CDS lengths and GC3, minimap2 PAF and methylation class. I found no base comparison.
-- **Independent recount:** methylation counts rebuilt from the raw files reproduce every *A. thaliana* and *A. lyrata* gene class exactly, and *B. oleracea* within 0.4%. Non-conversion rates match for all three. The 16,272 orthologues and the 3,992 / 1,295 / 10,985 ancestral calls reproduce exactly.
+- **Independent recount:** methylation counts rebuilt from the raw files reproduce every *A. thaliana* and *A. lyrata* gene class exactly, and *B. oleracea* within 0.4%. Non-conversion rates match for *A. thaliana* and *A. lyrata*. For *B. oleracea* I get 0.0087 against 0.0080. My pass also counts reads on sequences the builder skips, which probably explains it. The ancestral calls are unaffected. The 16,272 orthologues and the 3,992 / 1,295 / 10,985 ancestral calls reproduce exactly.
 - **Loss exposure (from the handoff, not recomputed):** 3,510 of 3,992 ancestral gbM genes are unmethylated in *E. salsugineum*. The exposure looks strong.
 
 ### New evidence
