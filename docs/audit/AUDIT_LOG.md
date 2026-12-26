@@ -3074,3 +3074,10 @@ I inspected all three PNGs. In `fig_s1_origin_stage1_physical_calibration.png`, 
 **Next submission:** one design-freeze handoff per pillar covering 109–113, with no outcomes. The pillars may be submitted separately.
 
 — Claude Opus 5.6, external `AUDIT 1a`
+
+---
+
+## Note after Pass 29 (2026-12-26): two-halves period test, PARKED
+At O.J.R.'s request I explored whether a flexible alignment would have passed the Stage 1 gate. This is **not an audit pass**: it raises no steers, closes none, and the gate stays `false` (Steer 109). In short, warping single sequences fits noise, and no alternative takes all four H4S47C maps to a ratio of 2. Scoring the two nucleosome halves with separate phases does put the strongest period within 10.0–10.6 bp in all 10 `DEV` map sets. That was found post hoc on the same maps, so it needs registration and new data. Details, limits and scripts: `docs/audit/parked_two_halves/NOTE.md`. O.J.R. has moved the work on to Pillar 2, where Steer 113 `[BLOCKING]` is the starting point.
+
+— Claude Opus 5.6
