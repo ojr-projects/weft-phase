@@ -1,0 +1,281 @@
+{
+  "stage": "P2_RETAINED_FEASIBILITY_FREEZE",
+  "seals": "ZERO esal, scer, bole-branch, Conringia, VAL_DEV, or VAULT_FINAL outcomes read.",
+  "real_phase_change_evaluated": false,
+  "frozen_decision_rule": {
+    "margin_A": 0.26,
+    "order": "A -> B -> C",
+    "A": "Entire gene-bootstrap 95% CI inside [-0.26, +0.26] -> CLOSE.",
+    "B": "Else if 95% CI excludes 0 AND 63-period R_nb = max_on(z^2)/max_side(z^2) >= 2.0 (on: 10.0-10.6 bp; side: 7.5-9.0, 11.5-13.5 bp) -> RECONSIDER.",
+    "C": "Anything else -> CLOSE as non-specific or uninformative.",
+    "rule_a_assumption": "Loss moves the phase effect toward zero and does not reverse or amplify it."
+  },
+  "data_summary": {
+    "n_anc_plan_4p1": 2915,
+    "n_fpkm_found": 2910,
+    "n_fpkm_missing": 5,
+    "fpkm_coverage": 0.998285,
+    "n_genes_complete": 2910,
+    "n_genes_with_sites": 2377,
+    "p_nc_used": {
+      "atha": 0.006508,
+      "alyr": 0.004485,
+      "bole": 0.00802
+    },
+    "meth_class_counts": {
+      "atha": {
+        "gbM": 11148,
+        "UM": 13061,
+        "intermediate": 3674,
+        "teM": 2529
+      },
+      "alyr": {
+        "UM": 6973,
+        "intermediate": 3647,
+        "gbM": 15379,
+        "teM": 5512
+      },
+      "bole": {
+        "UM": 11497,
+        "teM": 11011,
+        "gbM": 16155,
+        "intermediate": 7274
+      }
+    },
+    "pooled_sd_ReA_f0_pm5": 0.072344,
+    "pooled_sd_ReA_f0_pm10": 0.075445,
+    "state_counts_phase_blind": {
+      "UM_alyr": {
+        "excluded_gap_or_ins": 10944,
+        "CG_conserved": 6240,
+        "CA_event": 192,
+        "excluded_other_CC": 40,
+        "excluded_other_CT": 54,
+        "excluded_other_GG": 44,
+        "TG_event": 185,
+        "excluded_other_AG": 53,
+        "excluded_other_TA": 4,
+        "excluded_other_GA": 1,
+        "excluded_other_AA": 1,
+        "excluded_other_TC": 1
+      },
+      "UM_atha": {
+        "excluded_gap_or_ins": 10873,
+        "CG_conserved": 6240,
+        "CA_event": 227,
+        "excluded_other_GG": 35,
+        "TG_event": 210,
+        "excluded_other_AG": 92,
+        "excluded_other_CT": 93,
+        "excluded_other_CC": 35,
+        "excluded_other_AA": 1,
+        "excluded_other_GT": 1,
+        "excluded_other_TA": 2
+      },
+      "gbM_alyr": {
+        "excluded_gap_or_ins": 51751,
+        "CG_conserved": 19890,
+        "excluded_other_CT": 195,
+        "excluded_other_AG": 207,
+        "CA_event": 1038,
+        "TG_event": 972,
+        "excluded_other_CC": 112,
+        "excluded_other_GG": 95,
+        "excluded_other_TA": 10,
+        "excluded_other_GA": 2,
+        "excluded_other_TT": 4,
+        "excluded_other_AA": 4,
+        "excluded_other_AT": 2,
+        "excluded_other_TC": 2,
+        "excluded_other_GC": 2,
+        "excluded_other_GT": 1
+      },
+      "gbM_atha": {
+        "excluded_gap_or_ins": 52015,
+        "CG_conserved": 19890,
+        "excluded_other_AG": 344,
+        "CA_event": 1139,
+        "TG_event": 1146,
+        "excluded_other_TA": 11,
+        "excluded_other_CC": 111,
+        "excluded_other_CT": 364,
+        "excluded_other_GG": 134,
+        "excluded_other_TT": 8,
+        "excluded_other_AA": 10,
+        "excluded_other_AT": 2,
+        "excluded_other_GT": 1,
+        "excluded_other_GC": 2,
+        "excluded_other_TC": 1,
+        "excluded_other_GA": 1,
+        "excluded_other_AC": 1
+      }
+    },
+    "build_elapsed_sec": 399.01
+  },
+  "overlap_weights": {
+    "n_genes_gbm": 2283,
+    "n_genes_um": 627,
+    "propensity_auc": 0.9738,
+    "ess_gbm": 377.4,
+    "ess_um": 242.1,
+    "pre_smd": {
+      "log10_len": 2.1147,
+      "cds_gc3": -1.3362,
+      "log1p_fpkm": -0.0597,
+      "gene_gc": -0.1455
+    },
+    "post_weighted_smd": {
+      "log10_len": -0.0,
+      "cds_gc3": 0.0,
+      "log1p_fpkm": -0.0,
+      "gene_gc": -0.0
+    },
+    "max_post_abs_smd": 0.0
+  },
+  "phase_blind_site_event_counts": {
+    "gbM_atha": {
+      "n_mutable_c_sites": 42065,
+      "n_events": 2285,
+      "event_rate": 0.05432,
+      "n_4d_sites": 2593,
+      "n_4d_events": 414,
+      "n_genes_present": 1937
+    },
+    "gbM_alyr": {
+      "n_mutable_c_sites": 41790,
+      "n_events": 2010,
+      "event_rate": 0.0481,
+      "n_4d_sites": 2474,
+      "n_4d_events": 304,
+      "n_genes_present": 1931
+    },
+    "UM_atha": {
+      "n_mutable_c_sites": 12917,
+      "n_events": 437,
+      "event_rate": 0.03383,
+      "n_4d_sites": 1322,
+      "n_4d_events": 99,
+      "n_genes_present": 429
+    },
+    "UM_alyr": {
+      "n_mutable_c_sites": 12857,
+      "n_events": 377,
+      "event_rate": 0.02932,
+      "n_4d_sites": 1299,
+      "n_4d_events": 78,
+      "n_genes_present": 428
+    }
+  },
+  "dp_gradient_check_max_err": 1.0464680499921997e-07,
+  "simulations": {
+    "no_phase_effect": {
+      "label": "no_phase_effect",
+      "n_draws": 1000,
+      "n_converged": 1000,
+      "true_beta_diff": 0.0,
+      "mean_beta_diff": -0.0019,
+      "emp_sd_beta_diff": 0.0625,
+      "median_se_cl_gene": 0.0616,
+      "median_95ci_half_width": 0.1208,
+      "rej_rate_5pct": 0.068,
+      "rej_rate_cp95": [
+        0.0532,
+        0.0854
+      ],
+      "coverage_95pct": 0.932,
+      "coverage_cp95": [
+        0.9146,
+        0.9468
+      ],
+      "um_rej_rate_5pct": 0.073,
+      "um_rej_rate_cp95": [
+        0.0577,
+        0.0909
+      ]
+    },
+    "equal_phase_slopes": {
+      "label": "equal_phase_slopes_0p30",
+      "n_draws": 250,
+      "n_converged": 250,
+      "true_beta_diff": 0.0,
+      "mean_beta_diff": -0.0007,
+      "emp_sd_beta_diff": 0.0658,
+      "median_se_cl_gene": 0.0619,
+      "median_95ci_half_width": 0.1214,
+      "rej_rate_5pct": 0.056,
+      "rej_rate_cp95": [
+        0.031,
+        0.0922
+      ],
+      "coverage_95pct": 0.944,
+      "coverage_cp95": [
+        0.9078,
+        0.969
+      ],
+      "um_rej_rate_5pct": 0.972,
+      "um_rej_rate_cp95": [
+        0.9432,
+        0.9887
+      ]
+    },
+    "injected_beta_0p26": {
+      "label": "injected_beta_0p26",
+      "n_draws": 250,
+      "n_converged": 250,
+      "true_beta_diff": 0.26,
+      "mean_beta_diff": 0.2564,
+      "emp_sd_beta_diff": 0.0647,
+      "median_se_cl_gene": 0.0625,
+      "median_95ci_half_width": 0.1226,
+      "rej_rate_5pct": 0.992,
+      "rej_rate_cp95": [
+        0.9714,
+        0.999
+      ],
+      "coverage_95pct": 0.96,
+      "coverage_cp95": [
+        0.9277,
+        0.9807
+      ],
+      "um_rej_rate_5pct": 0.052,
+      "um_rej_rate_cp95": [
+        0.028,
+        0.0873
+      ]
+    },
+    "injected_offband_11p5bp": {
+      "label": "injected_offband_11p5bp_0p40",
+      "n_draws": 50,
+      "target_period_bp": 11.5,
+      "median_R_nb_63": 0.407,
+      "rule_b_false_accept_count": 0,
+      "rule_b_false_accept_rate": 0.0,
+      "rule_b_false_accept_cp95": [
+        0.0,
+        0.0711
+      ],
+      "rule_b_reject_rate": 1.0
+    },
+    "sandwich_vs_gene_bootstrap_se_ratio": {
+      "n_draws": 10,
+      "boot_reps_each": 200,
+      "ratios": [
+        0.9983,
+        1.0594,
+        1.0115,
+        0.9561,
+        0.8794,
+        1.0016,
+        0.9175,
+        1.0486,
+        0.9602,
+        0.9435
+      ],
+      "median_ratio": 0.9793
+    }
+  },
+  "rule_a_reachable": true,
+  "freeze_gate_ok": false,
+  "peak_rss_gb_decimal": 0.2365,
+  "elapsed_sec": 1829.31
+}
