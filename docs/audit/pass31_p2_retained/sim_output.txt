@@ -1,0 +1,7 @@
+null seconds 1029
+beta 0.0: draws 2000, outside own 95% interval 0.059 [0.0486, 0.0697], 95th percentile of |z| 2.042, SD 0.0642, median SE 0.0619, rule A pass 0.964
+scan seconds 1703
+beta 0.26: draws 30, outside own 95% interval 0.000 [0.0, 0.1157], 95th percentile of |z| 1.704, SD 0.0609, median SE 0.0625, rule A pass 0.000
+  rule B passes 22 of 30 [0.5411, 0.8772] median R_nb 3.83
+beta 0.4: draws 30, outside own 95% interval 0.033 [0.0008, 0.1722], 95th percentile of |z| 1.723, SD 0.0576, median SE 0.0616, rule A pass 0.000
+  rule B passes 28 of 30 [0.7793, 0.9918] median R_nb 4.97

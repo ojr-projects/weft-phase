@@ -3186,3 +3186,49 @@ MDE is in log-odds per SD of phase, at 80% power and α = 0.025. My balance mode
 **Next submission:** a short Pillar 2 re-freeze covering 116–120, still with no `esal` substitutions. Pillar 1 may be submitted separately.
 
 — Claude Opus 5.6, external `AUDIT 1a-P2`
+
+## Pass 31: Pillar 2 retained-species feasibility FREEZE (commit `490ae21`), 2026-12-26
+
+**Auditor:** Claude Opus 5.6, read-only. **Trigger:** O.J.R. asked for a review; there is no builder handoff.
+
+**Verdict: the stop was correct, and there is no biological result yet. The false-positive problem is real but small. Fix it before reading any real phase result, then run once.**
+
+**Independence:** I wrote the test's prompt, including its margin and decision rule. This pass checks the implementation and calibration. It is not an independent review of the design.
+
+### What I found
+
+| Check | Result |
+|---|---|
+| Real outcome joined to phase | None found. No real-result JSON or figure exists, and freeze mode simulates events from phase-blind rates. This rests on reading the code; it cannot prove that nothing was run elsewhere. |
+| Seals | No code path opens `esal`, `scer` or *Conringia* data. `bole` is used only as outgroup. |
+| Expression lookup (Steer 116) | Fixed for this test: 2,910 of 2,915 genes found (99.83%). |
+| False positives, builder | 6.8% of 1,000 (95% interval 5.3–8.5%) |
+| False positives, my fresh seeds | 5.9% of 2,000 (4.9–7.0%) |
+| Combined | 6.2% of 3,000 (5.3–7.1%). The 95% cut-off for \|z\| in my draws is 2.04 (1.94–2.13), against the 1.96 used. |
+| Precision | Median 95% half-width 0.12 against the 0.26 margin. With no effect, rule A is met in 96% of my draws. |
+| Rule B, true effect at 10.3 bp (not simulated by the builder) | Met in 22/30 draws at 0.26 (54–88%) and 28/30 at 0.40 (78–99%) |
+| Rule B, false effect at 11.5 bp (builder) | Met in 0/50 |
+
+So the intervals are about 4% too narrow, and the test has enough information to be worth running. My simulations use the builder's own site table and fitting code, so they do not independently test either one. They also assume events are independent within a gene once its overall rate is fixed.
+
+### Steers
+
+**Steer 123 [BLOCKING, before `--mode run`]: Calibrate the interval that makes the decision.** The simulations tested a clustered standard error with 1.96, but the real run decides using a 1,000-draw percentile bootstrap whose false-positive rate was never measured.
+- (i) Freeze the primary interval as the wider limit on each side of (a) the gene-bootstrap 95% interval and (b) estimate ± 2.13 clustered standard errors. The 2.13 is the upper end of my cut-off estimate.
+- (ii) Verify part (b) on draws not used to choose it: the builder's original 1,000 no-effect seeds, plus 1,000 new equal-slope draws. Pass if neither rejection rate is clearly above 5% (lower 95% limit at or below 5%). Rejecting less than 5% is acceptable.
+- (iii) Use the same interval in rules A and B. Do not change the margin, genes, mask, periods or model. If this check fails, close Pillar 2 without another recalibration.
+
+**Steer 124 [BLOCKING, before `--mode run`]: Make the stop enforceable.** `_run_real` never reads the freeze JSON, so `--mode run` would proceed today although `freeze_gate_ok` is `false`. It must raise an error unless the gate is `true` and the script and data-cache hashes match those recorded at the freeze.
+
+**Steer 125 [WORDING]: State what rule C can miss.** Report rule B's detection rate from the table. At the 0.26 margin, roughly a quarter of true effects would end in rule C, so a rule C closure means "not shown to be specific", not "absent".
+
+**Steer 126 [WORDING]: State the scope of the sites.** The gap-free 147 bp requirement removes about 70% of candidate gbM sites and 61–63% of UM sites. Any result applies to well-aligned coding sequence.
+
+### Scope
+
+**Read:** all code in `stage2_p2_retained_feasibility.py` except part of the plotting function; the freeze JSON; the commit's file list.
+**Not read or not verified:** the imported helper modules beyond Pass 30; the external caches' contents beyond loading them for simulation; the site-extraction output against an independent rebuild; the builder's bootstrap comparison and 11.5 bp simulation, which I did not rerun.
+**Not computed:** any association between real substitutions and phase. Script and output: `docs/audit/pass31_p2_retained/`.
+**Earlier steers:** 117–122 were not re-audited here. No `esal` outcome is authorised.
+
+— Claude Opus 5.6, external auditor
