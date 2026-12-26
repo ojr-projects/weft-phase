@@ -1,0 +1,7 @@
+genes 2910 2910 max length mismatch 1.4551915228366852e-11
+aligned in 47 s; skipped 0
+{'UM/alyr/CG': 6010, 'UM/alyr/ev': 360, 'UM/alyr/gap': 9371, 'UM/alyr/other': 190, 'UM/atha/CG': 6010, 'UM/atha/ev': 416, 'UM/atha/gap': 9305, 'UM/atha/other': 246, 'gbM/alyr/CG': 19693, 'gbM/alyr/ev': 1992, 'gbM/alyr/gap': 50533, 'gbM/alyr/other': 637, 'gbM/atha/CG': 19693, 'gbM/atha/ev': 2240, 'gbM/atha/gap': 50703, 'gbM/atha/other': 974}
+rows mine 107820 builder 109629 identical (gene, branch, event, context, phase to 0.001) 106758
+BUILDER TABLE, MY FIT {"rows": 109629, "events": 5109, "beta": -0.14979244157552948, "se": 0.069434041074696, "boot": [-0.296924065027336, -0.0026879430065811813], "wald213": [-0.297686949064632, -0.0018979340864269945], "on": 4.784174555712491, "side": 3.879042626272406, "R": 1.2333390005332008, "beta_um": 0.05289236987383512, "beta_pm10": -0.13756628695044984}
+MY TABLE, MY FIT {"rows": 107820, "events": 5008, "beta": -0.15647657329340253, "se": 0.07074162493070556, "boot": [-0.30491848336723204, -0.0147474035313392], "wald213": [-0.30715623439580536, -0.0057969121909997035], "on": 4.98003162503149, "side": 4.102993948262978, "R": 1.2137555374995885, "beta_um": 0.05042527585701386, "beta_pm10": -0.13994504053881512}
+seconds 59

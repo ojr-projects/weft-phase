@@ -3232,3 +3232,61 @@ So the intervals are about 4% too narrow, and the test has enough information to
 **Earlier steers:** 117–122 were not re-audited here. No `esal` outcome is authorised.
 
 — Claude Opus 5.6, external auditor
+
+## Pass 32: Pillar 2 retained-species RESULT (freeze `c87b93e`, result `d28249c`, "handoff 31"), 2026-12-26
+
+**Auditor:** Claude Opus 5.6, read-only. **Independence:** I wrote this test's decision rule and required wording, and set its 2.13 cut-off. This pass checks that they were followed. It is not an independent review of the design.
+
+**Verdict: Outcome C is confirmed. Pillar 2 closes. No `esal` run is authorised. There are no blocking steers.**
+
+### Prior steers
+
+| Steer | Ruling |
+|---|---|
+| 123 | **Closed.** The wider of the two intervals is used in rules A and B. False-positive rates are 4.3% (3.1–5.8%) on the original seeds and 4.4% (3.2–5.9%) on new equal-slope draws, read from the freeze JSON and not rerun. The code diff shows no change to margin, genes, sites, mask, periods, weights or model. |
+| 124 | **Closed.** I ran the guard against the failed freeze and it refused. Script and cache hashes match the freeze. The freeze was pushed at 18:38:01 and the result written at 18:41:21; the 193 s run fits in between. |
+| 125 | **Closed.** My 22/30 and 28/30 used 1.96. Rescored at 2.13 they are still 22/30 and 28/30. |
+| 126 | **Closed**, apart from the denominators in 128(i). |
+
+### Independent recomputation
+
+I realigned all 2,910 gene loci with my own aligner, rebuilt the sites and phase values, and fitted the model with separately written code. I took the locus sequences, ancestral gene classes and gene covariates from the builder.
+
+| | Builder | Builder's sites, my fit | My sites, my fit |
+|---|---|---|---|
+| Rows / events | 109,629 / 5,109 | same | 107,820 / 5,008 |
+| Beta | −0.1498 | −0.1498 | −0.1565 |
+| Clustered SE | 0.0694 | 0.0694 | 0.0707 |
+| Bootstrap 95% | −0.294, −0.016 | −0.297, −0.003 | −0.305, −0.015 |
+| ± 2.13 SE | −0.298, −0.002 | −0.298, −0.002 | −0.307, −0.006 |
+| `R_nb` (needs 2.0) | 1.233 | 1.233 | 1.214 |
+| Outcome | C | C | C |
+
+Of my 107,820 rows, 106,758 (99%) match a builder row on gene, branch, event, context and phase.
+
+### What the result means
+
+- **Rule A fails:** the interval reaches −0.298, beyond −0.26, so an effect as large as the full design could detect is not ruled out.
+- **Rule B fails:** the interval only just excludes zero, and the pattern is not specific to 10.3 bp. Beta is flat across 10.0–10.6 bp (−0.148 to −0.152) and still −0.140 at 11.5 bp. At 8.06 bp it is +0.151, just as large with the opposite sign.
+- This is weak, non-specific evidence. It does not show that methylation has no rotational effect, and it must not be reported as a hint of one.
+
+### Seals
+
+The script's input paths cover only `atha`, `alyr` and `bole`. `bole` must be CpG at every candidate site, so no `bole`-branch change can be counted. I found no *Conringia*, `esal`, `scer`, `VAL_DEV` or `VAULT_FINAL` read. The protected-path diff is empty and the binary hash matches. This rests on code, hashes and timestamps, which cannot prove that nothing was run elsewhere.
+
+### Steers
+
+**Steer 127 [WORDING]: Closure wording.** The required sentence is confirmed, but "before outcomes" is now ambiguous because retained-species outcomes were read. That wording was mine. Where the sentence stands alone, follow it with: "No *E. salsugineum* substitution was examined. A test in two species that kept gene-body methylation found no effect specific to 10.3 bp, but could not exclude one as large as the planned design could detect."
+
+**Steer 128 [WORDING]: Small corrections.**
+- (i) Handoff §3.2 denominators do not match the freeze JSON. All candidate sites are 75,180 and 74,287 for gbM (`atha`, `alyr`), and 17,809 and 17,759 for UM. The dropped shares are 69.2%, 69.7%, 61.1% and 61.6%, so "about 70%" and "61–63%" should read "69–70%" and "61–62%".
+- (ii) The verdict "not shown to be specific or uninformative" is garbled. Use "not shown to be specific to 10.3 bp" in the handoff.
+- (iii) **Figure:** the plotted values match the JSON. If it is reused, move the panel a legend off the UM error bar, and replace the panel b line at z² = 3.84 with the calibrated 4.54 (2.13²). Do this in a separate plotting script so the frozen script's hash still matches. As a repository record it can stay as it is.
+
+### Scope
+
+**Read:** handoff 31; the full script diff from `490ae21` to `c87b93e`, and the site-building code; all three result JSONs; the figure; the `AUDIT_STATE.md` and Lab Notebook changes. I ran every module in `tests/` under `-O`: all passed, including the 9 origin tests. The handoff does not name the modules behind its `15/15`.
+**Not verified:** the ancestral gene classes and orthologue choices, which I did not rebuild for this gene set (Pass 30 covered a related set); the freeze simulations; the 4D, single-branch and unweighted sensitivities.
+**Still open elsewhere:** Steer 110 (`Q_f` uncertainty) and 115(iv)–(v). Steers 117–120 are moot while Pillar 2 is closed. Steer 121 concerns Pillar 1 and still stands. Scripts: `docs/audit/pass32_p2_result/`.
+
+— Claude Opus 5.6, external auditor
