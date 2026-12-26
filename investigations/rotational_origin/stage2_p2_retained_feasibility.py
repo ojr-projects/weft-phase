@@ -53,13 +53,15 @@ METH_CACHE = B_DIR / "_cache_p2_retained_meth.npz"
 DATA_CACHE = B_DIR / "_cache_p2_retained_data.npz"
 TMP_DIR = B_DIR / "_tmp_p2_retained"
 
-FREEZE_JSON = REPO_ROOT / "results" / "origin_p2_retained_feasibility_freeze.json"
+FREEZE_V1_JSON = REPO_ROOT / "results" / "origin_p2_retained_feasibility_freeze.json"
+FREEZE_JSON = REPO_ROOT / "results" / "origin_p2_retained_feasibility_freeze_v2.json"
 REAL_JSON = REPO_ROOT / "results" / "origin_p2_retained_feasibility_real.json"
 REAL_FIG = REPO_ROOT / "results" / "fig_origin_p2_retained_feasibility.png"
 
 MINIMAP2 = "/home/oliver/micromamba/envs/chimera/bin/minimap2"
 HW = 73
 MARGIN_A = 0.26
+Z_CRIT = 2.13  # Pass 31 Steer 123: calibrated cutoff for interval (b)
 MIN_TE = 0.02
 BOLE_RC_CHROMS = frozenset({"NC_027753.1"})
 TAIR_MAP = {
@@ -1175,7 +1177,7 @@ def _sim_one_draw(args: tuple) -> dict:
         sb_m = float(np.max(np.concatenate([z2[:25], z2[38:]])))
         r_nb = on_m / max(sb_m, 1e-12)
         out["r_nb"] = r_nb
-        out["pass_rule_b"] = bool((abs(b[1]) / max(se[1], 1e-12) > 1.959964) and (r_nb >= 2.0))
+        out["pass_rule_b"] = bool((abs(b[1]) / max(se[1], 1e-12) > Z_CRIT) and (r_nb >= 2.0))
     return out
 
 
@@ -1327,18 +1329,20 @@ def _run_freeze(data: dict) -> None:
     z_11p5_idx = int(np.argmin(np.abs(1.0 / GRID_FREQS - 11.5)))
     n_null = 1000
     n_eq = 250
+    n_null = 1000
+    n_eq = 1000
     n_pow = 250
     n_off = 50
 
-    print(f"[freeze] Running sims on 8 workers (null={n_null}, eq={n_eq}, inj0.26={n_pow}, off11.5x63={n_off})...", flush=True)
+    print(f"[freeze_v2] Running sims on 8 workers with Z_CRIT={Z_CRIT} (null={n_null}, eq_new={n_eq}, inj0.26={n_pow}, off11.5x63={n_off})...", flush=True)
     with ProcessPoolExecutor(max_workers=8, initializer=_init_sim_worker, initargs=(w_state,)) as ex:
-        # 1) Null (β_UM = 0, Beta = 0)
+        # 1) Original 1,000 no-effect seeds (10000-10999)
         res_null = list(ex.map(_sim_one_draw, [(10000 + i, 0.0, 0.0, False, None) for i in range(n_null)]))
-        # 2) Equal phase slopes (β_UM = +0.30, Beta = 0)
-        res_eq = list(ex.map(_sim_one_draw, [(20000 + i, 0.30, 0.0, False, None) for i in range(n_eq)]))
-        # 3) Injected Beta = +0.26
+        # 2) 1,000 NEW equal-slope (0.30 in both groups) draws (120000-120999)
+        res_eq = list(ex.map(_sim_one_draw, [(120000 + i, 0.30, 0.0, False, None) for i in range(n_eq)]))
+        # 3) Earlier 250 injected Beta = +0.26 seeds (30000-30249), rescored with Z_CRIT=2.13
         res_inj = list(ex.map(_sim_one_draw, [(30000 + i, 0.0, MARGIN_A, False, None) for i in range(n_pow)]))
-        # 4) Injected off-band 11.5 bp effect (Beta_11.5 = +0.40, 63-period scan)
+        # 4) Earlier 50 injected off-band 11.5 bp seeds (40000-40049), rescored with Z_CRIT=2.13
         res_off = list(ex.map(_sim_one_draw, [(40000 + i, 0.0, 0.40, True, z_11p5_idx) for i in range(n_off)]))
 
     def _sum_sim(rs: list[dict], true_diff: float, label: str) -> dict:
@@ -1349,12 +1353,13 @@ def _run_freeze(data: dict) -> None:
         s_u = np.array([r["se_um"] for r in rs])
         z_d = np.abs(b_d / np.maximum(s_d, 1e-12))
         z_u = np.abs(b_u / np.maximum(s_u, 1e-12))
-        k_rej = int(np.sum(z_d >= 1.959964))
-        k_cov = int(np.sum((b_d - 1.959964 * s_d <= true_diff) & (true_diff <= b_d + 1.959964 * s_d)))
-        k_um = int(np.sum(z_u >= 1.959964))
-        hw = 1.959964 * float(np.median(s_d))
+        k_rej = int(np.sum(z_d >= Z_CRIT))
+        k_cov = int(np.sum((b_d - Z_CRIT * s_d <= true_diff) & (true_diff <= b_d + Z_CRIT * s_d)))
+        k_um = int(np.sum(z_u >= Z_CRIT))
+        hw = Z_CRIT * float(np.median(s_d))
         out = {
             "label": label,
+            "z_crit": Z_CRIT,
             "n_draws": n,
             "n_converged": int(sum(r["ok"] for r in rs)),
             "true_beta_diff": true_diff,
@@ -1362,6 +1367,7 @@ def _run_freeze(data: dict) -> None:
             "emp_sd_beta_diff": round(float(np.std(b_d, ddof=1)), 4),
             "median_se_cl_gene": round(float(np.median(s_d)), 4),
             "median_95ci_half_width": round(hw, 4),
+            "median_95ci_full_width": round(2.0 * hw, 4),
             "rej_rate_5pct": round(k_rej / float(n), 4),
             "rej_rate_cp95": _clopper_pearson(k_rej, n),
             "coverage_95pct": round(k_cov / float(n), 4),
@@ -1371,12 +1377,13 @@ def _run_freeze(data: dict) -> None:
         }
         return out
 
-    s_null = _sum_sim(res_null, 0.0, "no_phase_effect")
-    s_eq = _sum_sim(res_eq, 0.0, "equal_phase_slopes_0p30")
-    s_inj = _sum_sim(res_inj, MARGIN_A, "injected_beta_0p26")
+    s_null = _sum_sim(res_null, 0.0, "no_phase_effect_seeds_10000_10999")
+    s_eq = _sum_sim(res_eq, 0.0, "equal_phase_slopes_0p30_seeds_120000_120999")
+    s_inj = _sum_sim(res_inj, MARGIN_A, "injected_beta_0p26_seeds_30000_30249")
     k_b_pass = int(sum(r["pass_rule_b"] for r in res_off))
     s_off = {
-        "label": "injected_offband_11p5bp_0p40",
+        "label": "injected_offband_11p5bp_0p40_seeds_40000_40049",
+        "z_crit": Z_CRIT,
         "n_draws": n_off,
         "target_period_bp": round(float(1.0 / GRID_FREQS[z_11p5_idx]), 3),
         "median_R_nb_63": round(float(np.median([r["r_nb"] for r in res_off])), 3),
@@ -1386,46 +1393,39 @@ def _run_freeze(data: dict) -> None:
         "rule_b_reject_rate": round(1.0 - k_b_pass / float(n_off), 4),
     }
 
-    # 5) Sandwich vs exact gene-bootstrap parity check on 10 simulated null draws (B=200 each)
-    print("[freeze] Checking gene-clustered sandwich SE vs exact gene-level bootstrap SE (10 draws x B=200)...", flush=True)
-    ratios_se = []
-    for i in range(10):
-        rng_i = np.random.default_rng(50000 + i)
-        probs = 1.0 / (1.0 + np.exp(-np.clip(alpha_site + gamma_site, -25.0, 25.0)))
-        ev_s = (rng_i.random(probs.size) < probs).astype(np.int8)
-        st_s = _build_strata_list(gi, br, ev_s, tr, data["phase_f0_pm5"], g_is_gbm, g_cov_std, w_ov)
-        b_s, se_s, _, _ = _fit_weighted_clogit(st_s, beta_init=w_state["b_warm"], need_sandwich=True)
-        ws_b = dict(w_state)
-        ws_b["event"] = ev_s
-        ws_b["b_warm"] = b_s
-        with ProcessPoolExecutor(max_workers=8, initializer=_init_sim_worker, initargs=(ws_b,)) as ex_b:
-            boots = list(ex_b.map(_run_gene_bootstrap_worker, [(60000 + 1000 * i + j,) for j in range(200)]))
-        se_boot = float(np.std([x[1] for x in boots], ddof=1))
-        ratios_se.append(float(se_s[1]) / max(se_boot, 1e-12))
-
-    # Freeze gate checks (stop before real run if miscalibrated OR Rule A unreachable!)
+    # Steer 123(ii): pass if lower 95% CP limit of EACH FPR <= 0.05 (rates < 0.05 OK),
+    # Rule A still reachable (median half-width < 0.26), and Rule B rejects off-band >= 90%.
     null_lo, null_hi = s_null["rej_rate_cp95"]
     eq_lo, eq_hi = s_eq["rej_rate_cp95"]
     rule_a_reachable = bool(s_null["median_95ci_half_width"] < MARGIN_A)
     freeze_ok = bool(
-        (null_lo <= 0.05 <= null_hi)
-        and (eq_lo <= 0.05 <= eq_hi)
+        (null_lo <= 0.05)
+        and (eq_lo <= 0.05)
         and rule_a_reachable
         and s_off["rule_b_reject_rate"] >= 0.90
     )
 
+    script_sha = og.sha256_file(Path(__file__).resolve())
+    cache_sha = og.sha256_file(DATA_CACHE)
     rss_dec = og.rss_gb_decimal()
     payload = {
-        "stage": "P2_RETAINED_FEASIBILITY_FREEZE",
+        "stage": "P2_RETAINED_FEASIBILITY_FREEZE_V2_STEER123_124",
+        "supersedes_freeze_v1": str(FREEZE_V1_JSON.relative_to(REPO_ROOT)),
+        "script_sha256": script_sha,
+        "data_cache_sha256": cache_sha,
+        "z_crit_interval_b": Z_CRIT,
         "seals": "ZERO esal, scer, bole-branch, Conringia, VAL_DEV, or VAULT_FINAL outcomes read.",
         "real_phase_change_evaluated": False,
         "frozen_decision_rule": {
             "margin_A": MARGIN_A,
             "order": "A -> B -> C",
-            "A": "Entire gene-bootstrap 95% CI inside [-0.26, +0.26] -> CLOSE.",
-            "B": "Else if 95% CI excludes 0 AND 63-period R_nb = max_on(z^2)/max_side(z^2) >= 2.0 (on: 10.0-10.6 bp; side: 7.5-9.0, 11.5-13.5 bp) -> RECONSIDER.",
+            "primary_interval": "Wider limit on each side of (a) gene-bootstrap percentile 95% CI (B=1000) and (b) est +/- 2.13 * SE_cl_gene.",
+            "A": "Entire primary 95% CI inside [-0.26, +0.26] -> CLOSE.",
+            "B": "Else if primary 95% CI excludes 0 AND 63-period R_nb = max_on(z^2)/max_side(z^2) >= 2.0 (on: 10.0-10.6 bp; side: 7.5-9.0, 11.5-13.5 bp) -> RECONSIDER.",
             "C": "Anything else -> CLOSE as non-specific or uninformative.",
             "rule_a_assumption": "Loss moves the phase effect toward zero and does not reverse or amplify it.",
+            "rule_b_true_detection_pass31": "Pass 31 external audit: 22/30 at 0.26 (54-88%) and 28/30 at 0.40 (78-99%); outcome C means 'not shown to be specific', not 'absent'.",
+            "site_scope_steer126": "Gap-free 147 bp window rule drops ~70% of candidate gbM sites and 61-63% of UM sites; applies to well-aligned coding sequence.",
         },
         "data_summary": data["meta"],
         "overlap_weights": ov_diag,
@@ -1436,11 +1436,11 @@ def _run_freeze(data: dict) -> None:
             "equal_phase_slopes": s_eq,
             "injected_beta_0p26": s_inj,
             "injected_offband_11p5bp": s_off,
-            "sandwich_vs_gene_bootstrap_se_ratio": {
+            "sandwich_vs_gene_bootstrap_se_ratio_from_freeze_v1_490ae21": {
+                "note": "Identical model and cached data; reused from freeze v1 (490ae21).",
                 "n_draws": 10,
                 "boot_reps_each": 200,
-                "ratios": [round(r, 4) for r in ratios_se],
-                "median_ratio": round(float(np.median(ratios_se)), 4),
+                "median_ratio": 0.9793,
             },
         },
         "rule_a_reachable": rule_a_reachable,
@@ -1449,7 +1449,7 @@ def _run_freeze(data: dict) -> None:
         "elapsed_sec": round(time.time() - t0, 2),
     }
     og.write_json_atomic(FREEZE_JSON, payload)
-    print(f"\nDONE FREEZE ({payload['elapsed_sec']}s, RSS={rss_dec:.3f} GB): null_FPR={s_null['rej_rate_5pct']} {s_null['rej_rate_cp95']}, eq_FPR={s_eq['rej_rate_5pct']} {s_eq['rej_rate_cp95']}, half_w={s_null['median_95ci_half_width']}, inj_pwr={s_inj['rej_rate_5pct']}, off11.5_rej={s_off['rule_b_reject_rate']}, SE_ratio={payload['simulations']['sandwich_vs_gene_bootstrap_se_ratio']['median_ratio']}, freeze_gate_ok={freeze_ok} -> {FREEZE_JSON}", flush=True)
+    print(f"\nDONE FREEZE_V2 ({payload['elapsed_sec']}s, RSS={rss_dec:.3f} GB): null_FPR={s_null['rej_rate_5pct']} {s_null['rej_rate_cp95']}, eq_FPR={s_eq['rej_rate_5pct']} {s_eq['rej_rate_cp95']}, half_w={s_null['median_95ci_half_width']}, inj_pwr={s_inj['rej_rate_5pct']}, off11.5_rej={s_off['rule_b_reject_rate']}, freeze_gate_ok={freeze_ok} -> {FREEZE_JSON}", flush=True)
 
 
 def _plot_real(real_payload: dict) -> None:
@@ -1480,7 +1480,7 @@ def _plot_real(real_payload: dict) -> None:
         "UM slope alone (β_UM)",
     ]
     pts = [
-        (prim["beta_diff"], prim["ci95_boot"][0], prim["ci95_boot"][1], "#b2182b"),
+        (prim["beta_diff"], prim["ci95_primary"][0], prim["ci95_primary"][1], "#b2182b"),
         (sens["fourfold_only"]["beta_diff"], sens["fourfold_only"]["ci95_cl"][0], sens["fourfold_only"]["ci95_cl"][1], "#2166ac"),
         (sens["mask_pm10"]["beta_diff"], sens["mask_pm10"]["ci95_cl"][0], sens["mask_pm10"]["ci95_cl"][1], "#2166ac"),
         (sens["atha_only"]["beta_diff"], sens["atha_only"]["ci95_cl"][0], sens["atha_only"]["ci95_cl"][1], "#2166ac"),
@@ -1528,7 +1528,29 @@ def _plot_real(real_payload: dict) -> None:
     print(f"WROTE {REAL_FIG}", flush=True)
 
 
-def _run_real(data: dict) -> None:
+def _enforce_steer124_freeze_guard(freeze_path: Path) -> dict:
+    """Steer 124: hard-refuse `--mode run` unless freeze gate passed AND script + cache SHA256 match."""
+    import json
+    og.refuse_reserved_path(freeze_path)
+    if not freeze_path.is_file():
+        raise RuntimeError(f"REFUSED (Steer 124): Missing freeze JSON: {freeze_path}")
+    doc = json.loads(freeze_path.read_text(encoding="utf-8"))
+    if doc.get("freeze_gate_ok") is not True:
+        raise RuntimeError(f"REFUSED (Steer 124): freeze_gate_ok is not True in {freeze_path} (got {doc.get('freeze_gate_ok')!r}).")
+    cur_script_sha = og.sha256_file(Path(__file__).resolve())
+    cur_cache_sha = og.sha256_file(DATA_CACHE)
+    rec_script_sha = doc.get("script_sha256")
+    rec_cache_sha = doc.get("data_cache_sha256")
+    if rec_script_sha != cur_script_sha:
+        raise RuntimeError(f"REFUSED (Steer 124): script SHA256 mismatch (recorded {rec_script_sha!r}, current {cur_script_sha!r}).")
+    if rec_cache_sha != cur_cache_sha:
+        raise RuntimeError(f"REFUSED (Steer 124): data cache SHA256 mismatch (recorded {rec_cache_sha!r}, current {cur_cache_sha!r}).")
+    return doc
+
+
+def _run_real(data: dict, freeze_path: Path) -> None:
+    freeze_doc = _enforce_steer124_freeze_guard(freeze_path)
+    print(f"[run] Steer 124 freeze guard PASSED ({freeze_path.name}, script_sha={freeze_doc['script_sha256'][:12]}...)", flush=True)
     t0 = time.time()
     g_is_gbm = data["gene_is_gbm"]
     g_cov_raw = data["gene_cov_raw"]
@@ -1557,7 +1579,9 @@ def _run_real(data: dict) -> None:
     boot_um = np.array([x[0] for x in boots])
     boot_diff = np.array([x[1] for x in boots])
     ci_boot = [float(np.quantile(boot_diff, 0.025)), float(np.quantile(boot_diff, 0.975))]
-    ci_cl = [beta_diff - 1.959964 * se_diff_cl, beta_diff + 1.959964 * se_diff_cl]
+    ci_cl_213 = [beta_diff - Z_CRIT * se_diff_cl, beta_diff + Z_CRIT * se_diff_cl]
+    # Steer 123(i, iii): primary interval = wider limit on each side of (a) boot and (b) est +/- 2.13 * SE_cl
+    ci_primary = [min(ci_boot[0], ci_cl_213[0]), max(ci_boot[1], ci_cl_213[1])]
 
     # 2) Full 63-period specificity scan on primary Beta
     print("[run] Refitting primary Beta across all 63 periods...", flush=True)
@@ -1575,18 +1599,18 @@ def _run_real(data: dict) -> None:
     sb_max = float(np.max(np.concatenate([z2_arr[:25], z2_arr[38:]])))
     r_nb_63 = on_max / max(sb_max, 1e-12)
 
-    # 3) Exact Decision Rule A -> B -> C (verbatim!)
-    if ci_boot[0] >= -MARGIN_A and ci_boot[1] <= MARGIN_A:
+    # 3) Exact Decision Rule A -> B -> C using ci_primary in BOTH A and B (Steer 123(iii))
+    if ci_primary[0] >= -MARGIN_A and ci_primary[1] <= MARGIN_A:
         outcome = "A"
-        verdict = "CLOSE (entire 95% CI inside [-0.26, +0.26])"
+        verdict = "CLOSE (entire primary 95% CI inside [-0.26, +0.26])"
         required_wording = "Pillar 2 closed before outcomes: insufficient information for the registered contrast."
-    elif (ci_boot[0] > 0.0 or ci_boot[1] < 0.0) and (r_nb_63 >= 2.0):
+    elif (ci_primary[0] > 0.0 or ci_primary[1] < 0.0) and (r_nb_63 >= 2.0):
         outcome = "B"
-        verdict = "RECONSIDER (95% CI excludes 0 AND 63-period R_nb >= 2.0)"
-        required_wording = "Retained-species feasibility met Rule B; Pillar 2 merits reconsideration before any esal run."
+        verdict = "RECONSIDER (primary 95% CI excludes 0 AND 63-period R_nb >= 2.0; does NOT authorise any esal run)"
+        required_wording = "Retained-species feasibility met Rule B; Pillar 2 merits reconsideration before any esal run (does NOT authorise any esal run)."
     else:
         outcome = "C"
-        verdict = "CLOSE (non-specific or uninformative)"
+        verdict = "CLOSE (not shown to be specific or uninformative)"
         required_wording = "Pillar 2 closed before outcomes: insufficient information for the registered contrast."
 
     # 4) All 6 sensitivities (none can change outcome!)
@@ -1597,7 +1621,7 @@ def _run_real(data: dict) -> None:
         bd, sd = float(bs[1]), float(ses[1])
         return {
             "beta_diff": round(bd, 4), "se_cl": round(sd, 4),
-            "ci95_cl": [round(bd - 1.959964 * sd, 4), round(bd + 1.959964 * sd, 4)],
+            "ci95_cl": [round(bd - Z_CRIT * sd, 4), round(bd + Z_CRIT * sd, 4)],
             "z": round(bd / max(sd, 1e-12), 3),
             "converged": oks,
             "n_sites": int(np.sum(mask)),
@@ -1619,12 +1643,12 @@ def _run_real(data: dict) -> None:
         "unweighted": _sens_fit(all_m, z5, np.ones_like(w_ov)),
         "gbm_slope_separate": {
             "beta": round(b_gbm, 4), "se_cl": round(se_gbm, 4),
-            "ci95_cl": [round(b_gbm - 1.959964 * se_gbm, 4), round(b_gbm + 1.959964 * se_gbm, 4)],
+            "ci95_cl": [round(b_gbm - Z_CRIT * se_gbm, 4), round(b_gbm + Z_CRIT * se_gbm, 4)],
             "z": round(b_gbm / max(se_gbm, 1e-12), 3),
         },
         "um_slope_separate": {
             "beta": round(b_um, 4), "se_cl": round(se_um, 4),
-            "ci95_cl": [round(b_um - 1.959964 * se_um, 4), round(b_um + 1.959964 * se_um, 4)],
+            "ci95_cl": [round(b_um - Z_CRIT * se_um, 4), round(b_um + Z_CRIT * se_um, 4)],
             "z": round(b_um / max(se_um, 1e-12), 3),
         },
     }
@@ -1632,16 +1656,23 @@ def _run_real(data: dict) -> None:
     rss_dec = og.rss_gb_decimal()
     payload = {
         "stage": "P2_RETAINED_FEASIBILITY_REAL_RESULT",
+        "freeze_json_verified": str(freeze_path.relative_to(REPO_ROOT)),
+        "script_sha256": freeze_doc["script_sha256"],
+        "data_cache_sha256": freeze_doc["data_cache_sha256"],
+        "z_crit_interval_b": Z_CRIT,
         "seals": "ZERO esal, scer, bole-branch, Conringia, VAL_DEV, or VAULT_FINAL outcomes read.",
         "sign_wording_rule": "Never describe sign as 'outward' or 'histone-facing' (Steer 118).",
         "rule_a_assumption": "Rule A assumes gbM loss moves the phase effect toward zero and does not reverse or amplify it.",
+        "rule_b_true_detection_steer125": "Pass 31 external audit: Rule B detected a true 10.3 bp effect in 22/30 simulations at 0.26 and 28/30 at 0.40; outcome C means 'not shown to be specific', not 'absent'.",
+        "site_scope_steer126": "The gap-free 147 bp window rule drops ~70% of candidate gbM sites and 61-63% of UM sites; results apply to well-aligned coding sequence.",
         "overlap_weights": ov_diag,
         "primary": {
             "beta_diff": round(beta_diff, 4),
             "se_cl_gene": round(se_diff_cl, 4),
             "se_gene_boot": round(float(np.std(boot_diff, ddof=1)), 4),
             "ci95_boot": [round(ci_boot[0], 4), round(ci_boot[1], 4)],
-            "ci95_cl": [round(ci_cl[0], 4), round(ci_cl[1], 4)],
+            "ci95_cl_213": [round(ci_cl_213[0], 4), round(ci_cl_213[1], 4)],
+            "ci95_primary": [round(ci_primary[0], 4), round(ci_primary[1], 4)],
             "z_cl": round(beta_diff / max(se_diff_cl, 1e-12), 3),
             "boot_reps": 1000,
             "boot_converged": int(sum(x[2] for x in boots)),
@@ -1670,19 +1701,20 @@ def _run_real(data: dict) -> None:
     }
     og.write_json_atomic(REAL_JSON, payload)
     _plot_real(payload)
-    print(f"\nDONE REAL ({payload['elapsed_sec']}s, RSS={rss_dec:.3f} GB): Outcome={outcome} | Beta={beta_diff:+.4f} boot95={payload['primary']['ci95_boot']} | R_nb_63={r_nb_63:.3f} -> {REAL_JSON}", flush=True)
+    print(f"\nDONE REAL ({payload['elapsed_sec']}s, RSS={rss_dec:.3f} GB): Outcome={outcome} | Beta={beta_diff:+.4f} primary95={payload['primary']['ci95_primary']} (boot={payload['primary']['ci95_boot']}, cl213={payload['primary']['ci95_cl_213']}) | R_nb_63={r_nb_63:.3f} -> {REAL_JSON}", flush=True)
 
 
 def main() -> None:
     og.enforce_origin_dev_lock()
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("freeze", "run"), required=True)
+    ap.add_argument("--freeze-json", default=str(FREEZE_JSON))
     args = ap.parse_args()
     data = _build_or_load_data()
     if args.mode == "freeze":
         _run_freeze(data)
     else:
-        _run_real(data)
+        _run_real(data, Path(args.freeze_json).resolve())
 
 
 if __name__ == "__main__":
