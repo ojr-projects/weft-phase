@@ -476,26 +476,24 @@ def parse_net_1to1_syntenic_mask(
     net_gz: Path,
     arm_lengths: dict[str, int],
 ) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
-    """Parse UCSC dm6.<sp>.net.gz to identify bases strictly in 1-to-1 syntenic fills.
+    """Parse UCSC dm6.<sp>.net.gz to identify bases strictly in syntenic (`top`/`syn`) fills.
 
     Rules:
       - Innermost enclosing `fill` must have `type in {'top', 'syn'}` (excludes nonSyn/inv/dup).
-      - Gaps overwrite their enclosing fill with -1 (unaligned).
-      - Non-ancestor/non-descendant kept fills whose forward-strand query interval
-        `(qChrom, qStart, qStart+qSize)` overlaps any other kept fill are BOTH marked
-        non-1-to-1 and excluded.
+      - Gaps overwrite their enclosing fill with False (unaligned).
+      - Strict 1-to-1 query uniqueness is enforced at the actual aligned leaf-block level
+        inside `parse_axt_project_to_dm6()` (NOT via megabase parent fill bounding boxes,
+        which falsely wipe out entire chromosome arms when a tiny nested fill overlaps).
     """
     refuse_forbidden_fly_path(net_gz)
-    fill_id_map: dict[str, np.ndarray] = {
-        a: np.full(arm_lengths[a], -1, dtype=np.int32) for a in arm_lengths
+    syn_mask: dict[str, np.ndarray] = {
+        a: np.zeros(arm_lengths[a], dtype=np.bool_) for a in arm_lengths
     }
-    # fills list: (tChrom, tStart, tEnd, qChrom, qStart, qEnd, parent_id, is_syn)
-    fills: list[tuple[str, int, int, str, int, int, int, bool]] = []
     cur_chrom: str | None = None
-    stack: list[tuple[int, int]] = []  # (indent, fill_id)
-
     n_syn = 0
     n_nonsyn = 0
+    n_inv = 0
+    n_dup = 0
     with gzip.open(net_gz, "rt", encoding="ascii") as fh:
         for line in fh:
             if not line.strip():
@@ -503,95 +501,42 @@ def parse_net_1to1_syntenic_mask(
             if line.startswith("net "):
                 parts = line.split()
                 cur_chrom = parts[1] if parts[1] in arm_lengths else None
-                stack = []
                 continue
             if cur_chrom is None:
                 continue
-            stripped = line.lstrip(" ")
-            indent = len(line) - len(stripped)
-            toks = stripped.split()
+            toks = line.lstrip(" ").split()
             kind = toks[0]
-            while stack and stack[-1][0] >= indent:
-                stack.pop()
-            parent_id = stack[-1][1] if stack else -1
-
             if kind == "fill":
                 t_start = int(toks[1])
                 t_size = int(toks[2])
                 t_end = min(arm_lengths[cur_chrom], t_start + t_size)
-                q_chrom = toks[3]
-                q_start = int(toks[5])
-                q_size = int(toks[6])
-                q_end = q_start + q_size
                 ftype = ""
                 for idx in range(7, len(toks) - 1, 2):
                     if toks[idx] == "type":
                         ftype = toks[idx + 1]
                         break
-                is_syn = ftype in ("top", "syn")
-                fid = len(fills)
-                fills.append((cur_chrom, t_start, t_end, q_chrom, q_start, q_end, parent_id, is_syn))
-                if is_syn:
-                    fill_id_map[cur_chrom][t_start:t_end] = fid
+                if ftype in ("top", "syn"):
+                    syn_mask[cur_chrom][t_start:t_end] = True
                     n_syn += 1
                 else:
-                    fill_id_map[cur_chrom][t_start:t_end] = -1
-                    n_nonsyn += 1
-                stack.append((indent, fid))
+                    syn_mask[cur_chrom][t_start:t_end] = False
+                    if ftype == "inv":
+                        n_inv += 1
+                    elif ftype == "dup":
+                        n_dup += 1
+                    else:
+                        n_nonsyn += 1
             elif kind == "gap":
                 t_start = int(toks[1])
                 t_size = int(toks[2])
                 t_end = min(arm_lengths[cur_chrom], t_start + t_size)
-                fill_id_map[cur_chrom][t_start:t_end] = -1
-
-    def is_ancestor(a: int, b: int) -> bool:
-        """Return True iff fill a is an ancestor of fill b (or a == b)."""
-        cur = b
-        while cur != -1:
-            if cur == a:
-                return True
-            cur = fills[cur][6]
-        return False
-
-    # Check forward-strand query overlaps among kept syntenic fills
-    by_q: dict[str, list[tuple[int, int, int]]] = {}
-    for fid, (_, _, _, q_chrom, q_start, q_end, _, is_syn) in enumerate(fills):
-        if is_syn and q_end > q_start:
-            by_q.setdefault(q_chrom, []).append((q_start, q_end, fid))
-
-    bad_fids = np.zeros(len(fills), dtype=np.bool_)
-    n_q_overlap_pairs = 0
-    for q_chrom, ivs in by_q.items():
-        ivs.sort(key=lambda x: (x[0], x[1]))
-        # Active list of (q_end, fid)
-        active: list[tuple[int, int]] = []
-        for qs, qe, fid in ivs:
-            active = [(ae, afid) for ae, afid in active if ae > qs]
-            for ae, afid in active:
-                if (not is_ancestor(afid, fid)) and (not is_ancestor(fid, afid)):
-                    bad_fids[afid] = True
-                    bad_fids[fid] = True
-                    n_q_overlap_pairs += 1
-            active.append((qe, fid))
-
-    syn_mask: dict[str, np.ndarray] = {}
-    for a in arm_lengths:
-        farr = fill_id_map[a]
-        ok = farr >= 0
-        if np.any(ok):
-            ok_idx = np.flatnonzero(ok)
-            keep = ~bad_fids[farr[ok_idx]]
-            m = np.zeros(arm_lengths[a], dtype=np.bool_)
-            m[ok_idx[keep]] = True
-            syn_mask[a] = m
-        else:
-            syn_mask[a] = np.zeros(arm_lengths[a], dtype=np.bool_)
+                syn_mask[cur_chrom][t_start:t_end] = False
 
     meta = {
         "n_syn_fills": n_syn,
+        "n_inv_fills": n_inv,
+        "n_dup_fills": n_dup,
         "n_nonsyn_fills": n_nonsyn,
-        "n_bad_query_overlap_fills": int(np.sum(bad_fids)),
-        "n_query_overlap_pairs": n_q_overlap_pairs,
         "syn_1to1_frac_auto": round(
             sum(int(syn_mask[a].sum()) for a in AUTOSOMES)
             / float(sum(arm_lengths[a] for a in AUTOSOMES)),
