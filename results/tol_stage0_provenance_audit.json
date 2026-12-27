@@ -1,0 +1,2229 @@
+{
+  "audit_version": "TOL_STAGE0_PROVENANCE_v1",
+  "generated_utc": "2026-12-27T17:31:30.389265+00:00",
+  "ledger_source": "docs/tree_of_life_ideas/FINAL_EXPERIMENTS_LEDGER.md",
+  "locks_verified": {
+    "legacy_mode": "DEV_ONLY",
+    "legacy_val_dev_sealed": true,
+    "legacy_vault_final_sealed": true,
+    "tol_mode": "STAGE0_METADATA_AND_DEV_ONLY",
+    "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1"
+  },
+  "biological_outcomes_read": false,
+  "phase_calculations_run": false,
+  "prior_exposure_inventory": {
+    "exposed_in_prior_tracks": [
+      "hg38 (human somatic/germline/cfDNA/PRO-seq/XR-seq/eG4; legacy VAL_DEV & VAULT_FINAL spent)",
+      "mm10 (mouse chemical dyad template DEV calibration)",
+      "sacCer2/sacCer3 (S. cerevisiae Brogaard GSE36063 & Chereji GSE97290 dyads; calibration only)",
+      "spombe ASM294v2 (S. pombe GSE46975 dyads; calibration only)",
+      "dm6 (D. melanogaster UV/S2 calibration + archived P1 fly feasibility; no real tip outcome read)",
+      "ce11 (C. elegans Track 5 UV calibration)",
+      "Brassicaceae atha/alyr/bole (archived P2 retained feasibility Outcome C; esal/Conringia never read)"
+    ],
+    "fresh_unexposed_tol_targets": [
+      "GSE279993 / Zm-W22-REFERENCE-NRGENE-2.0 (Exp A: Maize Mu)",
+      "Paramecium tetraurelia & 9-species IES/ISWI1/ICOP (Exp B)",
+      "lgozasht/Introner-elements (Cal C2)"
+    ]
+  },
+  "exp_a_maize_mu": {
+    "prior_exposure": "NONE (0% prior exposure in weft-phase)",
+    "geo_soft": {
+      "soft_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279993&targ=gsm&form=text&view=brief",
+      "fetch_elapsed_sec": 2.444,
+      "n_gsms": 56,
+      "n_distinct_plants": 20,
+      "tissue_counts": {
+        "Endosperm": 17,
+        "Leaf": 6,
+        "MuInactive Leaf": 4,
+        "Pollen": 15,
+        "Primary Leaf": 8,
+        "Root": 6
+      },
+      "genotype_counts": {
+        "B73 MuKiller & W22 MuActive": 1,
+        "W22 Mu-Active, W22 Mu-Inactive": 6,
+        "W22 Mu-Inactive": 4,
+        "W22 MuActive": 44,
+        "W22 MuActive & B73 MuKiller": 1
+      },
+      "plants": {
+        "ND58-105": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-106": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-107": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-61": {
+          "genotypes": [
+            "W22 MuActive",
+            "W22 MuActive & B73 MuKiller"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Root"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-63": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Root"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-65": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Root"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-69": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen",
+            "Root"
+          ],
+          "n_tissues": 3
+        },
+        "ND58-74": {
+          "genotypes": [
+            "B73 MuKiller & W22 MuActive",
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen",
+            "Primary Leaf",
+            "Root"
+          ],
+          "n_tissues": 4
+        },
+        "ND58-75": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen",
+            "Primary Leaf",
+            "Root"
+          ],
+          "n_tissues": 4
+        },
+        "ND58-76": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen",
+            "Primary Leaf"
+          ],
+          "n_tissues": 3
+        },
+        "ND58-78": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen",
+            "Primary Leaf"
+          ],
+          "n_tissues": 3
+        },
+        "ND58-79": {
+          "genotypes": [
+            "W22 Mu-Active, W22 Mu-Inactive",
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Leaf",
+            "Pollen",
+            "Primary Leaf"
+          ],
+          "n_tissues": 4
+        },
+        "ND58-83": {
+          "genotypes": [
+            "W22 Mu-Active, W22 Mu-Inactive",
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Leaf",
+            "Pollen",
+            "Primary Leaf"
+          ],
+          "n_tissues": 4
+        },
+        "ND58-85": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen"
+          ],
+          "n_tissues": 2
+        },
+        "ND58-99": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm"
+          ],
+          "n_tissues": 1
+        },
+        "ND59-1": {
+          "genotypes": [
+            "W22 Mu-Inactive"
+          ],
+          "tissues": [
+            "MuInactive Leaf"
+          ],
+          "n_tissues": 1
+        },
+        "ND59-2": {
+          "genotypes": [
+            "W22 Mu-Inactive"
+          ],
+          "tissues": [
+            "MuInactive Leaf"
+          ],
+          "n_tissues": 1
+        },
+        "ND59-3": {
+          "genotypes": [
+            "W22 Mu-Inactive"
+          ],
+          "tissues": [
+            "MuInactive Leaf"
+          ],
+          "n_tissues": 1
+        },
+        "ND67-42": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen"
+          ],
+          "n_tissues": 2
+        },
+        "ND67-52": {
+          "genotypes": [
+            "W22 MuActive"
+          ],
+          "tissues": [
+            "Endosperm",
+            "Pollen"
+          ],
+          "n_tissues": 2
+        }
+      },
+      "samples": [
+        {
+          "gsm": "GSM8585255",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 105, MuActive plant ND58-105",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-105"
+        },
+        {
+          "gsm": "GSM8585256",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 106, MuActive plant ND58-106",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-106"
+        },
+        {
+          "gsm": "GSM8585257",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 107, MuActive plant ND58-107",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-107"
+        },
+        {
+          "gsm": "GSM8585264",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 42, MuActive plant ND67-42",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND67-42"
+        },
+        {
+          "gsm": "GSM8585267",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 52, MuActive plant ND67-52",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND67-52"
+        },
+        {
+          "gsm": "GSM8585270",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive & B73 MuKiller"
+          ],
+          "title": "Endosperm 61, MuActive plant ND58-61",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive & B73 MuKiller",
+          "plant_id": "ND58-61"
+        },
+        {
+          "gsm": "GSM8585271",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 63 MuActive plant ND58-63",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-63"
+        },
+        {
+          "gsm": "GSM8585272",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 65, MuActive plant ND58-65",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-65"
+        },
+        {
+          "gsm": "GSM8585273",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 69, MuActive plant ND58-69",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-69"
+        },
+        {
+          "gsm": "GSM8585276",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: B73 MuKiller & W22 MuActive"
+          ],
+          "title": "Endosperm 74, MuActive plant ND58-74",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "B73 MuKiller & W22 MuActive",
+          "plant_id": "ND58-74"
+        },
+        {
+          "gsm": "GSM8585277",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 75, MuActive plant ND58-75",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-75"
+        },
+        {
+          "gsm": "GSM8585278",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 76, MuActive plant ND58-76",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-76"
+        },
+        {
+          "gsm": "GSM8585279",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 78, MuActive plant ND58-78",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-78"
+        },
+        {
+          "gsm": "GSM8585280",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 79, MuActive plant ND58-79",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8585283",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 83, MuActive plant ND58-83",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-83"
+        },
+        {
+          "gsm": "GSM8585284",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 85, MuActive plant ND58-85",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-85"
+        },
+        {
+          "gsm": "GSM8585287",
+          "characteristics": [
+            "tissue: Endosperm",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Endosperm 99, MuActive plant ND58-99",
+          "source": "Endosperm",
+          "tissue": "Endosperm",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-99"
+        },
+        {
+          "gsm": "GSM8585304",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 74, MuActive plant ND58-74",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-74"
+        },
+        {
+          "gsm": "GSM8585305",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 74 Technical Replicate, MuActive Plant ND58-74",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-74"
+        },
+        {
+          "gsm": "GSM8585306",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 75, MuActive Plant ND58-75",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-75"
+        },
+        {
+          "gsm": "GSM8585307",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 75 Technical Replicate, MuActive Plant ND58-76",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-76"
+        },
+        {
+          "gsm": "GSM8585308",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 76, MuActive Plant ND58-76",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-76"
+        },
+        {
+          "gsm": "GSM8585309",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 78, MuActive Plant ND58-78",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-78"
+        },
+        {
+          "gsm": "GSM8585310",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 79, MuActive Plant ND58-79",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8585313",
+          "characteristics": [
+            "tissue: Primary Leaf",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Leaf 83, MuActive plant ND58-83",
+          "source": "Primary Leaf",
+          "tissue": "Primary Leaf",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-83"
+        },
+        {
+          "gsm": "GSM8585316",
+          "characteristics": [
+            "tissue: MuInactive Leaf",
+            "genotype: W22 Mu-Inactive"
+          ],
+          "title": "MuInactive Leaf 1, Plant ND59-1",
+          "source": "MuInactive Leaf",
+          "tissue": "MuInactive Leaf",
+          "genotype": "W22 Mu-Inactive",
+          "plant_id": "ND59-1"
+        },
+        {
+          "gsm": "GSM8585317",
+          "characteristics": [
+            "tissue: MuInactive Leaf",
+            "genotype: W22 Mu-Inactive"
+          ],
+          "title": "MuInactive Leaf 2, Plant ND59-2",
+          "source": "MuInactive Leaf",
+          "tissue": "MuInactive Leaf",
+          "genotype": "W22 Mu-Inactive",
+          "plant_id": "ND59-2"
+        },
+        {
+          "gsm": "GSM8585318",
+          "characteristics": [
+            "tissue: MuInactive Leaf",
+            "genotype: W22 Mu-Inactive"
+          ],
+          "title": "MuInactive Leaf 3, Plant ND59-3",
+          "source": "MuInactive Leaf",
+          "tissue": "MuInactive Leaf",
+          "genotype": "W22 Mu-Inactive",
+          "plant_id": "ND59-3"
+        },
+        {
+          "gsm": "GSM8585319",
+          "characteristics": [
+            "tissue: MuInactive Leaf",
+            "genotype: W22 Mu-Inactive"
+          ],
+          "title": "MuInactive Leaf 3 Technical Replicate, Plant ND59-3",
+          "source": "MuInactive Leaf",
+          "tissue": "MuInactive Leaf",
+          "genotype": "W22 Mu-Inactive",
+          "plant_id": "ND59-3"
+        },
+        {
+          "gsm": "GSM8585320",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 105, MuActive Plant ND58-105",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-105"
+        },
+        {
+          "gsm": "GSM8585321",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 106, MuActive Plant ND58-106",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-106"
+        },
+        {
+          "gsm": "GSM8585322",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 107, MuActive Plant ND58-107",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-107"
+        },
+        {
+          "gsm": "GSM8585323",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 42, MuActive Plant ND67-42",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND67-42"
+        },
+        {
+          "gsm": "GSM8585324",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 52, MuActive Plant ND67-52",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND67-52"
+        },
+        {
+          "gsm": "GSM8585325",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 69, MuActive Plant ND58-69",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-69"
+        },
+        {
+          "gsm": "GSM8585326",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 74, MuActive Plant ND58-74",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-74"
+        },
+        {
+          "gsm": "GSM8585327",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 75, MuActive Plant ND58-75",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-75"
+        },
+        {
+          "gsm": "GSM8585328",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 76, MuActive Plant ND58-76",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-76"
+        },
+        {
+          "gsm": "GSM8585329",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 78, MuActive Plant ND58-78",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-78"
+        },
+        {
+          "gsm": "GSM8585330",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 79, MuActive Plant ND58-79",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8585331",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 79 Technical Replciate, MuActive Plant ND58-79",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8585332",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 83, MuActive Plant ND58-83",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-83"
+        },
+        {
+          "gsm": "GSM8585333",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 85, MuActive Plant ND58-85",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-85"
+        },
+        {
+          "gsm": "GSM8585334",
+          "characteristics": [
+            "tissue: Pollen",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Pollen 99, MuActive Plant ND58-85",
+          "source": "Pollen",
+          "tissue": "Pollen",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-85"
+        },
+        {
+          "gsm": "GSM8585335",
+          "characteristics": [
+            "tissue: Root",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Root 61, MuActive Plant ND58-61",
+          "source": "Root",
+          "tissue": "Root",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-61"
+        },
+        {
+          "gsm": "GSM8585336",
+          "characteristics": [
+            "tissue: Root",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Root 63, MuActive Plant ND58-63",
+          "source": "Root",
+          "tissue": "Root",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-63"
+        },
+        {
+          "gsm": "GSM8585337",
+          "characteristics": [
+            "tissue: Root",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Root 65, MuActive Plant ND58-65",
+          "source": "Root",
+          "tissue": "Root",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-65"
+        },
+        {
+          "gsm": "GSM8585338",
+          "characteristics": [
+            "tissue: Root",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Root 69, MuActive Plant ND58-69",
+          "source": "Root",
+          "tissue": "Root",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-69"
+        },
+        {
+          "gsm": "GSM8585339",
+          "characteristics": [
+            "tissue: Root",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Root 74, MuActive Plant ND58-74",
+          "source": "Root",
+          "tissue": "Root",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-74"
+        },
+        {
+          "gsm": "GSM8585340",
+          "characteristics": [
+            "tissue: Root",
+            "genotype: W22 MuActive"
+          ],
+          "title": "Root 75, MuActive Plant ND58-75",
+          "source": "Root",
+          "tissue": "Root",
+          "genotype": "W22 MuActive",
+          "plant_id": "ND58-75"
+        },
+        {
+          "gsm": "GSM8955368",
+          "characteristics": [
+            "tissue: Leaf",
+            "genotype: W22 Mu-Active, W22 Mu-Inactive"
+          ],
+          "title": "Leaf 79, MuActive Plant ND58-79 diluted 1 part in 3 with MuInactive Leaf 3, Plant ND59-3",
+          "source": "Leaf",
+          "tissue": "Leaf",
+          "genotype": "W22 Mu-Active, W22 Mu-Inactive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8955369",
+          "characteristics": [
+            "tissue: Leaf",
+            "genotype: W22 Mu-Active, W22 Mu-Inactive"
+          ],
+          "title": "Leaf 79, MuActive Plant ND58-79 diluted 1 part in 10 with MuInactive Leaf 3, Plant ND59-3",
+          "source": "Leaf",
+          "tissue": "Leaf",
+          "genotype": "W22 Mu-Active, W22 Mu-Inactive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8955370",
+          "characteristics": [
+            "tissue: Leaf",
+            "genotype: W22 Mu-Active, W22 Mu-Inactive"
+          ],
+          "title": "Leaf 79, MuActive Plant ND58-79 diluted 1 part in 30 with MuInactive Leaf 3, Plant ND59-3",
+          "source": "Leaf",
+          "tissue": "Leaf",
+          "genotype": "W22 Mu-Active, W22 Mu-Inactive",
+          "plant_id": "ND58-79"
+        },
+        {
+          "gsm": "GSM8955371",
+          "characteristics": [
+            "tissue: Leaf",
+            "genotype: W22 Mu-Active, W22 Mu-Inactive"
+          ],
+          "title": "Leaf 83, MuActive Plant ND58-83 diluted 1 part in 3 with MuInactive Leaf 3, Plant ND59-3",
+          "source": "Leaf",
+          "tissue": "Leaf",
+          "genotype": "W22 Mu-Active, W22 Mu-Inactive",
+          "plant_id": "ND58-83"
+        },
+        {
+          "gsm": "GSM8955372",
+          "characteristics": [
+            "tissue: Leaf",
+            "genotype: W22 Mu-Active, W22 Mu-Inactive"
+          ],
+          "title": "Leaf 83, MuActive Plant ND58-83 diluted 1 part in 10 with MuInactive Leaf 3, Plant ND59-3",
+          "source": "Leaf",
+          "tissue": "Leaf",
+          "genotype": "W22 Mu-Active, W22 Mu-Inactive",
+          "plant_id": "ND58-83"
+        },
+        {
+          "gsm": "GSM8955373",
+          "characteristics": [
+            "tissue: Leaf",
+            "genotype: W22 Mu-Active, W22 Mu-Inactive"
+          ],
+          "title": "Leaf 83, MuActive Plant ND58-83 diluted 1 part in 30 with MuInactive Leaf 3, Plant ND59-3",
+          "source": "Leaf",
+          "tissue": "Leaf",
+          "genotype": "W22 Mu-Active, W22 Mu-Inactive",
+          "plant_id": "ND58-83"
+        }
+      ]
+    },
+    "staged_processed_csvs": [
+      {
+        "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE279nnn/GSE279993/suppl/GSE279993_MuSeq2_data_for_maize_tissues.csv.gz",
+        "path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GSE279993_MuSeq2_data_for_maize_tissues.csv.gz",
+        "reused": false,
+        "bytes": 25532577,
+        "elapsed_sec": 3.402,
+        "mb_per_sec": 7.505,
+        "sha256": "522373b662facd9f9a27853a499bf3dc39dd1528aa83d10e56fb17a4d85ac45f"
+      },
+      {
+        "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE279nnn/GSE279993/suppl/GSE279993_MuSeq2_data_for_maize_tissues_Left_Border.csv.gz",
+        "path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GSE279993_MuSeq2_data_for_maize_tissues_Left_Border.csv.gz",
+        "reused": false,
+        "bytes": 15131857,
+        "elapsed_sec": 3.764,
+        "mb_per_sec": 4.02,
+        "sha256": "4d737a24247c299fed8c79eb6fdee1ca928de737d1f6766a6a4037a37cb59aee"
+      },
+      {
+        "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE279nnn/GSE279993/suppl/GSE279993_MuSeq2_data_for_maize_tissues_Right_Border.csv.gz",
+        "path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GSE279993_MuSeq2_data_for_maize_tissues_Right_Border.csv.gz",
+        "reused": false,
+        "bytes": 15137625,
+        "elapsed_sec": 2.28,
+        "mb_per_sec": 6.64,
+        "sha256": "32efa20add842ecfc1119ddd92681da9371eb63c61842888f60bd552e93b357e"
+      }
+    ],
+    "csv_schemas_no_outcomes": {
+      "GSE279993_MuSeq2_data_for_maize_tissues.csv.gz": {
+        "file": "GSE279993_MuSeq2_data_for_maize_tissues.csv.gz",
+        "n_data_rows": 2253850,
+        "n_cols": 57,
+        "first_25_cols": [
+          "",
+          "E105",
+          "E106",
+          "E107",
+          "E42",
+          "E52",
+          "E61",
+          "E63",
+          "E65",
+          "E69",
+          "E74",
+          "E75",
+          "E76",
+          "E78",
+          "E79",
+          "E83",
+          "E85",
+          "E99",
+          "L74",
+          "L74T",
+          "L75",
+          "L75T",
+          "L76",
+          "L78",
+          "L79"
+        ],
+        "last_10_cols": [
+          "R65",
+          "R69",
+          "R74",
+          "R75",
+          "L79_10xDilution",
+          "L83_10xDilution",
+          "L79_30xDilution",
+          "L83_30xDilution",
+          "L79_3xDilution",
+          "L83_3xDilution"
+        ],
+        "all_cols": [
+          "",
+          "E105",
+          "E106",
+          "E107",
+          "E42",
+          "E52",
+          "E61",
+          "E63",
+          "E65",
+          "E69",
+          "E74",
+          "E75",
+          "E76",
+          "E78",
+          "E79",
+          "E83",
+          "E85",
+          "E99",
+          "L74",
+          "L74T",
+          "L75",
+          "L75T",
+          "L76",
+          "L78",
+          "L79",
+          "L83",
+          "MI1",
+          "MI2",
+          "MI3",
+          "MI3T",
+          "P105",
+          "P106",
+          "P107",
+          "P42",
+          "P52",
+          "P69",
+          "P74",
+          "P75",
+          "P76",
+          "P78",
+          "P79",
+          "P79T",
+          "P83",
+          "P85",
+          "P99",
+          "R61",
+          "R63",
+          "R65",
+          "R69",
+          "R74",
+          "R75",
+          "L79_10xDilution",
+          "L83_10xDilution",
+          "L79_30xDilution",
+          "L83_30xDilution",
+          "L79_3xDilution",
+          "L83_3xDilution"
+        ],
+        "chrom_col_detected": null,
+        "n_distinct_chroms": 0,
+        "top_15_chrom_counts": {},
+        "strand_col_detected": null,
+        "strand_counts": {},
+        "example_first_3_rows_first_12_cols": [
+          [
+            "chr1:9375,9367",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "chr1:11317,11309",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "chr1:11378,11370",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "GSE279993_MuSeq2_data_for_maize_tissues_Left_Border.csv.gz": {
+        "file": "GSE279993_MuSeq2_data_for_maize_tissues_Left_Border.csv.gz",
+        "n_data_rows": 2253850,
+        "n_cols": 57,
+        "first_25_cols": [
+          "",
+          "E105",
+          "E106",
+          "E107",
+          "E42",
+          "E52",
+          "E61",
+          "E63",
+          "E65",
+          "E69",
+          "E74",
+          "E75",
+          "E76",
+          "E78",
+          "E79",
+          "E83",
+          "E85",
+          "E99",
+          "L74",
+          "L74T",
+          "L75",
+          "L75T",
+          "L76",
+          "L78",
+          "L79"
+        ],
+        "last_10_cols": [
+          "R65",
+          "R69",
+          "R74",
+          "R75",
+          "L79_10xDilution",
+          "L83_10xDilution",
+          "L79_30xDilution",
+          "L83_30xDilution",
+          "L79_3xDilution",
+          "L83_3xDilution"
+        ],
+        "all_cols": [
+          "",
+          "E105",
+          "E106",
+          "E107",
+          "E42",
+          "E52",
+          "E61",
+          "E63",
+          "E65",
+          "E69",
+          "E74",
+          "E75",
+          "E76",
+          "E78",
+          "E79",
+          "E83",
+          "E85",
+          "E99",
+          "L74",
+          "L74T",
+          "L75",
+          "L75T",
+          "L76",
+          "L78",
+          "L79",
+          "L83",
+          "MI1",
+          "MI2",
+          "MI3",
+          "MI3T",
+          "P105",
+          "P106",
+          "P107",
+          "P42",
+          "P52",
+          "P69",
+          "P74",
+          "P75",
+          "P76",
+          "P78",
+          "P79",
+          "P79T",
+          "P83",
+          "P85",
+          "P99",
+          "R61",
+          "R63",
+          "R65",
+          "R69",
+          "R74",
+          "R75",
+          "L79_10xDilution",
+          "L83_10xDilution",
+          "L79_30xDilution",
+          "L83_30xDilution",
+          "L79_3xDilution",
+          "L83_3xDilution"
+        ],
+        "chrom_col_detected": null,
+        "n_distinct_chroms": 0,
+        "top_15_chrom_counts": {},
+        "strand_col_detected": null,
+        "strand_counts": {},
+        "example_first_3_rows_first_12_cols": [
+          [
+            "chr1:9375",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "chr1:11317",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "chr1:11378",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "GSE279993_MuSeq2_data_for_maize_tissues_Right_Border.csv.gz": {
+        "file": "GSE279993_MuSeq2_data_for_maize_tissues_Right_Border.csv.gz",
+        "n_data_rows": 2253850,
+        "n_cols": 57,
+        "first_25_cols": [
+          "",
+          "E105",
+          "E106",
+          "E107",
+          "E42",
+          "E52",
+          "E61",
+          "E63",
+          "E65",
+          "E69",
+          "E74",
+          "E75",
+          "E76",
+          "E78",
+          "E79",
+          "E83",
+          "E85",
+          "E99",
+          "L74",
+          "L74T",
+          "L75",
+          "L75T",
+          "L76",
+          "L78",
+          "L79"
+        ],
+        "last_10_cols": [
+          "R65",
+          "R69",
+          "R74",
+          "R75",
+          "L79_10xDilution",
+          "L83_10xDilution",
+          "L79_30xDilution",
+          "L83_30xDilution",
+          "L79_3xDilution",
+          "L83_3xDilution"
+        ],
+        "all_cols": [
+          "",
+          "E105",
+          "E106",
+          "E107",
+          "E42",
+          "E52",
+          "E61",
+          "E63",
+          "E65",
+          "E69",
+          "E74",
+          "E75",
+          "E76",
+          "E78",
+          "E79",
+          "E83",
+          "E85",
+          "E99",
+          "L74",
+          "L74T",
+          "L75",
+          "L75T",
+          "L76",
+          "L78",
+          "L79",
+          "L83",
+          "MI1",
+          "MI2",
+          "MI3",
+          "MI3T",
+          "P105",
+          "P106",
+          "P107",
+          "P42",
+          "P52",
+          "P69",
+          "P74",
+          "P75",
+          "P76",
+          "P78",
+          "P79",
+          "P79T",
+          "P83",
+          "P85",
+          "P99",
+          "R61",
+          "R63",
+          "R65",
+          "R69",
+          "R74",
+          "R75",
+          "L79_10xDilution",
+          "L83_10xDilution",
+          "L79_30xDilution",
+          "L83_30xDilution",
+          "L79_3xDilution",
+          "L83_3xDilution"
+        ],
+        "chrom_col_detected": null,
+        "n_distinct_chroms": 0,
+        "top_15_chrom_counts": {},
+        "strand_col_detected": null,
+        "strand_counts": {},
+        "example_first_3_rows_first_12_cols": [
+          [
+            "chr1:9367",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "chr1:11309",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "chr1:11370",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      }
+    },
+    "w22_v2_ncbi_dir_files": [
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_report.txt",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_stats.txt",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_structure/",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_fcs_report.txt",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_feature_count.txt",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.fna.gz",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.gbff.gz",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic_gaps.txt.gz",
+      "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_wgsmaster.gbff.gz"
+    ],
+    "w22_v2_fna_probe": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/644/905/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.fna.gz",
+      "ok": true,
+      "bytes_probed": 1048576,
+      "elapsed_sec": 0.811,
+      "mb_per_sec": 1.293,
+      "total_bytes": 633869526,
+      "total_mb": 633.87
+    },
+    "w22_v2_has_ncbi_gff": false,
+    "gramene_w22_probe": {
+      "url": "https://ftp.gramene.org/nam/release-3/",
+      "ok": true,
+      "w22_hits": []
+    },
+    "maizegdb_note": "download.maizegdb.org/Zm-W22-REFERENCE-NRGENE-2.0/ returned 403/timeout on scripted HTTP during Stage-0 probe; NCBI FTP GCA_001644905.2 FASTA is live."
+  },
+  "exp_b_paramecium_ies": {
+    "prior_exposure": "NONE (0% prior exposure in weft-phase)",
+    "zenodo_4836464": {
+      "record_id": 4836464,
+      "ok": true,
+      "title": "Massive colonization of protein-coding exons by selfish genetic elements in Paramecium germline genomes",
+      "doi": "10.5281/zenodo.4836464",
+      "files": [
+        {
+          "key": "PaperReproducibility_v3.tar.gz",
+          "size_mb": 221.51,
+          "checksum": "md5:459940f944434418f0508c3fc4fc046a",
+          "url": "https://zenodo.org/api/records/4836464/files/PaperReproducibility_v3.tar.gz/content",
+          "probe": {
+            "url": "https://zenodo.org/api/records/4836464/files/PaperReproducibility_v3.tar.gz/content",
+            "ok": true,
+            "bytes_probed": 1048576,
+            "elapsed_sec": 6.805,
+            "mb_per_sec": 0.154,
+            "total_bytes": 221513697,
+            "total_mb": 221.51
+          }
+        }
+      ]
+    },
+    "ena_study_metadata": {
+      "PRJEB64685": {
+        "study_accession": "PRJEB64685",
+        "study_title": "ISWI complex proteins facilitate developmental genome editing in Paramecium",
+        "study_alias": "140a4b3e-71dc-4c83-af6d-2ffa20e776fd",
+        "center_name": "MAX PLANCK INSTITUTE FOR DEVELOPMENTAL BIOLOGY",
+        "first_public": "2023-09-20"
+      },
+      "PRJEB21344": {
+        "study_accession": "PRJEB21344",
+        "study_title": "Whole genome sequencing",
+        "study_alias": "ena-STUDY-UNIVERSITY OF BERN-19-06-2017-12:40:12:006-1691",
+        "center_name": "UNIVERSITY OF BERN",
+        "first_public": "2017-06-29"
+      }
+    },
+    "ena_prjeb64685": {
+      "project": "PRJEB64685",
+      "ok": true,
+      "elapsed_sec": 0.149,
+      "n_runs": 23,
+      "counts_by_strategy": {
+        "MNase-Seq": 2,
+        "OTHER": 15,
+        "WGS": 6
+      },
+      "gb_dec_by_strategy": {
+        "MNase-Seq": 76.013,
+        "OTHER": 25.251,
+        "WGS": 44.76
+      },
+      "total_gb_dec": 146.025,
+      "exceeds_15gb_local_scratch": true,
+      "runs": [
+        {
+          "run_accession": "ERR12057017",
+          "sample_alias": "8A",
+          "sample_title": "ICOP1/2/PGM-KD early",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "841755197;900150828",
+          "total_fastq_bytes": 1741906025,
+          "total_fastq_gb_dec": 1.742
+        },
+        {
+          "run_accession": "ERR12057019",
+          "sample_alias": "9",
+          "sample_title": "ICOP2-KD",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "1209480357;1138620754",
+          "total_fastq_bytes": 2348101111,
+          "total_fastq_gb_dec": 2.348
+        },
+        {
+          "run_accession": "ERR12057054",
+          "sample_alias": "ena-SAMPLE-TAB-18-09-2023-14:13:10:448-53926",
+          "sample_title": "ICOP1/2-KD late",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "373784842;362760273",
+          "total_fastq_bytes": 736545115,
+          "total_fastq_gb_dec": 0.737
+        },
+        {
+          "run_accession": "ERR12057055",
+          "sample_alias": "ena-SAMPLE-TAB-18-09-2023-14:13:10:448-53927",
+          "sample_title": "ND7-early",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "410004251;406780362",
+          "total_fastq_bytes": 816784613,
+          "total_fastq_gb_dec": 0.817
+        },
+        {
+          "run_accession": "ERR12053504",
+          "sample_alias": "ND7-KD",
+          "sample_title": "ND7-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "3433911186;3197391848",
+          "total_fastq_bytes": 6631303034,
+          "total_fastq_gb_dec": 6.631
+        },
+        {
+          "run_accession": "ERR12053506",
+          "sample_alias": "ICOP2-KD",
+          "sample_title": "ICOP2-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "4999247120;4620528954",
+          "total_fastq_bytes": 9619776074,
+          "total_fastq_gb_dec": 9.62
+        },
+        {
+          "run_accession": "ERR12053509",
+          "sample_alias": "ICOP1/2/PGM-KD",
+          "sample_title": "ICOP1/2/PGM-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "3725936852;3505223895",
+          "total_fastq_bytes": 7231160747,
+          "total_fastq_gb_dec": 7.231
+        },
+        {
+          "run_accession": "ERR12057015",
+          "sample_alias": "7A",
+          "sample_title": "ICOP1/2-KD early",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "769634150;732720553",
+          "total_fastq_bytes": 1502354703,
+          "total_fastq_gb_dec": 1.502
+        },
+        {
+          "run_accession": "ERR12057047",
+          "sample_alias": "511-1",
+          "sample_title": "ICOP1/2/PGM-KD",
+          "library_strategy": "MNase-Seq",
+          "fastq_bytes": "18479848956;18561874804",
+          "total_fastq_bytes": 37041723760,
+          "total_fastq_gb_dec": 37.042
+        },
+        {
+          "run_accession": "ERR12057056",
+          "sample_alias": "ena-SAMPLE-TAB-18-09-2023-14:13:10:448-53928",
+          "sample_title": "ND7-late",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "963875706;977333901",
+          "total_fastq_bytes": 1941209607,
+          "total_fastq_gb_dec": 1.941
+        },
+        {
+          "run_accession": "ERR12053505",
+          "sample_alias": "ICOP1-KD",
+          "sample_title": "ICOP1-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "4104965883;4390271102",
+          "total_fastq_bytes": 8495236985,
+          "total_fastq_gb_dec": 8.495
+        },
+        {
+          "run_accession": "ERR12053507",
+          "sample_alias": "ICOP1/2-KD",
+          "sample_title": "ICOP1/2-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "2378294843;2234061035",
+          "total_fastq_bytes": 4612355878,
+          "total_fastq_gb_dec": 4.612
+        },
+        {
+          "run_accession": "ERR12057011",
+          "sample_alias": "5A",
+          "sample_title": "ND7-KD early",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "846847103;804579998",
+          "total_fastq_bytes": 1651427101,
+          "total_fastq_gb_dec": 1.651
+        },
+        {
+          "run_accession": "ERR12057012",
+          "sample_alias": "5B",
+          "sample_title": "ND7-D late",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "1569500882;1650409410",
+          "total_fastq_bytes": 3219910292,
+          "total_fastq_gb_dec": 3.22
+        },
+        {
+          "run_accession": "ERR12057013",
+          "sample_alias": "6A",
+          "sample_title": "ICOP1-KD early",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "803484697;744020088",
+          "total_fastq_bytes": 1547504785,
+          "total_fastq_gb_dec": 1.548
+        },
+        {
+          "run_accession": "ERR12057016",
+          "sample_alias": "7B",
+          "sample_title": "ICOP1/2-KD late",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "789172384;830157344",
+          "total_fastq_bytes": 1619329728,
+          "total_fastq_gb_dec": 1.619
+        },
+        {
+          "run_accession": "ERR12057048",
+          "sample_alias": "511-2",
+          "sample_title": "ND7/PGM-KD DNAseSeq",
+          "library_strategy": "MNase-Seq",
+          "fastq_bytes": "19552835431;19418659518",
+          "total_fastq_bytes": 38971494949,
+          "total_fastq_gb_dec": 38.971
+        },
+        {
+          "run_accession": "ERR12053508",
+          "sample_alias": "ND7/PGM-KD",
+          "sample_title": "ND7/PGM-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "3930448593;4240181522",
+          "total_fastq_bytes": 8170630115,
+          "total_fastq_gb_dec": 8.171
+        },
+        {
+          "run_accession": "ERR12057014",
+          "sample_alias": "6B",
+          "sample_title": "ICOP1-KD late",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "867812345;914034924",
+          "total_fastq_bytes": 1781847269,
+          "total_fastq_gb_dec": 1.782
+        },
+        {
+          "run_accession": "ERR12057018",
+          "sample_alias": "8B",
+          "sample_title": "ICOP1/2/PGM-KD late",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "792630641;836521772",
+          "total_fastq_bytes": 1629152413,
+          "total_fastq_gb_dec": 1.629
+        },
+        {
+          "run_accession": "ERR12057020",
+          "sample_alias": "11",
+          "sample_title": "ND7-KD",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "1168562179;1100803153",
+          "total_fastq_bytes": 2269365332,
+          "total_fastq_gb_dec": 2.269
+        },
+        {
+          "run_accession": "ERR12057021",
+          "sample_alias": "12",
+          "sample_title": "ND7/PGM-KD",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "872239065;825909567",
+          "total_fastq_bytes": 1698148632,
+          "total_fastq_gb_dec": 1.698
+        },
+        {
+          "run_accession": "ERR12057053",
+          "sample_alias": "ena-SAMPLE-TAB-18-09-2023-14:13:10:448-53925",
+          "sample_title": "ICOP1/2-KD early",
+          "library_strategy": "OTHER",
+          "fastq_bytes": "385586797;362162780",
+          "total_fastq_bytes": 747749577,
+          "total_fastq_gb_dec": 0.748
+        }
+      ]
+    },
+    "ena_prjeb21344": {
+      "project": "PRJEB21344",
+      "ok": true,
+      "elapsed_sec": 0.136,
+      "n_runs": 14,
+      "counts_by_strategy": {
+        "MNase-Seq": 4,
+        "WGS": 10
+      },
+      "gb_dec_by_strategy": {
+        "MNase-Seq": 60.14,
+        "WGS": 61.926
+      },
+      "total_gb_dec": 122.066,
+      "exceeds_15gb_local_scratch": true,
+      "runs": [
+        {
+          "run_accession": "ERR2798687",
+          "sample_alias": "ISWI1/PGM Nucleosomal",
+          "sample_title": "Nucleosomal DNA sequencing",
+          "library_strategy": "MNase-Seq",
+          "fastq_bytes": "13616992248;15726225621",
+          "total_fastq_bytes": 29343217869,
+          "total_fastq_gb_dec": 29.343
+        },
+        {
+          "run_accession": "ERR2010817",
+          "sample_alias": "ISWI-KD2",
+          "sample_title": "WGS DNAseq",
+          "library_strategy": "WGS",
+          "fastq_bytes": "4095483381;4778180793",
+          "total_fastq_bytes": 8873664174,
+          "total_fastq_gb_dec": 8.874
+        },
+        {
+          "run_accession": "ERR2010820",
+          "sample_alias": "ND7-KD2",
+          "sample_title": "WGS DNAseq",
+          "library_strategy": "WGS",
+          "fastq_bytes": "4697298929;5503599446",
+          "total_fastq_bytes": 10200898375,
+          "total_fastq_gb_dec": 10.201
+        },
+        {
+          "run_accession": "ERR2798688",
+          "sample_alias": "PGM Nucleosomal",
+          "sample_title": "Nucleosomal DNA sequencing",
+          "library_strategy": "MNase-Seq",
+          "fastq_bytes": "14586196719;16210538138",
+          "total_fastq_bytes": 30796734857,
+          "total_fastq_gb_dec": 30.797
+        },
+        {
+          "run_accession": "ERR9746265",
+          "sample_alias": "N1Pgm",
+          "sample_title": "NOWA1/2/PGM-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "914434189;940338520",
+          "total_fastq_bytes": 1854772709,
+          "total_fastq_gb_dec": 1.855
+        },
+        {
+          "run_accession": "ERR9746267",
+          "sample_alias": "EV-PGM-NP",
+          "sample_title": "Nu_ND7/PGM/KD",
+          "library_strategy": "MNase-Seq",
+          "fastq_bytes": "",
+          "total_fastq_bytes": 0,
+          "total_fastq_gb_dec": 0.0
+        },
+        {
+          "run_accession": "ERR2010816",
+          "sample_alias": "ISWI-KD1",
+          "sample_title": "WGS DNAseq",
+          "library_strategy": "WGS",
+          "fastq_bytes": "3834932032;3983445436",
+          "total_fastq_bytes": 7818377468,
+          "total_fastq_gb_dec": 7.818
+        },
+        {
+          "run_accession": "ERR2010818",
+          "sample_alias": "PTCAF1-KD",
+          "sample_title": "WGS DNAseq",
+          "library_strategy": "WGS",
+          "fastq_bytes": "5169436544;5843939443",
+          "total_fastq_bytes": 11013375987,
+          "total_fastq_gb_dec": 11.013
+        },
+        {
+          "run_accession": "ERR2010819",
+          "sample_alias": "ND7-KD1",
+          "sample_title": "WGS DNAseq",
+          "library_strategy": "WGS",
+          "fastq_bytes": "3747749565;3761801918",
+          "total_fastq_bytes": 7509551483,
+          "total_fastq_gb_dec": 7.51
+        },
+        {
+          "run_accession": "ERR2798685",
+          "sample_alias": "PGM_MAC1",
+          "sample_title": "Whole Genome Sequencing",
+          "library_strategy": "WGS",
+          "fastq_bytes": "1773563401;2168500256",
+          "total_fastq_bytes": 3942063657,
+          "total_fastq_gb_dec": 3.942
+        },
+        {
+          "run_accession": "ERR2798686",
+          "sample_alias": "ISWI1/PGM_MAC",
+          "sample_title": "Whole Genome Sequencing",
+          "library_strategy": "WGS",
+          "fastq_bytes": "2179336660;2640657164",
+          "total_fastq_bytes": 4819993824,
+          "total_fastq_gb_dec": 4.82
+        },
+        {
+          "run_accession": "ERR9746264",
+          "sample_alias": "EV_PGM",
+          "sample_title": "ND7/PGM-KD",
+          "library_strategy": "WGS",
+          "fastq_bytes": "902239837;937590249",
+          "total_fastq_bytes": 1839830086,
+          "total_fastq_gb_dec": 1.84
+        },
+        {
+          "run_accession": "ERR2798681",
+          "sample_alias": "WCP1/2",
+          "sample_title": "Whole genome sequencing",
+          "library_strategy": "WGS",
+          "fastq_bytes": "1823218074;2230223201",
+          "total_fastq_bytes": 4053441275,
+          "total_fastq_gb_dec": 4.053
+        },
+        {
+          "run_accession": "ERR9746266",
+          "sample_alias": "Nowa1-Pgm-NP",
+          "sample_title": "Nu_NOWA1/2/PGM-KD",
+          "library_strategy": "MNase-Seq",
+          "fastq_bytes": "",
+          "total_fastq_bytes": 0,
+          "total_fastq_gb_dec": 0.0
+        }
+      ]
+    },
+    "github_swart_icop_code": {
+      "repo": "Swart-lab/ICOP_code",
+      "path": "",
+      "ok": true,
+      "items": [
+        {
+          "name": "Alternative_excision",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "IES_retention",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "KD-efficiency",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "LICENSE",
+          "type": "file",
+          "size_bytes": 1517
+        },
+        {
+          "name": "Nucleosome_density",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "Postprocessing_IF",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "README.rst",
+          "type": "file",
+          "size_bytes": 788
+        },
+        {
+          "name": "sRNA_analysis",
+          "type": "dir",
+          "size_bytes": 0
+        }
+      ]
+    },
+    "github_swart_ies_nuc_density": {
+      "repo": "Swart-lab/IES_nuc_density",
+      "path": "",
+      "ok": true,
+      "items": [
+        {
+          "name": "IES_coverage_MAC_DNA.sh",
+          "type": "file",
+          "size_bytes": 987
+        },
+        {
+          "name": "IES_coverage_nucleosome_profiling.sh",
+          "type": "file",
+          "size_bytes": 1018
+        },
+        {
+          "name": "LICENSE",
+          "type": "file",
+          "size_bytes": 1517
+        },
+        {
+          "name": "README.md",
+          "type": "file",
+          "size_bytes": 563
+        },
+        {
+          "name": "data",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "nucleosome_profiling_density_analysis.ipynb",
+          "type": "file",
+          "size_bytes": 302571
+        }
+      ]
+    },
+    "edmond_10_17617_3_ZBOLU8_probe": {
+      "doi": "10.17617/3.ZBOLU8",
+      "ok": false,
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    },
+    "pmc_references": {
+      "singh_2022_embo": "PMC9670198 (DOI 10.15252/embj.2022111839)",
+      "singh_2025_genome_res": "PMC11789628 (DOI 10.1101/gr.278402.123)"
+    }
+  },
+  "cal_c_shared": {
+    "c1_local_calibration_refs": {
+      "base_dir": "/home/oliver/data/weft_phase_ext/tol_calibration_refs",
+      "n_files": 23,
+      "total_gb_dec": 1.468,
+      "files": [
+        {
+          "relpath": "saccharomyces/lifted_saccer3/yeast_gse36063_dev_ctrls_sacCer3_lifted.tsv.gz",
+          "bytes": 31785,
+          "mb": 0.03,
+          "sha256": "51416dcf180e2fd6d1d207135a8eeeed2054889d90b76e082cffbd724b2addd3"
+        },
+        {
+          "relpath": "saccharomyces/lifted_saccer3/yeast_gse36063_dev_dyads_sacCer3_lifted.tsv.gz",
+          "bytes": 72258,
+          "mb": 0.07,
+          "sha256": "cf62beaf0005512a17b12713e11cff1791eccb879d22c5e763df148efd787a0e"
+        },
+        {
+          "relpath": "saccharomyces/lifted_saccer3/yeast_gse36063_dev_matched_ctrls_sacCer3_lifted.tsv.gz",
+          "bytes": 22591,
+          "mb": 0.02,
+          "sha256": "e9c3fb5da18dc74ac818c58d6bd8d5ac6b10c055f8d3b95d9f4fa1b1a843cdb7"
+        },
+        {
+          "relpath": "saccharomyces/lifted_saccer3/yeast_gse36063_dev_matched_dyads_sacCer3_lifted.tsv.gz",
+          "bytes": 33439,
+          "mb": 0.03,
+          "sha256": "363eaba37393f3cff6b7a4f85a016bc2dba71e0bb998c80f27c91d56e8dfe896"
+        },
+        {
+          "relpath": "saccharomyces/sacCer3_dev.fa.gz",
+          "bytes": 1691802,
+          "mb": 1.69,
+          "sha256": "8bff8e1733e2d746a974fa931a617dab02c93f93677fc4770f5af7289d535a3c"
+        },
+        {
+          "relpath": "saccharomyces/scer_R64.genomic.fna.gz",
+          "bytes": 3843460,
+          "mb": 3.84,
+          "sha256": "1ec41f951b35f2752d5065edeafe6972455609d4383fb36dae12519a60b27a73"
+        },
+        {
+          "relpath": "saccharomyces/scer_R64.genomic.gff.gz",
+          "bytes": 2203839,
+          "mb": 2.2,
+          "sha256": "bbcb56dec2d2a00101fb85be4752fbda9895e27023e0c5e08340fc30d0ad5510"
+        },
+        {
+          "relpath": "saccharomyces/sjur.genomic.fna.gz",
+          "bytes": 3775330,
+          "mb": 3.78,
+          "sha256": "531b478e23fddfb02d2b8058eb7b6e6cf7e701d15f77c4a3a4d25f636633226f"
+        },
+        {
+          "relpath": "saccharomyces/sjur.genomic.gff.gz",
+          "bytes": 224935,
+          "mb": 0.22,
+          "sha256": "c97d5141e7f33995a8b1daf80c54f5a2bf096d167863e6d9cbe428bce3c23ab9"
+        },
+        {
+          "relpath": "saccharomyces/skud.genomic.fna.gz",
+          "bytes": 3783342,
+          "mb": 3.78,
+          "sha256": "3c16e282e1b5f307d477b3e37735d5f18d16c89943e143c7bc14a4b4a6e8237d"
+        },
+        {
+          "relpath": "saccharomyces/skud.genomic.gff.gz",
+          "bytes": 871863,
+          "mb": 0.87,
+          "sha256": "486f543d1c5fb5aa34546e902ca290e32799015504c94091bf8de632bc66a3cc"
+        },
+        {
+          "relpath": "saccharomyces/smik.genomic.fna.gz",
+          "bytes": 3832684,
+          "mb": 3.83,
+          "sha256": "1860243a89381be7e0cd842327aa253ececef17a298b16ee4620f2f7db321ce6"
+        },
+        {
+          "relpath": "saccharomyces/smik.genomic.gff.gz",
+          "bytes": 866434,
+          "mb": 0.87,
+          "sha256": "4ed56f0b8becf67480f14a50e5e0fcfe8043a6e9565a014b32097356079742e7"
+        },
+        {
+          "relpath": "saccharomyces/spar.genomic.fna.gz",
+          "bytes": 3810050,
+          "mb": 3.81,
+          "sha256": "e0be773e187be52c34da283eddab55c9ed031ae246f5ca33dfe042b0cf49cb73"
+        },
+        {
+          "relpath": "saccharomyces/spar.genomic.gff.gz",
+          "bytes": 905661,
+          "mb": 0.91,
+          "sha256": "a406137ddc4252c9fe999906b4be127c1c1036dbeba64e9ded97be763cd6b38f"
+        },
+        {
+          "relpath": "saccharomyces/suva.genomic.fna.gz",
+          "bytes": 3706321,
+          "mb": 3.71,
+          "sha256": "f00f513b2f40c3048dc61c2ac317dd0b9d886782920ceb35ef7c5e2f11970b1d"
+        },
+        {
+          "relpath": "saccharomyces/suva.genomic.gff.gz",
+          "bytes": 378615,
+          "mb": 0.38,
+          "sha256": "6a2483f057d82ca56f7ec4d285c892ef241cfd35c56e2a1f89c03a64b877f2a9"
+        },
+        {
+          "relpath": "spombe_h4s47c_gse46975/GSM1142337_Spombe_Exp1_alignment.txt.gz",
+          "bytes": 1408566275,
+          "mb": 1408.57,
+          "sha256": "6b08ad104972139a374bdc7915cc0e108d5ba3222e05eaee999f741ae7c0445e"
+        },
+        {
+          "relpath": "spombe_h4s47c_gse46975/spombe_ASM294v2.assembly_report.txt",
+          "bytes": 1486,
+          "mb": 0.0,
+          "sha256": "473b498733f819cdfdfa147eac89ed98f66013aa36f9ab2b6a42192689f1da96"
+        },
+        {
+          "relpath": "spombe_h4s47c_gse46975/spombe_ASM294v2.genomic.fna.gz",
+          "bytes": 3989633,
+          "mb": 3.99,
+          "sha256": "ded51f0ece73431629183e612bbeb545af1ea5309baae176db431f461b483dad"
+        },
+        {
+          "relpath": "yeast_h3q85c_gse97290/GSM2561057_Dyads_H3_CC_rep_1.bw",
+          "bytes": 10064746,
+          "mb": 10.06,
+          "sha256": "cbc70dffe166d0f5dfe55e908bfc87b81a80889381b4c78f4d18d9f15a8b83ae"
+        },
+        {
+          "relpath": "yeast_h3q85c_gse97290/GSM2561058_Dyads_H3_CC_rep_2.bw",
+          "bytes": 8556133,
+          "mb": 8.56,
+          "sha256": "f644149b3ce56185b29c430ffd033bab284448df67f034c398665f36c5dfba94"
+        },
+        {
+          "relpath": "yeast_h3q85c_gse97290/GSM2561059_Dyads_H3_CC_rep_3.bw",
+          "bytes": 7220516,
+          "mb": 7.22,
+          "sha256": "635fceed9560eaae95f4651b7aa9377b13eb8eacd2b7a5aa3d1ec4cb8915564d"
+        }
+      ]
+    },
+    "c1_scer_r64_trna_structure": {
+      "gff_exists": true,
+      "n_tRNA_features": 299,
+      "n_nuclear_tRNA_excl_MT": 275,
+      "tRNA_by_chrom": {
+        "NC_001133.9": 4,
+        "NC_001134.8": 13,
+        "NC_001135.5": 10,
+        "NC_001136.10": 28,
+        "NC_001137.3": 20,
+        "NC_001138.5": 10,
+        "NC_001139.9": 36,
+        "NC_001140.6": 11,
+        "NC_001141.2": 10,
+        "NC_001142.9": 24,
+        "NC_001143.9": 16,
+        "NC_001144.5": 21,
+        "NC_001145.3": 21,
+        "NC_001146.8": 14,
+        "NC_001147.6": 20,
+        "NC_001148.4": 17,
+        "NC_001224.1": 24
+      },
+      "tRNA_by_strand": {
+        "+": 166,
+        "-": 133
+      },
+      "min_len_bp": 71,
+      "max_len_bp": 133,
+      "n_tRNAs_with_multiple_exons": 62,
+      "n_explicit_tRNA_introns": 0,
+      "has_precursor_feature_type": true,
+      "note": "Annotation structure audit only; zero dyad or phase values read. Verify precursor vs mature tRNA 5'/3' definitions before C1 calibration."
+    },
+    "c2_github_lgozasht_introners": {
+      "repo": "lgozasht/Introner-elements",
+      "path": "",
+      "ok": true,
+      "items": [
+        {
+          "name": "FIND_CLUSTERS_ALLEUKS.pl",
+          "type": "file",
+          "size_bytes": 9880
+        },
+        {
+          "name": "FIND_CLUSTERS_ALLEUKS2.pl",
+          "type": "file",
+          "size_bytes": 9916
+        },
+        {
+          "name": "GetCoordinates.pl",
+          "type": "file",
+          "size_bytes": 1075
+        },
+        {
+          "name": "README.md",
+          "type": "file",
+          "size_bytes": 3446
+        },
+        {
+          "name": "all_Introners.tar.gz",
+          "type": "file",
+          "size_bytes": 1394896
+        },
+        {
+          "name": "all_introners_2024.tar.gz",
+          "type": "file",
+          "size_bytes": 4813636
+        },
+        {
+          "name": "blastBack.py",
+          "type": "file",
+          "size_bytes": 3055
+        },
+        {
+          "name": "cleanTree.py",
+          "type": "file",
+          "size_bytes": 4027
+        },
+        {
+          "name": "gatherData.py",
+          "type": "file",
+          "size_bytes": 2074
+        },
+        {
+          "name": "misc_scripts",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "msa",
+          "type": "dir",
+          "size_bytes": 0
+        },
+        {
+          "name": "outsideGenes.py",
+          "type": "file",
+          "size_bytes": 7852
+        },
+        {
+          "name": "pruned_tree2.nwk.gz",
+          "type": "file",
+          "size_bytes": 27587
+        },
+        {
+          "name": "removeDuplicates.py",
+          "type": "file",
+          "size_bytes": 2436
+        },
+        {
+          "name": "rename.sh",
+          "type": "file",
+          "size_bytes": 141
+        },
+        {
+          "name": "sequenceAnalyzer.py",
+          "type": "file",
+          "size_bytes": 1447
+        }
+      ]
+    }
+  }
+}
