@@ -2434,7 +2434,7 @@ def run_plot() -> None:
     ax.set_xticklabels(labels)
     ax.set_ylabel("Autosome sets (intron + intergenic)")
     ax.set_title("A. Blinded Fly Opportunity & Effective Hit Sets", fontsize=10.5, fontweight="bold")
-    ax.legend(fontsize=7.5, frameon=False, loc="upper right")
+    ax.legend(fontsize=7.5, frameon=False, loc="upper left")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -2442,14 +2442,18 @@ def run_plot() -> None:
     ax2 = axes[1]
     sim = data.get("simulation")
     if sim is None:
-        ax2.bar(x - 0.18, loss_eff, width=0.34, color="#08519c", label="Eff. hit losses")
-        ax2.bar(x + 0.18, gain_eff, width=0.34, color="#a63603", label="Eff. hit gains")
+        b1 = ax2.bar(x - 0.18, loss_eff, width=0.34, color="#08519c", label="Eff. hit losses")
+        b2 = ax2.bar(x + 0.18, gain_eff, width=0.34, color="#a63603", label="Eff. hit gains")
+        for bar in list(b1) + list(b2):
+            h = bar.get_height()
+            ax2.text(bar.get_x() + bar.get_width() / 2.0, h + 6.0, f"{h:.1f}", ha="center", va="bottom", fontsize=7.5)
         ax2.axhline(400.0, color="#d62728", ls="--", lw=1.4, label="Early-close floor (400)")
+        ax2.set_ylim(0, 445)
         ax2.set_xticks(x)
         ax2.set_xticklabels(labels)
         ax2.set_ylabel("Effective hit sets (Kish-weighted)")
         ax2.set_title(f"B. Early Close Triggered — Verdict: {data['verdict']}", fontsize=10.5, fontweight="bold")
-        ax2.legend(fontsize=8, frameon=False)
+        ax2.legend(fontsize=8, frameon=False, loc="upper left")
     else:
         order = [
             ("a_null", "a. Null\n(interval FPR)", "interval_fpr_or_reject", "interval_ci95", "#6baed6"),
