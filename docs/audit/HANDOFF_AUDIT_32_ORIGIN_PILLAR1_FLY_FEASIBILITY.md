@@ -1,3 +1,5 @@
+> **SUPERSEDED (Pass 33, Steers 129–132):** The early close at `55650f9` is **withdrawn and superseded** by [`HANDOFF_AUDIT_33_ORIGIN_PILLAR1_FLY_FINAL.md`](HANDOFF_AUDIT_33_ORIGIN_PILLAR1_FLY_FINAL.md) (`FREEZE_V3 d0457b8`, `RESULT 655a063`). The statement below claiming the low count was *"not a parser bug"* was **wrong**: `parse_axt_project_to_dm6` discarded whole blocks on tiny query overlaps (fixed under Steer 129); preserved files: `results/origin_p1_fly_feasibility_superseded_55650f9.json` and `results/fig_origin_p1_fly_feasibility_superseded_55650f9.png`.
+
 # External Audit Handoff — `AUDIT 32`: Pillar 1 Blinded *Drosophila* Feasibility Count (`CLOSE` — `EARLY CLOSE`)
 
 > **REQUIRED WORDING:** *Pillar 1 closed before outcomes: the available fly data cannot reliably test the registered effect.*
