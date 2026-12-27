@@ -2823,7 +2823,8 @@ def run_plot() -> None:
             val = sc_map[key][val_k]
             lo, hi = sc_map[key][ci_k]
             ax2.errorbar(val, yi, xerr=[[val - lo], [hi - val]], fmt="o", color=col, ms=6.5, lw=1.8, capsize=3)
-            ax2.text(min(hi + 0.02, 1.01), yi, f"{val:.3f}", va="center", fontsize=7.5)
+            x_lbl = max(hi + 0.02, 0.068) if hi < 0.055 else min(hi + 0.02, 1.01)
+            ax2.text(x_lbl, yi, f"{val:.3f}", va="center", fontsize=7.5)
         ax2.axvline(0.05, color="#d62728", ls="--", lw=1.1, label="5% FPR / false-period limit")
         ax2.axvline(0.70, color="#238b45", ls=":", lw=1.1, label="70% (e) bar")
         ax2.axvline(0.80, color="#006d2c", ls="--", lw=1.1, label="80% (c) bar")
@@ -2832,8 +2833,8 @@ def run_plot() -> None:
         ax2.set_xlim(-0.02, 1.12)
         ax2.set_xlabel("Rate with exact 95% Clopper-Pearson interval")
         ax2.set_title(
-            f"B. Tree {sim['tree']} Simulations — Verdict: {data['verdict']}",
-            fontsize=10.5,
+            f"B. Tree {sim['tree']} Simulations: {data['verdict']}\n(feasibility on simulated outcomes)",
+            fontsize=9.8,
             fontweight="bold",
         )
         ax2.legend(fontsize=7.2, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=3)
@@ -2841,8 +2842,8 @@ def run_plot() -> None:
     ax2.spines["right"].set_visible(False)
 
     fig.suptitle(
-        "Pillar 1 Blinded Drosophila Feasibility — Steers 129-130 Corrected (DEV autosomes 2L/2R/3L/3R; zero real tip outcomes read)",
-        fontsize=10.5,
+        "Pillar 1 Blinded Drosophila Feasibility on Simulated Outcomes — Steers 129-130 (DEV autosomes; zero real tip outcomes read)",
+        fontsize=10.2,
     )
     plt.tight_layout(rect=(0, 0.06, 1, 0.94))
     OUT_FIG.parent.mkdir(parents=True, exist_ok=True)

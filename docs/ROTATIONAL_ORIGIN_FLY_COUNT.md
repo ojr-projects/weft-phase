@@ -1,8 +1,8 @@
 # Pillar 1 Blinded *Drosophila* Feasibility Count — Final Run (Steers 129–132)
 
-## Verdict: **WORTH DESIGNING** (`failed_limits = []`)
+## Verdict: **WORTH DESIGNING — feasibility on simulated outcomes** (`failed_limits = []`; confirmed by Pass 34, `655a063` untouched)
 
-**All four pre-registered feasibility rules passed on Tree C (`tip=droSim1`) under the corrected overlap and inversion rules.** This says **nothing** about whether the biological effect exists: zero real tip changes were scored or split by loss/gain, distance, period, or restoration (`tip_outcomes_read = false`).
+**All four pre-registered feasibility rules passed on Tree C (`tip=droSim1`) under the corrected overlap and inversion rules (feasibility on simulated outcomes only).** Note that the **power rule passed narrowly: `340` of `400` draws against a minimum of `336` of `400`** (smallest count whose exact 95% Clopper–Pearson lower bound is `≥ 0.80`). This says **nothing** about whether the biological effect exists: zero real tip changes were scored or split by loss/gain, distance, period, or restoration (`tip_outcomes_read = false`). It does not authorise reading any real tip change; see [`docs/ROTATIONAL_ORIGIN_P1_FLY_DESIGN.md`](ROTATIONAL_ORIGIN_P1_FLY_DESIGN.md).
 
 > **SUPERSEDED EARLY CLOSE (`55650f9`, withdrawn under Pass 33 Steer 129):** The prior `CLOSE` verdict at `55650f9` (`Tree C N_eff,hit = 333.1 / 326.6 < 400`) is **withdrawn and superseded** because `parse_axt_project_to_dm6` discarded whole alignment blocks on tiny query overlaps (a parser bug, correcting Handoff 32's erroneous *"not a parser bug"* statement). Preserved untouched on disk: [`results/origin_p1_fly_feasibility_superseded_55650f9.json`](../results/origin_p1_fly_feasibility_superseded_55650f9.json) and [`results/fig_origin_p1_fly_feasibility_superseded_55650f9.png`](../results/fig_origin_p1_fly_feasibility_superseded_55650f9.png).
 
@@ -47,7 +47,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
 | **`a` Null** | `1,000` (`0`) | `1,886.1 / 2,261.5` | `+0.0013` (`0.0487 / 0.0474`) | `0.359` | **`0.057`** `[0.0435, 0.0732]` | `0.012` `[0.0062, 0.0209]` | **PASS** (`lo <= 0.05`) |
 | **`b` Eq. maint. `0.40`** | `1,000` (`0`) | `1,888.5 / 2,263.4` | `+0.0015` (`0.0447 / 0.0441`) | `0.322` | **`0.053`** `[0.0399, 0.0688]` | `0.018` `[0.0107, 0.0283]` | **PASS** (`lo <= 0.05`) |
-| **`c` True `0.20` at `10.3 bp`** | `400` (`0`) | `1,887.7 / 2,263.1` | `+0.1976` (`0.0515 / 0.0468`) | `4.365` | `0.985` `[0.9676, 0.9945]` | **`0.850`** `[0.8112, 0.8835]` | **PASS** (`lo >= 0.80`) |
+| **`c` True `0.20` at `10.3 bp`** | `400` (`0`) | `1,887.7 / 2,263.1` | `+0.1976` (`0.0515 / 0.0468`) | `4.365` | `0.985` `[0.9676, 0.9945]` | **`0.850`** `[0.8112, 0.8835]` | **PASS narrowly** (`340/400`, min `336`) |
 | `c` Info `0.10` | `100` (`0`) | `1,886.1 / 2,263.8` | `+0.1009` (`0.0431 / 0.0472`) | `1.647` | `0.580` `[0.4771, 0.6780]` | `0.330` `[0.2392, 0.4312]` | info |
 | `c` Info `0.40` | `100` (`0`) | `1,884.8 / 2,261.3` | `+0.4029` (`0.0462 / 0.0469`) | `10.927` | `1.000` `[0.9638, 1.0000]` | `1.000` `[0.9638, 1.0000]` | info |
 | **`d` False `0.40` at `8.0 bp`** | `200` (`0`) | `1,884.0 / 2,257.8` | `-0.0544` (`0.0448 / 0.0465`) | `0.029` | `0.225` `[0.1691, 0.2892]` | **`0.000`** `[0.0000, 0.0183]` | **PASS** (`hi <= 0.05`) |
@@ -72,5 +72,5 @@
 
 - **Freeze (`FREEZE_V3`):** `d0457b8` (`d0457b805b1edb75387c8a199c05a3bc4e30875f`)
 - **Results JSON:** `results/origin_p1_fly_feasibility.json` (`25` data file SHA256 hashes inside)
-- **Figure:** `results/fig_origin_p1_fly_feasibility.png` (Panel A: thinned vs effective hit sets; Panel B: Tree C simulations & exact 95% CIs, legend placed below x-axis clear of the `400` line)
+- **Figure:** `results/fig_origin_p1_fly_feasibility.png` (Panel A: thinned vs effective hit sets; Panel B: Tree C simulations — feasibility on simulated outcomes — with exact 95% CIs, legend placed below x-axis clear of the `400` line, and `"0.000"` labels moved clear of the `5%` dashed line per Steer 135(iii))
 - **External audit handoff:** `docs/audit/HANDOFF_AUDIT_33_ORIGIN_PILLAR1_FLY_FINAL.md`
