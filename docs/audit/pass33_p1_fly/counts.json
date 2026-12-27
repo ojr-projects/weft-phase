@@ -1,0 +1,112 @@
+{
+ "baseline|strict": {
+  "valid": 496416,
+  "cand": 4596,
+  "thin": 2814,
+  "loss": 1437,
+  "gain": 1377,
+  "eff_loss": 333.09,
+  "eff_gain": 326.64,
+  "raw_hit_loss": 356.45,
+  "raw_hit_gain": 346.85
+ },
+ "baseline|unpolarised": {
+  "valid": 496416,
+  "cand": 4596,
+  "thin": 2814,
+  "loss": 1437,
+  "gain": 1377,
+  "eff_loss": 378.1,
+  "eff_gain": 369.76,
+  "raw_hit_loss": 404.23,
+  "raw_hit_gain": 392.58
+ },
+ "plus_inversions|strict": {
+  "valid": 929519,
+  "cand": 8648,
+  "thin": 5248,
+  "loss": 2675,
+  "gain": 2573,
+  "eff_loss": 664.84,
+  "eff_gain": 646.64,
+  "raw_hit_loss": 689.08,
+  "raw_hit_gain": 670.68
+ },
+ "plus_inversions|unpolarised": {
+  "valid": 929519,
+  "cand": 8648,
+  "thin": 5248,
+  "loss": 2675,
+  "gain": 2573,
+  "eff_loss": 750.77,
+  "eff_gain": 729.64,
+  "raw_hit_loss": 778.17,
+  "raw_hit_gain": 756.83
+ },
+ "plus_inversions_base_level_overlap|strict": {
+  "valid": 1285040,
+  "cand": 12080,
+  "thin": 7317,
+  "loss": 3657,
+  "gain": 3660,
+  "eff_loss": 917.17,
+  "eff_gain": 934.55,
+  "raw_hit_loss": 947.68,
+  "raw_hit_gain": 967.57
+ },
+ "plus_inversions_base_level_overlap|unpolarised": {
+  "valid": 1285040,
+  "cand": 12080,
+  "thin": 7317,
+  "loss": 3657,
+  "gain": 3660,
+  "eff_loss": 1037.44,
+  "eff_gain": 1056.75,
+  "raw_hit_loss": 1071.98,
+  "raw_hit_gain": 1094.0
+ },
+ "base_level_strict_only|strict": {
+  "valid": 690998,
+  "cand": 6472,
+  "thin": 3958,
+  "loss": 1996,
+  "gain": 1962,
+  "eff_loss": 468.0,
+  "eff_gain": 469.51,
+  "raw_hit_loss": 492.11,
+  "raw_hit_gain": 494.38
+ },
+ "base_level_strict_only|unpolarised": {
+  "valid": 690998,
+  "cand": 6472,
+  "thin": 3958,
+  "loss": 1996,
+  "gain": 1962,
+  "eff_loss": 531.59,
+  "eff_gain": 531.66,
+  "raw_hit_loss": 558.96,
+  "raw_hit_gain": 560.05
+ },
+ "plus_inversions_base_level_strict|strict": {
+  "valid": 1280859,
+  "cand": 12024,
+  "thin": 7285,
+  "loss": 3647,
+  "gain": 3638,
+  "eff_loss": 912.4,
+  "eff_gain": 926.66,
+  "raw_hit_loss": 942.56,
+  "raw_hit_gain": 958.77
+ },
+ "plus_inversions_base_level_strict|unpolarised": {
+  "valid": 1280859,
+  "cand": 12024,
+  "thin": 7285,
+  "loss": 3647,
+  "gain": 3638,
+  "eff_loss": 1032.32,
+  "eff_gain": 1047.6,
+  "raw_hit_loss": 1066.49,
+  "raw_hit_gain": 1083.9
+ }
+}

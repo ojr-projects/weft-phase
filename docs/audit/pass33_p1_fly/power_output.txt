@@ -1,0 +1,22 @@
+  scenario true 0.20         : 120 draws in 105.2s
+baseline {"label": "true 0.20", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 708.38, "mean_delta_f0": 0.2013, "emp_sd_delta_f0": 0.0882, "mean_se_cl_f0": 0.0788, "interval_fpr_or_reject": 0.6917, "positive_ci_rate": 0.6917, "median_r_nb": 2.199, "detection_rate": 0.4917, "detection_ci95": [0.3993, 0.5845]}
+  scenario no effect         : 120 draws in 100.0s
+baseline {"label": "no effect", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 706.4, "mean_delta_f0": -0.0055, "emp_sd_delta_f0": 0.0828, "mean_se_cl_f0": 0.0789, "interval_fpr_or_reject": 0.075, "positive_ci_rate": 0.0417, "median_r_nb": 0.359, "detection_rate": 0.0083, "detection_ci95": [0.0002, 0.0456]}
+  scenario false 11.5 bp 0.40: 120 draws in 104.2s
+baseline {"label": "false 11.5 bp 0.40", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 704.63, "mean_delta_f0": -0.0569, "emp_sd_delta_f0": 0.0801, "mean_se_cl_f0": 0.0779, "interval_fpr_or_reject": 0.1, "positive_ci_rate": 0.0, "median_r_nb": 0.107, "detection_rate": 0.0, "detection_ci95": [0.0, 0.0303]}
+  scenario false 8 bp 0.40   : 120 draws in 104.0s
+baseline {"label": "false 8 bp 0.40", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 704.75, "mean_delta_f0": -0.0467, "emp_sd_delta_f0": 0.0774, "mean_se_cl_f0": 0.0777, "interval_fpr_or_reject": 0.0917, "positive_ci_rate": 0.0, "median_r_nb": 0.047, "detection_rate": 0.0, "detection_ci95": [0.0, 0.0303]}
+  scenario true 0.20 varying by block: 120 draws in 101.0s
+baseline {"label": "true 0.20 varying by block", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 707.03, "mean_delta_f0": 0.2112, "emp_sd_delta_f0": 0.0883, "mean_se_cl_f0": 0.0805, "interval_fpr_or_reject": 0.7333, "positive_ci_rate": 0.7333, "median_r_nb": 2.096, "detection_rate": 0.5, "detection_ci95": [0.4074, 0.5926]}
+seconds 515
+  scenario true 0.20         : 120 draws in 126.4s
+plus_inversions_base_level_strict {"label": "true 0.20", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 1906.92, "mean_delta_f0": 0.1938, "emp_sd_delta_f0": 0.0419, "mean_se_cl_f0": 0.0469, "interval_fpr_or_reject": 0.9833, "positive_ci_rate": 0.9833, "median_r_nb": 4.413, "detection_rate": 0.85, "detection_ci95": [0.7733, 0.9086]}
+  scenario no effect         : 120 draws in 119.7s
+plus_inversions_base_level_strict {"label": "no effect", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 1895.37, "mean_delta_f0": -0.0032, "emp_sd_delta_f0": 0.0513, "mean_se_cl_f0": 0.0474, "interval_fpr_or_reject": 0.075, "positive_ci_rate": 0.0333, "median_r_nb": 0.367, "detection_rate": 0.0083, "detection_ci95": [0.0002, 0.0456]}
+  scenario false 11.5 bp 0.40: 120 draws in 131.1s
+plus_inversions_base_level_strict {"label": "false 11.5 bp 0.40", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 1904.38, "mean_delta_f0": -0.0368, "emp_sd_delta_f0": 0.0503, "mean_se_cl_f0": 0.0464, "interval_fpr_or_reject": 0.1333, "positive_ci_rate": 0.0083, "median_r_nb": 0.078, "detection_rate": 0.0, "detection_ci95": [0.0, 0.0303]}
+  scenario false 8 bp 0.40   : 120 draws in 129.7s
+plus_inversions_base_level_strict {"label": "false 8 bp 0.40", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 1902.64, "mean_delta_f0": -0.0573, "emp_sd_delta_f0": 0.0426, "mean_se_cl_f0": 0.0463, "interval_fpr_or_reject": 0.2583, "positive_ci_rate": 0.0, "median_r_nb": 0.031, "detection_rate": 0.0, "detection_ci95": [0.0, 0.0303]}
+  scenario true 0.20 varying by block: 120 draws in 112.1s
+plus_inversions_base_level_strict {"label": "true 0.20 varying by block", "n_draws": 120, "n_nonconv": 0, "mean_hit_sets": 1899.25, "mean_delta_f0": 0.2084, "emp_sd_delta_f0": 0.0435, "mean_se_cl_f0": 0.0482, "interval_fpr_or_reject": 1.0, "positive_ci_rate": 1.0, "median_r_nb": 4.376, "detection_rate": 0.925, "detection_ci95": [0.8624, 0.9651]}
+seconds 619

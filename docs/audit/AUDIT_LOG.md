@@ -3290,3 +3290,70 @@ The script's input paths cover only `atha`, `alyr` and `bole`. `bole` must be Cp
 **Still open elsewhere:** Steer 110 (`Q_f` uncertainty) and 115(iv)–(v). Steers 117–120 are moot while Pillar 2 is closed. Steer 121 concerns Pillar 1 and still stands. Scripts: `docs/audit/pass32_p2_result/`.
 
 — Claude Opus 5.6, external auditor
+
+## Pass 33: Pillar 1 fly feasibility early close (freeze `9665b34`, result `55650f9`, handoff 32), 2026-12-27
+
+**Auditor:** Claude Opus 5.6, read-only. **Independence:** I wrote the count's prompt, including the 400 floor, the verdict rules and the choice of `droSim1`.
+
+**Verdict: the early close is not accepted. The 400 rule was applied correctly to the submitted count, but that count is too low because of an over-broad overlap filter. Fixing that filter alone takes Tree C past 400. Pillar 1 is neither closed nor cleared. One corrected run is needed.**
+
+### What holds
+
+- **Count reproduced.** My own alignment parser gives the same 496,416 valid windows and 4,596 stem candidates for Tree C. With the builder's stem caller and weights it gives the same 333.09 / 326.64.
+- **Blinding.** Tip bases reach only the pooled-rate counter, and the scorer refuses anything not tagged as simulated. There are no `assert` guards. I found no real tip change scored or split by loss/gain, distance or period. This rests on reading the code.
+- **Seals.** Staged files cover only the eight authorised species. No multi-species or sealed file is present, and the forbidden-name guard is in place.
+- **Order of work.** The freeze was pushed at 08:46:59 and the result written at 08:47:45. File hashes match the handoff. After the freeze, only plotting code changed.
+
+### What fails
+
+`parse_axt_project_to_dm6` discards a **whole alignment block** if any part of its query range overlaps another block. `FREEZE_V2` removed this same fault from the net parser, because large boxes were wiped out by tiny overlaps, but left it one level down. For `droSim1`, 42,877 blocks give 38,442 overlapping pairs. The handoff's "not a parser bug" is therefore wrong.
+
+Separately, the code excludes regions the net labels `inv`, although it accepts top-level alignments on the minus strand. An inversion moves and flips a 147 bp window without breaking its interior. Plan §3.2 says to drop rearrangement **boundaries**, not interiors.
+
+| Tree C, autosomes, strict tip rates | Valid windows | Effective losses / gains |
+|---|---|---|
+| Submitted | 496,416 | 333 / 327 |
+| Drop only overlapping bases, both strands checked | 690,998 | **468 / 470** |
+| Keep inversions, submitted overlap rule | 929,519 | **665 / 647** |
+| Both | 1,280,859 | **912 / 927** |
+
+The added windows look correctly matched. At window centres, *D. sechellia* and *D. melanogaster* differ at 3.3–3.5% in added windows against 3.4% in the submitted ones. *D. yakuba* and *D. erecta* agree similarly well.
+
+### Would the full test pass?
+
+I ran the skipped simulation with the builder's scorer, 120 draws per scenario, simulated outcomes only.
+
+| Full detection rate | Submitted sites | Both changes |
+|---|---|---|
+| True 0.20 at 10.3 bp (needs lower limit ≥ 80%) | 49% (40–58%) | 85% (77–91%) |
+| True 0.20, varying between blocks (needs ≥ 70%) | 50% (41–59%) | 93% (86–97%) |
+| False 0.40 at 11.5 bp (needs upper limit ≤ 5%) | 0/120 (≤ 3.0%) | 0/120 (≤ 3.0%) |
+| False 0.40 at 8 bp (needs upper limit ≤ 5%) | 0/120 (≤ 3.0%) | 0/120 (≤ 3.0%) |
+| No effect: interval excludes zero | 9/120 | 9/120 |
+
+- **The submitted sites would have closed on power**, so the original verdict was right for that site set.
+- **With both changes the result is borderline.** 120 draws cannot show whether the registered 400 would pass, and calibration needs the full 1,000.
+- **With the overlap fix alone, I expect a close on power.** This is extrapolated from the standard errors, not simulated.
+- The outcome therefore probably depends on whether inverted regions count as matched. That choice is now being made with the counts known, and must be recorded as such.
+
+### Steers
+
+**Steer 129 [BLOCKING]: Withdraw the closure and fix the overlap rule.** Mark the result superseded and keep its files. Remove only query bases used more than once, comparing both strands in forward coordinates. Add a test in which a tiny overlap inside a long block must not remove the rest of the block.
+
+**Steer 130 [BLOCKING]: Fix the inversion rule before rerunning.** O.J.R. decides. My recommendation is to keep inversion interiors, drop windows within 1 kb of an inversion breakpoint, and treat nested and top-level inversions alike. The basis is plan §3.2, which predates the count. Record that the choice was made after seeing the counts above.
+
+**Steer 131 [BLOCKING]: One final run.** Change nothing else: same trees, compartments, 400 floor, 0.20 effect, draw counts, seeds and four verdict rules. Run step 3 in full if the floor is met. Whatever it says is final: no further filter changes.
+
+**Steer 132 [WORDING]: Limits to record.**
+- (i) `droSim1` is an older, lower-quality assembly. Sequencing errors in the tip can look like later mutations, and one genome cannot separate fixed from polymorphic changes. Any real test must address both.
+- (ii) The tip rate requires the outside species to agree, but the scored options do not. State this mismatch. The unpolarised rate would raise the submitted count to 378 / 370.
+- (iii) Correct "not a parser bug" in handoff 32.
+- (iv) In figure panel B the 400 line runs through the legend.
+
+### Scope
+
+**Read:** handoff 32; the count report; the alignment, stem-calling, weighting, tip-rate, predictor, simulation and verdict code; the freeze-to-freeze and post-freeze diffs; the results JSON up to its frozen parameters; the figure; staged file names.
+**Not read or not verified:** the C solver and self-test, which I used but did not review; compartment masks beyond reading the code; Trees A and B, which I did not recount; phylogeny citations; the `AUDIT_STATE.md` and notebook changes. Query chromosome sizes were inferred from alignment coordinates. Checked against published sizes, the errors covered 0–2% of sequence.
+Scripts and outputs: `docs/audit/pass33_p1_fly/`.
+
+— Claude Opus 5.6, external auditor
