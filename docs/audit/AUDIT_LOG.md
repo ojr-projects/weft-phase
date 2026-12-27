@@ -3357,3 +3357,60 @@ I ran the skipped simulation with the builder's scorer, 120 draws per scenario, 
 Scripts and outputs: `docs/audit/pass33_p1_fly/`.
 
 — Claude Opus 5.6, external auditor
+
+## Pass 34: Pillar 1 fly feasibility, final run (freeze `d0457b8`, result `655a063`, handoff 33), 2026-12-27
+
+**Auditor:** Claude Opus 5.6, read-only. **Independence:** I wrote the count's prompt, its four verdict rules and Steers 129–132. Someone else should audit the design that follows.
+
+**Verdict: WORTH DESIGNING is confirmed. All four original rules pass and the result is final. It shows that this test could work on these sites. It says nothing about whether the effect exists, and it does not authorise reading any real tip change.**
+
+### Earlier steers
+
+| Steer | Status | Evidence |
+|---|---|---|
+| 129, overlap | **Closed** | Only query bases used more than once are removed, on both strands and all chromosomes. |
+| 130, inversions | **Closed** | Interiors kept, 1 kb removed each side of breakpoints, nested and top-level treated alike. The report says the choice followed the counts. |
+| 131, one final run | **Closed** | Only the overlap and inversion rules changed in the frozen parameters. Data hashes match the old run. No code changed after the freeze. The 41 min 34 s run fits the 42 min 43 s between the two commits. |
+| 132, wording | **Closed** | `droSim1` and tip-rate limits stated, "not a parser bug" retracted, legend clear of the 400 line. |
+
+The `55650f9` JSON and figure are preserved byte for byte. All seven hashes in the handoff match.
+
+### Checks
+
+- **Count rebuilt.** My own parser gives 905.76 / 919.84 effective losses/gains, against 904.73 / 919.58. Every window the builder accepts, I accept too. I accept 0.1–0.2% more per species, consistent with my inferred chromosome sizes.
+- **Nested fills.** Syntenic-labelled fills inside a `nonSyn` or `dup` fill are still accepted. Dropping them gives 904.56 / 919.64, so this does not matter.
+- **The new tests can fail.** The self-test passes under `-O`. It fails, as it should, when I restore whole-block removal, compare one strand only, ignore minor chromosomes, drop inversions, or remove the buffer.
+- **C solver.** I read it in full. Both fixes are correct: the final covariance is never damped, and retry damping no longer accumulates. On two full-size simulated fits, my separate solver matches its estimate and standard error to at least 13 decimal places.
+- **Blinding and seals.** The quarantine code is unchanged and tip bases reach only the pooled-rate counter. The data folder holds only the authorised species, and the lock is `DEV_ONLY`. This rests on reading the code.
+
+**Fresh simulations** (new seeds, my rebuilt design, builder's scorer):
+
+| Quantity | Builder | Fresh | Rule |
+|---|---|---|---|
+| Null: interval excludes zero | 5.7% (4.4–7.3%) | 4.7% (4.0–5.6%), 3,000 draws | lower limit ≤ 5% |
+| Equal maintenance: interval excludes zero | 5.3% (4.0–6.9%) | 5.3% (4.5–6.1%), 3,000 draws | lower limit ≤ 5% |
+| True 0.20 detected | 85.0% (81.1–88.4%) | 86.3% (82.5–89.5%), 400 draws | lower limit ≥ 80% |
+
+I did not repeat the block-varying or false-period scenarios at this site set. Pass 33 ran both at a near-identical one, with 93% and 0/120 detection.
+
+### What limits this result
+
+The power margin is real but thin. The simulations treat every tip change as a genuine later mutation. If a fifth of them were assembly errors or otherwise unrelated to the effect, a true 0.20 would look like about 0.16. Detection at 0.16 is **75% (68–81%)** over 200 draws, below the bar.
+
+That is a realistic worry for `droSim1`. From memory, not checked here, it was assembled from several strains and *D. simulans* is highly polymorphic, so many apparent tip changes may not be fixed.
+
+### Steers
+
+**Steer 133 [BLOCKING, before any real tip change is read]: Settle the tip genome first.** The clearance covers this exact `droSim1` site set. The design must say how assembly errors and polymorphism are handled, for example a modern assembly plus population filtering. Any change to the tip genome or filters needs one new blinded count and simulation, under the same four rules, including a stated error fraction. If that fails, Pillar 1 closes.
+
+**Steer 134 [BLOCKING, before any real tip change is read]: Name the replication group first.** Trees A and B reach only about 142–151 effective events per arm and cannot replicate Tree C. The design must name an untouched fly group, keep it sealed, and state how its power will be checked blind. If no group is adequate, say so and limit the claim to discovery in one lineage.
+
+**Steer 135 [WORDING]: Smaller points.** (i) Say that the power rule passed narrowly: 340 of 400 against a minimum of 336. (ii) Describe the result as feasibility on simulated outcomes wherever "WORTH DESIGNING" is quoted. (iii) In figure panel B, the 5% line crosses the two "0.000" labels.
+
+### Scope
+
+**Read:** handoff 33; the count report; the full code change since `55650f9`; the C solver; the stem-calling, tip-rate, predictor, simulation, count and verdict code; the results JSON; the figure; the state, notebook and handoff 32 changes; staged file names.
+**Not read or not verified:** I did not recount Trees A and B or chromosome X, rebuild the stem caller, weights or predictor independently, re-check compartment annotations or phylogeny citations, or see the builder's internal review. The notebook's comparison with 1,495 published chromosome sizes was not reproduced.
+Scripts and outputs: `docs/audit/pass34_p1_fly/`.
+
+— Claude Opus 5.6, external auditor

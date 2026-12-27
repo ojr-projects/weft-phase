@@ -1,0 +1,39 @@
+== check
+droSim1 {'both': 32931661, 'mine_only': 53996, 'theirs_only': 0} syn/inv fill bp under a nonSyn/dup parent: 654091
+droSec1 {'both': 34422389, 'mine_only': 48807, 'theirs_only': 0} syn/inv fill bp under a nonSyn/dup parent: 167886
+droYak3 {'both': 20029170, 'mine_only': 18529, 'theirs_only': 0} syn/inv fill bp under a nonSyn/dup parent: 446907
+droEre2 {'both': 21129883, 'mine_only': 32616, 'theirs_only': 0} syn/inv fill bp under a nonSyn/dup parent: 1255141
+auditor {'n_losses': 3628, 'n_gains': 3617, 'n_eff_hit_loss': 905.76, 'n_eff_hit_gain': 919.84, 'exp_hits_total': 2263.95} 40 s
+builder_parser {'n_losses': 3622, 'n_gains': 3616, 'n_eff_hit_loss': 904.73, 'n_eff_hit_gain': 919.58, 'exp_hits_total': 2262.68} 58 s
+
+real	0m58.851s
+user	1m17.258s
+sys	0m13.673s
+== nest
+strict nesting {'n_losses': 3622, 'n_gains': 3615, 'n_eff_hit_loss': 904.56, 'n_eff_hit_gain': 919.64}
+== solver
+freq 0 C delta, se 0.22001761177834736 0.048194301197619194 | own 0.22001761177834797 0.048194301197619444 rc [0 0]
+freq 29 C delta, se -0.03572636304199621 0.042469054222772785 | own -0.035726363041996535 0.042469054222772744 rc [0 0]
+== calib
+  scenario null, interval only: 3000 draws in 329.2s
+{"label": "null, interval only", "n_draws": 3000, "n_nonconv": 0, "mean_delta_f0": -0.0013, "emp_sd_delta_f0": 0.0472, "mean_se_cl_f0": 0.0474, "interval_fpr_or_reject": 0.0473, "interval_ci95": [0.04, 0.0556], "positive_ci_rate": 0.019, "median_r_nb": 1.0, "detection_k": 0, "detection_rate": 0.0, "detection_ci95": [0.0, 0.0012]} 329 s
+  scenario equal maintenance 0.40, interval only: 3000 draws in 294.1s
+{"label": "equal maintenance 0.40, interval only", "n_draws": 3000, "n_nonconv": 0, "mean_delta_f0": 0.0003, "emp_sd_delta_f0": 0.0444, "mean_se_cl_f0": 0.044, "interval_fpr_or_reject": 0.0527, "interval_ci95": [0.0449, 0.0613], "positive_ci_rate": 0.0257, "median_r_nb": 1.0, "detection_k": 0, "detection_rate": 0.0, "detection_ci95": [0.0, 0.0012]} 623 s
+== power
+  scenario true 0.20         : 400 draws in 310.1s
+{"label": "true 0.20", "n_draws": 400, "n_nonconv": 0, "mean_delta_f0": 0.2014, "emp_sd_delta_f0": 0.045, "mean_se_cl_f0": 0.0467, "interval_fpr_or_reject": 0.99, "interval_ci95": [0.9746, 0.9973], "positive_ci_rate": 0.99, "median_r_nb": 4.627, "detection_k": 345, "detection_rate": 0.8625, "detection_ci95": [0.8248, 0.8947]} 310 s
+== dilute
+  scenario true 0.16         : 200 draws in 131.4s
+{"label": "true 0.16", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1605, "emp_sd_delta_f0": 0.05, "mean_se_cl_f0": 0.0469, "interval_fpr_or_reject": 0.92, "interval_ci95": [0.8733, 0.9536], "positive_ci_rate": 0.92, "median_r_nb": 3.223, "detection_k": 150, "detection_rate": 0.75, "detection_ci95": [0.684, 0.8084]} 131 s
+== self-test: normal
+=== ALL SELF-TESTS PASSED ===
+== self-test: whole_block
+RuntimeError: Steer 129 overlap test FAILED: w[300]=False, w[599]=False, w[610]=False, w[807]=False, w[815]=False
+== self-test: one_strand
+RuntimeError: Steer 129 overlap test FAILED: w[300]=True, w[599]=False, w[610]=False, w[807]=True, w[815]=True
+== self-test: main_arms_only
+RuntimeError: Steer 129 overlap test FAILED: w[300]=True, w[599]=False, w[610]=False, w[807]=True, w[815]=True
+== self-test: drop_inversions
+RuntimeError: Steer 130 nested inv interior/1kb-buffer check FAILED.
+== self-test: no_buffer
+RuntimeError: Steer 130 nested inv interior/1kb-buffer check FAILED.

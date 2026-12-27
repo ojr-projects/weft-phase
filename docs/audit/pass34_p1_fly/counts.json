@@ -1,0 +1,16 @@
+{
+ "auditor": {
+  "n_losses": 3628,
+  "n_gains": 3617,
+  "n_eff_hit_loss": 905.76,
+  "n_eff_hit_gain": 919.84,
+  "exp_hits_total": 2263.95
+ },
+ "builder_parser": {
+  "n_losses": 3622,
+  "n_gains": 3616,
+  "n_eff_hit_loss": 904.73,
+  "n_eff_hit_gain": 919.58,
+  "exp_hits_total": 2262.68
+ }
+}
