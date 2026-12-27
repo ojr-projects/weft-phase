@@ -7,15 +7,19 @@
   "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
   "tracks": {
     "exp_a_maize_mu": {
-      "status": "STAGE0_SCHEMA_PENDING",
+      "status": "STAGE1_FEASIBILITY_DEV_ONLY",
       "primary_source": "GSE279993",
       "reference_build": "Zm-W22-REFERENCE-NRGENE-2.0 (GCA_001644905.2)",
       "val_dev_sealed": true,
       "vault_final_sealed": true,
-      "split_axis": "chromosome_blocks_plus_plant_id_tbd_at_stage0"
+      "split_axis": "w22_whole_chromosomes",
+      "dev_chroms": ["chr1", "chr4", "chr7", "chr10"],
+      "val_dev_chroms": ["chr2", "chr5", "chr8"],
+      "vault_final_chroms": ["chr3", "chr6", "chr9"],
+      "excluded_chroms": "unplaced_scaffolds"
     },
     "exp_b_paramecium_ies": {
-      "status": "STAGE0_SCHEMA_PENDING",
+      "status": "STAGE0_DEFERRED_AWS",
       "primary_sources": [
         "Zenodo:4836464",
         "PMC9670198 (Singh et al. 2022)",
@@ -23,10 +27,11 @@
       ],
       "val_dev_sealed": true,
       "vault_final_sealed": true,
-      "split_axis": "mac_scaffold_and_ortholog_family_tbd_at_stage0"
+      "split_axis": "mac_scaffold_and_ortholog_family_tbd_at_stage0",
+      "note": "Deferred to AWS EC2 Spot box run per O.J.R. (2026-12-27)."
     },
     "cal_c1_trna": {
-      "status": "CALIBRATION_EXPOSED_REF",
+      "status": "CAL_C1_ACTIVE_EXPOSED_REF",
       "species": [
         "S. cerevisiae R64",
         "S. pombe ASM294v2"
@@ -37,7 +42,7 @@
       "vault_final_sealed": true
     },
     "cal_c2_introners": {
-      "status": "STAGE0_SCHEMA_PENDING",
+      "status": "CAL_C2_STAGE0_SCHEMA_ACTIVE",
       "primary_source": "PMID:40402243 (Gozashti et al. 2025)",
       "val_dev_sealed": true,
       "vault_final_sealed": true

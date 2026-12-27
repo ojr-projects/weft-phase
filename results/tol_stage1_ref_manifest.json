@@ -1,0 +1,52 @@
+{
+  "manifest_version": "TOL_STAGE1_REFS_v1",
+  "generated_utc": "2026-12-27T19:35:44.816596+00:00",
+  "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+  "files": {
+    "exp_a_w22_assembly_report": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/644/905/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_report.txt",
+      "path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_report.txt",
+      "reused": false,
+      "bytes": 17095,
+      "mb": 0.02,
+      "elapsed_sec": 0.4,
+      "mb_per_sec": 0.042,
+      "sha256": "645aa6b432c262c0a7a035af0efb8fb9905c0f374e295ccb8d20b98161b09d78"
+    },
+    "exp_a_w22_feature_count": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/644/905/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_feature_count.txt",
+      "path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_feature_count.txt",
+      "reused": false,
+      "bytes": 140,
+      "mb": 0.0,
+      "elapsed_sec": 0.31,
+      "mb_per_sec": 0.0,
+      "sha256": "fe7ad83a00f535dc9151a5819c32f3b526ea68a39b44768b6e5fa74ecb8eac7a"
+    },
+    "exp_a_w22_genomic_fna_gz": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/644/905/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.fna.gz",
+      "path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.fna.gz",
+      "reused": false,
+      "bytes": 633869526,
+      "mb": 633.87,
+      "elapsed_sec": 40.79,
+      "mb_per_sec": 15.54,
+      "sha256": "ee7c5bd95103c9d77a423eff0bf877a1b23dc6fb631626924cbfff8d322a5a71"
+    },
+    "cal_c2_introners_2024_tar_gz": {
+      "url": "https://github.com/lgozasht/Introner-elements/raw/main/all_introners_2024.tar.gz",
+      "path": "/home/oliver/data/weft_phase_ext/tol_stage0/introners/all_introners_2024.tar.gz",
+      "reused": false,
+      "bytes": 4813636,
+      "mb": 4.81,
+      "elapsed_sec": 1.74,
+      "mb_per_sec": 2.77,
+      "sha256": "9e5ae70617ab0efa7d9de9972ee463c3913865f99195fffe0b9f9f1b2c6620e0"
+    }
+  },
+  "w22_feature_count_preview": [
+    "# Feature\tClass\tFull Assembly\tAssembly-unit accession\tAssembly-unit name\tUnique Ids\tPlacements",
+    "gene\tprotein_coding\tGCA_001644905.2\t\tall\t0\t0"
+  ],
+  "exp_b_paramecium_status": "DEFERRED_TO_AWS_EC2_SPOT"
+}

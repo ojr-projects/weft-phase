@@ -1,0 +1,271 @@
+{
+  "audit_version": "TOL_CAL_C2_INTRONERS_SCHEMA_v1",
+  "generated_utc": "2026-12-27T19:36:43.081099+00:00",
+  "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+  "archive_path": "/home/oliver/data/weft_phase_ext/tol_stage0/introners/all_introners_2024.tar.gz",
+  "archive_bytes": 4813636,
+  "archive_sha256": "9e5ae70617ab0efa7d9de9972ee463c3913865f99195fffe0b9f9f1b2c6620e0",
+  "phase_calculations_run": false,
+  "n_files_in_archive": 1094,
+  "extension_counts": {
+    ".fa": 1093,
+    ".tsv": 1
+  },
+  "top_dir_counts": {
+    "introner_files_for_Github": 1094
+  },
+  "n_distinct_level2_entries": 1094,
+  "top_20_level2_entries": {
+    "GCA_905231915.1_fam1.ex-int-ex.fa": 1,
+    "GCA_905221615.1_fam6.ex-int-ex.fa": 1,
+    "GCA_004154735.1_fam1.ex-int-ex.fa": 1,
+    "GCA_905178165.1_fam6.ex-int-ex.fa": 1,
+    "GCA_905231905.1_fam4.ex-int-ex.fa": 1,
+    "GCA_900073065.1_fam13.ex-int-ex.fa": 1,
+    "GCF_000090985.2_fam2.ex-int-ex.fa": 1,
+    "GCA_012489335.1_fam54.ex-int-ex.fa": 1,
+    "GCA_905178165.1_fam16.ex-int-ex.fa": 1,
+    "GCA_963377065.1_fam5.ex-int-ex.fa": 1,
+    "GCF_004379255.2_fam1.ex-int-ex.fa": 1,
+    "GCA_030267805.1_fam109.ex-int-ex.fa": 1,
+    "GCA_030267805.1_fam136.ex-int-ex.fa": 1,
+    "GCA_905178155.1_fam38.ex-int-ex.fa": 1,
+    "GCA_905178155.1_fam68.ex-int-ex.fa": 1,
+    "GCA_905178165.1_fam29.ex-int-ex.fa": 1,
+    "GCF_000090985.2_fam1.ex-int-ex.fa": 1,
+    "GCA_030267805.1_fam92.ex-int-ex.fa": 1,
+    "GCA_905237095.1_fam171.ex-int-ex.fa": 1,
+    "GCA_000835395.1_fam2.ex-int-ex.fa": 1
+  },
+  "sample_members": [
+    {
+      "name": "introner_files_for_Github/GCA_905231915.1_fam1.ex-int-ex.fa",
+      "bytes": 8893
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905221615.1_fam6.ex-int-ex.fa",
+      "bytes": 6772
+    },
+    {
+      "name": "introner_files_for_Github/GCA_004154735.1_fam1.ex-int-ex.fa",
+      "bytes": 3052
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905178165.1_fam6.ex-int-ex.fa",
+      "bytes": 16982
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905231905.1_fam4.ex-int-ex.fa",
+      "bytes": 1130
+    },
+    {
+      "name": "introner_files_for_Github/GCA_900073065.1_fam13.ex-int-ex.fa",
+      "bytes": 1282
+    },
+    {
+      "name": "introner_files_for_Github/GCF_000090985.2_fam2.ex-int-ex.fa",
+      "bytes": 1125
+    },
+    {
+      "name": "introner_files_for_Github/GCA_012489335.1_fam54.ex-int-ex.fa",
+      "bytes": 1939
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905178165.1_fam16.ex-int-ex.fa",
+      "bytes": 17715
+    },
+    {
+      "name": "introner_files_for_Github/GCA_963377065.1_fam5.ex-int-ex.fa",
+      "bytes": 4027
+    },
+    {
+      "name": "introner_files_for_Github/GCF_004379255.2_fam1.ex-int-ex.fa",
+      "bytes": 24347
+    },
+    {
+      "name": "introner_files_for_Github/GCA_030267805.1_fam109.ex-int-ex.fa",
+      "bytes": 978
+    },
+    {
+      "name": "introner_files_for_Github/GCA_030267805.1_fam136.ex-int-ex.fa",
+      "bytes": 1388
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905178155.1_fam38.ex-int-ex.fa",
+      "bytes": 4651
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905178155.1_fam68.ex-int-ex.fa",
+      "bytes": 3075
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905178165.1_fam29.ex-int-ex.fa",
+      "bytes": 2463
+    },
+    {
+      "name": "introner_files_for_Github/GCF_000090985.2_fam1.ex-int-ex.fa",
+      "bytes": 4042
+    },
+    {
+      "name": "introner_files_for_Github/GCA_030267805.1_fam92.ex-int-ex.fa",
+      "bytes": 3364
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905237095.1_fam171.ex-int-ex.fa",
+      "bytes": 1513
+    },
+    {
+      "name": "introner_files_for_Github/GCA_000835395.1_fam2.ex-int-ex.fa",
+      "bytes": 1483
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905237095.1_fam6.ex-int-ex.fa",
+      "bytes": 35814
+    },
+    {
+      "name": "introner_files_for_Github/GCA_020577855.1_fam1.ex-int-ex.fa",
+      "bytes": 746
+    },
+    {
+      "name": "introner_files_for_Github/GCA_021399465.1_fam3.ex-int-ex.fa",
+      "bytes": 4138
+    },
+    {
+      "name": "introner_files_for_Github/GCA_030267805.1_fam194.ex-int-ex.fa",
+      "bytes": 934
+    },
+    {
+      "name": "introner_files_for_Github/GCA_905178155.1_fam200.ex-int-ex.fa",
+      "bytes": 3423
+    }
+  ],
+  "fasta_summary": {
+    "n_fasta_files_parsed": 1093,
+    "total_sequences": 69802,
+    "total_mixed_case_exon_intron": 69796,
+    "total_gt_ag_lowercase_intron": 30364,
+    "median_seqs_per_fasta": 7,
+    "max_seqs_per_fasta": 9716,
+    "n_fastas_ge_20_seqs": 259,
+    "sample_fasta_details": [
+      {
+        "n_records": 39,
+        "sample_headers": [
+          "rna-SNEC2469_LOCUS1992.2:20-114-20:ph0:Group+1:ParalogCluster15639",
+          "rna-SNEC2469_LOCUS2430.6:20-115-20:ph0:Group-1:ParalogCluster17819",
+          "rna-SNEC2469_LOCUS2842.1:20-115-20:ph0:Group+1:ParalogCluster14318",
+          "rna-SNEC2469_LOCUS3474.5:20-116-20:ph2:Group+1:ParalogCluster24",
+          "rna-SNEC2469_LOCUS3942.1:20-116-20:ph2:Group+1:ParalogCluster24"
+        ],
+        "min_len": 149,
+        "median_len": 155,
+        "max_len": 306,
+        "file": "introner_files_for_Github/GCA_905231915.1_fam1.ex-int-ex.fa",
+        "n_seqs": 39,
+        "n_mixed_case_exon_intron": 39,
+        "n_gt_ag_lowercase_intron": 11
+      },
+      {
+        "n_records": 31,
+        "sample_headers": [
+          "rna-STRI2592_LOCUS17.1:20-100-20:ph0:Group+6:ParalogCluster179",
+          "rna-STRI2592_LOCUS310.6:20-104-20:ph0:Group+6:ParalogCluster6730",
+          "rna-STRI2592_LOCUS873.6:20-99-20:ph0:Group+6:ParalogCluster11835",
+          "rna-STRI2592_LOCUS11106.42:20-103-20:ph0:Group+6:ParalogCluster53",
+          "rna-STRI2592_LOCUS11974.59:17-103-17:ph1:Group+6:ParalogCluster6905"
+        ],
+        "min_len": 137,
+        "median_len": 143,
+        "max_len": 232,
+        "file": "introner_files_for_Github/GCA_905221615.1_fam6.ex-int-ex.fa",
+        "n_seqs": 31,
+        "n_mixed_case_exon_intron": 31,
+        "n_gt_ag_lowercase_intron": 9
+      },
+      {
+        "n_records": 17,
+        "sample_headers": [
+          "rna-gnl|WGS:PDXE|AA0118_g308.t1.2:20-64-20:ph0:Group+1:ParalogCluster713",
+          "rna-gnl|WGS:PDXE|AA0118_g15.t1.2:20-64-20:ph1:Group+1:ParalogCluster389",
+          "rna-gnl|WGS:PDXE|AA0118_g4983.t1.4:20-64-20:ph2:Group+1:ParalogCluster524",
+          "rna-gnl|WGS:PDXE|AA0118_g1166.t1.4:17-64-20:ph2:Group+1:ParalogCluster494",
+          "rna-gnl|WGS:PDXE|AA0118_g960.t1.4:20-64-20:ph0:Group+1:ParalogCluster772"
+        ],
+        "min_len": 95,
+        "median_len": 104,
+        "max_len": 104,
+        "file": "introner_files_for_Github/GCA_004154735.1_fam1.ex-int-ex.fa",
+        "n_seqs": 17,
+        "n_mixed_case_exon_intron": 17,
+        "n_gt_ag_lowercase_intron": 16
+      },
+      {
+        "n_records": 69,
+        "sample_headers": [
+          "gene-AMSPA25_T00018650001.1:20-128-20:ph0:Group+6:ParalogCluster15776",
+          "gene-AMSPA25_T00010531001.3:20-144-20:ph1:Group+6:ParalogCluster16036",
+          "gene-AMSPA25_T00012504001.8:20-135-20:ph0:Group+6:ParalogCluster8246",
+          "gene-AMSPA25_T00000201001.3:20-127-20:ph0:Group+6:ParalogCluster14501",
+          "gene-AMSPA25_T00003366001.5:20-141-20:ph0:Group+6:ParalogCluster4216"
+        ],
+        "min_len": 167,
+        "median_len": 172,
+        "max_len": 223,
+        "file": "introner_files_for_Github/GCA_905178165.1_fam6.ex-int-ex.fa",
+        "n_seqs": 69,
+        "n_mixed_case_exon_intron": 69,
+        "n_gt_ag_lowercase_intron": 1
+      },
+      {
+        "n_records": 5,
+        "sample_headers": [
+          "rna-SPIL2461_LOCUS827.5:20-121-20:ph2:Group+4:ParalogCluster4960",
+          "rna-SPIL2461_LOCUS13032.13:20-116-20:ph2:Group+4:ParalogCluster454",
+          "rna-SPIL2461_LOCUS15938.2:20-116-20:ph1:Group+4:ParalogCluster1291",
+          "rna-SPIL2461_LOCUS18264.2:20-116-20:ph2:Group+4:ParalogCluster14987",
+          "rna-SPIL2461_LOCUS22398.20:20-116-20:ph1:Group+4:ParalogCluster7526"
+        ],
+        "min_len": 156,
+        "median_len": 156,
+        "max_len": 161,
+        "file": "introner_files_for_Github/GCA_905231905.1_fam4.ex-int-ex.fa",
+        "n_seqs": 5,
+        "n_mixed_case_exon_intron": 5,
+        "n_gt_ag_lowercase_intron": 3
+      },
+      {
+        "n_records": 5,
+        "sample_headers": [
+          "gene-PAC_10107.2:20-157-20:ph1:Group+13:ParalogCluster10602",
+          "gene-PAC_02825.8:20-157-14:ph1:Group+13:ParalogCluster5965",
+          "gene-PAC_03148.3:20-155-20:ph1:Group+13:ParalogCluster459",
+          "gene-PAC_04226.4:20-158-20:ph1:Group+13:ParalogCluster7993",
+          "gene-PAC_13702.2:20-158-20:ph0:Group+13:ParalogCluster28"
+        ],
+        "min_len": 191,
+        "median_len": 197,
+        "max_len": 198,
+        "file": "introner_files_for_Github/GCA_900073065.1_fam13.ex-int-ex.fa",
+        "n_seqs": 5,
+        "n_mixed_case_exon_intron": 5,
+        "n_gt_ag_lowercase_intron": 5
+      }
+    ]
+  },
+  "sample_table_previews": [
+    {
+      "file": "introner_files_for_Github/metadata.tsv",
+      "bytes": 61197,
+      "head_5_lines": [
+        "accession\tfamily\tfile",
+        "GCF_004379255.2\tfam1\tGCF_004379255.2_fam1.ex-int-ex.fa",
+        "GCA_023529315.1\tfam1\tGCA_023529315.1_fam1.ex-int-ex.fa",
+        "GCF_022539505.1\tfam8\tGCF_022539505.1_fam8.ex-int-ex.fa",
+        "GCF_000002235.5\tfam1\tGCF_000002235.5_fam1.ex-int-ex.fa"
+      ]
+    }
+  ],
+  "explicit_empty_allele_files_found": [],
+  "n_explicit_empty_allele_files": 0,
+  "ledger_c2_readiness_note": "If n_explicit_empty_allele_files == 0, the archive provides occupied exon-intron-exon sequences and requires virtual splicing (with explicit proto-splice handling) or external orthologous empty-allele genomes per Ledger \u00a72 C2."
+}
