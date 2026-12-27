@@ -1,69 +1,76 @@
-# Pillar 1 Blinded *Drosophila* Feasibility Count
+# Pillar 1 Blinded *Drosophila* Feasibility Count — Final Run (Steers 129–132)
 
-## Verdict: **CLOSE** (`EARLY CLOSE` — Failed Limit: Number of Events)
+## Verdict: **WORTH DESIGNING** (`failed_limits = []`)
 
-**Pillar 1 closed before outcomes: the available fly data cannot reliably test the registered effect.** This is **not** evidence against the hypothesis that evolution preferentially restores disrupted ~10.3 bp sequence order.
+**All four pre-registered feasibility rules passed on Tree C (`tip=droSim1`) under the corrected overlap and inversion rules.** This says **nothing** about whether the biological effect exists: zero real tip changes were scored or split by loss/gain, distance, period, or restoration (`tip_outcomes_read = false`).
 
-- **Early-close rule (frozen at `9665b34`):** Autosomes (`2L`, `2R`, `3L`, `3R`) combined across both compartments (`intron` + `distal intergenic`) must supply at least **400 Kish-effective hit losses AND 400 Kish-effective hit gains** in at least one of the three fixed trees.
-- **Outcome:** **No tree clears 400.** Best tree (Tree C, `tip=droSim1`) reaches **333.1 effective hit losses** and **326.6 effective hit gains** (rough scaling for a `0.20` log-odds effect needs ~800 per arm). Step 3 simulations were therefore skipped as specified by the Early Close rule.
-- **Zero real tip outcomes read:** Tip bases were quarantined inside `QuarantinedTipSeq` and used solely for pooled `(compartment, 3-mer / 100 kb block, GC-direction)` tip substitution rates. All 7 UCSC pairwise alignments passed exact base parity (`0` mismatches against `dm6.fa`).
+> **SUPERSEDED EARLY CLOSE (`55650f9`, withdrawn under Pass 33 Steer 129):** The prior `CLOSE` verdict at `55650f9` (`Tree C N_eff,hit = 333.1 / 326.6 < 400`) is **withdrawn and superseded** because `parse_axt_project_to_dm6` discarded whole alignment blocks on tiny query overlaps (a parser bug, correcting Handoff 32's erroneous *"not a parser bug"* statement). Preserved untouched on disk: [`results/origin_p1_fly_feasibility_superseded_55650f9.json`](../results/origin_p1_fly_feasibility_superseded_55650f9.json) and [`results/fig_origin_p1_fly_feasibility_superseded_55650f9.png`](../results/fig_origin_p1_fly_feasibility_superseded_55650f9.png).
 
 ---
 
-## 1. Fixed Trees & Phylogeny Check
+## 1. Corrections Applied (Pass 33 Steers 129–130; Nothing Else Changed)
 
-All three fixed trees are supported by *Drosophila* phylogenomics; none are combined (they share branches). Tree C is the primary candidate by blinded information only.
-
-| Tree | Tip · Witnesses · Outside | Phylogeny & Gene-Flow Check |
-| --- | --- | --- |
-| **A** | `dm6` · `droSim1, droYak3` · `droEug2, droBia2` (`droTak2` helper) | Monophyletic *melanogaster* subgroup stem (`out → C`) and `(mel, sim)` clade (`P`) ([Suvorov et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8752469/)). No known gene flow breaks stem→tip ordering, but `dm6` is the alignment reference (see Limits). |
-| **B** | `droEre2` · `droYak3, dm6` · `droEug2, droBia2` (`droTak2` helper) | Consensus species tree `((ere, yak), mel)` ([Pollard et al. 2006](https://pmc.ncbi.nlm.nih.gov/articles/PMC1626107/), [Suvorov et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8752469/)). High incomplete lineage sorting among `(mel, yak, ere)` (`44.7%` species tree vs `29.5%`/`25.8%` discordant substitutions); pooled tip rates therefore require strict `W1 == W2 == out1 == out2` polarization (unpolarized rate reported alongside). |
-| **C** | `droSim1` · `droSec1, dm6` · `droYak3, droEre2` (no helper) | Species tree `((sim, sec), mel)` well supported ([Suvorov et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8752469/)). Historical `sim ↔ sec` introgression ([Garrigan et al. 2012](https://pubmed.ncbi.nlm.nih.gov/25193308/), [Schrider et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5933812/)) stays within `(sim, sec)` and does not reverse `out → C` stem-before-tip order, though `P → sim` is shallow. |
+1. **Base-level query-overlap removal (Steer 129):** `parse_axt_project_to_dm6` now performs two passes over all aligned blocks (including `chr4`, `chrY`, `chrUn_*`), derives exact minus-strand query chromosome sizes from `.net` fill bounds (`0` missing, `0` conflicts across all 7 species), converts both strands to 0-based forward coordinates, and removes **only** target bases aligned to multi-covered forward query bases — never discarding entire blocks.
+2. **Inversion interiors + 1 kb breakpoint buffer (Steer 130 — decided post-counts):** **O.J.R. decided this rule after seeing the Pass 33 counts.** Uniquely matched interiors of both nested `inv` fills and top-level minus-strand fills are kept (plan §3.2); any 147 bp window within `1 kb` of an inversion breakpoint is dropped (`inv_bp_excl`); `nonSyn` and `dup` remain excluded.
+3. **Unchanged:** Same 8 species, 3 fixed trees (never combined), compartments, masks, thinning (`200 bp`), overlap weights, strict outgroup-polarized tip rates, `400` early-close floor, `0.20` effect, `63` grid periods, draw counts, seeds, widening rule, and 4 verdict rules.
 
 ---
 
-## 2. Blinded Opportunity Funnels & Effective Hit Sets
+## 2. Old (`55650f9`, Superseded) vs New (`FREEZE_V3 d0457b8`) Blinded Counts
 
-**Autosomes (`2L, 2R, 3L, 3R`) — compartment bases & whole-147-bp alignment:** `intron` pure-147 bp = `27.66%` (`base 29.76%`), `intergenic` pure-147 bp = `20.56%` (`base 21.38%`), using `110,095` UCSC transcripts (`±20 bp` splice, `±1 kb` promoter), `4,215` ORegAnno regions, `22,064` CpG islands, and `347,665` NCBI GFF exon/CDS features (`0` regulatory features in NCBI Release 6 GFF). Individual species syntenic 147 bp valid fractions (`k50 == 1.0`, RepeatMasker, TRF, gap-free, insertion-free, 1-to-1 leaf AXT): `droSim1 0.2155` (note the fixed ~12.5 Mb `chr3R` inversion is excluded as `type inv`), `droSec1 0.2697`, `droYak3 0.1185`, `droEre2 0.1578`, `droEug2 0.0807`, `droBia2 0.0517`, `droTak2 0.0890`. Requiring all 5 species simultaneously to hold a gap-free, insertion-free, 1-to-1 syntenic 147 bp window leaves only **`1.16%` (Tree A)**, **`1.81%` (Tree B)**, and **`3.80%` (Tree C)** of autosomes.
+**Autosomes (`2L, 2R, 3L, 3R`) combined across `intron` + `distal intergenic`:**
 
-| Tree · Compartment (Autosomes) | `win147` Valid | Stem GC Cands (Helper) | Anc `≥135` | Thinned `200 bp` | Losses / Gains | `N_eff` (L / G) | Exp. Hits / Set (`p_hit`) | **`N_eff,hit` (L / G)** | 100 kb Blocks |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **A · intron** | `12,754` | `261` (`21`) | `249` | `143` | `79 / 64` | `68.5 / 58.1` | `0.756` (`0.518`) | **`35.2 / 30.5`** | `74` |
-| **A · intergenic** | `10,981` | `186` (`14`) | `179` | `100` | `51 / 49` | `42.9 / 43.4` | `0.515` (`0.395`) | **`16.9 / 17.1`** | `60` |
-| **A · COMBINED** | `23,735` | `447` (`35`) | `428` | `243` | `130 / 113` | — | `0.657` (`0.468`) | **`52.0 / 47.4`** | `108` |
-| **B · intron** | `13,522` | `253` (`20`) | `241` | `146` | `76 / 70` | `65.6 / 62.9` | `1.028` (`0.633`) | **`42.4 / 39.1`** | `92` |
-| **B · intergenic** | `13,844` | `208` (`15`) | `205` | `125` | `69 / 56` | `59.6 / 50.6` | `0.874` (`0.572`) | **`33.4 / 29.6`** | `75` |
-| **B · COMBINED** | `27,366` | `461` (`35`) | `446` | `271` | `145 / 126` | — | `0.957` (`0.604`) | **`75.8 / 68.6`** | `145` |
-| **C · intron** | `264,253` | `2,590` (`0`) | `2,542` | `1,560` | `809 / 751` | `756.7 / 705.7` | `0.311` (`0.259`) | **`193.8 / 183.9`** | `354` |
-| **C · intergenic** | `232,163` | `2,006` (`0`) | `1,974` | `1,254` | `628 / 626` | `588.5 / 591.2` | `0.282` (`0.238`) | **`139.5 / 142.9`** | `274` |
-| **C · COMBINED** | `496,416` | `4,596` (`0`) | `4,516` | `2,814` | `1,437 / 1,377` | — | `0.298` (`0.250`) | **`333.1 / 326.6`** | `459` |
+| Tree (Tip) | `win147` Auto (Old → New) | Thinned `L / G` (Old → New) | Exp. Hits (Old → New) | **`N_eff,hit` `L / G` (Old → New)** | 100 kb Blocks (Old → New) | `≥ 400` Floor |
+| --- | ---: | ---: | ---: | ---: | ---: | :---: |
+| **A (`dm6`)** | `0.0116 → 0.0320` | `130/113 → 320/315` | `159.59 → 464.44` | `51.97/47.44 → 147.18/142.06` | `108 → 261` | No |
+| **B (`droEre2`)** | `0.0181 → 0.0366` | `145/126 → 286/281` | `259.33 → 548.22` | `75.77/68.56 → 151.03/150.60` | `145 → 258` | No |
+| **C (`droSim1`, primary)** | `0.0380 → 0.1023` | `1,437/1,377 → 3,622/3,616` | `838.25 → 2,262.68` | **`333.09/326.64 → 904.73/919.58`** | `459 → 878` | **Yes** |
 
-*Zero exact `D_i` ties excluded; 100% of thinned sets retained `>= 2` later options. Post-weighting SMDs for Tree C fell to `|SMD| <= 0.013` across all numeric covariates (`|D_i|`, `Q_00`, `local_gc`, `n_opts`).*
+**Tree C compartment breakdown (new):** `intron` `696,726` valid windows, `6,848` stem cands (`0` helper), `4,107` thinned (`2,043 L / 2,064 G`, `N_eff = 1,980.8 / 1,993.3`, `N_eff,hit = 525.8 / 540.9`, `769` blocks); `intergenic` `576,507` valid windows, `5,085` stem cands (`0` helper), `3,131` thinned (`1,579 L / 1,552 G`, `N_eff = 1,525.0 / 1,499.8`, `N_eff,hit = 379.0 / 378.8`, `573` blocks). Zero ties excluded; `100%` of thinned sets retained `≥ 2` options (`935,514` total options, `0` dropped at `n_ok >= 60`). Post-weighting balance across all 4 strata: **`max|post_smd| = 0.0065`**. Per-species `win147_ok_auto` (parity `0` mismatches, `t_ov = 0` on all 7): `droSim1 0.3022`, `droSec1 0.3158`, `droYak3 0.1838`, `droEre2 0.1939`, `droEug2 0.0865`, `droBia2 0.0634`, `droTak2 0.0895`.
 
-**Pooled autosomal tip GC-changing rates (`W→S` / `S→W` per site, strict outgroup-polarized vs unpolarized diagnostic):**
-- Tree A: intron `0.00212 / 0.01104` (unpol. `0.00301 / 0.01305`), intergenic `0.00211 / 0.00731` (unpol. `0.00275 / 0.00849`).
-- Tree B: intron `0.00811 / 0.00830` (unpol. `0.01016 / 0.00962`), intergenic `0.00711 / 0.00742` (unpol. `0.00963 / 0.00945`).
-- Tree C: intron `0.00217 / 0.00302` (unpol. `0.00258 / 0.00334`), intergenic `0.00168 / 0.00288` (unpol. `0.00207 / 0.00326`).
+*(Orientation check: Pass 33 noted ~`912 / 927` on Tree C with no 1 kb breakpoint buffer; the 1 kb buffer here yields `904.73 / 919.58`.)*
 
-**`chrX` (reported strictly separately; excluded from Early Close, tree choice, and verdict):**
-- Tree A: intron `6` sets (`4L/2G`, `N_eff,hit = 1.1 / 0.4`), intergenic `0` sets.
-- Tree B: intron `6` sets (`5L/1G`, `N_eff,hit = 1.3 / 0.4`), intergenic `1` set (`0L/1G`, `N_eff,hit = 0.0 / 0.3`).
-- Tree C: intron `71` sets (`35L/36G`, `N_eff,hit = 6.0 / 6.6`), intergenic `22` sets (`11L/11G`, `N_eff,hit = 3.2 / 3.1`).
+**`chrX` (strictly separate; excluded from verdict, Old → New `N_eff,hit L/G`):**
+- Tree A: intron `1.07/0.41 → 0.98/0.27` (`5L/2G`), intergenic `0.00/0.00 → 0.17/0.00` (`1L/0G`).
+- Tree B: intron `1.32/0.38 → 2.01/0.39` (`7L/1G`), intergenic `0.00/0.26 → 0.00/0.25` (`0L/1G`).
+- Tree C: intron `6.02/6.63 → 19.80/24.25` (`102L/124G`), intergenic `3.21/3.08 → 5.95/6.42` (`30L/35G`).
+
+**Pooled Tree C autosomal tip GC-changing rates (`W→S / S→W`, strict outgroup-polarized vs unpolarized diagnostic):** `intron` `0.00213/0.00315` (unpol. `0.00253/0.00355`), `intergenic` `0.00169/0.00306` (unpol. `0.00211/0.00341`).
 
 ---
 
-## 3. Why It Failed & Required Limits
+## 3. Step 3 Full Simulations on Tree C (`z_crit = 1.96`, Widening Not Triggered, `0` Non-Converged Fits)
 
-- **Dominant bottleneck:** Requiring **all 5 species** to share a gap-free, insertion-free, 1-to-1 syntenic 147 bp non-coding window collapses autosomes to `1.16%–3.80%` (driven heavily by indel density in `droEug2`/`droBia2`/`droYak3` and excluded inversions such as `chr3R` in `droSim1`). Even in Tree C, which avoids the more distant outgroups and retains `2,814` thinned sets, the shallow `P → droSim1` terminal branch leaves only `~25%` of sets carrying an eligible GC-changing tip substitution (`N_eff,hit = 333.1 / 326.6`, below the generous `400` early-close floor and far below the `~800` needed for `0.20` log-odds power).
-- **Required limits:**
-  1. All eight species (`dm6, droSim1, droSec1, droYak3, droEre2, droEug2, droBia2, droTak2`) are now **`DEV` material** and cannot serve as fresh replication.
-  2. **`dm6` is the alignment coordinate system**, which favours well-aligned conserved DNA and compromises strict blinding for Tree A (where `dm6` is the tip).
-  3. Any claim here concerns **sequence-level ~10.3 bp GC/AT order (`Q_f`)**, not histone-facing direction (the Stage-1 physical gate remains `false`).
-  4. **No rescue attempts:** Filters were not loosened, trees were not combined, and no species were added or switched (`chrX`, yeast, mosquitoes, mice, plants remain untouched).
+`7,238` sets, `935,514` options, `878` 100 kb blocks, `p_nuis = 268`, runtime `2,494.0s` (`41m34s`), peak RSS `4.543 GB`. Detection requires positive `Δβ_M` with two-sided 95% CI excluding `0` AND 63-period `R_nb >= 2.0`.
 
-## 4. Artifacts & Reproducibility
+| Scenario | Draws (`nc`) | Mean Hits (Sets / Total) | Mean `Δβ_M` (Emp SD / `SE_cl`) | Med `R_nb` | Interval Rate (`95%` CP CI) | Detection Rate (`95%` CP CI) | Rule |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| **`a` Null** | `1,000` (`0`) | `1,886.1 / 2,261.5` | `+0.0013` (`0.0487 / 0.0474`) | `0.359` | **`0.057`** `[0.0435, 0.0732]` | `0.012` `[0.0062, 0.0209]` | **PASS** (`lo <= 0.05`) |
+| **`b` Eq. maint. `0.40`** | `1,000` (`0`) | `1,888.5 / 2,263.4` | `+0.0015` (`0.0447 / 0.0441`) | `0.322` | **`0.053`** `[0.0399, 0.0688]` | `0.018` `[0.0107, 0.0283]` | **PASS** (`lo <= 0.05`) |
+| **`c` True `0.20` at `10.3 bp`** | `400` (`0`) | `1,887.7 / 2,263.1` | `+0.1976` (`0.0515 / 0.0468`) | `4.365` | `0.985` `[0.9676, 0.9945]` | **`0.850`** `[0.8112, 0.8835]` | **PASS** (`lo >= 0.80`) |
+| `c` Info `0.10` | `100` (`0`) | `1,886.1 / 2,263.8` | `+0.1009` (`0.0431 / 0.0472`) | `1.647` | `0.580` `[0.4771, 0.6780]` | `0.330` `[0.2392, 0.4312]` | info |
+| `c` Info `0.40` | `100` (`0`) | `1,884.8 / 2,261.3` | `+0.4029` (`0.0462 / 0.0469`) | `10.927` | `1.000` `[0.9638, 1.0000]` | `1.000` `[0.9638, 1.0000]` | info |
+| **`d` False `0.40` at `8.0 bp`** | `200` (`0`) | `1,884.0 / 2,257.8` | `-0.0544` (`0.0448 / 0.0465`) | `0.029` | `0.225` `[0.1691, 0.2892]` | **`0.000`** `[0.0000, 0.0183]` | **PASS** (`hi <= 0.05`) |
+| **`d` False `0.40` at `11.5 bp`** | `200` (`0`) | `1,887.1 / 2,264.6` | `-0.0418` (`0.0474 / 0.0463`) | `0.077` | `0.125` `[0.0826, 0.1790]` | **`0.000`** `[0.0000, 0.0183]` | **PASS** (`hi <= 0.05`) |
+| **`e` BlockVar `0.20 ± 0.20`** | `200` (`0`) | `1,884.1 / 2,260.1` | `+0.2062` (`0.0484 / 0.0484`) | `4.190` | `0.985` `[0.9568, 0.9969]` | **`0.855`** `[0.7984, 0.9007]` | **PASS** (`>= 0.70`) |
 
-- **Freeze commit:** `9665b34` (`FREEZE_V2`, fixing a `.net` parent bounding-box overlap bug from `56f5aa3` prior to any stem/tip count; internal code review caught and fixed a critical 1D/2D `valid_opt` indexing bug in `_fly_clogit_fast.c` plus 4 defensive issues prior to `56f5aa3`).
-- **Results JSON:** `results/origin_p1_fly_feasibility.json` (includes SHA256 hashes of all 25 data/annotation files; runtime `41.0s`, peak RSS `4.19 GB`).
-- **Simple figure:** `results/fig_origin_p1_fly_feasibility.png` (Panel A: thinned vs effective hit sets; Panel B: effective hit sets vs the `400` Early Close floor).
-- **External audit handoff:** `docs/audit/HANDOFF_AUDIT_32_ORIGIN_PILLAR1_FLY_FEASIBILITY.md`.
+---
+
+## 4. Required Limits (Incl. Steer 132) & What a Real Test Still Needs
+
+1. **Inversion rule timing:** The Steer 130 inversion rule (keeping interiors of nested `inv` and top-level `-` with a `1 kb` breakpoint buffer) was decided by O.J.R. **after** seeing the Pass 33 counts.
+2. **Correction of Handoff 32:** The earlier *"not a parser bug"* claim was **wrong**. Whole-block query-overlap deletion was a parser bug (`droSim1` `38,442` overlapping pairs), now fixed under Steer 129.
+3. **`droSim1` assembly quality & polymorphism (Steer 132(i)):** `droSim1` is an older, lower-quality assembly. Tip sequencing errors can mimic later substitutions, and a single genome cannot distinguish fixed substitutions from segregating polymorphism.
+4. **Polarization mismatch (Steer 132(ii)):** Strict pooled tip rates require both outside species (`droYak3`, `droEre2`) to agree with the witnesses (`W1 == W2 == out1 == out2`), whereas scored later options require only witness agreement (`W1 == W2`).
+5. **Exposure, reference bias & claim scope:** All 8 species are now **`DEV` material** and cannot serve as fresh replication. `dm6` is the alignment reference (compromising strict blinding for Tree A). Any claim concerns **sequence-level ~10.3 bp GC/AT order (`Q_f`)**, not histone-facing direction (`stage1_histone_face_gate_passed = false`). *(Also note: the original NCBI Release 6 GFF contained `0` regulatory features; regulatory masking came from `4,215` UCSC ORegAnno, `22,064` CpG islands, and `±1 kb` promoters.)*
+6. **What a real test still needs (NOT started):**
+   - A **frozen pre-registered design** addressing `droSim1` assembly error / polymorphism (e.g., modern high-quality *D. simulans* / population polymorphism filtering) and aligning option/tip-rate polarization rules;
+   - An **external audit** of that frozen design before reading any real tip outcomes;
+   - An **untouched *Drosophila* group** (outside the 8 `DEV` species above) for fresh replication.
+
+## 5. Artifacts
+
+- **Freeze (`FREEZE_V3`):** `d0457b8` (`d0457b805b1edb75387c8a199c05a3bc4e30875f`)
+- **Results JSON:** `results/origin_p1_fly_feasibility.json` (`25` data file SHA256 hashes inside)
+- **Figure:** `results/fig_origin_p1_fly_feasibility.png` (Panel A: thinned vs effective hit sets; Panel B: Tree C simulations & exact 95% CIs, legend placed below x-axis clear of the `400` line)
+- **External audit handoff:** `docs/audit/HANDOFF_AUDIT_33_ORIGIN_PILLAR1_FLY_FINAL.md`
