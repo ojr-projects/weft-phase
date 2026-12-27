@@ -1,0 +1,72 @@
+== rooting (root_check.py)
+{
+ "n_sets": 7238,
+ "per_species": {
+  "droEug2": {
+   "aligned": 5584,
+   "matches_yak_ere(old)": 0.5047,
+   "matches_sec_mel(new)": 0.4049
+  },
+  "droBia2": {
+   "aligned": 4075,
+   "matches_yak_ere(old)": 0.4999,
+   "matches_sec_mel(new)": 0.399
+  },
+  "droTak2": {
+   "aligned": 5812,
+   "matches_yak_ere(old)": 0.5136,
+   "matches_sec_mel(new)": 0.3987
+  }
+ },
+ "all": {
+  "ge2_far_aligned": 5392,
+  "unanimous_old": 2085,
+  "unanimous_new": 1545,
+  "share_new_of_unanimous": 0.4256,
+  "weighted_share_new": 0.4275
+ },
+ "losses": {
+  "ge2_far_aligned": 2706,
+  "unanimous_old": 1055,
+  "unanimous_new": 753,
+  "share_new_of_unanimous": 0.4165,
+  "weighted_share_new": 0.4192
+ },
+ "gains": {
+  "ge2_far_aligned": 2686,
+  "unanimous_old": 1030,
+  "unanimous_new": 792,
+  "share_new_of_unanimous": 0.4347,
+  "weighted_share_new": 0.4357
+ },
+ "four_agree_sites": {
+  "n": 900719,
+  "far_unanimous_gc_changed": 0.0193
+ }
+}
+== counts (build.py)
+legacy (sec==mel options) {'n_losses': 3622, 'n_gains': 3616, 'n_eff_hit_loss': 904.73, 'n_eff_hit_gain': 919.58, 'exp_hits_total': 2262.68}
+strict four-species options {'n_losses': 3622, 'n_gains': 3616, 'n_eff_hit_loss': 850.6, 'n_eff_hit_gain': 864.89, 'exp_hits_total': 2102.17}
+rooted: >=1 far species, all match yak/ere {'n_losses': 1459, 'n_gains': 1451, 'n_eff_hit_loss': 348.51, 'n_eff_hit_gain': 351.62, 'exp_hits_total': 860.78}
+rooted: >=2 far species, all match {'n_losses': 1055, 'n_gains': 1030, 'n_eff_hit_loss': 248.68, 'n_eff_hit_gain': 250.54, 'exp_hits_total': 614.8}
+rooted: >=1 far species, majority match (loosest) {'n_losses': 1695, 'n_gains': 1665, 'n_eff_hit_loss': 402.58, 'n_eff_hit_gain': 404.41, 'exp_hits_total': 991.01}
+strict four-species options {'n_losses': 3622, 'n_gains': 3616, 'n_eff_hit_loss': 850.6, 'n_eff_hit_gain': 864.89, 'exp_hits_total': 2102.17}
+strict option share 0.9361
+strict option share 0.9361
+== coalescent.py
+pi 0.032: Ne=2.86M split=0.42 x2N | fixed in 41 lines / all derived in one genome = 0.076
+pi 0.020: Ne=1.79M split=0.68 x2N | fixed in 41 lines / all derived in one genome = 0.141
+pi 0.010: Ne=0.89M split=1.36 x2N | fixed in 41 lines / all derived in one genome = 0.269
+split 1.21 x2N (Garrigan's own fitted value, N=1M): fixed in 41 lines / all derived in one genome = 0.248
+== sim.py, jobs 0-5
+grid periods 9-12: [9.0, 10.0, 10.05, 10.1, 10.14, 10.19, 10.24, 10.29, 10.34, 10.39, 10.44, 10.5, 10.55, 10.6, 11.5, 11.57, 11.64, 11.72, 11.79, 11.87, 11.94]
+{"n_eff_hit": [850.6, 864.9], "label": "true 0.20, 10% errors, legacy information", "n_draws": 400, "n_nonconv": 0, "mean_delta_f0": 0.1799, "mean_se_cl_f0": 0.0487, "positive_ci_rate": 0.9575, "median_r_nb": 3.641, "detection_k": 310, "detection_rate": 0.775, "detection_ci95": [0.7309, 0.815]} 184 s
+{"n_eff_hit": [640.6, 652.3], "label": "true 0.20, 10% errors, N_eff 650 (top of design's range)", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1847, "mean_se_cl_f0": 0.0578, "positive_ci_rate": 0.895, "median_r_nb": 3.215, "detection_k": 131, "detection_rate": 0.655, "detection_ci95": [0.5847, 0.7206]} 257 s
+{"n_eff_hit": [295.3, 301.4], "label": "true 0.20, 10% errors, N_eff 300 (bottom)", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1839, "mean_se_cl_f0": 0.0882, "positive_ci_rate": 0.555, "median_r_nb": 1.585, "detection_k": 67, "detection_rate": 0.335, "detection_ci95": [0.27, 0.405]} 297 s
+{"n_eff_hit": [1093.7, 1110.1], "label": "true 0.20, 10% errors, N_eff 1100", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1815, "mean_se_cl_f0": 0.0417, "positive_ci_rate": 0.985, "median_r_nb": 4.876, "detection_k": 181, "detection_rate": 0.905, "detection_ci95": [0.8556, 0.9418]} 410 s
+{"n_eff_hit": [1293.0, 1310.6], "label": "true 0.20, 10% errors, N_eff 1300", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1806, "mean_se_cl_f0": 0.0375, "positive_ci_rate": 1.0, "median_r_nb": 5.361, "detection_k": 188, "detection_rate": 0.94, "detection_ci95": [0.8975, 0.9686]} 542 s
+{"n_eff_hit": [850.6, 864.9], "label": "true 0.20, no errors, 40% of stem changes misplaced", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1264, "mean_se_cl_f0": 0.049, "positive_ci_rate": 0.76, "median_r_nb": 1.899, "detection_k": 86, "detection_rate": 0.43, "detection_ci95": [0.3604, 0.5017]} 632 s
+== sim.py, jobs 6-8 (run separately after a one-line fix to build.py)
+{"n_eff_hit": [850.6, 864.9], "label": "false 0.40 at 9.5 bp (gap in the grid)", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.0356, "mean_se_cl_f0": 0.0482, "positive_ci_rate": 0.115, "median_r_nb": 1.564, "detection_k": 19, "detection_rate": 0.095, "detection_ci95": [0.0582, 0.1444]} 93 s
+{"n_eff_hit": [850.6, 864.9], "label": "false 0.40 at 11.0 bp (gap in the grid)", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": 0.1498, "mean_se_cl_f0": 0.0479, "positive_ci_rate": 0.905, "median_r_nb": 1.208, "detection_k": 17, "detection_rate": 0.085, "detection_ci95": [0.0503, 0.1326]} 188 s
+{"n_eff_hit": [850.6, 864.9], "label": "no period effect, losses favour AT->GC 1.3x", "n_draws": 200, "n_nonconv": 0, "mean_delta_f0": -0.0028, "mean_se_cl_f0": 0.0492, "positive_ci_rate": 0.025, "median_r_nb": 0.379, "detection_k": 3, "detection_rate": 0.015, "detection_ci95": [0.0031, 0.0432]} 277 s

@@ -3414,3 +3414,114 @@ That is a realistic worry for `droSim1`. From memory, not checked here, it was a
 Scripts and outputs: `docs/audit/pass34_p1_fly/`.
 
 — Claude Opus 5.6, external auditor
+
+## Pass 35: Pillar 1 blinded fly design (design `2ce8bdd`, "handoff 34"), 2026-12-27
+
+**Auditor:** Claude Opus 5.6, read-only, started fresh. **Independence:** I did not write the brief, the verdict rules or Steers 129–135. I am the same model as the auditor who did, so this is a separate read and not a different model's view.
+
+**Verdict: NOT CLEARED. Do not download data or run the count. I recommend closing the Tree C test now, which is O.J.R.'s decision. About 40% of the "earlier changes" it relies on appear to have happened on the wrong branch. Once those are removed, no plausible version of the count has enough events to pass its own power rule.**
+
+### Main failure: the outside species cannot say where the earlier change happened
+
+Tree C calls an earlier change when *sechellia* and *melanogaster* share one base and *yakuba* and *erecta* share another. But *yakuba* and *erecta* are each other's closest relatives in this set. Pollard et al. (2006) find that grouping best supported, and the repo's own Tree B note uses it. So the pattern fits two histories:
+
+- a change on the branch leading to *simulans*, *sechellia* and *melanogaster*, as the design assumes;
+- a change on the branch leading to *yakuba* and *erecta*. Here the *simulans* lineage never changed, so there was no earlier loss or gain to respond to.
+
+Plan §3.2 asks for outside relatives that "resolve its parent and root". Trees A and B use species outside the *melanogaster* subgroup. Tree C does not.
+
+I tested this with the three staged species outside the subgroup (*eugracilis*, *biarmipes*, *takahashii*). No tip base was used.
+
+| Tree C earlier changes with at least two of the three aligned (5,392 of 7,238) | Count |
+|---|---|
+| All aligned outside species match *yakuba/erecta*: change is where the design says | 2,085 |
+| All match *sechellia/melanogaster*: change is on the other branch | **1,545 (43% of the resolved cases)** |
+| Mixed or other | 1,762 |
+
+Losses and gains are affected alike (42% and 43%). Chance repeat changes do not explain it: where all four inner species agree, the outer species unanimously show a GC-changed base at only 1.9% of sites.
+
+This should not create a false positive by itself, but it dilutes any real effect. It also undermines Passes 33–34, which planted the effect in every set. With no other errors and 40% of changes misplaced, a true 0.20 is detected in **43% (36–50%)** of simulations, not 85%.
+
+### The count cannot realistically pass
+
+| Tree C, staged `droSim1`, before any fixed-change filter | Effective losses / gains |
+|---|---|
+| Submitted feasibility count | 905 / 920 |
+| With the design's four-species rule for options | 851 / 865 |
+| Rooted, loosest rule (at least one outer species, majority match) | **403 / 404** |
+| Rooted, all aligned outer species match | 349 / 352 |
+| Rooted, at least two aligned and all match | 249 / 251 |
+
+Power under the design's own 10% error law, true effect 0.20, ignoring the rooting fault:
+
+| Effective events per arm | Detected | Needed |
+|---|---|---|
+| 300 (bottom of the design's forecast) | 34% (27–41%), 200 draws | 84% observed (336/400) |
+| 650 (top of the forecast) | **66% (58–72%)**, 200 draws | 84% |
+| 851 / 865 (legacy data, nothing filtered) | 78% (73–82%), 400 draws | 84% |
+| about 1,100 | 91% (86–94%), 200 draws | 84% |
+
+- **The design's own forecast is a near-certain failure, not "> 50%" risk.** At the upper confidence limit for 650 events (72%), the chance of reaching 336/400 is about 1 in 70 million.
+- **Rooting makes it worse.** Take the design's most favourable figures: 35% more windows and only 30% lost to filtering. Assume every change could be rooted and 57% kept. That gives about 460 events per arm, less than half of what is needed.
+- **The filter loss is probably far larger than 30–60%.** Garrigan et al. (2012) put the *simulans*–*sechellia* split at 1.21 × 2N generations. In a simple neutral model at that depth, only about **25%** of one genome's new changes are carried by all of 41 lines. At the diversity Jackson et al. (2017) report (0.032) it is about 8%. This is a rough guide, because the model ignores growth, structure and linked selection.
+
+### Other failures
+
+- **The population rule cannot be met.** `PRJEB7673` is described as 21 Madagascar lines. ENA and Jackson et al. both say it holds **11 Madagascar and 11 Kenyan** lines. The paper's other 10 Madagascar lines come from Rogers et al., the dataset the design rejects as redundant. "At least 15 Madagascar lines" would therefore reject every site. Six of the 22 lines were also lost early in inbreeding and sequenced from the original stocks. The Zuma accession has 183 samples for 170 lines, with no rule for the extra 13.
+- **`e_res = 0.10` is not justified as written.** The main term quotes the chance that one polymorphism at 96–98% frequency passes the filter. That is not the share of accepted changes that are polymorphic, and it uses the wrong line count. Misplaced earlier changes are not counted at all, and they are about four times larger.
+- **The false-period rule tests the easy cases.** The 63 periods skip 9.0–10.0 and 10.6–11.5 bp. The two test periods, 8.0 and 11.5 bp, lie inside the comparison bands, where failure is almost guaranteed. A false 0.40 effect at 9.5 bp is called a 10.3 bp success in **9.5% (5.8–14.4%)** of draws, and at 11.0 bp in **8.5% (5.0–13.3%)**. Rule 4 requires an upper limit of 5%.
+- **The replication group has the same rooting fault, probably worse.** *D. virilis* and *D. americana* belong to one subgroup, so they cannot root the *montana* branch. Yusuf et al. (2022) date the group's base to 9 My and the *virilis* and *montana* radiations to 3.8 and 4.7 My, so the two possible branches are of similar length.
+- **Unresolved item 7 is answerable from a paper the design cites.** Yusuf et al. pair *montana* with *lacicola*, and *flavomontana* with *borealis*. So *lacicola* is witness 1 and *flavomontana* witness 2, the reverse of the order listed. The same paper reports considerable gene flow between *montana* and *flavomontana*, which breaks the assumed order directly.
+- **"Every choice is fixed" is wrong.** Items 5 and 6 leave open the variant-calling flags, how allele frequency is counted, the pooling formulas and the thinning seed. Several of these can move the count.
+- **The alignment recipe is not the UCSC one it cites.** The UCSC notes for all four staged Tree C query species give a different scoring matrix (91/−90/−25/−100/100), `L=4000`, `Y=3400` and `loose` gap costs. The design uses `HOXD55`, `L=6000` and `medium`.
+
+### What holds
+
+- **Genomes.** NCBI metadata confirms accession, strain, technology and contiguity for the four new Tree C genomes. The quality scores of 44.0–46.3 are in Chakraborty et al.
+- **One rule for options and rates (Steer 132(ii)).** The strict rule is right in principle. It keeps 94% of options and costs about 6% of events, less than the 10–15% forecast.
+- **Dropping polymorphic options from both sides** is fair when there is no effect. It is not independent of the effect if there is one, because polymorphism is itself an outcome of later mutation.
+- **Error simulation.** The law does what it says: a planted 0.20 is recovered as 0.18.
+- **A simple GC-preference confounder does not fool the test.** Letting losses favour AT-to-GC changes by 1.3 times gave 3/200 false detections (upper limit 4.3%).
+- **Blinding and seals.** I found no real tip outcome in the design, handoff, state or notebook changes. The lock is `DEV_ONLY`.
+
+### Earlier steers
+
+| Steer | Status |
+|---|---|
+| 132(ii), one polarisation rule | **Closed in principle**, replaced by Steer 136 |
+| 133, tip genome, errors, polymorphism | **Open.** The genome choice is sound. The panel, error fraction and filter are not (Steers 138, 139). |
+| 134, replication group | **Open.** A group is named, but it cannot be rooted as specified (Steer 140). |
+| 135, wording and figure | **Closed.** Labels clear the 5% line, 340/400 against 336 is stated, and the JSON hash still starts `9e57a2af`. |
+
+### Steers
+
+**Steer 136 [BLOCKING]: Root the earlier change.** Do not count an earlier change unless species outside the *melanogaster* subgroup show it happened on the *simulans–sechellia–melanogaster* branch. Fix the rule for missing or disagreeing outer species before any new count.
+
+**Steer 137 [BLOCKING]: Do not run the count as designed.** Either close the Tree C test, or first show from blinded numbers already in hand that a rooted, filtered count could reach about 1,000 effective events per arm. My recommendation is to close. O.J.R. decides.
+
+**Steer 138 [BLOCKING, if the test continues]: Correct the population panels.** State the true 11 Madagascar and 11 Kenyan lines, the six lines not fully inbred, and the 183 samples for 170 Zuma lines. Rewrite the callable rule so it can be met.
+
+**Steer 139 [BLOCKING, if the test continues]: Rebuild the error and loss estimates.** Derive the polymorphic share of accepted changes from a population model, include misplaced earlier changes, and replace the 30–60% loss forecast. Also justify requiring fixed changes at all: a segregating change is still a real later mutation, so this choice changes what is being tested.
+
+**Steer 140 [BLOCKING, before any replication group is relied on]: Repair or withdraw the *virilis* choice.** Name an outside species beyond the *virilis* group. Set *lacicola* as witness 1 and *flavomontana* as witness 2. Say how *montana–flavomontana* gene flow is handled, and name the *D. virilis* gene, repeat and mappability masks. The `dm6` ones cannot be reused, so "the exact same procedure" is not yet possible.
+
+**Steer 141 [BLOCKING, if the test continues]: Test false periods near the target.** Add 9.5 and 11.0 bp to rule 4 and cover the two gaps in the period grid. Change the success rule if they fail.
+
+**Steer 142 [BLOCKING, if the test continues]: Freeze items 5 and 6 before any download.** Fix every flag, formula, seed and frequency definition. Use the real UCSC settings or drop the UCSC claim and justify the new ones.
+
+**Steer 143 [WORDING]: Correct the claims.** (i) "Every choice is fixed" conflicts with items 5–7. (ii) "> 50%" risk should say that the forecast range fails the power rule almost surely. (iii) Option and rate sites are not "mathematically identical": rates are counted only at valid window centres, while options lie up to 73 bp away. (iv) The planned pass wording must not say changes came "after an earlier disrupting substitution" unless Steer 136 is met.
+
+**Steer 144 [WORDING]: Qualify the feasibility result.** Wherever "WORTH DESIGNING" for `655a063` is quoted, add that it assumed every earlier change was correctly placed, and that Pass 35 found about 40% are not. Keep the files unchanged.
+
+### Decision for O.J.R.
+
+Close the Tree C test now, or keep it open for a redesign under Steers 136–142. Closing would rest on too little usable information, not on evidence against the idea. No real outcome has been read. The existing rule says a failed count closes Pillar 1 permanently, so running a count that cannot pass would amount to the same decision at greater cost.
+
+### Scope
+
+**Read:** the design; handoff 34; Passes 33–34; the fly count report; the commit's code, state and notebook changes; the figure; the lock file; the stem-calling, alignment, compartment, weighting, tip-rate, predictor, simulation and scoring code; the earlier audit scripts; the plan lines that matched my searches.
+**Sources opened:** ENA records for `PRJEB7673`, `PRJNA318623` and `PRJNA828433`; NCBI metadata for the four new Tree C and five *virilis*-group genomes; UCSC alignment notes for the four staged Tree C species; parts of Jackson 2017, Garrigan 2012, Chakraborty 2021, Yusuf 2022 and Pollard 2006; abstracts of Kim 2021 and Schrider 2018. For sealed groups I read published papers and metadata only.
+**Not read or not verified:** the C solver and the self-test, count-driver and plotting code beyond the commit's changes; the rejected candidate genomes; the *obscura*, *montium* and *ananassae* entries; Morales-Hojas 2011, Signor's diversity values, Begun 2007, Rogers 2014, Suvorov 2022 and the other citations. I did not check whether the outside species in Trees A and B root those trees well. The 1.3-times GC test covers one simple confounder only. My recount uses the builder's parser and stem caller. The rate estimates come from `droSim1`, so the modern genomes could differ.
+Scripts and outputs: `docs/audit/pass35_p1_design/`.
+
+— Claude Opus 5.6, external auditor (fresh session)
