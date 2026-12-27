@@ -724,7 +724,7 @@
 
 ## Entry 32 — Pillar 1 Blinded *Drosophila* Feasibility Final Run: Pass 33 Steers 129–132 → `FREEZE_V3` (`d0457b8`) → `RESULT` (`655a063`, `WORTH DESIGNING`) (2026-12-27)
 
-- **Context:** Pass 33 (`da36579`, Steers 129–132) withdrew the Early Close at `55650f9` (retracting Handoff 32's *"not a parser bug"* statement): `parse_axt_project_to_dm6` discarded whole alignment blocks on tiny query overlaps. Superseded files preserved verbatim as `results/origin_p1_fly_feasibility_superseded_55650f9.json` and `results/fig_origin_p1_fly_feasibility_superseded_55650f9.png`.
+- **Context:** Pass 33 (`c2d55b4`, Steers 129–132) withdrew the Early Close at `55650f9` (retracting Handoff 32's *"not a parser bug"* statement): `parse_axt_project_to_dm6` discarded whole alignment blocks on tiny query overlaps. Superseded files preserved verbatim as `results/origin_p1_fly_feasibility_superseded_55650f9.json` and `results/fig_origin_p1_fly_feasibility_superseded_55650f9.png`.
 - **Steer 129–130 Fixes & `FREEZE_V3` (`d0457b8`):**
   - Two-pass `parse_axt_project_to_dm6` derives exact minus-strand `qChromSize` from `.net` bounds across ALL target chroms (incl. `chr4/chrY/chrUn_*`; verified `0` missing, `0` conflicts, `max_err = 0` vs `1,495` published chrom sizes), converts both strands to forward 0-based coordinates, and removes only target bases aligned to multi-covered query bases.
   - **O.J.R. decided Steer 130 after seeing Pass 33 counts:** keep uniquely matched interiors of nested `inv` and top-level `-` fills; drop windows within `1 kb` of any inversion breakpoint (`inv_bp_excl`); still exclude `nonSyn` and `dup`.
