@@ -1,0 +1,1474 @@
+{
+  "stage": "P1_BLINDED_FLY_FEASIBILITY",
+  "tip_outcomes_read": false,
+  "guard_info": {
+    "mode": "DEV_ONLY",
+    "lock": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "authorized_val_dev_commit": null,
+      "authorized_vault_final_commit": null,
+      "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+    },
+    "human_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/human_chrom_splits.tsv",
+      "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+      "dev_chroms": [
+        "chr1",
+        "chr3",
+        "chr5",
+        "chr7",
+        "chr9",
+        "chr11",
+        "chr13",
+        "chr15",
+        "chr17",
+        "chr19",
+        "chr22"
+      ],
+      "val_dev_chroms": [
+        "chr4",
+        "chr6",
+        "chr12",
+        "chr14",
+        "chr18",
+        "chr21"
+      ],
+      "vault_final_chroms": [
+        "chr2",
+        "chr8",
+        "chr10",
+        "chr16",
+        "chr20"
+      ]
+    },
+    "yeast_splits": {
+      "path": "/home/oliver/code/weft-phase/splits/yeast_chrom_splits.tsv",
+      "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+      "dev_chroms": [
+        "chrI",
+        "chrIII",
+        "chrV",
+        "chrVII",
+        "chrIX",
+        "chrXI",
+        "chrXIII",
+        "chrXV"
+      ],
+      "val_dev_chroms": [
+        "chrIV",
+        "chrVIII",
+        "chrXII",
+        "chrXVI"
+      ],
+      "vault_final_chroms": [
+        "chrII",
+        "chrVI",
+        "chrX",
+        "chrXIV"
+      ]
+    },
+    "f0_mode": "exact_1_over_10p3",
+    "f0_inv_bp": 0.0970873786407767,
+    "corduroy_grid_f0_inv_bp": 0.09716981132075471,
+    "f0_grid_delta_inv_bp": 8.243267997801174e-05,
+    "reserved_pillar2_holdout": "Conringia planisiliqua"
+  },
+  "data_hashes": {
+    "/home/oliver/data/weft_phase_ext/dm6/dm6.fa.gz": {
+      "size_bytes": 45153922,
+      "sha256": "2fcace3b24c50300d8ced6ad8fb465ac51cb4820cc20ad6ff801aabd7046aa82"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6/rmsk.txt.gz": {
+      "size_bytes": 3262971,
+      "sha256": "40616a52925ff34cd8187d4ba0cfba3edf933111ee4c1f61faad563d10b109fd"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6/simpleRepeat.txt.gz": {
+      "size_bytes": 987379,
+      "sha256": "b331f227f12320899a7ab549baa74abe1835387d0dcee4cc8c27ad8613164a90"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6/dm6_whole147_mask.npz": {
+      "size_bytes": 631497,
+      "sha256": "197a3754adbbc5070b0f139183bca764000c7c6f41a63579e88f126206a38776"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droSim1.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroSim1/dm6.droSim1.net.axt.gz",
+      "size_bytes": 64982798,
+      "sha256": "66dba266e99f2f463fe51b077dd6d7ef0ffe0e9b16664c3bc244d43adaf936ef"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droSim1.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroSim1/dm6.droSim1.net.gz",
+      "size_bytes": 6712691,
+      "sha256": "6d1a77fa0597c976bda6a41f0a38261ab87df843156e7dba92fcbc83756ac83b"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droSec1.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroSec1/dm6.droSec1.net.axt.gz",
+      "size_bytes": 70483775,
+      "sha256": "b3cbfb8ff2ab0071ca411d1a4a965b34d048897672fec2fd3dc4396605e8b8c9"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droSec1.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroSec1/dm6.droSec1.net.gz",
+      "size_bytes": 6678333,
+      "sha256": "6fa0d5d58f9132d93be16c34473f621dbbbd473ea8187ddc41eb34a83bb69bc1"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droYak3.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroYak3/dm6.droYak3.net.axt.gz",
+      "size_bytes": 75224059,
+      "sha256": "99d6877f3ad4ab56da1e0592f73f324c29fcbe1a39f0439f1b331fc4177d538e"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droYak3.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroYak3/dm6.droYak3.net.gz",
+      "size_bytes": 8370045,
+      "sha256": "45c26b91298c174d8c6f702f455b446aeaf5e7012ed3abec0af5a562403b32d4"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droEre2.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroEre2/dm6.droEre2.net.axt.gz",
+      "size_bytes": 72140596,
+      "sha256": "a6fca29856ed0a4fd598949750d66859e35b5536d8754efd4d82cdd1c03f83d3"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droEre2.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroEre2/dm6.droEre2.net.gz",
+      "size_bytes": 9551917,
+      "sha256": "13969a4556b5c836638c8d01bec14a4269bc5af1368d7d52d2e2ffde3a63f6b0"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droEug2.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroEug2/dm6.droEug2.net.axt.gz",
+      "size_bytes": 74033540,
+      "sha256": "4748dddb34a8bd3cb3959ab484286187f650638e2a45bcb05e8efcca98e5542f"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droEug2.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroEug2/dm6.droEug2.net.gz",
+      "size_bytes": 9852207,
+      "sha256": "7f013151dfa8cd4b37f61dac6bddfbbf8435debf9e9e9a477b09d1dc8795e56b"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droBia2.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroBia2/dm6.droBia2.net.axt.gz",
+      "size_bytes": 73111294,
+      "sha256": "369a5fda339b8c4ca0e5d808e9dad869b80d11c18587ec15c728c862ed3c74d4"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droBia2.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroBia2/dm6.droBia2.net.gz",
+      "size_bytes": 11137532,
+      "sha256": "151b8eb4993c6352344fb71ead8df25a8eca5b279a3342d8f0aa1b20f7e0271d"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droTak2.net.axt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroTak2/dm6.droTak2.net.axt.gz",
+      "size_bytes": 73103955,
+      "sha256": "5198552c52e71988e41ec67d775c99e4707567041f576f9506d879f56ad53b42"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/dm6.droTak2.net.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/vsDroTak2/dm6.droTak2.net.gz",
+      "size_bytes": 10278966,
+      "sha256": "cf2aa0bb7f2e08f00feee1ddb0f31109131ce4ea8ee5eef657d832976bb34657"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/ncbiRefSeq.txt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/database/ncbiRefSeq.txt.gz",
+      "size_bytes": 1331209,
+      "sha256": "f4eced587651bbfb41f34bc0b9a299416c74b1f8338b8a7763b19120253b0f7f"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/ensGene.txt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/database/ensGene.txt.gz",
+      "size_bytes": 1442701,
+      "sha256": "31d5729f41a4223664dbf52177dee50acea166d4869f2db6dfba6ba679f5e8cd"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/refGene.txt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/database/refGene.txt.gz",
+      "size_bytes": 1958214,
+      "sha256": "a72f26191dff519d8212c53d17252a13a0f6c157474fabebb156943517a6f788"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/oreganno.txt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/database/oreganno.txt.gz",
+      "size_bytes": 47592,
+      "sha256": "3930d98e7b5514c7674fcd07e657fdbcc27caaf9964eb4a47cc7dbf990608c68"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/cpgIslandExt.txt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/database/cpgIslandExt.txt.gz",
+      "size_bytes": 447928,
+      "sha256": "ceef7e62ef7f85dd4d6c21fc43f73b37571a605e13191769b085df3104fab6b4"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/ucscToRefSeq.txt.gz": {
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/database/ucscToRefSeq.txt.gz",
+      "size_bytes": 14481,
+      "sha256": "2fb7c60bcc6a4c797a9667af6de04982e33a77b138deab17d9604f774de8545c"
+    },
+    "/home/oliver/data/weft_phase_ext/dm6_fly_p1/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz",
+      "size_bytes": 8688226,
+      "sha256": "9a372f10f86f4fe4222d070a101716b7565affdd6cb96efae249e8afa3b2c726"
+    }
+  },
+  "compartment_meta": {
+    "n_transcripts_ucsc": 110095,
+    "n_oreganno": 4215,
+    "n_cpg_islands": 22064,
+    "n_gff_regulatory": 0,
+    "n_gff_exon_cds": 347665,
+    "splice_pad_bp": 20,
+    "promoter_pad_bp": 1000,
+    "intron_base_frac_auto": 0.2976,
+    "intergenic_base_frac_auto": 0.2138,
+    "intron_win147_frac_auto": 0.2766,
+    "intergenic_win147_frac_auto": 0.2056
+  },
+  "alignment_meta": {
+    "droSim1": {
+      "net": {
+        "n_syn_fills": 4596,
+        "n_inv_fills": 3175,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 13649,
+        "syn_1to1_frac_auto": 0.6443
+      },
+      "axt": {
+        "n_axt_blocks": 42877,
+        "n_aligned_bases": 112629462,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 38442,
+        "n_ins_cols": 3026426,
+        "n_del_cols": 3292041,
+        "base_valid_frac_auto": 0.5246,
+        "win147_ok_frac_auto": 0.2155,
+        "win147_ok_frac_X": 0.1281
+      },
+      "elapsed_s": 3.5
+    },
+    "droSec1": {
+      "net": {
+        "n_syn_fills": 3739,
+        "n_inv_fills": 457,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 13798,
+        "syn_1to1_frac_auto": 0.7968
+      },
+      "axt": {
+        "n_axt_blocks": 34630,
+        "n_aligned_bases": 116479224,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 32306,
+        "n_ins_cols": 3121152,
+        "n_del_cols": 3749204,
+        "base_valid_frac_auto": 0.6674,
+        "win147_ok_frac_auto": 0.2697,
+        "win147_ok_frac_X": 0.1978
+      },
+      "elapsed_s": 3.3
+    },
+    "droYak3": {
+      "net": {
+        "n_syn_fills": 2487,
+        "n_inv_fills": 861,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 13552,
+        "syn_1to1_frac_auto": 0.5617
+      },
+      "axt": {
+        "n_axt_blocks": 35974,
+        "n_aligned_bases": 115120305,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 28506,
+        "n_ins_cols": 6476693,
+        "n_del_cols": 4879181,
+        "base_valid_frac_auto": 0.4976,
+        "win147_ok_frac_auto": 0.1185,
+        "win147_ok_frac_X": 0.0658
+      },
+      "elapsed_s": 3.6
+    },
+    "droEre2": {
+      "net": {
+        "n_syn_fills": 3329,
+        "n_inv_fills": 2049,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 8894,
+        "syn_1to1_frac_auto": 0.7154
+      },
+      "axt": {
+        "n_axt_blocks": 31818,
+        "n_aligned_bases": 115165765,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 25764,
+        "n_ins_cols": 5393271,
+        "n_del_cols": 5652880,
+        "base_valid_frac_auto": 0.6269,
+        "win147_ok_frac_auto": 0.1578,
+        "win147_ok_frac_X": 0.0757
+      },
+      "elapsed_s": 3.6
+    },
+    "droEug2": {
+      "net": {
+        "n_syn_fills": 4647,
+        "n_inv_fills": 289,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 3625,
+        "syn_1to1_frac_auto": 0.585
+      },
+      "axt": {
+        "n_axt_blocks": 36306,
+        "n_aligned_bases": 110413953,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 17536,
+        "n_ins_cols": 8947091,
+        "n_del_cols": 6373010,
+        "base_valid_frac_auto": 0.5277,
+        "win147_ok_frac_auto": 0.0807,
+        "win147_ok_frac_X": 0.0803
+      },
+      "elapsed_s": 3.9
+    },
+    "droBia2": {
+      "net": {
+        "n_syn_fills": 4225,
+        "n_inv_fills": 440,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 5372,
+        "syn_1to1_frac_auto": 0.3865
+      },
+      "axt": {
+        "n_axt_blocks": 52753,
+        "n_aligned_bases": 110239708,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 18075,
+        "n_ins_cols": 8138830,
+        "n_del_cols": 6749782,
+        "base_valid_frac_auto": 0.3498,
+        "win147_ok_frac_auto": 0.0517,
+        "win147_ok_frac_X": 0.0316
+      },
+      "elapsed_s": 4.7
+    },
+    "droTak2": {
+      "net": {
+        "n_syn_fills": 6522,
+        "n_inv_fills": 228,
+        "n_dup_fills": 0,
+        "n_nonsyn_fills": 3748,
+        "syn_1to1_frac_auto": 0.6604
+      },
+      "axt": {
+        "n_axt_blocks": 57921,
+        "n_aligned_bases": 110997852,
+        "n_parity_mismatch": 0,
+        "n_target_overlap_bases": 0,
+        "n_query_overlap_block_pairs": 27081,
+        "n_ins_cols": 8584755,
+        "n_del_cols": 6657681,
+        "base_valid_frac_auto": 0.6068,
+        "win147_ok_frac_auto": 0.089,
+        "win147_ok_frac_X": 0.0443
+      },
+      "elapsed_s": 4.7
+    }
+  },
+  "frozen_params": {
+    "hw": 73,
+    "lag_range": [
+      6,
+      73
+    ],
+    "mask_radius": 5,
+    "thin_bp": 200,
+    "block_bp": 100000,
+    "splice_pad_bp": 20,
+    "promoter_pad_bp": 1000,
+    "effect_target": 0.2,
+    "early_close_min_eff_hit": 400.0,
+    "ridge_nuis": 0.0001,
+    "z_crit_default": 1.96,
+    "f0_inv_bp": 0.0970873786407767,
+    "n_grid_freqs": 63,
+    "seeds": {
+      "propensity": 2026122700,
+      "a": 2026122701,
+      "b": 2026122702,
+      "c_020": 2026122703,
+      "c_010": 2026122704,
+      "c_040": 2026122705,
+      "d_8p0": 2026122706,
+      "d_11p5": 2026122707,
+      "e_block": 2026122708,
+      "cal_widen": 2026122709,
+      "a_recheck": 2026122710,
+      "b_recheck": 2026122711
+    }
+  },
+  "trees": {
+    "A": {
+      "name": "Tree A (tip=dm6)",
+      "phylogeny_note": "Supported by Suvorov et al. 2022 (Curr Biol, PMC8752469): monophyletic melanogaster subgroup stem (out -> C) and (mel, sim) clade (P); caveat: dm6 is the alignment coordinate system.",
+      "tip_species": "dm6",
+      "win147_tree_frac_auto": 0.0116,
+      "win147_tree_frac_X": 0.0067,
+      "autosomes": {
+        "intron": {
+          "funnel": {
+            "win147_valid": 12754,
+            "stem_gc_candidates": 261,
+            "stem_used_helper": 21,
+            "stem_anc_resolved_135": 249,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 143,
+            "stem_min_opts_2": 143,
+            "n_losses_pre_weight": 79,
+            "n_gains_pre_weight": 64
+          },
+          "weighting": {
+            "n_loss": 79,
+            "n_gain": 64,
+            "n_eff_loss": 68.46,
+            "n_eff_gain": 58.13,
+            "strata": {
+              "intron_gd0": {
+                "n_loss": 36,
+                "n_gain": 34,
+                "n_eff_loss": 32.4,
+                "n_eff_gain": 31.74,
+                "pre_smd": {
+                  "abs_d_i": 0.0519,
+                  "q_00": 0.2716,
+                  "local_gc": -0.2372,
+                  "n_opts": -0.0582
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0307,
+                  "q_00": -0.0182,
+                  "local_gc": -0.0592,
+                  "n_opts": 0.0689
+                }
+              },
+              "intron_gd1": {
+                "n_loss": 43,
+                "n_gain": 30,
+                "n_eff_loss": 36.89,
+                "n_eff_gain": 26.6,
+                "pre_smd": {
+                  "abs_d_i": -0.1749,
+                  "q_00": 0.5198,
+                  "local_gc": 0.0536,
+                  "n_opts": -0.2449
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0227,
+                  "q_00": 0.0158,
+                  "local_gc": -0.0814,
+                  "n_opts": -0.0531
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              7059,
+              5165
+            ],
+            "dir_mut": [
+              15,
+              57
+            ],
+            "dir_rate": [
+              0.0021249468763280916,
+              0.011035818005808325
+            ],
+            "n_blocks_with_opp": 137
+          },
+          "pooled_tip_rates_unpolarized_diag": {
+            "require_outgroup_agree": false,
+            "dir_opp": [
+              7634,
+              5671
+            ],
+            "dir_mut": [
+              23,
+              74
+            ],
+            "dir_rate": [
+              0.0030128373067854334,
+              0.013048845000881678
+            ],
+            "n_blocks_with_opp": 138
+          },
+          "hit_budget": {
+            "n_losses": 79,
+            "n_gains": 64,
+            "exp_hits_total": 108.06,
+            "exp_hit_sets_total": 73.61,
+            "exp_hit_sets_loss": 40.31,
+            "exp_hit_sets_gain": 33.29,
+            "mean_lambda_per_set": 0.75569,
+            "weighted_mean_p_hit": 0.51782,
+            "n_eff_hit_loss": 35.2,
+            "n_eff_hit_gain": 30.46,
+            "n_blocks_100kb": 74
+          }
+        },
+        "intergenic": {
+          "funnel": {
+            "win147_valid": 10981,
+            "stem_gc_candidates": 186,
+            "stem_used_helper": 14,
+            "stem_anc_resolved_135": 179,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 100,
+            "stem_min_opts_2": 100,
+            "n_losses_pre_weight": 51,
+            "n_gains_pre_weight": 49
+          },
+          "weighting": {
+            "n_loss": 51,
+            "n_gain": 49,
+            "n_eff_loss": 42.91,
+            "n_eff_gain": 43.35,
+            "strata": {
+              "intergenic_gd0": {
+                "n_loss": 29,
+                "n_gain": 26,
+                "n_eff_loss": 23.79,
+                "n_eff_gain": 23.07,
+                "pre_smd": {
+                  "abs_d_i": -0.0819,
+                  "q_00": -0.4315,
+                  "local_gc": -0.4211,
+                  "n_opts": -0.3369
+                },
+                "post_smd": {
+                  "abs_d_i": 0.0668,
+                  "q_00": -0.038,
+                  "local_gc": 0.017,
+                  "n_opts": -0.0853
+                }
+              },
+              "intergenic_gd1": {
+                "n_loss": 22,
+                "n_gain": 23,
+                "n_eff_loss": 19.15,
+                "n_eff_gain": 20.31,
+                "pre_smd": {
+                  "abs_d_i": -0.1229,
+                  "q_00": 0.6794,
+                  "local_gc": -0.292,
+                  "n_opts": -0.0532
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0186,
+                  "q_00": 0.2811,
+                  "local_gc": -0.0555,
+                  "n_opts": 0.1528
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              6167,
+              4380
+            ],
+            "dir_mut": [
+              13,
+              32
+            ],
+            "dir_rate": [
+              0.002107994162477704,
+              0.0073059360730593605
+            ],
+            "n_blocks_with_opp": 117
+          },
+          "pooled_tip_rates_unpolarized_diag": {
+            "require_outgroup_agree": false,
+            "dir_opp": [
+              6552,
+              4710
+            ],
+            "dir_mut": [
+              18,
+              40
+            ],
+            "dir_rate": [
+              0.0027472527472527475,
+              0.008492569002123142
+            ],
+            "n_blocks_with_opp": 117
+          },
+          "hit_budget": {
+            "n_losses": 51,
+            "n_gains": 49,
+            "exp_hits_total": 51.53,
+            "exp_hit_sets_total": 39.75,
+            "exp_hit_sets_loss": 20.25,
+            "exp_hit_sets_gain": 19.5,
+            "mean_lambda_per_set": 0.51529,
+            "weighted_mean_p_hit": 0.39502,
+            "n_eff_hit_loss": 16.94,
+            "n_eff_hit_gain": 17.09,
+            "n_blocks_100kb": 60
+          }
+        }
+      },
+      "chrX_separate": {
+        "intron": {
+          "funnel": {
+            "win147_valid": 514,
+            "stem_gc_candidates": 10,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 10,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 6,
+            "stem_min_opts_2": 6,
+            "n_losses_pre_weight": 4,
+            "n_gains_pre_weight": 2
+          },
+          "weighting": {
+            "n_loss": 4,
+            "n_gain": 2,
+            "n_eff_loss": 4.0,
+            "n_eff_gain": 2.0,
+            "strata": {
+              "intron_gd0": {
+                "n_loss": 2,
+                "n_gain": 0,
+                "skipped_sparse": true
+              },
+              "intron_gd1": {
+                "n_loss": 2,
+                "n_gain": 2,
+                "skipped_sparse": true
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              266,
+              242
+            ],
+            "dir_mut": [
+              1,
+              0
+            ],
+            "dir_rate": [
+              0.0037593984962406013,
+              0.0
+            ],
+            "n_blocks_with_opp": 20
+          },
+          "hit_budget": {
+            "n_losses": 4,
+            "n_gains": 2,
+            "exp_hits_total": 1.75,
+            "exp_hit_sets_total": 1.48,
+            "exp_hit_sets_loss": 1.07,
+            "exp_hit_sets_gain": 0.41,
+            "mean_lambda_per_set": 0.29116,
+            "weighted_mean_p_hit": 0.24703,
+            "n_eff_hit_loss": 1.07,
+            "n_eff_hit_gain": 0.41,
+            "n_blocks_100kb": 5
+          }
+        },
+        "intergenic": {
+          "funnel": {
+            "win147_valid": 481,
+            "stem_gc_candidates": 0,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 0,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 0,
+            "stem_min_opts_2": 0,
+            "n_losses_pre_weight": 0,
+            "n_gains_pre_weight": 0
+          },
+          "weighting": {
+            "n_loss": 0,
+            "n_gain": 0,
+            "n_eff_loss": 0.0,
+            "n_eff_gain": 0.0,
+            "post_smd": {}
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              311,
+              167
+            ],
+            "dir_mut": [
+              0,
+              0
+            ],
+            "dir_rate": [
+              0.0,
+              0.0
+            ],
+            "n_blocks_with_opp": 15
+          },
+          "hit_budget": {
+            "n_losses": 0,
+            "n_gains": 0,
+            "exp_hits_total": 0.0,
+            "exp_hit_sets_total": 0.0,
+            "exp_hit_sets_loss": 0.0,
+            "exp_hit_sets_gain": 0.0,
+            "mean_lambda_per_set": 0.0,
+            "weighted_mean_p_hit": 0.0,
+            "n_eff_hit_loss": 0.0,
+            "n_eff_hit_gain": 0.0,
+            "n_blocks_100kb": 0
+          }
+        }
+      },
+      "autosomes_combined_hit_budget": {
+        "n_losses": 130,
+        "n_gains": 113,
+        "exp_hits_total": 159.59,
+        "exp_hit_sets_total": 113.36,
+        "exp_hit_sets_loss": 60.57,
+        "exp_hit_sets_gain": 52.8,
+        "mean_lambda_per_set": 0.65676,
+        "weighted_mean_p_hit": 0.46778,
+        "n_eff_hit_loss": 51.97,
+        "n_eff_hit_gain": 47.44,
+        "n_blocks_100kb": 108
+      },
+      "passes_early_close_400": false,
+      "min_eff_hit_arm": 47.44
+    },
+    "B": {
+      "name": "Tree B (tip=droEre2)",
+      "phylogeny_note": "Consensus species tree ((ere, yak), mel) (Pollard et al. 2006 PLoS Genet PMC1626107; Suvorov et al. 2022 PMC8752469). High ILS among (mel, yak, ere): 44.7% species-tree vs 29.5%/25.8% discordant substitutions; pooled tip rate uses strict W1==W2==out1==out2 polarization.",
+      "tip_species": "droEre2",
+      "win147_tree_frac_auto": 0.0181,
+      "win147_tree_frac_X": 0.0074,
+      "autosomes": {
+        "intron": {
+          "funnel": {
+            "win147_valid": 13522,
+            "stem_gc_candidates": 253,
+            "stem_used_helper": 20,
+            "stem_anc_resolved_135": 241,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 146,
+            "stem_min_opts_2": 146,
+            "n_losses_pre_weight": 76,
+            "n_gains_pre_weight": 70
+          },
+          "weighting": {
+            "n_loss": 76,
+            "n_gain": 70,
+            "n_eff_loss": 65.57,
+            "n_eff_gain": 62.88,
+            "strata": {
+              "intron_gd0": {
+                "n_loss": 29,
+                "n_gain": 36,
+                "n_eff_loss": 28.03,
+                "n_eff_gain": 33.72,
+                "pre_smd": {
+                  "abs_d_i": 0.0219,
+                  "q_00": 0.0603,
+                  "local_gc": 0.0216,
+                  "n_opts": -0.0792
+                },
+                "post_smd": {
+                  "abs_d_i": 0.0439,
+                  "q_00": 0.0072,
+                  "local_gc": -0.0331,
+                  "n_opts": -0.0059
+                }
+              },
+              "intron_gd1": {
+                "n_loss": 47,
+                "n_gain": 34,
+                "n_eff_loss": 38.07,
+                "n_eff_gain": 29.98,
+                "pre_smd": {
+                  "abs_d_i": -0.4008,
+                  "q_00": 0.6145,
+                  "local_gc": -0.2977,
+                  "n_opts": -0.0134
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0123,
+                  "q_00": 0.1434,
+                  "local_gc": -0.0916,
+                  "n_opts": -0.0469
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              7647,
+              5420
+            ],
+            "dir_mut": [
+              62,
+              45
+            ],
+            "dir_rate": [
+              0.008107754675035961,
+              0.008302583025830259
+            ],
+            "n_blocks_with_opp": 179
+          },
+          "pooled_tip_rates_unpolarized_diag": {
+            "require_outgroup_agree": false,
+            "dir_opp": [
+              8269,
+              5928
+            ],
+            "dir_mut": [
+              84,
+              57
+            ],
+            "dir_rate": [
+              0.010158423025758858,
+              0.009615384615384616
+            ],
+            "n_blocks_with_opp": 179
+          },
+          "hit_budget": {
+            "n_losses": 76,
+            "n_gains": 70,
+            "exp_hits_total": 150.09,
+            "exp_hit_sets_total": 92.35,
+            "exp_hit_sets_loss": 48.85,
+            "exp_hit_sets_gain": 43.51,
+            "mean_lambda_per_set": 1.02803,
+            "weighted_mean_p_hit": 0.63258,
+            "n_eff_hit_loss": 42.42,
+            "n_eff_hit_gain": 39.13,
+            "n_blocks_100kb": 92
+          }
+        },
+        "intergenic": {
+          "funnel": {
+            "win147_valid": 13844,
+            "stem_gc_candidates": 208,
+            "stem_used_helper": 15,
+            "stem_anc_resolved_135": 205,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 125,
+            "stem_min_opts_2": 125,
+            "n_losses_pre_weight": 69,
+            "n_gains_pre_weight": 56
+          },
+          "weighting": {
+            "n_loss": 69,
+            "n_gain": 56,
+            "n_eff_loss": 59.61,
+            "n_eff_gain": 50.58,
+            "strata": {
+              "intergenic_gd0": {
+                "n_loss": 37,
+                "n_gain": 26,
+                "n_eff_loss": 31.05,
+                "n_eff_gain": 23.18,
+                "pre_smd": {
+                  "abs_d_i": -0.0894,
+                  "q_00": -0.3236,
+                  "local_gc": -0.2016,
+                  "n_opts": -0.4678
+                },
+                "post_smd": {
+                  "abs_d_i": 0.0995,
+                  "q_00": 0.0224,
+                  "local_gc": -0.0115,
+                  "n_opts": -0.0285
+                }
+              },
+              "intergenic_gd1": {
+                "n_loss": 32,
+                "n_gain": 30,
+                "n_eff_loss": 28.94,
+                "n_eff_gain": 27.4,
+                "pre_smd": {
+                  "abs_d_i": -0.1275,
+                  "q_00": 0.542,
+                  "local_gc": 0.1837,
+                  "n_opts": 0.1008
+                },
+                "post_smd": {
+                  "abs_d_i": -0.1044,
+                  "q_00": 0.2056,
+                  "local_gc": 0.0885,
+                  "n_opts": -0.0808
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              7732,
+              5529
+            ],
+            "dir_mut": [
+              55,
+              41
+            ],
+            "dir_rate": [
+              0.0071132953957578895,
+              0.0074154458310725264
+            ],
+            "n_blocks_with_opp": 146
+          },
+          "pooled_tip_rates_unpolarized_diag": {
+            "require_outgroup_agree": false,
+            "dir_opp": [
+              8201,
+              5927
+            ],
+            "dir_mut": [
+              79,
+              56
+            ],
+            "dir_rate": [
+              0.00963297158883063,
+              0.009448287497891008
+            ],
+            "n_blocks_with_opp": 146
+          },
+          "hit_budget": {
+            "n_losses": 69,
+            "n_gains": 56,
+            "exp_hits_total": 109.24,
+            "exp_hit_sets_total": 71.2,
+            "exp_hit_sets_loss": 38.49,
+            "exp_hit_sets_gain": 32.7,
+            "mean_lambda_per_set": 0.87389,
+            "weighted_mean_p_hit": 0.57231,
+            "n_eff_hit_loss": 33.36,
+            "n_eff_hit_gain": 29.64,
+            "n_blocks_100kb": 75
+          }
+        }
+      },
+      "chrX_separate": {
+        "intron": {
+          "funnel": {
+            "win147_valid": 613,
+            "stem_gc_candidates": 11,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 11,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 6,
+            "stem_min_opts_2": 6,
+            "n_losses_pre_weight": 5,
+            "n_gains_pre_weight": 1
+          },
+          "weighting": {
+            "n_loss": 5,
+            "n_gain": 1,
+            "n_eff_loss": 5.0,
+            "n_eff_gain": 1.0,
+            "strata": {
+              "intron_gd0": {
+                "n_loss": 1,
+                "n_gain": 0,
+                "skipped_sparse": true
+              },
+              "intron_gd1": {
+                "n_loss": 4,
+                "n_gain": 1,
+                "skipped_sparse": true
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              336,
+              263
+            ],
+            "dir_mut": [
+              1,
+              0
+            ],
+            "dir_rate": [
+              0.002976190476190476,
+              0.0
+            ],
+            "n_blocks_with_opp": 16
+          },
+          "hit_budget": {
+            "n_losses": 5,
+            "n_gains": 1,
+            "exp_hits_total": 2.05,
+            "exp_hit_sets_total": 1.71,
+            "exp_hit_sets_loss": 1.32,
+            "exp_hit_sets_gain": 0.38,
+            "mean_lambda_per_set": 0.34187,
+            "weighted_mean_p_hit": 0.28423,
+            "n_eff_hit_loss": 1.32,
+            "n_eff_hit_gain": 0.38,
+            "n_blocks_100kb": 4
+          }
+        },
+        "intergenic": {
+          "funnel": {
+            "win147_valid": 340,
+            "stem_gc_candidates": 2,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 2,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 1,
+            "stem_min_opts_2": 1,
+            "n_losses_pre_weight": 0,
+            "n_gains_pre_weight": 1
+          },
+          "weighting": {
+            "n_loss": 0,
+            "n_gain": 1,
+            "n_eff_loss": 0.0,
+            "n_eff_gain": 1.0,
+            "strata": {
+              "intergenic_gd0": {
+                "n_loss": 0,
+                "n_gain": 1,
+                "skipped_sparse": true
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              202,
+              135
+            ],
+            "dir_mut": [
+              1,
+              0
+            ],
+            "dir_rate": [
+              0.0049504950495049506,
+              0.0
+            ],
+            "n_blocks_with_opp": 13
+          },
+          "hit_budget": {
+            "n_losses": 0,
+            "n_gains": 1,
+            "exp_hits_total": 0.31,
+            "exp_hit_sets_total": 0.26,
+            "exp_hit_sets_loss": 0.0,
+            "exp_hit_sets_gain": 0.26,
+            "mean_lambda_per_set": 0.30511,
+            "weighted_mean_p_hit": 0.26343,
+            "n_eff_hit_loss": 0.0,
+            "n_eff_hit_gain": 0.26,
+            "n_blocks_100kb": 1
+          }
+        }
+      },
+      "autosomes_combined_hit_budget": {
+        "n_losses": 145,
+        "n_gains": 126,
+        "exp_hits_total": 259.33,
+        "exp_hit_sets_total": 163.55,
+        "exp_hit_sets_loss": 87.34,
+        "exp_hit_sets_gain": 76.21,
+        "mean_lambda_per_set": 0.95694,
+        "weighted_mean_p_hit": 0.60396,
+        "n_eff_hit_loss": 75.77,
+        "n_eff_hit_gain": 68.56,
+        "n_blocks_100kb": 145
+      },
+      "passes_early_close_400": false,
+      "min_eff_hit_arm": 68.56
+    },
+    "C": {
+      "name": "Tree C (tip=droSim1)",
+      "phylogeny_note": "Species tree ((sim, sec), mel) well supported (Suvorov et al. 2022 PMC8752469). sim<->sec introgression (Garrigan et al. 2012; Schrider et al. 2018 PMC5933812) stays within (sim, sec) and does not reverse the out->C stem-before-tip order, though P->sim is shallow.",
+      "tip_species": "droSim1",
+      "win147_tree_frac_auto": 0.038,
+      "win147_tree_frac_X": 0.0096,
+      "autosomes": {
+        "intron": {
+          "funnel": {
+            "win147_valid": 264253,
+            "stem_gc_candidates": 2590,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 2542,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 1560,
+            "stem_min_opts_2": 1560,
+            "n_losses_pre_weight": 809,
+            "n_gains_pre_weight": 751
+          },
+          "weighting": {
+            "n_loss": 809,
+            "n_gain": 751,
+            "n_eff_loss": 756.73,
+            "n_eff_gain": 705.72,
+            "strata": {
+              "intron_gd0": {
+                "n_loss": 463,
+                "n_gain": 404,
+                "n_eff_loss": 428.47,
+                "n_eff_gain": 380.47,
+                "pre_smd": {
+                  "abs_d_i": -0.1437,
+                  "q_00": 0.183,
+                  "local_gc": -0.0368,
+                  "n_opts": 0.0749
+                },
+                "post_smd": {
+                  "abs_d_i": -0.005,
+                  "q_00": 0.0044,
+                  "local_gc": 0.0087,
+                  "n_opts": -0.0099
+                }
+              },
+              "intron_gd1": {
+                "n_loss": 346,
+                "n_gain": 347,
+                "n_eff_loss": 329.05,
+                "n_eff_gain": 325.58,
+                "pre_smd": {
+                  "abs_d_i": -0.1846,
+                  "q_00": 0.1322,
+                  "local_gc": 0.0001,
+                  "n_opts": 0.017
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0006,
+                  "q_00": 0.0113,
+                  "local_gc": 0.004,
+                  "n_opts": -0.0127
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              151840,
+              112497
+            ],
+            "dir_mut": [
+              329,
+              340
+            ],
+            "dir_rate": [
+              0.002166754478398314,
+              0.003022302816964008
+            ],
+            "n_blocks_with_opp": 467
+          },
+          "pooled_tip_rates_unpolarized_diag": {
+            "require_outgroup_agree": false,
+            "dir_opp": [
+              160128,
+              119647
+            ],
+            "dir_mut": [
+              413,
+              400
+            ],
+            "dir_rate": [
+              0.0025791866506794563,
+              0.0033431678186665774
+            ],
+            "n_blocks_with_opp": 467
+          },
+          "hit_budget": {
+            "n_losses": 809,
+            "n_gains": 751,
+            "exp_hits_total": 485.05,
+            "exp_hit_sets_total": 403.38,
+            "exp_hit_sets_loss": 207.71,
+            "exp_hit_sets_gain": 195.67,
+            "mean_lambda_per_set": 0.31093,
+            "weighted_mean_p_hit": 0.25882,
+            "n_eff_hit_loss": 193.8,
+            "n_eff_hit_gain": 183.94,
+            "n_blocks_100kb": 354
+          }
+        },
+        "intergenic": {
+          "funnel": {
+            "win147_valid": 232163,
+            "stem_gc_candidates": 2006,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 1974,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 1254,
+            "stem_min_opts_2": 1254,
+            "n_losses_pre_weight": 628,
+            "n_gains_pre_weight": 626
+          },
+          "weighting": {
+            "n_loss": 628,
+            "n_gain": 626,
+            "n_eff_loss": 588.5,
+            "n_eff_gain": 591.22,
+            "strata": {
+              "intergenic_gd0": {
+                "n_loss": 356,
+                "n_gain": 337,
+                "n_eff_loss": 331.57,
+                "n_eff_gain": 317.28,
+                "pre_smd": {
+                  "abs_d_i": -0.054,
+                  "q_00": 0.2789,
+                  "local_gc": -0.0583,
+                  "n_opts": 0.0153
+                },
+                "post_smd": {
+                  "abs_d_i": 0.003,
+                  "q_00": 0.0042,
+                  "local_gc": -0.0118,
+                  "n_opts": -0.0108
+                }
+              },
+              "intergenic_gd1": {
+                "n_loss": 272,
+                "n_gain": 289,
+                "n_eff_loss": 257.5,
+                "n_eff_gain": 274.13,
+                "pre_smd": {
+                  "abs_d_i": 0.0687,
+                  "q_00": 0.2179,
+                  "local_gc": 0.0456,
+                  "n_opts": -0.0652
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0082,
+                  "q_00": -0.0088,
+                  "local_gc": 0.0021,
+                  "n_opts": -0.0075
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              128346,
+              97661
+            ],
+            "dir_mut": [
+              216,
+              281
+            ],
+            "dir_rate": [
+              0.0016829507736898697,
+              0.002877300048125659
+            ],
+            "n_blocks_with_opp": 366
+          },
+          "pooled_tip_rates_unpolarized_diag": {
+            "require_outgroup_agree": false,
+            "dir_opp": [
+              134466,
+              102915
+            ],
+            "dir_mut": [
+              279,
+              336
+            ],
+            "dir_rate": [
+              0.0020748739458301725,
+              0.003264830199679347
+            ],
+            "n_blocks_with_opp": 366
+          },
+          "hit_budget": {
+            "n_losses": 628,
+            "n_gains": 626,
+            "exp_hits_total": 353.21,
+            "exp_hit_sets_total": 299.93,
+            "exp_hit_sets_loss": 148.75,
+            "exp_hit_sets_gain": 151.18,
+            "mean_lambda_per_set": 0.28166,
+            "weighted_mean_p_hit": 0.23808,
+            "n_eff_hit_loss": 139.51,
+            "n_eff_hit_gain": 142.87,
+            "n_blocks_100kb": 274
+          }
+        }
+      },
+      "chrX_separate": {
+        "intron": {
+          "funnel": {
+            "win147_valid": 11641,
+            "stem_gc_candidates": 110,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 109,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 71,
+            "stem_min_opts_2": 71,
+            "n_losses_pre_weight": 35,
+            "n_gains_pre_weight": 36
+          },
+          "weighting": {
+            "n_loss": 35,
+            "n_gain": 36,
+            "n_eff_loss": 31.64,
+            "n_eff_gain": 32.52,
+            "strata": {
+              "intron_gd0": {
+                "n_loss": 16,
+                "n_gain": 13,
+                "n_eff_loss": 13.89,
+                "n_eff_gain": 12.05,
+                "pre_smd": {
+                  "abs_d_i": 0.2946,
+                  "q_00": 0.1245,
+                  "local_gc": -0.0821,
+                  "n_opts": -0.1064
+                },
+                "post_smd": {
+                  "abs_d_i": 0.0478,
+                  "q_00": -0.2298,
+                  "local_gc": -0.1176,
+                  "n_opts": -0.111
+                }
+              },
+              "intron_gd1": {
+                "n_loss": 19,
+                "n_gain": 23,
+                "n_eff_loss": 17.76,
+                "n_eff_gain": 20.82,
+                "pre_smd": {
+                  "abs_d_i": -0.3446,
+                  "q_00": -0.0973,
+                  "local_gc": -0.3446,
+                  "n_opts": 0.0663
+                },
+                "post_smd": {
+                  "abs_d_i": -0.0425,
+                  "q_00": -0.0038,
+                  "local_gc": -0.109,
+                  "n_opts": -0.0593
+                }
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              6631,
+              4848
+            ],
+            "dir_mut": [
+              10,
+              8
+            ],
+            "dir_rate": [
+              0.0015080681646810435,
+              0.0016501650165016502
+            ],
+            "n_blocks_with_opp": 54
+          },
+          "hit_budget": {
+            "n_losses": 35,
+            "n_gains": 36,
+            "exp_hits_total": 15.79,
+            "exp_hit_sets_total": 13.91,
+            "exp_hit_sets_loss": 6.6,
+            "exp_hit_sets_gain": 7.3,
+            "mean_lambda_per_set": 0.22241,
+            "weighted_mean_p_hit": 0.19616,
+            "n_eff_hit_loss": 6.02,
+            "n_eff_hit_gain": 6.63,
+            "n_blocks_100kb": 30
+          }
+        },
+        "intergenic": {
+          "funnel": {
+            "win147_valid": 4819,
+            "stem_gc_candidates": 33,
+            "stem_used_helper": 0,
+            "stem_anc_resolved_135": 33,
+            "stem_ties_excluded": 0,
+            "stem_thinned_200bp": 22,
+            "stem_min_opts_2": 22,
+            "n_losses_pre_weight": 11,
+            "n_gains_pre_weight": 11
+          },
+          "weighting": {
+            "n_loss": 11,
+            "n_gain": 11,
+            "n_eff_loss": 11.0,
+            "n_eff_gain": 11.0,
+            "strata": {
+              "intergenic_gd0": {
+                "n_loss": 2,
+                "n_gain": 6,
+                "skipped_sparse": true
+              },
+              "intergenic_gd1": {
+                "n_loss": 9,
+                "n_gain": 5,
+                "skipped_sparse": true
+              }
+            }
+          },
+          "pooled_tip_rates_strict_outgroup": {
+            "require_outgroup_agree": true,
+            "dir_opp": [
+              2539,
+              2079
+            ],
+            "dir_mut": [
+              8,
+              4
+            ],
+            "dir_rate": [
+              0.0031508467900748325,
+              0.001924001924001924
+            ],
+            "n_blocks_with_opp": 31
+          },
+          "hit_budget": {
+            "n_losses": 11,
+            "n_gains": 11,
+            "exp_hits_total": 7.63,
+            "exp_hit_sets_total": 6.29,
+            "exp_hit_sets_loss": 3.21,
+            "exp_hit_sets_gain": 3.08,
+            "mean_lambda_per_set": 0.34664,
+            "weighted_mean_p_hit": 0.28598,
+            "n_eff_hit_loss": 3.21,
+            "n_eff_hit_gain": 3.08,
+            "n_blocks_100kb": 15
+          }
+        }
+      },
+      "autosomes_combined_hit_budget": {
+        "n_losses": 1437,
+        "n_gains": 1377,
+        "exp_hits_total": 838.25,
+        "exp_hit_sets_total": 703.31,
+        "exp_hit_sets_loss": 356.45,
+        "exp_hit_sets_gain": 346.85,
+        "mean_lambda_per_set": 0.29789,
+        "weighted_mean_p_hit": 0.24951,
+        "n_eff_hit_loss": 333.09,
+        "n_eff_hit_gain": 326.64,
+        "n_blocks_100kb": 459
+      },
+      "passes_early_close_400": false,
+      "min_eff_hit_arm": 326.64
+    }
+  },
+  "best_tree_blinded": "C",
+  "early_close_triggered": true,
+  "simulation": null,
+  "verdict": "CLOSE",
+  "failed_limits": [
+    "number_of_events (Early Close: no tree has >=400 effective hit sets in BOTH arms)"
+  ],
+  "peak_rss_gb": 4.187,
+  "elapsed_s": 41.0
+}

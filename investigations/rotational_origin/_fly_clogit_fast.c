@@ -321,10 +321,13 @@ int fit_clogit_block_sandwich(
                        grad, neg_hess, &ll_cur, eta_buf, prob_buf, mu_buf, active_idx, active_flag);
 
         double damp = 0.0;
+        double prev_damp = 0.0;
         int ok = 0;
         for (int attempt = 0; attempt < 8; attempt++) {
             if (damp > 0.0) {
-                for (int i = 0; i < p; i++) neg_hess[(size_t)i * p + i] += damp;
+                double delta_d = damp - prev_damp;
+                for (int i = 0; i < p; i++) neg_hess[(size_t)i * p + i] += delta_d;
+                prev_damp = damp;
             }
             if (cholesky_spd(p, neg_hess, L) == 0) {
                 ok = 1;
@@ -386,16 +389,9 @@ int fit_clogit_block_sandwich(
         eval_grad_hess(n_sets, p_nuis, 1, set_ptr, w_set, k_set, y, off,
                        cat1, cat2, cat3, x0, x1, theta_io, ridge_nuis,
                        grad, neg_hess, &ll_f, eta_buf, prob_buf, mu_buf, active_idx, active_flag);
-        double damp = 0.0;
-        int ok = 0;
-        for (int attempt = 0; attempt < 8; attempt++) {
-            if (damp > 0.0) {
-                for (int i = 0; i < p; i++) neg_hess[(size_t)i * p + i] += damp;
-            }
-            if (cholesky_spd(p, neg_hess, L) == 0) { ok = 1; break; }
-            damp = (damp == 0.0) ? 1e-4 : damp * 10.0;
-        }
-        if (!ok) {
+        /* Never damp the final covariance Hessian: adding damp to un-ridged target
+         * diagonals biases b0/b1 and can report artificially small SEs with rc=0. */
+        if (cholesky_spd(p, neg_hess, L) != 0) {
             rc = -7;
         } else {
             double *e0 = (double *)calloc((size_t)p, sizeof(double));
@@ -481,11 +477,15 @@ int fit_clogit_block_sandwich(
                                 m11 += bg1[b] * bg1[b];
                             }
                         }
-                        double adj = (G > 1) ? ((double)G / (double)(G - 1)) : 1.0;
-                        target_cov_out[0] = adj * m00;
-                        target_cov_out[1] = adj * m01;
-                        target_cov_out[2] = adj * m01;
-                        target_cov_out[3] = adj * m11;
+                        if (G == 0) {
+                            rc = -7;
+                        } else {
+                            double adj = (G > 1) ? ((double)G / (double)(G - 1)) : 1.0;
+                            target_cov_out[0] = adj * m00;
+                            target_cov_out[1] = adj * m01;
+                            target_cov_out[2] = adj * m01;
+                            target_cov_out[3] = adj * m11;
+                        }
                     }
                 }
                 free(e0); free(e1); free(b0); free(b1); free(bg0); free(bg1); free(b_used);

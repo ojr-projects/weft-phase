@@ -17,14 +17,17 @@ Governance:
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
 import ctypes
 import gzip
 import hashlib
 import json
 import math
+import multiprocessing
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
@@ -107,6 +110,7 @@ THIN_BP = 200
 BLOCK_BP = 100_000
 SPLICE_PAD_BP = 20
 PROMOTER_PAD_BP = 1000
+INV_BP_PAD_BP = 1000
 MIN_OPTS_PER_SET = 2
 BLOCK_PRIOR_N = 200.0
 EARLY_CLOSE_MIN_EFF_HIT = 400.0
@@ -475,24 +479,34 @@ def load_dm6_seqs(fa_gz: Path, arms: tuple[str, ...] = ALL_ARMS) -> dict[str, np
 def parse_net_1to1_syntenic_mask(
     net_gz: Path,
     arm_lengths: dict[str, int],
-) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
-    """Parse UCSC dm6.<sp>.net.gz to identify bases strictly in syntenic (`top`/`syn`) fills.
+) -> tuple[dict[str, np.ndarray], tuple[dict[tuple[str, int], list[tuple[str, int, int]]], dict[tuple[str, int], list[tuple[str, int, int]]]], dict[str, Any]]:
+    """Parse UCSC dm6.<sp>.net.gz for syntenic & inversion-interior fills (Steer 130).
 
     Rules:
-      - Innermost enclosing `fill` must have `type in {'top', 'syn'}` (excludes nonSyn/inv/dup).
+      - Innermost enclosing `fill` must have `type in {'top', 'syn', 'inv'}` (excludes nonSyn/dup).
+      - Treats nested `inv` and top-level minus-strand fills alike: keeps uniquely matched
+        interiors, and marks `±INV_BP_PAD_BP` (1 kb) around every inversion breakpoint invalid
+        in a separate array so nested fills cannot unmask a breakpoint.
       - Gaps overwrite their enclosing fill with False (unaligned).
-      - Strict 1-to-1 query uniqueness is enforced at the actual aligned leaf-block level
-        inside `parse_axt_project_to_dm6()` (NOT via megabase parent fill bounding boxes,
-        which falsely wipe out entire chromosome arms when a tiny nested fill overlaps).
+      - Also collects exact minus-strand fill bounds across ALL target chromosomes (including
+        chr4/chrY/chrUn_*) so `parse_axt_project_to_dm6()` can derive exact forward query
+        chromosome sizes for both-strand overlap detection (Steer 129).
     """
     refuse_forbidden_fly_path(net_gz)
     syn_mask: dict[str, np.ndarray] = {
         a: np.zeros(arm_lengths[a], dtype=np.bool_) for a in arm_lengths
     }
+    inv_bp_excl: dict[str, np.ndarray] = {
+        a: np.zeros(arm_lengths[a], dtype=np.bool_) for a in arm_lengths
+    }
+    starts_map: dict[tuple[str, int], list[tuple[str, int, int]]] = {}
+    ends_map: dict[tuple[str, int], list[tuple[str, int, int]]] = {}
+
     cur_chrom: str | None = None
     n_syn = 0
     n_nonsyn = 0
     n_inv = 0
+    n_top_minus = 0
     n_dup = 0
     with gzip.open(net_gz, "rt", encoding="ascii") as fh:
         for line in fh:
@@ -500,7 +514,7 @@ def parse_net_1to1_syntenic_mask(
                 continue
             if line.startswith("net "):
                 parts = line.split()
-                cur_chrom = parts[1] if parts[1] in arm_lengths else None
+                cur_chrom = parts[1]
                 continue
             if cur_chrom is None:
                 continue
@@ -509,59 +523,213 @@ def parse_net_1to1_syntenic_mask(
             if kind == "fill":
                 t_start = int(toks[1])
                 t_size = int(toks[2])
-                t_end = min(arm_lengths[cur_chrom], t_start + t_size)
+                t_end_raw = t_start + t_size
+                q_name = toks[3]
+                q_strand = toks[4]
+                q_start_fwd = int(toks[5])
+                q_size_fill = int(toks[6])
+                if q_strand == "-":
+                    starts_map.setdefault((cur_chrom, t_start), []).append(
+                        (q_name, q_start_fwd, q_size_fill)
+                    )
+                    ends_map.setdefault((cur_chrom, t_end_raw), []).append(
+                        (q_name, q_start_fwd, q_size_fill)
+                    )
+                if cur_chrom not in arm_lengths:
+                    continue
+                t_end = min(arm_lengths[cur_chrom], t_end_raw)
                 ftype = ""
                 for idx in range(7, len(toks) - 1, 2):
                     if toks[idx] == "type":
                         ftype = toks[idx + 1]
                         break
-                if ftype in ("top", "syn"):
+                if ftype in ("top", "syn", "inv"):
                     syn_mask[cur_chrom][t_start:t_end] = True
-                    n_syn += 1
-                else:
-                    syn_mask[cur_chrom][t_start:t_end] = False
                     if ftype == "inv":
                         n_inv += 1
-                    elif ftype == "dup":
+                    elif ftype == "top" and q_strand == "-":
+                        n_top_minus += 1
+                    else:
+                        n_syn += 1
+                else:
+                    syn_mask[cur_chrom][t_start:t_end] = False
+                    if ftype == "dup":
                         n_dup += 1
                     else:
                         n_nonsyn += 1
+                if ftype == "inv" or (ftype == "top" and q_strand == "-"):
+                    _mark_interval(inv_bp_excl[cur_chrom], t_start - INV_BP_PAD_BP, t_start + INV_BP_PAD_BP)
+                    _mark_interval(inv_bp_excl[cur_chrom], t_end_raw - INV_BP_PAD_BP, t_end_raw + INV_BP_PAD_BP)
             elif kind == "gap":
+                if cur_chrom not in arm_lengths:
+                    continue
                 t_start = int(toks[1])
                 t_size = int(toks[2])
                 t_end = min(arm_lengths[cur_chrom], t_start + t_size)
                 syn_mask[cur_chrom][t_start:t_end] = False
 
+    auto_arms = [a for a in AUTOSOMES if a in arm_lengths]
+    auto_bp = float(sum(arm_lengths[a] for a in auto_arms)) if auto_arms else 1.0
+    inv_bp_masked_auto = sum(int(inv_bp_excl[a].sum()) for a in auto_arms)
+    for a in arm_lengths:
+        syn_mask[a] &= (~inv_bp_excl[a])
+
     meta = {
         "n_syn_fills": n_syn,
         "n_inv_fills": n_inv,
+        "n_top_minus_fills": n_top_minus,
         "n_dup_fills": n_dup,
         "n_nonsyn_fills": n_nonsyn,
+        "inv_bp_pad_bp": INV_BP_PAD_BP,
+        "inv_bp_masked_frac_auto": round(inv_bp_masked_auto / auto_bp, 4),
         "syn_1to1_frac_auto": round(
-            sum(int(syn_mask[a].sum()) for a in AUTOSOMES)
-            / float(sum(arm_lengths[a] for a in AUTOSOMES)),
+            sum(int(syn_mask[a].sum()) for a in auto_arms) / auto_bp,
             4,
         ),
     }
-    return syn_mask, meta
+    return syn_mask, (starts_map, ends_map), meta
 
 
 def parse_axt_project_to_dm6(
     axt_gz: Path,
     dm6_seqs: dict[str, np.ndarray],
     syn_1to1_mask: dict[str, np.ndarray],
+    net_minus_bounds: tuple[
+        dict[tuple[str, int], list[tuple[str, int, int]]],
+        dict[tuple[str, int], list[tuple[str, int, int]]],
+    ],
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], dict[str, Any]]:
     """Parse UCSC pairwise `dm6.<sp>.net.axt.gz` onto `dm6` coordinates.
 
-    Checks:
-      - UCSC AXT 1-based inclusive `[tStart, tEnd]` -> 0-based `[tStart - 1, tEnd)`.
-      - Exact base parity against `dm6.fa` on every aligned non-gap target base.
-      - Zero target-block overlaps and zero query-block overlaps within `(qName, qStrand)`.
-      - Marks BOTH flanking `dm6` bases around every query insertion (`t_ch == '-'`) in
-        `has_ins` so NO 147 bp window spanning an insertion survives.
-      - Returns `(sp_seq_dict, win147_aln_ok_dict, meta)`.
+    Two-pass exact base-level query-overlap removal (Steer 129):
+      - Pass 1 reads ALL aligned block headers across ALL target chromosomes (including
+        chr4/chrY/chrUn_*), derives exact query chromosome sizes for every minus-strand
+        query chromosome from `net_minus_bounds` (raising on any missing/conflicting size),
+        converts both `+` and `-` blocks to 0-based forward half-open query coordinates,
+        and runs a sweep-line to obtain disjoint multi-covered (`depth >= 2`) intervals.
+      - Pass 2 projects blocks onto `dm6`, checks exact base parity against `dm6.fa`, tracks
+        target overlaps and query insertions, and removes ONLY the specific target bases
+        whose aligned query base falls inside a multi-covered forward interval — never
+        discarding an entire block due to a tiny overlap.
     """
     refuse_forbidden_fly_path(axt_gz)
+    starts_map, ends_map = net_minus_bounds
+
+    # ---- Pass 1: exact query chrom sizes & forward multi-covered intervals ----
+    raw_blocks: list[tuple[str, int, int, str]] = []
+    q_chrom_sizes: dict[str, int] = {}
+    minus_qnames: set[str] = set()
+
+    with gzip.open(axt_gz, "rb") as fh:
+        while True:
+            hdr = fh.readline()
+            if not hdr:
+                break
+            hs = hdr.strip()
+            if not hs or hs.startswith(b"#"):
+                continue
+            parts = hs.split()
+            if len(parts) < 9:
+                raise RuntimeError(f"Malformed AXT header in {axt_gz}: {hs!r}")
+            fh.readline()
+            fh.readline()
+            t_name = parts[1].decode("ascii")
+            t_s0 = int(parts[2]) - 1
+            t_e0 = int(parts[3])
+            q_name = parts[4].decode("ascii")
+            q_s1 = int(parts[5])
+            q_e1 = int(parts[6])
+            q_strand = parts[7].decode("ascii")
+            if t_e0 < t_s0 or t_s0 < 0:
+                raise RuntimeError(f"Invalid AXT target coords in {axt_gz}: {t_name} [{t_s0},{t_e0})")
+            if q_s1 < 1 or q_e1 < q_s1:
+                raise RuntimeError(f"Invalid AXT query coords in {axt_gz}: {q_name} [{q_s1},{q_e1}]")
+            if q_strand not in ("+", "-"):
+                raise RuntimeError(f"Invalid AXT query strand in {axt_gz}: {q_strand!r}")
+            if t_e0 == t_s0:
+                continue
+
+            if q_strand == "-":
+                minus_qnames.add(q_name)
+                s_hits = starts_map.get((t_name, t_s0))
+                if s_hits:
+                    for hq, h_qs, h_qsz in s_hits:
+                        if hq == q_name:
+                            cand = (q_s1 - 1) + h_qs + h_qsz
+                            prev = q_chrom_sizes.get(q_name)
+                            if prev is not None and prev != cand:
+                                raise RuntimeError(
+                                    f"Conflicting qSize for {q_name} in {axt_gz}: {prev} vs {cand} (start match)"
+                                )
+                            q_chrom_sizes[q_name] = cand
+                e_hits = ends_map.get((t_name, t_e0))
+                if e_hits:
+                    for hq, h_qs, h_qsz in e_hits:
+                        if hq == q_name:
+                            cand = q_e1 + h_qs
+                            prev = q_chrom_sizes.get(q_name)
+                            if prev is not None and prev != cand:
+                                raise RuntimeError(
+                                    f"Conflicting qSize for {q_name} in {axt_gz}: {prev} vs {cand} (end match)"
+                                )
+                            q_chrom_sizes[q_name] = cand
+
+            raw_blocks.append((q_name, q_s1, q_e1, q_strand))
+
+    missing_minus = sorted(minus_qnames - set(q_chrom_sizes.keys()))
+    if missing_minus:
+        raise RuntimeError(
+            f"Missing derived qChromSize for {len(missing_minus)} minus-strand query chroms in {axt_gz}: "
+            f"{missing_minus[:5]}"
+        )
+
+    by_q: dict[str, list[tuple[int, int]]] = {}
+    for q_name, q_s1, q_e1, q_strand in raw_blocks:
+        if q_strand == "+":
+            lo = q_s1 - 1
+            hi = q_e1
+        else:
+            q_sz = q_chrom_sizes[q_name]
+            lo = q_sz - q_e1
+            hi = q_sz - q_s1 + 1
+        if lo < 0 or hi <= lo:
+            raise RuntimeError(
+                f"Invalid forward query interval in {axt_gz}: {q_name} {q_strand} [{lo},{hi})"
+            )
+        by_q.setdefault(q_name, []).append((lo, hi))
+    del raw_blocks
+
+    q_dup_ivs: dict[str, list[tuple[int, int]]] = {}
+    q_dup_ends: dict[str, list[int]] = {}
+    n_q_dup_bases_fwd = 0
+    n_q_dup_intervals = 0
+    for q_name, ivs in by_q.items():
+        if len(ivs) < 2:
+            continue
+        events: list[tuple[int, int]] = []
+        for lo, hi in ivs:
+            events.append((lo, 1))
+            events.append((hi, -1))
+        events.sort()
+        depth = 0
+        ov_start = 0
+        dups: list[tuple[int, int]] = []
+        for pos, delta in events:
+            prev_d = depth
+            depth += delta
+            if prev_d < 2 and depth >= 2:
+                ov_start = pos
+            elif prev_d >= 2 and depth < 2:
+                if pos > ov_start:
+                    dups.append((ov_start, pos))
+                    n_q_dup_bases_fwd += (pos - ov_start)
+        if dups:
+            q_dup_ivs[q_name] = dups
+            q_dup_ends[q_name] = [iv[1] for iv in dups]
+            n_q_dup_intervals += len(dups)
+    del by_q
+
+    # ---- Pass 2: project onto dm6 and remove ONLY multi-covered query bases ----
     lut = np.full(256, 4, dtype=np.uint8)
     lut[ord("A")] = lut[ord("a")] = 0
     lut[ord("C")] = lut[ord("c")] = 1
@@ -574,13 +742,12 @@ def parse_axt_project_to_dm6(
     dup_t: dict[str, np.ndarray] = {a: np.zeros(dm6_seqs[a].size, dtype=np.bool_) for a in dm6_seqs}
     has_ins: dict[str, np.ndarray] = {a: np.zeros(dm6_seqs[a].size, dtype=np.bool_) for a in dm6_seqs}
     valid_base: dict[str, np.ndarray] = {a: np.zeros(dm6_seqs[a].size, dtype=np.bool_) for a in dm6_seqs}
-    # Store query block intervals (qStart, qEnd, tName, tStart0, tEnd0) for overlap exclusion
-    q_blocks: dict[tuple[str, str], list[tuple[int, int, str, int, int]]] = {}
 
     n_blocks = 0
     n_aligned_bases = 0
     n_parity_mismatch = 0
     n_target_overlap_bases = 0
+    n_q_overlap_target_bases = 0
     n_ins_cols = 0
     n_del_cols = 0
 
@@ -617,13 +784,12 @@ def parse_axt_project_to_dm6(
             if t_e0 == t_s0:
                 continue
 
-            # Track target overlaps
+            # Track base-level target overlaps
             prev_seen = seen_t[t_name][t_s0:t_e0]
             if np.any(prev_seen):
                 dup_t[t_name][t_s0:t_e0] |= prev_seen
                 n_target_overlap_bases += int(np.sum(prev_seen))
             seen_t[t_name][t_s0:t_e0] = True
-            q_blocks.setdefault((q_name, q_strand), []).append((q_s1, q_e1, t_name, t_s0, t_e0))
 
             tb = np.frombuffer(t_seq, dtype=np.uint8)
             qb = np.frombuffer(q_seq, dtype=np.uint8)
@@ -634,29 +800,63 @@ def parse_axt_project_to_dm6(
                 raise RuntimeError(
                     f"AXT non-gap target base count mismatch in {axt_gz}: {n_t} vs {t_e0 - t_s0}"
                 )
+            q_col_ok = (qb != ord_dash)
+            n_q = int(np.sum(q_col_ok))
+            if n_q != (q_e1 - q_s1 + 1):
+                raise RuntimeError(
+                    f"AXT non-gap query base count mismatch in {axt_gz}: {n_q} vs {q_e1 - q_s1 + 1}"
+                )
 
-            # Target base positions (0-based) for every column
+            # Exact parity check (ignore N=4 in dm6 if present)
             t_codes = lut[tb[t_nongap]]
             ref_codes = dm_arm[t_s0:t_e0]
-            # Exact parity check (ignore N=4 in dm6 if present)
             chk = (ref_codes < 4) & (t_codes < 4)
             mm = int(np.sum(t_codes[chk] != ref_codes[chk]))
             if mm > 0:
                 n_parity_mismatch += mm
 
             q_codes = lut[qb[t_nongap]]
-            q_is_del = (qb[t_nongap] == ord_dash)
+            q_is_del = ~q_col_ok[t_nongap]
             n_del_cols += int(np.sum(q_is_del))
             n_aligned_bases += n_t
 
             seqs[t_name][t_s0:t_e0] = q_codes
             valid_base[t_name][t_s0:t_e0] = (q_codes < 4) & (~q_is_del) & (ref_codes < 4)
 
+            # Remove ONLY target bases whose aligned query base lies in a multi-covered forward interval
+            ivs = q_dup_ivs.get(q_name)
+            if ivs:
+                if q_strand == "+":
+                    q_fwd_lo = q_s1 - 1
+                    q_fwd_hi = q_e1
+                else:
+                    q_sz = q_chrom_sizes[q_name]
+                    q_fwd_lo = q_sz - q_e1
+                    q_fwd_hi = q_sz - q_s1 + 1
+                j = bisect_right(q_dup_ends[q_name], q_fwd_lo)
+                ov_hits: list[tuple[int, int]] = []
+                while j < len(ivs) and ivs[j][0] < q_fwd_hi:
+                    ov_hits.append(ivs[j])
+                    j += 1
+                if ov_hits:
+                    q_idx_all = np.cumsum(q_col_ok, dtype=np.int64) - 1
+                    q_at_t_ok = q_col_ok[t_nongap]
+                    q_idx_t = q_idx_all[t_nongap]
+                    if q_strand == "+":
+                        q_fwd_t = (q_s1 - 1) + q_idx_t
+                    else:
+                        q_fwd_t = (q_chrom_sizes[q_name] - q_s1) - q_idx_t
+                    hit = np.zeros(n_t, dtype=np.bool_)
+                    for ov_lo, ov_hi in ov_hits:
+                        hit |= q_at_t_ok & (q_fwd_t >= ov_lo) & (q_fwd_t < ov_hi)
+                    if np.any(hit):
+                        dup_t[t_name][t_s0:t_e0] |= hit
+                        n_q_overlap_target_bases += int(np.sum(hit))
+
             if np.any(t_is_gap):
                 n_ins_cols += int(np.sum(t_is_gap))
-                # Number of non-gap target bases strictly before each column
                 pos_rel = np.cumsum(t_nongap, dtype=np.int32)
-                ins_after = pos_rel[t_is_gap]  # 0..n_t: gap sits between (t_s0+ins_after-1) and (t_s0+ins_after)
+                ins_after = pos_rel[t_is_gap]
                 left_p = t_s0 + ins_after - 1
                 right_p = t_s0 + ins_after
                 ok_l = (left_p >= 0) & (left_p < dm_arm.size)
@@ -669,37 +869,28 @@ def parse_axt_project_to_dm6(
             f"BASE PARITY FAILURE in {axt_gz}: {n_parity_mismatch} target bases disagree with dm6.fa"
         )
 
-    # Mark any query-strand overlapping AXT blocks invalid on dm6
-    n_q_overlap_blocks = 0
-    for (q_name, q_strand), ivs in q_blocks.items():
-        ivs.sort(key=lambda x: (x[0], x[1]))
-        active: list[tuple[int, str, int, int]] = []
-        for qs, qe, tn, ts0, te0 in ivs:
-            active = [a for a in active if a[0] >= qs]
-            for _, atn, ats0, ate0 in active:
-                dup_t[atn][ats0:ate0] = True
-                dup_t[tn][ts0:te0] = True
-                n_q_overlap_blocks += 1
-            active.append((qe, tn, ts0, te0))
-
     win147_ok: dict[str, np.ndarray] = {}
     for a in dm6_seqs:
         vb = valid_base[a] & syn_1to1_mask[a] & (~dup_t[a]) & (~has_ins[a])
         valid_base[a] = vb
         win147_ok[a] = rolling_all_true_147(vb, hw=HW)
 
-    auto_bp = float(sum(dm6_seqs[a].size for a in AUTOSOMES))
+    auto_arms = [a for a in AUTOSOMES if a in dm6_seqs]
+    auto_bp = float(sum(dm6_seqs[a].size for a in auto_arms)) if auto_arms else 1.0
     meta = {
         "n_axt_blocks": n_blocks,
         "n_aligned_bases": n_aligned_bases,
         "n_parity_mismatch": n_parity_mismatch,
         "n_target_overlap_bases": n_target_overlap_bases,
-        "n_query_overlap_block_pairs": n_q_overlap_blocks,
+        "n_minus_qnames_resolved": len(q_chrom_sizes),
+        "n_query_dup_intervals": n_q_dup_intervals,
+        "n_query_dup_bases_fwd": n_q_dup_bases_fwd,
+        "n_query_overlap_target_bases": n_q_overlap_target_bases,
         "n_ins_cols": n_ins_cols,
         "n_del_cols": n_del_cols,
-        "base_valid_frac_auto": round(sum(int(valid_base[a].sum()) for a in AUTOSOMES) / auto_bp, 4),
-        "win147_ok_frac_auto": round(sum(int(win147_ok[a].sum()) for a in AUTOSOMES) / auto_bp, 4),
-        "win147_ok_frac_X": round(float(win147_ok[X_ARM].mean()), 4),
+        "base_valid_frac_auto": round(sum(int(valid_base[a].sum()) for a in auto_arms) / auto_bp, 4),
+        "win147_ok_frac_auto": round(sum(int(win147_ok[a].sum()) for a in auto_arms) / auto_bp, 4),
+        "win147_ok_frac_X": round(float(win147_ok[X_ARM].mean()), 4) if X_ARM in win147_ok else 0.0,
     }
     return seqs, win147_ok, meta
 
@@ -1568,13 +1759,9 @@ def simulate_choices_pooled(
 _WORKER_STATE: dict[str, Any] = {}
 
 
-def _init_sim_worker(packed: dict[str, Any], m_std: np.ndarray, valid_opt: np.ndarray, opt_r_all: np.ndarray) -> None:
-    lib = build_and_load_c_solver()
-    _WORKER_STATE["lib"] = lib
-    _WORKER_STATE["packed"] = packed
-    _WORKER_STATE["m_std"] = np.ascontiguousarray(m_std, dtype=np.float64)
-    _WORKER_STATE["valid_opt"] = np.ascontiguousarray(valid_opt, dtype=np.int32)
-    _WORKER_STATE["opt_r_all"] = np.ascontiguousarray(opt_r_all, dtype=np.float64)
+def _init_sim_worker_cdll() -> None:
+    """Worker initializer for CoW fork pools: loads C solver only (arrays inherited read-only)."""
+    _WORKER_STATE["lib"] = build_and_load_c_solver()
 
 
 def score_simulated_draw_c(
@@ -2039,6 +2226,146 @@ def run_self_test() -> None:
     if not (lo0 == 0.0 and 0.01 < hi0 < 0.02 and 0.98 < lo1 < 0.99 and hi1 == 1.0):
         raise RuntimeError(f"Clopper-Pearson sanity failed: {(lo0, hi0)}, {(lo1, hi1)}")
     print("  [PASS] Exact Clopper-Pearson binomial CI verified.", flush=True)
+
+    # 8. Steer 129: base-level query overlap (both strands, incl. chr4 outside ALL_ARMS)
+    b_map = np.array(list("ACGT"), dtype="U1")
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        dm_l = np.zeros(2000, dtype=np.uint8)
+        dm_l[:] = rng.integers(0, 4, size=2000, dtype=np.uint8)
+        dm_s = {"chr2L": dm_l}
+        # Query q1 length = 5000:
+        #   Block 1 (chr2L): t=[100,1100) (1-based 101..1100), q1 [1001,2000] + (fwd [1000,2000))
+        #   Block 2 (chr2L): t=[1200,1220) (1-based 1201..1220), q1 [1501,1520] + (fwd [1500,1520)) -> hits t=[600,620) in Block 1
+        #   Block 3 (chr4, outside ALL_ARMS!): t=[0,15) (1-based 1..15), q1 [3286,3300] - (fwd [5000-3300, 5000-3285) = [1700,1715)) -> hits t=[800,815) in Block 1
+        net8 = td_p / "test8.net.gz"
+        with gzip.open(net8, "wt", encoding="ascii") as fh:
+            fh.write("net chr2L 2000\n")
+            fh.write(" fill 100 1000 q1 + 1000 1000 id 1 score 1000 ali 1000 type top\n")
+            fh.write(" fill 1200 20 q1 + 1500 20 id 2 score 100 ali 20 type top\n")
+            fh.write("net chr4 500\n")
+            fh.write(" fill 0 15 q1 - 1700 15 id 3 score 100 ali 15 type top\n")
+        axt8 = td_p / "test8.net.axt.gz"
+        s1 = "".join(b_map[dm_l[100:1100]])
+        s2 = "".join(b_map[dm_l[1200:1220]])
+        s3 = "A" * 15
+        with gzip.open(axt8, "wt", encoding="ascii") as fh:
+            fh.write(f"1 chr2L 101 1100 q1 1001 2000 + 1000\n{s1}\n{s1}\n")
+            fh.write(f"2 chr2L 1201 1220 q1 1501 1520 + 100\n{s2}\n{s2}\n")
+            fh.write(f"3 chr4 1 15 q1 3286 3300 - 100\n{s3}\n{s3}\n")
+        syn8, mb8, _ = parse_net_1to1_syntenic_mask(net8, {"chr2L": 2000})
+        _, wok8, meta8 = parse_axt_project_to_dm6(axt8, dm_s, syn8, mb8)
+        w8 = wok8["chr2L"]
+        # Long block interior well away from [600,620) and [800,815) MUST survive!
+        # Valid windows inside Block 1: [173, 526], [693, 726], [888, 1026]
+        if not (bool(w8[300]) and (not bool(w8[610])) and (not bool(w8[807])) and (not bool(w8[599])) and (not bool(w8[815]))):
+            raise RuntimeError(
+                f"Steer 129 overlap test FAILED: w[300]={w8[300]}, w[599]={w8[599]}, w[610]={w8[610]}, w[807]={w8[807]}, w[815]={w8[815]}"
+            )
+        if not (bool(w8[526]) and (not bool(w8[527])) and bool(w8[888]) and (not bool(w8[887]))):
+            raise RuntimeError(
+                f"Steer 129 exact boundary check FAILED: w[526]={w8[526]}, w[527]={w8[527]}, w[887]={w8[887]}, w[888]={w8[888]}"
+            )
+        if meta8["n_query_dup_bases_fwd"] != 35 or meta8["n_query_overlap_target_bases"] != 55:
+            raise RuntimeError(
+                f"Steer 129 dup count mismatch: fwd={meta8['n_query_dup_bases_fwd']} (exp 35), "
+                f"tgt={meta8['n_query_overlap_target_bases']} (exp 55)"
+            )
+        # Also verify the minus-strand overlap block itself was fully removed from chr2L when mirrored,
+        # and Block 1's remaining 965 bases are intact (35 removed inside [100,1100))
+        if int(meta8["n_target_overlap_bases"]) != 0:
+            raise RuntimeError(f"Unexpected target overlap in test8: {meta8['n_target_overlap_bases']}")
+    print("  [PASS] Steer 129 base-level both-strand query overlap (incl. chr4) leaves non-overlapping block intact.", flush=True)
+
+    # 9. Steer 130: inversion interior kept, 1 kb breakpoint buffer enforced, nonSyn/dup excluded,
+    #    minus-strand AXT projection exact, and RC invariance of D_i and 64-freq double-masked M_sj(f).
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        L9 = 12000
+        dm_r = rng.integers(0, 4, size=L9, dtype=np.uint8)
+        # Layout on chr2R:
+        #   top + [0, 12000)
+        #   nested inv - [2000, 6000)  -> breakpoints at 2000 and 6000 -> excl [1000,3000) and [5000,7000)
+        #     so inv interior [3000, 5000) kept; valid win147 centers [3073, 4926]
+        #   nested nonSyn + [7500, 8200) -> excluded
+        #   nested dup + [8500, 9200) -> excluded
+        # Layout on chr3L:
+        #   top - [0, 6000) -> breakpoints at 0 and 6000 -> excl [0,1000) and [5000,6000)
+        #     so interior [1000, 5000) kept; valid win147 centers [1073, 4926]
+        dm_l3 = rng.integers(0, 4, size=6000, dtype=np.uint8)
+        net9 = td_p / "test9.net.gz"
+        with gzip.open(net9, "wt", encoding="ascii") as fh:
+            fh.write(f"net chr2R {L9}\n")
+            fh.write(f" fill 0 {L9} qR + 0 {L9} id 1 score 10000 ali {L9} type top\n")
+            fh.write("  fill 2000 4000 qR - 14000 4000 id 2 score 4000 ali 4000 type inv\n")
+            fh.write("  fill 7500 700 qR + 20000 700 id 3 score 700 ali 700 type nonSyn\n")
+            fh.write("  fill 8500 700 qR + 21000 700 id 4 score 700 ali 700 type dup\n")
+            fh.write("net chr3L 6000\n")
+            fh.write(" fill 0 6000 qL - 1000 6000 id 5 score 6000 ali 6000 type top\n")
+        # Build AXT carrying exact projected sequences (qSize qR=25000, qL=10000)
+        # Note: in UCSC AXT format, q_seq on '-' strand is ALREADY reverse-complemented to match dm6 '+'!
+        axt9 = td_p / "test9.net.axt.gz"
+        def _as_str(arr: np.ndarray) -> str:
+            return "".join(b_map[arr])
+        with gzip.open(axt9, "wt", encoding="ascii") as fh:
+            fh.write(f"1 chr2R 1 2000 qR 1 2000 + 2000\n{_as_str(dm_r[0:2000])}\n{_as_str(dm_r[0:2000])}\n")
+            # qSize qR=25000, q_fwd=[14000,18000) -> q_s1=25000-18000+1=7001, q_e1=25000-14000=11000
+            fh.write(f"2 chr2R 2001 6000 qR 7001 11000 - 4000\n{_as_str(dm_r[2000:6000])}\n{_as_str(dm_r[2000:6000])}\n")
+            fh.write(f"3 chr2R 6001 7500 qR 6001 7500 + 1500\n{_as_str(dm_r[6000:7500])}\n{_as_str(dm_r[6000:7500])}\n")
+            fh.write(f"4 chr2R 7501 8200 qR 20001 20700 + 700\n{_as_str(dm_r[7500:8200])}\n{_as_str(dm_r[7500:8200])}\n")
+            fh.write(f"5 chr2R 8201 8500 qR 8201 8500 + 300\n{_as_str(dm_r[8200:8500])}\n{_as_str(dm_r[8200:8500])}\n")
+            fh.write(f"6 chr2R 8501 9200 qR 21001 21700 + 700\n{_as_str(dm_r[8500:9200])}\n{_as_str(dm_r[8500:9200])}\n")
+            fh.write(f"7 chr2R 9201 12000 qR 9201 12000 + 2800\n{_as_str(dm_r[9200:12000])}\n{_as_str(dm_r[9200:12000])}\n")
+            # top - on chr3L: qSize qL=10000, q_fwd=[1000,7000) -> q_s1=3001, q_e1=9000
+            fh.write(f"8 chr3L 1 6000 qL 3001 9000 - 6000\n{_as_str(dm_l3)}\n{_as_str(dm_l3)}\n")
+        syn9, mb9, _ = parse_net_1to1_syntenic_mask(net9, {"chr2R": L9, "chr3L": 6000})
+        seq9, wok9, _ = parse_axt_project_to_dm6(axt9, {"chr2R": dm_r, "chr3L": dm_l3}, syn9, mb9)
+        wr = wok9["chr2R"]
+        wl3 = wok9["chr3L"]
+        # Nested inv interior kept, breakpoint ±1 kb (+73 window half-width) dropped
+        if not (bool(wr[4000]) and bool(wr[3073]) and (not bool(wr[3072])) and (not bool(wr[2500])) and bool(wr[4926]) and (not bool(wr[4927]))):
+            raise RuntimeError("Steer 130 nested inv interior/1kb-buffer check FAILED.")
+        # nonSyn and dup still excluded
+        if bool(wr[7850]) or bool(wr[8850]):
+            raise RuntimeError("Steer 130 nonSyn/dup exclusion FAILED.")
+        # Top-level minus-strand treated identically to nested inv
+        if not (bool(wl3[3000]) and bool(wl3[1073]) and (not bool(wl3[1072])) and (not bool(wl3[500])) and bool(wl3[4926]) and (not bool(wl3[4927]))):
+            raise RuntimeError("Steer 130 top-level minus-strand interior/1kb-buffer check FAILED.")
+        # Exact projected bases match original for both '-' blocks
+        if not (np.array_equal(seq9["chr2R"][2000:6000], dm_r[2000:6000]) and np.array_equal(seq9["chr3L"], dm_l3)):
+            raise RuntimeError("Steer 130 minus-strand projected base equality FAILED.")
+
+        # Inverted window (RC) invariance of D_i and double-masked M_sj(f) across all 64 frequencies
+        rc_x00 = om.RC_BASE[x00[::-1]]
+        rc_alt = int(om.RC_BASE[alt_b])
+        di_rc = om.exact_single_sub_delta_q(rc_x00, HW, rc_alt, sym_k, half_width=HW, z_norm=z_norm)
+        if abs(di_rc - di) > 1e-12:
+            raise RuntimeError(f"Steer 130 D_i RC invariance FAILED: {di} vs {di_rc}")
+        rc_x10 = om.RC_BASE[x10[::-1]]
+        # Check raw unstandardized M_sj(f) across all 64 freqs (fwd lag d vs RC lag -d)
+        offs_f = np.arange(-HW, HW + 1, dtype=np.float64)
+        wh_f = np.sin(np.pi * (offs_f + HW) / float(2 * HW)) ** 2
+        eb_f = np.exp(2j * np.pi * SCAN_FREQS[:, None] * offs_f[None, :])
+        def _raw_m_all64(seq_w: np.ndarray, lag_d: int) -> np.ndarray:
+            pos_j = HW + lag_d
+            ok_m = np.ones(2 * HW + 1, dtype=np.bool_)
+            ok_m[HW - MASK_RADIUS : HW + MASK_RADIUS + 1] = False
+            ok_m[max(0, pos_j - MASK_RADIUS) : min(2 * HW + 1, pos_j + MASK_RADIUS + 1)] = False
+            wk = wh_f * ok_m
+            ws = float(np.sum(wk))
+            xg = om.BASE_X_GC[seq_w]
+            xc = xg - float(np.sum(wk * xg) / ws)
+            b_ij = (eb_f @ (wk * xc)) / ws
+            ph = eb_f[:, pos_j]
+            dx_j = float(-2.0 * om.BASE_X_GC[seq_w[pos_j]])
+            return 2.0 * float(wh_f[pos_j]) * dx_j * (ph * np.conj(b_ij)).real
+        max_m_rc_err = max(
+            float(np.max(np.abs(_raw_m_all64(x10, d_t) - _raw_m_all64(rc_x10, -d_t))))
+            for d_t in (15, -20, 41, -63)
+        )
+        if max_m_rc_err > 1e-12:
+            raise RuntimeError(f"Steer 130 64-freq M_sj RC invariance FAILED: max_err={max_m_rc_err:.2e}")
+    print(f"  [PASS] Steer 130 inv interiors + 1 kb breakpoint buffer + nonSyn/dup + RC D_i/M_sj exact (max_err={max_m_rc_err:.2e}).", flush=True)
     print("=== ALL SELF-TESTS PASSED ===", flush=True)
 
 
@@ -2065,14 +2392,20 @@ def load_all_data_and_build_trees() -> dict[str, Any]:
     aln_meta: dict[str, Any] = {}
     for _, db in AUTHORISED_PAIRWISE:
         t0 = time.time()
-        syn_mask, net_m = parse_net_1to1_syntenic_mask(STAGE_DIR / f"dm6.{db}.net.gz", arm_lengths)
-        s_seq, s_wok, axt_m = parse_axt_project_to_dm6(STAGE_DIR / f"dm6.{db}.net.axt.gz", dm6_seqs, syn_mask)
+        syn_mask, net_minus_bounds, net_m = parse_net_1to1_syntenic_mask(
+            STAGE_DIR / f"dm6.{db}.net.gz", arm_lengths
+        )
+        s_seq, s_wok, axt_m = parse_axt_project_to_dm6(
+            STAGE_DIR / f"dm6.{db}.net.axt.gz", dm6_seqs, syn_mask, net_minus_bounds
+        )
         sp_seqs[db] = s_seq
         sp_win_ok[db] = s_wok
         aln_meta[db] = {"net": net_m, "axt": axt_m, "elapsed_s": round(time.time() - t0, 1)}
         print(
-            f"  aligned {db:8s}: syn1to1={net_m['syn_1to1_frac_auto']:.3f}, "
+            f"  aligned {db:8s}: syn_inv={net_m['syn_1to1_frac_auto']:.3f} "
+            f"(inv_bp_excl={net_m['inv_bp_masked_frac_auto']:.4f}), "
             f"win147_ok_auto={axt_m['win147_ok_frac_auto']:.3f}, "
+            f"q_dup_tgt={axt_m['n_query_overlap_target_bases']}, "
             f"parity_mm={axt_m['n_parity_mismatch']} ({aln_meta[db]['elapsed_s']}s)",
             flush=True,
         )
@@ -2232,6 +2565,13 @@ def run_count(do_simulate: bool = False) -> dict[str, Any]:
             "block_bp": BLOCK_BP,
             "splice_pad_bp": SPLICE_PAD_BP,
             "promoter_pad_bp": PROMOTER_PAD_BP,
+            "inv_bp_pad_bp": INV_BP_PAD_BP,
+            "overlap_rule": "Steer 129: base-level query overlap removal across all blocks, both strands in exact forward coordinates",
+            "inversion_rule": (
+                "Steer 130 (decided by O.J.R. after seeing Pass 33 counts): keep uniquely matched "
+                "interiors of nested 'inv' and top-level minus-strand fills; drop windows within 1 kb "
+                "of any inversion breakpoint; still exclude nonSyn and dup"
+            ),
             "effect_target": EFFECT_TARGET,
             "early_close_min_eff_hit": EARLY_CLOSE_MIN_EFF_HIT,
             "ridge_nuis": RIDGE_NUIS,
@@ -2305,10 +2645,16 @@ def run_count(do_simulate: bool = False) -> dict[str, Any]:
     z_crit = Z_CRIT_DEFAULT
     cal_widened = False
     cal_info: dict[str, Any] = {}
+    # Populate read-only worker globals BEFORE fork for copy-on-write sharing (zero numerical change)
+    _WORKER_STATE["packed"] = packed
+    _WORKER_STATE["m_std"] = np.ascontiguousarray(m_std, dtype=np.float64)
+    _WORKER_STATE["valid_opt"] = np.ascontiguousarray(valid_opt, dtype=np.int32)
+    _WORKER_STATE["opt_r_all"] = np.ascontiguousarray(opt_r_all, dtype=np.float64)
+    mp_ctx = multiprocessing.get_context("fork")
     with ProcessPoolExecutor(
         max_workers=MAX_WORKERS,
-        initializer=_init_sim_worker,
-        initargs=(packed, m_std, valid_opt, opt_r_all),
+        mp_context=mp_ctx,
+        initializer=_init_sim_worker_cdll,
     ) as pool:
         rows_a = _run_scenario_parallel(pool, "a_null", N_DRAWS_A, SEED_SIM_A, -1, 0.0, 0.0, 0.0)
         rows_b = _run_scenario_parallel(pool, "b_eq_maint_040", N_DRAWS_B, SEED_SIM_B, IDX_EXACT_F0, 0.40, 0.0, 0.0)
@@ -2328,7 +2674,13 @@ def run_count(do_simulate: bool = False) -> dict[str, Any]:
             z_new = float(np.quantile(z_all, 0.96)) if z_all else z_crit
             z_crit = max(z_crit, round(z_new, 3))
             cal_widened = True
-            cal_info = {"n_cal_a": len(cal_a), "n_cal_b": len(cal_b), "z_crit_widened": z_crit}
+            cal_info = {
+                "n_cal_a": len(cal_a),
+                "n_cal_b": len(cal_b),
+                "z_crit_widened": z_crit,
+                "pre_widen_a_null": sum_a,
+                "pre_widen_b_eq_maint_040": sum_b,
+            }
             rows_a = _run_scenario_parallel(pool, "a_null_recheck", N_DRAWS_A, SEED_SIM_A_RECHECK, -1, 0.0, 0.0, 0.0)
             rows_b = _run_scenario_parallel(pool, "b_eq_maint_recheck", N_DRAWS_B, SEED_SIM_B_RECHECK, IDX_EXACT_F0, 0.40, 0.0, 0.0)
             sum_a = _summarize_scenario("a_null_recheck", rows_a, z_crit)
@@ -2430,11 +2782,13 @@ def run_plot() -> None:
     ax.bar(x + 0.5 * w, loss_eff, width=w, color="#08519c", label="Eff. hit losses")
     ax.bar(x + 1.5 * w, gain_eff, width=w, color="#a63603", label="Eff. hit gains")
     ax.axhline(400.0, color="#333333", ls="--", lw=1.2, label="Early-close floor (400)")
+    y_max_a = max(max(loss_pre), max(gain_pre), 400.0)
+    ax.set_ylim(0, y_max_a * 1.28)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel("Autosome sets (intron + intergenic)")
     ax.set_title("A. Blinded Fly Opportunity & Effective Hit Sets", fontsize=10.5, fontweight="bold")
-    ax.legend(fontsize=7.5, frameon=False, loc="upper left")
+    ax.legend(fontsize=7.5, frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", loc="upper left")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -2448,12 +2802,12 @@ def run_plot() -> None:
             h = bar.get_height()
             ax2.text(bar.get_x() + bar.get_width() / 2.0, h + 6.0, f"{h:.1f}", ha="center", va="bottom", fontsize=7.5)
         ax2.axhline(400.0, color="#d62728", ls="--", lw=1.4, label="Early-close floor (400)")
-        ax2.set_ylim(0, 445)
+        ax2.set_ylim(0, 520)
         ax2.set_xticks(x)
         ax2.set_xticklabels(labels)
         ax2.set_ylabel("Effective hit sets (Kish-weighted)")
         ax2.set_title(f"B. Early Close Triggered — Verdict: {data['verdict']}", fontsize=10.5, fontweight="bold")
-        ax2.legend(fontsize=8, frameon=False, loc="upper left")
+        ax2.legend(fontsize=7.8, frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", loc="upper left")
     else:
         order = [
             ("a_null", "a. Null\n(interval FPR)", "interval_fpr_or_reject", "interval_ci95", "#6baed6"),
@@ -2470,27 +2824,27 @@ def run_plot() -> None:
             lo, hi = sc_map[key][ci_k]
             ax2.errorbar(val, yi, xerr=[[val - lo], [hi - val]], fmt="o", color=col, ms=6.5, lw=1.8, capsize=3)
             ax2.text(min(hi + 0.02, 1.01), yi, f"{val:.3f}", va="center", fontsize=7.5)
-        ax2.axvline(0.05, color="#d62728", ls="--", lw=1.1, label="5% FPR/false-period limit")
-        ax2.axvline(0.70, color="#238b45", ls=":", lw=1.1, label="70% (e) / 80% (c) bars")
-        ax2.axvline(0.80, color="#006d2c", ls="--", lw=1.1)
+        ax2.axvline(0.05, color="#d62728", ls="--", lw=1.1, label="5% FPR / false-period limit")
+        ax2.axvline(0.70, color="#238b45", ls=":", lw=1.1, label="70% (e) bar")
+        ax2.axvline(0.80, color="#006d2c", ls="--", lw=1.1, label="80% (c) bar")
         ax2.set_yticks(yp)
         ax2.set_yticklabels([o[1] for o in order], fontsize=8)
-        ax2.set_xlim(-0.02, 1.09)
+        ax2.set_xlim(-0.02, 1.12)
         ax2.set_xlabel("Rate with exact 95% Clopper-Pearson interval")
         ax2.set_title(
             f"B. Tree {sim['tree']} Simulations — Verdict: {data['verdict']}",
             fontsize=10.5,
             fontweight="bold",
         )
-        ax2.legend(fontsize=7.2, frameon=False, loc="lower right")
+        ax2.legend(fontsize=7.2, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=3)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
     fig.suptitle(
-        "Pillar 1 Blinded Drosophila Feasibility (DEV autosomes 2L/2R/3L/3R; zero real tip outcomes read)",
-        fontsize=11,
+        "Pillar 1 Blinded Drosophila Feasibility — Steers 129-130 Corrected (DEV autosomes 2L/2R/3L/3R; zero real tip outcomes read)",
+        fontsize=10.5,
     )
-    plt.tight_layout(rect=(0, 0, 1, 0.94))
+    plt.tight_layout(rect=(0, 0.06, 1, 0.94))
     OUT_FIG.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_FIG)
     plt.close(fig)
