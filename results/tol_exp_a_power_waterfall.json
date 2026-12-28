@@ -1,0 +1,5155 @@
+{
+  "audit_version": "TOL_EXP_A_ORDER3_POWER_WATERFALL_v1",
+  "generated_utc": "2026-12-28T12:31:48.529612+00:00",
+  "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+  "real_10_3bp_phase_outcomes_computed": false,
+  "observed_event_coords_column_dropped_on_load": true,
+  "split_lock": {
+    "dev_chroms_processed": [
+      "chr10",
+      "chr7",
+      "chr4",
+      "chr1"
+    ],
+    "val_dev_chroms_sealed": [
+      "chr2",
+      "chr5",
+      "chr8"
+    ],
+    "vault_final_chroms_sealed": [
+      "chr3",
+      "chr6",
+      "chr9"
+    ]
+  },
+  "verified_dev_opportunity_v2_sha256": {
+    "dev_eligibility_chr1.npz": "1cc86aa57ded02f75fe08af1dd2f43f63c75ba05f4fdec4cb745e79e0d3d2ff4",
+    "dev_eligibility_chr10.npz": "313bf440fd6b694783d840c65d410e9a2831a05e12352bc7fd6fe972b08a922d",
+    "dev_eligibility_chr4.npz": "27e345fb8c8e318ac6808dcddacdd87a06909ccea929c0dcc93143df4dde7379",
+    "dev_eligibility_chr7.npz": "4b74c6bff324169781c6d80249ca2a092fae2c8d5bbc133459f10047cd1a4518",
+    "dev_events_common_contract.npz": "56236c717672bc02ff427eae76cff5702f7bc6c0b16e000101235bb163babe9b"
+  },
+  "config": {
+    "alpha_two_sided": 0.025,
+    "z_crit_two_sided": 2.241403,
+    "n_reps": 100,
+    "n_boot_spec": 200,
+    "n_asc_reps": 25,
+    "n_asc_tiles": 1500,
+    "n_cv_folds": 5,
+    "cv_buffer_bp": 100000,
+    "n_embargoed_blocks_per_fold": [
+      1,
+      2,
+      2,
+      2,
+      1
+    ],
+    "lopo_min_consistent_plants_of_17": 14,
+    "lopo_exact_binomial_two_sided_p": 0.012726,
+    "competitor_grid_n_freqs": 91,
+    "competitor_grid_n_offband_rivals": 77,
+    "competitor_grid_includes_gaps_9_10_and_10p6_11p5": true,
+    "nyquist_2bp_identifiable_alternating_column": "beta_sin (odd half-integer step parity)",
+    "omp_num_threads": "4"
+  },
+  "dev_cohort_summary": {
+    "n_active_tiles_union": 44821,
+    "n_100kb_blocks_union": 6840,
+    "n_active_plants": 17,
+    "n_active_bio_samples": 43,
+    "tile_bg_acgt_from_order1": [
+      0.22653,
+      0.27317,
+      0.27356,
+      0.22674
+    ],
+    "bound_B_primary": {
+      "n_events": 153424,
+      "n_sets": 135458,
+      "n_active_tiles": 44821,
+      "n_active_100kb_blocks": 6840
+    },
+    "singleton_1p1t": {
+      "n_events": 75742,
+      "n_sets": 72597,
+      "n_active_tiles": 39336,
+      "n_active_100kb_blocks": 6721
+    }
+  },
+  "projector_parity_and_invariance": {
+    "pm7": {
+      "tiles_checked": 20,
+      "candidates_checked": 8890,
+      "max_gemm_vs_batch_projector_err": 0.0,
+      "max_protected_base_mutation_err": 0.0,
+      "n_valid_steps": 130,
+      "cond_f0": 4.2905,
+      "cond_max_grid": 4.4444
+    },
+    "pm10": {
+      "tiles_checked": 20,
+      "candidates_checked": 8890,
+      "max_gemm_vs_batch_projector_err": 0.0,
+      "max_protected_base_mutation_err": 0.0,
+      "n_valid_steps": 124,
+      "cond_f0": 4.353,
+      "cond_max_grid": 4.4719
+    }
+  },
+  "fisher_info_retention_summary": {
+    "bound_B_primary_pm7": {
+      "I_raw_f0": 1752.6501,
+      "I_res_f0": 1750.735,
+      "least_retained_info_fraction_f0": 0.998907,
+      "within_set_sd_f0": 0.109569,
+      "expected_hit_slope_f0_per_1000_per_unit_beta": 0.24856
+    },
+    "bound_B_primary_pm10": {
+      "I_raw_f0": 1834.3057,
+      "I_res_f0": 1832.7553,
+      "least_retained_info_fraction_f0": 0.999155,
+      "within_set_sd_f0": 0.11201,
+      "expected_hit_slope_f0_per_1000_per_unit_beta": 0.26106
+    },
+    "singleton_1p1t_pm7": {
+      "I_raw_f0": 872.367,
+      "I_res_f0": 871.4405,
+      "least_retained_info_fraction_f0": 0.998938,
+      "within_set_sd_f0": 0.109467,
+      "expected_hit_slope_f0_per_1000_per_unit_beta": 0.24696
+    },
+    "singleton_1p1t_pm10": {
+      "I_raw_f0": 912.9697,
+      "I_res_f0": 912.2262,
+      "least_retained_info_fraction_f0": 0.999186,
+      "within_set_sd_f0": 0.111912,
+      "expected_hit_slope_f0_per_1000_per_unit_beta": 0.25977
+    }
+  },
+  "jitter_pm2_theoretical_retention_10p3bp": {
+    "amplitude_retention": 0.6653,
+    "power_retention": 0.442624,
+    "phase_shift_rad": 0.0,
+    "phase_shift_deg": 0.0
+  },
+  "mde80_summary": {
+    "bound_B_primary_pm7": {
+      "regime": "bound_B_primary",
+      "mask_radius_bp": 7,
+      "or_grid": [
+        1.0,
+        1.02,
+        1.03,
+        1.05,
+        1.08
+      ],
+      "col1_rates": [
+        0.05,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col2_rates": [
+        0.0,
+        0.99,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col3_rates": [
+        0.0,
+        0.16,
+        0.88,
+        1.0,
+        1.0
+      ],
+      "col4_rates": [
+        0.0,
+        0.14,
+        0.86,
+        1.0,
+        1.0
+      ],
+      "extra_expected_hits_per_1000": [
+        0.00012,
+        0.00738,
+        0.01584,
+        0.04277,
+        0.10809
+      ],
+      "mde80_col1_or": 1.01576,
+      "mde80_col4_joint_or": 1.02916,
+      "col4_clears_80pct_at_OR1p05": true,
+      "col4_clears_80pct_at_OR1p03": true
+    },
+    "bound_B_primary_pm10": {
+      "regime": "bound_B_primary",
+      "mask_radius_bp": 10,
+      "or_grid": [
+        1.0,
+        1.02,
+        1.03,
+        1.05,
+        1.08
+      ],
+      "col1_rates": [
+        0.04,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col2_rates": [
+        0.0,
+        0.99,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col3_rates": [
+        0.0,
+        0.16,
+        0.87,
+        1.0,
+        1.0
+      ],
+      "col4_rates": [
+        0.0,
+        0.1,
+        0.83,
+        1.0,
+        1.0
+      ],
+      "extra_expected_hits_per_1000": [
+        0.00013,
+        0.00659,
+        0.01434,
+        0.03838,
+        0.09692
+      ],
+      "mde80_col1_or": 1.0158,
+      "mde80_col4_joint_or": 1.02959,
+      "col4_clears_80pct_at_OR1p05": true,
+      "col4_clears_80pct_at_OR1p03": true
+    },
+    "singleton_1p1t_pm7": {
+      "regime": "singleton_1p1t",
+      "mask_radius_bp": 7,
+      "or_grid": [
+        1.0,
+        1.02,
+        1.03,
+        1.05,
+        1.08
+      ],
+      "col1_rates": [
+        0.02,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col2_rates": [
+        0.0,
+        0.71,
+        0.99,
+        1.0,
+        1.0
+      ],
+      "col3_rates": [
+        0.0,
+        0.0,
+        0.16,
+        0.98,
+        1.0
+      ],
+      "col4_rates": [
+        0.0,
+        0.0,
+        0.1,
+        0.98,
+        1.0
+      ],
+      "extra_expected_hits_per_1000": [
+        0.00021,
+        0.00757,
+        0.01745,
+        0.0446,
+        0.10921
+      ],
+      "mde80_col1_or": 1.01589,
+      "mde80_col4_joint_or": 1.04588,
+      "col4_clears_80pct_at_OR1p05": true,
+      "col4_clears_80pct_at_OR1p03": false
+    },
+    "singleton_1p1t_pm10": {
+      "regime": "singleton_1p1t",
+      "mask_radius_bp": 10,
+      "or_grid": [
+        1.0,
+        1.02,
+        1.03,
+        1.05,
+        1.08
+      ],
+      "col1_rates": [
+        0.02,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col2_rates": [
+        0.0,
+        0.56,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "col3_rates": [
+        0.0,
+        0.0,
+        0.21,
+        0.92,
+        1.0
+      ],
+      "col4_rates": [
+        0.0,
+        0.0,
+        0.14,
+        0.91,
+        1.0
+      ],
+      "extra_expected_hits_per_1000": [
+        0.0002,
+        0.00717,
+        0.01637,
+        0.04081,
+        0.09982
+      ],
+      "mde80_col1_or": 1.01589,
+      "mde80_col4_joint_or": 1.04712,
+      "col4_clears_80pct_at_OR1p05": true,
+      "col4_clears_80pct_at_OR1p03": false
+    }
+  },
+  "waterfall_by_scenario": {
+    "A_null_OR1p00": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "A_null_OR1p00",
+        "group": "A_null",
+        "label": "Null (motif+recovery+hotspots)",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.0,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 5,
+            "n_reps": 100,
+            "rate": 0.05,
+            "wilson_ci95": [
+              0.02154,
+              0.11175
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 0.814,
+          "col1_mean_beta_hat": -0.001444,
+          "col1_sd_beta_hat": 0.02706,
+          "col1_mean_or_hat": 0.99985,
+          "col1_sd_or_hat": 0.00296,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": -2.4e-06,
+          "col2_oof_delta_ll_per_event_sd": 8.5e-06,
+          "col2_extra_expected_hits_per_1000_mean": 0.00012,
+          "col2_extra_expected_hits_per_1000_sd": 0.00032,
+          "col3_observed_margin_mean": -1.27e-05,
+          "col3_lb_percentile_mean": -4.41e-05,
+          "col3_lb_studentized_mean": -5.6e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.25
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": -0.0003498,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 6.66e-05,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0003474,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 6.68e-05,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "A_null_OR1p00",
+        "group": "A_null",
+        "label": "Null (motif+recovery+hotspots)",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.0,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 4,
+            "n_reps": 100,
+            "rate": 0.04,
+            "wilson_ci95": [
+              0.01566,
+              0.09837
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 0.8786,
+          "col1_mean_beta_hat": -0.001913,
+          "col1_sd_beta_hat": 0.027095,
+          "col1_mean_or_hat": 0.99979,
+          "col1_sd_or_hat": 0.00303,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": -2.2e-06,
+          "col2_oof_delta_ll_per_event_sd": 8.2e-06,
+          "col2_extra_expected_hits_per_1000_mean": 0.00013,
+          "col2_extra_expected_hits_per_1000_sd": 0.00031,
+          "col3_observed_margin_mean": -1.29e-05,
+          "col3_lb_percentile_mean": -4.52e-05,
+          "col3_lb_studentized_mean": -5.77e-05,
+          "col3_strongest_rival_period_median_bp": 9.516,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.47
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "A_null_OR1p00",
+        "group": "A_null",
+        "label": "Null (motif+recovery+hotspots)",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.0,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 2,
+            "n_reps": 100,
+            "rate": 0.02,
+            "wilson_ci95": [
+              0.0055,
+              0.07001
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 0.7062,
+          "col1_mean_beta_hat": 1.6e-05,
+          "col1_sd_beta_hat": 0.034358,
+          "col1_mean_or_hat": 1.00001,
+          "col1_sd_or_hat": 0.00376,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": -8.6e-06,
+          "col2_oof_delta_ll_per_event_sd": 1.38e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00021,
+          "col2_extra_expected_hits_per_1000_sd": 0.00047,
+          "col3_observed_margin_mean": -2.76e-05,
+          "col3_lb_percentile_mean": -8.97e-05,
+          "col3_lb_studentized_mean": -0.0001142,
+          "col3_strongest_rival_period_median_bp": 9.272,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.16
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": -0.000513,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001226,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0005044,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001259,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "A_null_OR1p00",
+        "group": "A_null",
+        "label": "Null (motif+recovery+hotspots)",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.0,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 2,
+            "n_reps": 100,
+            "rate": 0.02,
+            "wilson_ci95": [
+              0.0055,
+              0.07001
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 0.8232,
+          "col1_mean_beta_hat": -0.000722,
+          "col1_sd_beta_hat": 0.035341,
+          "col1_mean_or_hat": 0.99993,
+          "col1_sd_or_hat": 0.00395,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": -8.5e-06,
+          "col2_oof_delta_ll_per_event_sd": 1.53e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.0002,
+          "col2_extra_expected_hits_per_1000_sd": 0.00053,
+          "col3_observed_margin_mean": -2.83e-05,
+          "col3_lb_percentile_mean": -9.08e-05,
+          "col3_lb_studentized_mean": -0.000114,
+          "col3_strongest_rival_period_median_bp": 8.71,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 7.96
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "B_target_10p3_OR1p02": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "B_target_10p3_OR1p02",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.02",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.02,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 99,
+            "n_reps": 100,
+            "rate": 0.99,
+            "wilson_ci95": [
+              0.94551,
+              0.99823
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 16,
+            "n_reps": 100,
+            "rate": 0.16,
+            "wilson_ci95": [
+              0.10095,
+              0.2442
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 14,
+            "n_reps": 100,
+            "rate": 0.14,
+            "wilson_ci95": [
+              0.08526,
+              0.22137
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 7.7043,
+          "col1_mean_beta_hat": 0.182828,
+          "col1_sd_beta_hat": 0.025278,
+          "col1_mean_or_hat": 1.02024,
+          "col1_sd_or_hat": 0.00283,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001879,
+          "col2_oof_delta_ll_per_event_sd": 5.34e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00738,
+          "col2_extra_expected_hits_per_1000_sd": 0.0027,
+          "col3_observed_margin_mean": 6.34e-05,
+          "col3_lb_percentile_mean": -3.8e-06,
+          "col3_lb_studentized_mean": -1.92e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "no_target_gain": 1,
+            "period_unresolved": 83,
+            "specific": 16
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.875,
+          "col4_lopo_mean_positive_plants_of_17": 13.86
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": -0.0001623,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 7.55e-05,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0003503,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 6.44e-05,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "B_target_10p3_OR1p02",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.02",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.02,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 99,
+            "n_reps": 100,
+            "rate": 0.99,
+            "wilson_ci95": [
+              0.94551,
+              0.99823
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 16,
+            "n_reps": 100,
+            "rate": 0.16,
+            "wilson_ci95": [
+              0.10095,
+              0.2442
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 10,
+            "n_reps": 100,
+            "rate": 0.1,
+            "wilson_ci95": [
+              0.05523,
+              0.17437
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 7.4262,
+          "col1_mean_beta_hat": 0.168398,
+          "col1_sd_beta_hat": 0.024673,
+          "col1_mean_or_hat": 1.01905,
+          "col1_sd_or_hat": 0.00282,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001667,
+          "col2_oof_delta_ll_per_event_sd": 5.04e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00659,
+          "col2_extra_expected_hits_per_1000_sd": 0.00254,
+          "col3_observed_margin_mean": 6.23e-05,
+          "col3_lb_percentile_mean": -5e-06,
+          "col3_lb_studentized_mean": -2.06e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "no_target_gain": 1,
+            "period_unresolved": 83,
+            "specific": 16
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.625,
+          "col4_lopo_mean_positive_plants_of_17": 13.7
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "B_target_10p3_OR1p02",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.02",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.02,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 71,
+            "n_reps": 100,
+            "rate": 0.71,
+            "wilson_ci95": [
+              0.61461,
+              0.78985
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 5.2996,
+          "col1_mean_beta_hat": 0.180641,
+          "col1_sd_beta_hat": 0.030603,
+          "col1_mean_or_hat": 1.01998,
+          "col1_sd_or_hat": 0.00342,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001784,
+          "col2_oof_delta_ll_per_event_sd": 6.45e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00757,
+          "col2_extra_expected_hits_per_1000_sd": 0.00329,
+          "col3_observed_margin_mean": 5.33e-05,
+          "col3_lb_percentile_mean": -4.99e-05,
+          "col3_lb_studentized_mean": -7.56e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "no_target_gain": 29,
+            "period_unresolved": 71
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 12.61
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": -0.0003322,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001277,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0005106,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001131,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "B_target_10p3_OR1p02",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.02",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.02,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 56,
+            "n_reps": 100,
+            "rate": 0.56,
+            "wilson_ci95": [
+              0.46228,
+              0.65328
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 4.9367,
+          "col1_mean_beta_hat": 0.166057,
+          "col1_sd_beta_hat": 0.031579,
+          "col1_mean_or_hat": 1.01876,
+          "col1_sd_or_hat": 0.0036,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001576,
+          "col2_oof_delta_ll_per_event_sd": 6.69e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00717,
+          "col2_extra_expected_hits_per_1000_sd": 0.00319,
+          "col3_observed_margin_mean": 5.18e-05,
+          "col3_lb_percentile_mean": -5.88e-05,
+          "col3_lb_studentized_mean": -8.34e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "no_target_gain": 44,
+            "period_unresolved": 56
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 12.32
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "B_target_10p3_OR1p03": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "B_target_10p3_OR1p03",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.03",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.03,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 88,
+            "n_reps": 100,
+            "rate": 0.88,
+            "wilson_ci95": [
+              0.80188,
+              0.93001
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 86,
+            "n_reps": 100,
+            "rate": 0.86,
+            "wilson_ci95": [
+              0.77863,
+              0.91474
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 11.3867,
+          "col1_mean_beta_hat": 0.269602,
+          "col1_sd_beta_hat": 0.025158,
+          "col1_mean_or_hat": 1.02998,
+          "col1_sd_or_hat": 0.00284,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0004107,
+          "col2_oof_delta_ll_per_event_sd": 7.59e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.01584,
+          "col2_extra_expected_hits_per_1000_sd": 0.00419,
+          "col3_observed_margin_mean": 0.0001592,
+          "col3_lb_percentile_mean": 6.21e-05,
+          "col3_lb_studentized_mean": 4.28e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 12,
+            "specific": 88
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.97727,
+          "col4_lopo_mean_positive_plants_of_17": 15.47
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 5.08e-05,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001006,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0003599,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 7.02e-05,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "B_target_10p3_OR1p03",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.03",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.03,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 87,
+            "n_reps": 100,
+            "rate": 0.87,
+            "wilson_ci95": [
+              0.7902,
+              0.92243
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 83,
+            "n_reps": 100,
+            "rate": 0.83,
+            "wilson_ci95": [
+              0.74452,
+              0.89106
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 10.7784,
+          "col1_mean_beta_hat": 0.248939,
+          "col1_sd_beta_hat": 0.024272,
+          "col1_mean_or_hat": 1.02828,
+          "col1_sd_or_hat": 0.00279,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0003664,
+          "col2_oof_delta_ll_per_event_sd": 7.08e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.01434,
+          "col2_extra_expected_hits_per_1000_sd": 0.00389,
+          "col3_observed_margin_mean": 0.0001553,
+          "col3_lb_percentile_mean": 5.98e-05,
+          "col3_lb_studentized_mean": 3.64e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 13,
+            "specific": 87
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.95402,
+          "col4_lopo_mean_positive_plants_of_17": 15.31
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "B_target_10p3_OR1p03",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.03",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.03,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 99,
+            "n_reps": 100,
+            "rate": 0.99,
+            "wilson_ci95": [
+              0.94551,
+              0.99823
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 16,
+            "n_reps": 100,
+            "rate": 0.16,
+            "wilson_ci95": [
+              0.10095,
+              0.2442
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 10,
+            "n_reps": 100,
+            "rate": 0.1,
+            "wilson_ci95": [
+              0.05523,
+              0.17437
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 7.994,
+          "col1_mean_beta_hat": 0.274349,
+          "col1_sd_beta_hat": 0.03177,
+          "col1_mean_or_hat": 1.03049,
+          "col1_sd_or_hat": 0.00358,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0004233,
+          "col2_oof_delta_ll_per_event_sd": 0.0001027,
+          "col2_extra_expected_hits_per_1000_mean": 0.01745,
+          "col2_extra_expected_hits_per_1000_sd": 0.00543,
+          "col3_observed_margin_mean": 0.0001425,
+          "col3_lb_percentile_mean": 8e-07,
+          "col3_lb_studentized_mean": -3.57e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "no_target_gain": 1,
+            "period_unresolved": 83,
+            "specific": 16
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.625,
+          "col4_lopo_mean_positive_plants_of_17": 14.04
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": -0.000121,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001685,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0005443,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001237,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "B_target_10p3_OR1p03",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.03",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.03,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 21,
+            "n_reps": 100,
+            "rate": 0.21,
+            "wilson_ci95": [
+              0.14166,
+              0.2998
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 14,
+            "n_reps": 100,
+            "rate": 0.14,
+            "wilson_ci95": [
+              0.08526,
+              0.22137
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 7.6718,
+          "col1_mean_beta_hat": 0.254971,
+          "col1_sd_beta_hat": 0.030565,
+          "col1_mean_or_hat": 1.02895,
+          "col1_sd_or_hat": 0.00352,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0003815,
+          "col2_oof_delta_ll_per_event_sd": 9.64e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.01637,
+          "col2_extra_expected_hits_per_1000_sd": 0.00522,
+          "col3_observed_margin_mean": 0.0001429,
+          "col3_lb_percentile_mean": -6e-07,
+          "col3_lb_studentized_mean": -3.41e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 79,
+            "specific": 21
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.66667,
+          "col4_lopo_mean_positive_plants_of_17": 13.97
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "B_target_10p3_OR1p05": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "B_target_10p3_OR1p05",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 18.5308,
+          "col1_mean_beta_hat": 0.441985,
+          "col1_sd_beta_hat": 0.025229,
+          "col1_mean_or_hat": 1.04962,
+          "col1_sd_or_hat": 0.0029,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0011087,
+          "col2_oof_delta_ll_per_event_sd": 0.0001263,
+          "col2_extra_expected_hits_per_1000_mean": 0.04277,
+          "col2_extra_expected_hits_per_1000_sd": 0.0062,
+          "col3_observed_margin_mean": 0.0004207,
+          "col3_lb_percentile_mean": 0.0002643,
+          "col3_lb_studentized_mean": 0.0002307,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.74
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0007076,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001402,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.000401,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 6.89e-05,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "B_target_10p3_OR1p05",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 17.3147,
+          "col1_mean_beta_hat": 0.406592,
+          "col1_sd_beta_hat": 0.024622,
+          "col1_mean_or_hat": 1.0466,
+          "col1_sd_or_hat": 0.00289,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0009817,
+          "col2_oof_delta_ll_per_event_sd": 0.0001183,
+          "col2_extra_expected_hits_per_1000_mean": 0.03838,
+          "col2_extra_expected_hits_per_1000_sd": 0.00559,
+          "col3_observed_margin_mean": 0.000408,
+          "col3_lb_percentile_mean": 0.0002578,
+          "col3_lb_studentized_mean": 0.0002185,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.65
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "B_target_10p3_OR1p05",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 98,
+            "n_reps": 100,
+            "rate": 0.98,
+            "wilson_ci95": [
+              0.92999,
+              0.9945
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 98,
+            "n_reps": 100,
+            "rate": 0.98,
+            "wilson_ci95": [
+              0.92999,
+              0.9945
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 13.1734,
+          "col1_mean_beta_hat": 0.444878,
+          "col1_sd_beta_hat": 0.033621,
+          "col1_mean_or_hat": 1.04991,
+          "col1_sd_or_hat": 0.00386,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0011283,
+          "col2_oof_delta_ll_per_event_sd": 0.0001728,
+          "col2_extra_expected_hits_per_1000_mean": 0.0446,
+          "col2_extra_expected_hits_per_1000_sd": 0.0099,
+          "col3_observed_margin_mean": 0.0004296,
+          "col3_lb_percentile_mean": 0.000203,
+          "col3_lb_studentized_mean": 0.0001534,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 2,
+            "specific": 98
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.76
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0004993,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001918,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0006291,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001301,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "B_target_10p3_OR1p05",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 92,
+            "n_reps": 100,
+            "rate": 0.92,
+            "wilson_ci95": [
+              0.85002,
+              0.95891
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 91,
+            "n_reps": 100,
+            "rate": 0.91,
+            "wilson_ci95": [
+              0.83774,
+              0.95193
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 12.5045,
+          "col1_mean_beta_hat": 0.412159,
+          "col1_sd_beta_hat": 0.033145,
+          "col1_mean_or_hat": 1.04721,
+          "col1_sd_or_hat": 0.00389,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0010128,
+          "col2_oof_delta_ll_per_event_sd": 0.0001655,
+          "col2_extra_expected_hits_per_1000_mean": 0.04081,
+          "col2_extra_expected_hits_per_1000_sd": 0.00923,
+          "col3_observed_margin_mean": 0.0004224,
+          "col3_lb_percentile_mean": 0.0001972,
+          "col3_lb_studentized_mean": 0.000144,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 8,
+            "specific": 92
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.98913,
+          "col4_lopo_mean_positive_plants_of_17": 15.72
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "B_target_10p3_OR1p08": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "B_target_10p3_OR1p08",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.08",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 29.5138,
+          "col1_mean_beta_hat": 0.70506,
+          "col1_sd_beta_hat": 0.022448,
+          "col1_mean_or_hat": 1.08032,
+          "col1_sd_or_hat": 0.00266,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0028253,
+          "col2_oof_delta_ll_per_event_sd": 0.0001805,
+          "col2_extra_expected_hits_per_1000_mean": 0.10809,
+          "col2_extra_expected_hits_per_1000_sd": 0.00957,
+          "col3_observed_margin_mean": 0.0011299,
+          "col3_lb_percentile_mean": 0.0008839,
+          "col3_lb_studentized_mean": 0.0008268,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.98
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0023349,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001794,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0004903,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 7.49e-05,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 431,
+            "5000.0": 69
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "B_target_10p3_OR1p08",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.08",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 27.7713,
+          "col1_mean_beta_hat": 0.650646,
+          "col1_sd_beta_hat": 0.022169,
+          "col1_mean_or_hat": 1.0756,
+          "col1_sd_or_hat": 0.00267,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0025198,
+          "col2_oof_delta_ll_per_event_sd": 0.0001722,
+          "col2_extra_expected_hits_per_1000_mean": 0.09692,
+          "col2_extra_expected_hits_per_1000_sd": 0.00841,
+          "col3_observed_margin_mean": 0.0010928,
+          "col3_lb_percentile_mean": 0.0008537,
+          "col3_lb_studentized_mean": 0.0007956,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.96
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "B_target_10p3_OR1p08",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.08",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 20.8888,
+          "col1_mean_beta_hat": 0.703624,
+          "col1_sd_beta_hat": 0.033582,
+          "col1_mean_or_hat": 1.08007,
+          "col1_sd_or_hat": 0.00397,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0028341,
+          "col2_oof_delta_ll_per_event_sd": 0.000273,
+          "col2_extra_expected_hits_per_1000_mean": 0.10921,
+          "col2_extra_expected_hits_per_1000_sd": 0.01561,
+          "col3_observed_margin_mean": 0.0011117,
+          "col3_lb_percentile_mean": 0.000766,
+          "col3_lb_studentized_mean": 0.0006822,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.84
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0019639,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0002697,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0008702,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001324,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 471,
+            "5000.0": 29
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "B_target_10p3_OR1p08",
+        "group": "B_target",
+        "label": "10.3 bp OR=1.08",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 19.7965,
+          "col1_mean_beta_hat": 0.651463,
+          "col1_sd_beta_hat": 0.033,
+          "col1_mean_or_hat": 1.07564,
+          "col1_sd_or_hat": 0.00397,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0025441,
+          "col2_oof_delta_ll_per_event_sd": 0.0002604,
+          "col2_extra_expected_hits_per_1000_mean": 0.09982,
+          "col2_extra_expected_hits_per_1000_sd": 0.01469,
+          "col3_observed_margin_mean": 0.0010821,
+          "col3_lb_percentile_mean": 0.0007401,
+          "col3_lb_studentized_mean": 0.0006558,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.74
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "B_target_10p3_neg_OR0p952": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "B_target_10p3_neg_OR0p952",
+        "group": "B_target_neg",
+        "label": "10.3 bp OR=1/1.05 (neg sign)",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 0.95238,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 18.8122,
+          "col1_mean_beta_hat": -0.450314,
+          "col1_sd_beta_hat": 0.02415,
+          "col1_mean_or_hat": 0.95186,
+          "col1_sd_or_hat": 0.00252,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0011534,
+          "col2_oof_delta_ll_per_event_sd": 0.0001255,
+          "col2_extra_expected_hits_per_1000_mean": 0.04471,
+          "col2_extra_expected_hits_per_1000_sd": 0.00637,
+          "col3_observed_margin_mean": 0.0004499,
+          "col3_lb_percentile_mean": 0.000291,
+          "col3_lb_studentized_mean": 0.0002574,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.68
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.000765,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001537,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0003884,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 7.92e-05,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "B_target_10p3_neg_OR0p952",
+        "group": "B_target_neg",
+        "label": "10.3 bp OR=1/1.05 (neg sign)",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 0.95238,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 17.7054,
+          "col1_mean_beta_hat": -0.414724,
+          "col1_sd_beta_hat": 0.023325,
+          "col1_mean_or_hat": 0.95461,
+          "col1_sd_or_hat": 0.00249,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.001023,
+          "col2_oof_delta_ll_per_event_sd": 0.0001166,
+          "col2_extra_expected_hits_per_1000_mean": 0.03949,
+          "col2_extra_expected_hits_per_1000_sd": 0.00617,
+          "col3_observed_margin_mean": 0.0004353,
+          "col3_lb_percentile_mean": 0.000279,
+          "col3_lb_studentized_mean": 0.0002442,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "specific": 100
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.62
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "B_target_10p3_neg_OR0p952",
+        "group": "B_target_neg",
+        "label": "10.3 bp OR=1/1.05 (neg sign)",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 0.95238,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 95,
+            "n_reps": 100,
+            "rate": 0.95,
+            "wilson_ci95": [
+              0.88825,
+              0.97846
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 95,
+            "n_reps": 100,
+            "rate": 0.95,
+            "wilson_ci95": [
+              0.88825,
+              0.97846
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 13.2241,
+          "col1_mean_beta_hat": -0.446364,
+          "col1_sd_beta_hat": 0.031247,
+          "col1_mean_or_hat": 0.95232,
+          "col1_sd_or_hat": 0.00326,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0011374,
+          "col2_oof_delta_ll_per_event_sd": 0.0001615,
+          "col2_extra_expected_hits_per_1000_mean": 0.04413,
+          "col2_extra_expected_hits_per_1000_sd": 0.00835,
+          "col3_observed_margin_mean": 0.0004306,
+          "col3_lb_percentile_mean": 0.0002043,
+          "col3_lb_studentized_mean": 0.0001554,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 5,
+            "specific": 95
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.99
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.000485,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001867,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0006524,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001263,
+          "frac_reps_m2_beats_m3": 1.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "B_target_10p3_neg_OR0p952",
+        "group": "B_target_neg",
+        "label": "10.3 bp OR=1/1.05 (neg sign)",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 0.95238,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 96,
+            "n_reps": 100,
+            "rate": 0.96,
+            "wilson_ci95": [
+              0.90163,
+              0.98434
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 94,
+            "n_reps": 100,
+            "rate": 0.94,
+            "wilson_ci95": [
+              0.87523,
+              0.97221
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 12.495,
+          "col1_mean_beta_hat": -0.411787,
+          "col1_sd_beta_hat": 0.030889,
+          "col1_mean_or_hat": 0.95497,
+          "col1_sd_or_hat": 0.0033,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0010122,
+          "col2_oof_delta_ll_per_event_sd": 0.0001541,
+          "col2_extra_expected_hits_per_1000_mean": 0.0387,
+          "col2_extra_expected_hits_per_1000_sd": 0.00821,
+          "col3_observed_margin_mean": 0.0004188,
+          "col3_lb_percentile_mean": 0.0001956,
+          "col3_lb_studentized_mean": 0.0001431,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 4,
+            "specific": 96
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 0.97917,
+          "col4_lopo_mean_positive_plants_of_17": 15.68
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_wrong_9p5_OR1p05": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_wrong_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 9.5 bp (gap) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 9.4737,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 15,
+            "n_reps": 100,
+            "rate": 0.15,
+            "wilson_ci95": [
+              0.09306,
+              0.23284
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 1.3247,
+          "col1_mean_beta_hat": 0.030405,
+          "col1_sd_beta_hat": 0.023135,
+          "col1_mean_or_hat": 1.00334,
+          "col1_sd_or_hat": 0.00254,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 9e-07,
+          "col2_oof_delta_ll_per_event_sd": 1.08e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.0003,
+          "col2_extra_expected_hits_per_1000_sd": 0.00052,
+          "col3_observed_margin_mean": -0.0011441,
+          "col3_lb_percentile_mean": -0.0013798,
+          "col3_lb_studentized_mean": -0.0015034,
+          "col3_strongest_rival_period_median_bp": 9.474,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.8
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0007466,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001442,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0007458,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001439,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_wrong_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 9.5 bp (gap) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 9.4737,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 7,
+            "n_reps": 100,
+            "rate": 0.07,
+            "wilson_ci95": [
+              0.03432,
+              0.1375
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 1.0453,
+          "col1_mean_beta_hat": -0.021738,
+          "col1_sd_beta_hat": 0.022349,
+          "col1_mean_or_hat": 0.99757,
+          "col1_sd_or_hat": 0.0025,
+          "col1_sign_recovery_rate_given_pass": 0.0,
+          "col2_oof_delta_ll_per_event_mean": -1.7e-06,
+          "col2_oof_delta_ll_per_event_sd": 8.6e-06,
+          "col2_extra_expected_hits_per_1000_mean": 0.00026,
+          "col2_extra_expected_hits_per_1000_sd": 0.00045,
+          "col3_observed_margin_mean": -0.0009996,
+          "col3_lb_percentile_mean": -0.0012222,
+          "col3_lb_studentized_mean": -0.0013372,
+          "col3_strongest_rival_period_median_bp": 9.474,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.2
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_wrong_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 9.5 bp (gap) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 9.4737,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 10,
+            "n_reps": 100,
+            "rate": 0.1,
+            "wilson_ci95": [
+              0.05523,
+              0.17437
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 0.9778,
+          "col1_mean_beta_hat": 0.033249,
+          "col1_sd_beta_hat": 0.032712,
+          "col1_mean_or_hat": 1.00365,
+          "col1_sd_or_hat": 0.00359,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": -2.1e-06,
+          "col2_oof_delta_ll_per_event_sd": 1.63e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00055,
+          "col2_extra_expected_hits_per_1000_sd": 0.00102,
+          "col3_observed_margin_mean": -0.0011534,
+          "col3_lb_percentile_mean": -0.0014938,
+          "col3_lb_studentized_mean": -0.0016684,
+          "col3_strongest_rival_period_median_bp": 9.474,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.79
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0005107,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0002121,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0005128,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0002129,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_wrong_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 9.5 bp (gap) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 9.4737,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 6,
+            "n_reps": 100,
+            "rate": 0.06,
+            "wilson_ci95": [
+              0.02779,
+              0.12477
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 0.7275,
+          "col1_mean_beta_hat": -0.018873,
+          "col1_sd_beta_hat": 0.032985,
+          "col1_mean_or_hat": 0.9979,
+          "col1_sd_or_hat": 0.00368,
+          "col1_sign_recovery_rate_given_pass": 0.0,
+          "col2_oof_delta_ll_per_event_mean": -5.5e-06,
+          "col2_oof_delta_ll_per_event_sd": 1.52e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00035,
+          "col2_extra_expected_hits_per_1000_sd": 0.00078,
+          "col3_observed_margin_mean": -0.0010067,
+          "col3_lb_percentile_mean": -0.0013249,
+          "col3_lb_studentized_mean": -0.0014931,
+          "col3_strongest_rival_period_median_bp": 9.474,
+          "col3_verdict_counts": {
+            "no_target_gain": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 8.16
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_wrong_11p0_OR1p05": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_wrong_11p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 11.0 bp (gap) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 11.0317,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 88,
+            "n_reps": 100,
+            "rate": 0.88,
+            "wilson_ci95": [
+              0.80188,
+              0.93001
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 6.1011,
+          "col1_mean_beta_hat": 0.145419,
+          "col1_sd_beta_hat": 0.022374,
+          "col1_mean_or_hat": 1.01606,
+          "col1_sd_or_hat": 0.00249,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001159,
+          "col2_oof_delta_ll_per_event_sd": 3.75e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00445,
+          "col2_extra_expected_hits_per_1000_sd": 0.0019,
+          "col3_observed_margin_mean": -0.0010511,
+          "col3_lb_percentile_mean": -0.0012759,
+          "col3_lb_studentized_mean": -0.0013681,
+          "col3_strongest_rival_period_median_bp": 11.032,
+          "col3_verdict_counts": {
+            "no_target_gain": 12,
+            "period_unresolved": 88
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 12.91
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0007709,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001375,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.000655,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001325,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_wrong_11p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 11.0 bp (gap) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 11.0317,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 99,
+            "n_reps": 100,
+            "rate": 0.99,
+            "wilson_ci95": [
+              0.94551,
+              0.99823
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 43,
+            "n_reps": 100,
+            "rate": 0.43,
+            "wilson_ci95": [
+              0.33733,
+              0.52785
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 4.6634,
+          "col1_mean_beta_hat": 0.108289,
+          "col1_sd_beta_hat": 0.02186,
+          "col1_mean_or_hat": 1.01221,
+          "col1_sd_or_hat": 0.00248,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 6.53e-05,
+          "col2_oof_delta_ll_per_event_sd": 2.86e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00268,
+          "col2_extra_expected_hits_per_1000_sd": 0.00144,
+          "col3_observed_margin_mean": -0.0010327,
+          "col3_lb_percentile_mean": -0.0012581,
+          "col3_lb_studentized_mean": -0.0013586,
+          "col3_strongest_rival_period_median_bp": 11.032,
+          "col3_verdict_counts": {
+            "no_target_gain": 57,
+            "period_unresolved": 43
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 12.01
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_wrong_11p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 11.0 bp (gap) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 11.0317,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 96,
+            "n_reps": 100,
+            "rate": 0.96,
+            "wilson_ci95": [
+              0.90163,
+              0.98434
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 39,
+            "n_reps": 100,
+            "rate": 0.39,
+            "wilson_ci95": [
+              0.30017,
+              0.48797
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 4.5427,
+          "col1_mean_beta_hat": 0.148301,
+          "col1_sd_beta_hat": 0.037362,
+          "col1_mean_or_hat": 1.01637,
+          "col1_sd_or_hat": 0.00415,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001191,
+          "col2_oof_delta_ll_per_event_sd": 5.88e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00559,
+          "col2_extra_expected_hits_per_1000_sd": 0.00339,
+          "col3_observed_margin_mean": -0.0010508,
+          "col3_lb_percentile_mean": -0.0013763,
+          "col3_lb_studentized_mean": -0.0015035,
+          "col3_strongest_rival_period_median_bp": 11.032,
+          "col3_verdict_counts": {
+            "no_target_gain": 61,
+            "period_unresolved": 39
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 12.05
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0005195,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0002017,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0004004,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001818,
+          "frac_reps_m2_beats_m3": 0.03,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_wrong_11p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 11.0 bp (gap) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 11.0317,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 81,
+            "n_reps": 100,
+            "rate": 0.81,
+            "wilson_ci95": [
+              0.72221,
+              0.87485
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 9,
+            "n_reps": 100,
+            "rate": 0.09,
+            "wilson_ci95": [
+              0.04807,
+              0.16226
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 3.5765,
+          "col1_mean_beta_hat": 0.11197,
+          "col1_sd_beta_hat": 0.036359,
+          "col1_mean_or_hat": 1.01262,
+          "col1_sd_or_hat": 0.00412,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 6.77e-05,
+          "col2_oof_delta_ll_per_event_sd": 4.54e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00377,
+          "col2_extra_expected_hits_per_1000_sd": 0.00274,
+          "col3_observed_margin_mean": -0.0010362,
+          "col3_lb_percentile_mean": -0.0013618,
+          "col3_lb_studentized_mean": -0.0015115,
+          "col3_strongest_rival_period_median_bp": 11.032,
+          "col3_verdict_counts": {
+            "no_target_gain": 91,
+            "period_unresolved": 9
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 11.37
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_wrong_12p0_OR1p05": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_wrong_12p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 12.0 bp (sideband) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 12.0194,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 99,
+            "n_reps": 100,
+            "rate": 0.99,
+            "wilson_ci95": [
+              0.94551,
+              0.99823
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 51,
+            "n_reps": 100,
+            "rate": 0.51,
+            "wilson_ci95": [
+              0.41348,
+              0.60578
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 5.0343,
+          "col1_mean_beta_hat": -0.116,
+          "col1_sd_beta_hat": 0.024102,
+          "col1_mean_or_hat": 0.98737,
+          "col1_sd_or_hat": 0.00261,
+          "col1_sign_recovery_rate_given_pass": 0.0,
+          "col2_oof_delta_ll_per_event_mean": 7.28e-05,
+          "col2_oof_delta_ll_per_event_sd": 3.14e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00324,
+          "col2_extra_expected_hits_per_1000_sd": 0.00172,
+          "col3_observed_margin_mean": -0.0010706,
+          "col3_lb_percentile_mean": -0.0012974,
+          "col3_lb_studentized_mean": -0.0013958,
+          "col3_strongest_rival_period_median_bp": 12.019,
+          "col3_verdict_counts": {
+            "no_target_gain": 49,
+            "period_unresolved": 51
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 12.46
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0007425,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001417,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0006698,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001361,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_wrong_12p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 12.0 bp (sideband) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 12.0194,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 92,
+            "n_reps": 100,
+            "rate": 0.92,
+            "wilson_ci95": [
+              0.85002,
+              0.95891
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 6.0636,
+          "col1_mean_beta_hat": -0.142086,
+          "col1_sd_beta_hat": 0.024011,
+          "col1_mean_or_hat": 0.98421,
+          "col1_sd_or_hat": 0.00265,
+          "col1_sign_recovery_rate_given_pass": 0.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001167,
+          "col2_oof_delta_ll_per_event_sd": 4.07e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00474,
+          "col2_extra_expected_hits_per_1000_sd": 0.00213,
+          "col3_observed_margin_mean": -0.000998,
+          "col3_lb_percentile_mean": -0.0012213,
+          "col3_lb_studentized_mean": -0.0013089,
+          "col3_strongest_rival_period_median_bp": 12.019,
+          "col3_verdict_counts": {
+            "no_target_gain": 8,
+            "period_unresolved": 92
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 13.14
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_wrong_12p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 12.0 bp (sideband) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 12.0194,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 83,
+            "n_reps": 100,
+            "rate": 0.83,
+            "wilson_ci95": [
+              0.74452,
+              0.89106
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 12,
+            "n_reps": 100,
+            "rate": 0.12,
+            "wilson_ci95": [
+              0.06999,
+              0.19812
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 3.3705,
+          "col1_mean_beta_hat": -0.112568,
+          "col1_sd_beta_hat": 0.03271,
+          "col1_mean_or_hat": 0.98776,
+          "col1_sd_or_hat": 0.00354,
+          "col1_sign_recovery_rate_given_pass": 0.0,
+          "col2_oof_delta_ll_per_event_mean": 6.33e-05,
+          "col2_oof_delta_ll_per_event_sd": 4.6e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.0029,
+          "col2_extra_expected_hits_per_1000_sd": 0.0022,
+          "col3_observed_margin_mean": -0.0010608,
+          "col3_lb_percentile_mean": -0.0013947,
+          "col3_lb_studentized_mean": -0.0015359,
+          "col3_strongest_rival_period_median_bp": 12.019,
+          "col3_verdict_counts": {
+            "no_target_gain": 88,
+            "period_unresolved": 12
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 11.06
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0004792,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0002264,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0004159,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0002238,
+          "frac_reps_m2_beats_m3": 0.02,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_wrong_12p0_OR1p05",
+        "group": "C_misclass",
+        "label": "Wrong 12.0 bp (sideband) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 12.0194,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 97,
+            "n_reps": 100,
+            "rate": 0.97,
+            "wilson_ci95": [
+              0.91548,
+              0.98975
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 32,
+            "n_reps": 100,
+            "rate": 0.32,
+            "wilson_ci95": [
+              0.23669,
+              0.41663
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 4.2827,
+          "col1_mean_beta_hat": -0.138659,
+          "col1_sd_beta_hat": 0.032158,
+          "col1_mean_or_hat": 0.98461,
+          "col1_sd_or_hat": 0.00354,
+          "col1_sign_recovery_rate_given_pass": 0.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0001057,
+          "col2_oof_delta_ll_per_event_sd": 5.6e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.0043,
+          "col2_extra_expected_hits_per_1000_sd": 0.00273,
+          "col3_observed_margin_mean": -0.000994,
+          "col3_lb_percentile_mean": -0.0013072,
+          "col3_lb_studentized_mean": -0.0014438,
+          "col3_strongest_rival_period_median_bp": 12.019,
+          "col3_verdict_counts": {
+            "no_target_gain": 68,
+            "period_unresolved": 32
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 11.53
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_jitter_pm2_10p3_OR1p05": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p05",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 10.2166,
+          "col1_mean_beta_hat": 0.249312,
+          "col1_sd_beta_hat": 0.025524,
+          "col1_mean_or_hat": 1.0277,
+          "col1_sd_or_hat": 0.00287,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0003504,
+          "col2_oof_delta_ll_per_event_sd": 7.38e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00743,
+          "col2_extra_expected_hits_per_1000_sd": 0.0019,
+          "col3_observed_margin_mean": -0.0001984,
+          "col3_lb_percentile_mean": -0.0004328,
+          "col3_lb_studentized_mean": -0.0005245,
+          "col3_strongest_rival_period_median_bp": 3.0,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.16
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0333885,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0006875,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0330381,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0006699,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "10.0": 439,
+            "50.0": 61
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p05",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 12.5294,
+          "col1_mean_beta_hat": 0.301127,
+          "col1_sd_beta_hat": 0.024835,
+          "col1_mean_or_hat": 1.03431,
+          "col1_sd_or_hat": 0.00288,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0005374,
+          "col2_oof_delta_ll_per_event_sd": 9.08e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00906,
+          "col2_extra_expected_hits_per_1000_sd": 0.00222,
+          "col3_observed_margin_mean": -0.0004251,
+          "col3_lb_percentile_mean": -0.0007223,
+          "col3_lb_studentized_mean": -0.0008115,
+          "col3_strongest_rival_period_median_bp": 3.0,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.77
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p05",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 95,
+            "n_reps": 100,
+            "rate": 0.95,
+            "wilson_ci95": [
+              0.88825,
+              0.97846
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 7.0276,
+          "col1_mean_beta_hat": 0.237525,
+          "col1_sd_beta_hat": 0.033667,
+          "col1_mean_or_hat": 1.02635,
+          "col1_sd_or_hat": 0.00378,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0003165,
+          "col2_oof_delta_ll_per_event_sd": 9.26e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00717,
+          "col2_extra_expected_hits_per_1000_sd": 0.00271,
+          "col3_observed_margin_mean": -0.0002265,
+          "col3_lb_percentile_mean": -0.0005313,
+          "col3_lb_studentized_mean": -0.0006551,
+          "col3_strongest_rival_period_median_bp": 3.0,
+          "col3_verdict_counts": {
+            "no_target_gain": 5,
+            "period_unresolved": 95
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 13.53
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0333391,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0009468,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0330226,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0009336,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "10.0": 498,
+            "50.0": 2
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p05",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 8.7732,
+          "col1_mean_beta_hat": 0.292215,
+          "col1_sd_beta_hat": 0.033089,
+          "col1_mean_or_hat": 1.03325,
+          "col1_sd_or_hat": 0.00383,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0005055,
+          "col2_oof_delta_ll_per_event_sd": 0.0001161,
+          "col2_extra_expected_hits_per_1000_mean": 0.00905,
+          "col2_extra_expected_hits_per_1000_sd": 0.00311,
+          "col3_observed_margin_mean": -0.0004202,
+          "col3_lb_percentile_mean": -0.0008065,
+          "col3_lb_studentized_mean": -0.0009318,
+          "col3_strongest_rival_period_median_bp": 3.0,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 14.63
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_jitter_pm2_10p3_OR1p08": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p08",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.08",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 60,
+            "n_reps": 100,
+            "rate": 0.6,
+            "wilson_ci95": [
+              0.502,
+              0.6906
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 24,
+            "n_reps": 100,
+            "rate": 0.24,
+            "wilson_ci95": [
+              0.16691,
+              0.33232
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 17.2341,
+          "col1_mean_beta_hat": 0.420123,
+          "col1_sd_beta_hat": 0.02247,
+          "col1_mean_or_hat": 1.04711,
+          "col1_sd_or_hat": 0.00258,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0010019,
+          "col2_oof_delta_ll_per_event_sd": 0.0001076,
+          "col2_extra_expected_hits_per_1000_mean": 0.01959,
+          "col2_extra_expected_hits_per_1000_sd": 0.00296,
+          "col3_observed_margin_mean": 0.0002681,
+          "col3_lb_percentile_mean": 8.46e-05,
+          "col3_lb_studentized_mean": 1.4e-05,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 40,
+            "specific": 60
+          },
+          "col4_coding_comb_pass_given_col3": 0.4,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.48
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0336203,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0007348,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0326184,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0007181,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "10.0": 442,
+            "50.0": 58
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p08",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.08",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 15,
+            "n_reps": 100,
+            "rate": 0.15,
+            "wilson_ci95": [
+              0.09306,
+              0.23284
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 19.1694,
+          "col1_mean_beta_hat": 0.455515,
+          "col1_sd_beta_hat": 0.021457,
+          "col1_mean_or_hat": 1.05235,
+          "col1_sd_or_hat": 0.00253,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0012338,
+          "col2_oof_delta_ll_per_event_sd": 0.0001166,
+          "col2_extra_expected_hits_per_1000_mean": 0.02109,
+          "col2_extra_expected_hits_per_1000_sd": 0.00308,
+          "col3_observed_margin_mean": 0.0002546,
+          "col3_lb_percentile_mean": -8.41e-05,
+          "col3_lb_studentized_mean": -0.0001864,
+          "col3_strongest_rival_period_median_bp": 3.0,
+          "col3_verdict_counts": {
+            "period_unresolved": 85,
+            "specific": 15
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.71
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p08",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.08",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 14,
+            "n_reps": 100,
+            "rate": 0.14,
+            "wilson_ci95": [
+              0.08526,
+              0.22137
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 14,
+            "n_reps": 100,
+            "rate": 0.14,
+            "wilson_ci95": [
+              0.08526,
+              0.22137
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 12.0986,
+          "col1_mean_beta_hat": 0.414486,
+          "col1_sd_beta_hat": 0.031138,
+          "col1_mean_or_hat": 1.04642,
+          "col1_sd_or_hat": 0.00357,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0009756,
+          "col2_oof_delta_ll_per_event_sd": 0.0001493,
+          "col2_extra_expected_hits_per_1000_mean": 0.01929,
+          "col2_extra_expected_hits_per_1000_sd": 0.00403,
+          "col3_observed_margin_mean": 0.000244,
+          "col3_lb_percentile_mean": -6.41e-05,
+          "col3_lb_studentized_mean": -0.0001759,
+          "col3_strongest_rival_period_median_bp": 10.67,
+          "col3_verdict_counts": {
+            "period_unresolved": 86,
+            "specific": 14
+          },
+          "col4_coding_comb_pass_given_col3": 1.0,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.73
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0336456,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0010927,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.03267,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0011015,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "10.0": 499,
+            "50.0": 1
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_jitter_pm2_10p3_OR1p08",
+        "group": "C_misclass",
+        "label": "10.3 bp + \u00b12 bp jitter OR=1.08",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 9,
+            "n_reps": 100,
+            "rate": 0.09,
+            "wilson_ci95": [
+              0.04807,
+              0.16226
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 2,
+            "n_reps": 100,
+            "rate": 0.02,
+            "wilson_ci95": [
+              0.0055,
+              0.07001
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 13.359,
+          "col1_mean_beta_hat": 0.450455,
+          "col1_sd_beta_hat": 0.031114,
+          "col1_mean_or_hat": 1.05171,
+          "col1_sd_or_hat": 0.00367,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.001209,
+          "col2_oof_delta_ll_per_event_sd": 0.0001702,
+          "col2_extra_expected_hits_per_1000_mean": 0.02105,
+          "col2_extra_expected_hits_per_1000_sd": 0.00475,
+          "col3_observed_margin_mean": 0.0002024,
+          "col3_lb_percentile_mean": -0.0002465,
+          "col3_lb_studentized_mean": -0.0003867,
+          "col3_strongest_rival_period_median_bp": 3.0,
+          "col3_verdict_counts": {
+            "period_unresolved": 91,
+            "specific": 9
+          },
+          "col4_coding_comb_pass_given_col3": 0.22222,
+          "col4_lopo_pass_given_col3": 1.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.06
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_mix50_10p3_9p5_OR1p05": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 9.876,
+          "col1_mean_beta_hat": 0.237319,
+          "col1_sd_beta_hat": 0.023122,
+          "col1_mean_or_hat": 1.02635,
+          "col1_sd_or_hat": 0.0026,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0003164,
+          "col2_oof_delta_ll_per_event_sd": 6.3e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.01218,
+          "col2_extra_expected_hits_per_1000_sd": 0.00352,
+          "col3_observed_margin_mean": -0.0001916,
+          "col3_lb_percentile_mean": -0.0003249,
+          "col3_lb_studentized_mean": -0.000369,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.06
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0002283,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001038,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 8.81e-05,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 8.63e-05,
+          "frac_reps_m2_beats_m3": 0.82,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.05",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 8.1553,
+          "col1_mean_beta_hat": 0.193684,
+          "col1_sd_beta_hat": 0.022617,
+          "col1_mean_or_hat": 1.02193,
+          "col1_sd_or_hat": 0.00259,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0002191,
+          "col2_oof_delta_ll_per_event_sd": 5.37e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.0086,
+          "col2_extra_expected_hits_per_1000_sd": 0.00293,
+          "col3_observed_margin_mean": -0.0001661,
+          "col3_lb_percentile_mean": -0.0002873,
+          "col3_lb_studentized_mean": -0.0003309,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 14.47
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 98,
+            "n_reps": 100,
+            "rate": 0.98,
+            "wilson_ci95": [
+              0.92999,
+              0.9945
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 7.0691,
+          "col1_mean_beta_hat": 0.238238,
+          "col1_sd_beta_hat": 0.033613,
+          "col1_mean_or_hat": 1.02643,
+          "col1_sd_or_hat": 0.00378,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0003161,
+          "col2_oof_delta_ll_per_event_sd": 9.29e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.01263,
+          "col2_extra_expected_hits_per_1000_sd": 0.00481,
+          "col3_observed_margin_mean": -0.0001981,
+          "col3_lb_percentile_mean": -0.0003945,
+          "col3_lb_studentized_mean": -0.0004583,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "no_target_gain": 2,
+            "period_unresolved": 98
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 13.72
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 4.74e-05,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001566,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": 0.0002687,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001411,
+          "frac_reps_m2_beats_m3": 0.96,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p05",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.05",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.05,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 85,
+            "n_reps": 100,
+            "rate": 0.85,
+            "wilson_ci95": [
+              0.76716,
+              0.90694
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 5.9043,
+          "col1_mean_beta_hat": 0.196629,
+          "col1_sd_beta_hat": 0.033417,
+          "col1_mean_or_hat": 1.02226,
+          "col1_sd_or_hat": 0.00382,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0002221,
+          "col2_oof_delta_ll_per_event_sd": 7.96e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.00945,
+          "col2_extra_expected_hits_per_1000_sd": 0.00423,
+          "col3_observed_margin_mean": -0.0001743,
+          "col3_lb_percentile_mean": -0.0003526,
+          "col3_lb_studentized_mean": -0.0004187,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "no_target_gain": 15,
+            "period_unresolved": 85
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 13.1
+        },
+        "model2_vs_model3": null
+      }
+    },
+    "C_mix50_10p3_9p5_OR1p08": {
+      "bound_B_primary_pm7": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p08",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.08",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 7,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 15.4848,
+          "col1_mean_beta_hat": 0.373764,
+          "col1_sd_beta_hat": 0.027822,
+          "col1_mean_or_hat": 1.04181,
+          "col1_sd_or_hat": 0.00318,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.000793,
+          "col2_oof_delta_ll_per_event_sd": 0.000119,
+          "col2_extra_expected_hits_per_1000_mean": 0.03004,
+          "col2_extra_expected_hits_per_1000_sd": 0.0056,
+          "col3_observed_margin_mean": -0.0004617,
+          "col3_lb_percentile_mean": -0.0006684,
+          "col3_lb_studentized_mean": -0.0007284,
+          "col3_strongest_rival_period_median_bp": 9.863,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 16.41
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0010909,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.0001426,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -0.0002979,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 8.98e-05,
+          "frac_reps_m2_beats_m3": 0.0,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "bound_B_primary_pm10": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p08",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.08",
+        "regime": "bound_B_primary",
+        "mask_radius_bp": 10,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 153424,
+        "n_blocks_active": 6840,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 12.9884,
+          "col1_mean_beta_hat": 0.305313,
+          "col1_sd_beta_hat": 0.026506,
+          "col1_mean_or_hat": 1.03479,
+          "col1_sd_or_hat": 0.00307,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.000553,
+          "col2_oof_delta_ll_per_event_sd": 9.68e-05,
+          "col2_extra_expected_hits_per_1000_mean": 0.0212,
+          "col2_extra_expected_hits_per_1000_sd": 0.00474,
+          "col3_observed_margin_mean": -0.0003981,
+          "col3_lb_percentile_mean": -0.0005822,
+          "col3_lb_studentized_mean": -0.0006508,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.93
+        },
+        "model2_vs_model3": null
+      },
+      "singleton_1p1t_pm7": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p08",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.08",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 7,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 11.047,
+          "col1_mean_beta_hat": 0.376482,
+          "col1_sd_beta_hat": 0.032628,
+          "col1_mean_or_hat": 1.04208,
+          "col1_sd_or_hat": 0.00372,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0008068,
+          "col2_oof_delta_ll_per_event_sd": 0.0001403,
+          "col2_extra_expected_hits_per_1000_mean": 0.03254,
+          "col2_extra_expected_hits_per_1000_sd": 0.00825,
+          "col3_observed_margin_mean": -0.0004419,
+          "col3_lb_percentile_mean": -0.0007323,
+          "col3_lb_studentized_mean": -0.0008263,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 15.21
+        },
+        "model2_vs_model3": {
+          "n_pos_cols": 132,
+          "l2_pos_grid": [
+            10.0,
+            50.0,
+            250.0,
+            1000.0,
+            5000.0,
+            25000.0
+          ],
+          "oof_delta_ll_m3_vs_m1_per_event_mean": 0.0008069,
+          "oof_delta_ll_m3_vs_m1_per_event_sd": 0.000209,
+          "oof_delta_ll_m2_vs_m3_per_event_mean": -1e-07,
+          "oof_delta_ll_m2_vs_m3_per_event_sd": 0.0001679,
+          "frac_reps_m2_beats_m3": 0.47,
+          "selected_l2_counts_across_folds": {
+            "25000.0": 500
+          }
+        }
+      },
+      "singleton_1p1t_pm10": {
+        "scenario_id": "C_mix50_10p3_9p5_OR1p08",
+        "group": "C_misclass",
+        "label": "50/50 mix (10.3+9.5 bp) OR=1.08",
+        "regime": "singleton_1p1t",
+        "mask_radius_bp": 10,
+        "or_injected": 1.08,
+        "period_bp": 10.3,
+        "n_events": 75742,
+        "n_blocks_active": 6721,
+        "waterfall": {
+          "col1_fixed_score": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col2_pos_oof_gain": {
+            "pass_count": 100,
+            "n_reps": 100,
+            "rate": 1.0,
+            "wilson_ci95": [
+              0.96301,
+              1.0
+            ]
+          },
+          "col3_beats_rivals": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          },
+          "col4_all_gates": {
+            "pass_count": 0,
+            "n_reps": 100,
+            "rate": 0.0,
+            "wilson_ci95": [
+              0.0,
+              0.03699
+            ]
+          }
+        },
+        "step_diagnostics": {
+          "col1_median_abs_z_block": 9.2889,
+          "col1_mean_beta_hat": 0.30842,
+          "col1_sd_beta_hat": 0.032429,
+          "col1_mean_or_hat": 1.03513,
+          "col1_sd_or_hat": 0.00376,
+          "col1_sign_recovery_rate_given_pass": 1.0,
+          "col2_oof_delta_ll_per_event_mean": 0.0005653,
+          "col2_oof_delta_ll_per_event_sd": 0.0001201,
+          "col2_extra_expected_hits_per_1000_mean": 0.02347,
+          "col2_extra_expected_hits_per_1000_sd": 0.00721,
+          "col3_observed_margin_mean": -0.0003793,
+          "col3_lb_percentile_mean": -0.0006397,
+          "col3_lb_studentized_mean": -0.0007336,
+          "col3_strongest_rival_period_median_bp": 9.908,
+          "col3_verdict_counts": {
+            "period_unresolved": 100
+          },
+          "col4_coding_comb_pass_given_col3": 0.0,
+          "col4_lopo_pass_given_col3": 0.0,
+          "col4_lopo_mean_positive_plants_of_17": 14.55
+        },
+        "model2_vs_model3": null
+      }
+    }
+  },
+  "choice_lab_candidate_level_benchmark": {
+    "n_sets": 60,
+    "n_events": 66,
+    "n_candidates": 27568,
+    "n_plants": 17,
+    "n_100kb_blocks": 60,
+    "within_set_sd_f0_pm7": 0.108863,
+    "by_or": {
+      "OR_1.00": {
+        "or_injected": 1.0,
+        "score_stat": 1.2656,
+        "lrt_stat": 1.2705,
+        "wald_stat": 1.2632,
+        "p_score": 0.260598,
+        "p_lrt": 0.259671,
+        "score_vs_lrt_decision_agrees": true,
+        "cumulant_vs_exact_delta_ll_exact": 0.63526,
+        "cumulant_vs_exact_delta_ll_quad": 0.63279,
+        "cumulant_vs_exact_rel_err": 0.002467,
+        "full_fit_or_per_within_set_sd": 1.15272,
+        "oof_delta_ll_per_event_m2_vs_m1": -0.009462,
+        "oof_delta_ll_per_event_m3_vs_m1": -0.000563,
+        "oof_delta_ll_per_event_m2_vs_m3": -0.008899,
+        "extra_expected_hits_per_1000_m2_vs_m1": 0.11805,
+        "extra_topk_hits_per_1000_m2_vs_m1": -15.15152,
+        "extra_expected_hits_per_1000_m2_vs_m3": -0.0613,
+        "two_way_raw_min_eigenvalue": 0.0004945682602116434,
+        "two_way_has_negative_eigenvalues": false,
+        "two_way_panel_restricted_warning": "panel_restricted mode active with G=17 (< 20) groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.",
+        "lopo_fraction_plants_positive": 0.6471,
+        "lopo_pooled_delta_ll_per_event": -0.005846,
+        "selected_l2_pos_per_fold": [
+          1000.0,
+          1000.0,
+          1000.0
+        ]
+      },
+      "OR_1.05": {
+        "or_injected": 1.05,
+        "score_stat": 0.9374,
+        "lrt_stat": 0.9386,
+        "wald_stat": 0.936,
+        "p_score": 0.332949,
+        "p_lrt": 0.332633,
+        "score_vs_lrt_decision_agrees": true,
+        "cumulant_vs_exact_delta_ll_exact": 0.46931,
+        "cumulant_vs_exact_delta_ll_quad": 0.4687,
+        "cumulant_vs_exact_rel_err": 0.000612,
+        "full_fit_or_per_within_set_sd": 1.12477,
+        "oof_delta_ll_per_event_m2_vs_m1": -0.069078,
+        "oof_delta_ll_per_event_m3_vs_m1": -0.021848,
+        "oof_delta_ll_per_event_m2_vs_m3": -0.04723,
+        "extra_expected_hits_per_1000_m2_vs_m1": -0.68651,
+        "extra_topk_hits_per_1000_m2_vs_m1": 0.0,
+        "extra_expected_hits_per_1000_m2_vs_m3": -0.21468,
+        "two_way_raw_min_eigenvalue": 0.00031708749899951876,
+        "two_way_has_negative_eigenvalues": false,
+        "two_way_panel_restricted_warning": "panel_restricted mode active with G=17 (< 20) groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.",
+        "lopo_fraction_plants_positive": 0.4706,
+        "lopo_pooled_delta_ll_per_event": -0.0083,
+        "selected_l2_pos_per_fold": [
+          1000.0,
+          1000.0,
+          1000.0
+        ]
+      },
+      "OR_1.08": {
+        "or_injected": 1.08,
+        "score_stat": 2.5662,
+        "lrt_stat": 2.5845,
+        "wald_stat": 2.5551,
+        "p_score": 0.109169,
+        "p_lrt": 0.107914,
+        "score_vs_lrt_decision_agrees": true,
+        "cumulant_vs_exact_delta_ll_exact": 1.29225,
+        "cumulant_vs_exact_delta_ll_quad": 1.2831,
+        "cumulant_vs_exact_rel_err": 0.007081,
+        "full_fit_or_per_within_set_sd": 1.22516,
+        "oof_delta_ll_per_event_m2_vs_m1": 0.003595,
+        "oof_delta_ll_per_event_m3_vs_m1": -0.004045,
+        "oof_delta_ll_per_event_m2_vs_m3": 0.00764,
+        "extra_expected_hits_per_1000_m2_vs_m1": -0.32708,
+        "extra_topk_hits_per_1000_m2_vs_m1": -15.15152,
+        "extra_expected_hits_per_1000_m2_vs_m3": 0.26627,
+        "two_way_raw_min_eigenvalue": 0.0007873017095329333,
+        "two_way_has_negative_eigenvalues": false,
+        "two_way_panel_restricted_warning": "panel_restricted mode active with G=17 (< 20) groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.",
+        "lopo_fraction_plants_positive": 0.5882,
+        "lopo_pooled_delta_ll_per_event": 0.002831,
+        "selected_l2_pos_per_fold": [
+          1000.0,
+          1000.0,
+          1000.0
+        ]
+      }
+    },
+    "elapsed_sec": 82.93
+  },
+  "paired_3stage_ascertainment": {
+    "n_tiles_sub": 1500,
+    "n_asc_reps": 25,
+    "within_set_sd_f0_pm7": 0.108682,
+    "choice_lab_solver_parity_max_err": 6.647460359943125e-15,
+    "elapsed_sec": 227.23,
+    "arms": {
+      "arm_A_null_OR1p00": {
+        "label": "Null (OR=1.00, realistic two-border recovery)",
+        "or_true": 1.0,
+        "beta_std_true": 0.0,
+        "border_phase_tilt": 0.0,
+        "n_asc_reps": 25,
+        "singleton_vs_bound_B_global_retention": 0.6501,
+        "singleton_vs_bound_B_hotspot_retention": 0.5585,
+        "paired_stage3b_minus_stage3a_slope_std_mean": -0.000105,
+        "paired_stage3b_minus_stage3a_slope_std_ci95": [
+          -0.004109,
+          0.003899
+        ],
+        "stages": {
+          "stage1_pre_recovery": {
+            "mean_events": 21794.2,
+            "retention_vs_stage1": 1.0,
+            "mean_beta_std_hat": -0.001567,
+            "sd_beta_std_hat": 0.006558,
+            "paired_slope_bias_std_mean": -0.001567,
+            "paired_slope_bias_std_ci95": [
+              -0.004138,
+              0.001004
+            ],
+            "paired_shift_vs_stage1_mean": 0.0,
+            "paired_shift_vs_stage1_ci95": [
+              0.0,
+              0.0
+            ],
+            "mean_or_hat": 0.99845,
+            "mean_or_distortion": -0.00155,
+            "power_alpha_0p025": 0.0,
+            "power_wilson_ci95": [
+              0.0,
+              0.13319
+            ]
+          },
+          "stage2_post_border": {
+            "mean_events": 5206.4,
+            "retention_vs_stage1": 0.2389,
+            "mean_beta_std_hat": -0.003459,
+            "sd_beta_std_hat": 0.015411,
+            "paired_slope_bias_std_mean": -0.003459,
+            "paired_slope_bias_std_ci95": [
+              -0.0095,
+              0.002582
+            ],
+            "paired_shift_vs_stage1_mean": -0.001892,
+            "paired_shift_vs_stage1_ci95": [
+              -0.007201,
+              0.003417
+            ],
+            "mean_or_hat": 0.99666,
+            "mean_or_distortion": -0.00334,
+            "power_alpha_0p025": 0.04,
+            "power_wilson_ci95": [
+              0.0071,
+              0.19544
+            ]
+          },
+          "stage3a_bound_B": {
+            "mean_events": 4801.3,
+            "retention_vs_stage1": 0.2203,
+            "mean_beta_std_hat": -0.006074,
+            "sd_beta_std_hat": 0.015868,
+            "paired_slope_bias_std_mean": -0.006074,
+            "paired_slope_bias_std_ci95": [
+              -0.012295,
+              0.000146
+            ],
+            "paired_shift_vs_stage1_mean": -0.004507,
+            "paired_shift_vs_stage1_ci95": [
+              -0.009901,
+              0.000886
+            ],
+            "mean_or_hat": 0.99406,
+            "mean_or_distortion": -0.00594,
+            "power_alpha_0p025": 0.04,
+            "power_wilson_ci95": [
+              0.0071,
+              0.19544
+            ]
+          },
+          "stage3b_singleton_1p1t": {
+            "mean_events": 3121.1,
+            "retention_vs_stage1": 0.1432,
+            "mean_beta_std_hat": -0.00618,
+            "sd_beta_std_hat": 0.016675,
+            "paired_slope_bias_std_mean": -0.00618,
+            "paired_slope_bias_std_ci95": [
+              -0.012716,
+              0.000357
+            ],
+            "paired_shift_vs_stage1_mean": -0.004613,
+            "paired_shift_vs_stage1_ci95": [
+              -0.010912,
+              0.001687
+            ],
+            "mean_or_hat": 0.99397,
+            "mean_or_distortion": -0.00603,
+            "power_alpha_0p025": 0.0,
+            "power_wilson_ci95": [
+              0.0,
+              0.13319
+            ]
+          }
+        }
+      },
+      "arm_B_target_OR1p05": {
+        "label": "Target 10.3 bp (OR=1.05, realistic two-border recovery)",
+        "or_true": 1.05,
+        "beta_std_true": 0.04879,
+        "border_phase_tilt": 0.0,
+        "n_asc_reps": 25,
+        "singleton_vs_bound_B_global_retention": 0.649,
+        "singleton_vs_bound_B_hotspot_retention": 0.5582,
+        "paired_stage3b_minus_stage3a_slope_std_mean": -0.012405,
+        "paired_stage3b_minus_stage3a_slope_std_ci95": [
+          -0.017811,
+          -0.006998
+        ],
+        "stages": {
+          "stage1_pre_recovery": {
+            "mean_events": 21800.9,
+            "retention_vs_stage1": 1.0,
+            "mean_beta_std_hat": 0.047223,
+            "sd_beta_std_hat": 0.007186,
+            "paired_slope_bias_std_mean": -0.001567,
+            "paired_slope_bias_std_ci95": [
+              -0.004384,
+              0.00125
+            ],
+            "paired_shift_vs_stage1_mean": 0.0,
+            "paired_shift_vs_stage1_ci95": [
+              0.0,
+              0.0
+            ],
+            "mean_or_hat": 1.04838,
+            "mean_or_distortion": -0.00162,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          },
+          "stage2_post_border": {
+            "mean_events": 5220.9,
+            "retention_vs_stage1": 0.2395,
+            "mean_beta_std_hat": 0.045627,
+            "sd_beta_std_hat": 0.014425,
+            "paired_slope_bias_std_mean": -0.003163,
+            "paired_slope_bias_std_ci95": [
+              -0.008817,
+              0.002492
+            ],
+            "paired_shift_vs_stage1_mean": -0.001596,
+            "paired_shift_vs_stage1_ci95": [
+              -0.006849,
+              0.003657
+            ],
+            "mean_or_hat": 1.04679,
+            "mean_or_distortion": -0.00321,
+            "power_alpha_0p025": 0.76,
+            "power_wilson_ci95": [
+              0.5657,
+              0.88504
+            ]
+          },
+          "stage3a_bound_B": {
+            "mean_events": 4816.8,
+            "retention_vs_stage1": 0.2209,
+            "mean_beta_std_hat": 0.040415,
+            "sd_beta_std_hat": 0.013929,
+            "paired_slope_bias_std_mean": -0.008375,
+            "paired_slope_bias_std_ci95": [
+              -0.013835,
+              -0.002915
+            ],
+            "paired_shift_vs_stage1_mean": -0.006808,
+            "paired_shift_vs_stage1_ci95": [
+              -0.011879,
+              -0.001737
+            ],
+            "mean_or_hat": 1.04134,
+            "mean_or_distortion": -0.00866,
+            "power_alpha_0p025": 0.68,
+            "power_wilson_ci95": [
+              0.4841,
+              0.82795
+            ]
+          },
+          "stage3b_singleton_1p1t": {
+            "mean_events": 3126.0,
+            "retention_vs_stage1": 0.1434,
+            "mean_beta_std_hat": 0.02801,
+            "sd_beta_std_hat": 0.018948,
+            "paired_slope_bias_std_mean": -0.02078,
+            "paired_slope_bias_std_ci95": [
+              -0.028207,
+              -0.013352
+            ],
+            "paired_shift_vs_stage1_mean": -0.019213,
+            "paired_shift_vs_stage1_ci95": [
+              -0.026905,
+              -0.01152
+            ],
+            "mean_or_hat": 1.02858,
+            "mean_or_distortion": -0.02142,
+            "power_alpha_0p025": 0.28,
+            "power_wilson_ci95": [
+              0.14284,
+              0.47577
+            ]
+          }
+        }
+      },
+      "arm_B_target_OR1p08": {
+        "label": "Target 10.3 bp (OR=1.08, realistic two-border recovery)",
+        "or_true": 1.08,
+        "beta_std_true": 0.076961,
+        "border_phase_tilt": 0.0,
+        "n_asc_reps": 25,
+        "singleton_vs_bound_B_global_retention": 0.6501,
+        "singleton_vs_bound_B_hotspot_retention": 0.5602,
+        "paired_stage3b_minus_stage3a_slope_std_mean": -0.01893,
+        "paired_stage3b_minus_stage3a_slope_std_ci95": [
+          -0.023638,
+          -0.014221
+        ],
+        "stages": {
+          "stage1_pre_recovery": {
+            "mean_events": 21831.9,
+            "retention_vs_stage1": 1.0,
+            "mean_beta_std_hat": 0.074771,
+            "sd_beta_std_hat": 0.008357,
+            "paired_slope_bias_std_mean": -0.00219,
+            "paired_slope_bias_std_ci95": [
+              -0.005466,
+              0.001086
+            ],
+            "paired_shift_vs_stage1_mean": 0.0,
+            "paired_shift_vs_stage1_ci95": [
+              0.0,
+              0.0
+            ],
+            "mean_or_hat": 1.07767,
+            "mean_or_distortion": -0.00233,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          },
+          "stage2_post_border": {
+            "mean_events": 5224.5,
+            "retention_vs_stage1": 0.2393,
+            "mean_beta_std_hat": 0.074701,
+            "sd_beta_std_hat": 0.013765,
+            "paired_slope_bias_std_mean": -0.00226,
+            "paired_slope_bias_std_ci95": [
+              -0.007656,
+              0.003136
+            ],
+            "paired_shift_vs_stage1_mean": -7e-05,
+            "paired_shift_vs_stage1_ci95": [
+              -0.004564,
+              0.004423
+            ],
+            "mean_or_hat": 1.07766,
+            "mean_or_distortion": -0.00234,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          },
+          "stage3a_bound_B": {
+            "mean_events": 4825.9,
+            "retention_vs_stage1": 0.221,
+            "mean_beta_std_hat": 0.068412,
+            "sd_beta_std_hat": 0.016137,
+            "paired_slope_bias_std_mean": -0.00855,
+            "paired_slope_bias_std_ci95": [
+              -0.014875,
+              -0.002224
+            ],
+            "paired_shift_vs_stage1_mean": -0.00636,
+            "paired_shift_vs_stage1_ci95": [
+              -0.011199,
+              -0.00152
+            ],
+            "mean_or_hat": 1.07094,
+            "mean_or_distortion": -0.00906,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          },
+          "stage3b_singleton_1p1t": {
+            "mean_events": 3137.6,
+            "retention_vs_stage1": 0.1437,
+            "mean_beta_std_hat": 0.049482,
+            "sd_beta_std_hat": 0.016607,
+            "paired_slope_bias_std_mean": -0.027479,
+            "paired_slope_bias_std_ci95": [
+              -0.033989,
+              -0.020969
+            ],
+            "paired_shift_vs_stage1_mean": -0.025289,
+            "paired_shift_vs_stage1_ci95": [
+              -0.030887,
+              -0.019691
+            ],
+            "mean_or_hat": 1.05087,
+            "mean_or_distortion": -0.02913,
+            "power_alpha_0p025": 0.8,
+            "power_wilson_ci95": [
+              0.60869,
+              0.91139
+            ]
+          }
+        }
+      },
+      "arm_S_border_confound_null": {
+        "label": "Stress Null (OR=1.00, unmodeled flank-linked border dropout)",
+        "or_true": 1.0,
+        "beta_std_true": 0.0,
+        "border_phase_tilt": 0.25,
+        "n_asc_reps": 25,
+        "singleton_vs_bound_B_global_retention": 0.6473,
+        "singleton_vs_bound_B_hotspot_retention": 0.5545,
+        "paired_stage3b_minus_stage3a_slope_std_mean": -0.017696,
+        "paired_stage3b_minus_stage3a_slope_std_ci95": [
+          -0.022381,
+          -0.013012
+        ],
+        "stages": {
+          "stage1_pre_recovery": {
+            "mean_events": 21810.6,
+            "retention_vs_stage1": 1.0,
+            "mean_beta_std_hat": -0.001671,
+            "sd_beta_std_hat": 0.006381,
+            "paired_slope_bias_std_mean": -0.001671,
+            "paired_slope_bias_std_ci95": [
+              -0.004173,
+              0.00083
+            ],
+            "paired_shift_vs_stage1_mean": 0.0,
+            "paired_shift_vs_stage1_ci95": [
+              0.0,
+              0.0
+            ],
+            "mean_or_hat": 0.99835,
+            "mean_or_distortion": -0.00165,
+            "power_alpha_0p025": 0.0,
+            "power_wilson_ci95": [
+              0.0,
+              0.13319
+            ]
+          },
+          "stage2_post_border": {
+            "mean_events": 5350.9,
+            "retention_vs_stage1": 0.2453,
+            "mean_beta_std_hat": 0.241418,
+            "sd_beta_std_hat": 0.01221,
+            "paired_slope_bias_std_mean": 0.241418,
+            "paired_slope_bias_std_ci95": [
+              0.236632,
+              0.246204
+            ],
+            "paired_shift_vs_stage1_mean": 0.24309,
+            "paired_shift_vs_stage1_ci95": [
+              0.237948,
+              0.248231
+            ],
+            "mean_or_hat": 1.27314,
+            "mean_or_distortion": 0.27314,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          },
+          "stage3a_bound_B": {
+            "mean_events": 4915.7,
+            "retention_vs_stage1": 0.2254,
+            "mean_beta_std_hat": 0.232583,
+            "sd_beta_std_hat": 0.014167,
+            "paired_slope_bias_std_mean": 0.232583,
+            "paired_slope_bias_std_ci95": [
+              0.227029,
+              0.238136
+            ],
+            "paired_shift_vs_stage1_mean": 0.234254,
+            "paired_shift_vs_stage1_ci95": [
+              0.228336,
+              0.240172
+            ],
+            "mean_or_hat": 1.26198,
+            "mean_or_distortion": 0.26198,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          },
+          "stage3b_singleton_1p1t": {
+            "mean_events": 3182.0,
+            "retention_vs_stage1": 0.1459,
+            "mean_beta_std_hat": 0.214886,
+            "sd_beta_std_hat": 0.019159,
+            "paired_slope_bias_std_mean": 0.214886,
+            "paired_slope_bias_std_ci95": [
+              0.207376,
+              0.222397
+            ],
+            "paired_shift_vs_stage1_mean": 0.216558,
+            "paired_shift_vs_stage1_ci95": [
+              0.20855,
+              0.224566
+            ],
+            "mean_or_hat": 1.23994,
+            "mean_or_distortion": 0.23994,
+            "power_alpha_0p025": 1.0,
+            "power_wilson_ci95": [
+              0.86681,
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "runtime_sec": 1258.33,
+  "peak_rss_gb_decimal": 3.2086
+}
