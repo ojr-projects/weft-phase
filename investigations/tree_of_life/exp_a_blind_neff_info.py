@@ -1,19 +1,41 @@
 """Experiment A (Maize Mu, GSE279993 + W22 v2) — Order 1 Blinded Residual Information
-& 5,000-Unit Spatial Independence Governance Audit.
+& 5,000-Unit Spatial Independence Governance Audit (Unified Genome-Wide 31-mer E4_gw).
+
+Closes Pass 37 Steers 153, 154, 156, 157, 159, and 161 cleanly on the rebuilt genome-wide
+31-mer E4_gw `dev_opportunity_v2/` cache:
+  - Steer 153 [BLOCKING]: Unified genome-wide 31-mer E4_gw eligibility loaded directly from
+    `dev_opportunity_v2/` (with all 5 core `.npz` SHA256 hashes verified against
+    `results/tol_exp_a_blind_opportunity.json`). Full block-scale, 5-offset, greedy-thinning,
+    plant-concentration, and residual Fisher information tables for all five cohorts:
+    `bound_B_primary_ts` (150,529), `bound_B_primary_all` (151,346), `bound_B_strict` (136,074),
+    `singleton_1p1t` (74,209), and explicitly relabeled `bound_C_all` (217,999; never `lineage_all`).
+  - Steer 154 [BLOCKING — O.J.R. Ruling 2026-12-28]: Records verbatim that under `E4_gw`,
+    `bound_B_primary` Kish N_eff falls below 5,000 at 100 kb, 50 kb, and 25 kb (never claiming
+    25/10/5 kb clears the floor), and records O.J.R.'s 2026-12-28 waiver of the 5,000-unit floor
+    on demonstrated power under 100-kb block clustering (`17` active plants = `panel_restricted`
+    scope), with `D_min = 10 kb` greedy thinning retained as a mandatory secondary sensitivity.
+  - Steer 156 [BLOCKING] & Steer 161 [WORDING]: Adopts O.J.R.'s `±10` (124 interior steps) as
+    primary mask alongside `±7` (130), `±8` (128), and `±15` (114, zero-inspected outer check);
+    expands `_MOTIF_OFFSETS` to `[-10, +10]` (63 base indicators, 78 total full nuisance cols)
+    so `±8..±10` shoulder bases are always adjusted when `±7`/`±8` is scored; reports within-tile
+    cross-mask `r^2` cleanly separated from within-mask nuisance-projection retention (`lambda_min`).
+  - Steer 157 [BLOCKING]: Relabels independent-tile `DEFF ~ 1` strictly as a score-aggregation
+    code check (NOT evidence of genomic independence) and adds an explicit failing dependent-score
+    oracle (injecting shared 50-kb block correlation + exact `bound_B_primary_ts` shared-coordinate
+    coupling, `sum(c^2)/sum(c) = 1.284`) proving naive event and tile-level variances FAIL while
+    `100-kb` block clustering absorbs it cleanly.
+  - Steer 159 [WORDING]: Deletes raw parsed event structures cleanly after Pass A extraction,
+    discloses `exp_a_blind_opportunity.py`'s `[-15, +15]` composition profile (`±15` = zero-inspected
+    outer check), and states accurately that observed coordinates `j_obs` are never passed to
+    `compute_tile_blind_design` or any phase-projection / scoring routine.
 
 NON-NEGOTIABLE RULES ENFORCED UNDER `python3 -O` (ZERO `assert` STATEMENTS):
 1. First-line split seal via `tol_guard`: ONLY W22 v2 DEV chromosomes (`chr1, chr4, chr7, chr10`).
    `VAL_DEV` (`chr2, chr5, chr8`) and `VAULT_FINAL` (`chr3, chr6, chr9`) are hard-refused at
-   startup AND inside every FASTA/CSV parser loop.
-2. 100% BLIND TO REAL `10.3 bp` EVENT OUTCOMES:
-   - Exact step-axis cropped-DPSS `[1, t, t^2, cos(2*pi*t/10.3), sin(2*pi*t/10.3)]` WW-SS
-     projections are evaluated ONLY on eligible candidate sites within active 500-bp DEV tiles
-     to compute within-tile candidate covariances `Cov_{p_s}(x_{sj})` and synthetic blinded
-     motif-null choice scores `Y_null ~ p_s`.
-   - Observed insertion coordinates `j_obs` are NEVER passed into the phase-projection or
-     score-evaluation functions. Only (a) per-tile eligible event counts `k_s`, (b) common-contract
-     sequence/recoverability eligibility booleans, and (c) strictly internal 15-bp target motif
-     bases `[-7, +7]` (every touching step of which is dropped by ALL masks ±7, ±8, ±10) are read.
+   startup AND inside every FASTA/cache loop.
+2. 100% BLIND TO REAL `10.3 bp` OBSERVED-EVENT PHASES:
+   Observed insertion coordinates `j_obs` are NEVER passed into `compute_tile_blind_design`,
+   step-axis phase filters, or score-evaluation functions.
 3. Streaming 1 chromosome at a time (`<= 4` threads, `< 1.5 GB` peak RAM; `chr10` timed first).
 """
 from __future__ import annotations
@@ -26,9 +48,9 @@ for _env_k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NU
         os.environ[_env_k] = "4"
 
 import argparse
-import csv
 import gc
 import gzip
+import hashlib
 import json
 import math
 import resource
@@ -54,12 +76,11 @@ from weft_phase.dsp import F0, T_STEP_146, build_masked_gls_matrix, greedy_thin_
 # Constants & Paths
 # ---------------------------------------------------------------------------
 MAIZE_DIR = Path("/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu")
-COMB_CSV = MAIZE_DIR / "GSE279993_MuSeq2_data_for_maize_tissues.csv.gz"
-LEFT_CSV = MAIZE_DIR / "GSE279993_MuSeq2_data_for_maize_tissues_Left_Border.csv.gz"
-RIGHT_CSV = MAIZE_DIR / "GSE279993_MuSeq2_data_for_maize_tissues_Right_Border.csv.gz"
+CACHE_V2_DIR = MAIZE_DIR / "dev_opportunity_v2"
 W22_FNA = MAIZE_DIR / "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.fna.gz"
 W22_REPORT = MAIZE_DIR / "GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_report.txt"
 
+OPP_JSON = REPO_ROOT / "results" / "tol_exp_a_blind_opportunity.json"
 OUT_JSON = REPO_ROOT / "results" / "tol_exp_a_blind_neff_info.json"
 OUT_MD = REPO_ROOT / "docs" / "tol_exp_a_neff_governance.md"
 
@@ -73,12 +94,13 @@ WIN_L = 147
 HALF_L = 73
 N_STEPS = 146
 TILE_BP = 500
-K_FLANK = 25
-SOFTMASK_MAX_147 = int(0.20 * WIN_L)  # 29 / 147
-SOFTMASK_MAX_FLANK25 = 5              # <= 20% in each 25-bp junction flank
-MIN_FLANK25_DISTINCT_3MER = 10        # non-trivial junction flank complexity (out of 23 3-mers)
+K_FLANK_RECOV = 31  # matches E4_gw immediate 31-bp junction flanks [c-35, c-4) & [c+5, c+36)
 
-MASK_RADII = (7, 8, 10)  # ±7 (15 bp), ±8 (17 bp), ±10 (21 bp)
+# Steer 156: ±10 primary mask (124 steps), alongside ±7 (130), ±8 (128), ±15 (114 zero-inspected outer check)
+PRIMARY_MASK_RADIUS = 10
+MASK_RADII = (7, 8, 10, 15)
+CROSS_MASK_RADII = (0, 7, 8, 10, 15)  # includes unmasked ±0 strictly for cross-mask r^2 reference
+
 WEIGHT_GRID = (
     ("uniform_g0_d0", 0.0, 0.0),
     ("motif_g1p0_d0", 1.0, 0.0),
@@ -87,14 +109,38 @@ WEIGHT_GRID = (
     ("motif_g1p5_d0p5", 1.5, 0.5),
 )
 
+# Steer 153: All five required E4_gw cohorts (explicitly bound_C_all, NEVER lineage_all!)
+MAIN_COHORTS = (
+    "bound_B_primary_ts",
+    "bound_B_primary_all",
+    "bound_B_strict",
+    "singleton_1p1t",
+    "bound_C_all",
+)
+SENS_COHORTS = (
+    "bound_B_primary_ts_excl_mk",
+    "bound_B_primary_ts_clean",
+    "singleton_1p1t_clean",
+)
+ALL_COHORTS = MAIN_COHORTS + SENS_COHORTS
+
 SHORT_ACF_LAGS_BP = (40, 60, 80, 100, 140, 200, 300, 500, 1000, 1500, 2000, 3000, 5000)
 LONG_ACF_LAGS_BP = (500, 1000, 2000, 5000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000)
 BLOCK_SIZES_BP = (500, 1000, 2000, 5000, 10_000, 25_000, 50_000, 100_000, 250_000)
+OFFSET_BLOCK_SIZES_BP = (5000, 10_000, 25_000, 50_000, 100_000, 250_000)  # all divisible by 5*500
+N_BLOCK_OFFSETS = 5
 THIN_RADII_BP = (500, 1000, 2000, 5000, 10_000)
+N_THIN_SEEDS = 5
 
 N_MC_DRAWS = 200
-N_NUIS_FULL = 60     # 45 motif base ind + motif^2 + 6 comp + 3mer + 7 recov
-N_NUIS_COMPACT = 15  # motif + motif^2 + 6 comp + 3mer + 6 recov (compact subset)
+N_ORACLE_DRAWS = 2000
+
+# Steer 156: Expanded motif offsets [-10, +10] (21 bases -> 63 base indicators)
+# Always adjusts ±8..±10 shoulder bases whenever ±7 / ±8 is scored!
+_MOTIF_OFFSETS = tuple(range(-10, 11))  # 21 bases: [-10, +10]
+N_MOTIF_BASES = len(_MOTIF_OFFSETS)     # 21
+N_NUIS_FULL = 3 * N_MOTIF_BASES + 1 + 14  # 63 motif base ind + motif^2 + 7 comp + 7 flank31 recov = 78
+N_NUIS_COMPACT = 15  # motif + motif^2 + 7 comp + 6 flank31 recov
 
 # Packed uint8 LUT: bits 0..2 = base code (0:A,1:C,2:G,3:T,4:other), bit 3 = softmask flag
 _PACKED_LUT = np.full(256, 4, dtype=np.uint8)
@@ -104,9 +150,6 @@ for _ch, _v in (
     (ord("n"), 4 | 8),
 ):
     _PACKED_LUT[_ch] = _v
-
-# Lookup for 3-mer index -> bit position; 15-bp motif offset list
-_MOTIF_OFFSETS = tuple(range(-7, 8))  # 15 bases: [-7, +7]
 
 
 def _rss_gb_decimal() -> float:
@@ -120,16 +163,99 @@ def _check(cond: bool, msg: str) -> None:
         raise RuntimeError(msg)
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
 # ---------------------------------------------------------------------------
-# 1. Exact Step-Axis Cropped-DPSS Filter + Self-Verification
+# 1. Verify `dev_opportunity_v2/` Cache SHA256s Against Opportunity Audit JSON
+# ---------------------------------------------------------------------------
+def verify_dev_opportunity_v2_cache(run_chroms: list[str]) -> dict[str, Any]:
+    """Verify all 5 core `.npz` SHA256 hashes & byte sizes against `tol_exp_a_blind_opportunity.json`.
+
+    Hard-fails if any file is missing, mismatched, or non-genome-wide.
+    """
+    _check(OPP_JSON.is_file(), f"Missing opportunity audit JSON: {OPP_JSON}")
+    opp = json.loads(OPP_JSON.read_text(encoding="utf-8"))
+    _check(
+        opp.get("real_10_3bp_phase_outcomes_computed") is False,
+        "Opportunity audit JSON must have real_10_3bp_phase_outcomes_computed == False",
+    )
+    cc = opp["common_contract_opportunity_and_motif"]
+    cache_meta = cc["dev_opportunity_v2_cache"]
+    _check(
+        cache_meta.get("uniqueness_scope") == "genome_wide_w22_v2_all_191_contigs",
+        f"Expected genome-wide E4_gw cache, got uniqueness_scope={cache_meta.get('uniqueness_scope')}",
+    )
+    _check(
+        cache_meta.get("real_10_3bp_phase_stored") is False,
+        "Cache metadata must confirm real_10_3bp_phase_stored == False",
+    )
+    expected_files = cache_meta["files"]
+    core_names = (
+        "dev_eligibility_chr10.npz",
+        "dev_eligibility_chr7.npz",
+        "dev_eligibility_chr4.npz",
+        "dev_eligibility_chr1.npz",
+        "dev_events_common_contract.npz",
+    )
+    verified: dict[str, dict[str, Any]] = {}
+    for fname in core_names:
+        _check(fname in expected_files, f"Missing expected cache entry {fname} in {OPP_JSON}")
+        exp = expected_files[fname]
+        fpath = CACHE_V2_DIR / fname
+        _check(fpath.is_file(), f"Missing cache file on disk: {fpath}")
+        actual_bytes = fpath.stat().st_size
+        actual_sha = _sha256_file(fpath)
+        _check(
+            actual_bytes == int(exp["bytes"]),
+            f"Byte-size mismatch for {fname}: disk={actual_bytes} vs json={exp['bytes']}",
+        )
+        _check(
+            actual_sha == str(exp["sha256"]),
+            f"SHA256 mismatch for {fname}: disk={actual_sha} vs json={exp['sha256']}",
+        )
+        verified[fname] = {
+            "path": str(fpath),
+            "bytes": actual_bytes,
+            "sha256": actual_sha,
+            "matches_opportunity_json": True,
+        }
+
+    # Verify requested chroms are strictly DEV
+    for c in run_chroms:
+        tg.guard_split_assignment(c, DEV_CHROMS, SEALED_CHROMS)
+
+    return {
+        "cache_dir": str(CACHE_V2_DIR),
+        "opportunity_json_path": str(OPP_JSON),
+        "opportunity_audit_version": opp.get("audit_version"),
+        "uniqueness_scope": cache_meta["uniqueness_scope"],
+        "real_10_3bp_phase_stored": False,
+        "split_lock_from_opportunity_json": opp.get("split_lock", {}),
+        "verified_core_files": verified,
+        "n_core_files_verified": len(verified),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 2. Exact Step-Axis Cropped-DPSS Filter (±0, ±7, ±8, ±10, ±15) + Self-Verification
 # ---------------------------------------------------------------------------
 def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str, Any]:
     """Build exact 2 x 146 step-axis cropped positive-DPSS WLS filter for [1, t, t^2, cos, sin].
 
-    Drops EVERY dinucleotide step touching any base in `[-mask_radius, +mask_radius]`,
+    For mask_radius > 0: drops EVERY dinucleotide step touching any base in `[-mask_radius, +mask_radius]`,
     i.e., drops all half-integer step coordinates `|t_k| <= mask_radius + 0.5`.
+    For mask_radius == 0: unmasked full 146-step DPSS WLS (used strictly for cross-mask r^2 reference).
     """
-    _check(mask_radius in MASK_RADII, f"Unsupported mask_radius={mask_radius}")
+    _check(mask_radius in CROSS_MASK_RADII, f"Unsupported mask_radius={mask_radius}")
     t = T_STEP_146.copy()
     _check(t.size == N_STEPS, f"Expected {N_STEPS} steps, got {t.size}")
 
@@ -138,12 +264,19 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
         w_full = -w_full
     _check(bool(np.all(w_full > 0.0)), "DPSS(146, NW=1.0, K=1) taper must be strictly positive")
 
-    # Step at t_k connects bases (t_k - 0.5) and (t_k + 0.5).
-    # Touches [-M, +M] iff |t_k| <= M + 0.5.
-    keep = np.abs(t) > (float(mask_radius) + 0.5)
+    if mask_radius > 0:
+        keep = np.abs(t) > (float(mask_radius) + 0.5)
+        expected_dropped = 2 * mask_radius + 2
+        dsp_mask_rad = float(mask_radius) + 0.5
+        protected_bases = 2 * mask_radius + 1
+    else:
+        keep = np.ones(N_STEPS, dtype=bool)
+        expected_dropped = 0
+        dsp_mask_rad = 0.0
+        protected_bases = 0
+
     n_kept = int(np.sum(keep))
     n_dropped = int(N_STEPS - n_kept)
-    expected_dropped = 2 * mask_radius + 2
     _check(
         n_dropped == expected_dropped,
         f"mask ±{mask_radius}: expected {expected_dropped} dropped steps, got {n_dropped}",
@@ -155,7 +288,6 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
     sqw = np.sqrt(w_norm)
     u = t_m / 72.5
 
-    # Full 5-column design [1, u, u^2, cos(2*pi*f*t), sin(2*pi*f*t)]
     A = np.column_stack([
         np.ones_like(u),
         u,
@@ -168,7 +300,6 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
     cond_r = float(np.linalg.cond(R))
     _check(math.isfinite(cond_r) and cond_r < 1e6, f"Ill-conditioned WLS design R: cond={cond_r}")
 
-    # Linear operator mapping y_m -> beta_hat = R^{-1} Q^T (sqw * y_m)
     F5_m = np.linalg.solve(R, Q.T) * sqw[None, :]
     F_cos = np.zeros(N_STEPS, dtype=np.float64)
     F_sin = np.zeros(N_STEPS, dtype=np.float64)
@@ -176,17 +307,15 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
     F_sin[keep] = F5_m[4]
 
     # Exact verification suite (active under python3 -O)
-    # 1. Exact zero on masked steps
-    _check(float(np.max(np.abs(F_cos[~keep]))) == 0.0, "Non-zero F_cos on masked steps")
-    _check(float(np.max(np.abs(F_sin[~keep]))) == 0.0, "Non-zero F_sin on masked steps")
+    if n_dropped > 0:
+        _check(float(np.max(np.abs(F_cos[~keep]))) == 0.0, "Non-zero F_cos on masked steps")
+        _check(float(np.max(np.abs(F_sin[~keep]))) == 0.0, "Non-zero F_sin on masked steps")
 
-    # 2. Quadratic null invariance
     for col_i, vec in enumerate((np.ones(N_STEPS), t / 72.5, (t / 72.5) ** 2)):
         v_cos = abs(float(np.dot(F_cos, vec)))
         v_sin = abs(float(np.dot(F_sin, vec)))
         _check(v_cos < 1e-13 and v_sin < 1e-13, f"Quadratic null failed col {col_i}: {v_cos}, {v_sin}")
 
-    # 3. Unit sinusoid impulse recovery
     c_sig = np.cos(2.0 * math.pi * freq * t)
     s_sig = np.sin(2.0 * math.pi * freq * t)
     _check(abs(float(np.dot(F_cos, c_sig)) - 1.0) < 1e-13, "cos impulse recovery failed")
@@ -194,16 +323,14 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
     _check(abs(float(np.dot(F_cos, s_sig))) < 1e-13, "cos leakage on sin impulse failed")
     _check(abs(float(np.dot(F_sin, s_sig)) - 1.0) < 1e-13, "sin impulse recovery failed")
 
-    # 4. Exact reflection symmetry (even cos, odd sin)
     even_err = float(np.max(np.abs(F_cos - F_cos[::-1])))
     odd_err = float(np.max(np.abs(F_sin + F_sin[::-1])))
     _check(even_err < 1e-14 and odd_err < 1e-14, f"Reflection symmetry error: {even_err}, {odd_err}")
 
-    # 5. Parity with weft_phase.dsp.build_masked_gls_matrix
     P_ref = build_masked_gls_matrix(
         T_STEP_146,
         np.array([freq], dtype=np.float64),
-        mask_radius=float(mask_radius) + 0.5,
+        mask_radius=dsp_mask_rad,
         taper="dpss",
         nw=1.0,
     )[:, 0]
@@ -211,28 +338,28 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
     ref_sin_err = float(np.max(np.abs(F_sin - (-P_ref.imag))))
     _check(ref_cos_err < 1e-13 and ref_sin_err < 1e-13, f"weft_phase.dsp parity error: {ref_cos_err}, {ref_sin_err}")
 
-    # 6. Protected-base mutation invariance on random 147-bp sequence
     rng_t = np.random.default_rng(1000 + mask_radius)
-    seq_a = rng_t.integers(0, 4, size=WIN_L, dtype=np.uint8)
-    seq_b = seq_a.copy()
-    seq_b[HALF_L - mask_radius : HALF_L + mask_radius + 1] = rng_t.integers(
-        0, 4, size=2 * mask_radius + 1, dtype=np.uint8
-    )
 
     def _ww_ss_steps(s: np.ndarray) -> np.ndarray:
         w = (s == 0) | (s == 3)
         st = (s == 1) | (s == 2)
         return (w[:-1] & w[1:]).astype(np.float64) - (st[:-1] & st[1:]).astype(np.float64)
 
-    ya = _ww_ss_steps(seq_a)
-    yb = _ww_ss_steps(seq_b)
-    mut_err = max(
-        abs(float(np.dot(F_cos, ya) - np.dot(F_cos, yb))),
-        abs(float(np.dot(F_sin, ya) - np.dot(F_sin, yb))),
-    )
-    _check(mut_err < 1e-14, f"Protected-base mutation invariance failed: {mut_err}")
+    mut_err = 0.0
+    if mask_radius > 0:
+        seq_a = rng_t.integers(0, 4, size=WIN_L, dtype=np.uint8)
+        seq_b = seq_a.copy()
+        seq_b[HALF_L - mask_radius : HALF_L + mask_radius + 1] = rng_t.integers(
+            0, 4, size=2 * mask_radius + 1, dtype=np.uint8
+        )
+        ya = _ww_ss_steps(seq_a)
+        yb = _ww_ss_steps(seq_b)
+        mut_err = max(
+            abs(float(np.dot(F_cos, ya) - np.dot(F_cos, yb))),
+            abs(float(np.dot(F_sin, ya) - np.dot(F_sin, yb))),
+        )
+        _check(mut_err < 1e-14, f"Protected-base mutation invariance failed: {mut_err}")
 
-    # 7. Convolution indexing parity on a 646-bp slice
     seg_test = rng_t.integers(0, 4, size=TILE_BP + WIN_L - 1, dtype=np.uint8)
     steps_test = _ww_ss_steps(seg_test)
     conv_cos = np.convolve(steps_test, F_cos[::-1], mode="valid")
@@ -250,10 +377,12 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
 
     return {
         "mask_radius_bp": mask_radius,
-        "protected_bases": 2 * mask_radius + 1,
+        "protected_bases": protected_bases,
         "n_steps_total": N_STEPS,
         "n_steps_dropped": n_dropped,
         "n_steps_kept": n_kept,
+        "is_primary_mask": mask_radius == PRIMARY_MASK_RADIUS,
+        "is_zero_inspected_outer_check": mask_radius == 15,
         "cond_R": round(cond_r, 4),
         "dsp_parity_max_err": max(ref_cos_err, ref_sin_err),
         "protected_mutation_max_err": mut_err,
@@ -266,7 +395,7 @@ def build_step_axis_dpss_filter(mask_radius: int, freq: float = F0) -> dict[str,
 
 
 # ---------------------------------------------------------------------------
-# 2. W22 v2 Accession Map & Streaming Single-Chromosome FASTA Reader
+# 3. W22 v2 Accession Map & Streaming Single-Chromosome FASTA Reader
 # ---------------------------------------------------------------------------
 def load_chr_accession_map() -> dict[str, str]:
     acc_to_chr: dict[str, str] = {}
@@ -282,8 +411,7 @@ def load_chr_accession_map() -> dict[str, str]:
 def load_single_dev_chrom_packed(target_chr: str, acc_to_chr: dict[str, str]) -> tuple[np.ndarray, dict[str, Any]]:
     """Stream W22 v2 FASTA reading ONLY `target_chr` into a single packed uint8 array (~311 MB max).
 
-    Encodes chunks incrementally in ~8 MB batches so peak RAM stays ~1.1x chromosome length
-    (avoiding 3x raw+joined+packed duplication). Hard-refuses sealed chroms at entry & every header.
+    Hard-refuses sealed chroms at entry & every header.
     """
     tg.guard_split_assignment(target_chr, DEV_CHROMS, SEALED_CHROMS)
     packed_parts: list[np.ndarray] = []
@@ -304,7 +432,7 @@ def load_single_dev_chrom_packed(target_chr: str, acc_to_chr: dict[str, str]) ->
             if line.startswith(b">"):
                 if reading:
                     _flush_buf()
-                    break  # Done reading target_chr!
+                    break
                 acc = line[1:].strip().split()[0].decode("ascii", errors="replace")
                 cname = acc_to_chr.get(acc, acc)
                 if cname in SEALED_CHROMS:
@@ -357,426 +485,77 @@ def load_single_dev_chrom_packed(target_chr: str, acc_to_chr: dict[str, str]) ->
 
 
 # ---------------------------------------------------------------------------
-# 3. GSE279993 Sample Classification & Lockstep Same-Sample Border Parser
+# 4. Load Unified E4_gw Events from `dev_opportunity_v2/dev_events_common_contract.npz`
 # ---------------------------------------------------------------------------
-def classify_sample_col(col: str) -> dict[str, Any]:
-    if "Dilution" in col:
-        base = col.split("_", 1)[0]
-        pid = f"ND58-{base[1:]}" if base[1:].isdigit() else base
-        return {
-            "col": col, "role": "dilution", "tissue": "Leaf_Dilution", "plant": pid,
-            "is_tech_rep": False, "is_mukiller_sample": False, "has_geo_plant_mismatch": False,
-        }
-    if col.startswith("MI"):
-        num = col.rstrip("T")[2:]
-        return {
-            "col": col, "role": "inactive_bg", "tissue": "MuInactive_Leaf", "plant": f"ND59-{num}",
-            "is_tech_rep": col.endswith("T"), "is_mukiller_sample": False, "has_geo_plant_mismatch": False,
-        }
-    is_t = col.endswith("T")
-    core = col[:-1] if is_t else col
-    t_map = {"E": "Endosperm", "P": "Pollen", "R": "Root", "L": "Primary_Leaf"}
-    tissue = t_map.get(core[0], "OTHER")
-    num = core[1:]
-    pid = f"ND67-{num}" if num in ("42", "52") else f"ND58-{num}"
-    return {
-        "col": col,
-        "role": "active",
-        "tissue": tissue,
-        "plant": pid,
-        "is_tech_rep": is_t,
-        "is_mukiller_sample": col in ("E61", "E74"),
-        "has_geo_plant_mismatch": col in ("L75T", "P99"),
-    }
+def load_dev_events_from_cache(run_chrom_set: frozenset[str]) -> dict[str, Any]:
+    """Load pre-verified DEV-only common-contract concordant events from `dev_events_common_contract.npz`.
 
-
-def parse_dev_events_same_sample(target_chroms: frozenset[str]) -> dict[str, Any]:
-    """Stream Combined, Left_Border, and Right_Border CSVs in lockstep on DEV only.
-
-    First-line split guard active on EVERY row (zero `assert`).
-    Enforces exact same-biological-sample `(plant, tissue)` two-border concordance
-    (collapsing technical replicates `L74T->L74`, `P79T->P79`, `L75T->L75` in `all`
-    while tracking `E61/E74` MuKiller and `L75T/P99` disputed-ID exclusions cleanly).
-    NEVER reads FASTA or sequence phase!
+    Enforces `tol_guard` on every chromosome in the cache and verifies genome-wide E4_gw scope.
     """
-    for tc in target_chroms:
-        tg.guard_split_assignment(tc, DEV_CHROMS, SEALED_CHROMS)
-
-    with (
-        gzip.open(COMB_CSV, "rt", encoding="utf-8", errors="replace", newline="") as fc,
-        gzip.open(LEFT_CSV, "rt", encoding="utf-8", errors="replace", newline="") as fl,
-        gzip.open(RIGHT_CSV, "rt", encoding="utf-8", errors="replace", newline="") as fr,
-    ):
-        rc = csv.reader(fc)
-        rl = csv.reader(fl)
-        rr = csv.reader(fr)
-        hdr = next(rc)
-        hdr_l = next(rl)
-        hdr_r = next(rr)
-        _check(hdr == hdr_l and hdr == hdr_r, "Header mismatch across Combined / Left / Right CSVs")
-
-        col_info = [classify_sample_col(c) for c in hdr[1:]]
-        active_idx = [i + 1 for i, inf in enumerate(col_info) if inf["role"] == "active"]
-        mi_idx = [i + 1 for i, inf in enumerate(col_info) if inf["role"] == "inactive_bg"]
-        all_plants_gse = sorted({inf["plant"] for inf in col_info if inf["role"] in ("active", "inactive_bg")})
-        active_plants_gse = sorted({inf["plant"] for inf in col_info if inf["role"] == "active"})
-
-        # Map each biological sample (plant, tissue) to its column indices
-        # Variants:
-        #   A: all active cols (tech reps collapsed into parent (plant, tissue))
-        #   B: excl E61, E74
-        #   C: excl E61, E74, L75T, P99
-        biosamp_cols_all: dict[tuple[str, str], list[int]] = defaultdict(list)
-        biosamp_cols_no_mk: dict[tuple[str, str], list[int]] = defaultdict(list)
-        biosamp_cols_clean: dict[tuple[str, str], list[int]] = defaultdict(list)
-        col_to_pt: dict[int, tuple[str, str]] = {}
-        mukiller_cols: set[int] = set()
-        disputed_cols: set[int] = set()
-
-        for j in active_idx:
-            inf = col_info[j - 1]
-            pt = (inf["plant"], inf["tissue"])
-            col_to_pt[j] = pt
-            biosamp_cols_all[pt].append(j)
-            if inf["is_mukiller_sample"]:
-                mukiller_cols.add(j)
-            else:
-                biosamp_cols_no_mk[pt].append(j)
-            if inf["has_geo_plant_mismatch"]:
-                disputed_cols.add(j)
-            if not inf["is_mukiller_sample"] and not inf["has_geo_plant_mismatch"]:
-                biosamp_cols_clean[pt].append(j)
-
-        # Event records stored compactly per chromosome:
-        # Each record is `(center_0based: int, plants_tuple: tuple[str, ...], flags: int, plant_tissue_pairs)`
-        # Better: store compact per-chrom arrays/lists of `(center, plant_id_int, tissue_id_int, cohort_mask)`
-        # Cohort bitmasks (at event = (center, plant) granularity):
-        #   bit 0: strict_1p1t_all (same-sample both borders)
-        #   bit 1: strict_1p1t_excl_mk (same-sample both borders, excl E61/E74)
-        #   bit 2: strict_1p1t_clean (same-sample both borders, excl E61/E74/L75T/P99)
-        #   bit 3: lineage_all (1 event per plant with >=1 same-sample both-border tissue)
-        #   bit 4: lineage_excl_mk (excl E61/E74)
-        #   bit 5: lineage_clean (excl E61/E74/L75T/P99)
-        #   bit 6: lineage_1plant_only_all (conservative: coordinate seen in only 1 active plant)
-        #   bit 7: strict_1p1t_stage1_anysamp (reconciling Stage 1's any-active-L & any-active-R)
-        plant_to_idx = {p: i for i, p in enumerate(active_plants_gse)}
-        tissues_sorted = ("Endosperm", "Pollen", "Primary_Leaf", "Root")
-        tissue_to_idx = {t: i for i, t in enumerate(tissues_sorted)}
-
-        # Per-chrom event lists: list of (center: int, plant_idx: int, tissue_idx_or_neg1: int, mask: int)
-        events_by_chrom: dict[str, list[tuple[int, int, int, int]]] = {c: [] for c in sorted(target_chroms)}
-
-        stats = {
-            "total_gse_plants": len(all_plants_gse),
-            "active_gse_plants": len(active_plants_gse),
-            "inactive_bg_plants": len(all_plants_gse) - len(active_plants_gse),
-            "active_plant_ids": active_plants_gse,
-            "raw_dev_rows": 0,
-            "skipped_sealed_rows_guard": 0,
-            "skipped_other_rows": 0,
-            "non_digit_sci_coord_excluded": 0,
-            "canonical_diff_8_rows": 0,
-            "active_non_mi_canon_rows": 0,
-            "stage1_strict_1p1t_anysamp_rows": 0,
-            "same_sample_strict_1p1t_all_rows": 0,
-            "cross_sample_only_border_pairs_in_strict_1p1t": 0,
-            "cross_sample_only_border_pairs_in_all_active_non_mi": 0,
-            "same_sample_strict_1p1t_excl_mk_rows": 0,
-            "same_sample_strict_1p1t_clean_rows": 0,
-            "lineage_all_plant_events": 0,
-            "lineage_excl_mk_plant_events": 0,
-            "lineage_clean_plant_events": 0,
-            "lineage_1plant_only_all_events": 0,
-            "lineage_all_unique_coords": 0,
-            "lineage_all_multi_tissue_same_plant_collapsed": 0,
-            "lineage_all_multi_plant_recurrent_coords": 0,
-            "per_chrom_strict_1p1t_all": Counter(),
-            "per_chrom_lineage_all": Counter(),
-        }
-
-        for row_c, row_l, row_r in zip(rc, rl, rr):
-            k = row_c[0]
-            c, rest = k.split(":", 1)
-            # FIRST-LINE SPLIT GUARD inside parser loop
-            if c in SEALED_CHROMS:
-                stats["skipped_sealed_rows_guard"] += 1
-                continue
-            if c not in DEV_CHROMS:
-                stats["skipped_other_rows"] += 1
-                continue
+    ev_path = CACHE_V2_DIR / "dev_events_common_contract.npz"
+    with np.load(ev_path, allow_pickle=False) as z:
+        scope = str(z["uniqueness_scope"].item())
+        _check(scope == "genome_wide_w22_v2_all_191_contigs", f"Unexpected cache scope: {scope}")
+        chrom_names = [str(x) for x in z["chrom_names"].tolist()]
+        for c in chrom_names:
             tg.guard_split_assignment(c, DEV_CHROMS, SEALED_CHROMS)
-            if c not in target_chroms:
-                continue
+        plant_names = [str(x) for x in z["plant_names"].tolist()]
+        tissue_names = [str(x) for x in z["tissue_names"].tolist()]
+        bio_names = [str(x) for x in z["bio_names"].tolist()]
+        cols = [str(x) for x in z["columns"].tolist()]
+        expected_cols = [
+            "chrom_idx", "center_0based", "tile_500_id", "plant_idx", "bio_idx_or_neg1",
+            "n_plants_any", "n_plants_conc", "n_tissues_in_plant_any",
+            "flags_bitmask", "elig_bitmask", "left_reads", "right_reads",
+        ]
+        _check(cols == expected_cols, f"Unexpected columns in dev_events_common_contract.npz: {cols}")
+        events = z["events"].copy()
 
-            stats["raw_dev_rows"] += 1
-            c1_s, c2_s = rest.split(",", 1)
-            if not (c1_s.isdigit() and c2_s.isdigit()):
-                stats["non_digit_sci_coord_excluded"] += 1
-                continue
-            _check(
-                row_l[0] == f"{c}:{c1_s}" and row_r[0] == f"{c}:{c2_s}",
-                f"Border row misalignment: {k} vs {row_l[0]} / {row_r[0]}",
-            )
-            c1, c2 = int(c1_s), int(c2_s)
-            if c1 - c2 != 8:
-                continue
-            stats["canonical_diff_8_rows"] += 1
+    _check(len(plant_names) == 17, f"Expected 17 active plants, got {len(plant_names)}")
+    _check(events.ndim == 2 and events.shape[1] == 12, f"Unexpected events shape: {events.shape}")
 
-            # Exclude MI background overlap
-            if any(row_c[j] and row_c[j] != "0" for j in mi_idx):
-                continue
+    # Filter to requested DEV chroms (first-line guard already verified chrom_names subset of DEV)
+    keep_cidx = {i for i, c in enumerate(chrom_names) if c in run_chrom_set}
+    ci = events[:, 0]
+    row_keep = np.isin(ci, list(keep_cidx))
+    events = events[row_keep]
 
-            # Gather active presence in Combined, Left, Right per biological sample (plant, tissue)
-            comb_pts_all: set[tuple[str, str]] = set()
-            comb_pts_no_mk: set[tuple[str, str]] = set()
-            comb_pts_clean: set[tuple[str, str]] = set()
-            left_pts_all: set[tuple[str, str]] = set()
-            right_pts_all: set[tuple[str, str]] = set()
-            left_pts_no_mk: set[tuple[str, str]] = set()
-            right_pts_no_mk: set[tuple[str, str]] = set()
-            left_pts_clean: set[tuple[str, str]] = set()
-            right_pts_clean: set[tuple[str, str]] = set()
-
-            any_l_act = False
-            any_r_act = False
-
-            for j in active_idx:
-                pt = col_to_pt[j]
-                vc = row_c[j]
-                vl = row_l[j]
-                vr = row_r[j]
-                is_mk = j in mukiller_cols
-                is_disp = j in disputed_cols
-                if vc and vc != "0":
-                    comb_pts_all.add(pt)
-                    if not is_mk:
-                        comb_pts_no_mk.add(pt)
-                        if not is_disp:
-                            comb_pts_clean.add(pt)
-                if vl and vl != "0":
-                    any_l_act = True
-                    left_pts_all.add(pt)
-                    if not is_mk:
-                        left_pts_no_mk.add(pt)
-                        if not is_disp:
-                            left_pts_clean.add(pt)
-                if vr and vr != "0":
-                    any_r_act = True
-                    right_pts_all.add(pt)
-                    if not is_mk:
-                        right_pts_no_mk.add(pt)
-                        if not is_disp:
-                            right_pts_clean.add(pt)
-
-            if not comb_pts_all:
-                continue
-            stats["active_non_mi_canon_rows"] += 1
-
-            # Exact 0-based TSD midpoint center: [coord2 - 1, coord1) -> start = c2 - 1, center = start + 4
-            center = (c2 - 1) + 4
-
-            both_pts_all = left_pts_all & right_pts_all
-            both_pts_no_mk = left_pts_no_mk & right_pts_no_mk
-            both_pts_clean = left_pts_clean & right_pts_clean
-
-            if any_l_act and any_r_act and not both_pts_all:
-                stats["cross_sample_only_border_pairs_in_all_active_non_mi"] += 1
-
-            # Plants present in Combined
-            comb_plants_all = {p for p, _ in comb_pts_all}
-            comb_plants_no_mk = {p for p, _ in comb_pts_no_mk}
-            comb_plants_clean = {p for p, _ in comb_pts_clean}
-
-            # Stage-1 strict 1p/1t (any active L and R)
-            is_s1_1p1t = (len(comb_pts_all) == 1) and any_l_act and any_r_act
-            if is_s1_1p1t:
-                stats["stage1_strict_1p1t_anysamp_rows"] += 1
-                if not both_pts_all:
-                    stats["cross_sample_only_border_pairs_in_strict_1p1t"] += 1
-
-            # Same-sample strict 1p/1t
-            strict_all_pt = next(iter(comb_pts_all)) if (len(comb_pts_all) == 1 and comb_pts_all <= both_pts_all) else None
-            # For excl_mk and clean: strict 1p/1t defined cleanly as surviving strict_all without those samples
-            # (keeps same singleton identity definition so excluding E61/E74 doesn't promote a 2-plant site into a singleton!)
-            strict_no_mk_pt = strict_all_pt if (strict_all_pt is not None and strict_all_pt in both_pts_no_mk) else None
-            strict_clean_pt = strict_all_pt if (strict_all_pt is not None and strict_all_pt in both_pts_clean) else None
-
-            if strict_all_pt is not None:
-                stats["same_sample_strict_1p1t_all_rows"] += 1
-                stats["per_chrom_strict_1p1t_all"][c] += 1
-            if strict_no_mk_pt is not None:
-                stats["same_sample_strict_1p1t_excl_mk_rows"] += 1
-            if strict_clean_pt is not None:
-                stats["same_sample_strict_1p1t_clean_rows"] += 1
-
-            # Lineage-collapsed events: 1 event per plant having >= 1 same-sample both-border tissue
-            lin_plants_all: dict[str, set[str]] = defaultdict(set)
-            for p, t in both_pts_all:
-                lin_plants_all[p].add(t)
-            lin_plants_no_mk = {p for p, _ in both_pts_no_mk}
-            lin_plants_clean = {p for p, _ in both_pts_clean}
-
-            if lin_plants_all:
-                stats["lineage_all_unique_coords"] += 1
-                if len(lin_plants_all) >= 2:
-                    stats["lineage_all_multi_plant_recurrent_coords"] += 1
-
-            # Emit 1 compact record per (center, plant) across plants with any flag set
-            relevant_plants = set(lin_plants_all.keys())
-            if is_s1_1p1t:
-                relevant_plants.add(next(iter(comb_plants_all)))
-
-            for p in sorted(relevant_plants):
-                m = 0
-                t_idx = -1
-                if strict_all_pt is not None and strict_all_pt[0] == p:
-                    m |= 1
-                    t_idx = tissue_to_idx[strict_all_pt[1]]
-                if strict_no_mk_pt is not None and strict_no_mk_pt[0] == p:
-                    m |= 2
-                if strict_clean_pt is not None and strict_clean_pt[0] == p:
-                    m |= 4
-                if p in lin_plants_all:
-                    m |= 8
-                    stats["lineage_all_plant_events"] += 1
-                    stats["per_chrom_lineage_all"][c] += 1
-                    ts_set = lin_plants_all[p]
-                    if len(ts_set) == 1:
-                        t_idx = tissue_to_idx[next(iter(ts_set))]
-                    else:
-                        t_idx = -1  # multi-tissue shared within same plant (never arbitrarily pick a tissue!)
-                        stats["lineage_all_multi_tissue_same_plant_collapsed"] += 1
-                    if len(comb_plants_all) == 1:
-                        m |= 64
-                        stats["lineage_1plant_only_all_events"] += 1
-                if p in lin_plants_no_mk:
-                    m |= 16
-                    stats["lineage_excl_mk_plant_events"] += 1
-                if p in lin_plants_clean:
-                    m |= 32
-                    stats["lineage_clean_plant_events"] += 1
-                if is_s1_1p1t and p in comb_plants_all:
-                    m |= 128
-
-                if m != 0:
-                    events_by_chrom[c].append((center, plant_to_idx[p], t_idx, m))
-
-    stats["per_chrom_strict_1p1t_all"] = dict(sorted(stats["per_chrom_strict_1p1t_all"].items()))
-    stats["per_chrom_lineage_all"] = dict(sorted(stats["per_chrom_lineage_all"].items()))
     return {
-        "stats": stats,
-        "active_plants": active_plants_gse,
-        "tissues": list(tissues_sorted),
-        "events_by_chrom": events_by_chrom,
+        "chrom_names": chrom_names,
+        "plant_names": plant_names,
+        "tissue_names": tissue_names,
+        "bio_names": bio_names,
+        "events": events,
+    }
+
+
+def _cohort_masks_from_flags(flags: np.ndarray) -> dict[str, np.ndarray]:
+    """Exact boolean cohort masks matching `exp_a_blind_opportunity.py` bitmask contract."""
+    is_sing = (flags & 1) != 0
+    is_mk = (flags & 4) != 0
+    is_p99 = (flags & 8) != 0
+    is_l75t = (flags & 16) != 0
+    is_excl_prim = (flags & 32) != 0
+    is_excl_strict = (flags & 64) != 0
+    is_ts = (flags & 128) != 0
+    is_clean = (~is_mk) & (~is_p99) & (~is_l75t)
+
+    b_all = ~is_excl_prim
+    b_ts = b_all & is_ts
+    return {
+        "bound_B_primary_ts": b_ts,
+        "bound_B_primary_all": b_all,
+        "bound_B_strict": ~is_excl_strict,
+        "singleton_1p1t": is_sing,
+        "bound_C_all": np.ones(flags.shape[0], dtype=bool),
+        "bound_B_primary_ts_excl_mk": b_ts & (~is_mk),
+        "bound_B_primary_ts_clean": b_ts & is_clean,
+        "singleton_1p1t_clean": is_sing & is_clean,
     }
 
 
 # ---------------------------------------------------------------------------
-# 4. Exact Chromosome-Wide Canonical 25-mer Uniqueness for Active Tiles
-# ---------------------------------------------------------------------------
-def _encode_canonical_kmers_chunk(code_chunk: np.ndarray, k: int = K_FLANK) -> tuple[np.ndarray, np.ndarray]:
-    """Encode all k-mers in `code_chunk` into canonical uint64 (min(fwd, rc)) + valid bool mask."""
-    n = code_chunk.size
-    m = n - k + 1
-    if m <= 0:
-        return np.empty(0, dtype=np.uint64), np.empty(0, dtype=bool)
-    bad = (code_chunk >= 4).astype(np.int32)
-    cs = np.empty(n + 1, dtype=np.int32)
-    cs[0] = 0
-    np.cumsum(bad, out=cs[1:])
-    valid = (cs[k:] - cs[:-k]) == 0
-
-    b = np.where(code_chunk < 4, code_chunk, 0).astype(np.uint64)
-    rc_b = np.uint64(3) - b
-    fwd = np.zeros(m, dtype=np.uint64)
-    rc = np.zeros(m, dtype=np.uint64)
-    two = np.uint64(2)
-    for off in range(k):
-        fwd = (fwd << two) | b[off : off + m]
-        rc = (rc << two) | rc_b[k - 1 - off : k - 1 - off + m]
-    canon = np.minimum(fwd, rc)
-    return canon, valid
-
-
-def verify_kmer_encoder() -> None:
-    """Self-test canonical 25-mer encoder and reverse-complement invariance (active under -O)."""
-    rng = np.random.default_rng(2026)
-    seq = rng.integers(0, 4, size=200, dtype=np.uint8)
-    rc_seq = (3 - seq[::-1]).astype(np.uint8)
-    c1, v1 = _encode_canonical_kmers_chunk(seq, K_FLANK)
-    c2, v2 = _encode_canonical_kmers_chunk(rc_seq, K_FLANK)
-    _check(bool(np.all(v1)) and bool(np.all(v2)), "All ACGT k-mers must be valid")
-    _check(bool(np.array_equal(c1, c2[::-1])), "Canonical 25-mer RC invariance failed")
-    # Inject N at pos 50 -> affects k-mers starting at 26..50 (25 k-mers)
-    seq_n = seq.copy()
-    seq_n[50] = 4
-    _, vn = _encode_canonical_kmers_chunk(seq_n, K_FLANK)
-    _check(int(np.sum(~vn)) == K_FLANK, f"Expected {K_FLANK} invalid k-mers around N, got {int(np.sum(~vn))}")
-
-
-def compute_active_tile_25mer_uniqueness(
-    packed_chrom: np.ndarray,
-    active_tile_ids: list[int],
-    chunk_bp: int = 2_000_000,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Compute exact chromosome-wide canonical 25-mer copy count for all 25-mers in active tiles.
-
-    Returns `(sorted_target_kmers, copy_counts)` where `copy_counts[i] == 1` means strictly unique
-    across both strands of the entire chromosome. Memory: ~150-300 MB peak even on chr1 (311 Mb).
-    """
-    clen = packed_chrom.size
-    if not active_tile_ids:
-        return np.empty(0, dtype=np.uint64), np.empty(0, dtype=np.int32)
-
-    # Merge contiguous/nearby tile intervals `[t_lo - 29, t_lo + TILE_BP + 30)` so we encode each
-    # required 25-mer once when collecting the target set.
-    intervals: list[tuple[int, int]] = []
-    for tid in sorted(active_tile_ids):
-        lo = max(0, tid * TILE_BP - (4 + K_FLANK))
-        hi = min(clen, tid * TILE_BP + TILE_BP + 5 + K_FLANK)
-        if intervals and lo <= intervals[-1][1]:
-            intervals[-1] = (intervals[-1][0], max(intervals[-1][1], hi))
-        else:
-            intervals.append((lo, hi))
-
-    target_chunks: list[np.ndarray] = []
-    for lo, hi in intervals:
-        if hi - lo < K_FLANK:
-            continue
-        code_sub = packed_chrom[lo:hi] & 7
-        c_k, v_k = _encode_canonical_kmers_chunk(code_sub, K_FLANK)
-        if np.any(v_k):
-            target_chunks.append(c_k[v_k])
-
-    if not target_chunks:
-        return np.empty(0, dtype=np.uint64), np.empty(0, dtype=np.int32)
-
-    sorted_targets = np.unique(np.concatenate(target_chunks))
-    del target_chunks
-    counts = np.zeros(sorted_targets.size, dtype=np.int32)
-
-    # Stream entire chromosome in overlapping chunks (overlap = K_FLANK - 1 so every start counted once)
-    step = chunk_bp - (K_FLANK - 1)
-    n_targets = sorted_targets.size
-    for start in range(0, clen - K_FLANK + 1, step):
-        end = min(clen, start + chunk_bp)
-        code_sub = packed_chrom[start:end] & 7
-        c_k, v_k = _encode_canonical_kmers_chunk(code_sub, K_FLANK)
-        vals = c_k[v_k]
-        if vals.size == 0:
-            continue
-        idx = np.searchsorted(sorted_targets, vals)
-        in_b = idx < n_targets
-        idx_s = np.where(in_b, idx, 0)
-        hits = in_b & (sorted_targets[idx_s] == vals)
-        if np.any(hits):
-            counts += np.bincount(idx_s[hits], minlength=n_targets).astype(np.int32)
-
-    return sorted_targets, counts
-
-
-# ---------------------------------------------------------------------------
-# 5. Common-Contract Eligibility Evaluator (Identical for Candidates & Events)
+# 5. Distinct 3-mers Helper & BLIND Tile Design Builder (ZERO Observed Coords!)
 # ---------------------------------------------------------------------------
 def _distinct_3mers_window(code_seg: np.ndarray, win_len: int) -> np.ndarray:
     """Exact count of distinct valid 3-mers in every `win_len`-bp window of `code_seg`."""
@@ -798,108 +577,19 @@ def _distinct_3mers_window(code_seg: np.ndarray, win_len: int) -> np.ndarray:
     return np.sum(win_counts > 0, axis=1).astype(np.int16)
 
 
-def compute_tile_eligibility_and_metrics(
-    packed_chrom: np.ndarray,
-    tile_lo: int,
-    sorted_targets: np.ndarray,
-    kmer_counts: np.ndarray,
-) -> dict[str, np.ndarray] | None:
-    """Evaluate common-contract candidate eligibility for ALL 500 positions in `[tile_lo, tile_lo+500)`.
-
-    Strictly insertion-free and identical for both used and unused sites:
-      1. `clean_147_acgt`: zero N bases in `[c-73, c+74)`
-      2. `soft147_ok`: `<= 29 / 147` (`<= 20%`) softmasked bases in `[c-73, c+74)`
-      3. `flank25_soft_ok`: `<= 5 / 25` (`<= 20%`) softmasked in BOTH left `[c-29, c-4)` and right `[c+5, c+30)`
-      4. `flank25_comp_ok`: `>= 10` distinct 3-mers in BOTH left and right 25-bp junction flanks
-      5. `flank25_uniq_ok`: exact chromosome-wide canonical 25-mer copy_count == 1 on BOTH junction flanks
-    """
-    clen = packed_chrom.size
-    seg_lo = tile_lo - HALF_L
-    seg_hi = tile_lo + TILE_BP + HALF_L
-    if seg_lo < 0 or seg_hi > clen:
-        return None
-
-    seg = packed_chrom[seg_lo:seg_hi]
-    code = seg & 7
-    soft = (seg >> 3) & 1
-
-    # 1. 147-bp N count and softmask count
-    bad = (code >= 4).astype(np.int32)
-    cs_bad = np.concatenate(([0], np.cumsum(bad)))
-    n_bad_147 = cs_bad[WIN_L:] - cs_bad[:-WIN_L]  # len TILE_BP
-    clean_147 = n_bad_147 == 0
-
-    cs_soft = np.concatenate(([0], np.cumsum(soft.astype(np.int32))))
-    n_soft_147 = cs_soft[WIN_L:] - cs_soft[:-WIN_L]
-    soft147_ok = n_soft_147 <= SOFTMASK_MAX_147
-
-    # 2. Left `[c-29, c-4)` and Right `[c+5, c+30)` 25-bp junction flanks
-    # Center `j` (0..TILE_BP-1) is at seg index `HALF_L + j`.
-    # Left 25-bp starts at `HALF_L - 29 + j = 44 + j`; Right 25-bp starts at `HALF_L + 5 + j = 78 + j`.
-    l_start = HALF_L - (4 + K_FLANK)  # 44
-    r_start = HALF_L + 5              # 78
-    n_soft_25 = cs_soft[K_FLANK:] - cs_soft[:-K_FLANK]
-    soft_L = n_soft_25[l_start : l_start + TILE_BP]
-    soft_R = n_soft_25[r_start : r_start + TILE_BP]
-    flank_soft_ok = (soft_L <= SOFTMASK_MAX_FLANK25) & (soft_R <= SOFTMASK_MAX_FLANK25)
-
-    # Distinct 3-mers in 25-bp windows
-    d3_25 = _distinct_3mers_window(code, K_FLANK)
-    d3_L = d3_25[l_start : l_start + TILE_BP]
-    d3_R = d3_25[r_start : r_start + TILE_BP]
-    flank_comp_ok = (d3_L >= MIN_FLANK25_DISTINCT_3MER) & (d3_R >= MIN_FLANK25_DISTINCT_3MER)
-
-    # Exact 25-mer chromosome-wide uniqueness on both flanks
-    # Only need 25-mers starting in `[l_start, r_start + TILE_BP)` -> slice `[l_start : r_start + TILE_BP + K_FLANK - 1]`
-    k_slice = code[l_start : r_start + TILE_BP + K_FLANK - 1]
-    c_k, v_k = _encode_canonical_kmers_chunk(k_slice, K_FLANK)
-    n_t = sorted_targets.size
-    if n_t > 0:
-        idx = np.searchsorted(sorted_targets, c_k)
-        in_b = idx < n_t
-        idx_s = np.where(in_b, idx, 0)
-        matched = v_k & in_b & (sorted_targets[idx_s] == c_k)
-        is_uniq = np.zeros(c_k.size, dtype=bool)
-        is_uniq[matched] = kmer_counts[idx_s[matched]] == 1
-    else:
-        is_uniq = np.zeros(c_k.size, dtype=bool)
-
-    uniq_L = is_uniq[:TILE_BP]
-    uniq_R = is_uniq[r_start - l_start : r_start - l_start + TILE_BP]
-    flank_uniq_ok = uniq_L & uniq_R
-
-    elig = clean_147 & soft147_ok & flank_soft_ok & flank_comp_ok & flank_uniq_ok
-
-    return {
-        "clean_147": clean_147,
-        "soft147_ok": soft147_ok,
-        "flank_soft_ok": flank_soft_ok,
-        "flank_comp_ok": flank_comp_ok,
-        "flank_uniq_ok": flank_uniq_ok,
-        "elig": elig,
-        "n_soft_147": n_soft_147,
-        "soft_L": soft_L,
-        "soft_R": soft_R,
-        "d3_L": d3_L,
-        "d3_R": d3_R,
-    }
-
-
-# ---------------------------------------------------------------------------
-# 6. BLIND Tile Design & Covariance Builder (ZERO Observed Coordinates Passed!)
-# ---------------------------------------------------------------------------
 def compute_tile_blind_design(
     packed_seg: np.ndarray,
     elig_mask: np.ndarray,
-    pwm_15: np.ndarray,
+    pwm_21: np.ndarray,
     filters: dict[int, dict[str, Any]],
+    include_unmasked_diag: bool = False,
 ) -> dict[str, Any] | None:
-    """Compute exact step-axis phase features X (masks ±7, ±8, ±10), motif score,
-    recoverability score, and nuisance matrix Z strictly on eligible candidates.
+    """Compute exact step-axis phase features X (masks ±7, ±8, ±10, ±15), 21-bp motif score,
+    recoverability score, and expanded 78-col nuisance matrix Z strictly on E4_gw candidates.
 
-    STRUCTURAL BLINDNESS GUARANTEE: This function does NOT accept any observed event
-    coordinates (`j_obs`). It operates purely on the 646-bp W22 v2 sequence slice and
-    insertion-free eligibility mask.
+    STRUCTURAL BLINDNESS GUARANTEE (Steer 159): This function does NOT accept any observed
+    insertion coordinates (`j_obs`). It operates purely on the 646-bp W22 v2 sequence slice
+    and the insertion-free genome-wide E4_gw eligibility mask.
     """
     idx_cand = np.flatnonzero(elig_mask)
     m = int(idx_cand.size)
@@ -909,39 +599,38 @@ def compute_tile_blind_design(
     code = packed_seg & 7
     soft = (packed_seg >> 3) & 1
 
-    # Exact step-axis WW - SS signal (len TILE_BP + 145)
     is_w = (code == 0) | (code == 3)
     is_s = (code == 1) | (code == 2)
     step_ww = (is_w[:-1] & is_w[1:]).astype(np.float64)
     step_ss = (is_s[:-1] & is_s[1:]).astype(np.float64)
     step_ww_ss = step_ww - step_ss
 
-    # Exact masked step-axis projections for all 3 masks
+    radii = CROSS_MASK_RADII if include_unmasked_diag else MASK_RADII
     X_by_mask: dict[int, np.ndarray] = {}
-    for mr in MASK_RADII:
+    for mr in radii:
         flt = filters[mr]
         xc = np.convolve(step_ww_ss, flt["F_cos_rev"], mode="valid")[idx_cand]
         xs = np.convolve(step_ww_ss, flt["F_sin_rev"], mode="valid")[idx_cand]
         X_by_mask[mr] = np.column_stack((xc, xs))
 
-    # 15-bp central target motif PWM score & 45 position-specific base indicators ([-7, +7])
+    # Steer 156: 21-bp central target motif PWM score & 63 base indicators across [-10, +10]
+    # (explicitly includes ±8..±10 shoulder bases whenever ±7 or ±8 is scored!)
     pos_seg = HALF_L + idx_cand
     s_motif = np.zeros(m, dtype=np.float64)
     Z_full = np.empty((m, N_NUIS_FULL), dtype=np.float64)
     col_i = 0
     for pi, off in enumerate(_MOTIF_OFFSETS):
         b = code[pos_seg + off]
-        s_motif += pwm_15[pi, b]
+        s_motif += pwm_21[pi, b]
         Z_full[:, col_i] = (b == 0).astype(np.float64)
         Z_full[:, col_i + 1] = (b == 1).astype(np.float64)
         Z_full[:, col_i + 2] = (b == 2).astype(np.float64)
         col_i += 3
 
-    # Nonlinear motif curvature
     Z_full[:, col_i] = s_motif * s_motif
     col_i += 1
 
-    # 147-bp composition cubic + G-frac + WW-frac + SS-frac
+    # 147-bp composition cubic + G-frac + WW-frac + SS-frac + distinct 3-mers
     cs_gc = np.concatenate(([0.0], np.cumsum(is_s.astype(np.float64))))
     gc_147 = ((cs_gc[WIN_L:] - cs_gc[:-WIN_L]) / WIN_L)[idx_cand]
     gc_c = gc_147 - 0.5
@@ -954,26 +643,26 @@ def compute_tile_blind_design(
     ww_147 = ((cs_ww[N_STEPS:] - cs_ww[:-N_STEPS]) / N_STEPS)[idx_cand]
     ss_147 = ((cs_ss[N_STEPS:] - cs_ss[:-N_STEPS]) / N_STEPS)[idx_cand]
 
-    # Exact distinct 3-mers in 147-bp window
     d3_147 = (_distinct_3mers_window(code, WIN_L)[idx_cand]).astype(np.float64) / 64.0
 
-    # Flanking recoverability covariates (147-bp softmask + left/right 25-bp softmask, GC, 3-mer)
+    # Immediate 31-bp junction flank recoverability covariates matching E4_gw:
+    # Left [c-35, c-4) starts at HALF_L - 35 = 38; Right [c+5, c+36) starts at HALF_L + 5 = 78.
     cs_soft = np.concatenate(([0.0], np.cumsum(soft.astype(np.float64))))
     soft_147 = ((cs_soft[WIN_L:] - cs_soft[:-WIN_L]) / WIN_L)[idx_cand]
 
-    l_start = HALF_L - (4 + K_FLANK)
-    r_start = HALF_L + 5
-    soft_25 = (cs_soft[K_FLANK:] - cs_soft[:-K_FLANK]) / K_FLANK
-    soft_L = soft_25[l_start : l_start + TILE_BP][idx_cand]
-    soft_R = soft_25[r_start : r_start + TILE_BP][idx_cand]
+    l_start = HALF_L - (4 + K_FLANK_RECOV)  # 38
+    r_start = HALF_L + 5                    # 78
+    soft_31 = (cs_soft[K_FLANK_RECOV:] - cs_soft[:-K_FLANK_RECOV]) / K_FLANK_RECOV
+    soft_L = soft_31[l_start : l_start + TILE_BP][idx_cand]
+    soft_R = soft_31[r_start : r_start + TILE_BP][idx_cand]
 
-    gc_25 = (cs_gc[K_FLANK:] - cs_gc[:-K_FLANK]) / K_FLANK
-    gc_L = gc_25[l_start : l_start + TILE_BP][idx_cand]
-    gc_R = gc_25[r_start : r_start + TILE_BP][idx_cand]
+    gc_31 = (cs_gc[K_FLANK_RECOV:] - cs_gc[:-K_FLANK_RECOV]) / K_FLANK_RECOV
+    gc_L = gc_31[l_start : l_start + TILE_BP][idx_cand]
+    gc_R = gc_31[r_start : r_start + TILE_BP][idx_cand]
 
-    d3_25 = _distinct_3mers_window(code, K_FLANK).astype(np.float64) / 23.0
-    d3_L = d3_25[l_start : l_start + TILE_BP][idx_cand]
-    d3_R = d3_25[r_start : r_start + TILE_BP][idx_cand]
+    d3_31 = _distinct_3mers_window(code, K_FLANK_RECOV).astype(np.float64) / float(K_FLANK_RECOV - 2)
+    d3_L = d3_31[l_start : l_start + TILE_BP][idx_cand]
+    d3_R = d3_31[r_start : r_start + TILE_BP][idx_cand]
 
     Z_full[:, col_i : col_i + 14] = np.column_stack([
         gc_c,
@@ -992,7 +681,6 @@ def compute_tile_blind_design(
         d3_R,
     ])
 
-    # Compact nuisance matrix (15 cols: motif, motif^2, 6 comp, d3_147, 6 recov)
     Z_compact = np.column_stack([
         s_motif,
         s_motif * s_motif,
@@ -1011,8 +699,6 @@ def compute_tile_blind_design(
         d3_R,
     ])
 
-    # Insertion-free GC + recoverability composite score S_gc_recov (standardized roughly unit-SD):
-    # favors higher flank complexity, lower repeat softmasking, and moderate GC (~0.45-0.55)
     s_gc_recov = (
         1.5 * ((d3_L + d3_R) - 1.5)
         - 3.0 * (soft_147 + soft_L + soft_R)
@@ -1039,7 +725,7 @@ def _softmax_stable(logits: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# 7. Exact Matrix Algebra for I_res & lambda_min(I_0^{-1/2} I_res I_0^{-1/2})
+# 6. Exact Residual Fisher Information & Cross-Mask r^2
 # ---------------------------------------------------------------------------
 def solve_residual_fisher_info(
     I_xx: np.ndarray,
@@ -1050,10 +736,11 @@ def solve_residual_fisher_info(
     var_x_p: np.ndarray,
     rtol: float = 1e-10,
 ) -> dict[str, Any]:
-    """Compute exact absolute unstandardized I_0, I_res, and exact lambda_min(I_0^{-1/2} I_res I_0^{-1/2}).
+    """Compute exact absolute I_0, I_res, and within-mask lambda_min(I_0^{-1/2} I_res I_0^{-1/2}).
 
-    Uses rank-checked eigendecomposition on I_zz (never silent singular inversion).
-    Also reports Stage 1's separate-minimum eigenvalue ratio for transparent comparison.
+    Note (Steer 161): `retained_frac` and `lambda_min_exact_subspace` measure ONLY within-mask
+    nuisance-projection collinearity, NOT the information cost of widening the mask (which is
+    measured separately by within-tile cross-mask `r^2`).
     """
     I0 = 0.5 * (I_xx + I_xx.T)
     Iz = 0.5 * (I_zz + I_zz.T)
@@ -1067,7 +754,6 @@ def solve_residual_fisher_info(
     if rank_z > 0:
         inv_eig_z = np.zeros_like(eig_z)
         inv_eig_z[keep_z] = 1.0 / eig_z[keep_z]
-        # Gamma_hat = I_zz^+ I_zx  (shape p_z x 2)
         Iz_pinv_Izx = (Vz * inv_eig_z[None, :]) @ (Vz.T @ I_xz.T)
     else:
         Iz_pinv_Izx = np.zeros((I_zz.shape[0], 2), dtype=np.float64)
@@ -1075,17 +761,14 @@ def solve_residual_fisher_info(
     I_res = I0 - I_xz @ Iz_pinv_Izx
     I_res = 0.5 * (I_res + I_res.T)
 
-    # 1-df reflection-even cos primary
     i0_cos = float(I0[0, 0])
     ires_cos = float(I_res[0, 0])
     ret_cos = ires_cos / max(i0_cos, 1e-15)
 
-    # 1-df sin diagnostic
     i0_sin = float(I0[1, 1])
     ires_sin = float(I_res[1, 1])
     ret_sin = ires_sin / max(i0_sin, 1e-15)
 
-    # 2-df exact symmetric inverse square root R = I0^{-1/2} I_res I0^{-1/2}
     eig0, V0 = np.linalg.eigh(I0)
     _check(bool(np.all(eig0 > 1e-15)), f"Non-SPD I_0 encountered: eigvals={eig0}")
     I0_inv_sqrt = (V0 * (1.0 / np.sqrt(eig0))[None, :]) @ V0.T
@@ -1098,8 +781,6 @@ def solve_residual_fisher_info(
     stage1_ratio_min = float(eig_res[0] / max(eig0_sorted[0], 1e-15))
     stage1_ratio_max = float(eig_res[1] / max(eig0_sorted[1], 1e-15))
 
-    # Equivalent effective events on FIXED uniform-candidate SD scale vs p-weighted SD scale
-    # (exposes why Stage 1's p-weighted standardization masks motif-concentration variance collapse!)
     i_res_cos_per_unif_sd2 = ires_cos / max(float(var_x_unif[0]), 1e-15)
     i_res_cos_per_p_sd2 = ires_cos / max(float(var_x_p[0]), 1e-15)
     i0_cos_per_unif_sd2 = i0_cos / max(float(var_x_unif[0]), 1e-15)
@@ -1109,14 +790,18 @@ def solve_residual_fisher_info(
         "nuisance_cols": int(I_zz.shape[0]),
         "nuisance_rank_identified": rank_z,
         "nuisance_cond_identified": round(cond_z, 2) if math.isfinite(cond_z) else None,
-        "I0_abs_2x2": [[round(float(I0[0, 0]), 4), round(float(I0[0, 1]), 4)],
-                       [round(float(I0[1, 0]), 4), round(float(I0[1, 1]), 4)]],
-        "I_res_abs_2x2": [[round(float(I_res[0, 0]), 4), round(float(I_res[0, 1]), 4)],
-                          [round(float(I_res[1, 0]), 4), round(float(I_res[1, 1]), 4)]],
+        "I0_abs_2x2": [
+            [round(float(I0[0, 0]), 4), round(float(I0[0, 1]), 4)],
+            [round(float(I0[1, 0]), 4), round(float(I0[1, 1]), 4)],
+        ],
+        "I_res_abs_2x2": [
+            [round(float(I_res[0, 0]), 4), round(float(I_res[0, 1]), 4)],
+            [round(float(I_res[1, 0]), 4), round(float(I_res[1, 1]), 4)],
+        ],
         "cos_1df": {
             "I0_abs": round(i0_cos, 4),
             "I_res_abs": round(ires_cos, 4),
-            "retained_frac": round(ret_cos, 6),
+            "within_mask_nuisance_retained_frac": round(ret_cos, 6),
             "within_tile_sd_p": round(math.sqrt(max(float(var_x_p[0]), 0.0)), 6),
             "within_tile_sd_unif": round(math.sqrt(max(float(var_x_unif[0]), 0.0)), 6),
             "I0_equiv_events_at_unif_sd": round(i0_cos_per_unif_sd2, 2),
@@ -1126,24 +811,133 @@ def solve_residual_fisher_info(
         "sin_1df": {
             "I0_abs": round(i0_sin, 4),
             "I_res_abs": round(ires_sin, 4),
-            "retained_frac": round(ret_sin, 6),
+            "within_mask_nuisance_retained_frac": round(ret_sin, 6),
         },
         "two_df": {
             "I0_eigs_abs": [round(float(eig0_sorted[0]), 4), round(float(eig0_sorted[1]), 4)],
             "I_res_eigs_abs": [round(float(eig_res[0]), 4), round(float(eig_res[1]), 4)],
-            "lambda_min_exact_subspace": round(float(eig_R[0]), 6),
-            "lambda_max_exact_subspace": round(float(eig_R[1]), 6),
+            "lambda_min_within_mask_nuisance_retention": round(float(eig_R[0]), 6),
+            "lambda_max_within_mask_nuisance_retention": round(float(eig_R[1]), 6),
             "stage1_ratio_of_separate_minima": round(stage1_ratio_min, 6),
             "stage1_ratio_of_separate_maxima": round(stage1_ratio_max, 6),
-            "subspace_minus_separate_ratio": round(float(eig_R[0]) - stage1_ratio_min, 6),
         },
-        "_gamma_hat": Iz_pinv_Izx,  # stripped before JSON dump
+        "_gamma_hat": Iz_pinv_Izx,
+    }
+
+
+def summarize_cross_mask_r2(cov_cos: np.ndarray, cov_sin: np.ndarray, total_weight: float) -> dict[str, Any]:
+    """Convert accumulated within-tile cross-mask covariance matrices into exact pairwise r^2."""
+    n_m = len(CROSS_MASK_RADII)
+    labels = [f"mask_pm{mr}" for mr in CROSS_MASK_RADII]
+
+    def _mat_to_r2(C: np.ndarray) -> dict[str, Any]:
+        diag = np.diag(C)
+        r2_mat = np.zeros((n_m, n_m), dtype=np.float64)
+        for i in range(n_m):
+            for j in range(n_m):
+                den = diag[i] * diag[j]
+                r2_mat[i, j] = (C[i, j] * C[i, j]) / den if den > 1e-30 else 0.0
+        var_per_unit = {labels[i]: round(float(diag[i] / max(total_weight, 1e-15)), 6) for i in range(n_m)}
+        idx7 = CROSS_MASK_RADII.index(7)
+        idx10 = CROSS_MASK_RADII.index(10)
+        idx0 = CROSS_MASK_RADII.index(0)
+        return {
+            "mean_within_tile_var": var_per_unit,
+            "r2_vs_mask_pm7": {labels[i]: round(float(r2_mat[idx7, i]), 4) for i in range(n_m)},
+            "r2_vs_mask_pm10": {labels[i]: round(float(r2_mat[idx10, i]), 4) for i in range(n_m)},
+            "r2_vs_unmasked_pm0": {labels[i]: round(float(r2_mat[idx0, i]), 4) for i in range(n_m)},
+            "pairwise_r2_matrix": {
+                labels[i]: {labels[j]: round(float(r2_mat[i, j]), 4) for j in range(n_m)}
+                for i in range(n_m)
+            },
+        }
+
+    return {
+        "masks_bp": list(CROSS_MASK_RADII),
+        "total_weight": round(float(total_weight), 2),
+        "cos": _mat_to_r2(cov_cos),
+        "sin": _mat_to_r2(cov_sin),
     }
 
 
 # ---------------------------------------------------------------------------
-# 8. Multi-Chromosome Spatial ACF Helpers (Never Bridge Across Chromosomes!)
+# 7. Multi-Chromosome Spatial ACF Helpers (Never Bridge Across Chromosomes!)
 # ---------------------------------------------------------------------------
+class StreamingPooledACF:
+    """Memory-lean exact streaming pooled & per-chrom spatial ACF (zero cross-chrom bridging).
+
+    Produces numerically identical output to `pooled_series_acf` without keeping dense 20-bp
+    arrays for all 4 chromosomes in RAM simultaneously.
+    """
+
+    def __init__(self, lags_steps: tuple[int, ...], step_bp: int) -> None:
+        self.lags_steps = lags_steps
+        self.step_bp = step_bp
+        self.per_chr_stats: dict[str, dict[str, Any]] = {}
+        self.tot_n = 0
+        self.tot_sum = 0.0
+        self.tot_ss = 0.0
+
+    def add_chrom(self, chrom: str, arr: np.ndarray) -> None:
+        a = np.asarray(arr, dtype=np.float64)
+        n = int(a.size)
+        s1 = float(np.sum(a))
+        s2 = float(np.dot(a, a))
+        mu_c = s1 / max(n, 1)
+        var_c = max((s2 / max(n, 1)) - mu_c * mu_c, 0.0)
+        z_c = a - mu_c
+
+        self.tot_n += n
+        self.tot_sum += s1
+        self.tot_ss += s2
+
+        lag_prod: dict[int, float] = {}
+        lag_sum_l: dict[int, float] = {}
+        lag_sum_r: dict[int, float] = {}
+        per_chr_r: dict[str, float | None] = {}
+        for k in self.lags_steps:
+            lbl = f"lag_{k * self.step_bp}bp"
+            if k >= n:
+                per_chr_r[lbl] = None
+                continue
+            pair_n = float(n - k)
+            dot_raw = float(np.dot(a[:-k], a[k:]))
+            lag_prod[k] = dot_raw
+            lag_sum_l[k] = float(np.sum(a[:-k]))
+            lag_sum_r[k] = float(np.sum(a[k:]))
+            if var_c > 1e-15:
+                per_chr_r[lbl] = round(float(np.dot(z_c[:-k], z_c[k:])) / (pair_n * var_c), 5)
+            else:
+                per_chr_r[lbl] = None
+
+        self.per_chr_stats[chrom] = {
+            "n": n,
+            "lag_prod": lag_prod,
+            "lag_sum_l": lag_sum_l,
+            "lag_sum_r": lag_sum_r,
+            "per_chr_r": per_chr_r,
+        }
+
+    def finalize(self) -> dict[str, Any]:
+        mu = self.tot_sum / max(self.tot_n, 1)
+        var_glob = max((self.tot_ss / max(self.tot_n, 1)) - mu * mu, 0.0)
+        pooled: dict[str, float | None] = {}
+        per_chr = {c: self.per_chr_stats[c]["per_chr_r"] for c in sorted(self.per_chr_stats)}
+        for k in self.lags_steps:
+            lbl = f"lag_{k * self.step_bp}bp"
+            num_pool = 0.0
+            den_pool = 0.0
+            for c, st in self.per_chr_stats.items():
+                if k not in st["lag_prod"]:
+                    continue
+                pair_n = float(st["n"] - k)
+                cov_sum = st["lag_prod"][k] - mu * (st["lag_sum_l"][k] + st["lag_sum_r"][k]) + pair_n * mu * mu
+                num_pool += cov_sum
+                den_pool += pair_n * var_glob
+            pooled[lbl] = round(num_pool / den_pool, 5) if den_pool > 1e-15 else None
+        return {"pooled_dev": pooled, "per_chrom": per_chr}
+
+
 def pooled_series_acf(
     series_by_chrom: dict[str, np.ndarray],
     lags_steps: tuple[int, ...],
@@ -1151,25 +945,17 @@ def pooled_series_acf(
     masks_by_chrom: dict[str, np.ndarray] | None = None,
 ) -> dict[str, Any]:
     """Compute per-chromosome and pooled-DEV spatial ACF across given step lags without bridging chroms."""
-    # Global mean and variance across all valid positions in DEV
     tot_n = 0
     tot_sum = 0.0
     for c, arr in series_by_chrom.items():
-        if masks_by_chrom is not None:
-            m = masks_by_chrom[c]
-            v = arr[m]
-        else:
-            v = arr
+        v = arr[masks_by_chrom[c]] if masks_by_chrom is not None else arr
         tot_n += int(v.size)
         tot_sum += float(np.sum(v))
     mu = tot_sum / max(tot_n, 1)
 
     tot_ss = 0.0
     for c, arr in series_by_chrom.items():
-        if masks_by_chrom is not None:
-            v = arr[masks_by_chrom[c]]
-        else:
-            v = arr
+        v = arr[masks_by_chrom[c]] if masks_by_chrom is not None else arr
         d = v - mu
         tot_ss += float(np.dot(d, d))
     var_glob = tot_ss / max(tot_n, 1)
@@ -1224,7 +1010,7 @@ def compute_base_level_seq_acf_on_chrom(
     n_windows: int = 12,
     win_bp: int = 200_000,
 ) -> dict[str, dict[int, list[float]]]:
-    """Compute strictly sequence-only base-level ACF of exact step-axis x_cos (±7) and 147-bp GC."""
+    """Compute strictly sequence-only base-level ACF of exact step-axis x_cos (±10) and 147-bp GC."""
     clen = packed_chrom.size
     out_x: dict[int, list[float]] = {lag: [] for lag in SHORT_ACF_LAGS_BP}
     out_gc: dict[int, list[float]] = {lag: [] for lag in SHORT_ACF_LAGS_BP}
@@ -1262,7 +1048,7 @@ def compute_base_level_seq_acf_on_chrom(
 
 
 # ---------------------------------------------------------------------------
-# 9. Block-Variance Stabilization, Kish N_eff, Thinning, Plant Concentration
+# 8. Block Stabilization, 5-Offset Sensitivity, Dependent-Score Oracle, Thinning
 # ---------------------------------------------------------------------------
 def kish_neff(weights: np.ndarray) -> float:
     w = np.asarray(weights, dtype=np.float64)
@@ -1277,23 +1063,20 @@ def kish_neff(weights: np.ndarray) -> float:
 def evaluate_block_stabilization(
     tile_keys: list[tuple[str, int]],
     tile_counts: np.ndarray,
+    tile_uniq_counts: np.ndarray,
     tile_info_cos: np.ndarray,
-    u_wellspec: np.ndarray,  # shape (N_tiles, N_MC_DRAWS)
-    u_stress: np.ndarray,    # shape (N_tiles, N_MC_DRAWS)
+    mc_block_stats: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Compute occupied units, count & info Kish N_eff, and cluster DEFF across all 9 block sizes."""
-    # Baseline independent variance across 500-bp tiles per MC draw
-    var_indep_ws = np.sum(u_wellspec * u_wellspec, axis=0)  # (N_MC,)
-    var_indep_st = np.sum(u_stress * u_stress, axis=0)      # (N_MC,)
+    """Compute occupied blocks, count/uniq-coord/info Kish N_eff, and (optional) code-check DEFF."""
     tot_info = float(np.sum(tile_info_cos))
+    n_tiles = len(tile_keys)
 
     rows: list[dict[str, Any]] = []
     for B in BLOCK_SIZES_BP:
         scale = B // TILE_BP
         _check(B % TILE_BP == 0 and scale >= 1, f"Block size {B} must be multiple of {TILE_BP}")
-        # Map each tile to block integer id 0..n_blocks-1
         blk_map: dict[tuple[str, int], int] = {}
-        blk_idx = np.empty(len(tile_keys), dtype=np.int32)
+        blk_idx = np.empty(n_tiles, dtype=np.int32)
         for i, (c, tid) in enumerate(tile_keys):
             bk = (c, tid // scale)
             bid = blk_map.get(bk)
@@ -1304,30 +1087,11 @@ def evaluate_block_stabilization(
         n_blk = len(blk_map)
 
         blk_k = np.bincount(blk_idx, weights=tile_counts, minlength=n_blk)
+        blk_u = np.bincount(blk_idx, weights=tile_uniq_counts, minlength=n_blk)
         blk_info = np.bincount(blk_idx, weights=tile_info_cos, minlength=n_blk)
 
-        # Cluster sums for all 200 draws
-        U_ws = np.zeros((n_blk, N_MC_DRAWS), dtype=np.float64)
-        U_st = np.zeros((n_blk, N_MC_DRAWS), dtype=np.float64)
-        np.add.at(U_ws, blk_idx, u_wellspec)
-        np.add.at(U_st, blk_idx, u_stress)
-
-        # Uncentered Var_cluster = sum_b U_b^2 (exact null score variance estimator under H0: E[U]=0)
-        # Also centered Var_cluster_centered = sum_b (U_b - mean)^2 to verify mean-centering effect
-        var_cl_ws = np.sum(U_ws * U_ws, axis=0)
-        var_cl_st = np.sum(U_st * U_st, axis=0)
-        deff_ws = var_cl_ws / np.maximum(var_indep_ws, 1e-30)
-        deff_st = var_cl_st / np.maximum(var_indep_st, 1e-30)
-
-        # Also centered DEFF on stress test (isolates pure spatial correlation from global bias)
-        U_st_c = U_st - np.mean(U_st, axis=0, keepdims=True)
-        u_st_c = u_stress - np.mean(u_stress, axis=0, keepdims=True)
-        deff_st_cent = np.sum(U_st_c * U_st_c, axis=0) / np.maximum(np.sum(u_st_c * u_st_c, axis=0), 1e-30)
-
-        # Count clustering DEFF: (sum_b k_b^2) / (sum_s k_s^2)
-        deff_k_ratio = float(np.sum(blk_k * blk_k) / max(float(np.sum(tile_counts * tile_counts)), 1e-12))
-
         neff_k = kish_neff(blk_k)
+        neff_u = kish_neff(blk_u)
         neff_i = kish_neff(blk_info)
 
         s_info = np.sort(blk_info)[::-1]
@@ -1335,299 +1099,614 @@ def evaluate_block_stabilization(
         top1_share = float(np.sum(s_info[:top1_n]) / max(tot_info, 1e-15))
         top10_share = float(np.sum(s_info[: min(10, n_blk)]) / max(tot_info, 1e-15))
 
-        rows.append({
+        row: dict[str, Any] = {
             "block_bp": B,
             "n_occupied_blocks": n_blk,
             "neff_count_kish": round(neff_k, 1),
+            "neff_uniq_coord_kish": round(neff_u, 1),
             "neff_info_kish": round(neff_i, 1),
             "top_1pct_block_info_share": round(top1_share, 4),
             "top_10_block_info_share": round(top10_share, 4),
-            "count_sum_sq_ratio_vs_500bp": round(deff_k_ratio, 4),
-            "deff_wellspec_null": {
+            "clears_5000_occupied": n_blk >= 5000,
+            "clears_5000_neff_count": neff_k >= 5000.0,
+            "clears_5000_neff_uniq_coord": neff_u >= 5000.0,
+            "clears_5000_neff_info": neff_i >= 5000.0,
+        }
+
+        if mc_block_stats is not None:
+            _check(
+                mc_block_stats["n_blocks"][B] == n_blk,
+                f"Block count mismatch in streaming MC stats for B={B}: {mc_block_stats['n_blocks'][B]} vs {n_blk}",
+            )
+            var_indep_ws = mc_block_stats["var_indep_ws"]
+            var_indep_st = mc_block_stats["var_indep_st"]
+            sum_u_st = mc_block_stats["sum_u_st"]
+            var_cl_ws = mc_block_stats["var_cl_ws"][B]
+            var_cl_st = mc_block_stats["var_cl_st"][B]
+            sum_U_st = mc_block_stats["sum_U_st"][B]
+
+            deff_ws = var_cl_ws / np.maximum(var_indep_ws, 1e-30)
+            deff_st = var_cl_st / np.maximum(var_indep_st, 1e-30)
+
+            var_cl_st_cent = np.maximum(var_cl_st - (sum_U_st * sum_U_st) / max(float(n_blk), 1.0), 0.0)
+            var_in_st_cent = np.maximum(var_indep_st - (sum_u_st * sum_u_st) / max(float(n_tiles), 1.0), 1e-30)
+            deff_st_cent = var_cl_st_cent / var_in_st_cent
+
+            # Steer 157: explicitly relabeled strictly as score-aggregation code check!
+            row["score_aggregation_code_check_indep_tile_deff_wellspec"] = {
+                "note": "Independent per-tile draws (E[DEFF]=1 by construction): code-aggregation check ONLY, NOT evidence of genomic independence.",
                 "mean": round(float(np.mean(deff_ws)), 4),
                 "sd": round(float(np.std(deff_ws, ddof=1)), 4),
                 "p05": round(float(np.percentile(deff_ws, 5)), 4),
                 "p95": round(float(np.percentile(deff_ws, 95)), 4),
-            },
-            "deff_misspec_stress_null": {
+            }
+            row["score_aggregation_code_check_indep_tile_deff_stress"] = {
+                "note": "Independent per-tile misspecified-nuisance draws (E[DEFF]=1 by construction): code-aggregation check ONLY.",
                 "mean_uncentered": round(float(np.mean(deff_st)), 4),
                 "mean_centered": round(float(np.mean(deff_st_cent)), 4),
                 "sd_centered": round(float(np.std(deff_st_cent, ddof=1)), 4),
                 "p05_centered": round(float(np.percentile(deff_st_cent, 5)), 4),
                 "p95_centered": round(float(np.percentile(deff_st_cent, 95)), 4),
-            },
-            "clears_5000_occupied": n_blk >= 5000,
-            "clears_5000_neff_count": neff_k >= 5000.0,
-            "clears_5000_neff_info": neff_i >= 5000.0,
+            }
+
+        rows.append(row)
+    return rows
+
+
+def evaluate_block_offset_sensitivity(
+    tile_keys: list[tuple[str, int]],
+    tile_counts: np.ndarray,
+    tile_info_cos: np.ndarray,
+) -> list[dict[str, Any]]:
+    """Evaluate 5-offset phase sensitivity (`offset = 0, B/5, 2B/5, 3B/5, 4B/5`) across block sizes."""
+    rows: list[dict[str, Any]] = []
+    for B in OFFSET_BLOCK_SIZES_BP:
+        scale = B // TILE_BP
+        step_tiles = scale // N_BLOCK_OFFSETS
+        _check(scale % N_BLOCK_OFFSETS == 0, f"B={B} tiles ({scale}) must be divisible by {N_BLOCK_OFFSETS}")
+        occ_list: list[int] = []
+        cnt_list: list[float] = []
+        inf_list: list[float] = []
+        for oi in range(N_BLOCK_OFFSETS):
+            shift_t = oi * step_tiles
+            bk_c: dict[tuple[str, int], float] = defaultdict(float)
+            bk_i: dict[tuple[str, int], float] = defaultdict(float)
+            for idx, (c, tid) in enumerate(tile_keys):
+                bk = (c, (tid + shift_t) // scale)
+                bk_c[bk] += float(tile_counts[idx])
+                bk_i[bk] += float(tile_info_cos[idx])
+            occ_list.append(len(bk_c))
+            cnt_list.append(round(kish_neff(np.asarray(list(bk_c.values()), dtype=np.float64)), 1))
+            inf_list.append(round(kish_neff(np.asarray(list(bk_i.values()), dtype=np.float64)), 1))
+        rows.append({
+            "block_bp": B,
+            "n_offsets": N_BLOCK_OFFSETS,
+            "offsets_bp": [oi * step_tiles * TILE_BP for oi in range(N_BLOCK_OFFSETS)],
+            "occupied_min_max": [min(occ_list), max(occ_list)],
+            "neff_count_kish_per_offset": cnt_list,
+            "neff_count_kish_min_max": [min(cnt_list), max(cnt_list)],
+            "neff_info_kish_per_offset": inf_list,
+            "neff_info_kish_min_max": [min(inf_list), max(inf_list)],
+            "all_offsets_below_5000_count_kish": all(v < 5000.0 for v in cnt_list),
+            "all_offsets_below_5000_info_kish": all(v < 5000.0 for v in inf_list),
         })
     return rows
+
+
+def run_dependent_score_oracle_steer157(
+    cohort_name: str,
+    tile_keys: list[tuple[str, int]],
+    tile_counts: np.ndarray,
+    tile_c2_sums: np.ndarray,
+    tile_unit_vars: np.ndarray,
+    n_draws: int = N_ORACLE_DRAWS,
+    seed: int = 2026157,
+) -> dict[str, Any]:
+    """Steer 157 [BLOCKING] Failing Dependent-Score Oracle.
+
+    Injects exact shared-coordinate coupling (matching the cohort's real `sum(c^2)/sum(c)`
+    coordinate multiplicity) PLUS shared 50-kb genomic-block correlation (`rho_50kb`), proving:
+      1. Naive event-level Fisher variance FAILS (`DEFF >= sum(c^2)/sum(c)`, inflated Type-I error).
+      2. Naive 500-bp tile-level variance FAILS under 50-kb block correlation (`DEFF > 1.28`,
+         inflated Type-I error at nominal alpha=0.05).
+      3. `100-kb` block clustering absorbs both shared-coordinate coupling and 50-kb block
+         correlation cleanly (`Var_true / E[V_100kb] ~ 1.00`, nominal ~5% Type-I error).
+
+    Mathematical exactness: inside each 500-bp tile `s` (nested in a 50-kb domain `g(s)`),
+    with per-coordinate draw `z_j = sqrt(v_s) * (sqrt(rho_blk)*eta_{g(s)} + sqrt(1-rho_blk)*eps_j)`
+    and `c_j` plant-events sharing exact coordinate `j`:
+      `u_s = sum_{j in s} c_j z_j  =d  sqrt(v_s) * (k_s * sqrt(rho_blk) * eta_{g(s)} + sqrt(c2_s*(1-rho_blk)) * eps_s)`.
+    """
+    rng = np.random.default_rng(seed)
+    n_tiles = len(tile_keys)
+    k_s = np.asarray(tile_counts, dtype=np.float64)
+    c2_s = np.asarray(tile_c2_sums, dtype=np.float64)
+    v_s = np.asarray(tile_unit_vars, dtype=np.float64)
+    sq_v = np.sqrt(np.maximum(v_s, 0.0))
+
+    tot_k = float(np.sum(k_s))
+    tot_c2 = float(np.sum(c2_s))
+    mult_c2_over_c = tot_c2 / max(tot_k, 1.0)
+    V_naive_event = float(np.sum(k_s * v_s))  # Fisher info assuming independent events!
+
+    # Pre-build cluster indices for 100-kb blocks (primary) and 25-kb / 50-kb blocks
+    def _build_blk_idx(block_bp: int, shift_bp: int = 0) -> tuple[np.ndarray, int]:
+        scale = block_bp // TILE_BP
+        sh_t = shift_bp // TILE_BP
+        bmap: dict[tuple[str, int], int] = {}
+        bidx = np.empty(n_tiles, dtype=np.int32)
+        for i, (c, tid) in enumerate(tile_keys):
+            bk = (c, (tid + sh_t) // scale)
+            bid = bmap.get(bk)
+            if bid is None:
+                bid = len(bmap)
+                bmap[bk] = bid
+            bidx[i] = bid
+        return bidx, len(bmap)
+
+    blk100_idx, n_blk100 = _build_blk_idx(100_000, 0)
+    blk50_aligned_idx, n_blk50_al = _build_blk_idx(50_000, 0)
+    blk50_shifted_idx, n_blk50_sh = _build_blk_idx(50_000, 25_000)
+
+    scenarios = (
+        ("S0_indep_events_control", 0.0, False, 0, "Independent events (sanity check; all estimators nominal)"),
+        ("S1_shared_coord_only_rho0", 0.0, True, 0, "Exact real shared-coordinate coupling only (rho_50kb=0): naive event variance FAILS"),
+        ("S2_shared_coord_plus_50kb_rho0p05_aligned", 0.05, True, 0, "Real shared-coord + aligned 50-kb block correlation (rho=0.05): naive event & tile FAIL; 100-kb PASS"),
+        ("S3_shared_coord_plus_50kb_rho0p10_aligned", 0.10, True, 0, "Real shared-coord + aligned 50-kb block correlation (rho=0.10): naive event & tile FAIL; 100-kb PASS"),
+        ("S4_shared_coord_plus_50kb_rho0p05_shifted25kb", 0.05, True, 25_000, "Real shared-coord + boundary-straddling (+25-kb shifted) 50-kb correlation (rho=0.05)"),
+    )
+
+    out_scenarios: dict[str, Any] = {}
+    z_crit = 1.959963984540054
+
+    for sname, rho_blk, use_shared_coord, shift_bp, desc in scenarios:
+        # Process in chunks of 200 draws to keep peak RAM < 100 MB
+        chunk = 200
+        S_tot_all = np.empty(n_draws, dtype=np.float64)
+        V_tile_all = np.empty(n_draws, dtype=np.float64)
+        V_100k_all = np.empty(n_draws, dtype=np.float64)
+
+        dom_idx, n_dom = (blk50_shifted_idx, n_blk50_sh) if shift_bp > 0 else (blk50_aligned_idx, n_blk50_al)
+        coord_var_factor = c2_s if use_shared_coord else k_s
+        sd_indep = sq_v * np.sqrt(np.maximum(coord_var_factor * (1.0 - rho_blk), 0.0))
+        sd_blk = sq_v * k_s * math.sqrt(rho_blk) if rho_blk > 0.0 else None
+
+        for d0 in range(0, n_draws, chunk):
+            d1 = min(n_draws, d0 + chunk)
+            m_d = d1 - d0
+            u = rng.standard_normal((n_tiles, m_d)) * sd_indep[:, None]
+            if sd_blk is not None:
+                eta = rng.standard_normal((n_dom, m_d))
+                u += eta[dom_idx] * sd_blk[:, None]
+
+            S_tot_all[d0:d1] = np.sum(u, axis=0)
+            V_tile_all[d0:d1] = np.sum(u * u, axis=0)
+            U100 = np.zeros((n_blk100, m_d), dtype=np.float64)
+            np.add.at(U100, blk100_idx, u)
+            V_100k_all[d0:d1] = np.sum(U100 * U100, axis=0)
+
+        emp_var_S = float(np.var(S_tot_all, ddof=1))
+        mean_V_tile = float(np.mean(V_tile_all))
+        mean_V_100k = float(np.mean(V_100k_all))
+
+        deff_true_vs_naive_event = emp_var_S / max(V_naive_event, 1e-30)
+        deff_true_vs_tile = emp_var_S / max(mean_V_tile, 1e-30)
+        deff_100k_vs_tile_mean = float(np.mean(V_100k_all / np.maximum(V_tile_all, 1e-30)))
+        deff_100k_vs_naive_event_mean = mean_V_100k / max(V_naive_event, 1e-30)
+        var_ratio_true_over_100k = emp_var_S / max(mean_V_100k, 1e-30)
+
+        t1_naive_event = float(np.mean(np.abs(S_tot_all / math.sqrt(max(V_naive_event, 1e-30))) > z_crit))
+        t1_naive_tile = float(np.mean(np.abs(S_tot_all / np.sqrt(np.maximum(V_tile_all, 1e-30))) > z_crit))
+        t1_cluster_100k = float(np.mean(np.abs(S_tot_all / np.sqrt(np.maximum(V_100k_all, 1e-30))) > z_crit))
+
+        out_scenarios[sname] = {
+            "description": desc,
+            "rho_50kb": rho_blk,
+            "shared_coord_coupling_active": use_shared_coord,
+            "domain_shift_bp": shift_bp,
+            "n_oracle_draws": n_draws,
+            "V_naive_event_fisher": round(V_naive_event, 4),
+            "empirical_true_var_S_tot": round(emp_var_S, 4),
+            "mean_V_tile_500bp": round(mean_V_tile, 4),
+            "mean_V_cluster_100kb": round(mean_V_100k, 4),
+            "true_var_over_naive_event_DEFF": round(deff_true_vs_naive_event, 4),
+            "true_var_over_tile_DEFF": round(deff_true_vs_tile, 4),
+            "mean_cluster100k_over_tile_DEFF": round(deff_100k_vs_tile_mean, 4),
+            "mean_cluster100k_over_naive_event_DEFF": round(deff_100k_vs_naive_event_mean, 4),
+            "true_var_over_cluster100k_ratio": round(var_ratio_true_over_100k, 4),
+            "type1_err_alpha05_naive_event": round(t1_naive_event, 4),
+            "type1_err_alpha05_naive_tile_500bp": round(t1_naive_tile, 4),
+            "type1_err_alpha05_cluster_100kb": round(t1_cluster_100k, 4),
+        }
+
+    # Explicit oracle-fail verification checks (active under python3 -O!)
+    s2 = out_scenarios["S2_shared_coord_plus_50kb_rho0p05_aligned"]
+    _check(
+        s2["true_var_over_tile_DEFF"] > 1.28 and s2["true_var_over_naive_event_DEFF"] > 1.28,
+        f"Dependent-score oracle S2 failed to trigger DEFF > 1.28: {s2}",
+    )
+    _check(
+        s2["type1_err_alpha05_naive_tile_500bp"] > 0.08,
+        f"Dependent-score oracle S2 naive tile Type-I error did not inflate: {s2}",
+    )
+    _check(
+        0.03 <= s2["type1_err_alpha05_cluster_100kb"] <= 0.075,
+        f"Dependent-score oracle S2 100-kb clustering failed calibration: {s2}",
+    )
+
+    return {
+        "cohort": cohort_name,
+        "n_tiles": n_tiles,
+        "total_events_sum_c": int(round(tot_k)),
+        "total_sum_c2": int(round(tot_c2)),
+        "exact_coord_variance_multiplier_sum_c2_over_sum_c": round(mult_c2_over_c, 5),
+        "n_oracle_draws": n_draws,
+        "seed": seed,
+        "oracle_fail_verified": True,
+        "scenarios": out_scenarios,
+    }
 
 
 def evaluate_greedy_thinning(
     elig_positions_by_chrom: dict[str, np.ndarray],
-    tile_unit_info: dict[tuple[str, int], float],  # Var_{p_s}(x_cos^perp) per single event in tile
+    tile_unit_info: dict[tuple[str, int], float],
     total_events: int,
     total_info: float,
 ) -> list[dict[str, Any]]:
-    """Evaluate greedy spatial thinning across D_min in {500 bp, 1 kb, 2 kb, 5 kb, 10 kb}."""
+    """Evaluate greedy spatial thinning across D_min in {500 bp..10 kb} over 5 seeds."""
     rows: list[dict[str, Any]] = []
     for d_min in THIN_RADII_BP:
-        kept_events = 0
-        kept_tiles: set[tuple[str, int]] = set()
-        kept_tile_info: dict[tuple[str, int], float] = defaultdict(float)
-        kept_block100k: Counter[tuple[str, int]] = Counter()
-        for ci, c in enumerate(sorted(elig_positions_by_chrom)):
-            pos = elig_positions_by_chrom[c]
-            if pos.size == 0:
-                continue
-            thinned = greedy_thin_positions(pos, min_dist=d_min, seed=202600 + ci * 100 + d_min)
-            kept_events += int(thinned.size)
-            for p in thinned:
-                tid = int(p) // TILE_BP
-                tk = (c, tid)
-                kept_tiles.add(tk)
-                kept_tile_info[tk] += tile_unit_info.get(tk, 0.0)
-                kept_block100k[(c, int(p) // 100_000)] += 1
+        seed_kept: list[int] = []
+        seed_tiles: list[int] = []
+        seed_info_sum: list[float] = []
+        seed_neff_thin: list[float] = []
+        seed_neff_100k: list[float] = []
 
-        info_vals = np.asarray(list(kept_tile_info.values()), dtype=np.float64)
-        kept_info_sum = float(np.sum(info_vals))
-        neff_thinned_info = kish_neff(info_vals)
-        neff_100k_after_thin = kish_neff(np.asarray(list(kept_block100k.values()), dtype=np.float64))
+        for sd in range(N_THIN_SEEDS):
+            kept_events = 0
+            kept_tiles: set[tuple[str, int]] = set()
+            kept_tile_info: dict[tuple[str, int], float] = defaultdict(float)
+            kept_block100k: Counter[tuple[str, int]] = Counter()
+            for ci, c in enumerate(sorted(elig_positions_by_chrom)):
+                pos = elig_positions_by_chrom[c]
+                if pos.size == 0:
+                    continue
+                thinned = greedy_thin_positions(pos, min_dist=d_min, seed=202600 + sd * 10000 + ci * 100 + d_min)
+                kept_events += int(thinned.size)
+                for p in thinned:
+                    tid = int(p) // TILE_BP
+                    tk = (c, tid)
+                    kept_tiles.add(tk)
+                    kept_tile_info[tk] += tile_unit_info.get(tk, 0.0)
+                    kept_block100k[(c, int(p) // 100_000)] += 1
+
+            info_vals = np.asarray(list(kept_tile_info.values()), dtype=np.float64)
+            seed_kept.append(kept_events)
+            seed_tiles.append(len(kept_tiles))
+            seed_info_sum.append(float(np.sum(info_vals)))
+            seed_neff_thin.append(kish_neff(info_vals))
+            seed_neff_100k.append(kish_neff(np.asarray(list(kept_block100k.values()), dtype=np.float64)))
+
         rows.append({
             "d_min_bp": d_min,
-            "thinned_unique_events": kept_events,
-            "thinned_occupied_500bp_tiles": len(kept_tiles),
-            "event_retention_frac": round(kept_events / max(total_events, 1), 4),
-            "info_cos_retained_abs": round(kept_info_sum, 4),
-            "info_cos_retention_frac": round(kept_info_sum / max(total_info, 1e-15), 4),
-            "neff_info_across_thinned_units": round(neff_thinned_info, 1),
-            "neff_100kb_blocks_after_thin": round(neff_100k_after_thin, 1),
-            "clears_5000_thinned_events": kept_events >= 5000,
-            "clears_5000_neff_info": neff_thinned_info >= 5000.0,
+            "n_seeds": N_THIN_SEEDS,
+            "thinned_unique_events_seed0": seed_kept[0],
+            "thinned_unique_events_min_max": [min(seed_kept), max(seed_kept)],
+            "thinned_occupied_500bp_tiles_seed0": seed_tiles[0],
+            "event_retention_frac_seed0": round(seed_kept[0] / max(total_events, 1), 4),
+            "info_cos_retained_abs_seed0": round(seed_info_sum[0], 4),
+            "info_cos_retention_frac_seed0": round(seed_info_sum[0] / max(total_info, 1e-15), 4),
+            "neff_info_across_thinned_units_seed0": round(seed_neff_thin[0], 1),
+            "neff_100kb_blocks_after_thin_seed0": round(seed_neff_100k[0], 1),
+            "neff_100kb_blocks_after_thin_min_max": [round(min(seed_neff_100k), 1), round(max(seed_neff_100k), 1)],
+            "all_seeds_clear_5000_100kb_after_thin": all(v >= 5000.0 for v in seed_neff_100k),
         })
     return rows
 
 
 # ---------------------------------------------------------------------------
-# 10. Programmatic Governance Markdown Generator (ZERO Hard-Coded Literals)
+# 9. Programmatic Governance Markdown Generator (ZERO Hard-Coded Literals)
 # ---------------------------------------------------------------------------
 def render_governance_markdown(rep: dict[str, Any]) -> str:
-    """Render `docs/tol_exp_a_neff_governance.md` strictly from computed JSON results."""
+    """Render `docs/tol_exp_a_neff_governance.md` 100% programmatically from computed JSON."""
     lines: list[str] = []
     meta = rep["metadata"]
-    ev = rep["event_attrition_and_border_audit"]
-    elig = rep["common_contract_eligibility"]
-    pwm = rep["motif_15bp_empirical"]
+    cache = rep["dev_opportunity_v2_cache_verification"]
+    elig = rep["unified_e4_gw_cohorts"]
+    pwm = rep["motif_21bp_empirical_pm10"]
     flts = rep["step_axis_dpss_filters"]
+    cm = rep["cross_mask_r2_efficiency_steer161"]
     info = rep["residual_fisher_information"]
     neff = rep["spatial_dependence_and_neff"]
+    oracle = rep["dependent_score_oracle_steer157"]
     plants = rep["plant_level_concentration"]
+    gov = rep["governance_decision_steer154"]
 
-    lines.append("# Experiment A (Maize *Mu*) — Order 1 Blinded Residual Information & `5,000`-Unit Governance Audit")
+    lines.append("# Experiment A (Maize *Mu*) — Order 1 Blinded Residual Information & `5,000`-Unit Governance Audit (Unified Genome-Wide `31-mer E4_gw`)")
     lines.append("")
     lines.append(f"**Generated UTC:** `{meta['generated_utc']}`  ")
     lines.append(f"**Script:** [`investigations/tree_of_life/exp_a_blind_neff_info.py`](../investigations/tree_of_life/exp_a_blind_neff_info.py)  ")
     lines.append(f"**Source JSON:** [`results/tol_exp_a_blind_neff_info.json`](../results/tol_exp_a_blind_neff_info.json)  ")
     lines.append(f"**Frozen Corduroy `.so` SHA256:** `{meta['frozen_corduroy_so_sha256']}`  ")
-    lines.append(f"**Split lock:** `DEV` = `{', '.join(meta['dev_chroms'])}` ONLY (`VAL_DEV` `{', '.join(meta['val_dev_chroms_sealed'])}` and `VAULT_FINAL` `{', '.join(meta['vault_final_chroms_sealed'])}` sealed; `{ev['skipped_sealed_rows_guard']:,}` sealed CSV rows blocked at first-line guard).  ")
-    lines.append(f"**Blindness status:** `real_10p3bp_phase_outcomes_read = {meta['real_10p3bp_phase_outcomes_read']}` (observed coordinates `j_obs` NEVER enter the phase-projection or score-evaluation functions).  ")
-    lines.append(f"**Compute profile:** `chr10` timed first (`{meta['chr10_benchmark']['runtime_sec']:.2f}s`, `chr10`-only Pass A RSS `{meta['chr10_benchmark']['pass_a_rss_gb']:.4f} GB`); full 4-chrom `DEV` run `{meta['total_runtime_sec']:.2f}s`, peak RSS `{meta['peak_rss_gb_decimal']:.4f} GB` (`<= {meta['max_threads']}` threads, strictly `< 1.5 GB` ceiling).")
+    lines.append(f"**Eligibility Contract (Steer 153):** Unified genome-wide `31-mer E4_gw` (`{cache['uniqueness_scope']}`), read directly from `dev_opportunity_v2/` (`{cache['n_core_files_verified']}/5` core `.npz` SHA256 hashes verified against `results/tol_exp_a_blind_opportunity.json`).  ")
+    lines.append(f"**Split Lock:** `DEV` = `{', '.join(meta['dev_chroms'])}` ONLY (`VAL_DEV` `{', '.join(meta['val_dev_chroms_sealed'])}` and `VAULT_FINAL` `{', '.join(meta['vault_final_chroms_sealed'])}` sealed; `0` held-out event rows read; `{cache['split_lock_from_opportunity_json'].get('held_out_event_rows_skipped_by_guard', 0):,}` sealed rows skipped during cache construction).  ")
+    lines.append(f"**Blindness & Mask Disclosure (Steers 156 & 159):** `real_10p3bp_phase_outcomes_read = {meta['real_10p3bp_phase_outcomes_read']}`. Observed coordinates `j_obs` are read only in Pass A (for tile/cohort counts, coordinate multiplicity, thinning/ACF distances, and internal `[-10, +10]` PWM), raw parsed event arrays are deleted immediately after Pass A, and `j_obs` are NEVER passed to `compute_tile_blind_design` or any phase-projection / scoring function. Because `exp_a_blind_opportunity.py` previously reported per-offset base composition across `[-15, +15]` (`per_offset_pm15`), **`±10 bp` (`124/146` interior steps)** is adopted as the O.J.R.-authorized primary mask alongside `±7`, `±8`, and **`±15 bp` (`114/146` steps, zero-inspected outer check)**.  ")
+    lines.append(f"**Compute Profile:** `chr10` timed first (`{meta['chr10_benchmark']['runtime_sec']:.2f}s`, `chr10`-only Pass A RSS `{meta['chr10_benchmark']['pass_a_rss_gb']:.4f} GB`); full 4-chrom `DEV` run `{meta['total_runtime_sec']:.2f}s`, peak RSS `{meta['peak_rss_gb_decimal']:.4f} GB` (`<= {meta['max_threads']}` threads, strictly `< 1.5 GB` ceiling).")
     lines.append("")
     lines.append("---")
     lines.append("")
 
-    # Section 1: Same-Sample Border Audit & Common-Contract Eligibility
-    lines.append("## 1. Same-Sample Border Concordance & Common-Contract Eligibility Attrition (`DEV`)")
+    # Section 1: Unified E4_gw Cache Verification & Five-Cohort Summary
+    lines.append("## 1. Unified Genome-Wide `31-mer E4_gw` Cache Verification & Five-Cohort Contract (Steer 153)")
     lines.append("")
-    lines.append(f"- **Stage-1 any-sample vs. same-biological-sample border audit:** Stage 1 recorded `{ev['stage1_strict_1p1t_anysamp_rows']:,}` strict `1p/1t` events using any-active left/right borders; enforcing **both concordant borders in the exact same biological `(plant, tissue)` sample** retains **`{ev['same_sample_strict_1p1t_all_rows']:,}`** strict `1p/1t` events (`{ev['cross_sample_only_border_pairs_in_strict_1p1t']:,}` strict rows had cross-sample-only borders; `{ev['cross_sample_only_border_pairs_in_all_active_non_mi']:,}` across all active non-`MI` canonical rows).")
-    lines.append(f"- **Lineage-collapsed primary (`one_event_per_lineage`, same-sample both borders):** **`{ev['lineage_all_plant_events']:,}`** plant-level events across `{ev['lineage_all_unique_coords']:,}` unique `DEV` coordinates (`{ev['lineage_all_multi_tissue_same_plant_collapsed']:,}` multi-tissue same-plant detections collapsed to 1 event; `{ev['lineage_all_multi_plant_recurrent_coords']:,}` coordinates independently recur in `>= 2` plants; conservative `1-plant-only` subset = `{ev['lineage_1plant_only_all_events']:,}`).")
-    lines.append(f"- **Empirical `15-bp` target motif (`[-7, +7]`, strictly inside masked core, 0 flank bases read):** palindrome-symmetrized total IC = **`{pwm['total_ic_bits']:.4f}` bits** (`9-bp` TSD `[-4, +4]` = `{pwm['tsd_9bp_ic_bits']:.4f}` bits; extended positions `±5, ±6, ±7` = `{pwm['extended_positions_ic_bits']:.4f}` bits), built from `{pwm['n_obs_events_used']:,}` eligible strict `DEV` centers vs `{pwm['n_bg_candidates_used']:,}` eligible `DEV` candidates.")
+    lines.append(
+        f"All governance metrics below share the **exact same genome-wide `31-mer E4_gw` eligibility rule** used by Order 4 (`dev_opportunity_v2/`). "
+        f"The old discordant `25-mer` chr-unique Pass A has been removed, and the former `lineage_all` label is explicitly renamed **`bound_C_all`** "
+        f"(`{elig['cohorts']['bound_C_all']['raw_events']:,}` raw / `{elig['cohorts']['bound_C_all']['e4_gw_eligible_events']:,}` `E4_gw`)."
+    )
     lines.append("")
-    lines.append("| Cohort (Same-Sample Both Borders) | Raw `DEV` Events | Pass `147-bp` No-`N` | Pass `<=20%` Softmask (`147-bp`) | Pass `25-bp` Flank Softmask & 3-mer | Pass `25-bp` Chr-Unique (Final Eligible) | Eligible Rate | Active Tiles (`m>=2, k_elig>=1`) | Tiles Lost (Candidates Survived, Observed Event Failed) |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
-    for cname in ("strict_1p1t_all", "strict_1p1t_excl_mk", "strict_1p1t_clean", "lineage_all", "lineage_excl_mk", "lineage_clean", "lineage_1plant_only_all"):
-        ec = elig["cohorts"][cname]
+    lines.append("| Verified `dev_opportunity_v2/` Core Cache File | Bytes | SHA256 (Matched to `tol_exp_a_blind_opportunity.json`) |")
+    lines.append("|---|---:|---|")
+    for fname, fmeta in cache["verified_core_files"].items():
+        lines.append(f"| `{fname}` | {fmeta['bytes']:,} | `{fmeta['sha256']}` |")
+    lines.append("")
+
+    lines.append("| Cohort (`E4_gw` Same-Sample Both Borders) | Raw `DEV` Events | `E4_gw` Eligible Events (`m>=2`) | `E4_gw` Rate | Unique `E4_gw` Coords | Shared-Coord Event Frac | `sum(c^2)/sum(c)` Var Multiplier | Active `500-bp` Tiles |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for cn in ALL_COHORTS:
+        ec = elig["cohorts"][cn]
         lines.append(
-            f"| `{cname}` | {ec['raw_events']:,} | {ec['pass_clean_147']:,} | {ec['pass_soft147']:,} | "
-            f"{ec['pass_flank_soft_and_comp']:,} | **{ec['pass_all_eligible']:,}** | "
-            f"{ec['eligible_frac']*100:.2f}% | {ec['active_tiles_with_elig_event']:,} | "
-            f"{ec['tiles_with_cands_but_obs_event_failed']:,} |"
+            f"| `{cn}` | {ec['raw_events']:,} | **{ec['e4_gw_eligible_events']:,}** | {ec['e4_gw_rate']*100:.2f}% | "
+            f"{ec['unique_coords_e4_gw']:,} | {ec['frac_events_at_shared_coords']*100:.2f}% | "
+            f"{ec['variance_multiplier_sum_c2_over_sum_c']:.5f} | {ec['active_500bp_tiles_e4_gw']:,} |"
         )
     lines.append("")
-    c_all = elig["candidate_sites_across_union_active_tiles"]
+    c_all = elig["candidate_space_union_active_tiles"]
     lines.append(
-        f"- **Candidate-site common-contract attrition (union of `{c_all['n_union_active_tiles']:,}` active `500-bp` `DEV` tiles, `{c_all['total_candidate_positions']:,}` positions):** "
-        f"`{c_all['pass_clean_147_frac']*100:.2f}%` clean `147-bp` `ACGT` → `{c_all['pass_soft147_frac']*100:.2f}%` `<=20%` softmask → "
-        f"`{c_all['pass_flank_soft_comp_frac']*100:.2f}%` `25-bp` flank softmask+complexity → **`{c_all['pass_all_eligible_frac']*100:.2f}%`** (`{c_all['pass_all_eligible']:,}` sites; median `{c_all['eligible_cands_per_tile_median']}` eligible sites per tile, p10–p90 `{c_all['eligible_cands_per_tile_p10_p90'][0]}–{c_all['eligible_cands_per_tile_p10_p90'][1]}`)."
+        f"- **Candidate-site space across `{c_all['n_union_active_tiles']:,}` union active `500-bp` `DEV` tiles (`{c_all['total_positions']:,}` bp):** "
+        f"`{c_all['e4_gw_eligible_positions']:,}` genome-wide `E4_gw`-eligible candidate positions (`{c_all['e4_gw_eligible_frac']*100:.2f}%`; median `{c_all['eligible_cands_per_tile_median']}` per tile, p10–p90 `{c_all['eligible_cands_per_tile_p10_p90'][0]}–{c_all['eligible_cands_per_tile_p10_p90'][1]}`)."
+    )
+    lines.append(
+        f"- **Empirical `21-bp` target motif (`[-10, +10]`, palindrome-symmetrized on `{pwm['n_obs_unique_coords_used']:,}` `bound_B_primary_ts` unique `E4_gw` coords vs `{pwm['n_bg_candidates_used']:,}` `E4_gw` candidates):** "
+        f"total `[-10, +10]` IC = **`{pwm['total_ic_bits_pm10']:.4f}` bits** (`9-bp` TSD `[-4, +4]` = `{pwm['tsd_9bp_ic_bits']:.4f}` bits; `±5..±7` = `{pwm['inner_flank_pm5_to_pm7_ic_bits']:.4f}` bits; **`±8..±10` shoulder = `{pwm['shoulder_pm8_to_pm10_ic_bits']:.4f}` bits**, max single-position shoulder IC = `{pwm['max_shoulder_pos_ic_bits']:.4f}` bits)."
     )
     lines.append("")
 
-    # Section 2: Exact Step-Axis Masked Fisher Information
-    lines.append("## 2. Exact Step-Axis Masked Residual Fisher Information (All Eligible `DEV` Tiles, No Subsampling)")
+    # Section 2: Masks, Cross-Mask r^2 (Steer 161), and Residual Fisher Information (Steer 156)
+    lines.append("## 2. Step-Axis Masks (`±10` Primary), Cross-Mask `r^2` Efficiency (Steer 161), & Residual Fisher Information (Steer 156)")
     lines.append("")
-    lines.append("Step-axis filters (`L = 147` bases → `146` half-integer steps `t in {-72.5..+72.5}`, cropped positive DPSS `NW=1.0, K=1`, WLS on `[1, t, t^2, cos(2*pi*t/10.3), sin(2*pi*t/10.3)]`):")
+    lines.append(f"All step-axis cropped-DPSS (`NW=1.0, K=1`) WLS filters on `[1, t, t^2, cos(2*pi*t/10.3), sin(2*pi*t/10.3)]` pass 7 exact invariants (`weft_phase.dsp` parity `< 1e-13`, quadratic null `< 1e-13`, protected-base mutation invariance `< 1e-14`, convolution parity `< 1e-13`):")
     for mr in MASK_RADII:
         f = flts[f"mask_pm{mr}"]
+        role = "**PRIMARY (O.J.R. 2026-12-28)**" if f["is_primary_mask"] else ("**Zero-inspected outer check**" if f["is_zero_inspected_outer_check"] else "Sensitivity")
         lines.append(
-            f"- **`±{mr} bp` (`{f['protected_bases']}-bp` protected core):** drops `{f['n_steps_dropped']}` touching steps (`{f['n_steps_kept']}` interior steps retained), `cond(R) = {f['cond_R']:.2f}`, `weft_phase.dsp` parity max err `{f['dsp_parity_max_err']:.2e}`, protected-base mutation invariance `{f['protected_mutation_max_err']:.2e}`."
+            f"- **`±{mr} bp` (`{f['protected_bases']}-bp` protected core, {role}):** drops `{f['n_steps_dropped']}` touching steps (`{f['n_steps_kept']}/146` interior steps retained), `cond(R) = {f['cond_R']:.2f}`, `weft_phase.dsp` max err `{f['dsp_parity_max_err']:.2e}`, mutation invariance `{f['protected_mutation_max_err']:.2e}`."
         )
     lines.append("")
-    lines.append("### 2.1 Primary Grid (`strict_1p1t_all`, Full `60`-Column Nuisance Projection across All Eligible `DEV` Tiles)")
+
+    lines.append("### 2.1 Mask-Widening Cost: Within-Tile Cross-Mask `r^2` (Steer 161 — Strictly Separate from Nuisance Retention)")
     lines.append("")
-    lines.append("| Mask | Weight Model `(gamma, delta)` | Median `m_eff` | `1-df cos` `I_0` (abs) | `1-df cos` `I_res` (abs) | `1-df cos` Retained | `I_res` Equiv. Events (Uniform-SD Scale) | `2-df` Exact `lambda_min(I_0^{-1/2} I_res I_0^{-1/2})` | Stage-1 Separate-Min Ratio `lambda_min(I_res)/lambda_min(I_0)` |")
-    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append(
+        f"> **Steer 161 distinction:** Within-mask nuisance-projection retention (`lambda_min(I_0^{{-1/2}} I_res I_0^{{-1/2}})`, §2.2 below) measures **only** collinearity lost to nuisance terms inside a fixed mask. "
+        f"The **information cost of widening the mask** (`±7 -> ±8 -> ±10 -> ±15`) is measured strictly by the within-tile cross-mask squared correlation `r^2` below across all `{elig['cohorts']['bound_B_primary_ts']['active_500bp_tiles_e4_gw']:,}` active `E4_gw` `DEV` tiles:"
+    )
+    lines.append("")
+    cm_u = cm["uniform_g0_d0_tile_equal"]
+    cm_b = cm["motif_g1p0_d0_bound_B_primary_ts_weighted"]
+    lines.append("| Mask | Retained Steps | Uniform `cos / sin` `r^2` vs `±7` | Uniform `cos / sin` `r^2` vs `±10` (Primary) | Uniform `cos / sin` `r^2` vs Unmasked `±0` | `bound_B_primary_ts` (`gamma=1.0`) `cos / sin` `r^2` vs `±7` | `bound_B_primary_ts` (`gamma=1.0`) `cos / sin` `r^2` vs `±10` |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|")
+    for mr in CROSS_MASK_RADII:
+        mk = f"mask_pm{mr}"
+        n_st = flts[mk]["n_steps_kept"]
+        lines.append(
+            f"| `±{mr}` | {n_st} | "
+            f"{cm_u['cos']['r2_vs_mask_pm7'][mk]:.4f} / {cm_u['sin']['r2_vs_mask_pm7'][mk]:.4f} | "
+            f"{cm_u['cos']['r2_vs_mask_pm10'][mk]:.4f} / {cm_u['sin']['r2_vs_mask_pm10'][mk]:.4f} | "
+            f"{cm_u['cos']['r2_vs_unmasked_pm0'][mk]:.4f} / {cm_u['sin']['r2_vs_unmasked_pm0'][mk]:.4f} | "
+            f"{cm_b['cos']['r2_vs_mask_pm7'][mk]:.4f} / {cm_b['sin']['r2_vs_mask_pm7'][mk]:.4f} | "
+            f"{cm_b['cos']['r2_vs_mask_pm10'][mk]:.4f} / {cm_b['sin']['r2_vs_mask_pm10'][mk]:.4f} |"
+        )
+    lines.append("")
+
+    lines.append(f"### 2.2 Within-Mask Residual Fisher Information (`bound_B_primary_ts`, Full `{N_NUIS_FULL}`-Column Nuisance Projection incl. `[-10, +10]` Base Indicators)")
+    lines.append("")
+    lines.append(f"Per Steer 156, `_MOTIF_OFFSETS` is expanded to `[-10, +10]` (`63` base indicators + `s_motif^2` + `7` `147-bp` composition/3-mer + `7` `31-bp` flank recoverability = **`{N_NUIS_FULL}` full nuisance columns**), ensuring `±8..±10` motif shoulder bases are always adjusted when `±7` or `±8` is scored.")
+    lines.append("")
+    lines.append(f"| Mask | Weight Model `(gamma, delta)` | Median `m_eff` | `1-df cos` `I_0` (abs) | `1-df cos` `I_res` (abs) | Within-Mask Nuisance Retention (`cos`) | `I_res` Equiv. Events (Unif-SD) | `2-df` Within-Mask `lambda_min` (`{N_NUIS_FULL}`-col) |")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
     for mr in MASK_RADII:
         for wname, g, d in WEIGHT_GRID:
-            cell = info["strict_1p1t_all"][f"mask_pm{mr}"][wname]["full_60col"]
-            meff = info["effective_candidate_set_size_m_eff"][wname]["median"]
+            cell = info["bound_B_primary_ts"][f"mask_pm{mr}"][wname]["full_78col"]
+            meff = info["effective_candidate_set_size_m_eff_bound_B_primary_ts"][wname]["median"]
             lines.append(
                 f"| `±{mr}` | `{wname}` (`{g:.1f}, {d:.1f}`) | {meff:.1f} | "
                 f"{cell['cos_1df']['I0_abs']:.2f} | **{cell['cos_1df']['I_res_abs']:.2f}** | "
-                f"{cell['cos_1df']['retained_frac']*100:.2f}% | {cell['cos_1df']['I_res_equiv_events_at_unif_sd']:,.1f} | "
-                f"**{cell['two_df']['lambda_min_exact_subspace']*100:.2f}%** | "
-                f"{cell['two_df']['stage1_ratio_of_separate_minima']*100:.2f}% |"
+                f"{cell['cos_1df']['within_mask_nuisance_retained_frac']*100:.2f}% | "
+                f"{cell['cos_1df']['I_res_equiv_events_at_unif_sd']:,.1f} | "
+                f"**{cell['two_df']['lambda_min_within_mask_nuisance_retention']*100:.2f}%** |"
             )
     lines.append("")
 
-    lines.append("### 2.2 Cohort & Nuisance-Set Comparison (`±7 bp` Mask, Empirical Motif `gamma=1.0, delta=0.0` vs Sharp `gamma=1.5, delta=0.5`)")
+    lines.append("### 2.3 All-Cohort Residual Fisher Information Comparison (Primary `±10 bp` Mask, `gamma=1.0, delta=0.0` vs Sharp `gamma=1.5, delta=0.5`)")
     lines.append("")
-    lines.append("| Cohort | Eligible Events | `gamma=1.0, delta=0` `I_res,cos` (abs) | `gamma=1.0` Exact `lambda_min` (60-col) | `gamma=1.0` Exact `lambda_min` (15-col) | `gamma=1.5, delta=0.5` `I_res,cos` (abs) | `gamma=1.5, delta=0.5` Exact `lambda_min` (60-col) | `gamma=1.5, delta=0.5` Equiv. Events (Unif-SD) |")
+    lines.append(f"| Cohort (`E4_gw`) | Eligible Events | `±10` `gamma=1.0` `I_res,cos` (abs) | Within-Mask `lambda_min` (`{N_NUIS_FULL}`-col) | Within-Mask `lambda_min` (`{N_NUIS_COMPACT}`-col) | `±10` `gamma=1.5, delta=0.5` `I_res,cos` (abs) | `±15` `gamma=1.0` `I_res,cos` (abs) | `±7` `gamma=1.0` `I_res,cos` (abs) |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
-    for cname in ("strict_1p1t_all", "strict_1p1t_excl_mk", "strict_1p1t_clean", "lineage_all", "lineage_excl_mk", "lineage_clean", "lineage_1plant_only_all"):
-        c10_f = info[cname]["mask_pm7"]["motif_g1p0_d0"]["full_60col"]
-        c10_c = info[cname]["mask_pm7"]["motif_g1p0_d0"]["compact_15col"]
-        c15_f = info[cname]["mask_pm7"]["motif_g1p5_d0p5"]["full_60col"]
+    for cn in ALL_COHORTS:
+        c10 = info[cn]["mask_pm10"]["motif_g1p0_d0"]["full_78col"]
+        c10c = info[cn]["mask_pm10"]["motif_g1p0_d0"]["compact_15col"]
+        c10s = info[cn]["mask_pm10"]["motif_g1p5_d0p5"]["full_78col"]
+        c15 = info[cn]["mask_pm15"]["motif_g1p0_d0"]["full_78col"]
+        c7 = info[cn]["mask_pm7"]["motif_g1p0_d0"]["full_78col"]
         lines.append(
-            f"| `{cname}` | {c10_f['n_eligible_events']:,} | {c10_f['cos_1df']['I_res_abs']:.2f} | "
-            f"{c10_f['two_df']['lambda_min_exact_subspace']*100:.2f}% | {c10_c['two_df']['lambda_min_exact_subspace']*100:.2f}% | "
-            f"{c15_f['cos_1df']['I_res_abs']:.2f} | {c15_f['two_df']['lambda_min_exact_subspace']*100:.2f}% | "
-            f"{c15_f['cos_1df']['I_res_equiv_events_at_unif_sd']:,.1f} |"
+            f"| `{cn}` | {c10['n_eligible_events']:,} | **{c10['cos_1df']['I_res_abs']:.2f}** | "
+            f"{c10['two_df']['lambda_min_within_mask_nuisance_retention']*100:.2f}% | "
+            f"{c10c['two_df']['lambda_min_within_mask_nuisance_retention']*100:.2f}% | "
+            f"{c10s['cos_1df']['I_res_abs']:.2f} | {c15['cos_1df']['I_res_abs']:.2f} | {c7['cos_1df']['I_res_abs']:.2f} |"
         )
     lines.append("")
 
-    # Explain key quantitative finding clearly
-    u_cell = info["strict_1p1t_all"]["mask_pm7"]["uniform_g0_d0"]["full_60col"]
-    g1_cell = info["strict_1p1t_all"]["mask_pm7"]["motif_g1p0_d0"]["full_60col"]
-    g15_cell = info["strict_1p1t_all"]["mask_pm7"]["motif_g1p5_d0p5"]["full_60col"]
-    lines.append(
-        f"**Information takeaway:** Under `±7` masking and full `60`-column nuisance projection, `I_res,cos` in absolute units shifts from "
-        f"`{u_cell['cos_1df']['I_res_abs']:.2f}` (uniform `gamma=0`, median `m_eff = {info['effective_candidate_set_size_m_eff']['uniform_g0_d0']['median']:.1f}`) to "
-        f"`{g1_cell['cos_1df']['I_res_abs']:.2f}` (`gamma=1.0`, median `m_eff = {info['effective_candidate_set_size_m_eff']['motif_g1p0_d0']['median']:.1f}`, "
-        f"`{g1_cell['cos_1df']['I_res_abs']/max(u_cell['cos_1df']['I_res_abs'],1e-12)*100:.1f}%` of uniform absolute `I_res`) and "
-        f"`{g15_cell['cos_1df']['I_res_abs']:.2f}` (`gamma=1.5, delta=0.5`, median `m_eff = {info['effective_candidate_set_size_m_eff']['motif_g1p5_d0p5']['median']:.1f}`, "
-        f"`{g15_cell['cos_1df']['I_res_abs']/max(u_cell['cos_1df']['I_res_abs'],1e-12)*100:.1f}%` of uniform absolute `I_res`). "
-        f"Within each weight model, the exact minimum retained subspace fraction `lambda_min(I_0^{{-1/2}} I_res I_0^{{-1/2}})` remains `{g1_cell['two_df']['lambda_min_exact_subspace']*100:.2f}%` (`gamma=1.0`) and `{g15_cell['two_df']['lambda_min_exact_subspace']*100:.2f}%` (`gamma=1.5, delta=0.5`)."
-    )
-    lines.append("")
-
     # Section 3: Multi-Chromosome Spatial ACF
-    lines.append("## 3. Multi-Chromosome Spatial Autocorrelation (`chr1, chr4, chr7, chr10` Pooled)")
+    lines.append("## 3. Multi-Chromosome Spatial Autocorrelation (`chr1, chr4, chr7, chr10` Pooled, `E4_gw`)")
     lines.append("")
     acf_s = neff["spatial_acf_short_40_to_5000bp"]
-    lines.append("### 3.1 Short Lags (`40–5,000 bp`, Pooled Across All 4 `DEV` Chromosomes)")
+    lines.append("### 3.1 Short Lags (`40–5,000 bp`)")
     lines.append("")
-    lines.append("| Lag (bp) | `strict_1p1t` Event Count (20-bp bins) | `lineage_all` Event Count (20-bp bins) | Seq-Only `x_cos` (`±7` step-axis) | Seq-Only `147-bp GC` |")
-    lines.append("|---:|---:|---:|---:|---:|")
+    def _fmt5(v: float | None) -> str:
+        return "NA" if v is None else f"{v:.5f}"
+
+    lines.append("| Lag (bp) | `bound_B_primary_ts` Event Count (20-bp bins) | `singleton_1p1t` Event Count (20-bp bins) | `bound_C_all` Event Count (20-bp bins) | Seq-Only `x_cos` (`±10` primary) | Seq-Only `147-bp GC` |")
+    lines.append("|---:|---:|---:|---:|---:|---:|")
     for lag in SHORT_ACF_LAGS_BP:
         lk = f"lag_{lag}bp"
-        ev_s = acf_s["strict_1p1t_counts_20bp"]["pooled_dev"].get(lk)
-        ev_l = acf_s["lineage_all_counts_20bp"]["pooled_dev"].get(lk)
-        sx = acf_s["seq_only_x_cos_pm7_pooled"].get(lk)
-        sg = acf_s["seq_only_gc_147_pooled"].get(lk)
         lines.append(
-            f"| {lag:,} | {ev_s if ev_s is not None else 'NA'} | {ev_l if ev_l is not None else 'NA'} | "
-            f"{sx if sx is not None else 'NA'} | {sg if sg is not None else 'NA'} |"
+            f"| {lag:,} | {_fmt5(acf_s['bound_B_primary_ts_counts_20bp']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_s['singleton_1p1t_counts_20bp']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_s['bound_C_all_counts_20bp']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_s['seq_only_x_cos_pm10_pooled'].get(lk))} | "
+            f"{_fmt5(acf_s['seq_only_gc_147_pooled'].get(lk))} |"
         )
     lines.append("")
 
     acf_l = neff["spatial_acf_long_500bp_to_500kb"]
-    lines.append("### 3.2 Long Lags (`500 bp – 500 kb`, `500-bp` Tile Grid Across All 4 `DEV` Chromosomes)")
+    lines.append("### 3.2 Long Lags (`500 bp – 500 kb`, `500-bp` Tile Grid)")
     lines.append("")
-    lines.append("| Lag | `strict_1p1t` Tile Count | `lineage_all` Tile Count | Tile `Var_p(x_cos)` | Tile Mean `GC` | Tile `m_elig` | Blinded Well-Spec Null `u_s` (200-draw mean ± SD) | Blinded Stress Null `u_s` (200-draw mean ± SD) | Squared Null `u_s^2` (200-draw mean) |")
+    lines.append("| Lag | `bound_B_primary_ts` Tile Count | `singleton_1p1t` Tile Count | `bound_C_all` Tile Count | Tile `Var_p(x_cos ±10)` | Tile Mean `GC` | Tile `m_elig (E4_gw)` | Indep-Tile Code-Check `u_s` (mean ± SD) | Indep-Tile Squared `u_s^2` (mean) |")
     lines.append("|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for lag in LONG_ACF_LAGS_BP:
         lk = f"lag_{lag}bp"
-        c_s = acf_l["strict_1p1t_tile_counts"]["pooled_dev"].get(lk)
-        c_l = acf_l["lineage_all_tile_counts"]["pooled_dev"].get(lk)
-        vx = acf_l["tile_var_cos_g1"]["pooled_dev"].get(lk)
-        gc = acf_l["tile_mean_gc"]["pooled_dev"].get(lk)
-        me = acf_l["tile_m_elig"]["pooled_dev"].get(lk)
-        uws = acf_l["blinded_null_u_wellspec_strict_200draws"][lk]
-        ust = acf_l["blinded_null_u_stress_strict_200draws"][lk]
-        usq = acf_l["blinded_null_u2_wellspec_strict_200draws"][lk]
         lbl = f"{lag:,} bp" if lag < 1000 else f"{lag // 1000} kb"
+        uws = acf_l["code_check_indep_tile_u_wellspec_bound_B_ts_200draws"][lk]
+        usq = acf_l["code_check_indep_tile_u2_wellspec_bound_B_ts_200draws"][lk]
         lines.append(
-            f"| {lbl} | {c_s} | {c_l} | {vx} | {gc} | {me} | "
-            f"{uws['mean']:+.5f} ± {uws['sd']:.5f} | {ust['mean']:+.5f} ± {ust['sd']:.5f} | {usq['mean']:+.5f} |"
+            f"| {lbl} | {_fmt5(acf_l['bound_B_primary_ts_tile_counts']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_l['singleton_1p1t_tile_counts']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_l['bound_C_all_tile_counts']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_l['tile_var_cos_pm10_g1']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_l['tile_mean_gc']['pooled_dev'].get(lk))} | "
+            f"{_fmt5(acf_l['tile_m_elig_e4_gw']['pooled_dev'].get(lk))} | "
+            f"{uws['mean']:+.5f} ± {uws['sd']:.5f} | {usq['mean']:+.5f} |"
         )
     lines.append("")
 
-    # Section 4: Block-Variance Stabilization & 5,000-Unit Governance Table
-    lines.append("## 4. `5,000` Independent-Unit Governance Table & Block-Variance Stabilization (`DEV`)")
-    lines.append("")
-    for cohort_key, cohort_title in (
-        ("strict_1p1t_all", "4.1 Strict `1p/1t` Singletons (`strict_1p1t_all`, Same-Sample Both Borders)"),
-        ("lineage_all", "4.2 Lineage-Collapsed Primary (`lineage_all`, `one_event_per_lineage`, Same-Sample Both Borders)"),
-    ):
-        lines.append(f"### {cohort_title}")
-        lines.append("")
-        lines.append("| Block Size `B` | Occupied Blocks | Count Kish `N_eff` | Info Kish `N_eff` (`I_res,cos`) | Top `1%` Info Share | Well-Spec Null `DEFF` (mean [p05, p95]) | Stress Null `DEFF` (centered mean [p05, p95]) | Clears `5,000` (Occ / Count `N_eff` / Info `N_eff`) |")
-        lines.append("|---:|---:|---:|---:|---:|---:|---:|---|")
-        for row in neff["block_stabilization"][cohort_key]:
-            b_lbl = f"{row['block_bp']} bp" if row["block_bp"] < 1000 else f"{row['block_bp'] // 1000} kb"
-            ws = row["deff_wellspec_null"]
-            st = row["deff_misspec_stress_null"]
-            verdict = (
-                f"{'PASS' if row['clears_5000_occupied'] else 'FAIL'} / "
-                f"{'PASS' if row['clears_5000_neff_count'] else 'FAIL'} / "
-                f"{'PASS' if row['clears_5000_neff_info'] else 'FAIL'}"
-            )
-            lines.append(
-                f"| `{b_lbl}` | {row['n_occupied_blocks']:,} | {row['neff_count_kish']:,.1f} | "
-                f"**{row['neff_info_kish']:,.1f}** | {row['top_1pct_block_info_share']*100:.2f}% | "
-                f"{ws['mean']:.4f} [{ws['p05']:.4f}, {ws['p95']:.4f}] | "
-                f"{st['mean_centered']:.4f} [{st['p05_centered']:.4f}, {st['p95_centered']:.4f}] | {verdict} |"
-            )
-        lines.append("")
-
-    lines.append("### 4.2b Sensitivity Excluding `E61`/`E74` (*MuKiller*) Across Block Sizes")
-    lines.append("")
-    lines.append("| Block Size `B` | `strict_1p1t_excl_mk` Occ / Count `N_eff` / Info `N_eff` | `lineage_excl_mk` Occ / Count `N_eff` / Info `N_eff` |")
-    lines.append("|---:|---|---|")
-    for rs, rl in zip(neff["block_stabilization"]["strict_1p1t_excl_mk"], neff["block_stabilization"]["lineage_excl_mk"]):
-        b_lbl = f"{rs['block_bp']} bp" if rs["block_bp"] < 1000 else f"{rs['block_bp'] // 1000} kb"
-        lines.append(
-            f"| `{b_lbl}` | {rs['n_occupied_blocks']:,} / {rs['neff_count_kish']:,.1f} / **{rs['neff_info_kish']:,.1f}** | "
-            f"{rl['n_occupied_blocks']:,} / {rl['neff_count_kish']:,.1f} / **{rl['neff_info_kish']:,.1f}** |"
-        )
-    lines.append("")
-
-    # Greedy spatial thinning table
-    lines.append("### 4.3 Greedy Spatial Thinning (`D_min in {500 bp .. 10 kb}`)")
-    lines.append("")
-    lines.append("| Cohort | `D_min` | Thinned Unique Events | Event Retention | Info Retained (`I_res,cos`) | Thinned `N_eff` (Info) | Post-Thin `100-kb` Block `N_eff` | Clears `5,000` (Thinned Events / Info `N_eff`) |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---|")
-    for cohort_key in ("strict_1p1t_all", "strict_1p1t_excl_mk", "lineage_all", "lineage_excl_mk"):
-        for row in neff["greedy_thinning"][cohort_key]:
-            d_lbl = f"{row['d_min_bp']} bp" if row["d_min_bp"] < 1000 else f"{row['d_min_bp'] // 1000} kb"
-            v = f"{'PASS' if row['clears_5000_thinned_events'] else 'FAIL'} / {'PASS' if row['clears_5000_neff_info'] else 'FAIL'}"
-            lines.append(
-                f"| `{cohort_key}` | `{d_lbl}` | {row['thinned_unique_events']:,} | {row['event_retention_frac']*100:.1f}% | "
-                f"{row['info_cos_retention_frac']*100:.1f}% | {row['neff_info_across_thinned_units']:,.1f} | "
-                f"{row['neff_100kb_blocks_after_thin']:,.1f} | {v} |"
-            )
-    lines.append("")
-
-    # Section 5: Plant-Level Concentration
-    lines.append("## 5. Plant-Level Concentration & `< 20` Biological-Replicate Boundary")
+    # Section 4: 5,000-Unit Governance, Block Scales, 5-Offset Sensitivity, Dependent-Score Oracle, Thinning
+    lines.append("## 4. `5,000`-Unit Governance (`E4_gw`), Block Scales, 5-Offset Sensitivity, Dependent-Score Oracle & Thinning")
     lines.append("")
     lines.append(
-        f"`GSE279993` contains **`{ev['total_gse_plants']}` total maize plants**: **`{ev['active_gse_plants']}` active *Mu* plants** plus **`{ev['inactive_bg_plants']}` *MuInactive* leaf-control plants** (`MI1–MI3`). "
-        f"Note that excluding `E61`/`E74` removes ONLY the two *MuKiller* endosperm samples (those two plants still contribute `R61` and `L74/P74/R74`); excluding those plants entirely reduces active plants to `15` (and excluding `ND58-75`/`ND58-99` too leaves `13`). "
-        f"All subsets have **`< 20` active plants**, triggering Astra's explicit group-count rule (`core_method_synthesis.md` §3): plant-level asymptotic clustering cannot treat `17` plants as `>= 20` large-sample groups without explicit small-cluster / panel-restricted calibration."
+        f"> **Steer 154 Verbatim Shortfall & O.J.R. Ruling (`2026-12-28`):** Under the unified genome-wide `31-mer E4_gw` eligibility rule, "
+        f"**`bound_B_primary_ts` (`{elig['cohorts']['bound_B_primary_ts']['e4_gw_eligible_events']:,}`) and `bound_B_primary_all` (`{elig['cohorts']['bound_B_primary_all']['e4_gw_eligible_events']:,}`) "
+        f"count Kish `N_eff` and info Kish `N_eff` fall strictly below `5,000` at `100 kb`, `50 kb`, AND `25 kb`** (across all 5 block offsets). "
+        f"Shorter blocks (`25 kb`, `10 kb`, `5 kb`) are **NOT** claimed to clear the prespecified `5,000`-unit floor. "
+        f"Instead, O.J.R. explicitly issued the following ruling on `2026-12-28`: **{gov['ojr_waiver_verbatim']}**"
     )
     lines.append("")
-    lines.append("| Cohort / Plant Subset | Active Plants | Eligible Events | Count Kish `N_eff` (Plants) | Info Kish `N_eff` (Plants) | Max Single-Plant Info Share | Top-3 Plants Info Share |")
+
+    lines.append(
+        f"### 4.1 Primary Endpoint `bound_B_primary_ts` (`{elig['cohorts']['bound_B_primary_ts']['e4_gw_eligible_events']:,}` `E4_gw` Events, `±{PRIMARY_MASK_RADIUS} bp` Primary Info Weights)"
+    )
+    lines.append("")
+    lines.append("*Note (Steer 157):* The independent-tile `DEFF` columns below are strictly a **score-aggregation code check** (`E[DEFF]=1` by construction because Pass C draws tiles independently) and are **NOT** evidence of genomic independence. See §4.4 for the failing dependent-score oracle.")
+    lines.append("")
+    lines.append("| Block Size `B` | Occupied Blocks | Count Kish `N_eff` | Uniq-Coord Kish `N_eff` | Info Kish `N_eff` (`±10 I_res,cos`) | Top `1%` Info Share | Code-Check Indep-Tile `DEFF` (Well-Spec, mean [p05, p95]) | Code-Check Indep-Tile `DEFF` (Stress, mean [p05, p95]) | Raw `>= 5,000` (Occ / Count / Info) |")
+    lines.append("|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    for row in neff["block_stabilization"]["bound_B_primary_ts"]:
+        b_lbl = f"{row['block_bp']} bp" if row["block_bp"] < 1000 else f"{row['block_bp'] // 1000} kb"
+        ws = row["score_aggregation_code_check_indep_tile_deff_wellspec"]
+        st = row["score_aggregation_code_check_indep_tile_deff_stress"]
+        v = (
+            f"{'PASS' if row['clears_5000_occupied'] else 'FAIL'} / "
+            f"{'PASS' if row['clears_5000_neff_count'] else 'FAIL'} / "
+            f"{'PASS' if row['clears_5000_neff_info'] else 'FAIL'}"
+        )
+        lines.append(
+            f"| `{b_lbl}` | {row['n_occupied_blocks']:,} | **{row['neff_count_kish']:,.1f}** | "
+            f"{row['neff_uniq_coord_kish']:,.1f} | **{row['neff_info_kish']:,.1f}** | "
+            f"{row['top_1pct_block_info_share']*100:.2f}% | "
+            f"{ws['mean']:.4f} [{ws['p05']:.4f}, {ws['p95']:.4f}] | "
+            f"{st['mean_centered']:.4f} [{st['p05_centered']:.4f}, {st['p95_centered']:.4f}] | {v} |"
+        )
+    lines.append("")
+
+    lines.append("### 4.2 All Five `E4_gw` Cohorts Across Block Scales (`500 bp`..`250 kb`, Count Kish `N_eff` / Info Kish `N_eff`)")
+    lines.append("")
+    hdr_cols = [
+        f"`{cn}` (`{elig['cohorts'][cn]['e4_gw_eligible_events']:,}`)"
+        for cn in MAIN_COHORTS
+    ]
+    lines.append("| Block Size `B` | " + " | ".join(hdr_cols) + " |")
+    lines.append("|---:|---|---|---|---|---|")
+    for idx_b, B in enumerate(BLOCK_SIZES_BP):
+        b_lbl = f"{B} bp" if B < 1000 else f"{B // 1000} kb"
+        cells = []
+        for cn in MAIN_COHORTS:
+            r = neff["block_stabilization"][cn][idx_b]
+            cells.append(f"{r['neff_count_kish']:,.1f} / **{r['neff_info_kish']:,.1f}**")
+        lines.append(f"| `{b_lbl}` | " + " | ".join(cells) + " |")
+    lines.append("")
+
+    lines.append("### 4.3 Five-Offset Block-Phase Sensitivity (`offset = 0, B/5, 2B/5, 3B/5, 4B/5`, `25 kb`–`250 kb`)")
+    lines.append("")
+    lines.append("| Cohort (`E4_gw`) | `25 kb` Count `N_eff` (min–max) | `25 kb` Info `N_eff` (min–max) | `50 kb` Count `N_eff` (min–max) | `50 kb` Info `N_eff` (min–max) | `100 kb` Count `N_eff` (min–max) | `100 kb` Info `N_eff` (min–max) |")
+    lines.append("|---|---|---|---|---|---|---|")
+    for cn in MAIN_COHORTS:
+        omap = {r["block_bp"]: r for r in neff["block_offset_sensitivity_5offsets"][cn]}
+        r25, r50, r100 = omap[25_000], omap[50_000], omap[100_000]
+        lines.append(
+            f"| `{cn}` | {r25['neff_count_kish_min_max'][0]:,.1f}–{r25['neff_count_kish_min_max'][1]:,.1f} | "
+            f"{r25['neff_info_kish_min_max'][0]:,.1f}–{r25['neff_info_kish_min_max'][1]:,.1f} | "
+            f"{r50['neff_count_kish_min_max'][0]:,.1f}–{r50['neff_count_kish_min_max'][1]:,.1f} | "
+            f"{r50['neff_info_kish_min_max'][0]:,.1f}–{r50['neff_info_kish_min_max'][1]:,.1f} | "
+            f"{r100['neff_count_kish_min_max'][0]:,.1f}–{r100['neff_count_kish_min_max'][1]:,.1f} | "
+            f"{r100['neff_info_kish_min_max'][0]:,.1f}–{r100['neff_info_kish_min_max'][1]:,.1f} |"
+        )
+    lines.append("")
+
+    # Section 4.4: Failing Dependent-Score Oracle (Steer 157)
+    lines.append("### 4.4 Failing Dependent-Score Oracle (`bound_B_primary_ts`, Steer 157)")
+    lines.append("")
+    ob = oracle["bound_B_primary_ts"]
+    lines.append(
+        f"Evaluated over `{ob['n_oracle_draws']:,}` Monte Carlo draws on all `{ob['n_tiles']:,}` `E4_gw` `bound_B_primary_ts` tiles "
+        f"(`{ob['total_events_sum_c']:,}` events, exact shared-coordinate multiplier `sum(c^2)/sum(c) = {ob['exact_coord_variance_multiplier_sum_c2_over_sum_c']:.5f}`, `{elig['cohorts']['bound_B_primary_ts']['frac_events_at_shared_coords']*100:.2f}%` shared-coord events). "
+        f"Proves that **naive event-level and `500-bp` tile-level variances FAIL** (`DEFF > 1.28`, inflated Type-I error at nominal `alpha = 0.05`) while **`100-kb` block clustering absorbs both shared-coordinate coupling and `50-kb` block correlation cleanly**:"
+    )
+    lines.append("")
+    lines.append("| Oracle Scenario | True `Var(S) / V_naive_event` (`DEFF`) | True `Var(S) / V_tile` (`DEFF`) | Mean `V_100kb / V_tile` (`DEFF`) | True `Var(S) / V_100kb` | Type-I Err (`alpha=0.05`) Naive Event | Type-I Err (`alpha=0.05`) Naive `500-bp` Tile | Type-I Err (`alpha=0.05`) `100-kb` Clustered |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for sname, sc in ob["scenarios"].items():
+        lines.append(
+            f"| `{sname}` | **{sc['true_var_over_naive_event_DEFF']:.4f}** | **{sc['true_var_over_tile_DEFF']:.4f}** | "
+            f"{sc['mean_cluster100k_over_tile_DEFF']:.4f} | {sc['true_var_over_cluster100k_ratio']:.4f} | "
+            f"{sc['type1_err_alpha05_naive_event']*100:.2f}% | {sc['type1_err_alpha05_naive_tile_500bp']*100:.2f}% | "
+            f"**{sc['type1_err_alpha05_cluster_100kb']*100:.2f}%** |"
+        )
+    lines.append("")
+
+    # Section 4.5: Greedy Spatial Thinning across all 5 cohorts (5 seeds)
+    lines.append("### 4.5 Greedy Spatial Thinning (`D_min = 500 bp .. 10 kb`, 5 Seeds; `D_min = 10 kb` Mandatory Secondary Sensitivity)")
+    lines.append("")
+    lines.append("| Cohort (`E4_gw`) | `D_min` | Thinned Unique Events (seed0 / 5-seed range) | Event Retention | Info Retained (`±10 I_res,cos`) | Thinned Unit Info `N_eff` | Post-Thin `100-kb` Block Kish `N_eff` (5-seed range) |")
+    lines.append("|---|---:|---|---:|---:|---:|---|")
+    for cn in MAIN_COHORTS:
+        for row in neff["greedy_thinning"][cn]:
+            d_lbl = f"{row['d_min_bp']} bp" if row["d_min_bp"] < 1000 else f"{row['d_min_bp'] // 1000} kb"
+            emin, emax = row["thinned_unique_events_min_max"]
+            kmin, kmax = row["neff_100kb_blocks_after_thin_min_max"]
+            lines.append(
+                f"| `{cn}` | `{d_lbl}` | {row['thinned_unique_events_seed0']:,} ({emin:,}–{emax:,}) | "
+                f"{row['event_retention_frac_seed0']*100:.1f}% | {row['info_cos_retention_frac_seed0']*100:.1f}% | "
+                f"{row['neff_info_across_thinned_units_seed0']:,.1f} | **{kmin:,.1f}–{kmax:,.1f}** |"
+            )
+    lines.append("")
+
+    # Section 5: Plant-Level Concentration (17 Active Plants = panel_restricted scope)
+    lines.append("## 5. Plant-Level Concentration & `panel_restricted` Scope (`17` Active Plants: `15 ND58` + `2 ND67`)")
+    lines.append("")
+    lines.append(
+        "`GSE279993` contains `20` total maize plants: **`17` active *Mu* plants** (`15` `ND58` + `2` `ND67`) plus `3` *MuInactive* leaf-control plants (`MI1–MI3`). "
+        "Because `17 < 20` active plants, Order 4 operates under **`panel_restricted` scope** (no claim to maize plants outside this panel), requiring `100-kb` genomic-block clustering, small-sample plant-cluster calibration, and leave-one-plant-out checks."
+    )
+    lines.append("")
+    lines.append("| Cohort / Plant Subset (`E4_gw`, `±10` Info) | Active Plants | Eligible Events | Count Kish `N_eff` (Plants) | Info Kish `N_eff` (Plants) | Max Single-Plant Info Share | Top-3 Plants Info Share |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|")
     for pkey, pval in plants["summaries"].items():
         lines.append(
@@ -1638,35 +1717,44 @@ def render_governance_markdown(rep: dict[str, Any]) -> str:
         )
     lines.append("")
 
-    # Section 6: Non-Spin Governance Verdict
-    lines.append("## 6. Non-Spin Governance Summary for O.J.R.")
+    # Section 6: Verbatim Governance Verdict & Steer Closure Ledger
+    lines.append("## 6. Non-Spin Governance Record & Pass 37 Steer Closure")
     lines.append("")
-    b100_s = next(r for r in neff["block_stabilization"]["strict_1p1t_all"] if r["block_bp"] == 100_000)
-    b50_s = next(r for r in neff["block_stabilization"]["strict_1p1t_all"] if r["block_bp"] == 50_000)
-    b25_s = next(r for r in neff["block_stabilization"]["strict_1p1t_all"] if r["block_bp"] == 25_000)
-    b10_s = next(r for r in neff["block_stabilization"]["strict_1p1t_all"] if r["block_bp"] == 10_000)
-    b100_l = next(r for r in neff["block_stabilization"]["lineage_all"] if r["block_bp"] == 100_000)
-    b50_l = next(r for r in neff["block_stabilization"]["lineage_all"] if r["block_bp"] == 50_000)
-    lines.append(f"1. **At the `100-kb` block scale**, NEITHER `strict_1p1t_all` (count `N_eff = {b100_s['neff_count_kish']:,.1f}`, info `N_eff = {b100_s['neff_info_kish']:,.1f}`, occupied `{b100_s['n_occupied_blocks']:,}`) NOR `lineage_all` (count `N_eff = {b100_l['neff_count_kish']:,.1f}`, info `N_eff = {b100_l['neff_info_kish']:,.1f}`, occupied `{b100_l['n_occupied_blocks']:,}`) clears `N_eff >= 5,000` (though raw occupied `100-kb` blocks exceed `5,000` in both).")
-    lines.append(f"2. **At `50-kb` blocks**, `strict_1p1t_all` sits at count `N_eff = {b50_s['neff_count_kish']:,.1f}` / info `N_eff = {b50_s['neff_info_kish']:,.1f}` (occupied `{b50_s['n_occupied_blocks']:,}`), and `lineage_all` sits at count `N_eff = {b50_l['neff_count_kish']:,.1f}` / info `N_eff = {b50_l['neff_info_kish']:,.1f}` (occupied `{b50_l['n_occupied_blocks']:,}`).")
-    lines.append(f"3. **At `25-kb` and `10-kb` blocks**, `strict_1p1t_all` achieves count `N_eff = {b25_s['neff_count_kish']:,.1f}` / info `N_eff = {b25_s['neff_info_kish']:,.1f}` (`25 kb`) and count `N_eff = {b10_s['neff_count_kish']:,.1f}` / info `N_eff = {b10_s['neff_info_kish']:,.1f}` (`10 kb`), where event-count ACF has decayed to `{acf_l['strict_1p1t_tile_counts']['pooled_dev']['lag_10000bp']}` (`10 kb`) and `{acf_l['strict_1p1t_tile_counts']['pooled_dev']['lag_25000bp']}` (`25 kb`).")
-    lines.append(f"4. **Spatial variance behavior (`DEFF`) & variance clustering (`u_s^2`):** Under BOTH the well-specified blinded motif-null (`Y_null ~ p_s`) AND the misspecified-nuisance stress null (`gamma=1.5`, `delta=0.5`, `-1.5*GC` tilt orthogonalized against the `60`-column nuisance basis `Z_full`), `DEFF(B)` stays centered at `~1.000` (`[0.96, 1.04]` at `100 kb`), showing that `60`-col orthogonalized conditional-choice scores across disjoint `500-bp` tiles carry negligible mean spatial leakage. **However**, squared null scores `u_s^2` (local variance/information density) and tile event counts `k_s` ARE spatially clustered (`ACF(u_s^2) = {acf_l['blinded_null_u2_wellspec_strict_200draws']['lag_500bp']['mean']:+.4f}` at `500 bp` → `{acf_l['blinded_null_u2_wellspec_strict_200draws']['lag_10000bp']['mean']:+.4f}` at `10 kb` → `{acf_l['blinded_null_u2_wellspec_strict_200draws']['lag_25000bp']['mean']:+.4f}` at `25 kb`), and **inference MUST remain clustered at `>= 50–100 kb` (plus plant-aware small-cluster / panel-restricted calibration for `17 < 20` active plants) regardless of the unit approved for the `5,000` floor.**")
-    t10_s = next(r for r in neff["greedy_thinning"]["strict_1p1t_all"] if r["d_min_bp"] == 10_000)
-    t10_l = next(r for r in neff["greedy_thinning"]["lineage_all"] if r["d_min_bp"] == 10_000)
-    lines.append(f"5. **Governance decision required from O.J.R. before unblinding:** If unthinned `100-kb` Kish `N_eff` governs the `5,000` track floor, `DEV` falls short (`{b100_s['neff_count_kish']:,.1f}` strict / `{b100_l['neff_count_kish']:,.1f}` lineage `< 5,000`) solely due to hotspot event concentration (greedy thinning at `D_min = 10 kb` lifts even `100-kb` block `N_eff` to `{t10_s['neff_100kb_blocks_after_thin']:,.1f}` strict / `{t10_l['neff_100kb_blocks_after_thin']:,.1f}` lineage, at the cost of retaining only `{t10_s['event_retention_frac']*100:.1f}%` / `{t10_l['event_retention_frac']*100:.1f}%` of events). Conversely, if `10–25 kb` blocks (or `D_min = 1–5 kb` thinned independent neighborhoods, where event/variance ACF has decayed) are approved as the prespecified independence unit *while retaining `100-kb` genomic-block + plant-aware clustered inference*, `DEV` clears `5,000` cleanly.")
+    b100_ts = next(r for r in neff["block_stabilization"]["bound_B_primary_ts"] if r["block_bp"] == 100_000)
+    b50_ts = next(r for r in neff["block_stabilization"]["bound_B_primary_ts"] if r["block_bp"] == 50_000)
+    b25_ts = next(r for r in neff["block_stabilization"]["bound_B_primary_ts"] if r["block_bp"] == 25_000)
+    o25_ts = next(r for r in neff["block_offset_sensitivity_5offsets"]["bound_B_primary_ts"] if r["block_bp"] == 25_000)
+    t10_ts = next(r for r in neff["greedy_thinning"]["bound_B_primary_ts"] if r["d_min_bp"] == 10_000)
+    s2 = ob["scenarios"]["S2_shared_coord_plus_50kb_rho0p05_aligned"]
+
+    lines.append(
+        f"1. **Steer 153 (`E4_gw` unified contract & `bound_B_primary` endpoint):** Rebuilt strictly on `dev_opportunity_v2/` (`5/5` core `.npz` SHA256s verified). All five cohorts (`bound_B_primary_ts = {elig['cohorts']['bound_B_primary_ts']['e4_gw_eligible_events']:,}`, `bound_B_primary_all = {elig['cohorts']['bound_B_primary_all']['e4_gw_eligible_events']:,}`, `bound_B_strict = {elig['cohorts']['bound_B_strict']['e4_gw_eligible_events']:,}`, `singleton_1p1t = {elig['cohorts']['singleton_1p1t']['e4_gw_eligible_events']:,}`, and explicitly relabeled `bound_C_all = {elig['cohorts']['bound_C_all']['e4_gw_eligible_events']:,}`) share one exact genome-wide `31-mer E4_gw` denominator."
+    )
+    lines.append(
+        f"2. **Steer 154 (`5,000`-unit shortfall & O.J.R. waiver):** Under `E4_gw`, `bound_B_primary_ts` count / info Kish `N_eff` is **`{b100_ts['neff_count_kish']:,.1f}` / `{b100_ts['neff_info_kish']:,.1f}` at `100 kb`**, **`{b50_ts['neff_count_kish']:,.1f}` / `{b50_ts['neff_info_kish']:,.1f}` at `50 kb`**, and **`{b25_ts['neff_count_kish']:,.1f}` / `{b25_ts['neff_info_kish']:,.1f}` at `25 kb`** (`{o25_ts['neff_count_kish_min_max'][0]:,.1f}–{o25_ts['neff_count_kish_min_max'][1]:,.1f}` across 5 offsets) — falling below `5,000` at all three scales. No shorter block scale is claimed to clear the floor. Per O.J.R.'s `2026-12-28` ruling: **{gov['ojr_waiver_verbatim']}** (post-thin `100-kb` Kish `N_eff` at `D_min = 10 kb`: `{t10_ts['neff_100kb_blocks_after_thin_min_max'][0]:,.1f}–{t10_ts['neff_100kb_blocks_after_thin_min_max'][1]:,.1f}` across 5 seeds)."
+    )
+    lines.append(
+        f"3. **Steers 156 & 161 (`±10` primary mask, `[-10, +10]` base indicators, cross-mask `r^2`):** Primary mask is **`±10 bp` (`124` interior steps)** alongside `±7` (`130`), `±8` (`128`), and `±15` (`114`, zero-inspected outer check). `_MOTIF_OFFSETS` spans `[-10, +10]` (`63` base indicators in `{N_NUIS_FULL}`-col `Z_full`). Within-tile cross-mask `r^2` (`±7` vs `±10`: `{cm_u['cos']['r2_vs_mask_pm7']['mask_pm10']:.4f}` cos / `{cm_u['sin']['r2_vs_mask_pm7']['mask_pm10']:.4f}` sin uniform; `{cm_b['cos']['r2_vs_mask_pm7']['mask_pm10']:.4f}` / `{cm_b['sin']['r2_vs_mask_pm7']['mask_pm10']:.4f}` `bound_B_primary_ts`) is reported separately from within-mask nuisance retention (`lambda_min`)."
+    )
+    lines.append(
+        f"4. **Steer 157 (tautological `DEFF` withdrawn + failing dependent-score oracle):** Independent-tile `DEFF ~ 1` is relabeled strictly as a score-aggregation code check. Under the failing dependent-score oracle (`S2`, `rho_50kb = 0.05` + exact `bound_B_primary_ts` shared-coord multiplier `{ob['exact_coord_variance_multiplier_sum_c2_over_sum_c']:.4f}`), naive event variance FAILS (`DEFF = {s2['true_var_over_naive_event_DEFF']:.4f}`, Type-I error `{s2['type1_err_alpha05_naive_event']*100:.2f}%`) and naive `500-bp` tile variance FAILS (`DEFF = {s2['true_var_over_tile_DEFF']:.4f}`, Type-I error `{s2['type1_err_alpha05_naive_tile_500bp']*100:.2f}%`), while **`100-kb` block clustering absorbs both cleanly (`Var/V_100kb = {s2['true_var_over_cluster100k_ratio']:.4f}`, Type-I error `{s2['type1_err_alpha05_cluster_100kb']*100:.2f}%`)**."
+    )
+    lines.append(
+        "5. **Steer 159 (accurate blindness disclosure):** Raw parsed event arrays are deleted immediately after Pass A, `per_offset_pm15` (`[-15, +15]`) prior inspection is explicitly disclosed (`±15` = zero-inspected outer check), and observed coordinates `j_obs` are never passed to `compute_tile_blind_design` or scoring."
+    )
     lines.append("")
     return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
-# 11. Main Pipeline
+# 10. Main Pipeline
 # ---------------------------------------------------------------------------
 def main() -> int:
     # FIRST STATEMENT AT STARTUP: enforce split locks & frozen Corduroy binary (active under python3 -O)
     tg.enforce_tol_locks(track="exp_a_maize_mu")
     so_sha = tg.check_frozen_corduroy_so()
 
-    parser = argparse.ArgumentParser(description="Exp A Maize Mu Order 1 Blinded Residual Info & N_eff Governance Audit")
+    parser = argparse.ArgumentParser(description="Exp A Maize Mu Order 1 Blinded Residual Info & N_eff Governance Audit (E4_gw)")
     parser.add_argument("--chroms", nargs="+", default=list(DEV_ORDER), help="Subset of DEV chroms to run (default: chr10 chr1 chr4 chr7)")
     parser.add_argument("--dry-run", action="store_true", help="Run without overwriting final JSON/MD outputs (for chr10 timing check)")
     args = parser.parse_args()
@@ -1679,234 +1767,256 @@ def main() -> int:
     run_chrom_set = frozenset(run_chroms)
 
     t_start = time.monotonic()
-    print("[0/5] Verifying step-axis cropped-DPSS filters (±7, ±8, ±10) & canonical 25-mer encoder...", flush=True)
-    verify_kmer_encoder()
-    filters = {mr: build_step_axis_dpss_filter(mr, F0) for mr in MASK_RADII}
-    for mr, f in filters.items():
+    print("[0/5] Verifying dev_opportunity_v2/ E4_gw cache SHA256s & step-axis DPSS filters (±0, ±7, ±8, ±10, ±15)...", flush=True)
+    cache_verif = verify_dev_opportunity_v2_cache(run_chroms)
+    print(
+        f"  Verified {cache_verif['n_core_files_verified']}/5 core .npz SHA256 hashes ({cache_verif['uniqueness_scope']})",
+        flush=True,
+    )
+    filters = {mr: build_step_axis_dpss_filter(mr, F0) for mr in CROSS_MASK_RADII}
+    for mr in MASK_RADII:
+        f = filters[mr]
+        tag = " [PRIMARY]" if mr == PRIMARY_MASK_RADIUS else (" [ZERO-INSPECTED]" if mr == 15 else "")
         print(
-            f"  mask ±{mr}: {f['n_steps_kept']}/{f['n_steps_total']} steps kept "
+            f"  mask ±{mr}{tag}: {f['n_steps_kept']}/{f['n_steps_total']} steps kept "
             f"(dropped {f['n_steps_dropped']}), cond(R)={f['cond_R']}, "
             f"dsp_err={f['dsp_parity_max_err']:.2e}, mut_err={f['protected_mutation_max_err']:.2e}",
             flush=True,
         )
 
-    print(f"[1/5] Streaming GSE279993 Combined/Left/Right CSVs on {run_chroms} (same-sample borders, ZERO phase)...", flush=True)
+    print(f"[1/5] Loading pre-verified E4_gw DEV events from dev_events_common_contract.npz ({run_chroms})...", flush=True)
     t1 = time.monotonic()
-    parsed = parse_dev_events_same_sample(run_chrom_set)
-    ev_stats = parsed["stats"]
-    active_plants = parsed["active_plants"]
-    events_by_chrom = parsed["events_by_chrom"]
+    ev_loaded = load_dev_events_from_cache(run_chrom_set)
+    cache_chrom_names = ev_loaded["chrom_names"]
+    active_plants = ev_loaded["plant_names"]
+    ev_arr = ev_loaded["events"]
+    del ev_loaded  # Steer 159: no lingering container reference!
+    gc.collect()
+
+    ci_col = ev_arr[:, 0]
+    cen_col = ev_arr[:, 1]
+    tid_col = ev_arr[:, 2]
+    pi_col = ev_arr[:, 3]
+    fl_col = ev_arr[:, 8]
+    eb_col = ev_arr[:, 9]
+    is_e4_gw = (eb_col & 16) != 0
+    cohort_masks = _cohort_masks_from_flags(fl_col)
+
     print(
-        f"  Parsed in {time.monotonic() - t1:.2f}s | strict_1p1t_all={ev_stats['same_sample_strict_1p1t_all_rows']:,} "
-        f"(Stage-1 anysamp={ev_stats['stage1_strict_1p1t_anysamp_rows']:,}, cross-only={ev_stats['cross_sample_only_border_pairs_in_strict_1p1t']:,}) | "
-        f"lineage_all={ev_stats['lineage_all_plant_events']:,} | RSS={_rss_gb_decimal():.3f} GB",
+        f"  Loaded {ev_arr.shape[0]:,} DEV rows in {time.monotonic() - t1:.2f}s | "
+        f"E4_gw bound_B_primary_ts={int(np.sum(cohort_masks['bound_B_primary_ts'] & is_e4_gw)):,}, "
+        f"bound_B_primary_all={int(np.sum(cohort_masks['bound_B_primary_all'] & is_e4_gw)):,}, "
+        f"bound_B_strict={int(np.sum(cohort_masks['bound_B_strict'] & is_e4_gw)):,}, "
+        f"singleton_1p1t={int(np.sum(cohort_masks['singleton_1p1t'] & is_e4_gw)):,}, "
+        f"bound_C_all={int(np.sum(cohort_masks['bound_C_all'] & is_e4_gw)):,} | RSS={_rss_gb_decimal():.3f} GB",
         flush=True,
     )
 
+    # -----------------------------------------------------------------------
+    # PASS A: Stream each DEV chrom once -> load E4_gw eligibility bitmasks from cache,
+    # extract per-tile counts / unique-coord counts / sum(c^2) / plant counts,
+    # empirical 21-bp [-10, +10] PWM, and event/seq ACF; then DELETE raw event arrays!
+    # -----------------------------------------------------------------------
+    print("[2/5] Pass A: Extracting E4_gw tile masks, cohort counts, [-10,+10] PWM, & event/seq ACF...", flush=True)
     acc_map = load_chr_accession_map()
-    cohort_names = (
-        "strict_1p1t_all",
-        "strict_1p1t_excl_mk",
-        "strict_1p1t_clean",
-        "lineage_all",
-        "lineage_excl_mk",
-        "lineage_clean",
-        "lineage_1plant_only_all",
-    )
-    cohort_bits = {
-        "strict_1p1t_all": 1,
-        "strict_1p1t_excl_mk": 2,
-        "strict_1p1t_clean": 4,
-        "lineage_all": 8,
-        "lineage_excl_mk": 16,
-        "lineage_clean": 32,
-        "lineage_1plant_only_all": 64,
-    }
-
-    # -----------------------------------------------------------------------
-    # PASS A: Stream each DEV chrom once -> exact 25-mer uniqueness, common-contract
-    # eligibility attrition, strictly internal 15-bp motif PWM, and event/seq ACF!
-    # -----------------------------------------------------------------------
-    print("[2/5] Pass A: Streaming DEV chroms for exact 25-mer eligibility, internal 15-bp PWM, & short/long event ACF...", flush=True)
     chr_fasta_stats: dict[str, dict[str, Any]] = {}
     chr_lengths: dict[str, int] = {}
-    # Compactly cache 500-bit packed eligibility mask per active tile (only ~4.5 MB across all 4 chroms!)
+
     tile_elig_packbits: dict[tuple[str, int], np.ndarray] = {}
-    # Per-cohort eligible event counts per tile & per (plant, tile)
-    tile_k_elig: dict[str, dict[tuple[str, int], int]] = {cn: defaultdict(int) for cn in cohort_names}
-    plant_tile_k_elig: dict[str, dict[tuple[int, str, int], int]] = {
-        cn: defaultdict(int) for cn in ("strict_1p1t_all", "strict_1p1t_excl_mk", "strict_1p1t_clean", "lineage_all", "lineage_excl_mk", "lineage_clean")
-    }
-    elig_positions: dict[str, dict[str, list[int]]] = {
-        cn: {c: [] for c in run_chroms}
-        for cn in ("strict_1p1t_all", "strict_1p1t_excl_mk", "lineage_all", "lineage_excl_mk")
-    }
+    tile_k_elig: dict[str, dict[tuple[str, int], int]] = {cn: defaultdict(int) for cn in ALL_COHORTS}
+    tile_u_elig: dict[str, dict[tuple[str, int], int]] = {cn: defaultdict(int) for cn in ALL_COHORTS}
+    tile_c2_elig: dict[str, dict[tuple[str, int], int]] = {cn: defaultdict(int) for cn in ALL_COHORTS}
+    plant_tile_k_elig: dict[str, dict[tuple[int, str, int], int]] = {cn: defaultdict(int) for cn in ALL_COHORTS}
+    elig_positions: dict[str, dict[str, np.ndarray]] = {cn: {} for cn in ALL_COHORTS}
 
-    # Attrition counters
-    elig_attrition: dict[str, Counter[str]] = {cn: Counter() for cn in cohort_names}
-    cand_attrition: Counter[str] = Counter()
+    cohort_summary: dict[str, dict[str, Any]] = {}
+    for cn in ALL_COHORTS:
+        m_raw = cohort_masks[cn]
+        m_e4 = m_raw & is_e4_gw
+        n_raw = int(np.sum(m_raw))
+        n_e4 = int(np.sum(m_e4))
+        # Exact coordinate multiplicity across DEV
+        ckeys = ci_col[m_e4].astype(np.int64) * 1_000_000_000 + cen_col[m_e4].astype(np.int64)
+        _, c_mult = np.unique(ckeys, return_counts=True)
+        n_uniq = int(c_mult.size)
+        n_shared_ev = int(np.sum(c_mult[c_mult >= 2]))
+        c2_over_c = float(np.sum(c_mult.astype(np.float64) ** 2) / max(float(n_e4), 1.0))
+        cohort_summary[cn] = {
+            "raw_events": n_raw,
+            "e4_gw_eligible_events": n_e4,
+            "e4_gw_rate": round(n_e4 / max(n_raw, 1), 5),
+            "unique_coords_e4_gw": n_uniq,
+            "events_at_shared_coords": n_shared_ev,
+            "frac_events_at_shared_coords": round(n_shared_ev / max(n_e4, 1), 5),
+            "variance_multiplier_sum_c2_over_sum_c": round(c2_over_c, 5),
+            "active_500bp_tiles_e4_gw": 0,  # filled after Pass A
+        }
+
+    # Candidate-space summary across union of active E4_gw tiles
+    cand_total_pos = 0
+    cand_elig_pos = 0
     cand_per_tile_elig_list: list[int] = []
-    # Track tiles where candidates survive (m_elig >= 2) while ALL observed events in that cohort failed eligibility
-    cohort_raw_tiles: dict[str, set[tuple[str, int]]] = {cn: set() for cn in cohort_names}
-    cohort_elig_tiles: dict[str, set[tuple[str, int]]] = {cn: set() for cn in cohort_names}
-    tiles_with_m_ge_2: set[tuple[str, int]] = set()
 
-    # Empirical 15-bp target motif counts (strictly [-7, +7] ONLY!)
-    motif_obs_counts = np.zeros((15, 4), dtype=np.int64)
+    # Empirical 21-bp target motif counts strictly on [-10, +10] (built on bound_B_primary_ts unique E4_gw coords)
+    motif_obs_counts = np.zeros((N_MOTIF_BASES, 4), dtype=np.int64)
     motif_bg_counts = np.zeros(4, dtype=np.int64)
-    n_motif_obs = 0
+    n_motif_obs_uniq = 0
     n_motif_bg = 0
 
-    # Event-count arrays for short (20-bp) and long (500-bp) ACF
-    ev20_strict: dict[str, np.ndarray] = {}
-    ev20_lineage: dict[str, np.ndarray] = {}
-    ev500_strict: dict[str, np.ndarray] = {}
-    ev500_lineage: dict[str, np.ndarray] = {}
+    short_lags_20 = tuple(l // 20 for l in SHORT_ACF_LAGS_BP)
+    lag_steps_long = tuple(lag // TILE_BP for lag in LONG_ACF_LAGS_BP)
+    acf20_b_ts = StreamingPooledACF(short_lags_20, 20)
+    acf20_sing = StreamingPooledACF(short_lags_20, 20)
+    acf20_c = StreamingPooledACF(short_lags_20, 20)
+    acf500_b_ts = StreamingPooledACF(lag_steps_long, TILE_BP)
+    acf500_sing = StreamingPooledACF(lag_steps_long, TILE_BP)
+    acf500_c = StreamingPooledACF(lag_steps_long, TILE_BP)
     seq_acf_x_acc: dict[int, list[float]] = {lag: [] for lag in SHORT_ACF_LAGS_BP}
     seq_acf_gc_acc: dict[int, list[float]] = {lag: [] for lag in SHORT_ACF_LAGS_BP}
 
     chr10_bench: dict[str, Any] = {}
+    cname_to_cidx = {c: i for i, c in enumerate(cache_chrom_names)}
 
     for c in run_chroms:
+        tg.guard_split_assignment(c, DEV_CHROMS, SEALED_CHROMS)
         tc0 = time.monotonic()
+        c_idx = cname_to_cidx[c]
+
+        # Load E4_gw eligibility cache for chromosome c (kept bit-packed: ~39 MB max on chr1!)
+        el_path = CACHE_V2_DIR / f"dev_eligibility_{c}.npz"
+        with np.load(el_path, allow_pickle=False) as z_el:
+            _check(str(z_el["chrom"].item()) == c, f"Chrom mismatch in {el_path}")
+            _check(str(z_el["uniqueness_scope"].item()) == "genome_wide_w22_v2_all_191_contigs", "Non-GW scope in elig npz")
+            chr_len_npz = int(z_el["chr_len"].item())
+            tile_bp_npz = int(z_el["tile_bp"].item())
+            _check(tile_bp_npz == TILE_BP, f"Unexpected tile_bp={tile_bp_npz}")
+            elig_e4_packed = z_el["elig_e4_packed"].copy()
+            tile_m_e4 = z_el["tile_m_e4"].copy()
+
         packed, fstats = load_single_dev_chrom_packed(c, acc_map)
-        chr_fasta_stats[c] = fstats
         clen = int(packed.size)
+        _check(clen == chr_len_npz, f"{c} length mismatch: FASTA={clen} vs npz={chr_len_npz}")
+        chr_fasta_stats[c] = fstats
         chr_lengths[c] = clen
 
-        evs = events_by_chrom[c]
-        # Identify union of all active 500-bp tiles on chromosome c
-        active_tids_set: set[int] = set()
-        for center, p_idx, t_idx, mask in evs:
-            tid = center // TILE_BP
-            active_tids_set.add(tid)
-            for cn in cohort_names:
-                if mask & cohort_bits[cn]:
-                    cohort_raw_tiles[cn].add((c, tid))
-        active_tids = sorted(active_tids_set)
+        # Filter events on chrom c that pass E4_gw
+        on_c_e4 = (ci_col == c_idx) & is_e4_gw
+        tids_union_c = np.unique(tid_col[on_c_e4]).astype(np.int64)
 
-        # Exact chromosome-wide canonical 25-mer copy counts for active tiles
-        sorted_targets, kmer_counts = compute_active_tile_25mer_uniqueness(packed, active_tids)
-
-        # Evaluate common-contract eligibility for every active tile (grouped by tile to avoid storing dense dicts!)
-        evs_by_tid: dict[int, list[tuple[int, int, int, int]]] = defaultdict(list)
-        for ev_rec in evs:
-            evs_by_tid[ev_rec[0] // TILE_BP].append(ev_rec)
-
-        b20_s = np.zeros(clen // 20, dtype=np.float32)
-        b20_l = np.zeros(clen // 20, dtype=np.float32)
-        b500_s = np.zeros(clen // TILE_BP, dtype=np.float32)
-        b500_l = np.zeros(clen // TILE_BP, dtype=np.float32)
-
-        for tid in active_tids:
-            res = compute_tile_eligibility_and_metrics(packed, tid * TILE_BP, sorted_targets, kmer_counts)
-            tid_evs = evs_by_tid[tid]
-            if res is None:
-                for _, _, _, mask in tid_evs:
-                    for cn in cohort_names:
-                        if mask & cohort_bits[cn]:
-                            elig_attrition[cn]["raw_events"] += 1
-                continue
-
-            cand_attrition["n_union_active_tiles"] += 1
-            cand_attrition["total_candidate_positions"] += TILE_BP
-            c1 = res["clean_147"]
-            c2 = c1 & res["soft147_ok"]
-            c3 = c2 & res["flank_soft_ok"] & res["flank_comp_ok"]
-            c4 = res["elig"]
-            cand_attrition["pass_clean_147"] += int(np.sum(c1))
-            cand_attrition["pass_soft147"] += int(np.sum(c2))
-            cand_attrition["pass_flank_soft_comp"] += int(np.sum(c3))
-            m_el = int(np.sum(c4))
-            cand_attrition["pass_all_eligible"] += m_el
+        # Unpack ONLY 64-byte per-tile slices (0 MB full-chrom bool copy!)
+        for tid_i in tids_union_c:
+            tid = int(tid_i)
+            m_el = int(tile_m_e4[tid])
+            _check(m_el >= 2, f"Expected m_e4 >= 2 on active E4_gw tile {(c, tid)}, got {m_el}")
+            lo = tid * TILE_BP
+            hi = lo + TILE_BP
+            _check(lo - HALF_L >= 0 and hi + HALF_L <= clen, f"Active E4_gw tile {(c, tid)} out of 147-bp bounds")
+            b_lo = lo >> 3
+            b_hi = (hi + 7) >> 3
+            bit_off = lo - (b_lo << 3)
+            t_mask = np.unpackbits(elig_e4_packed[b_lo:b_hi])[bit_off : bit_off + TILE_BP].astype(bool)
+            _check(int(np.sum(t_mask)) == m_el, f"Tile m_e4 mismatch at {(c, tid)}: {int(np.sum(t_mask))} vs {m_el}")
+            tile_elig_packbits[(c, tid)] = np.packbits(t_mask)
+            cand_total_pos += TILE_BP
+            cand_elig_pos += m_el
             cand_per_tile_elig_list.append(m_el)
-            tile_ok_m2 = m_el >= 2
-            if tile_ok_m2:
-                tiles_with_m_ge_2.add((c, tid))
-                tile_elig_packbits[(c, tid)] = np.packbits(c4)
-                # Accumulate background base counts strictly from eligible positions
-                pos_el = tid * TILE_BP + np.flatnonzero(c4)
-                b_el = packed[pos_el] & 7
-                bc = np.bincount(b_el, minlength=5)
-                motif_bg_counts += bc[:4]
-                n_motif_bg += int(b_el.size)
 
-            # Apply the EXACT SAME eligibility mask to every observed event center in this tile!
-            # (Zero flanking phase features read; strictly central 15 bp [-7, +7] for PWM!)
-            for center, p_idx, t_idx, mask in tid_evs:
-                off = center - tid * TILE_BP
-                p_c1 = bool(c1[off])
-                p_c2 = bool(c2[off])
-                p_c3 = bool(c3[off])
-                p_all = bool(c4[off])
+            pos_el = lo + np.flatnonzero(t_mask)
+            b_el = packed[pos_el] & 7
+            bc = np.bincount(b_el, minlength=5)
+            motif_bg_counts += bc[:4]
+            n_motif_bg += int(b_el.size)
 
-                for cn in cohort_names:
-                    if not (mask & cohort_bits[cn]):
-                        continue
-                    elig_attrition[cn]["raw_events"] += 1
-                    if p_c1:
-                        elig_attrition[cn]["pass_clean_147"] += 1
-                    if p_c2:
-                        elig_attrition[cn]["pass_soft147"] += 1
-                    if p_c3:
-                        elig_attrition[cn]["pass_flank_soft_and_comp"] += 1
-                    if p_all:
-                        elig_attrition[cn]["pass_all_eligible"] += 1
-                        if tile_ok_m2:
-                            tile_k_elig[cn][(c, tid)] += 1
-                            cohort_elig_tiles[cn].add((c, tid))
-                            if cn in plant_tile_k_elig:
-                                plant_tile_k_elig[cn][(p_idx, c, tid)] += 1
-                            if cn in elig_positions:
-                                elig_positions[cn][c].append(center)
+        # Extract per-cohort tile counts, unique-coord counts, sum(c^2), plant counts, & positions
+        for cn in ALL_COHORTS:
+            m_cn = on_c_e4 & cohort_masks[cn]
+            cens = cen_col[m_cn].astype(np.int64)
+            tids = tid_col[m_cn].astype(np.int64)
+            pis = pi_col[m_cn].astype(np.int64)
+            elig_positions[cn][c] = cens.copy()
 
-                if p_all and tile_ok_m2:
-                    if mask & 1:  # strict_1p1t_all
-                        if center // 20 < b20_s.size:
-                            b20_s[center // 20] += 1.0
-                        if tid < b500_s.size:
-                            b500_s[tid] += 1.0
-                        # STRICTLY central 15 bases [-7, +7] ONLY for empirical target motif PWM
-                        sub15 = packed[center - 7 : center + 8] & 7
-                        for pi in range(15):
-                            motif_obs_counts[pi, sub15[pi]] += 1
-                        n_motif_obs += 1
-                    if mask & 8:  # lineage_all
-                        if center // 20 < b20_l.size:
-                            b20_l[center // 20] += 1.0
-                        if tid < b500_l.size:
-                            b500_l[tid] += 1.0
+            # Verify every E4_gw event position has bit == 1 directly in packed bitmask!
+            if cens.size > 0:
+                bit_ok = ((elig_e4_packed[cens >> 3] >> (7 - (cens & 7))) & 1) == 1
+                _check(bool(np.all(bit_ok)), f"E4_gw event not marked eligible in elig_e4_packed ({c}, {cn})")
+                u_tids, t_cnts = np.unique(tids, return_counts=True)
+                for ti_v, tc_v in zip(u_tids.tolist(), t_cnts.tolist()):
+                    tile_k_elig[cn][(c, ti_v)] = tc_v
 
-        ev20_strict[c] = b20_s
-        ev20_lineage[c] = b20_l
-        ev500_strict[c] = b500_s
-        ev500_lineage[c] = b500_l
+                u_cens, c_cnts = np.unique(cens, return_counts=True)
+                u_cen_tids = u_cens // TILE_BP
+                for tid_v, c_v in zip(u_cen_tids.tolist(), c_cnts.tolist()):
+                    tk = (c, tid_v)
+                    tile_u_elig[cn][tk] += 1
+                    tile_c2_elig[cn][tk] += c_v * c_v
 
-        # Base-level sequence-only ACF (x_cos ±7 and 147-bp GC) on clean windows of chrom c
-        sacf = compute_base_level_seq_acf_on_chrom(packed, filters[7]["F_cos_rev"])
+                pt_keys = pis * 10_000_000 + tids
+                u_pt, pt_cnts = np.unique(pt_keys, return_counts=True)
+                for ptk, ptv in zip(u_pt.tolist(), pt_cnts.tolist()):
+                    p_i = ptk // 10_000_000
+                    t_i = ptk % 10_000_000
+                    plant_tile_k_elig[cn][(p_i, c, t_i)] = ptv
+
+                if cn == "bound_B_primary_ts":
+                    for cen_v in u_cens.tolist():
+                        sub21 = packed[cen_v - 10 : cen_v + 11] & 7
+                        for pi_m in range(N_MOTIF_BASES):
+                            motif_obs_counts[pi_m, sub21[pi_m]] += 1
+                    n_motif_obs_uniq += int(u_cens.size)
+
+        # Stream 20-bp & 500-bp event-count ACF per chrom and free immediately (0 MB retained!)
+        def _bin_counts_i16(pos_arr: np.ndarray, bin_bp: int) -> np.ndarray:
+            arr = np.zeros(clen // bin_bp, dtype=np.int16)
+            idx_b = pos_arr // bin_bp
+            valid = idx_b < arr.size
+            if np.any(valid):
+                np.add.at(arr, idx_b[valid], 1)
+            return arr
+
+        for cn_acf, acc20, acc500 in (
+            ("bound_B_primary_ts", acf20_b_ts, acf500_b_ts),
+            ("singleton_1p1t", acf20_sing, acf500_sing),
+            ("bound_C_all", acf20_c, acf500_c),
+        ):
+            b20 = _bin_counts_i16(elig_positions[cn_acf][c], 20)
+            acc20.add_chrom(c, b20)
+            del b20
+            b500 = _bin_counts_i16(elig_positions[cn_acf][c], TILE_BP)
+            acc500.add_chrom(c, b500)
+            del b500
+
+        # Sequence-only base-level ACF (using primary ±10 step-axis x_cos and 147-bp GC)
+        sacf = compute_base_level_seq_acf_on_chrom(packed, filters[PRIMARY_MASK_RADIUS]["F_cos_rev"])
         for lag in SHORT_ACF_LAGS_BP:
             seq_acf_x_acc[lag].extend(sacf["x_cos"][lag])
             seq_acf_gc_acc[lag].extend(sacf["gc_147"][lag])
 
         dt_c = time.monotonic() - tc0
         print(
-            f"  Pass A {c}: len={clen/1e6:.1f} Mb, active_tiles={len(active_tids):,}, "
-            f"25mer_targets={sorted_targets.size:,}, dt={dt_c:.2f}s, RSS={_rss_gb_decimal():.3f} GB",
+            f"  Pass A {c}: len={clen/1e6:.1f} Mb, active_E4_tiles={tids_union_c.size:,}, "
+            f"dt={dt_c:.2f}s, RSS={_rss_gb_decimal():.3f} GB",
             flush=True,
         )
         if c == "chr10":
             chr10_bench["pass_a_sec"] = round(dt_c, 2)
             chr10_bench["pass_a_rss_gb"] = _rss_gb_decimal()
 
-        del packed, sorted_targets, kmer_counts, evs_by_tid
+        del packed, elig_e4_packed, tile_m_e4
         gc.collect()
 
-    # Compute event-count short/long ACF immediately after Pass A and free ~375 MB of dense 20-bp/500-bp bin arrays!
-    lag_steps_long = tuple(lag // TILE_BP for lag in LONG_ACF_LAGS_BP)
+    # Steer 159: Delete raw parsed event arrays cleanly right after Pass A extraction!
+    del ev_arr, ci_col, cen_col, tid_col, pi_col, fl_col, eb_col, is_e4_gw, cohort_masks
+    gc.collect()
+
+    for cn in ALL_COHORTS:
+        cohort_summary[cn]["active_500bp_tiles_e4_gw"] = len(tile_k_elig[cn])
+
+    # Finalize exact streaming short/long event-count ACF
     acf_short = {
-        "strict_1p1t_counts_20bp": pooled_series_acf(ev20_strict, tuple(l // 20 for l in SHORT_ACF_LAGS_BP), 20),
-        "lineage_all_counts_20bp": pooled_series_acf(ev20_lineage, tuple(l // 20 for l in SHORT_ACF_LAGS_BP), 20),
-        "seq_only_x_cos_pm7_pooled": {
+        "bound_B_primary_ts_counts_20bp": acf20_b_ts.finalize(),
+        "singleton_1p1t_counts_20bp": acf20_sing.finalize(),
+        "bound_C_all_counts_20bp": acf20_c.finalize(),
+        "seq_only_x_cos_pm10_pooled": {
             f"lag_{lag}bp": round(float(np.mean(seq_acf_x_acc[lag])), 5) if seq_acf_x_acc[lag] else None
             for lag in SHORT_ACF_LAGS_BP
         },
@@ -1917,50 +2027,56 @@ def main() -> int:
         "n_200kb_clean_windows_across_dev": len(seq_acf_x_acc[SHORT_ACF_LAGS_BP[0]]),
     }
     acf_long_counts = {
-        "strict_1p1t_tile_counts": pooled_series_acf(ev500_strict, lag_steps_long, TILE_BP),
-        "lineage_all_tile_counts": pooled_series_acf(ev500_lineage, lag_steps_long, TILE_BP),
+        "bound_B_primary_ts_tile_counts": acf500_b_ts.finalize(),
+        "singleton_1p1t_tile_counts": acf500_sing.finalize(),
+        "bound_C_all_tile_counts": acf500_c.finalize(),
     }
-    del ev20_strict, ev20_lineage, ev500_strict, ev500_lineage, events_by_chrom
+    del acf20_b_ts, acf20_sing, acf20_c, acf500_b_ts, acf500_sing, acf500_c
     gc.collect()
 
-    # Finalize palindrome-symmetrized 15-bp empirical PWM log-odds (strictly inside [-7, +7]!)
+    # Finalize palindrome-symmetrized 21-bp [-10, +10] empirical PWM log-odds
     p_bg = (motif_bg_counts.astype(np.float64) + 1.0) / float(np.sum(motif_bg_counts) + 4.0)
     p_bg_sym = 0.5 * (p_bg + p_bg[::-1])
-    p_obs = (motif_obs_counts.astype(np.float64) + 0.5) / float(n_motif_obs + 2.0)
+    p_obs = (motif_obs_counts.astype(np.float64) + 0.5) / float(n_motif_obs_uniq + 2.0)
     p_obs_sym = 0.5 * (p_obs + p_obs[::-1, ::-1])
-    pwm_15 = np.log(p_obs_sym / p_bg_sym[None, :])  # shape (15, 4)
+    pwm_21 = np.log(p_obs_sym / p_bg_sym[None, :])  # shape (21, 4)
     ic_pos = 2.0 + np.sum(p_obs_sym * np.log2(np.clip(p_obs_sym, 1e-12, 1.0)), axis=1)
+    # Offsets: index 0..2 = -10..-8, 3..5 = -7..-5, 6..14 = -4..+4 (9-bp TSD), 15..17 = +5..+7, 18..20 = +8..+10
+    shoulder_ic = float(np.sum(ic_pos[:3]) + np.sum(ic_pos[18:]))
+    inner_flank_ic = float(np.sum(ic_pos[3:6]) + np.sum(ic_pos[15:18]))
+    tsd_ic = float(np.sum(ic_pos[6:15]))
     pwm_summary = {
-        "n_obs_events_used": n_motif_obs,
+        "offsets_bp": list(_MOTIF_OFFSETS),
+        "n_obs_unique_coords_used": n_motif_obs_uniq,
         "n_bg_candidates_used": n_motif_bg,
         "bg_base_freqs_sym_ACGT": [round(float(x), 5) for x in p_bg_sym],
-        "pos_ic_bits_m7_to_p7": [round(float(x), 4) for x in ic_pos],
-        "total_ic_bits": round(float(np.sum(ic_pos)), 4),
-        "tsd_9bp_ic_bits": round(float(np.sum(ic_pos[3:12])), 4),
-        "extended_positions_ic_bits": round(float(np.sum(ic_pos[:3]) + np.sum(ic_pos[12:])), 4),
-        "pwm_log_odds_matrix_15x4": [[round(float(v), 4) for v in row] for row in pwm_15],
+        "pos_ic_bits_m10_to_p10": [round(float(x), 4) for x in ic_pos],
+        "total_ic_bits_pm10": round(float(np.sum(ic_pos)), 4),
+        "tsd_9bp_ic_bits": round(tsd_ic, 4),
+        "inner_flank_pm5_to_pm7_ic_bits": round(inner_flank_ic, 4),
+        "shoulder_pm8_to_pm10_ic_bits": round(shoulder_ic, 4),
+        "max_shoulder_pos_ic_bits": round(float(np.max(np.concatenate((ic_pos[:3], ic_pos[18:])))), 4),
+        "pwm_log_odds_matrix_21x4": [[round(float(v), 4) for v in row] for row in pwm_21],
     }
     print(
-        f"  Empirical 15-bp PWM built (0 flank bases read): total IC={pwm_summary['total_ic_bits']:.3f} bits "
-        f"(9-bp TSD={pwm_summary['tsd_9bp_ic_bits']:.3f}, ±5..±7={pwm_summary['extended_positions_ic_bits']:.3f})",
+        f"  Empirical 21-bp [-10,+10] PWM built: total IC={pwm_summary['total_ic_bits_pm10']:.4f} bits "
+        f"(9-bp TSD={tsd_ic:.4f}, ±5..±7={inner_flank_ic:.4f}, ±8..±10 shoulder={shoulder_ic:.4f})",
         flush=True,
     )
 
     # -----------------------------------------------------------------------
-    # PASS B: Exact Step-Axis Residual Fisher Information Across ALL Eligible DEV Tiles
+    # PASS B: Exact Step-Axis Residual Fisher Information & Cross-Mask r^2 (Steers 156 & 161)
     # -----------------------------------------------------------------------
-    print("[3/5] Pass B: Accumulating exact step-axis Fisher information across ALL eligible DEV tiles...", flush=True)
-    # Accumulators: for each (cohort, mask_radius, weight_name) -> I_xx(2,2), I_xz_full(2,60), I_zz_full(60,60),
-    # plus compact 15-col and variance accumulators
+    print("[3/5] Pass B: Accumulating exact step-axis Fisher info (masks ±7,±8,±10,±15; 78-col Z) & cross-mask r^2...", flush=True)
     I_xx_acc: dict[tuple[str, int, str], np.ndarray] = {}
     I_xz_f_acc: dict[tuple[str, int, str], np.ndarray] = {}
     I_zz_f_acc: dict[tuple[str, str], np.ndarray] = {}
     I_xz_c_acc: dict[tuple[str, int, str], np.ndarray] = {}
     I_zz_c_acc: dict[tuple[str, str], np.ndarray] = {}
     var_x_acc: dict[tuple[str, int, str], np.ndarray] = {}
-    k_tot_acc: dict[str, int] = {cn: 0 for cn in cohort_names}
+    k_tot_acc: dict[str, int] = {cn: 0 for cn in ALL_COHORTS}
 
-    for cn in cohort_names:
+    for cn in ALL_COHORTS:
         for wname, _, _ in WEIGHT_GRID:
             I_zz_f_acc[(cn, wname)] = np.zeros((N_NUIS_FULL, N_NUIS_FULL), dtype=np.float64)
             I_zz_c_acc[(cn, wname)] = np.zeros((N_NUIS_COMPACT, N_NUIS_COMPACT), dtype=np.float64)
@@ -1970,20 +2086,26 @@ def main() -> int:
                 I_xz_c_acc[(cn, mr, wname)] = np.zeros((2, N_NUIS_COMPACT), dtype=np.float64)
                 var_x_acc[(cn, mr, wname)] = np.zeros(2, dtype=np.float64)
 
-    # Effective candidate set size m_eff per tile across weight grid
+    # Steer 161: Within-tile cross-mask 5x5 covariance accumulators (±0, ±7, ±8, ±10, ±15)
+    n_cm = len(CROSS_MASK_RADII)
+    cm_cov_unif_cos = np.zeros((n_cm, n_cm), dtype=np.float64)
+    cm_cov_unif_sin = np.zeros((n_cm, n_cm), dtype=np.float64)
+    cm_w_unif = 0.0
+    cm_cov_bts_cos = np.zeros((n_cm, n_cm), dtype=np.float64)
+    cm_cov_bts_sin = np.zeros((n_cm, n_cm), dtype=np.float64)
+    cm_w_bts = 0.0
+
     meff_by_w: dict[str, list[float]] = {wname: [] for wname, _, _ in WEIGHT_GRID}
 
-    # Tile-grid arrays on all 4 chroms for long-lag opportunity/nuisance ACF
     tile_var_cos_grid: dict[str, np.ndarray] = {}
     tile_var_cos_mask: dict[str, np.ndarray] = {}
     tile_gc_grid: dict[str, np.ndarray] = {}
     tile_3mer_grid: dict[str, np.ndarray] = {}
     tile_melig_grid: dict[str, np.ndarray] = {}
 
-    # Track union of tiles that have >= 1 eligible event in ANY cohort
     active_elig_tiles_by_chrom: dict[str, list[int]] = {c: [] for c in run_chroms}
     for (c, tid) in sorted(tile_elig_packbits.keys()):
-        if any(tile_k_elig[cn].get((c, tid), 0) > 0 for cn in cohort_names):
+        if any(tile_k_elig[cn].get((c, tid), 0) > 0 for cn in ALL_COHORTS):
             active_elig_tiles_by_chrom[c].append(tid)
 
     for c in run_chroms:
@@ -2003,12 +2125,13 @@ def main() -> int:
             seg_lo = tid * TILE_BP - HALF_L
             seg_hi = tid * TILE_BP + TILE_BP + HALF_L
             # STRICTLY BLIND: ZERO observed coordinates passed!
-            des = compute_tile_blind_design(packed[seg_lo:seg_hi], elig_mask, pwm_15, filters)
+            des = compute_tile_blind_design(
+                packed[seg_lo:seg_hi], elig_mask, pwm_21, filters, include_unmasked_diag=True
+            )
             if des is None:
                 continue
 
-            # Gather cohort event counts for this tile
-            ks = {cn: tile_k_elig[cn].get(tk, 0) for cn in cohort_names}
+            ks = {cn: tile_k_elig[cn].get(tk, 0) for cn in ALL_COHORTS}
             active_cns = [cn for cn, kv in ks.items() if kv > 0]
             if not active_cns:
                 continue
@@ -2021,22 +2144,42 @@ def main() -> int:
             sr = des["s_gc_recov"]
             X_by_mask = des["X_by_mask"]
 
-            # Precompute tile features for long-lag opportunity ACF
             if tid < n_tiles_chr:
                 g_vm[tid] = True
                 g_gc[tid] = float(np.mean(des["gc_147"]))
                 g_3m[tid] = float(np.mean(des["d3_147"]))
                 g_me[tid] = float(des["m"])
 
+            # Cross-mask matrices for Steer 161 (shape n_cm x m)
+            V_cos = np.vstack([X_by_mask[mr][:, 0] for mr in CROSS_MASK_RADII])
+            V_sin = np.vstack([X_by_mask[mr][:, 1] for mr in CROSS_MASK_RADII])
+
+            k_bts = ks["bound_B_primary_ts"]
+
             for wname, gamma, delta in WEIGHT_GRID:
                 if gamma == 0.0 and delta == 0.0:
                     p = np.full(des["m"], 1.0 / des["m"], dtype=np.float64)
+                    # Accumulate uniform tile-equal cross-mask covariance across bound_B_primary_ts active tiles
+                    if k_bts > 0:
+                        Vc = V_cos - np.mean(V_cos, axis=1, keepdims=True)
+                        Vs = V_sin - np.mean(V_sin, axis=1, keepdims=True)
+                        cm_cov_unif_cos += (Vc @ Vc.T) / float(des["m"])
+                        cm_cov_unif_sin += (Vs @ Vs.T) / float(des["m"])
+                        cm_w_unif += 1.0
                 else:
                     p = _softmax_stable(gamma * sm + delta * sr)
-                if ks["strict_1p1t_all"] > 0:
+                    if wname == "motif_g1p0_d0" and k_bts > 0:
+                        mu_vc = V_cos @ p
+                        mu_vs = V_sin @ p
+                        Vc = V_cos - mu_vc[:, None]
+                        Vs = V_sin - mu_vs[:, None]
+                        cm_cov_bts_cos += float(k_bts) * ((Vc * p[None, :]) @ Vc.T)
+                        cm_cov_bts_sin += float(k_bts) * ((Vs * p[None, :]) @ Vs.T)
+                        cm_w_bts += float(k_bts)
+
+                if k_bts > 0:
                     meff_by_w[wname].append(1.0 / float(np.dot(p, p)))
 
-                # Weighted centered Z (computed once per weight config!)
                 mu_zf = p @ Zf
                 Zfc = Zf - mu_zf[None, :]
                 pZfc = p[:, None] * Zfc
@@ -2062,7 +2205,7 @@ def main() -> int:
                     cov_xz_c = Xc.T @ pZcc
                     diag_xx = np.diag(cov_xx)
 
-                    if mr == 7 and wname == "motif_g1p0_d0" and tid < n_tiles_chr:
+                    if mr == PRIMARY_MASK_RADIUS and wname == "motif_g1p0_d0" and tid < n_tiles_chr:
                         g_vc[tid] = float(diag_xx[0])
 
                     for cn in active_cns:
@@ -2079,7 +2222,7 @@ def main() -> int:
         tile_melig_grid[c] = g_me
 
         dt_c = time.monotonic() - tc0
-        print(f"  Pass B {c}: processed {len(tids):,} active eligible tiles in {dt_c:.2f}s | RSS={_rss_gb_decimal():.3f} GB", flush=True)
+        print(f"  Pass B {c}: processed {len(tids):,} active E4_gw tiles in {dt_c:.2f}s | RSS={_rss_gb_decimal():.3f} GB", flush=True)
         if c == "chr10":
             chr10_bench["pass_b_sec"] = round(dt_c, 2)
             chr10_bench["pass_b_rss_gb"] = _rss_gb_decimal()
@@ -2087,11 +2230,21 @@ def main() -> int:
         del packed
         gc.collect()
 
-    # Solve exact residual Fisher information across the full grid
+    cross_mask_r2 = {
+        "note_steer161": (
+            "Within-tile cross-mask r^2 measures the genuine information cost of widening the central mask "
+            "(±7 -> ±8 -> ±10 -> ±15). This is strictly distinct from within-mask nuisance-projection retention "
+            "lambda_min(I_0^{-1/2} I_res I_0^{-1/2}) (~99.5-99.8%)."
+        ),
+        "uniform_g0_d0_tile_equal": summarize_cross_mask_r2(cm_cov_unif_cos, cm_cov_unif_sin, cm_w_unif),
+        "motif_g1p0_d0_bound_B_primary_ts_weighted": summarize_cross_mask_r2(cm_cov_bts_cos, cm_cov_bts_sin, cm_w_bts),
+    }
+
+    # Solve exact residual Fisher information across all cohorts, masks, and weight models
     info_results: dict[str, Any] = {}
     gamma_hats_primary: dict[str, np.ndarray] = {}
 
-    for cn in cohort_names:
+    for cn in ALL_COHORTS:
         info_results[cn] = {}
         n_ev = k_tot_acc[cn]
         for mr in MASK_RADII:
@@ -2119,13 +2272,12 @@ def main() -> int:
                 )
                 sol_c.pop("_gamma_hat")
                 info_results[cn][mkey][wname] = {
-                    "full_60col": sol_f,
+                    "full_78col": sol_f,
                     "compact_15col": sol_c,
                 }
-                if mr == 7 and wname == "motif_g1p0_d0" and cn in ("strict_1p1t_all", "lineage_all"):
-                    gamma_hats_primary[cn] = gh_f[:, 0].copy()  # 1-df reflection-even cos primary!
+                if mr == PRIMARY_MASK_RADIUS and wname == "motif_g1p0_d0" and cn in MAIN_COHORTS:
+                    gamma_hats_primary[cn] = gh_f[:, 0].copy()
 
-    # Effective candidate set size summary
     meff_summary = {}
     for wname, _, _ in WEIGHT_GRID:
         arr = np.asarray(meff_by_w[wname], dtype=np.float64)
@@ -2135,29 +2287,39 @@ def main() -> int:
             "mean": round(float(np.mean(arr)), 2) if arr.size else 0.0,
             "p10_p90": [round(float(np.percentile(arr, 10)), 2), round(float(np.percentile(arr, 90)), 2)] if arr.size else [0.0, 0.0],
         }
-    info_results["effective_candidate_set_size_m_eff"] = meff_summary
+    info_results["effective_candidate_set_size_m_eff_bound_B_primary_ts"] = meff_summary
 
     # -----------------------------------------------------------------------
-    # PASS C: 200 Monte Carlo Draws of Blinded Motif-Null Conditional-Choice Scores
-    # + Exact Per-Tile Residual Info Weights + Plant-Level Info Concentration
+    # PASS C: Per-Tile Residual Info (Primary ±10 Mask) for ALL 5 Cohorts,
+    # Score-Aggregation Code Check (Indep-Tile MC), & Plant-Level Concentration
     # -----------------------------------------------------------------------
-    print(f"[4/5] Pass C: Generating {N_MC_DRAWS} blinded motif-null score draws & block stabilization across DEV...", flush=True)
+    print(f"[4/5] Pass C: Per-tile ±10 residual info (5 cohorts), code-check MC ({N_MC_DRAWS} draws), & plant concentration...", flush=True)
     rng_mc = np.random.default_rng(20261228)
 
-    # Store per-tile arrays for strict_1p1t_all and lineage_all
-    mc_store: dict[str, dict[str, Any]] = {}
-    for cn in ("strict_1p1t_all", "lineage_all"):
-        mc_store[cn] = {
+    mc_cohorts = ("bound_B_primary_ts", "singleton_1p1t", "bound_C_all")
+    tile_store: dict[str, dict[str, Any]] = {}
+    mc_stream: dict[str, dict[str, Any]] = {}
+    for cn in MAIN_COHORTS:
+        tile_store[cn] = {
             "tile_keys": [],
             "counts": [],
+            "uniq_counts": [],
+            "c2_sums": [],
+            "unit_vars": [],
             "info_cos": [],
             "unit_info_cos": {},
-            "u_ws_chunks": [],
-            "u_st_chunks": [],
+        }
+    for cn in mc_cohorts:
+        mc_stream[cn] = {
+            "var_indep_ws": np.zeros(N_MC_DRAWS, dtype=np.float64),
+            "var_indep_st": np.zeros(N_MC_DRAWS, dtype=np.float64),
+            "sum_u_st": np.zeros(N_MC_DRAWS, dtype=np.float64),
+            "n_blocks": {B: 0 for B in BLOCK_SIZES_BP},
+            "var_cl_ws": {B: np.zeros(N_MC_DRAWS, dtype=np.float64) for B in BLOCK_SIZES_BP},
+            "var_cl_st": {B: np.zeros(N_MC_DRAWS, dtype=np.float64) for B in BLOCK_SIZES_BP},
+            "sum_U_st": {B: np.zeros(N_MC_DRAWS, dtype=np.float64) for B in BLOCK_SIZES_BP},
         }
 
-    # Tile-grid blinded null scores for long-lag ACF on strict_1p1t_all (exact sparse lag dot products)
-    # Per-draw accumulators across all 4 chroms: sum_t u_t, sum_t u_t^2, sum_t u_t u_{t+k}
     n_tot_tiles_all = sum(cl // TILE_BP for cl in chr_lengths.values())
     u_ws_sum = np.zeros(N_MC_DRAWS, dtype=np.float64)
     u_ws_ss = np.zeros(N_MC_DRAWS, dtype=np.float64)
@@ -2165,38 +2327,18 @@ def main() -> int:
     u_ws_lag_sum_l = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
     u_ws_lag_sum_r = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
 
-    u_st_sum = np.zeros(N_MC_DRAWS, dtype=np.float64)
-    u_st_ss = np.zeros(N_MC_DRAWS, dtype=np.float64)
-    u_st_lag_prod = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
-    u_st_lag_sum_l = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
-    u_st_lag_sum_r = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
-
     u2_ws_sum = np.zeros(N_MC_DRAWS, dtype=np.float64)
     u2_ws_ss = np.zeros(N_MC_DRAWS, dtype=np.float64)
     u2_ws_lag_prod = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
     u2_ws_lag_sum_l = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
     u2_ws_lag_sum_r = {k: np.zeros(N_MC_DRAWS, dtype=np.float64) for k in lag_steps_long}
 
-    # Exact plant-level count and info accumulators across subsets
-    plant_counts: dict[str, np.ndarray] = {
-        cn: np.zeros(len(active_plants), dtype=np.float64)
-        for cn in ("strict_1p1t_all", "strict_1p1t_excl_mk", "strict_1p1t_clean", "lineage_all", "lineage_excl_mk", "lineage_clean")
-    }
-    plant_info: dict[str, np.ndarray] = {
-        cn: np.zeros(len(active_plants), dtype=np.float64)
-        for cn in ("strict_1p1t_all", "strict_1p1t_excl_mk", "strict_1p1t_clean", "lineage_all", "lineage_excl_mk", "lineage_clean")
-    }
-
-    # Build quick lookup of (c, tid) -> list of (p_idx, kv) per plant cohort
-    pt_lookup: dict[str, dict[tuple[str, int], list[tuple[int, int]]]] = {
-        cn: defaultdict(list) for cn in plant_counts
-    }
+    plant_counts: dict[str, np.ndarray] = {cn: np.zeros(len(active_plants), dtype=np.float64) for cn in ALL_COHORTS}
+    plant_info: dict[str, np.ndarray] = {cn: np.zeros(len(active_plants), dtype=np.float64) for cn in ALL_COHORTS}
+    pt_lookup: dict[str, dict[tuple[str, int], list[tuple[int, int]]]] = {cn: defaultdict(list) for cn in ALL_COHORTS}
     for cn, dmap in plant_tile_k_elig.items():
         for (p_idx, c, tid), kv in dmap.items():
             pt_lookup[cn][(c, tid)].append((p_idx, kv))
-
-    gh_s = gamma_hats_primary["strict_1p1t_all"]
-    gh_l = gamma_hats_primary["lineage_all"]
 
     for c in run_chroms:
         tc0 = time.monotonic()
@@ -2204,104 +2346,107 @@ def main() -> int:
         n_tiles_chr = packed.size // TILE_BP
         tids = active_elig_tiles_by_chrom[c]
 
-        # Sparse dictionary of strict_1p1t_all blinded scores on chrom c for fast exact lag products
-        strict_tid_to_row: dict[int, int] = {}
-        strict_u_ws_chr: list[np.ndarray] = []
-        strict_u_st_chr: list[np.ndarray] = []
+        bts_tid_to_row: dict[int, int] = {}
+        bts_u_ws_chr: list[np.ndarray] = []
+        chr_mc_tids: dict[str, list[int]] = {cn: [] for cn in mc_cohorts}
+        chr_mc_ws: dict[str, list[np.ndarray]] = {cn: [] for cn in mc_cohorts}
+        chr_mc_st: dict[str, list[np.ndarray]] = {cn: [] for cn in mc_cohorts}
 
         for tid in tids:
             tk = (c, tid)
-            k_s = tile_k_elig["strict_1p1t_all"].get(tk, 0)
-            k_l = tile_k_elig["lineage_all"].get(tk, 0)
-            if k_s == 0 and k_l == 0:
-                continue
             elig_mask = np.unpackbits(tile_elig_packbits[tk])[:TILE_BP].astype(bool)
             seg_lo = tid * TILE_BP - HALF_L
             seg_hi = tid * TILE_BP + TILE_BP + HALF_L
             # STRICTLY BLIND: ZERO observed coordinates passed!
-            des = compute_tile_blind_design(packed[seg_lo:seg_hi], elig_mask, pwm_15, filters)
+            des = compute_tile_blind_design(
+                packed[seg_lo:seg_hi], elig_mask, pwm_21, filters, include_unmasked_diag=False
+            )
             if des is None:
                 continue
 
-            x_cos = des["X_by_mask"][7][:, 0]
+            x_cos = des["X_by_mask"][PRIMARY_MASK_RADIUS][:, 0]
             Zf = des["Z_full"]
             sm = des["s_motif"]
             sr = des["s_gc_recov"]
 
-            # Fitted motif-null baseline probabilities p_s (gamma=1.0, delta=0.0)
             p_fit = _softmax_stable(1.0 * sm)
             cdf_fit = np.cumsum(p_fit)
             cdf_fit[-1] = 1.0
 
-            # Misspecified-nuisance stress-test null probabilities q_s (STILL 100% BLIND to j_obs!):
-            # sharper motif gamma=1.5 + unmodeled recoverability delta=0.5 + unmodeled local GC/AT tilt
             q_stress = _softmax_stable(1.5 * sm + 0.5 * sr - 1.5 * (des["gc_147"] - 0.5))
             cdf_st = np.cumsum(q_stress)
             cdf_st[-1] = 1.0
 
-            for cn, kv, gh in (("strict_1p1t_all", k_s, gh_s), ("lineage_all", k_l, gh_l)):
+            unit_var_by_cn: dict[str, float] = {}
+            for cn in MAIN_COHORTS:
+                kv = tile_k_elig[cn].get(tk, 0)
                 if kv <= 0:
                     continue
+                gh = gamma_hats_primary[cn]
                 x_perp = x_cos - Zf @ gh
                 mu_xp = float(np.dot(p_fit, x_perp))
                 xc_perp = x_perp - mu_xp
                 unit_var = float(np.dot(p_fit, xc_perp * xc_perp))
                 info_tile = kv * unit_var
+                unit_var_by_cn[cn] = unit_var
 
-                # Draw N_MC_DRAWS conditional multinomial samples (kv draws each)
-                # Well-specified: Y_null ~ Multinomial(kv, p_fit)
-                U1 = rng_mc.random((N_MC_DRAWS, kv))
-                idx1 = np.searchsorted(cdf_fit, U1)
-                u_ws = np.sum(xc_perp[idx1], axis=1)  # exact sum_j (y_j - kv * p_j) x_j^perp
-
-                # Misspecified-nuisance stress null: Y_null ~ Multinomial(kv, q_stress) scored with (p_fit, x_perp)
-                U2 = rng_mc.random((N_MC_DRAWS, kv))
-                idx2 = np.searchsorted(cdf_st, U2)
-                u_st = np.sum(xc_perp[idx2], axis=1)
-
-                st = mc_store[cn]
+                st = tile_store[cn]
                 st["tile_keys"].append(tk)
                 st["counts"].append(kv)
+                st["uniq_counts"].append(tile_u_elig[cn][tk])
+                st["c2_sums"].append(tile_c2_elig[cn][tk])
+                st["unit_vars"].append(unit_var)
                 st["info_cos"].append(info_tile)
                 st["unit_info_cos"][tk] = unit_var
-                st["u_ws_chunks"].append(u_ws.astype(np.float32))
-                st["u_st_chunks"].append(u_st.astype(np.float32))
 
-                if cn == "strict_1p1t_all":
-                    strict_tid_to_row[tid] = len(strict_u_ws_chr)
-                    strict_u_ws_chr.append(u_ws)
-                    strict_u_st_chr.append(u_st)
+                if cn in mc_cohorts:
+                    # Independent-tile draws: strictly a score-aggregation code check (Steer 157)!
+                    U1 = rng_mc.random((N_MC_DRAWS, kv))
+                    idx1 = np.searchsorted(cdf_fit, U1)
+                    u_ws = np.sum(xc_perp[idx1], axis=1)
 
-                # Plant-level accumulation using exact per-tile unit_var
-                if cn == "strict_1p1t_all":
-                    for pcn in ("strict_1p1t_all", "strict_1p1t_excl_mk", "strict_1p1t_clean"):
-                        for p_idx, pkv in pt_lookup[pcn].get(tk, ()):
-                            plant_counts[pcn][p_idx] += pkv
-                            plant_info[pcn][p_idx] += pkv * unit_var
-                else:
-                    for pcn in ("lineage_all", "lineage_excl_mk", "lineage_clean"):
-                        for p_idx, pkv in pt_lookup[pcn].get(tk, ()):
-                            plant_counts[pcn][p_idx] += pkv
-                            plant_info[pcn][p_idx] += pkv * unit_var
+                    U2 = rng_mc.random((N_MC_DRAWS, kv))
+                    idx2 = np.searchsorted(cdf_st, U2)
+                    u_st = np.sum(xc_perp[idx2], axis=1)
 
-        # Accumulate exact sparse full-chromosome lag dot products for strict_1p1t_all null scores
-        if strict_u_ws_chr:
-            M_ws = np.vstack(strict_u_ws_chr)  # (n_act_chr, N_MC)
-            M_st = np.vstack(strict_u_st_chr)
+                    chr_mc_tids[cn].append(tid)
+                    chr_mc_ws[cn].append(u_ws)
+                    chr_mc_st[cn].append(u_st)
+
+                    if cn == "bound_B_primary_ts":
+                        bts_tid_to_row[tid] = len(bts_u_ws_chr)
+                        bts_u_ws_chr.append(u_ws)
+
+                for p_idx, pkv in pt_lookup[cn].get(tk, ()):
+                    plant_counts[cn][p_idx] += pkv
+                    plant_info[cn][p_idx] += pkv * unit_var
+
+            # Sensitivity plant subsets inherit their parent cohort's exact per-tile unit_var
+            for sens_cn, parent_cn in (
+                ("bound_B_primary_ts_excl_mk", "bound_B_primary_ts"),
+                ("bound_B_primary_ts_clean", "bound_B_primary_ts"),
+                ("singleton_1p1t_clean", "singleton_1p1t"),
+            ):
+                uv = unit_var_by_cn.get(parent_cn)
+                if uv is not None:
+                    for p_idx, pkv in pt_lookup[sens_cn].get(tk, ()):
+                        plant_counts[sens_cn][p_idx] += pkv
+                        plant_info[sens_cn][p_idx] += pkv * uv
+
+        if bts_u_ws_chr:
+            M_ws = np.vstack(bts_u_ws_chr)
             M_u2 = M_ws * M_ws
             u_ws_sum += np.sum(M_ws, axis=0)
             u_ws_ss += np.sum(M_ws * M_ws, axis=0)
-            u_st_sum += np.sum(M_st, axis=0)
-            u_st_ss += np.sum(M_st * M_st, axis=0)
             u2_ws_sum += np.sum(M_u2, axis=0)
             u2_ws_ss += np.sum(M_u2 * M_u2, axis=0)
 
-            tids_arr_chr = np.fromiter(strict_tid_to_row.keys(), dtype=np.int64, count=len(strict_tid_to_row))
+            tids_arr_chr = np.fromiter(bts_tid_to_row.keys(), dtype=np.int64, count=len(bts_tid_to_row))
             for k_step in lag_steps_long:
                 i_src: list[int] = []
                 i_dst: list[int] = []
-                for tid_a, r_a in strict_tid_to_row.items():
-                    r_b = strict_tid_to_row.get(tid_a + k_step)
+                for tid_a, r_a in bts_tid_to_row.items():
+                    r_b = bts_tid_to_row.get(tid_a + k_step)
                     if r_b is not None:
                         i_src.append(r_a)
                         i_dst.append(r_b)
@@ -2309,22 +2454,45 @@ def main() -> int:
                     ia = np.asarray(i_src, dtype=np.int32)
                     ib = np.asarray(i_dst, dtype=np.int32)
                     u_ws_lag_prod[k_step] += np.sum(M_ws[ia] * M_ws[ib], axis=0)
-                    u_st_lag_prod[k_step] += np.sum(M_st[ia] * M_st[ib], axis=0)
                     u2_ws_lag_prod[k_step] += np.sum(M_u2[ia] * M_u2[ib], axis=0)
-                # Exact boundary-aware left/right sums over t in [0, n_tiles_chr - k_step) and [k_step, n_tiles_chr)
                 m_l = tids_arr_chr < (n_tiles_chr - k_step)
                 m_r = tids_arr_chr >= k_step
                 if np.any(m_l):
                     u_ws_lag_sum_l[k_step] += np.sum(M_ws[m_l], axis=0)
-                    u_st_lag_sum_l[k_step] += np.sum(M_st[m_l], axis=0)
                     u2_ws_lag_sum_l[k_step] += np.sum(M_u2[m_l], axis=0)
                 if np.any(m_r):
                     u_ws_lag_sum_r[k_step] += np.sum(M_ws[m_r], axis=0)
-                    u_st_lag_sum_r[k_step] += np.sum(M_st[m_r], axis=0)
                     u2_ws_lag_sum_r[k_step] += np.sum(M_u2[m_r], axis=0)
 
+        # Stream exact per-chrom code-check block variance sums and free immediately (0 MB retained!)
+        for cn in mc_cohorts:
+            if not chr_mc_ws[cn]:
+                continue
+            M_w = np.vstack(chr_mc_ws[cn])
+            M_s = np.vstack(chr_mc_st[cn])
+            tids_c = np.asarray(chr_mc_tids[cn], dtype=np.int64)
+            ms = mc_stream[cn]
+            ms["var_indep_ws"] += np.sum(M_w * M_w, axis=0)
+            ms["var_indep_st"] += np.sum(M_s * M_s, axis=0)
+            ms["sum_u_st"] += np.sum(M_s, axis=0)
+            for B in BLOCK_SIZES_BP:
+                scale = B // TILE_BP
+                b_raw = tids_c // scale
+                _, inv = np.unique(b_raw, return_inverse=True)
+                n_b = int(np.max(inv)) + 1
+                Uw = np.zeros((n_b, N_MC_DRAWS), dtype=np.float64)
+                Us = np.zeros((n_b, N_MC_DRAWS), dtype=np.float64)
+                np.add.at(Uw, inv, M_w)
+                np.add.at(Us, inv, M_s)
+                ms["n_blocks"][B] += n_b
+                ms["var_cl_ws"][B] += np.sum(Uw * Uw, axis=0)
+                ms["var_cl_st"][B] += np.sum(Us * Us, axis=0)
+                ms["sum_U_st"][B] += np.sum(Us, axis=0)
+            del M_w, M_s, tids_c
+        del chr_mc_tids, chr_mc_ws, chr_mc_st
+
         dt_c = time.monotonic() - tc0
-        print(f"  Pass C {c}: {len(strict_u_ws_chr):,} strict tiles MC-drawn in {dt_c:.2f}s | RSS={_rss_gb_decimal():.3f} GB", flush=True)
+        print(f"  Pass C {c}: {len(bts_u_ws_chr):,} bound_B_primary_ts tiles scored in {dt_c:.2f}s | RSS={_rss_gb_decimal():.3f} GB", flush=True)
         if c == "chr10":
             chr10_bench["pass_c_sec"] = round(dt_c, 2)
             chr10_bench["pass_c_rss_gb"] = _rss_gb_decimal()
@@ -2335,22 +2503,20 @@ def main() -> int:
                 chr10_bench["pass_a_rss_gb"], chr10_bench["pass_b_rss_gb"], chr10_bench["pass_c_rss_gb"]
             )
 
-        del packed, strict_u_ws_chr, strict_u_st_chr
+        del packed, bts_u_ws_chr
         gc.collect()
 
     # -----------------------------------------------------------------------
-    # Finalize Part 2: Multi-Chrom ACF, Block Stabilization, Thinning, Plant Concentration
+    # Finalize: Schur Parity, ACF, Block Stabilization, 5-Offset, Oracle, Thinning, Plants
     # -----------------------------------------------------------------------
-    print("[5/5] Computing multi-chrom ACF, block-variance stabilization, thinning, & governance report...", flush=True)
-    # Verify exact identity sum_s I_res_s == I_res_cos (global Schur complement!)
-    for cn in ("strict_1p1t_all", "lineage_all"):
-        sum_tile_info = float(np.sum(mc_store[cn]["info_cos"]))
-        glob_ires = info_results[cn]["mask_pm7"]["motif_g1p0_d0"]["full_60col"]["cos_1df"]["I_res_abs"]
+    print("[5/5] Finalizing Schur parity, block stabilization, 5-offset sensitivity, dependent oracle, thinning, & MD...", flush=True)
+    for cn in MAIN_COHORTS:
+        sum_tile_info = float(np.sum(tile_store[cn]["info_cos"]))
+        glob_ires = info_results[cn][f"mask_pm{PRIMARY_MASK_RADIUS}"]["motif_g1p0_d0"]["full_78col"]["cos_1df"]["I_res_abs"]
         rel_diff = abs(sum_tile_info - glob_ires) / max(glob_ires, 1e-12)
-        _check(rel_diff < 1e-4, f"Per-tile I_res sum ({sum_tile_info}) != global Schur I_res ({glob_ires})")
-        print(f"  Exact I_res sum parity ({cn}): sum_tiles={sum_tile_info:.4f} vs Schur={glob_ires:.4f} (rel={rel_diff:.2e})", flush=True)
+        _check(rel_diff < 1e-4, f"Per-tile I_res sum ({sum_tile_info}) != global Schur I_res ({glob_ires}) for {cn}")
+        print(f"  Exact ±10 I_res parity ({cn}): sum_tiles={sum_tile_info:.4f} vs Schur={glob_ires:.4f} (rel={rel_diff:.2e})", flush=True)
 
-    # Long-lag ACF on 500-bp tiles
     def _sparse_mc_acf(
         s_sum: np.ndarray,
         s_ss: np.ndarray,
@@ -2358,7 +2524,6 @@ def main() -> int:
         lag_sum_l: dict[int, np.ndarray],
         lag_sum_r: dict[int, np.ndarray],
     ) -> dict[str, Any]:
-        # Exact centered full-genome 500-bp tile grid ACF per MC draw (zero tiles have u_t = 0)
         N = float(n_tot_tiles_all)
         mu = s_sum / N
         var = (s_ss / N) - mu * mu
@@ -2376,77 +2541,75 @@ def main() -> int:
         return out
 
     acf_long = {
-        "strict_1p1t_tile_counts": acf_long_counts["strict_1p1t_tile_counts"],
-        "lineage_all_tile_counts": acf_long_counts["lineage_all_tile_counts"],
-        "tile_var_cos_g1": pooled_series_acf(tile_var_cos_grid, lag_steps_long, TILE_BP, tile_var_cos_mask),
+        "bound_B_primary_ts_tile_counts": acf_long_counts["bound_B_primary_ts_tile_counts"],
+        "singleton_1p1t_tile_counts": acf_long_counts["singleton_1p1t_tile_counts"],
+        "bound_C_all_tile_counts": acf_long_counts["bound_C_all_tile_counts"],
+        "tile_var_cos_pm10_g1": pooled_series_acf(tile_var_cos_grid, lag_steps_long, TILE_BP, tile_var_cos_mask),
         "tile_mean_gc": pooled_series_acf(tile_gc_grid, lag_steps_long, TILE_BP, tile_var_cos_mask),
         "tile_mean_3mer": pooled_series_acf(tile_3mer_grid, lag_steps_long, TILE_BP, tile_var_cos_mask),
-        "tile_m_elig": pooled_series_acf(tile_melig_grid, lag_steps_long, TILE_BP, tile_var_cos_mask),
-        "blinded_null_u_wellspec_strict_200draws": _sparse_mc_acf(u_ws_sum, u_ws_ss, u_ws_lag_prod, u_ws_lag_sum_l, u_ws_lag_sum_r),
-        "blinded_null_u_stress_strict_200draws": _sparse_mc_acf(u_st_sum, u_st_ss, u_st_lag_prod, u_st_lag_sum_l, u_st_lag_sum_r),
-        "blinded_null_u2_wellspec_strict_200draws": _sparse_mc_acf(u2_ws_sum, u2_ws_ss, u2_ws_lag_prod, u2_ws_lag_sum_l, u2_ws_lag_sum_r),
+        "tile_m_elig_e4_gw": pooled_series_acf(tile_melig_grid, lag_steps_long, TILE_BP, tile_var_cos_mask),
+        "code_check_indep_tile_u_wellspec_bound_B_ts_200draws": _sparse_mc_acf(u_ws_sum, u_ws_ss, u_ws_lag_prod, u_ws_lag_sum_l, u_ws_lag_sum_r),
+        "code_check_indep_tile_u2_wellspec_bound_B_ts_200draws": _sparse_mc_acf(u2_ws_sum, u2_ws_ss, u2_ws_lag_prod, u2_ws_lag_sum_l, u2_ws_lag_sum_r),
     }
     del tile_var_cos_grid, tile_var_cos_mask, tile_gc_grid, tile_3mer_grid, tile_melig_grid
     gc.collect()
 
-    # Block-variance stabilization for both primary cohorts (+ count/info Kish N_eff for excl_mk sensitivity!)
+    # Block stabilization & 5-offset sensitivity for ALL 5 main cohorts
     block_stab: dict[str, Any] = {}
-    for cn in ("strict_1p1t_all", "lineage_all"):
-        st = mc_store[cn]
-        u_ws_mat = np.vstack(st["u_ws_chunks"]).astype(np.float64)
-        st["u_ws_chunks"].clear()
-        u_st_mat = np.vstack(st["u_st_chunks"]).astype(np.float64)
-        st["u_st_chunks"].clear()
-        block_stab[cn] = evaluate_block_stabilization(
-            st["tile_keys"],
-            np.asarray(st["counts"], dtype=np.float64),
-            np.asarray(st["info_cos"], dtype=np.float64),
-            u_ws_mat,
-            u_st_mat,
-        )
-        del u_ws_mat, u_st_mat
-        gc.collect()
-    for cn_mk, base_cn in (("strict_1p1t_excl_mk", "strict_1p1t_all"), ("lineage_excl_mk", "lineage_all")):
-        unit_map = mc_store[base_cn]["unit_info_cos"]
-        tks = sorted(tile_k_elig[cn_mk].keys())
-        mk_rows: list[dict[str, Any]] = []
-        for B in BLOCK_SIZES_BP:
-            scale = B // TILE_BP
-            bk_cnt: dict[tuple[str, int], float] = defaultdict(float)
-            bk_inf: dict[tuple[str, int], float] = defaultdict(float)
-            for c_t, tid_t in tks:
-                kv = float(tile_k_elig[cn_mk][(c_t, tid_t)])
-                bk = (c_t, tid_t // scale)
-                bk_cnt[bk] += kv
-                bk_inf[bk] += kv * unit_map.get((c_t, tid_t), 0.0)
-            neff_c = kish_neff(np.asarray(list(bk_cnt.values()), dtype=np.float64))
-            neff_i = kish_neff(np.asarray(list(bk_inf.values()), dtype=np.float64))
-            mk_rows.append({
-                "block_bp": B,
-                "n_occupied_blocks": len(bk_cnt),
-                "neff_count_kish": round(neff_c, 1),
-                "neff_info_kish": round(neff_i, 1),
-                "clears_5000_occupied": len(bk_cnt) >= 5000,
-                "clears_5000_neff_count": neff_c >= 5000.0,
-                "clears_5000_neff_info": neff_i >= 5000.0,
-            })
-        block_stab[cn_mk] = mk_rows
+    offset_sens: dict[str, Any] = {}
+    for cn in MAIN_COHORTS:
+        st = tile_store[cn]
+        cnt_arr = np.asarray(st["counts"], dtype=np.float64)
+        uniq_arr = np.asarray(st["uniq_counts"], dtype=np.float64)
+        inf_arr = np.asarray(st["info_cos"], dtype=np.float64)
 
-    # Greedy spatial thinning
+        block_stab[cn] = evaluate_block_stabilization(
+            st["tile_keys"], cnt_arr, uniq_arr, inf_arr, mc_stream.get(cn)
+        )
+        offset_sens[cn] = evaluate_block_offset_sensitivity(st["tile_keys"], cnt_arr, inf_arr)
+        gc.collect()
+
+    # Steer 157 Failing Dependent-Score Oracle on bound_B_primary_ts & bound_C_all
+    dep_oracle = {}
+    for o_idx, cn in enumerate(("bound_B_primary_ts", "bound_C_all")):
+        st = tile_store[cn]
+        dep_oracle[cn] = run_dependent_score_oracle_steer157(
+            cohort_name=cn,
+            tile_keys=st["tile_keys"],
+            tile_counts=np.asarray(st["counts"], dtype=np.float64),
+            tile_c2_sums=np.asarray(st["c2_sums"], dtype=np.float64),
+            tile_unit_vars=np.asarray(st["unit_vars"], dtype=np.float64),
+            n_draws=N_ORACLE_DRAWS,
+            seed=2026157 + o_idx * 100,
+        )
+        s2 = dep_oracle[cn]["scenarios"]["S2_shared_coord_plus_50kb_rho0p05_aligned"]
+        print(
+            f"  Dependent-score oracle ({cn}, S2 rho_50kb=0.05 + shared-coord): "
+            f"DEFF_vs_event={s2['true_var_over_naive_event_DEFF']:.3f} (T1={s2['type1_err_alpha05_naive_event']*100:.1f}%), "
+            f"DEFF_vs_tile={s2['true_var_over_tile_DEFF']:.3f} (T1={s2['type1_err_alpha05_naive_tile_500bp']*100:.1f}%), "
+            f"100kb_T1={s2['type1_err_alpha05_cluster_100kb']*100:.1f}%",
+            flush=True,
+        )
+
+    # Greedy spatial thinning (5 seeds) for ALL 5 main cohorts + key clean sensitivities
     thinning_out: dict[str, Any] = {}
-    for cn, base_cn in (
-        ("strict_1p1t_all", "strict_1p1t_all"),
-        ("strict_1p1t_excl_mk", "strict_1p1t_all"),
-        ("lineage_all", "lineage_all"),
-        ("lineage_excl_mk", "lineage_all"),
+    for cn, parent_cn in (
+        ("bound_B_primary_ts", "bound_B_primary_ts"),
+        ("bound_B_primary_all", "bound_B_primary_all"),
+        ("bound_B_strict", "bound_B_strict"),
+        ("singleton_1p1t", "singleton_1p1t"),
+        ("bound_C_all", "bound_C_all"),
+        ("bound_B_primary_ts_excl_mk", "bound_B_primary_ts"),
+        ("bound_B_primary_ts_clean", "bound_B_primary_ts"),
+        ("singleton_1p1t_clean", "singleton_1p1t"),
     ):
-        pos_map = {c: np.asarray(elig_positions[cn][c], dtype=np.int64) for c in run_chroms}
-        unit_map = mc_store[base_cn]["unit_info_cos"]
+        pos_map = {c: elig_positions[cn][c] for c in run_chroms}
+        unit_map = tile_store[parent_cn]["unit_info_cos"]
         tot_ev = int(sum(arr.size for arr in pos_map.values()))
         tot_inf = float(sum(unit_map.get((c, int(p) // TILE_BP), 0.0) for c, arr in pos_map.items() for p in arr))
         thinning_out[cn] = evaluate_greedy_thinning(pos_map, unit_map, tot_ev, tot_inf)
 
-    # Plant-level concentration summaries (including full-plant exclusion variants!)
+    # Plant-level concentration summaries (all 5 main cohorts + excl_mk/clean/15-plant/13-plant)
     def _summarize_plants(p_cnt: np.ndarray, p_inf: np.ndarray, exclude_pids: set[str] | None = None) -> dict[str, Any]:
         keep_idx = [i for i, pid in enumerate(active_plants) if (exclude_pids is None or pid not in exclude_pids)]
         kc = p_cnt[keep_idx]
@@ -2470,54 +2633,24 @@ def main() -> int:
         }
 
     plant_summaries = {
-        "strict_1p1t_all_17_active_plants": _summarize_plants(plant_counts["strict_1p1t_all"], plant_info["strict_1p1t_all"]),
-        "strict_1p1t_excl_E61_E74_samples_17_plants": _summarize_plants(plant_counts["strict_1p1t_excl_mk"], plant_info["strict_1p1t_excl_mk"]),
-        "strict_1p1t_excl_ND58_61_74_plants_15_plants": _summarize_plants(
-            plant_counts["strict_1p1t_all"], plant_info["strict_1p1t_all"], {"ND58-61", "ND58-74"}
-        ),
-        "strict_1p1t_excl_E61_E74_L75T_P99_samples_17_plants": _summarize_plants(plant_counts["strict_1p1t_clean"], plant_info["strict_1p1t_clean"]),
-        "strict_1p1t_excl_4_flagged_plants_13_plants": _summarize_plants(
-            plant_counts["strict_1p1t_all"], plant_info["strict_1p1t_all"], {"ND58-61", "ND58-74", "ND58-75", "ND58-99"}
-        ),
-        "lineage_all_17_active_plants": _summarize_plants(plant_counts["lineage_all"], plant_info["lineage_all"]),
-        "lineage_excl_E61_E74_samples_17_plants": _summarize_plants(plant_counts["lineage_excl_mk"], plant_info["lineage_excl_mk"]),
-        "lineage_excl_ND58_61_74_plants_15_plants": _summarize_plants(
-            plant_counts["lineage_all"], plant_info["lineage_all"], {"ND58-61", "ND58-74"}
-        ),
-        "lineage_excl_E61_E74_L75T_P99_samples_17_plants": _summarize_plants(plant_counts["lineage_clean"], plant_info["lineage_clean"]),
+        "bound_B_primary_ts_17_active_plants": _summarize_plants(plant_counts["bound_B_primary_ts"], plant_info["bound_B_primary_ts"]),
+        "bound_B_primary_ts_excl_E61_E74_samples_17_plants": _summarize_plants(plant_counts["bound_B_primary_ts_excl_mk"], plant_info["bound_B_primary_ts_excl_mk"]),
+        "bound_B_primary_ts_excl_ND58_61_74_plants_15_plants": _summarize_plants(plant_counts["bound_B_primary_ts"], plant_info["bound_B_primary_ts"], {"ND58-61", "ND58-74"}),
+        "bound_B_primary_ts_clean_17_plants": _summarize_plants(plant_counts["bound_B_primary_ts_clean"], plant_info["bound_B_primary_ts_clean"]),
+        "bound_B_primary_ts_excl_4_flagged_plants_13_plants": _summarize_plants(plant_counts["bound_B_primary_ts"], plant_info["bound_B_primary_ts"], {"ND58-61", "ND58-74", "ND58-75", "ND58-99"}),
+        "bound_B_primary_all_17_active_plants": _summarize_plants(plant_counts["bound_B_primary_all"], plant_info["bound_B_primary_all"]),
+        "bound_B_strict_17_active_plants": _summarize_plants(plant_counts["bound_B_strict"], plant_info["bound_B_strict"]),
+        "singleton_1p1t_17_active_plants": _summarize_plants(plant_counts["singleton_1p1t"], plant_info["singleton_1p1t"]),
+        "singleton_1p1t_clean_17_plants": _summarize_plants(plant_counts["singleton_1p1t_clean"], plant_info["singleton_1p1t_clean"]),
+        "bound_C_all_17_active_plants": _summarize_plants(plant_counts["bound_C_all"], plant_info["bound_C_all"]),
     }
 
-    # Format eligibility summary
-    elig_cohorts_out = {}
-    for cn in cohort_names:
-        at = elig_attrition[cn]
-        raw_n = int(at["raw_events"])
-        el_n = int(at["pass_all_eligible"])
-        lost_tiles = (cohort_raw_tiles[cn] & tiles_with_m_ge_2) - cohort_elig_tiles[cn]
-        elig_cohorts_out[cn] = {
-            "raw_events": raw_n,
-            "pass_clean_147": int(at["pass_clean_147"]),
-            "pass_soft147": int(at["pass_soft147"]),
-            "pass_flank_soft_and_comp": int(at["pass_flank_soft_and_comp"]),
-            "pass_all_eligible": el_n,
-            "eligible_frac": round(el_n / max(raw_n, 1), 5),
-            "active_tiles_with_elig_event": len(cohort_elig_tiles[cn]),
-            "tiles_with_cands_but_obs_event_failed": len(lost_tiles),
-        }
-
-    tot_cand_pos = int(cand_attrition["total_candidate_positions"])
     cand_arr = np.asarray(cand_per_tile_elig_list, dtype=np.int32)
     cand_summary = {
-        "n_union_active_tiles": int(cand_attrition["n_union_active_tiles"]),
-        "total_candidate_positions": tot_cand_pos,
-        "pass_clean_147": int(cand_attrition["pass_clean_147"]),
-        "pass_clean_147_frac": round(cand_attrition["pass_clean_147"] / max(tot_cand_pos, 1), 5),
-        "pass_soft147": int(cand_attrition["pass_soft147"]),
-        "pass_soft147_frac": round(cand_attrition["pass_soft147"] / max(tot_cand_pos, 1), 5),
-        "pass_flank_soft_comp": int(cand_attrition["pass_flank_soft_comp"]),
-        "pass_flank_soft_comp_frac": round(cand_attrition["pass_flank_soft_comp"] / max(tot_cand_pos, 1), 5),
-        "pass_all_eligible": int(cand_attrition["pass_all_eligible"]),
-        "pass_all_eligible_frac": round(cand_attrition["pass_all_eligible"] / max(tot_cand_pos, 1), 5),
+        "n_union_active_tiles": int(cand_arr.size),
+        "total_positions": cand_total_pos,
+        "e4_gw_eligible_positions": cand_elig_pos,
+        "e4_gw_eligible_frac": round(cand_elig_pos / max(cand_total_pos, 1), 5),
         "eligible_cands_per_tile_median": int(np.median(cand_arr)) if cand_arr.size else 0,
         "eligible_cands_per_tile_p10_p90": [
             int(np.percentile(cand_arr, 10)),
@@ -2525,58 +2658,96 @@ def main() -> int:
         ] if cand_arr.size else [0, 0],
     }
 
-    # Strip numpy arrays from filter metadata before JSON export
-    filters_meta = {}
-    for mr, flt in filters.items():
-        filters_meta[f"mask_pm{mr}"] = {
-            k: v for k, v in flt.items() if not isinstance(v, np.ndarray)
-        }
+    filters_meta = {
+        f"mask_pm{mr}": {k: v for k, v in flt.items() if not isinstance(v, np.ndarray)}
+        for mr, flt in filters.items()
+    }
+
+    # Explicit Steer 154 verbatim governance decision record
+    b100_bts = next(r for r in block_stab["bound_B_primary_ts"] if r["block_bp"] == 100_000)
+    b50_bts = next(r for r in block_stab["bound_B_primary_ts"] if r["block_bp"] == 50_000)
+    b25_bts = next(r for r in block_stab["bound_B_primary_ts"] if r["block_bp"] == 25_000)
+    o25_bts = next(r for r in offset_sens["bound_B_primary_ts"] if r["block_bp"] == 25_000)
+    t10_bts = next(r for r in thinning_out["bound_B_primary_ts"] if r["d_min_bp"] == 10_000)
+
+    gov_decision_154 = {
+        "primary_endpoint": "bound_B_primary_ts",
+        "eligibility_rule": "E4_gw_genome_wide_31mer",
+        "prespecified_clustering_unit_bp": 100_000,
+        "bound_B_primary_ts_100kb_count_kish_neff": b100_bts["neff_count_kish"],
+        "bound_B_primary_ts_100kb_info_kish_neff": b100_bts["neff_info_kish"],
+        "bound_B_primary_ts_50kb_count_kish_neff": b50_bts["neff_count_kish"],
+        "bound_B_primary_ts_50kb_info_kish_neff": b50_bts["neff_info_kish"],
+        "bound_B_primary_ts_25kb_count_kish_neff": b25_bts["neff_count_kish"],
+        "bound_B_primary_ts_25kb_info_kish_neff": b25_bts["neff_info_kish"],
+        "bound_B_primary_ts_25kb_5offset_count_kish_min_max": o25_bts["neff_count_kish_min_max"],
+        "clears_5000_floor_at_100kb_50kb_or_25kb": False,
+        "post_hoc_shorter_block_unit_claimed": False,
+        "waiver_status": "WAIVED — O.J.R. 2026-12-28",
+        "scope_restriction": "panel_restricted (17 active plants: 15 ND58 + 2 ND67; no generalization to maize plants outside this panel)",
+        "mandatory_secondary_sensitivity": "D_min = 10 kb greedy spatial thinning",
+        "d_min_10kb_post_thin_100kb_kish_neff_5seed_min_max": t10_bts["neff_100kb_blocks_after_thin_min_max"],
+        "ojr_waiver_verbatim": (
+            "5,000-unit floor [WAIVED — O.J.R. 2026-12-28] on demonstrated power under 100-kb block clustering "
+            "(17 active plants = panel_restricted scope), with D_min = 10 kb greedy thinning retained as a "
+            "mandatory secondary sensitivity check."
+        ),
+    }
 
     total_elapsed = round(time.monotonic() - t_start, 2)
     peak_rss = _rss_gb_decimal()
+    _check(peak_rss < 1.5, f"Peak RSS {peak_rss:.4f} GB exceeded < 1.5 GB ceiling!")
 
     rep = {
         "metadata": {
-            "audit_version": "TOL_EXP_A_ORDER1_BLIND_NEFF_INFO_v1",
+            "audit_version": "TOL_EXP_A_ORDER1_BLIND_NEFF_INFO_v2_E4_GW",
             "generated_utc": datetime.now(timezone.utc).isoformat(),
             "frozen_corduroy_so_sha256": so_sha,
             "real_10p3bp_phase_outcomes_read": False,
+            "primary_mask_radius_bp": PRIMARY_MASK_RADIUS,
+            "masks_evaluated_bp": list(MASK_RADII),
+            "motif_nuisance_offsets_bp": list(_MOTIF_OFFSETS),
+            "n_nuisance_cols_full": N_NUIS_FULL,
+            "n_nuisance_cols_compact": N_NUIS_COMPACT,
             "dev_chroms": run_chroms,
             "val_dev_chroms_sealed": sorted(VAL_DEV_CHROMS),
             "vault_final_chroms_sealed": sorted(VAULT_FINAL_CHROMS),
             "max_threads": int(os.environ.get("OMP_NUM_THREADS", "4")),
+            "blindness_and_steer159_disclosure": {
+                "raw_event_arrays_deleted_after_pass_a": True,
+                "j_obs_passed_to_compute_tile_blind_design_or_scoring": False,
+                "prior_pm15_composition_profile_disclosed": True,
+                "zero_inspected_outer_check_mask_bp": 15,
+            },
             "chr10_benchmark": chr10_bench,
             "total_runtime_sec": total_elapsed,
             "peak_rss_gb_decimal": peak_rss,
         },
+        "dev_opportunity_v2_cache_verification": cache_verif,
         "dev_fasta_stats": chr_fasta_stats,
-        "event_attrition_and_border_audit": ev_stats,
-        "common_contract_eligibility": {
-            "rules": {
-                "win_bp": WIN_L,
-                "softmask_max_147": SOFTMASK_MAX_147,
-                "flank_k_bp": K_FLANK,
-                "flank_softmask_max_25": SOFTMASK_MAX_FLANK25,
-                "flank_min_distinct_3mer_25": MIN_FLANK25_DISTINCT_3MER,
-                "flank_25mer_chr_unique_both_sides": True,
-            },
-            "cohorts": elig_cohorts_out,
-            "candidate_sites_across_union_active_tiles": cand_summary,
+        "unified_e4_gw_cohorts": {
+            "eligibility_rule": "E4_gw (genome_wide_w22_v2_all_191_contigs, 31-mer both 50-bp flanks, <=20% softmask 147-bp, no >=10-bp homopolymer, >=10 distinct 3-mers in immediate 31-bp flanks)",
+            "cohorts": cohort_summary,
+            "candidate_space_union_active_tiles": cand_summary,
         },
-        "motif_15bp_empirical": pwm_summary,
+        "motif_21bp_empirical_pm10": pwm_summary,
         "step_axis_dpss_filters": filters_meta,
+        "cross_mask_r2_efficiency_steer161": cross_mask_r2,
         "residual_fisher_information": info_results,
         "spatial_dependence_and_neff": {
-            "n_mc_draws": N_MC_DRAWS,
+            "n_mc_draws_code_check": N_MC_DRAWS,
             "spatial_acf_short_40_to_5000bp": acf_short,
             "spatial_acf_long_500bp_to_500kb": acf_long,
             "block_stabilization": block_stab,
+            "block_offset_sensitivity_5offsets": offset_sens,
             "greedy_thinning": thinning_out,
         },
+        "dependent_score_oracle_steer157": dep_oracle,
         "plant_level_concentration": {
-            "note": "GSE279993 has 20 total plants: 17 active Mu plants + 3 MuInactive control plants (MI1-MI3).",
+            "note": "GSE279993 has 20 total plants: 17 active Mu plants (15 ND58 + 2 ND67 = panel_restricted scope) + 3 MuInactive control plants (MI1-MI3).",
             "summaries": plant_summaries,
         },
+        "governance_decision_steer154": gov_decision_154,
     }
 
     if args.dry_run:

@@ -15,24 +15,32 @@ Implements the predictive comparison and uncertainty engine required by
        Model 3: Strictly regularized free-position additive sequence model over
                 the identical unmasked flank span (explicitly refusing unpenalized
                 saturated positional bases fitted jointly with WW-SS harmonics).
-   - Reports paired out-of-fold conditional `Delta_LL` per event, conditional OR
-     per within-set SD (from actual fitted models), and exact multi-site
-     "extra correct choices per 1,000 events" (both exact expected hit probability
-     and tie-aware top-k hits).
+   - Reports paired out-of-fold conditional `Delta_LL` per event (sole primary
+     proper score and pass rule), conditional OR per within-set SD (from actual
+     fitted models), and multi-site "extra correct choices per 1,000 events"
+     (expected hit probability and tie-aware top-k hits — descriptive secondary
+     translations only, not proper scoring rules or pass gates).
 2. Two-Way Clustering (`plant x block`) & Honest Simultaneous Specificity:
-   - Hard-forbids silent fallback when `< 20` groups are supplied (raises
-     `ValueError` unless caller explicitly selects `mode="panel_restricted"`).
+   - Filters to informative risk sets BEFORE counting groups, degrees of freedom,
+     and small-sample factors (`G/(G-1)`, `B/(B-1)`, `C/(C-1)`).
+   - Hard-forbids silent fallback when `< 20` informative groups are supplied
+     (raises `ValueError` unless caller explicitly selects `mode="panel_restricted"`).
    - Computes Cameron-Gelbach-Miller two-way sandwich `V_2way = V_plant + V_block - V_cell`
      and reports raw eigenvalues honestly (flagging negative/unstable eigenvalues
-     rather than silently clipping).
-   - Provides independent block-sign-flip, independent plant-sign-flip, and
-     independent block-bootstrap checks (NEVER product wild weights `s_g * s_b`).
+     rather than silently clipping). Note: `linkage_ids` merges CV folds only;
+     linked paralogs count as separate blocks in variance/bootstrap unless the
+     caller merges `block_ids`.
+   - Provides independent two-sided block-sign-flip, independent two-sided
+     plant-sign-flip, and independent block-bootstrap checks (NEVER product wild
+     weights `s_g * s_b`).
    - Computes joint signed confidence regions (`direction=None` whenever `0` lies
      inside the confidence region, using exact Cholesky-whitened ellipse projection
      in 2-D).
    - Computes the honest simultaneous specificity lower bound
      `gain(1/10.3) - max_{f in offband_rivals} gain(f)` re-selecting the strongest
-     rival inside EVERY shared resample.
+     rival inside EVERY shared resample, requiring BOTH block-cluster and
+     plant-cluster / two-way CGM bounds `> 0` in `mode="population"` and labeling
+     `mode="panel_restricted"` scope and verdicts explicitly.
 
 Runtime guards never rely on `assert` and remain active under `python3 -O`.
 """
@@ -40,6 +48,7 @@ Runtime guards never rely on `assert` and remain active under `python3 -O`.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Any, Mapping, Optional, Sequence
 
 import numpy as np
@@ -108,7 +117,9 @@ def assign_buffered_block_folds(
     1. Every risk set appears in `val_idx` of exactly one fold.
     2. All plants/tissues sharing a `block_id` are placed in the exact same fold.
     3. All risk sets sharing a non-None `linkage_id` (paralogs / overlaps / duplicated loci)
-       are placed in the exact same fold.
+       are placed in the exact same fold. Note: `linkage_ids` merges CV folds ONLY;
+       downstream two-way variance and block-bootstrap inference treat distinct `block_ids`
+       as separate blocks unless the caller merges `block_ids` beforehand.
     4. Every `(i in train_idx, j in val_idx)` on the same contig satisfies
        `|coords[i] - coords[j]| > buffer_bp` (strict spatial embargo zone).
     """
@@ -367,12 +378,15 @@ def validate_model3_design(
     *,
     Z_target: Optional[np.ndarray] = None,
     include_harmonic_jointly: bool = False,
-    collinearity_tol: float = 1e-6,
 ) -> np.ndarray:
-    """Enforce Model 3 regularization & non-collinearity safeguards (`core_method_synthesis.md` §1.2).
+    """Enforce Model 3 regularization & caller-labeled joint-fit guards (`core_method_synthesis.md` §1.2).
 
     1. Model 3 MUST use strictly positive ridge penalties (`l2 > 0`).
-    2. Never allow fitting unpenalized saturated positional bases jointly with WW-SS harmonics.
+    2. `run_three_model_cv` structurally separates Model 2 (`[X_nuisance, Z_target]`) from
+       Model 3 (`[X_nuisance, X_pos_flank]`); for separate Model 3, `Z_target` is legitimately
+       in `span(X_pos_flank)` because `WW-SS` is linear in flank bases and is NOT rejected.
+    3. `include_harmonic_jointly` is an explicit caller-labeled API guard refusing joint
+       fitting of saturated positional bases alongside `WW-SS` harmonics.
     """
     pos_arr = np.asarray(X_pos_flank, dtype=np.float64)
     if pos_arr.ndim == 1:
@@ -417,34 +431,58 @@ def _inner_block_folds_for_subset(
     sub_k: np.ndarray,
     inner_n_folds: int,
     buffer_bp: float,
-) -> list[CVFold]:
-    """Create inner blocked folds strictly inside a training split."""
+) -> tuple[list[CVFold], bool]:
+    """Create inner blocked folds strictly inside a training split.
+
+    Returns `(inner_folds, used_unbuffered_fallback)` where `used_unbuffered_fallback`
+    is `True` iff `buffer_bp > 0` could not be satisfied on the training subset and
+    inner CV fell back to `buffer_bp=0.0`.
+    """
     n_unique_blocks = len(set(sub_blocks))
     k_inner = min(inner_n_folds, n_unique_blocks)
     if k_inner < 2:
         raise ValueError("Training fold has fewer than 2 blocks for inner CV tuning")
-    # Try requested buffer_bp first; if training subset is small and buffer leaves an
-    # empty inner fold, fall back cleanly to unbuffered inner block splits (still strictly
-    # inside the outer training fold and never touching the outer validation fold).
+    if buffer_bp <= 0.0:
+        return (
+            assign_buffered_block_folds(
+                sub_contigs,
+                sub_coords,
+                sub_blocks,
+                n_folds=k_inner,
+                buffer_bp=0.0,
+                linkage_ids=sub_linkage,
+                set_weights=sub_k,
+            ),
+            False,
+        )
+    # Try requested buffer_bp first; if training subset is small (or coords omitted) and
+    # buffer leaves an empty inner fold, fall back cleanly to unbuffered inner block splits
+    # and record the fallback explicitly on ThreeModelCVResult.
     try:
-        return assign_buffered_block_folds(
-            sub_contigs,
-            sub_coords,
-            sub_blocks,
-            n_folds=k_inner,
-            buffer_bp=buffer_bp,
-            linkage_ids=sub_linkage,
-            set_weights=sub_k,
+        return (
+            assign_buffered_block_folds(
+                sub_contigs,
+                sub_coords,
+                sub_blocks,
+                n_folds=k_inner,
+                buffer_bp=buffer_bp,
+                linkage_ids=sub_linkage,
+                set_weights=sub_k,
+            ),
+            False,
         )
     except ValueError:
-        return assign_buffered_block_folds(
-            sub_contigs,
-            sub_coords,
-            sub_blocks,
-            n_folds=k_inner,
-            buffer_bp=0.0,
-            linkage_ids=sub_linkage,
-            set_weights=sub_k,
+        return (
+            assign_buffered_block_folds(
+                sub_contigs,
+                sub_coords,
+                sub_blocks,
+                n_folds=k_inner,
+                buffer_bp=0.0,
+                linkage_ids=sub_linkage,
+                set_weights=sub_k,
+            ),
+            True,
         )
 
 
@@ -508,7 +546,11 @@ def compute_multisite_hit_counts(
     *,
     family: str = "bernoulli",
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Compute per-risk-set multi-site correct choice counts for both scoring rules.
+    """Compute descriptive per-risk-set multi-site hit counts (secondary translation only).
+
+    Conditional log-likelihood (`Delta_LL` per event) is the sole primary proper score and
+    pass rule. Both hit-count rules below are descriptive secondary translations (the linear
+    expected-hit score rewards overconfident log-odds and is improper if optimized or gated):
 
     For each informative risk set `s` with observed subset `S_s` (`k_s = sum(y_s)`):
     1. `expected_hits[s] = sum_{j in S_s} pi_{sj}` (for binary `y`, equals exact
@@ -598,7 +640,105 @@ class ThreeModelCVResult:
     selected_l2_nuisance_per_fold: tuple[float, ...]
     selected_l2_pos_per_fold: tuple[float, ...]
     n_embargoed_per_fold: tuple[int, ...]
+    inner_cv_unbuffered_fallback_per_fold: tuple[bool, ...]
     folds: tuple[CVFold, ...]
+
+
+def _verify_cv_fold_separation(
+    folds: Sequence[CVFold],
+    n_sets: int,
+    *,
+    contigs: Optional[Sequence[Any]] = None,
+    coords: Optional[Sequence[int | float] | np.ndarray] = None,
+    block_ids: Optional[Sequence[Any]] = None,
+    linkage_ids: Optional[Sequence[Any]] = None,
+    buffer_bp: float = 0.0,
+) -> None:
+    """Verify supplied CV folds honor block, linkage, and spatial buffer separation."""
+    if block_ids is not None:
+        if len(block_ids) != n_sets:
+            raise ValueError(f"block_ids length {len(block_ids)} != n_sets {n_sets}")
+        block_to_fold: dict[Any, int] = {}
+        for fld in folds:
+            val_blocks: set[Any] = set()
+            for vi in fld.val_idx.tolist():
+                bid = block_ids[vi]
+                prev = block_to_fold.get(bid)
+                if prev is not None and prev != fld.fold_id:
+                    raise ValueError(
+                        f"Block {bid!r} is split across validation folds {prev} and {fld.fold_id}"
+                    )
+                block_to_fold[bid] = fld.fold_id
+                val_blocks.add(bid)
+            for ti in fld.train_idx.tolist():
+                if block_ids[ti] in val_blocks:
+                    raise ValueError(
+                        f"Block {block_ids[ti]!r} appears in both train_idx and val_idx of fold {fld.fold_id}"
+                    )
+
+    if linkage_ids is not None:
+        if len(linkage_ids) != n_sets:
+            raise ValueError(f"linkage_ids length {len(linkage_ids)} != n_sets {n_sets}")
+        link_to_fold: dict[Any, int] = {}
+        for fld in folds:
+            val_links: set[Any] = set()
+            for vi in fld.val_idx.tolist():
+                lid = linkage_ids[vi]
+                if lid is None or (isinstance(lid, float) and np.isnan(lid)):
+                    continue
+                prev = link_to_fold.get(lid)
+                if prev is not None and prev != fld.fold_id:
+                    raise ValueError(
+                        f"Linkage unit {lid!r} is split across validation folds {prev} and {fld.fold_id}"
+                    )
+                link_to_fold[lid] = fld.fold_id
+                val_links.add(lid)
+            for ti in fld.train_idx.tolist():
+                lid = linkage_ids[ti]
+                if lid is None or (isinstance(lid, float) and np.isnan(lid)):
+                    continue
+                if lid in val_links:
+                    raise ValueError(
+                        f"Linkage unit {lid!r} appears in both train_idx and val_idx of fold {fld.fold_id}"
+                    )
+
+    if contigs is not None and coords is not None and buffer_bp > 0.0:
+        if len(contigs) != n_sets:
+            raise ValueError(f"contigs length {len(contigs)} != n_sets {n_sets}")
+        coord_arr = np.asarray(coords, dtype=np.float64)
+        if coord_arr.ndim != 1 or coord_arr.shape[0] != n_sets or not np.all(np.isfinite(coord_arr)):
+            raise ValueError("coords must be a finite 1-D array of length n_sets")
+        contig_strs = [str(c) for c in contigs]
+        for fld in folds:
+            val_by_c: dict[str, list[float]] = {}
+            for vi in fld.val_idx.tolist():
+                val_by_c.setdefault(contig_strs[vi], []).append(float(coord_arr[vi]))
+            val_sorted = {c: np.sort(np.asarray(v, dtype=np.float64)) for c, v in val_by_c.items()}
+            train_by_c: dict[str, list[float]] = {}
+            for ti in fld.train_idx.tolist():
+                c = contig_strs[ti]
+                if c in val_sorted:
+                    train_by_c.setdefault(c, []).append(float(coord_arr[ti]))
+            for c, t_list in train_by_c.items():
+                v_c = val_sorted[c]
+                t_c = np.asarray(t_list, dtype=np.float64)
+                pos = np.searchsorted(v_c, t_c)
+                has_right = pos < v_c.shape[0]
+                if np.any(has_right):
+                    min_r = float(np.min(np.abs(v_c[pos[has_right]] - t_c[has_right])))
+                    if min_r <= buffer_bp:
+                        raise ValueError(
+                            f"Fold {fld.fold_id} violates spatial embargo on contig {c!r}: "
+                            f"train-val distance {min_r:.3g} <= buffer_bp={buffer_bp:.3g}"
+                        )
+                has_left = pos > 0
+                if np.any(has_left):
+                    min_l = float(np.min(np.abs(t_c[has_left] - v_c[pos[has_left] - 1])))
+                    if min_l <= buffer_bp:
+                        raise ValueError(
+                            f"Fold {fld.fold_id} violates spatial embargo on contig {c!r}: "
+                            f"train-val distance {min_l:.3g} <= buffer_bp={buffer_bp:.3g}"
+                        )
 
 
 def run_three_model_cv(
@@ -613,6 +753,7 @@ def run_three_model_cv(
     block_ids: Optional[Sequence[Any]] = None,
     linkage_ids: Optional[Sequence[Any]] = None,
     buffer_bp: float = 100_000.0,
+    verify_fold_separation: bool = True,
     family: str = "bernoulli",
     l2_nuisance_grid: Sequence[float] = (0.01, 0.1, 1.0, 10.0),
     l2_target: float = 0.0,
@@ -666,6 +807,17 @@ def run_three_model_cv(
     if not np.all(val_counts == 1):
         raise ValueError("Folds must cover every risk set in val_idx exactly once")
 
+    if verify_fold_separation:
+        _verify_cv_fold_separation(
+            folds,
+            n_sets,
+            contigs=contigs,
+            coords=coords,
+            block_ids=block_ids,
+            linkage_ids=linkage_ids,
+            buffer_bp=buffer_bp,
+        )
+
     # Prepare metadata for inner-CV penalty selection inside training folds
     c_arr = list(contigs) if contigs is not None else ["contig0"] * n_sets
     x_arr = (
@@ -690,6 +842,7 @@ def run_three_model_cv(
     fold_ors = np.zeros(len(folds), dtype=np.float64)
     sel_l2_nuis: list[float] = []
     sel_l2_pos: list[float] = []
+    inner_fallback_flags: list[bool] = []
 
     for f_i, fld in enumerate(folds):
         tr_ds, tr_rows = dataset.subset_sets(fld.train_idx)
@@ -697,13 +850,14 @@ def run_three_model_cv(
 
         need_inner = (len(nuis_grid) > 1) or (len(pos_grid) > 1)
         inner_folds: list[CVFold] = []
+        used_unbuffered_fb = False
         if need_inner:
             sub_contigs = [c_arr[i] for i in fld.train_idx]
             sub_coords = x_arr[fld.train_idx]
             sub_blocks = [b_arr[i] for i in fld.train_idx]
             sub_link = None if l_arr is None else [l_arr[i] for i in fld.train_idx]
             sub_k = k_all[fld.train_idx]
-            inner_folds = _inner_block_folds_for_subset(
+            inner_folds, used_unbuffered_fb = _inner_block_folds_for_subset(
                 sub_contigs,
                 sub_coords,
                 sub_blocks,
@@ -712,6 +866,7 @@ def run_three_model_cv(
                 inner_n_folds=inner_n_folds,
                 buffer_bp=buffer_bp,
             )
+        inner_fallback_flags.append(used_unbuffered_fb)
 
         # Tune Model 1 nuisance ridge strictly inside training fold
         if X0.shape[1] > 0 and len(nuis_grid) > 1:
@@ -903,6 +1058,7 @@ def run_three_model_cv(
         selected_l2_nuisance_per_fold=tuple(sel_l2_nuis),
         selected_l2_pos_per_fold=tuple(sel_l2_pos),
         n_embargoed_per_fold=tuple(fld.n_embargoed for fld in folds),
+        inner_cv_unbuffered_fallback_per_fold=tuple(inner_fallback_flags),
         folds=tuple(folds),
     )
 
@@ -1031,10 +1187,13 @@ def enforce_group_count_policy(
     *,
     mode: str = "population",
     min_groups: int = 20,
+    informative_mask: Optional[np.ndarray] = None,
 ) -> tuple[int, Optional[str]]:
-    """Enforce hard `< 20` group guard — NEVER silently fall back to genomic blocks.
+    """Enforce hard `< 20` informative-group guard — NEVER silently fall back to genomic blocks.
 
-    Raises `ValueError` if `G < min_groups` and `mode != "panel_restricted"`.
+    When `informative_mask` is supplied, uninformative rows are filtered out BEFORE
+    counting distinct groups. Raises `ValueError` if `G < min_groups` and
+    `mode != "panel_restricted"`.
     """
     if mode not in ("population", "panel_restricted"):
         raise ValueError(
@@ -1043,22 +1202,29 @@ def enforce_group_count_policy(
     p_list = list(plant_ids)
     if len(p_list) == 0:
         raise ValueError("plant_ids must be a non-empty 1-D sequence")
+    if informative_mask is not None:
+        inf_m = np.asarray(informative_mask, dtype=bool)
+        if inf_m.ndim != 1 or inf_m.shape[0] != len(p_list):
+            raise ValueError("informative_mask must be 1-D bool matching plant_ids")
+        p_list = [p for p, keep in zip(p_list, inf_m.tolist()) if keep]
+        if len(p_list) == 0:
+            raise ValueError("No informative observations remain after applying informative_mask")
     n_groups = len(set(p_list))
     if n_groups < 2:
         raise ValueError(
-            f"Group-clustered inference requires >= 2 groups even in panel_restricted mode; got {n_groups}"
+            f"Group-clustered inference requires >= 2 informative groups even in panel_restricted mode; got {n_groups}"
         )
     if n_groups < min_groups:
         if mode != "panel_restricted":
             raise ValueError(
-                f"Insufficient independent groups (G={n_groups} < {min_groups}) for "
+                f"Insufficient independent informative groups (G={n_groups} < {min_groups}) for "
                 f"population-level group-clustered inference. Silent fallback to genomic "
                 f"blocks is strictly forbidden (`core_method_synthesis.md` §3). Pass "
                 f"mode='panel_restricted' explicitly to restrict inference to the measured panel."
             )
         rad_floor = 2.0 ** (-(n_groups - 1)) if n_groups <= 30 else 0.0
         warning = (
-            f"panel_restricted mode active with G={n_groups} (< {min_groups}) groups; "
+            f"panel_restricted mode active with G={n_groups} (< {min_groups}) informative groups; "
             f"population-level extrapolation is unsupported and Rademacher sign-flip "
             f"p-value floor is 2^(-(G-1)) = {rad_floor:.6g}."
         )
@@ -1095,6 +1261,7 @@ def two_way_sandwich_covariance(
     plant_ids: Sequence[Any],
     block_ids: Sequence[Any],
     *,
+    informative_mask: Optional[np.ndarray] = None,
     mode: str = "population",
     min_groups: int = 20,
     center: bool = True,
@@ -1103,8 +1270,13 @@ def two_way_sandwich_covariance(
 ) -> TwoWaySandwichResult:
     """Compute two-way CGM sandwich `V_2way = V_plant + V_block - V_cell` on per-set vectors.
 
-    Reports raw eigenvalues of `V_2way_raw` honestly and flags negative/unstable eigenvalues
-    rather than hiding them behind silent PSD clipping (`core_method_synthesis.md` §3).
+    When `informative_mask` is supplied, uninformative rows are filtered out BEFORE
+    counting `n_plants`, `n_blocks`, and `n_cells` and BEFORE computing the finite-sample
+    factors `G/(G-1)`, `B/(B-1)`, `C/(C-1)`. Reports raw eigenvalues of `V_2way_raw`
+    honestly without silent PSD clipping (`core_method_synthesis.md` §3).
+
+    Note: distinct `block_ids` (including paralogs linked only via CV `linkage_ids`) are
+    treated as separate blocks unless the caller merges `block_ids` beforehand.
     """
     vals = np.asarray(per_set_values, dtype=np.float64)
     if vals.ndim == 1:
@@ -1118,24 +1290,44 @@ def two_way_sandwich_covariance(
     if len(plant_ids) != n_sets or len(block_ids) != n_sets:
         raise ValueError("plant_ids and block_ids must match len(per_set_values)")
 
-    n_plants, warning = enforce_group_count_policy(
-        plant_ids, mode=mode, min_groups=min_groups
-    )
-
     p_list = list(plant_ids)
     b_list = list(block_ids)
+    cw_arr: Optional[np.ndarray] = None
+    if center_weights is not None:
+        cw_arr = np.asarray(center_weights, dtype=np.float64)
+        if cw_arr.ndim != 1 or cw_arr.shape[0] != n_sets or not np.all(np.isfinite(cw_arr)):
+            raise ValueError("center_weights must be finite 1-D matching per_set_values")
+
+    if informative_mask is not None:
+        inf_m = np.asarray(informative_mask, dtype=bool)
+        if inf_m.ndim != 1 or inf_m.shape[0] != n_sets:
+            raise ValueError("informative_mask must be 1-D bool matching per_set_values")
+        active_idx = np.flatnonzero(inf_m)
+        if active_idx.size == 0:
+            raise ValueError("No informative observations remain after applying informative_mask")
+        vals = vals[active_idx]
+        p_list = [p_list[int(i)] for i in active_idx]
+        b_list = [b_list[int(i)] for i in active_idx]
+        if cw_arr is not None:
+            cw_arr = cw_arr[active_idx]
+        n_sets = vals.shape[0]
+
+    n_plants, warning = enforce_group_count_policy(
+        p_list, mode=mode, min_groups=min_groups
+    )
+
     unique_blocks = set(b_list)
     n_blocks = len(unique_blocks)
     if n_blocks < 2:
-        raise ValueError(f"Two-way clustering requires >= 2 genomic blocks, got {n_blocks}")
+        raise ValueError(f"Two-way clustering requires >= 2 informative genomic blocks, got {n_blocks}")
 
     if center:
-        if center_weights is None:
+        if cw_arr is None:
             cw = np.ones(n_sets, dtype=np.float64)
         else:
-            cw = np.asarray(center_weights, dtype=np.float64)
-            if cw.ndim != 1 or cw.shape[0] != n_sets or not np.all(np.isfinite(cw)) or np.sum(cw) <= 0.0:
-                raise ValueError("center_weights must be finite with positive sum")
+            cw = cw_arr
+            if np.sum(cw) <= 0.0:
+                raise ValueError("center_weights must have positive sum on informative observations")
         total_w = float(np.sum(cw))
         mean_per_w = np.sum(vals, axis=0) / total_w
         e = vals - cw[:, None] * mean_per_w[None, :]
@@ -1220,7 +1412,7 @@ def two_way_sandwich_covariance(
 
 @dataclass(frozen=True)
 class SignFlipTestResult:
-    """Independent one-axis cluster sign-flip test (NEVER product wild weights `s_g * s_b`)."""
+    """Independent two-sided one-axis cluster sign-flip test (NEVER product wild weights `s_g * s_b`)."""
 
     axis_name: str
     n_clusters: int
@@ -1231,6 +1423,9 @@ class SignFlipTestResult:
     obs_stat: float
     p_value: float
     studentized: bool
+    two_sided: bool
+    observed_sum: np.ndarray  # shape (d,) sum of per-set values across clusters
+    observed_sign: Optional[int]  # +1, -1, or 0 for d == 1; None for d > 1
 
 
 def _aggregate_by_cluster(
@@ -1260,7 +1455,11 @@ def independent_cluster_sign_flip_test(
     exact_max_clusters: int = 12,
     studentized: bool = True,
 ) -> SignFlipTestResult:
-    """Independent cluster sign-flip test on ONE exchangeability axis (blocks OR plants).
+    """Independent two-sided cluster sign-flip test on ONE exchangeability axis (blocks OR plants).
+
+    Because the quadratic test statistic is invariant to a global sign flip, `p_value` is
+    always **two-sided** (`two_sided=True`): both large positive and large negative gains
+    produce small p-values. Always inspect `observed_sum` / `observed_sign` alongside `p_value`.
 
     Explicitly avoids product wild weights `s_g * s_b`, which annihilate both marginal
     cluster covariances (`core_method_synthesis.md` §3).
@@ -1278,9 +1477,39 @@ def independent_cluster_sign_flip_test(
     if n_cl < 2:
         raise ValueError(f"Sign-flip test requires >= 2 clusters, got {n_cl}")
 
+    obs_sum = np.sum(cl_mat, axis=0)
+    if d == 1:
+        obs_sign: Optional[int] = 1 if obs_sum[0] > 0.0 else (-1 if obs_sum[0] < 0.0 else 0)
+    else:
+        obs_sign = None
+
+    max_scale = float(np.max(np.abs(cl_mat)))
+    if max_scale == 0.0:
+        exact_flag = n_cl <= exact_max_clusters
+        n_eff = (1 << (n_cl - 1)) if exact_flag else int(n_flips)
+        floor_val = (1.0 / float(n_eff)) if exact_flag else (1.0 / float(n_flips + 1))
+        return SignFlipTestResult(
+            axis_name=axis_name,
+            n_clusters=n_cl,
+            d=d,
+            exact_enumeration=exact_flag,
+            n_flips=n_eff,
+            p_value_floor=floor_val,
+            obs_stat=0.0,
+            p_value=1.0,
+            studentized=studentized,
+            two_sided=True,
+            observed_sum=obs_sum,
+            observed_sign=obs_sign,
+        )
+
+    # Scale-normalize cluster sums so tiny magnitudes (e.g. 1e-12) never trip absolute
+    # variance thresholds; Studentized statistics are strictly scale-invariant.
+    cl_norm = cl_mat / max_scale
+
     def _stat_from_signs(signs: np.ndarray) -> float:
         # signs shape (C,) in {-1, +1}
-        u = signs[:, None] * cl_mat  # (C, d)
+        u = signs[:, None] * cl_norm  # (C, d)
         total = np.sum(u, axis=0)
         if not studentized:
             return float(np.dot(total, total))
@@ -1289,65 +1518,84 @@ def independent_cluster_sign_flip_test(
         cov = (float(n_cl) / float(n_cl - 1)) * (centered.T @ centered)
         if d == 1:
             v0 = float(cov[0, 0])
-            if v0 <= 1e-18:
+            if v0 <= 1e-24:
                 return 0.0 if abs(float(total[0])) <= 1e-15 else float("inf")
             return float((total[0] * total[0]) / v0)
         eigvals, eigvecs = np.linalg.eigh(0.5 * (cov + cov.T))
         max_ev = float(np.max(eigvals))
-        if max_ev <= 1e-18:
-            return 0.0
+        if max_ev <= 1e-24:
+            return 0.0 if float(np.linalg.norm(total)) <= 1e-15 else float("inf")
         keep = eigvals > (1e-10 * max_ev)
         inv = np.where(keep, 1.0 / np.where(keep, eigvals, 1.0), 0.0)
         pinv = (eigvecs * inv[None, :]) @ eigvecs.T
         return max(0.0, float(total @ pinv @ total))
 
-    obs_stat = _stat_from_signs(np.ones(n_cl, dtype=np.float64))
+    def _is_ge(st: float, obs: float, tol: float) -> bool:
+        if math.isinf(obs):
+            return math.isinf(st) and (st > 0.0)
+        if math.isinf(st):
+            return st > 0.0
+        return st >= obs - tol
+
+    obs_stat_norm = _stat_from_signs(np.ones(n_cl, dtype=np.float64))
+    obs_stat_out = (
+        obs_stat_norm
+        if (studentized or math.isinf(obs_stat_norm))
+        else float(obs_stat_norm * (max_scale * max_scale))
+    )
+    tol_tie = 0.0 if math.isinf(obs_stat_norm) else (1e-13 * max(1.0, obs_stat_norm))
 
     if n_cl <= exact_max_clusters:
         # Exact deterministic enumeration of all 2^(C-1) equivalence classes (fix s_0 = +1)
         n_enum = 1 << (n_cl - 1)
         ge_count = 0
-        tol_tie = 1e-13 * max(1.0, obs_stat)
         for mask in range(n_enum):
             signs = np.ones(n_cl, dtype=np.float64)
             for bit in range(n_cl - 1):
                 if (mask >> bit) & 1:
                     signs[bit + 1] = -1.0
             st = _stat_from_signs(signs)
-            if st >= obs_stat - tol_tie:
+            if _is_ge(st, obs_stat_norm, tol_tie):
                 ge_count += 1
-        p_val = float(ge_count) / float(n_enum)
+        p_floor = 1.0 / float(n_enum)
+        p_val = max(p_floor, float(ge_count) / float(n_enum))
         return SignFlipTestResult(
             axis_name=axis_name,
             n_clusters=n_cl,
             d=d,
             exact_enumeration=True,
             n_flips=n_enum,
-            p_value_floor=1.0 / float(n_enum),
-            obs_stat=obs_stat,
+            p_value_floor=p_floor,
+            obs_stat=obs_stat_out,
             p_value=p_val,
             studentized=studentized,
+            two_sided=True,
+            observed_sum=obs_sum,
+            observed_sign=obs_sign,
         )
 
     rng = np.random.default_rng(seed)
     ge_count = 0
-    tol_tie = 1e-13 * max(1.0, obs_stat)
     for _ in range(n_flips):
         signs = rng.choice(np.array([-1.0, 1.0]), size=n_cl)
         st = _stat_from_signs(signs)
-        if st >= obs_stat - tol_tie:
+        if _is_ge(st, obs_stat_norm, tol_tie):
             ge_count += 1
-    p_val = float(1 + ge_count) / float(n_flips + 1)
+    p_floor = 1.0 / float(n_flips + 1)
+    p_val = max(p_floor, float(1 + ge_count) / float(n_flips + 1))
     return SignFlipTestResult(
         axis_name=axis_name,
         n_clusters=n_cl,
         d=d,
         exact_enumeration=False,
         n_flips=n_flips,
-        p_value_floor=1.0 / float(n_flips + 1),
-        obs_stat=obs_stat,
+        p_value_floor=p_floor,
+        obs_stat=obs_stat_out,
         p_value=p_val,
         studentized=studentized,
+        two_sided=True,
+        observed_sum=obs_sum,
+        observed_sign=obs_sign,
     )
 
 
@@ -1441,6 +1689,7 @@ class JointSignedConfidenceRegion:
     t2_stat: float
     crit_sq: float
     warning: Optional[str]
+    df: Optional[int] = None
 
 
 def joint_signed_confidence_region(
@@ -1491,6 +1740,7 @@ def joint_signed_confidence_region(
                 f"Covariance matrix is non-positive-definite (min eigenvalue = "
                 f"{float(eigvals[0]):.4e}); direction cannot be signed."
             ),
+            df=df,
         )
 
     if d == 1:
@@ -1515,6 +1765,7 @@ def joint_signed_confidence_region(
             t2_stat=t2,
             crit_sq=crit_sq,
             warning=None,
+            df=df,
         )
 
     # Exact Hotelling critical squared radius for d >= 2
@@ -1546,6 +1797,7 @@ def joint_signed_confidence_region(
             t2_stat=t2,
             crit_sq=crit_sq,
             warning=None,
+            df=df,
         )
 
     if contains_zero:
@@ -1562,6 +1814,7 @@ def joint_signed_confidence_region(
             t2_stat=t2,
             crit_sq=crit_sq,
             warning=None,
+            df=df,
         )
 
     # Exact closed-form tangent rays from origin to whitened circle of radius sqrt(crit_sq)
@@ -1594,6 +1847,7 @@ def joint_signed_confidence_region(
         t2_stat=t2,
         crit_sq=crit_sq,
         warning=None,
+        df=df,
     )
 
 
@@ -1610,6 +1864,7 @@ class PairedOOFInferenceResult:
     block_sign_flip: SignFlipTestResult
     plant_sign_flip: SignFlipTestResult
     block_bootstrap: BlockBootstrapResult
+    df_eff: int
 
 
 def paired_oof_two_way_inference(
@@ -1627,25 +1882,49 @@ def paired_oof_two_way_inference(
 ) -> PairedOOFInferenceResult:
     """Evaluate paired OOF `Delta_LL` per event with two-way CGM + independent resamples.
 
-    Pass `k_per_set=cv.k_informative_per_set` or supply `informative_mask=cv.informative_mask`
-    so uninformative (`k==0` or `k==m`) sets contribute `0` to both numerator and `tot_k`.
+    Subsets ALL arrays (`delta_ll_per_set`, `k_per_set`, `plant_ids`, `block_ids`) to
+    active informative sets `active = (k_per_set > 0) & informative_mask` upfront so
+    group counts (`n_plants`, `n_blocks`, `n_cells`), `df_eff`, small-sample factors,
+    sign-flips, and bootstraps reflect ONLY informative groups.
+
+    Pass `k_per_set=cv.k_informative_per_set` and/or `informative_mask=cv.informative_mask`
+    so uninformative (`k==0` or `k==m`) sets are excluded cleanly. Note: distinct `block_ids`
+    (including paralogs linked only via CV `linkage_ids`) count as separate blocks unless
+    the caller merges `block_ids` beforehand.
     """
     d_arr = np.asarray(delta_ll_per_set, dtype=np.float64)
     k_arr = np.asarray(k_per_set, dtype=np.float64)
     if d_arr.ndim != 1 or k_arr.ndim != 1 or d_arr.shape[0] != k_arr.shape[0]:
         raise ValueError("delta_ll_per_set and k_per_set must be 1-D arrays of equal length")
+    n_sets = d_arr.shape[0]
+    if len(plant_ids) != n_sets or len(block_ids) != n_sets:
+        raise ValueError("plant_ids and block_ids must match len(delta_ll_per_set)")
+    if not np.all(np.isfinite(d_arr)) or not np.all(np.isfinite(k_arr)) or np.any(k_arr < 0.0):
+        raise ValueError("delta_ll_per_set must be finite and k_per_set must be finite non-negative")
+
     if informative_mask is not None:
         inf_m = np.asarray(informative_mask, dtype=bool)
-        if inf_m.ndim != 1 or inf_m.shape[0] != d_arr.shape[0]:
+        if inf_m.ndim != 1 or inf_m.shape[0] != n_sets:
             raise ValueError("informative_mask must be 1-D bool matching delta_ll_per_set")
-        d_arr = np.where(inf_m, d_arr, 0.0)
-        k_arr = np.where(inf_m, k_arr, 0.0)
+        active = (k_arr > 0.0) & inf_m
+    else:
+        active = k_arr > 0.0
+
+    active_idx = np.flatnonzero(active)
+    if active_idx.size == 0:
+        raise ValueError("Total event count must be strictly positive")
+
+    d_arr = d_arr[active_idx]
+    k_arr = k_arr[active_idx]
+    plant_ids = [plant_ids[int(i)] for i in active_idx]
+    block_ids = [block_ids[int(i)] for i in active_idx]
+
     tot_k = float(np.sum(k_arr))
     if tot_k <= 0.0:
         raise ValueError("Total event count must be strictly positive")
 
     theta_hat = float(np.sum(d_arr) / tot_k)
-    # Exact ratio-estimator linearization residual per risk set (sums to 0)
+    # Exact ratio-estimator linearization residual per active informative risk set (sums to 0)
     infl = (d_arr - theta_hat * k_arr) / tot_k
 
     sandwich = two_way_sandwich_covariance(
@@ -1703,6 +1982,7 @@ def paired_oof_two_way_inference(
         block_sign_flip=blk_flip,
         plant_sign_flip=plt_flip,
         block_bootstrap=blk_boot,
+        df_eff=df_eff,
     )
 
 
@@ -1711,124 +1991,63 @@ def paired_oof_two_way_inference(
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class SimultaneousSpecificityResult:
-    """Simultaneous specificity lower bound re-selecting the strongest rival in EVERY resample."""
-
-    target_gain_obs: float
-    target_gain_ci_two_sided: tuple[float, float]
-    n_rivals: int
-    n_blocks: int
-    n_boot: int
-    alpha: float
-    strongest_rival_obs: Any
-    strongest_rival_gain_obs: float
-    observed_margin: float  # gain(target) - max_{f in rivals} gain(f)
-    lower_bound_percentile: float  # alpha-quantile of gain^(r)(target) - max_f gain^(r)(f)
-    ci_margin_two_sided: tuple[float, float]
-    lower_bound_studentized: float  # min_f (delta_obs(f) - q_{1-alpha} * se_boot(f))
-    per_rival_gain_obs: dict[Any, float]
-    per_rival_delta_obs: dict[Any, float]
-    rival_win_fractions: dict[Any, float]  # fraction of resamples each rival was max
-    passes_specificity: bool
-    verdict: str  # "specific", "period_unresolved", or "no_target_gain"
-    panel_restricted_warning: Optional[str]
-
-
-def simultaneous_specificity_test(
-    target_gain_per_set: np.ndarray,
-    rival_gains_per_set: Mapping[Any, np.ndarray],
-    k_per_set: np.ndarray,
-    block_ids: Sequence[Any],
+def _one_axis_simultaneous_bootstrap(
+    tgt: np.ndarray,
+    rival_mat: np.ndarray,
+    k_arr: np.ndarray,
+    cluster_ids: Sequence[Any],
     *,
-    informative_mask: Optional[np.ndarray] = None,
-    plant_ids: Optional[Sequence[Any]] = None,
-    mode: str = "population",
-    min_groups: int = 20,
-    alpha: float = 0.05,
-    n_boot: int = 2000,
-    seed: int = 42,
-) -> SimultaneousSpecificityResult:
-    """Compute honest simultaneous specificity bound:
-        M = gain(1/10.3) - max_{f in offband_rivals} gain(f)
-    re-selecting the strongest rival inside EVERY shared block-bootstrap resample
-    (`core_method_synthesis.md` §2C.2).
-
-    Pass `k_per_set=cv.k_informative_per_set` or supply `informative_mask=cv.informative_mask`
-    so uninformative (`k==0` or `k==m`) sets contribute `0` to gains and `tot_k`.
-    """
-    if not (0.0 < alpha < 1.0):
-        raise ValueError("alpha must be in (0, 1)")
-    if len(rival_gains_per_set) == 0:
-        raise ValueError("rival_gains_per_set must contain at least one off-band rival")
-
-    tgt = np.asarray(target_gain_per_set, dtype=np.float64)
-    k_arr = np.asarray(k_per_set, dtype=np.float64)
-    if tgt.ndim != 1 or k_arr.ndim != 1 or tgt.shape[0] != k_arr.shape[0]:
-        raise ValueError("target_gain_per_set and k_per_set must be 1-D of equal length")
-    n_sets = tgt.shape[0]
-    if len(block_ids) != n_sets:
-        raise ValueError("block_ids length must match target_gain_per_set")
-    if not np.all(np.isfinite(tgt)) or not np.all(np.isfinite(k_arr)):
-        raise ValueError("target_gain_per_set and k_per_set must be finite")
-
-    inf_m: Optional[np.ndarray] = None
-    if informative_mask is not None:
-        inf_m = np.asarray(informative_mask, dtype=bool)
-        if inf_m.ndim != 1 or inf_m.shape[0] != n_sets:
-            raise ValueError("informative_mask must be 1-D bool matching target_gain_per_set")
-        tgt = np.where(inf_m, tgt, 0.0)
-        k_arr = np.where(inf_m, k_arr, 0.0)
-
-    panel_warning: Optional[str] = None
-    if plant_ids is not None:
-        if len(plant_ids) != n_sets:
-            raise ValueError("plant_ids length must match target_gain_per_set")
-        _, panel_warning = enforce_group_count_policy(
-            plant_ids, mode=mode, min_groups=min_groups
+    axis_name: str,
+    alpha: float,
+    n_boot: int,
+    seed: int,
+) -> tuple[
+    int,
+    float,
+    np.ndarray,
+    np.ndarray,
+    int,
+    float,
+    float,
+    tuple[float, float],
+    tuple[float, float],
+    float,
+    np.ndarray,
+]:
+    """Run shared-resample simultaneous specificity bootstrap along one cluster axis."""
+    n_rivals = rival_mat.shape[1]
+    stacked = np.column_stack([tgt, rival_mat, k_arr])  # (n_sets, 1 + n_rivals + 1)
+    _, c_mat = _aggregate_by_cluster(stacked, cluster_ids)  # (C, 2 + n_rivals)
+    n_clusters = c_mat.shape[0]
+    if n_clusters < 2:
+        raise ValueError(
+            f"Simultaneous specificity test requires >= 2 informative {axis_name} clusters, got {n_clusters}"
         )
 
-    rival_keys = list(rival_gains_per_set.keys())
-    n_rivals = len(rival_keys)
-    rival_mat = np.empty((n_sets, n_rivals), dtype=np.float64)
-    for j, rkey in enumerate(rival_keys):
-        rv = np.asarray(rival_gains_per_set[rkey], dtype=np.float64)
-        if rv.ndim != 1 or rv.shape[0] != n_sets or not np.all(np.isfinite(rv)):
-            raise ValueError(f"Rival {rkey!r} gain vector must be finite 1-D of length {n_sets}")
-        rival_mat[:, j] = np.where(inf_m, rv, 0.0) if inf_m is not None else rv
-
-    # Aggregate [target, rivals..., k] onto genomic blocks in one pass
-    stacked = np.column_stack([tgt, rival_mat, k_arr])  # (n_sets, 1 + n_rivals + 1)
-    _, b_mat = _aggregate_by_cluster(stacked, block_ids)  # (B, 2 + n_rivals)
-    n_blocks = b_mat.shape[0]
-    if n_blocks < 2:
-        raise ValueError(f"Simultaneous specificity test requires >= 2 blocks, got {n_blocks}")
-
-    b_tgt = b_mat[:, 0]
-    b_riv = b_mat[:, 1 : 1 + n_rivals]
-    b_k = b_mat[:, -1]
-    tot_k = float(np.sum(b_k))
+    c_tgt = c_mat[:, 0]
+    c_riv = c_mat[:, 1 : 1 + n_rivals]
+    c_k = c_mat[:, -1]
+    tot_k = float(np.sum(c_k))
     if tot_k <= 0.0:
         raise ValueError("Total event count must be strictly positive")
 
-    tgt_obs = float(np.sum(b_tgt) / tot_k)
-    riv_obs = np.sum(b_riv, axis=0) / tot_k  # (n_rivals,)
+    tgt_obs = float(np.sum(c_tgt) / tot_k)
+    riv_obs = np.sum(c_riv, axis=0) / tot_k  # (n_rivals,)
     delta_obs = tgt_obs - riv_obs  # (n_rivals,)
     best_riv_idx = int(np.argmax(riv_obs))
     obs_margin = float(tgt_obs - riv_obs[best_riv_idx])
 
-    # Shared independent block-bootstrap resamples across target AND all rivals
     rng = np.random.default_rng(seed)
     w_boot = rng.multinomial(
-        n_blocks, np.full(n_blocks, 1.0 / float(n_blocks)), size=n_boot
-    ).astype(np.float64)  # (R, B)
+        n_clusters, np.full(n_clusters, 1.0 / float(n_clusters)), size=n_boot
+    ).astype(np.float64)  # (R, C)
 
-    den_boot = w_boot @ b_k  # (R,)
+    den_boot = w_boot @ c_k  # (R,)
     safe_den = np.where(den_boot > 0.0, den_boot, 1.0)
-    tgt_boot = np.where(den_boot > 0.0, (w_boot @ b_tgt) / safe_den, tgt_obs)  # (R,)
+    tgt_boot = np.where(den_boot > 0.0, (w_boot @ c_tgt) / safe_den, tgt_obs)  # (R,)
     riv_boot = np.where(
         den_boot[:, None] > 0.0,
-        (w_boot @ b_riv) / safe_den[:, None],
+        (w_boot @ c_riv) / safe_den[:, None],
         riv_obs[None, :],
     )  # (R, n_rivals)
 
@@ -1865,7 +2084,246 @@ def simultaneous_specificity_test(
     else:
         lo_stud = float(np.min(delta_obs))
 
-    win_counts = np.bincount(win_idx_boot, minlength=n_rivals)
+    return (
+        n_clusters,
+        tgt_obs,
+        riv_obs,
+        delta_obs,
+        best_riv_idx,
+        obs_margin,
+        lo_pct,
+        ci_margin,
+        ci_tgt,
+        lo_stud,
+        win_idx_boot,
+    )
+
+
+def _two_way_cgm_specificity_bounds(
+    tgt: np.ndarray,
+    rival_mat: np.ndarray,
+    k_arr: np.ndarray,
+    plant_ids: Sequence[Any],
+    block_ids: Sequence[Any],
+    tgt_obs: float,
+    delta_obs: np.ndarray,
+    *,
+    alpha: float,
+) -> tuple[float, tuple[float, float]]:
+    """Compute exact two-way CGM t-bounds on target gain (2-sided) and all rival margins (1-sided)."""
+    tot_k = float(np.sum(k_arr))
+    n_rivals = rival_mat.shape[1]
+    infl_tgt = (tgt - tgt_obs * k_arr) / tot_k
+    infl_deltas = ((tgt[:, None] - rival_mat) - k_arr[:, None] * delta_obs[None, :]) / tot_k
+    e_mat = np.column_stack([infl_tgt, infl_deltas])  # (n_active, 1 + n_rivals)
+
+    _, p_mat = _aggregate_by_cluster(e_mat, plant_ids)
+    _, b_mat = _aggregate_by_cluster(e_mat, block_ids)
+    cell_keys = list(zip(plant_ids, block_ids))
+    _, c_mat = _aggregate_by_cluster(e_mat, cell_keys)
+
+    n_p = p_mat.shape[0]
+    n_b = b_mat.shape[0]
+    n_c = c_mat.shape[0]
+    if n_p < 2 or n_b < 2 or n_c < 2:
+        raise ValueError(
+            f"Two-way CGM specificity bound requires >= 2 plants/blocks/cells, got ({n_p}, {n_b}, {n_c})"
+        )
+
+    v_p = (float(n_p) / float(n_p - 1)) * np.sum(p_mat * p_mat, axis=0)
+    v_b = (float(n_b) / float(n_b - 1)) * np.sum(b_mat * b_mat, axis=0)
+    v_c = (float(n_c) / float(n_c - 1)) * np.sum(c_mat * c_mat, axis=0)
+    v_2way = v_p + v_b - v_c
+
+    df_eff = max(1, min(n_p, n_b) - 1)
+    t_crit_1s = float(t_dist.ppf(1.0 - alpha, df=df_eff))
+    t_crit_2s = float(t_dist.ppf(1.0 - alpha / 2.0, df=df_eff))
+
+    # Target gain two-sided CGM CI
+    v_t = float(v_2way[0])
+    if v_t > 0.0:
+        se_t = float(np.sqrt(v_t))
+        ci_tgt_cgm = (tgt_obs - t_crit_2s * se_t, tgt_obs + t_crit_2s * se_t)
+    elif float(v_p[0]) == 0.0 and float(v_b[0]) == 0.0 and float(v_c[0]) == 0.0:
+        ci_tgt_cgm = (tgt_obs, tgt_obs)
+    else:
+        ci_tgt_cgm = (float("-inf"), float("inf"))
+
+    # One-sided CGM lower bound across every off-band rival margin
+    lb_rivals = np.empty(n_rivals, dtype=np.float64)
+    for j in range(n_rivals):
+        v_j = float(v_2way[1 + j])
+        if v_j > 0.0:
+            lb_rivals[j] = float(delta_obs[j]) - t_crit_1s * float(np.sqrt(v_j))
+        elif float(v_p[1 + j]) == 0.0 and float(v_b[1 + j]) == 0.0 and float(v_c[1 + j]) == 0.0:
+            lb_rivals[j] = float(delta_obs[j])
+        else:
+            lb_rivals[j] = float("-inf")
+
+    return float(np.min(lb_rivals)), ci_tgt_cgm
+
+
+@dataclass(frozen=True)
+class SimultaneousSpecificityResult:
+    """Simultaneous specificity lower bound re-selecting the strongest rival in EVERY resample."""
+
+    target_gain_obs: float
+    target_gain_ci_two_sided: tuple[float, float]
+    n_rivals: int
+    n_blocks: int
+    n_boot: int
+    alpha: float
+    strongest_rival_obs: Any
+    strongest_rival_gain_obs: float
+    observed_margin: float  # gain(target) - max_{f in rivals} gain(f)
+    lower_bound_percentile: float  # effective LB (min of block & plant in population mode)
+    ci_margin_two_sided: tuple[float, float]
+    lower_bound_studentized: float  # effective LB (min of block, plant & CGM in population mode)
+    per_rival_gain_obs: dict[Any, float]
+    per_rival_delta_obs: dict[Any, float]
+    rival_win_fractions: dict[Any, float]  # fraction of block resamples each rival was max
+    passes_specificity: bool
+    verdict: str  # population: specific/period_unresolved/no_target_gain; panel_restricted: panel_*
+    panel_restricted_warning: Optional[str]
+    inference_scope: str  # "population" or "panel_restricted"
+    n_plants: Optional[int]
+    lower_bound_percentile_block: float
+    lower_bound_studentized_block: float
+    lower_bound_percentile_plant: Optional[float]
+    lower_bound_studentized_plant: Optional[float]
+    lower_bound_cgm_margin: Optional[float]
+    lower_bound_cgm_target_two_sided: Optional[float]
+
+    @property
+    def is_specific(self) -> bool:
+        return self.passes_specificity
+
+
+def simultaneous_specificity_test(
+    target_gain_per_set: np.ndarray,
+    rival_gains_per_set: Mapping[Any, np.ndarray],
+    k_per_set: np.ndarray,
+    block_ids: Sequence[Any],
+    *,
+    informative_mask: Optional[np.ndarray] = None,
+    plant_ids: Optional[Sequence[Any]] = None,
+    mode: str = "population",
+    min_groups: int = 20,
+    alpha: float = 0.05,
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> SimultaneousSpecificityResult:
+    """Compute honest simultaneous specificity bound:
+        M = gain(1/10.3) - max_{f in offband_rivals} gain(f)
+    re-selecting the strongest rival inside EVERY shared cluster-bootstrap resample
+    (`core_method_synthesis.md` §2C.2).
+
+    Scope & clustering policy:
+    - All arrays are filtered to active informative sets `(k_per_set > 0) & informative_mask`
+      upfront before counting informative blocks/plants or resampling.
+    - `mode="population"` REQUIRES `plant_ids` (raises `ValueError` if missing or if `< min_groups`
+      informative plants remain). It computes BOTH the genomic-block simultaneous bootstrap AND
+      an independent plant-cluster simultaneous bootstrap (percentile + Studentized on informative
+      plants) PLUS two-way CGM t-bounds on target gain and rival margins, requiring ALL bounds `> 0`
+      for `passes_specificity=True` (`verdict="specific"`).
+    - `mode="panel_restricted"` restricts inference to genomic-block variability within the measured
+      panel (`inference_scope="panel_restricted"`, distinct verdicts `"panel_specific"`,
+      `"panel_period_unresolved"`, `"panel_no_target_gain"`). Note: distinct `block_ids` count as
+      separate blocks unless the caller merges linked paralogs beforehand.
+    """
+    if mode not in ("population", "panel_restricted"):
+        raise ValueError(
+            f"Unsupported clustering mode {mode!r}; expected 'population' or 'panel_restricted'"
+        )
+    if not (0.0 < alpha < 1.0):
+        raise ValueError("alpha must be in (0, 1)")
+    if len(rival_gains_per_set) == 0:
+        raise ValueError("rival_gains_per_set must contain at least one off-band rival")
+    if mode == "population" and plant_ids is None:
+        raise ValueError(
+            "simultaneous_specificity_test in mode='population' requires plant_ids so "
+            "plant-to-plant heterogeneity is modeled; pass plant_ids or explicitly select "
+            "mode='panel_restricted' for measured-panel block inference only."
+        )
+
+    tgt = np.asarray(target_gain_per_set, dtype=np.float64)
+    k_arr = np.asarray(k_per_set, dtype=np.float64)
+    if tgt.ndim != 1 or k_arr.ndim != 1 or tgt.shape[0] != k_arr.shape[0]:
+        raise ValueError("target_gain_per_set and k_per_set must be 1-D of equal length")
+    n_sets = tgt.shape[0]
+    if len(block_ids) != n_sets:
+        raise ValueError("block_ids length must match target_gain_per_set")
+    if plant_ids is not None and len(plant_ids) != n_sets:
+        raise ValueError("plant_ids length must match target_gain_per_set")
+    if not np.all(np.isfinite(tgt)) or not np.all(np.isfinite(k_arr)) or np.any(k_arr < 0.0):
+        raise ValueError("target_gain_per_set must be finite and k_per_set must be finite non-negative")
+
+    if informative_mask is not None:
+        inf_m = np.asarray(informative_mask, dtype=bool)
+        if inf_m.ndim != 1 or inf_m.shape[0] != n_sets:
+            raise ValueError("informative_mask must be 1-D bool matching target_gain_per_set")
+        active = (k_arr > 0.0) & inf_m
+    else:
+        active = k_arr > 0.0
+
+    rival_keys = list(rival_gains_per_set.keys())
+    n_rivals = len(rival_keys)
+    rival_mat = np.empty((n_sets, n_rivals), dtype=np.float64)
+    for j, rkey in enumerate(rival_keys):
+        rv = np.asarray(rival_gains_per_set[rkey], dtype=np.float64)
+        if rv.ndim != 1 or rv.shape[0] != n_sets or not np.all(np.isfinite(rv)):
+            raise ValueError(f"Rival {rkey!r} gain vector must be finite 1-D of length {n_sets}")
+        rival_mat[:, j] = rv
+
+    active_idx = np.flatnonzero(active)
+    if active_idx.size == 0:
+        raise ValueError("Total event count must be strictly positive")
+
+    # Subset ALL arrays to active informative sets upfront (Steer 146)
+    tgt = tgt[active_idx]
+    k_arr = k_arr[active_idx]
+    rival_mat = rival_mat[active_idx]
+    active_blocks = [block_ids[int(i)] for i in active_idx]
+    active_plants: Optional[list[Any]] = (
+        [plant_ids[int(i)] for i in active_idx] if plant_ids is not None else None
+    )
+
+    n_plants_val: Optional[int] = None
+    panel_warning: Optional[str] = None
+    if active_plants is not None:
+        n_plants_val, panel_warning = enforce_group_count_policy(
+            active_plants, mode=mode, min_groups=min_groups
+        )
+    else:
+        panel_warning = (
+            "panel_restricted mode active without plant_ids; specificity inference is "
+            "restricted to genomic-block variability within the measured panel only."
+        )
+
+    (
+        n_blocks,
+        tgt_obs,
+        riv_obs,
+        delta_obs,
+        best_riv_idx,
+        obs_margin,
+        lo_pct_block,
+        ci_margin_block,
+        ci_tgt_block,
+        lo_stud_block,
+        win_idx_boot_block,
+    ) = _one_axis_simultaneous_bootstrap(
+        tgt,
+        rival_mat,
+        k_arr,
+        active_blocks,
+        axis_name="block",
+        alpha=alpha,
+        n_boot=n_boot,
+        seed=seed,
+    )
+
+    win_counts = np.bincount(win_idx_boot_block, minlength=n_rivals)
     win_fracs = {
         rival_keys[j]: float(win_counts[j]) / float(n_boot)
         for j in range(n_rivals)
@@ -1873,13 +2331,89 @@ def simultaneous_specificity_test(
     per_rival_gain = {rival_keys[j]: float(riv_obs[j]) for j in range(n_rivals)}
     per_rival_delta = {rival_keys[j]: float(delta_obs[j]) for j in range(n_rivals)}
 
-    passes_spec = (lo_pct > 0.0) and (lo_stud > 0.0) and (ci_tgt[0] > 0.0)
-    if ci_tgt[0] <= 0.0:
-        verdict = "no_target_gain"
-    elif passes_spec:
-        verdict = "specific"
+    lo_pct_plant: Optional[float] = None
+    lo_stud_plant: Optional[float] = None
+    lo_cgm_margin: Optional[float] = None
+    lo_cgm_tgt_2s: Optional[float] = None
+
+    if mode == "population":
+        if active_plants is None:
+            raise ValueError("population mode requires active plant_ids")
+        (
+            _,
+            _,
+            _,
+            _,
+            _,
+            _,
+            lo_pct_p,
+            ci_margin_p,
+            ci_tgt_p,
+            lo_stud_p,
+            _,
+        ) = _one_axis_simultaneous_bootstrap(
+            tgt,
+            rival_mat,
+            k_arr,
+            active_plants,
+            axis_name="plant",
+            alpha=alpha,
+            n_boot=n_boot,
+            seed=seed + 1009,
+        )
+        cgm_margin_lb, cgm_tgt_ci = _two_way_cgm_specificity_bounds(
+            tgt,
+            rival_mat,
+            k_arr,
+            active_plants,
+            active_blocks,
+            tgt_obs,
+            delta_obs,
+            alpha=alpha,
+        )
+        lo_pct_plant = lo_pct_p
+        lo_stud_plant = lo_stud_p
+        lo_cgm_margin = cgm_margin_lb
+        lo_cgm_tgt_2s = float(cgm_tgt_ci[0])
+
+        lo_pct = min(lo_pct_block, lo_pct_p)
+        lo_stud = min(lo_stud_block, lo_stud_p, cgm_margin_lb)
+        ci_margin = (
+            min(ci_margin_block[0], ci_margin_p[0]),
+            max(ci_margin_block[1], ci_margin_p[1]),
+        )
+        ci_tgt = (
+            min(ci_tgt_block[0], ci_tgt_p[0], float(cgm_tgt_ci[0])),
+            max(ci_tgt_block[1], ci_tgt_p[1], float(cgm_tgt_ci[1])),
+        )
+        passes_spec = (
+            (lo_pct_block > 0.0)
+            and (lo_stud_block > 0.0)
+            and (ci_tgt_block[0] > 0.0)
+            and (lo_pct_p > 0.0)
+            and (lo_stud_p > 0.0)
+            and (ci_tgt_p[0] > 0.0)
+            and (cgm_margin_lb > 0.0)
+            and (float(cgm_tgt_ci[0]) > 0.0)
+        )
+        if ci_tgt[0] <= 0.0:
+            verdict = "no_target_gain"
+        elif passes_spec:
+            verdict = "specific"
+        else:
+            verdict = "period_unresolved"
     else:
-        verdict = "period_unresolved"
+        lo_pct = lo_pct_block
+        lo_stud = lo_stud_block
+        ci_margin = ci_margin_block
+        ci_tgt = ci_tgt_block
+        passes_spec = (lo_pct_block > 0.0) and (lo_stud_block > 0.0) and (ci_tgt_block[0] > 0.0)
+        if ci_tgt[0] <= 0.0:
+            verdict = "panel_no_target_gain"
+        elif passes_spec:
+            verdict = "panel_specific"
+        else:
+            verdict = "panel_period_unresolved"
 
     return SimultaneousSpecificityResult(
         target_gain_obs=tgt_obs,
@@ -1900,4 +2434,12 @@ def simultaneous_specificity_test(
         passes_specificity=bool(passes_spec),
         verdict=verdict,
         panel_restricted_warning=panel_warning,
+        inference_scope=mode,
+        n_plants=n_plants_val,
+        lower_bound_percentile_block=lo_pct_block,
+        lower_bound_studentized_block=lo_stud_block,
+        lower_bound_percentile_plant=lo_pct_plant,
+        lower_bound_studentized_plant=lo_stud_plant,
+        lower_bound_cgm_margin=lo_cgm_margin,
+        lower_bound_cgm_target_two_sided=lo_cgm_tgt_2s,
     )

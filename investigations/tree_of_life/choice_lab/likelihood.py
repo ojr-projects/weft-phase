@@ -1046,9 +1046,9 @@ class FitNullOnceScanner:
 
     Safeguards enforced on every call (never `assert`-only; active under `python3 -O`):
     1. Fixed support, offsets, and weights fingerprint checked across frequencies.
-    2. Refuses `term_type="interaction"` under a fixed single null (requires
-       `scan_interaction_with_per_freq_main_effect` to refit the phase main effect
-       at each frequency).
+    2. Refuses `term_type="interaction"` under a fixed single null (caller-labeled
+       API guard requiring `scan_interaction_with_per_freq_main_effect` to refit
+       the phase main effect at each frequency).
     3. Rank-checked SVD orthogonalization on identifiable nuisance columns.
     4. Emits score vectors and Fisher information only — never effect sizes or
        predictive gains inferred from score magnitude alone.
@@ -1224,7 +1224,12 @@ class FitNullOnceScanner:
         weights: Optional[np.ndarray] = None,
         offsets: Optional[np.ndarray] = None,
     ) -> FrequencyScoreResult:
-        """Compute per-risk-set orthogonalized scores and residual Fisher info for one frequency."""
+        """Compute per-risk-set orthogonalized scores and residual Fisher info for one frequency.
+
+        Note: `term_type` is a caller-labeled API guard; callers testing a
+        condition/tissue x phase interaction must invoke
+        `scan_interaction_with_per_freq_main_effect(...)` directly.
+        """
         if term_type == "interaction":
             raise ValueError(
                 "Testing a tissue/condition x phase interaction via Fit-Null-Once on a "

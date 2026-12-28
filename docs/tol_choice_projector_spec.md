@@ -82,11 +82,13 @@ Whenever $|f - 0.5| < 10^{-12}$, `build_projection_operator` replaces the singul
 - Integer grid (`nyquist_parity="even"`): $\hat{\beta}_{\cos} = (-1)^{t_0}\hat{\beta}_{\mathrm{alt}}$, $\hat{\beta}_{\sin} = 0$.
 - Half-integer grid (`nyquist_parity="odd"`): $\hat{\beta}_{\cos} = 0$, $\hat{\beta}_{\sin} = \sin(\pi t_0)\hat{\beta}_{\mathrm{alt}}$.
 
+**2.0 bp limit on half-integer step grids (`is_half=False`):** Because $\cos(\pi t_i) \equiv 0$ on half-integer steps (such as odd-length 9-bp Maize *Mu* TSDs), the reflection-even 1-df feature (`even_1df` / $\hat{\beta}_{\cos}$) at $P = 2.0\text{ bp}$ is identically zero across all windows. Consequently, in 1-df Maize *Mu* specificity analyses, `2.0 bp` is structurally zero (giving **76 live 1-df off-band rivals** out of the 77 off-band grid bins); challenging $2.0\text{ bp}$ on half-integer step grids requires the oriented 2-df feature ($\hat{\beta}_{\sin}$).
+
 ### 3.4 Conditioning, Extractors, Strand Conjugacy & Ambiguous Offsets
 - **Validity gate:** A frequency is marked `valid=True` iff $m \ge \max(p, \text{min\_valid\_steps})$ (default `min_valid_steps=16`), $\text{rank}(A) = p$ ($p=5$ non-Nyquist, $p=4$ Nyquist), and $\kappa(A) \le \text{max\_cond}$ (default `1e8`). Invalid frequencies yield `NaN` coefficients.
 - **Unoriented vs. oriented extractors:** `extract_even_1df(res)` returns the reflection-even `beta_cos` (mandatory when biological polarity is not independently established); `extract_oriented_2df(res)` returns `[beta_cos, beta_sin]`.
 - **Reverse-complement strand conjugacy:** Because `WW-SS`, `W-S`, `TA-AT`, and `YR-RY` are RC-even and $w^{\mathrm{full}}$ is exactly even, reversing both the sequence and any asymmetric protected mask ($b \mapsto -b$) leaves $\hat{\beta}_{\cos}$ invariant and negates $\hat{\beta}_{\sin}$, yielding $z_- = \overline{z}_+$.
-- **Ambiguous anchor offset propagation (`project_ambiguous_offsets`):** Given discrete anchor offsets $\{(d_k, p_k)\}$ ($\sum_k p_k = 1$, $p_k \ge 0$, integer or half-integer $d_k$ in the oriented frame), returns the exact probability-weighted expectation $\bar{z} = \sum_k p_k z_k = \bar{\beta}_{\cos} - i\,\bar{\beta}_{\sin}$ (for a pure sinusoid shifted by $d_k$, $\bar{z} = z_0 \sum_k p_k e^{+2\pi i f d_k}$).
+- **Ambiguous anchor offset propagation (`project_ambiguous_offsets`):** Given discrete anchor offsets $\{(d_k, p_k)\}$ ($\sum_k p_k = 1$, $p_k \ge 0$, integer or half-integer $d_k$ in the oriented frame), computes the **genomic union of protected bases across all active offsets ($p_k > 0$)** and applies that shared union mask inside every offset window before averaging $\bar{z} = \sum_k p_k z_k = \bar{\beta}_{\cos} - i\,\bar{\beta}_{\sin}$, guaranteeing strict `< 1e-15` invariance to mutations anywhere in the union protected motif span (zero motif leakage across shifted windows).
 
 ---
 
@@ -101,7 +103,7 @@ Whenever $|f - 0.5| < 10^{-12}$, `build_projection_operator` replaces the singul
 | Grid subset | Period range / values (bp) | Bin count | Mask attribute |
 |---|---|---:|---|
 | Target band (incl. exact `1/10.3`) | `[10.0, 10.6]` | 14 | `target_band_mask` |
-| Off-band rivals (total strictly outside `[10.0, 10.6]`) | all off-band frequencies | 77 | `offband_rival_mask` |
+| Off-band rivals (total strictly outside `[10.0, 10.6]`; **76 live in 1-df** for `is_half=False` since `2.0 bp` has $\hat{\beta}_{\cos} \equiv 0$, **77 live in oriented 2-df** or `is_half=True`) | all off-band frequencies | 77 (76 live 1-df for *Mu*) | `offband_rival_mask` |
 | Original sidebands | `[7.5, 9.0]` (25) $\cup$ `[11.5, 13.5]` (25) | 50 | `sideband_original_mask` |
 | Previously omitted upper gap | `[9.0, 10.0]` | 13 | `gap_9_10_mask` |
 | Previously omitted lower gap | `[10.6, 11.5]` | 13 | `gap_10p6_11p5_mask` |
@@ -114,11 +116,11 @@ Whenever $|f - 0.5| < 10^{-12}$, `build_projection_operator` replaces the singul
 
 Regenerated via:
 ```bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -O -m unittest -v tests/test_choice_projector.py
-PYTHONPATH=. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -O tests/test_choice_projector.py --summary
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=.:rust/corduroy-py/python python3 -O -m unittest -v tests/test_choice_projector.py
+PYTHONPATH=.:rust/corduroy-py/python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -O tests/test_choice_projector.py --summary
 ```
 
-All **13 / 13** unit tests pass under `python3 -O` (confirming zero reliance on stripped `assert` statements).
+All **14 / 14** unit tests pass under `python3 -O` (confirming zero reliance on stripped `assert` statements, including union protected-base mutation invariance `< 1e-15` across ambiguous offsets and the `76` live 1-df off-band rival verification at `is_half=False`).
 
 ### 5.1 Conditioning Summary (`NW=1.0` DPSS, Full 91-Frequency Grid)
 
@@ -146,4 +148,4 @@ All **13 / 13** unit tests pass under `python3 -O` (confirming zero reliance on 
 ### 5.3 Single-Threaded Batch Throughput (`BatchProjector`)
 - **Workload:** `5,000` candidate `147-bp` windows projected across all `91` competitor-grid frequencies (`WW-SS`, `[-7, +7]` mask, `OMP_NUM_THREADS=1`).
 - **Fast-path hit rate:** `5,000 / 5,000` (`0` fallback masks).
-- **Wall time:** `26.93 ms` (~`185,000` windows/s on 1 CPU thread, well within the `1`-thread / `< 300 MB` RAM budget).
+- **Wall time:** `29.89 ms` (~`167,000` windows/s on 1 CPU thread, well within the `1`-thread / `< 300 MB` RAM budget).

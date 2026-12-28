@@ -452,7 +452,11 @@ def build_competitor_grid(
     - Target band ``[10.0, 10.6]`` bp (including exact ``F0_TARGET = 1 / 10.3`` bp^-1)
     - Original sidebands ``[7.5, 9.0]`` bp and ``[11.5, 13.5]`` bp
     - Previously omitted gaps ``[9.0, 10.0]`` bp and ``[10.6, 11.5]`` bp
-    - Coding harmonics ``{2.0, 3.0, 6.0, 9.0}`` bp (``2.0 bp`` = exact Nyquist ``f = 0.5``)
+    - Coding harmonics ``{2.0, 3.0, 6.0, 9.0}`` bp (``2.0 bp`` = exact Nyquist ``f = 0.5``;
+      note that on half-integer step grids ``is_half=False`` such as odd-length 9-bp Maize
+      *Mu* TSDs, ``cos(pi * t) === 0`` so ``2.0 bp`` is identically zero in the reflection-even
+      1-df ``even_1df`` feature, yielding **76 live 1-df off-band rivals**; challenging
+      ``2.0 bp`` there requires the oriented 2-df feature ``beta_sin``)
     - Comb harmonics ``{10.0, 15.0, 30.0}`` bp
     """
     for name, val in (
@@ -588,7 +592,12 @@ class ProjectionResult:
         return bool(np.all(self.valid))
 
     def even_1df(self) -> np.ndarray:
-        """Reflection-even 1-df feature ``beta_cos`` (required when biological polarity is unknown)."""
+        """Reflection-even 1-df feature ``beta_cos`` (required when biological polarity is unknown).
+
+        Note: at Nyquist ``P = 2.0 bp`` (``f = 0.5``) on half-integer step coordinates
+        (``is_half=False``), ``cos(pi * t) === 0`` so ``beta_cos`` is structurally zero;
+        use ``oriented_2df()`` (``beta_sin``) to challenge ``2.0 bp`` on half-integer grids.
+        """
         return self.beta_cos.copy()
 
     def oriented_2df(self) -> np.ndarray:
@@ -671,7 +680,9 @@ def build_projection_operator(
       weighted design ``A = diag(sqrt(w_norm)) @ [1, u, u^2, (-1)^step_idx]``
       (``expected_rank = 4``), mapping the single identifiable alternating coefficient onto
       ``beta_cos`` on integer grids (``sin(pi*t) = 0``) and ``beta_sin`` on half-integer
-      grids (``cos(pi*t) = 0``).
+      grids (``cos(pi*t) = 0``; consequently, ``beta_cos`` / ``even_1df`` is identically zero
+      at ``2.0 bp`` on ``is_half=False`` step grids, and oriented 2-df is required to
+      challenge ``2.0 bp`` there).
 
     Rank and condition number are evaluated by thin SVD of ``A``. Any frequency failing
     ``n_valid_steps >= max(expected_rank, min_valid_steps)``, full rank, or
@@ -1005,9 +1016,11 @@ def project_ambiguous_offsets(
 
     Each offset ``d_k`` (in bp, integer or half-integer) shifts the anchor in the site's
     oriented coordinate frame (``+d_k`` on ``'+'`` strand, ``-d_k`` in genomic coordinates on
-    ``'-'`` strand). The resulting complex projection is the exact probability-weighted linear
-    expectation ``sum_k p_k * z_k`` (equivalently ``sum_k p_k * beta_cos_k`` and
-    ``sum_k p_k * beta_sin_k``).
+    ``'-'`` strand). To prevent any base protected under one active offset from leaking into
+    the unmasked flank of another offset, this function computes the **genomic union of
+    protected bases across all active offsets (``p_k > 0``)** and masks that entire union
+    inside EVERY offset window before averaging ``sum_k p_k * z_k`` (equivalently
+    ``sum_k p_k * beta_cos_k`` and ``sum_k p_k * beta_sin_k``).
     """
     ch = _validate_channel(channel)
     _validate_strand(strand)
@@ -1044,15 +1057,10 @@ def project_ambiguous_offsets(
     nominal_coord = float(center) + (0.5 if is_half else 0.0)
     dir_sign = 1.0 if strand == "+" else -1.0
 
-    nf = fr.size
-    acc_cos = np.zeros(nf, dtype=np.float64)
-    acc_sin = np.zeros(nf, dtype=np.float64)
-    comb_valid = np.ones(nf, dtype=bool)
-    comb_rank = np.full(nf, 10**9, dtype=np.int32)
-    comb_cond = np.zeros(nf, dtype=np.float64)
-    min_steps = 10**9
-    is_nyq = np.abs(fr - 0.5) < 1e-12
-
+    # Pass 1: resolve every active offset (p_k > 0) and collect the genomic union of
+    # all bases protected under ANY active offset so no protected motif base leaks.
+    active_specs: list[tuple[float, float, int, bool, int, np.ndarray]] = []
+    union_protected_genomic: set[int] = set()
     for d_k, p_k in zip(offsets, probs):
         if p_k == 0.0:
             continue
@@ -1068,13 +1076,48 @@ def project_ambiguous_offsets(
                 wb_k = wb_k + 1
             elif (not is_half_k) and (wb_k % 2 == 0):
                 wb_k = wb_k - 1
+        wb_resolved = _resolve_win_bases(is_half_k, wb_k)
 
+        prot_mask_k = build_protected_base_mask(
+            is_half=is_half_k,
+            win_bases=wb_resolved,
+            protected_base_span=protected_base_span,
+            protected_base_offsets=protected_base_offsets,
+            protected_base_mask=protected_base_mask,
+        )
+        start_k = center_k - (wb_resolved // 2 - 1) if is_half_k else center_k - (wb_resolved // 2)
+        if strand == "+":
+            genomic_coords_k = start_k + np.arange(wb_resolved, dtype=np.int64)
+        else:
+            genomic_coords_k = (start_k + wb_resolved - 1) - np.arange(wb_resolved, dtype=np.int64)
+
+        union_protected_genomic.update(genomic_coords_k[prot_mask_k].tolist())
+        active_specs.append((d_k, p_k, center_k, is_half_k, wb_resolved, genomic_coords_k))
+
+    sorted_union = np.array(sorted(union_protected_genomic), dtype=np.int64)
+
+    nf = fr.size
+    acc_cos = np.zeros(nf, dtype=np.float64)
+    acc_sin = np.zeros(nf, dtype=np.float64)
+    comb_valid = np.ones(nf, dtype=bool)
+    comb_rank = np.full(nf, 10**9, dtype=np.int32)
+    comb_cond = np.zeros(nf, dtype=np.float64)
+    min_steps = 10**9
+    is_nyq = np.abs(fr - 0.5) < 1e-12
+
+    # Pass 2: project each active offset window using the shared genomic union mask.
+    for _, p_k, center_k, is_half_k, wb_resolved, genomic_coords_k in active_specs:
         win_k = extract_window_around_center(
             contig_enc,
             center_k,
             is_half=is_half_k,
-            win_bases=wb_k,
+            win_bases=wb_resolved,
             strand=strand,
+        )
+        union_mask_k = (
+            np.isin(genomic_coords_k, sorted_union)
+            if sorted_union.size > 0
+            else np.zeros(wb_resolved, dtype=bool)
         )
         res_k = project_window(
             win_k,
@@ -1082,9 +1125,9 @@ def project_ambiguous_offsets(
             channel=ch,
             is_half=is_half_k,
             strand="+",  # already oriented by extract_window_around_center
-            protected_base_span=protected_base_span,
-            protected_base_offsets=protected_base_offsets,
-            protected_base_mask=protected_base_mask,
+            protected_base_span=None,
+            protected_base_offsets=None,
+            protected_base_mask=union_mask_k,
             taper=taper,
             nw=nw,
             min_valid_steps=min_valid_steps,

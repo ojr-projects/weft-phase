@@ -1,21 +1,25 @@
-# Experiment A (Maize *Mu*, `GSE279993` + W22 v2) — Order 1 Blind Provenance, Ascertainment & Common-Contract Opportunity Audit
+# Experiment A (Maize *Mu*, `GSE279993` + W22 v2) — Order 1 Blind Provenance, Ascertainment, Steer 155/158/159/160/173 Audit & Exact Genome-Wide `E4_gw` Opportunity Contract
 
 **Regenerating script:** [`investigations/tree_of_life/exp_a_blind_opportunity.py`](../investigations/tree_of_life/exp_a_blind_opportunity.py)  
-**Verified JSON artifact:** [`results/tol_exp_a_blind_opportunity.json`](../results/tol_exp_a_blind_opportunity.json)  
-**Lock & guard status:** `TOL_STAGE0_LOCK_v1` enforced under `python3 -O` (`0` `assert` statements; `VAL_DEV` `chr2,5,8` and `VAULT_FINAL` `chr3,6,9` skipped at parser entry: `1,316,184` sealed rows skipped, `0` sealed bases read).  
+**Verified JSON artifact:** [`results/tol_exp_a_blind_opportunity.json`](../results/tol_exp_a_blind_opportunity.json) (`TOL_EXP_A_BLIND_OPPORTUNITY_v3_E4_GW`)  
+**Lock & guard status:** `TOL_STAGE0_LOCK_v1` enforced under `python3 -O` (`0` AST `assert` statements). **Hard seal on events & outcomes:** `VAL_DEV` (`chr2,5,8`) and `VAULT_FINAL` (`chr3,6,9`) event rows are skipped at CSV parser entry (`1,316,184` sealed rows skipped, **`0` held-out event rows read**; `0` non-`DEV` candidate features stored; `0` non-`DEV` outcomes computed).  
+**O.J.R. FASTA-only genome-wide 31-mer authorization (`2026-12-28 16:39 UTC`, Steer 158):** W22 v2 reference FASTA sequence **ONLY** was streamed across all `191` contigs (`chr1–10` + `181` unplaced scaffolds; `187` non-`DEV` contigs = `1,237,811,883 bp`) purely to compute an exact genome-wide canonical `31-mer` uniqueness mask (`E4_gw`) for `DEV` (`chr1, chr4, chr7, chr10`) positions, independently verified with **`0 / 1,000` mismatches** (`39,826` distinct `31-mers`) by a whole-genome shift-loop brute-force check (`Pass E`).  
 **Frozen Corduroy binary:** `rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so` (`68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`, untouched).  
-**Phase-outcome blindness:** `real_10_3bp_phase_outcomes_computed = false`. Zero `10.3 bp` or nucleosome-band flanking harmonic calculations were imported, defined, computed, or cached anywhere.  
-**Compute profile:** `OMP_NUM_THREADS=1`, streaming one `DEV` chromosome at a time (`chr10, chr7, chr4, chr1`, `2 Mb` chunks), elapsed **`323.02 s`**, peak RSS **`1.0345 GB` decimal** (`< 1.5 GB` ceiling).
+**Phase-outcome blindness & Steer 159 disclosure:** `real_10_3bp_phase_outcomes_computed = false`. Zero `10.3 bp` or nucleosome-band flanking harmonic calculations were imported, defined, computed, or cached anywhere. **Explicit disclosure (Steer 159):** local per-offset base composition (`per_offset_pm15`, offsets `[-15, +15]` around `center = start + 4`) was inspected on `DEV` observed events to map the target motif boundary; under the O.J.R.-authorized **`±10` primary mask** (`21 bp`, `124` of `146` dinucleotide steps retained), the entire `±8..±10` palindromic shoulder is masked out, `10` retained steps (`±11..±15`, flat background) lie inside the inspected `±15` window, and **`±15`** (`31 bp`, `114` of `146` steps retained) is the zero-inspected outer boundary check.  
+**Compute profile:** `OMP_NUM_THREADS=4`, `python3 -O`, elapsed **`708.34 s`** (including `213.41 s` independent whole-genome brute-force verification), peak RSS **`1.8364 GB` decimal** (`< 2.5 GB` ceiling).
 
 ---
 
-## Executive Verdict (Order 1 · Blind)
+## Executive Verdict (Order 1 · Blind · Upgraded to `E4_gw`)
 
 1. **Stage-1 cross-sample border aggregation failed outside `1p/1t`:** Across all `890,236` active non-`MI` canonical `9-bp` `DEV` rows, **`70,631 / 245,533` (`28.77%`)** of Stage 1's global `concordant_both_borders` rows had left and right borders exclusively in **different biological samples** (including `52.85%` of `1_plant_multi_tissue` and `55.67%` of `multi_plant_2` rows). Inside `1_plant_1_tissue` (`83,614`), `0` rows paired across different biological samples, though **`2,433` (`2.91%`)** paired a left border in a parent library (`L74`, `L75`, or `P79`) with a right border in its verified technical replicate (`L74T`, `L75T`, or `P79T`).
-2. **Sample identities (`L75T`, `P99`) empirically reconciled:** Germline/private high-read (`>= 20`) sharing on `DEV` resolves both GEO SOFT title mismatches as submitter copy-paste typos: `L75T` (`GSM8585307`, GEO title `ND58-76`) is a technical replicate of **`L75` (`ND58-75`)** (`498 / 661` shared `>= 20`-read sites, `Jaccard = 0.7534`, vs `0.01068` with `L76`), and `P99` (`GSM8585334`, GEO title `ND58-85`) is pollen from **`ND58-99`** (reciprocal #1 private germline match with `E99`, `9` shared, `Jaccard = 0.1579`, vs `0.01862` / `0.01926` with `E85` / `P85` across all `>= 20`-read sites).
-3. **Singleton (`1p/1t`) censoring removes half of non-parental events and up to `75%` in hotspots:** Relative to the non-parental Lineage Primary (`bound_B_primary_total = 169,553` plant-level concordant events: `168,619` `tissue_specific` + `934` `multi_tissue_shared`), the registered `1p/1t` singleton screen (`83,614`) censors **`85,939` (`50.69%`)** events, with tile-level retention dropping monotonically from **`84.47%`** (`1`-event tiles) to **`25.32%`** (`26–50`-event hotspot tiles), and attenuating the empirical `15-bp` target motif IC from **`1.89788 bits`** (`bound_B` unique coordinates) down to **`1.35693 bits`** (`singleton_1p1t`).
-4. **Extended target motif invalidates Stage 1's `±6 bp` mask:** Local `[-15, +15]` profiling around `center = start + 4` confirms the `~15-bp` palindrome (`PMC13228492` Fig. S1) peaks **outside** the `9-bp` TSD at **`±6`** (`KL_tile = 0.20554 / 0.20061 bits`, `C/G = 52.44% / 52.14%`) and **`±7`** (`KL_tile = 0.12388 / 0.12309 bits`, `C/G = 42.85% / 42.79%`). A small palindromic shoulder persists across **`±8..±10`** (`KL_tile = 0.00578–0.00804 bits`) and drops to flat background (`KL_tile <= 0.00197 bits`) by `±11`. Minimum admissible primary mask is **`±7` (`15 bp`, `130` of `146` steps retained)** with mandatory **`±8` (`128` steps)** and **`±10` (`124` steps)** sensitivity masks.
-5. **Symmetric insertion-blind opportunity contract is viable (`~91%` observed survival vs `18.95%` genome):** Applying the identical 5-step cascade (`E0 -> E4`, including exact `DEV`-wide `31-mer` both-flank uniqueness) retains **`169,775,553 / 896,068,345` (`18.95%`)** `DEV` candidate bases (`575,207` `500-bp` tiles with `m >= 2`) and **`75,742 / 83,614` (`90.59%`)** `singleton_1p1t` events (`72,597` informative `bio_sample x tile` risk sets) or **`153,424 / 168,619` (`90.99%`)** `bound_B` tissue-specific events (`135,458` informative risk sets). Crucially, **`6,452`** `singleton_1p1t` risk sets (`2,662` unique genomic tiles; `11,436` `bound_B` risk sets) have `m_E4 >= 2` surviving unused candidates while **all** observed events fail `E4`—confirming that Stage 1's uncoupled tile weighting silently included disqualified events.
+2. **Sample identities (`L75T`, `P99`) reconciled like-for-like (Steer 160):** On the like-for-like all-`>= 20`-read Jaccard metric, `L75T` (`GSM8585307`, GEO title `ND58-76`) matches **`L75` (`ND58-75`)** at **`0.75340`** (`498` shared) vs `0.01068` (`8` shared) with `L76`, and `P99` (`GSM8585334`, GEO title `ND58-85`) matches **`E99` (`ND58-99`)** at **`0.05677`** (`26` shared) vs **`0.01862`** (`21` shared) with `E85` and **`0.01926`** (`14` shared) with `P85` (`~3.0x` higher on the identical denominator); on the separate private-germline (`2..6` non-`T` cols `>= 20` reads) metric, `P99` and `E99` are reciprocal #1 partners (`9` shared sites, `Jaccard = 0.1579`). Both GEO SOFT plant-ID mismatches are therefore **probable typos**.
+3. **Steer 155 (`bound_B` hotspot loss, non-family sharing, read-depth breakdown & same-coordinate weighting):**
+   - Against **all-concordant (`bound_C`) `500-bp` tile burden** (`1 -> 2–5 -> 6–10 -> 11–25 -> 26–50 -> 51+` events/tile), `bound_B_primary` retention falls monotonically from **`99.06%`** to **`33.16%`** (`98.97% -> 32.55%` on `E4_gw`), while `singleton_1p1t` falls much more steeply from **`84.35%`** to **`8.29%`** (`82.76% -> 8.02%` on `E4_gw`).
+   - Of the `74,590` raw (`66,653` `E4_gw`) events excluded from `bound_B` (`bound_C - bound_B`), **`52,494 / 74,590` (`70.38%`; `46,892 / 66,653 = 70.35%` `E4_gw`)** occur at multi-tissue sites where max single-tissue read depth is `< 20` reads, whereas the `n50 >= 2` clause accounts for only **`1,293` (`1.73%`; `1,140 = 1.71%` `E4_gw`)** events. Moreover, excluded events are shared almost identically across families (`ND58 x ND67 = 64.634` vs `ND58 x ND58 = 68.019` per `10^6`, ratio `0.9502`; `E4_gw`: `72.094` vs `76.045`, ratio `0.9480`), proving the excluded set is NOT purely inherited family lines. The excluded category is therefore renamed **`"possible inherited or recurrent"`**.
+   - Within `E4_gw`-eligible `bound_B_primary_ts` (`150,529` events across `134,066` unique coordinates), **`19.49%`** (`29,344`) of events share an exact coordinate with another plant, yielding a worst-case variance multiplier **`sum(c^2)/sum(c) = 1.28371`** (`1.28217` for `bound_B_primary_all`; `2.62665` for `bound_C_all`; `1.00000` for `singleton_1p1t`). We freeze **`bound_B_primary_ts` equal plant-event weight (`1.0`, `100-kb` block clustering)** alongside mandatory co-reported sensitivities: **`1/m_coord` unique-coordinate weighting**, **`singleton_1p1t`**, **`bound_B_strict`**, and **`bound_C`**.
+4. **Extended target motif footprint & O.J.R.-authorized `±10` primary mask (Steers 156 & 159):** Local `[-15, +15]` profiling on `E4_gw` events confirms the `~15-bp` palindrome peaks outside the `9-bp` TSD at **`±6`** (`KL_tile = 0.20486 / 0.20055` `singleton`, `0.30265 / 0.30027` `bound_B`) and **`±7`** (`0.12352 / 0.12235` `singleton`, `0.16583 / 0.16917` `bound_B`), followed by a symmetric **`±8..±10`** shoulder (`0.00584–0.00806 bits` `singleton`, **`0.00791–0.01108 bits` `bound_B`**) that drops to flat background (`<= 0.00200` `singleton`, `<= 0.00380` `bound_B`) by `±11`. Under the **O.J.R.-authorized `±10` primary mask** (`124/146` steps), the shoulder is fully excluded; `±7`, `±8`, and the zero-inspected outer boundary **`±15`** (`114/146` steps) are retained as sensitivities.
+5. **Exact genome-wide `E4_gw` opportunity contract (Steer 158) & Steer 173 border-stratum cache:** Upgrading from `DEV`-only to exact genome-wide (`191` contigs) `31-mer` uniqueness removes **`37,093,687 / 323,994,609` (`11.45%`)** cross-split duplicate `31-mers`, trimming `DEV` `E4` candidate space from `169,775,553 bp` (`18.95%`, `E4_dev`) to **`157,919,122 bp` (`17.62%`, `E4_gw`, `-6.98%`; `560,505` tiles with `m >= 2`)**, and trimming observed events by `~1.9%`: `bound_B_primary_ts` `153,424 -> 150,529` (`-1.89%`, `133,077` informative risk sets), `bound_B_primary_all` `154,255 -> 151,346`, `singleton_1p1t` `75,742 -> 74,209` (`-2.02%`, `71,173` informative risk sets). All 5 core `dev_opportunity_v2/` caches are rebuilt under `E4_gw`, plus the new blinded Steer 173 cache **`dev_border_strata.npz`** (`1,219,603` `E4_gw` rows: `500,809` `left_only`, `500,795` `right_only`, `217,999` `concordant`, matching `dev_events_common_contract.npz` 1:1).
 
 ---
 
@@ -23,8 +27,8 @@
 
 ### 1.1 CSV Schema & `Combined` vs `Left + Right` Integrity (`DEV` = `chr1, chr4, chr7, chr10`)
 - All three `GSE279993` CSVs (`Combined`, `Left_Border`, `Right_Border`) share identical 57-column headers (`56` sample columns: `46` active [`43` parent biological samples + `3` active technical replicates `L74T, L75T, P79T`], `4` `MuInactive` leaf controls [`MI1, MI2, MI3, MI3T`], `6` `L79`/`L83` dilution series mixed with `MI3`).
-- `DEV` row accounting: `936,585` raw `DEV` rows (`1,316,184` sealed `VAL_DEV`/`VAULT_FINAL` rows skipped by first-line guard; `1,081` unplaced scaffold rows skipped) -> `2` scientific-notation coordinate rows excluded (`chr1:20000008,2e+07`, `chr1:236000008,2.36e+08`) -> `936,531` canonical `9-bp` TSD rows (`c1 - c2 == 8`; `52` non-canonical) -> `46,175` zero-active rows (of which `40,459` appear only in non-`MI` dilution columns) and `120` `MuInactive` (`MI`) background overlaps -> **`890,236` active non-`MI` canonical `9-bp` rows**.
-- Across all `936,583` numeric `DEV` rows, `Combined == Left + Right` holds on **`936,518`** rows; on all **`65 / 65` (`100%`)** discrepant rows (`0.0069%`), `Combined == 2 * max(Left, Right)` exactly (an upstream MuSeq2 table normalization quirk at 65 high-depth loci). Border concordance below therefore reads `Left_Border` and `Right_Border` directly per biological sample.
+- `DEV` row accounting: `936,585` raw `DEV` rows (`1,316,184` sealed `VAL_DEV`/`VAULT_FINAL` rows skipped at parser entry by `tol_guard`; `1,081` unplaced scaffold rows skipped; **`0` held-out event rows read**) -> `2` scientific-notation coordinate rows excluded (`chr1:20000008,2e+07`, `chr1:236000008,2.36e+08`) -> `936,531` canonical `9-bp` TSD rows (`c1 - c2 == 8`; `52` non-canonical) -> `46,175` zero-active rows (`40,459` dilution-only non-`MI`) and `120` `MuInactive` (`MI`) background overlaps -> **`890,236` active non-`MI` canonical `9-bp` rows**.
+- Across all `936,583` numeric `DEV` rows, `Combined == Left + Right` holds on **`936,518`** rows; on all **`65 / 65` (`100%`)** discrepant rows (`0.0069%`), `Combined == 2 * max(Left, Right)` exactly. Border concordance reads `Left_Border` and `Right_Border` directly per biological sample.
 
 ### 1.2 Stage-1 Global Border Pairing vs Exact Same-Biological-Sample Concordance
 
@@ -36,14 +40,14 @@
 | `multi_plant_3plus` | `103,435` | `92,199` | `60,325` | `59,167` | `1,158` | **`31,874`** | **`34.57%`** |
 | **ALL active non-`MI`** | **`890,236`** | **`245,533`** | **`174,902`** | **`170,447`** | **`4,455`** | **`70,631`** | **`28.77%`** |
 
-### 1.3 Empirical Reconciliation of `L75T`, `P99`, Technical Replicates & Dilutions
+### 1.3 Empirical Reconciliation of `L75T`, `P99`, Technical Replicates & Dilutions (Steer 160 Like-for-Like Comparison)
 
-| Sample / Pair | GEO SOFT metadata | All-sites overlap (`inter`, `Jaccard`) | High-read (`>= 20`) overlap (`inter`, `Jaccard`) | Private germline (`>= 20`, `2..6` non-`T` cols) / Exclusive-2-col evidence | Reconciliation Verdict |
+| Sample / Pair | GEO SOFT metadata | All-sites overlap (`inter`, `Jaccard`) | **All `>= 20`-read overlap (`inter`, `Jaccard` — like-for-like)** | Separate private-germline (`>= 20`, `2..6` non-`T` cols) / Exclusive-2-col evidence | Reconciliation Verdict |
 |---|---|---:|---:|---|---|
-| **`L75T` vs `L75`** (`ND58-75`) | `GSM8585307`: `"Leaf 75 Technical Replicate, MuActive Plant ND58-76"` | `18,218` (`0.17595`) | **`498` (`0.75340`)** | `5,381` exclusive 2-col (`463` `>=20`-read `2..4`-col) vs `<= 8` any other | **Technical replicate of `L75` (`ND58-75`)**; collapse into `L75`. GEO `ND58-76` is a typo. |
+| **`L75T` vs `L75`** (`ND58-75`) | `GSM8585307`: `"Leaf 75 Technical Replicate, MuActive Plant ND58-76"` | `18,218` (`0.17595`) | **`498` (`0.75340`)** | `5,381` exclusive 2-col (`463` `>=20`-read `2..4`-col) vs `<= 8` any other | **Technical replicate of `L75` (`ND58-75`)**; collapse into `L75`. GEO `ND58-76` is a **probable typo**. |
 | `L75T` vs `L76` (`ND58-76`) | *(GEO-implied plant)* | `4,842` (`0.05564`) | `8` (`0.01068`) | Matches unrelated `L75` vs `L76` (`0.05497` all, `0.00885` `>=20`) | Rules out `ND58-76`. |
-| **`P99` vs `E99`** (`ND58-99`) | `GSM8585334`: `"Pollen 99, MuActive Plant ND58-85"` | `2,448` (`0.04375`) | **`26` (`0.05677`)** | **Reciprocal #1 private germline match:** `9` shared (`Jaccard = 0.1579`) | **Pollen from `ND58-99`**; GEO `ND58-85` is a typo. |
-| `P99` vs `E85` / `P85` (`ND58-85`) | *(GEO-implied plant)* | `3,978` (`0.04806`) / `1,837` (`0.04355`) | `21` (`0.01862`) / `14` (`0.01926`) | Neither `E85` nor `P85` in top-3 private germline partners (`P85` matches `E85`, `8` shared) | Rules out `ND58-85`. |
+| **`P99` vs `E99`** (`ND58-99`) | `GSM8585334`: `"Pollen 99, MuActive Plant ND58-85"` | `2,448` (`0.04375`) | **`26` (`0.05677`)** *(`3.05x` vs `E85`, `2.95x` vs `P85`)* | **Separate private-germline metric:** reciprocal #1 match (`9` shared, `Jaccard = 0.1579`, vs `#2` `L74` `0.0508`) | **Pollen from `ND58-99`**; GEO `ND58-85` is a **probable typo**. |
+| `P99` vs `E85` / `P85` (`ND58-85`) | *(GEO-implied plant)* | `3,978` (`0.04806`) / `1,837` (`0.04355`) | **`21` (`0.01862`)** / **`14` (`0.01926`)** | Neither `E85` nor `P85` in top-5 private-germline partners (`P85` matches `E85`) | Rules out `ND58-85`. |
 | `L74T` vs `L74` (`ND58-74`) | `GSM8585305` tech rep | `11,152` (`0.14700`) | **`306` (`0.68610`)** | `3,215` exclusive 2-col (`282` `>=20`-read) | Verified tech rep; collapse into `L74`. |
 | `P79T` vs `P79` (`ND58-79`) | `GSM8585331` tech rep | `127` (`0.07669`) | **`20` (`0.95238`)** | `35` exclusive 2-col (`20/21` `>=20`-read) | Verified tech rep; collapse into `P79`. |
 | `MI3T` vs `MI3` (`ND59-3`) | `GSM8585319` tech rep | `11` (`0.01423`) | **`3` (`1.00000`)** | Retained in `MuInactive` background exclusion | Verified inactive tech rep. |
@@ -51,125 +55,163 @@
 
 ---
 
-## 2. Lineage Primary (`one_event_per_lineage`) vs Registered Singleton (`1p/1t`) & Recurrence Censoring
+## 2. Endpoint Ladder, Steer 155 Audit (`bound_B` Hotspot Loss, Non-Family Sharing & Weighting)
 
-Every active concordant plant-level event (`L_b > 0 & R_b > 0` within at least one biological sample of that plant) is collapsed to **1 event per plant per coordinate**. When a coordinate is detected in `>= 2` tissues of the same plant (`n_tissues_in_plant_any >= 2`), it is tracked explicitly as **`multi_tissue_shared`** and is **never** arbitrarily assigned to a single tissue. To bound cross-plant recurrence against segregating parental germline copies in sibling `ND58` plants, we report a nested 4-tier ladder:
+Every active concordant plant-level event (`L_b > 0 & R_b > 0` within at least one biological sample of that plant) is collapsed to **1 event per plant per coordinate** (`multi_tissue_shared` within a plant is tracked explicitly with `bio_idx = -1` and never arbitrarily assigned to a single tissue). Because the Steer 155 audit below proves that events excluded from `bound_B` mix strong insertion hotspots with potential shared/pre-existing copies rather than purely family-inherited lines, the excluded `bound_C - bound_B` stratum is labeled **`"possible inherited or recurrent"`**:
 
 - **Registered Stage-1 Screen (`singleton_1p1t`):** `n_plants_any == 1` and `n_tissues_any == 1`, same-bio concordant both borders.
-- **Bound A (`bound_A_1p_collapsed`):** `n_plants_any == 1`, collapsing within-plant multi-tissue detections (`934`) to 1 plant event (`tissue_specific` vs `multi_tissue_shared` tracked separately).
-- **Bound B (`bound_B_primary`, Ledger Primary `one_event_per_lineage`):** Excludes likely inherited parental germline coordinates (`n_plants_any >= 2` AND `[any_plant_multitissue_any OR n_plants_with_ge50_reads >= 2]`), retaining `1` concordant event per plant at identifiable independent cross-plant recurrences. *(Also shown: `bound_B_strict`, additionally excluding `n_plants_any >= 6`, any multi-tissue site, or `>= 2` plants with `>= 20` reads.)*
-- **Bound C (`bound_C_all_concordant_plant`):** Upper bound retaining `1` concordant event per plant across all non-`MI` coordinates regardless of cross-plant sharing.
+- **Bound A (`bound_A_1p_collapsed`):** `n_plants_any == 1`, collapsing within-plant multi-tissue detections (`934`) to 1 plant event.
+- **Bound B Primary (`bound_B_primary`, primary tissue-specific endpoint `bound_B_primary_ts`):** Excludes `"possible inherited or recurrent"` coordinates (`n_plants_any >= 2` AND `[any_plant_multitissue_any OR n_plants_with_ge50_reads >= 2]`), retaining `1` concordant event per plant at remaining loci.
+- **Bound B Strict (`bound_B_strict`):** Additionally excludes `n_plants_any >= 6`, any multi-tissue site, or `>= 2` plants with `>= 20` reads.
+- **Bound C (`bound_C_all_concordant_plant` / `bound_C_all_ts`):** Upper bound retaining `1` concordant event per plant across all non-`MI` coordinates regardless of cross-plant sharing.
 
-### 2.1 Exact Event Counts & Sensitivity Exclusions (`DEV` = `chr1, chr4, chr7, chr10`)
+### 2.1 Exact Event Counts & Sensitivity Exclusions (`DEV` = `chr1, chr4, chr7, chr10`, raw concordant)
 
 | Endpoint / Regime | Total concordant plant events | `tissue_specific` (enters `bio x tile`) | `multi_tissue_shared` (plant-level only) | Excl. `E61/E74` (`MuKiller`) | Excl. disputed (`L75T`-dep + `P99`) | Excl. BOTH `MuKiller` & disputed | Parent libs only (no `T`-rep merge) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | **Registered Singleton (`1p/1t`)** | `83,614` | `83,614` | `0` | `77,510` | `78,563` | `72,459` | `78,958` |
 | **Bound A (`1p` lineage-collapsed)** | `84,548` | `83,614` | `934` | — | — | — | — |
-| **Bound B Strict (tight non-parental)** | `152,470` | `152,470` | `0` | — | — | — | — |
-| **Bound B Primary (`one_event_per_lineage`)** | **`169,553`** | **`168,619`** | **`934`** | **`157,261`** | **`158,669`** | **`146,377`** | **`159,387`** |
+| **Bound B Strict** | `152,470` | `152,470` | `0` | — | — | — | — |
+| **Bound B Primary (`bound_B_primary`)** | **`169,553`** | **`168,619`** | **`934`** | **`157,261`** | **`158,669`** | **`146,377`** | **`159,387`** |
 | **Bound C Upper (all concordant plants)** | `244,143` | `212,609` | `31,534` | `225,018` | — | `208,971` | — |
 
-- **Singleton `1p/1t` component counts:** `E61` (`MuKiller`) = `3,933`; `E74` (`MuKiller`) = `2,171` (total `MuKiller` = `6,104`); `P99` = `2,024`; `L75T`-dependent = `3,027` (total disputed = `5,051`). Under the literal GEO-title plant reassignment stress test (`L75T -> ND58-76`, `P99 -> ND58-85`), `singleton_1p1t` shifts from `83,614` to `79,961` (`-4.37%`) and `bound_C` shifts from `244,143` to `243,262` (`-0.36%`).
-- **Exact loss of multi-tissue and cross-plant recurrent events under `1p/1t`:** Relative to `bound_B_primary` (`169,553`), `singleton_1p1t` (`83,614`) discards **`85,939` (`50.69%`)** concordant non-parental events (`934` within-plant `multi_tissue_shared` + `85,005` cross-plant recurrent / partially-detected hotspot events).
+### 2.2 Steer 155: All-Concordant (`bound_C`) Tile Burden Retention Curve (`bound_B` vs `singleton_1p1t`)
 
-### 2.2 Empirical Recurrence & Hotspot Censoring vs Theoretical Singleton Suppression `p_s prod_{r!=s}(1 - p_r)`
+Evaluating retention against **all concordant plant events (`bound_C`)** in each `500-bp` tile shows that `bound_B_primary` also loses events steeply in high-burden hotspot tiles (though far less severely than `singleton_1p1t`):
 
-Across all `890,236` active non-`MI` canonical `9-bp` coordinates on `DEV`, `675,869` appear in `1` plant, `110,932` in `2`, `41,895` in `3`, `20,954` in `4`, `12,073` in `5`, and `28,513` in `6–17` plants (`560` in all `17` plants). By concordant plant count: `145,001` coordinates have `1` concordant plant (of which `61,387` are discarded by `1p/1t` due to single-border or multi-tissue hits in other samples!), `16,736` have `2`, `5,379` have `3`, `2,639` have `4`, and `5,147` have `5–17` concordant plants.
+| All-concordant `500-bp` tile burden (`bound_C`) | Raw tiles | Raw `bound_C` events | Raw `bound_B_primary` kept (`%`) | Raw `bound_B_strict` kept (`%`) | Raw `singleton_1p1t` kept (`%`) | `E4_gw` `bound_B_primary` kept (`%`) | `E4_gw` `singleton_1p1t` kept (`%`) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `1` event | `22,031` | `22,031` | `21,825` (**`99.06%`**) | `21,682` (`98.42%`) | `18,584` (**`84.35%`**) | `19,539 / 19,742` (`98.97%`) | `16,339 / 19,742` (`82.76%`) |
+| `2–5` events | `15,679` | `46,550` | `43,630` (**`93.73%`**) | `41,989` (`90.20%`) | `26,612` (**`57.17%`**) | `41,207 / 44,146` (`93.34%`) | `24,733 / 44,146` (`56.03%`) |
+| `6–10` events | `4,969` | `37,819` | `30,615` (**`80.95%`**) | `27,662` (`73.14%`) | `13,785` (**`36.45%`**) | `28,070 / 35,209` (`79.72%`) | `12,444 / 35,209` (`35.34%`) |
+| `11–25` events | `4,487` | `72,451` | `45,794` (**`63.21%`**) | `39,016` (`53.85%`) | `16,627` (**`22.95%`**) | `40,307 / 65,230` (`61.79%`) | `14,284 / 65,230` (`21.90%`) |
+| `26–50` events | `1,448` | `49,133` | `22,331` (**`45.45%`**) | `18,051` (`36.74%`) | `6,667` (**`13.57%`**) | `18,313 / 41,659` (`43.96%`) | `5,445 / 41,659` (`13.07%`) |
+| `51+` events | `239` | `16,159` | `5,358` (**`33.16%`**) | `4,070` (`25.19%`) | `1,339` (**`8.29%`**) | `3,910 / 12,013` (`32.55%`) | `964 / 12,013` (`8.02%`) |
+| **Total** | **`48,853`** | **`244,143`** | **`169,553` (`69.45%`)** | **`152,470` (`62.45%`)** | **`83,614` (`34.25%`)** | **`151,346 / 217,999` (`69.43%`)** | **`74,209 / 217,999` (`34.04%`)** |
 
-| `500-bp` Tile Burden Bin (`bound_B_primary` events) | Occupied `500-bp` tiles | `bound_B` non-parental events | Surviving `singleton_1p1t` events | **Empirical `1p/1t` retention** | Events censored by `1p/1t` |
+*(Fine `2` vs `3–5` raw split in JSON: `2` events = `96.94%` `bound_B` / `67.70%` `singleton`; `3–5` events = `92.33%` `bound_B` / `52.58%` `singleton`.)*
+
+### 2.3 Steer 155: Read-Depth Breakdown & Cross-Family vs Within-Family Sharing of Excluded (`"possible inherited or recurrent"`) Events
+
+1. **Read-depth clause breakdown of excluded `bound_C - bound_B` events (`74,590` raw events / `23,639` coords; `66,653` `E4_gw` events / `21,128` coords):**
+   - **Multi-tissue trigger only, max tissue depth `< 20` reads:** **`52,494` (`70.38%`)** raw events (`19,639` coords) | **`46,892` (`70.35%`)** `E4_gw` events (`17,554` coords).
+   - **Multi-tissue trigger only, max tissue depth `>= 20` reads:** **`20,803` (`27.89%`)** raw events (`3,862` coords) | **`18,621` (`27.94%`)** `E4_gw` events (`3,452` coords).
+   - **`n50 >= 2` (`>= 2` plants with `>= 50` reads):** **`1,293` (`1.73%`)** raw events (`138` coords) | **`1,140` (`1.71%`)** `E4_gw` events (`122` coords).
+   - **Per-stratum read-depth profile (`left_reads + right_reads` `p10/p50/p90` and `min(L,R) == 1` fraction, `E4_gw`):** `singleton_1p1t` (`74,209`): `2/4/13`, `min==1` `63.78%`; `bound_B (2–5 plants)` (`61,935`): `2/3/13`, `64.95%`; `bound_B (>=6 plants)` (`14,385`): `2/4/12`, `65.39%`; `excluded (possible inherited or recurrent)` (`66,653`): `2/4/16`, `54.62%`.
+2. **Cross-family vs within-family exact-coordinate sharing (`15` `ND58` plants, `2` `ND67` plants: `105` `ND58xND58`, `30` `ND58xND67`, `1` `ND67xND67` plant pairs):**
+
+| Stratum & Eligibility Scope | Total shared plant-coord pairs | `ND58 x ND58` rate (per `10^6` `n_i n_j`) | `ND58 x ND67` rate (per `10^6` `n_i n_j`) | `ND67 x ND67` rate (per `10^6` `n_i n_j`) | Cross/Within `ND58` ratio |
 |---|---:|---:|---:|---:|---:|
-| `1` event | `22,414` | `22,414` | `18,932` | **`84.47%`** | `3,482` |
-| `2` events | `7,424` | `14,848` | `10,195` | **`68.66%`** | `4,653` |
-| `3–5` events | `9,519` | `35,898` | `19,499` | **`54.32%`** | `16,399` |
-| `6–10` events | `5,632` | `42,767` | `17,858` | **`41.76%`** | `24,909` |
-| `11–25` events | `3,337` | `48,772` | `15,896` | **`32.59%`** | `32,876` |
-| `26–50` events | `161` | `4,798` | `1,215` | **`25.32%`** | `3,583` |
-| `51+` events | `1` | `56` | `19` | **`33.93%`** | `37` |
-| **Total** | **`48,488`** | **`169,553`** | **`83,614`** | **`49.31%`** | **`85,939`** |
+| `bound_B_primary` (raw) | `23,784` | `1.801` (`17,492`) | `1.676` (`6,058`) | `1.694` (`234`) | `0.9306` |
+| `excluded (possible inherited or recurrent)` (raw) | `174,778` | **`68.019`** (`132,452`) | **`64.634`** (`40,900`) | `64.752` (`1,426`) | **`0.9502`** |
+| `bound_B_primary` (`E4_gw`) | `21,353` | `2.032` (`15,728`) | `1.883` (`5,423`) | `1.836` (`202`) | `0.9267` |
+| `excluded (possible inherited or recurrent)` (`E4_gw`) | `155,951` | **`76.045`** (`118,240`) | **`72.094`** (`36,438`) | `72.311` (`1,273`) | **`0.9480`** |
 
-Theoretical singleton suppression `P(singleton) = sum_s p_s prod_{r != s}(1 - p_r)` across expected total detections `lambda = sum_s p_s` (using equal `H = 43` bio samples, equal `H = 17` plants, and empirical `GSE279993` unequal sample-depth weights `p_s = 1 - exp(-lambda * w_s)` across the `43` biological samples, where per-sample `singleton_retention_frac` spans `0.3301` in `L78` [`0.3392` in `L83`] to `0.5944` in `P75` [`0.5806` in lowest-depth `P79`]):
+Because `ND58 x ND67` sharing (`64.63` raw / `72.09` `E4_gw`) is virtually identical to within-family `ND58 x ND58` sharing (`68.02` raw / `76.05` `E4_gw`), the excluded events cannot be interpreted as purely inherited family-specific lines; they mix extreme insertion hotspots and/or pre-split copies, hence the binding label **`"possible inherited or recurrent"`**.
 
-| Expected total detections `lambda` | Equal `H = 43` bio (`P(sing)` / `ret|det`) | Equal `H = 17` plants (`P(sing)` / `ret|det`) | Empirical depth-weighted `43` bio (`P(sing)` / `ret|det`) |
-|---:|---:|---:|---:|
-| `0.10` | `0.0907` / `95.19%` | `0.0910` / `95.35%` | `0.0907` / `95.26%` |
-| `0.50` | `0.3059` / `77.40%` | `0.3101` / `77.92%` | `0.3062` / `77.81%` |
-| `1.00` *(peak)* | **`0.3722`** / `58.48%` | **`0.3791`** / `58.94%` | **`0.3750`** / `59.32%` |
-| `2.00` | `0.2706` / `31.06%` | `0.2700` / `30.65%` | `0.2813` / `32.53%` |
-| `4.00` | `0.0662` / `6.73%` | `0.0547` / `5.53%` | `0.0792` / `8.06%` |
-| `6.00` | `0.0109` / `1.09%` | `0.0057` / `0.57%` | `0.0167` / `1.68%` |
-| `10.00` | `0.0001` / `0.01%` | `0.0000` / `0.00%` | `0.0006` / `0.06%` |
+### 2.4 Steer 155: Same-Coordinate Recurrence, Variance Multiplier `sum(c^2)/sum(c)` & Frozen Weighting Contract
+
+| Endpoint (`E4_gw`-eligible) | Events `N` | Unique coords `U` | Mean `N / U` | Events at shared coords (`%`) | **Variance multiplier `sum(c^2)/sum(c)`** | Effective unique-coord Kish | Max plants at 1 coord |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`bound_B_primary_ts`** *(Primary)* | **`150,529`** | **`134,066`** | **`1.1228`** | **`29,344` (`19.49%`)** | **`1.28371`** | `117,261.26` | `8` |
+| `bound_B_primary_all` | `151,346` | `134,883` | `1.1221` | `29,344` (`19.39%`) | `1.28217` | `118,038.52` | `8` |
+| `bound_B_strict` | `136,074` | `126,632` | `1.0746` | `17,998` (`13.23%`) | `1.15274` | `118,043.92` | `5` |
+| `bound_C_ts` | `189,901` | `151,657` | `1.2522` | `61,282` (`32.27%`) | `1.68211` | `112,894.30` | `10` |
+| `bound_C_all` | `217,999` | `156,011` | `1.3973` | `88,833` (`40.75%`) | `2.62665` | `82,995.08` | `17` |
+| `singleton_1p1t` | `74,209` | `74,209` | `1.0000` | `0` (`0.00%`) | `1.00000` | `74,209.00` | `1` |
+
+*(Raw concordant & old `E4_dev_only` exact tables are also logged in `results/tol_exp_a_blind_opportunity.json` under `steer155_bound_B_audit.same_coordinate_recurrence`.)*
+
+- **Frozen weighting & sensitivity contract:** Primary Order-4 endpoint is **`bound_B_primary_ts`** with **equal plant-event weight (`w = 1.0`)** under **`100-kb` genomic block clustering** (capturing exact-coordinate and spatial dependence). Four sensitivities are mandatory and co-reported on the identical `E4_gw` candidate set: **(1) `1/m_coord` unique-coordinate weighting** (`w = 1 / m_coord` so every unique coordinate sums to `1.0`), **(2) `singleton_1p1t`**, **(3) `bound_B_strict`**, and **(4) `bound_C_all_ts`**.
 
 ---
 
-## 3. Extended `~15-bp` Target Motif Footprint (`[-15, +15]` around `center = start + 4`, NO `10.3-bp` Flank Transform)
+## 3. Extended Target Motif Footprint (`[-15, +15]` on `E4_gw`, NO `10.3-bp` Flank Transform) & Steer 159 Disclosure
 
-Anchor convention: 0-based half-open `9-bp` W22 TSD `[coord2 - 1, coord1)`, exact integer midpoint `center = start + 4 = (coord2 - 1) + 4`. Local base composition (`A, C, G, T`), information content (`IC`, bits), KL divergence vs local `500-bp` tile ACGT background (`tile_bg = [0.22653, 0.27317, 0.27356, 0.22674]`, vs `DEV` genome `[0.26650, 0.23337, 0.23341, 0.26672]`), and reverse-complement palindrome RMSE were computed across `[-15, +15]` on `75,742` `E4`-eligible `singleton_1p1t` events and `137,521` `E4`-eligible `bound_B` unique non-parental coordinates:
+Anchor convention: 0-based half-open `9-bp` W22 TSD `[coord2 - 1, coord1)`, exact integer midpoint `center = start + 4 = (coord2 - 1) + 4`. Local base composition (`A, C, G, T`), information content (`IC`, bits), KL divergence vs local `500-bp` tile ACGT background (`tile_bg = [0.22677, 0.27294, 0.27330, 0.22699]`, vs `DEV` genome `[0.26650, 0.23337, 0.23341, 0.26672]`), and reverse-complement palindrome RMSE were profiled across `[-15, +15]` on `74,209` `E4_gw`-eligible `singleton_1p1t` events and `134,883` `E4_gw`-eligible `bound_B` unique coordinates:
 
-| Mask (`[-r, +r]`) | Protected span | Steps dropped / retained (`146`-step axis) | `singleton_1p1t` (`n=75,742`) `KL_tile` inside / outside (`to ±15`) | `singleton_1p1t` max single-pos `KL_tile` outside | `bound_B` unique coords (`n=137,521`) `IC` inside / `KL_tile` inside | `bound_B` max single-pos `KL_tile` outside (`to ±15`) |
+| Mask (`[-r, +r]`) | Protected span | Steps dropped / retained (`146`-step axis) | `singleton_1p1t` (`n=74,209`) `KL_tile` inside / outside (`to ±15`) | `singleton_1p1t` max single-pos `KL_tile` outside | `bound_B` unique coords (`n=134,883`) `IC` inside / `KL_tile` inside | `bound_B` max single-pos `KL_tile` outside (`to ±15`) |
 |---|---:|---:|---:|---:|---:|---:|
-| `±4` (`9-bp` TSD only) | `9 bp` | `10 / 136` | `0.35005` / **`0.79662`** | **`0.20554`** (`-6`) | `0.73017` / `0.51279` | **`0.30294`** |
-| `±6` (Stage 1 screen) | `13 bp` | `14 / 132` | `0.84256` / **`0.30412`** | **`0.12388`** (`-7`) | `1.53872` / `1.23806` | **`0.16999`** |
-| **`±7` (`15-bp` core)** | **`15 bp`** | **`16 / 130`** | **`1.08953` / `0.05715`** | **`0.00804`** (`+8`) | **`1.89788` / `1.57410`** | **`0.01098`** |
-| **`±8` (`17-bp` sens.)** | **`17 bp`** | **`18 / 128`** | **`1.10475` / `0.04192`** | **`0.00767`** (`+9`) | **`1.93269` / `1.59053`** | **`0.01098`** |
-| **`±10` (`21-bp` sens.)** | **`21 bp`** | **`22 / 124`** | **`1.13216` / `0.01452`** | **`0.00197`** (`+11`) | **`2.04355` / `1.63172`** | **`0.00371`** |
+| `±4` (`9-bp` TSD only) | `9 bp` | `10 / 136` | `0.35023` / **`0.79503`** | **`0.20486`** (`-6`) | `0.72796` / `0.51311` | **`0.30265`** (`-6`) |
+| `±6` (Stage 1 screen) | `13 bp` | `14 / 132` | `0.84204` / **`0.30322`** | **`0.12352`** (`-7`) | `1.53451` / `1.23728` | **`0.16917`** (`+7`) |
+| `±7` (`15-bp` sens.) | `15 bp` | `16 / 130` | `1.08790` / `0.05736` | `0.00806` (`+8`) | `1.89225` / `1.57228` | **`0.01108`** (`+10`) |
+| `±8` (`17-bp` sens.) | `17 bp` | `18 / 128` | `1.10311` / `0.04215` | `0.00764` (`+9`) | `1.92670` / `1.58872` | **`0.01108`** (`+10`) |
+| **`±10` (`21-bp` PRIMARY — O.J.R. auth.)** | **`21 bp`** | **`22 / 124`** | **`1.13060` / `0.01466`** | **`0.00200`** (`+11`) | **`2.03708` / `1.63002`** | **`0.00380`** (`-11`) |
+| **`±15` (`31-bp` zero-inspected check)** | **`31 bp`** | **`32 / 114`** | **`1.14526` / `0.00000`** | `0.00000` | **`2.20591` / `1.65987`** | `0.00000` |
 
-- **Exact motif boundary profile (`singleton_1p1t_E4_eligible`, symmetric palindrome `RMSE = 0.00218` inside `±7`):**
-  - **Outside core (`±11..±15`):** flat local background (`KL_tile = 0.00087–0.00197 bits`, `max_dev = 0.0092–0.0211`).
-  - **Minor palindromic shoulder (`±8, ±9, ±10`):** weak but symmetric enrichment (`KL_tile = 0.00578–0.00804 bits`, `max_dev = 0.0319–0.0387`, `pal_rmse = 0.00193–0.00368`).
-  - **Core `15-bp` palindrome peaks (`±7` & `±6`):** `-7` (`C = 42.85%`, `G = 12.82%`, `KL_tile = 0.12388`), `-6` (`C = 52.44%`, `KL_tile = 0.20554`), `-5` (`T = 32.90%`, `KL_tile = 0.04169`), mirrored at `+5` (`A = 33.27%`, `KL_tile = 0.04467`), `+6` (`G = 52.14%`, `KL_tile = 0.20061`), `+7` (`G = 42.79%`, `C = 12.80%`, `KL_tile = 0.12309`).
-  - **Consequence:** Stage 1's `±6` mask leaked `0.24697 bits` (`21.5%` of total `[-15, +15]` `KL_tile`) from `±7` directly into the unmasked flanks. Every Wave-2 predictor must drop all dinucleotide steps touching `[-7, +7]` (`16` steps dropped -> **`130` interior steps** on the `146`-step axis) as the minimum primary mask, and check **`±8` (`128` steps)** and **`±10` (`124` steps)** on identical candidates to rule out the `±8..±10` shoulder.
-- **Accurate wording for Stage 1's `±2 bp` coordinate shift check:** Stage 1 (`stage1_exp_a_maize_mu_feasibility.py:386-404`) evaluated palindrome RMSE across shifts `{-2, -1, 0, +1, +2}` around `[coord2 - 1, coord1)`. At `shift = 0`, zero flanking bases outside the `9-bp` TSD were read; however, the `±1` and `±2` shifts read up to `2` immediately adjacent bases (`-6, -5` and `+5, +6`) solely for local base-composition palindrome RMSE, without computing any event-linked flanking `10.3 bp` or nucleosome-band harmonic.
+- **Steer 159 explicit blindness & inspection disclosure:** Zero `10.3 bp` or flanking harmonic outcomes were computed (`real_10_3bp_phase_outcomes_computed = false`). However, `per_offset_pm15` (`[-15, +15]` local base composition) was inspected on `DEV` observed events to establish the target motif boundary (`±6/±7` core peaks + `±8..±10` symmetric shoulder of `0.00791–0.01108 bits` in `bound_B`). Under the **O.J.R.-authorized primary mask `±10`** (`124/146` retained steps), the entire `±8..±10` shoulder is masked out and `10` retained steps (`±11..±15`, flat background `KL_tile <= 0.00380 bits`) lie inside the inspected `±15` region; **`±15`** (`114/146` retained steps) is the zero-inspected outer boundary sensitivity check.
+- **Stage 1 `±2 bp` shift check wording:** Stage 1 (`stage1_exp_a_maize_mu_feasibility.py:386-404`) evaluated palindrome RMSE across shifts `{-2, -1, 0, +1, +2}` around `[coord2 - 1, coord1)`. At `shift = 0`, zero flanking bases outside the `9-bp` TSD were read; the `±1` and `±2` shifts read up to `2` immediately adjacent bases (`-6, -5` and `+5, +6`) solely for local base-composition palindrome RMSE, without computing any event-linked flanking `10.3 bp` or nucleosome-band harmonic.
 
 ---
 
-## 4. Common-Contract `plant x tissue x non-overlapping 500-bp tile` Opportunity Table
+## 4. Exact Genome-Wide `E4_gw` Common-Contract Opportunity Table (Steer 158)
 
-### 4.1 Symmetric Insertion-Blind Eligibility Cascade (`E0 -> E4`)
+### 4.1 Exact Genome-Wide Canonical `31-mer` Uniqueness Index & Independent Brute-Force Verification
 
-Every candidate base `c` on `DEV` (`chr1, chr4, chr7, chr10`; `896,068,345 bp`, `1,792,138` non-overlapping `500-bp` tiles) and every observed event center `c_obs` is filtered through the **exact same** insertion-blind rules:
+Under O.J.R.'s explicit `2026-12-28 16:39 UTC` **FASTA sequence-only** authorization, all `191` contigs of `Zm-W22-REFERENCE-NRGENE-2.0` (`2,133,880,228 bp`: `4` `DEV` chroms `896,068,345 bp` + `187` non-`DEV` contigs `1,237,811,883 bp` [`6` sealed chroms + `181` unplaced scaffolds]) were scanned purely for canonical `31-mer` multiplicity (`0` held-out event rows read; `0` non-`DEV` candidate features or outcomes computed):
 
-- **`E0`:** In-bounds `147-bp` window (`[c - 73, c + 74)` within chrom).
-- **`E1`:** Clean `147-bp` `ACGT` (`0` `N` bases in `[c - 73, c + 74)`).
-- **`E2` (Primary both-junction recoverability proxy):** Using an exact `DEV`-wide canonical `31-mer` uniqueness index (`878,728,145` valid occurrences, `323,994,609` unique [`36.87%`], `61,958,118` distinct duplicated `31-mers` across all 4 `DEV` chromosomes, both strands), require `>= 1` exact unique `DEV` `31-mer` in the left `50-bp` junction flank `[c - 54, c - 4)` **AND** `>= 1` in the right `50-bp` junction flank `[c + 5, c + 55)`. *(Strict sensitivity `E2_imm31`: exact immediate `[c - 35, c - 4)` AND `[c + 5, c + 36)` `31-mers` both uniquely present once on `DEV`.)*
-- **`E3` (Repeat/softmask cap):** `<= 29 / 147` (`<= 20%`) W22 WindowMasker/RepeatMasker softmasked bases in `[c - 73, c + 74)`.
-- **`E4` (Flank complexity):** No homopolymer run `>= 10 bp` in either `50-bp` junction flank AND `>= 10` distinct `3-mers` in each immediate `31-bp` junction flank.
+- **`DEV` (`chr1,4,7,10`) valid canonical `31-mer` occurrences:** `878,728,145`
+- **Old `DEV`-only unique `31-mers`:** `323,994,609` (`36.8709%`; `61,958,118` distinct `DEV`-duplicated `31-mers`, `495.66 MB`)
+- **Exact cross-split duplicated `31-mers` removed (`count_DEV == 1` & `count_nonDEV >= 1`):** **`37,093,687`** (**`11.4489%`** of `DEV`-unique `31-mers`; `296.75 MB`)
+- **New exact genome-wide unique `31-mers` on `DEV`:** **`286,900,922`** (**`32.6496%`**; combined duplicate index `792.41 MB`, peak RSS `1.8364 GB`)
+- **Independent whole-genome brute-force verification (`Pass E`, `seed = 20261228`):** `1,000` random clean `DEV` positions (`250` per chrom; `39,826` distinct flank `31-mers`) re-encoded via an independent 31-step shift loop and counted across all `191` contigs of `W22_FNA` (`183` passed `E4_dev`, `172` passed `E4_gw`, `11` cross-split removed) -> **`0 / 1,000` mismatches** against `dev_eligibility_{c}.npz` on BOTH `E4_gw` and `E4_imm31_gw`!
 
-| Eligibility Step | ALL `DEV` candidate bases (`%` of `896.1 Mb`) | `singleton_1p1t` observed (`%` of `83,614`) | `singleton_1p1t_clean` (`%` of `72,459`) | `bound_B` tissue-specific (`%` of `168,619`) | `bound_B_clean` tissue-specific (`%` of `145,601`) | `bound_C` tissue-specific (`%` of `212,609`) |
+### 4.2 Symmetric Insertion-Blind Eligibility Cascade (`E0 -> E4_gw`) vs Old `DEV`-Only (`E4_dev`)
+
+| Eligibility Step | ALL `DEV` candidate bases (`%` of `896.1 Mb`) | `singleton_1p1t` (`%` of `83,614`) | `singleton_1p1t_clean` (`%` of `72,459`) | `bound_B_primary_ts` (`%` of `168,619`) | `bound_B_primary_ts_clean` (`%` of `145,601`) | `bound_C_ts` (`%` of `212,609`) |
 |---|---:|---:|---:|---:|---:|---:|
 | Raw / `E0` (`147-bp` in-bounds) | `896,067,761` (`100.00%`) | `83,614` (`100.00%`) | `72,459` (`100.00%`) | `168,619` (`100.00%`) | `145,601` (`100.00%`) | `212,609` (`100.00%`) |
 | `E1` (`0` `N` in `147 bp`) | `875,467,153` (`97.70%`) | `83,532` (`99.90%`) | `72,386` (`99.90%`) | `168,451` (`99.90%`) | `145,451` (`99.90%`) | `212,415` (`99.91%`) |
-| `E2` (both `50-bp` flanks `DEV-31mer` unique) | `303,555,462` (`33.88%`) | `80,456` (`96.22%`) | `69,716` (`96.21%`) | `163,468` (`96.95%`) | `141,128` (`96.93%`) | `206,692` (`97.22%`) |
-| `E3` (`+ softmask_147 <= 20%`) | `170,592,865` (`19.04%`) | `76,474` (`91.46%`) | `66,254` (`91.44%`) | `155,049` (`91.95%`) | `133,855` (`91.93%`) | `195,368` (`91.89%`) |
-| **`E4` (`+ flank complexity`, Primary)** | **`169,775,553` (`18.95%`)** | **`75,742` (`90.59%`)** | **`65,628` (`90.57%`)** | **`153,424` (`90.99%`)** | **`132,452` (`90.97%`)** | **`193,267` (`90.90%`)** |
-| *Sens:* `E2_imm31` (immediate `31-bp` unique) | `217,933,802` (`24.32%`) | `78,065` (`93.36%`) | `67,671` (`93.39%`) | `159,013` (`94.30%`) | `137,299` (`94.30%`) | `201,306` (`94.68%`) |
-| *Sens:* `E4_imm31` (`E2_imm31 + E3 + E4`) | `150,490,689` (`16.79%`) | `73,736` (`88.19%`) | `63,903` (`88.19%`) | `149,609` (`88.73%`) | `129,159` (`88.71%`) | `188,673` (`88.74%`) |
+| `E2_gw` (both `50-bp` flanks GW-`31mer` unique) | `265,837,763` (`29.67%`) | `78,785` (`94.22%`) | `68,283` (`94.24%`) | `160,364` (`95.10%`) | `138,456` (`95.09%`) | `203,082` (`95.52%`) |
+| `E3_gw` (`+ softmask_147 <= 20%`) | `158,719,049` (`17.71%`) | `74,934` (`89.62%`) | `64,925` (`89.60%`) | `152,141` (`90.23%`) | `131,346` (`90.21%`) | `191,976` (`90.30%`) |
+| **`E4_gw` (`+ flank complexity`, PRIMARY)** | **`157,919,122` (`17.62%`)** | **`74,209` (`88.75%`)** | **`64,305` (`88.75%`)** | **`150,529` (`89.27%`)** | **`129,955` (`89.25%`)** | **`189,901` (`89.32%`)** |
+| *Old comparison:* `E4_dev_only` | `169,775,553` (`18.95%`) | `75,742` (`90.59%`) | `65,628` (`90.57%`) | `153,424` (`90.99%`) | `132,452` (`90.97%`) | `193,267` (`90.90%`) |
+| **Cross-split delta (`E4_gw - E4_dev`)** | **`-11,856,431` (`-6.98%`)** | **`-1,533` (`-2.02%`)** | **`-1,323` (`-2.02%`)** | **`-2,895` (`-1.89%`)** | **`-2,497` (`-1.89%`)** | **`-3,366` (`-1.74%`)** |
+| *Sens:* `E2_imm31_gw` (immediate `31-bp` GW unique) | `188,258,743` (`21.01%`) | `74,656` (`89.29%`) | `64,749` (`89.36%`) | `152,680` (`90.55%`) | `131,841` (`90.55%`) | `193,836` (`91.17%`) |
+| *Sens:* `E4_imm31_gw` (`E2_imm31_gw + E3 + E4`) | `136,192,799` (`15.20%`) | `70,509` (`84.33%`) | `61,135` (`84.37%`) | `143,595` (`85.16%`) | `123,974` (`85.15%`) | `181,621` (`85.42%`) |
 
-### 4.2 Risk-Set Accounting (`bio_sample x 500-bp tile`), Discordant Tiles & Retained Zero-Event Tiles
+*(All-event totals incl. `multi_tissue_shared`: `bound_B_primary_all` `154,255 -> 151,346` [`-1.89%`]; `bound_B_strict_all` `138,716 -> 136,074` [`-1.90%`]; `bound_C_all` `221,679 -> 217,999` [`-1.66%`]. Per-chrom `E4_dev -> E4_gw`: `chr1` `60,780,383 -> 56,705,229` [`-6.70%`, `194,282` tiles `m>=2`]; `chr4` `46,723,324 -> 43,354,814` [`-7.21%`, `159,108`]; `chr7` `34,005,101 -> 31,627,001` [`-6.99%`, `113,099`]; `chr10` `28,266,745 -> 26,232,078` [`-7.20%`, `94,016`].)*
 
-Across `DEV`, `575,207 / 1,792,138` (`32.10%`) non-overlapping `500-bp` tiles have `m_E4 >= 2` eligible candidates (`1,105` have `m_E4 = 1`; `1,215,826` have `m_E4 = 0`, predominantly retrotransposon space). Per chromosome: `chr1` (`199,275` tiles `m_E4 >= 2`), `chr4` (`163,299`), `chr7` (`116,210`), `chr10` (`96,423`).
+### 4.3 Risk-Set Accounting (`bio_sample x 500-bp tile`, `E4_gw`)
 
-| Regime (`bio_sample x 500-bp tile`) | Occupied sets (raw) | **Informative sets (`0 < k_E4 < m_E4`)** | Informative events (`k_E4`) | **Sets: `m_E4 >= 2` cands survive, ALL obs fail `E4`** | Events lost in all-obs-fail sets | Partial obs-fail sets (`0 < k_E4 < k_raw`) | Both cands & obs fail (`m_E4=0` / `m=1,k=0`) | Zero-event sets retained (`m_E4 >= 2`) | `m_E4` median (`p10–p90`) / `k_E4 = 1` vs `>= 2` sets |
+Across `DEV`, **`560,505 / 1,792,138` (`31.28%`)** non-overlapping `500-bp` tiles have `m_E4_gw >= 2` eligible candidates (down from `575,207` under `E4_dev_only`; `1,299` have `m_E4_gw = 1`; `1,230,334` have `m_E4_gw = 0`).
+
+| Regime (`bio_sample x 500-bp tile`) | Occupied sets (raw) | **Informative sets (`0 < k_E4 < m_E4`)** | **Informative events (`k_E4`)** | Sets: `m_E4 >= 2` cands survive, ALL obs fail `E4_gw` | Events lost in all-obs-fail sets | Partial obs-fail sets | Both cands & obs fail (`m=0` / `m=1`) | Zero-event sets retained (`m_E4 >= 2`) | `m_E4` median (`p10–p90`) / `k=1` vs `>=2` sets |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| **`singleton_1p1t`** (`43` bio) | `80,029` | **`72,597`** | **`75,742`** | **`6,452`** | `6,584` | `300` | `977` / `3` | `24,654,852` | `500` (`351–500`) / `69,745` vs `2,852` |
-| `singleton_1p1t_clean` (`40` bio) | `69,494` | `63,033` | `65,628` | `5,627` | `5,740` | `249` | `831` / `3` | `22,939,620` | `500` (`351–500`) / `60,680` vs `2,353` |
-| **`bound_B_primary_ts`** (`43` bio) | `147,923` | **`135,458`** | **`153,424`** | **`11,436`** | `12,153` | `1,783` | `1,024` / `5` | `24,587,007` | `500` (`347–500`) / `120,519` vs `14,939` |
-| `bound_B_primary_ts_clean` (`40` bio) | `128,822` | `117,928` | `132,452` | `10,017` | `10,626` | `1,467` | `872` / `5` | `22,880,335` | `500` (`347–500`) / `105,702` vs `12,226` |
-| `bound_C_all_ts` (`43` bio) | `173,241` | `159,137` | `193,267` | `13,056` | `14,500` | `3,095` | `1,043` / `5` | `24,561,708` | `500` (`344–500`) / `133,763` vs `25,374` |
+| **`bound_B_primary_ts`** (`43` bio) | `147,923` | **`133,077`** | **`150,529`** | **`13,732`** | `14,580` | `2,118` | `1,104` / `10` | `23,954,906` | `498` (`331–500`) / `118,537` vs `14,540` |
+| `bound_B_primary_ts_clean` (`40` bio) | `128,822` | `115,868` | `129,955` | `12,004` | `12,716` | `1,756` | `941` / `9` | `22,292,328` | `498` (`331–500`) / `103,986` vs `11,882` |
+| **`singleton_1p1t`** (`43` bio) | `80,029` | **`71,173`** | **`74,209`** | **`7,824`** | `7,983` | `373` | `1,026` / `6` | `24,022,718` | `500` (`336–500`) / `68,419` vs `2,754` |
+| `singleton_1p1t_clean` (`40` bio) | `69,494` | `61,799` | `64,305` | `6,815` | `6,949` | `309` | `874` / `6` | `22,351,586` | `500` (`335–500`) / `59,526` vs `2,273` |
+| `bound_C_all_ts` (`43` bio) | `173,241` | `156,552` | `189,901` | `15,546` | `17,191` | `3,572` | `1,132` / `11` | `23,929,617` | `496` (`327–500`) / `131,718` vs `24,834` |
 
-- **Unique genomic `500-bp` tile discordance (direct comparison to Stage 1's `42,967` tiles):** Under `singleton_1p1t`, `42,967` raw occupied tiles split into **`39,336`** informative `E4` tiles, **`2,662`** discordant tiles where `m_E4 >= 2` unused candidates survive while **all** observed events fail `E4`, and `969` tiles where `m_E4 <= 1` (`2,548` informative tiles have partial observed-event loss; **`533,209`** zero-event tiles with `m_E4 >= 2` are retained for rate diagnostics). Under `bound_B_primary_ts`, `48,416` raw occupied tiles yield **`44,821`** informative `E4` tiles, **`2,603`** all-obs-fail discordant tiles, `4,135` partial-loss tiles, and **`527,783`** zero-event eligible tiles.
-- **Strict immediate-31mer (`E4_imm31`) sensitivity:** Retains `70,690` informative risk sets (`73,736` events; `97.35%` of `E4`) under `singleton_1p1t` and `132,223` informative risk sets (`149,609` events; `97.51%` of `E4`) under `bound_B_primary_ts`.
+- **Unique genomic `500-bp` tile discordance (`E4_gw`):** Under `bound_B_primary_ts`, `48,416` raw occupied tiles yield **`44,311`** informative `E4_gw` tiles, `3,067` all-obs-fail discordant tiles, `4,969` partial-loss tiles, and `513,127` zero-event eligible tiles. Under `singleton_1p1t`, `42,967` raw occupied tiles yield **`38,831`** informative `E4_gw` tiles, `3,127` all-obs-fail discordant tiles, `3,117` partial-loss tiles, and `518,547` zero-event eligible tiles.
 
 ---
 
-## 5. Untracked `DEV`-Only Opportunity Cache (`dev_opportunity_v2/`, Zero `10.3-bp` Phase Data)
+## 5. Steer 173 Blinded Border-Stratum Cache (`dev_border_strata.npz`, `E4_gw`)
 
-Stored at `/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/dev_opportunity_v2/` (`17.15 MB` total; reusable by Wave 2 without recomputing `DEV`-wide `31-mer` uniqueness):
+To enable Wave B (`exp_a_order4_pipeline.py`) to calibrate and run the **Steer 173 Border-Recovery Gate** (`left_only`, `right_only`, `concordant`) without re-reading raw CSVs or touching held-out splits, all `E4_gw`-eligible `DEV` active non-`MI` canonical `9-bp` plant-level detections are cached in `dev_border_strata.npz` (`1,219,603` rows total, **`real_10_3bp_phase_stored = false`**; `14,889` rare raw within-plant cross-tissue L/R detections excluded from pure strata):
 
-| Cache File | Bytes | SHA256 |
-|---|---:|---|
-| `dev_eligibility_chr10.npz` | `2,505,781` | `313bf440fd6b694783d840c65d410e9a2831a05e12352bc7fd6fe972b08a922d` |
-| `dev_eligibility_chr7.npz` | `2,979,799` | `4b74c6bff324169781c6d80249ca2a092fae2c8d5bbc133459f10047cd1a4518` |
-| `dev_eligibility_chr4.npz` | `4,318,944` | `27e345fb8c8e318ac6808dcddacdd87a06909ccea929c0dcc93143df4dde7379` |
-| `dev_eligibility_chr1.npz` | `4,981,470` | `1cc86aa57ded02f75fe08af1dd2f43f63c75ba05f4fdec4cb745e79e0d3d2ff4` |
-| `dev_events_common_contract.npz` | `2,359,523` | `56236c717672bc02ff427eae76cff5702f7bc6c0b16e000101235bb163babe9b` |
+| Border Stratum (`dev_border_strata.npz`) | Raw all plant events | **`E4_gw` all plant events** | **`E4_gw` `bound_B_primary_ts`** | `E4_gw` `bound_B_ts` unique coords | Informative tiles (`m_E4_gw >= 2`) | Informative `bio x tile` risk sets | Pure same-border `bound_B_ts` (no opp. border in any plant) | `E4_gw` `singleton_1p1t_any` | Read depth `p10/p50/p90` (`bound_B_ts`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`left_only`** (`stratum = 0`) | `578,485` | **`500,809`** | **`442,375`** | `369,104` | `77,422` | `332,389` | `300,985` | `250,419` | `1.0 / 1.0 / 2.0` |
+| **`right_only`** (`stratum = 1`) | `579,711` | **`500,795`** | **`442,786`** | `370,011` | `77,703` | `333,020` | `301,678` | `251,138` | `1.0 / 1.0 / 2.0` |
+| **`concordant`** (`stratum = 2`) | `244,143` | **`217,999`** | **`150,529`** | `134,066` | `44,311` | `133,077` | `150,529` | `74,209` | `2.0 / 4.0 / 13.0` |
+| **Total cached (`E4_gw`)** | `1,402,339` | **`1,219,603`** | **`1,035,690`** | — | — | — | `753,192` | `575,766` | — |
+
+Programmatic parity check verified: the `concordant` (`stratum = 2`) subset in `dev_border_strata.npz` matches `dev_events_common_contract.npz` (`E4_gw`) identically on all events (`217,999`), `bound_B_primary_ts` (`150,529`), and `singleton_1p1t` (`74,209`).
+
+---
+
+## 6. Untracked `DEV`-Only Opportunity Cache (`dev_opportunity_v2/`, Rebuilt Under Exact Genome-Wide `E4_gw`, Zero `10.3-bp` Phase Data)
+
+Stored at `/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/dev_opportunity_v2/` (`24.12 MB` total across 6 files):
+
+| Cache File | JSON Manifest Location | Bytes | SHA256 |
+|---|---|---:|---|
+| `dev_eligibility_chr10.npz` | `dev_opportunity_v2_cache.files` | `2,707,704` | `992e0d5feec3646141a1937e30c627130387fa9e1f978748d82a055a4c54b6a5` |
+| `dev_eligibility_chr7.npz` | `dev_opportunity_v2_cache.files` | `3,211,904` | `fc8ee188b9c8aba0aeccbd26fe9bfd9ca34b92c3efd2b16347b400d5a911d1d1` |
+| `dev_eligibility_chr4.npz` | `dev_opportunity_v2_cache.files` | `4,657,273` | `f2f8a370754e61768dbdced9911b6507d39a207247b38cdea0f9e9f6f04271f2` |
+| `dev_eligibility_chr1.npz` | `dev_opportunity_v2_cache.files` | `5,393,789` | `4d80362bed0d39775a169435f77268d2bbe35f85c306d769fa149853bffe8833` |
+| `dev_events_common_contract.npz` | `dev_opportunity_v2_cache.files` | `2,373,509` | `fe421c1f3c484e8407a6e234e62a5d7487e832f24cc7d170f58b1f48ac06c736` |
+| **`dev_border_strata.npz`** *(Steer 173)* | `dev_opportunity_v2_cache.border_strata_file` | `5,772,986` | `3ad7c3c33b7b454a2b832167391c428bb32b6b1598bdc843baad5133911db9a4` |

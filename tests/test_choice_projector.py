@@ -438,6 +438,20 @@ class TestCorduroyParityAndGrid(unittest.TestCase):
         band_7p5_13p5 = grid.freqs[(grid.freqs >= 1.0 / 13.5 - 1e-12) & (grid.freqs <= 1.0 / 7.5 + 1e-12)]
         self.assertLess(float(np.max(np.diff(band_7p5_13p5))), 0.001)
 
+        # Steer 151: on is_half=False half-integer steps (e.g. 9-bp Maize Mu), 2.0 bp is
+        # identically zero in even_1df (beta_cos), leaving 76 live 1-df off-band rivals,
+        # while oriented_2df (beta_sin) is non-zero at 2.0 bp.
+        nyq_idx = int(np.flatnonzero(np.abs(grid.freqs - 0.5) < 1e-12)[0])
+        seqs_mu = [_random_seq(147, seed=650 + i) for i in range(40)]
+        bp_mu = BatchProjector(grid.freqs, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP)
+        res_mu = bp_mu.project_windows(seqs_mu)
+        even_off = res_mu.even_1df()[:, grid.offband_rival_mask]
+        live_1df = np.std(even_off, axis=0) > 1e-12
+        self.assertEqual(int(np.sum(grid.offband_rival_mask)), 77)
+        self.assertEqual(int(np.sum(live_1df)), 76)
+        self.assertEqual(float(np.max(np.abs(res_mu.even_1df()[:, nyq_idx]))), 0.0)
+        self.assertGreater(float(np.std(res_mu.oriented_2df()[:, nyq_idx, 1])), 1e-3)
+
 
 class TestAmbiguousOffsetsBatchAndGuards(unittest.TestCase):
     def test_ambiguous_offsets_linearity_and_strand_symmetry(self) -> None:
@@ -454,15 +468,23 @@ class TestAmbiguousOffsetsBatchAndGuards(unittest.TestCase):
         )
         self.assertLess(float(np.max(np.abs(r_single.z - r_delta.z))), 1e-15)
 
-        # Multi-offset distribution matches exact manual linear expectation
+        # Multi-offset distribution matches exact manual linear expectation using the
+        # genomic union of protected bases across all active offsets (Steer 148):
+        # offsets [-2..+2] with [-7..+7] -> union genomic [center - 9, center + 9]
         dist = [(-2.0, 0.15), (-1.0, 0.25), (0.0, 0.30), (1.0, 0.20), (2.0, 0.10)]
         r_amb = project_ambiguous_offsets(
             contig, center, dist, freqs, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP
         )
+        union_lo, union_hi = center - 9, center + 9
         manual_z = np.zeros_like(r_amb.z)
         for d, p in dist:
-            wd = extract_window_around_center(contig, center + int(d), is_half=False, strand="+")
-            manual_z += p * project_window(wd, freqs, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP).z
+            ck = center + int(d)
+            wd = extract_window_around_center(contig, ck, is_half=False, strand="+")
+            g_coords = (ck - 73) + np.arange(147, dtype=np.int64)
+            u_mask = (g_coords >= union_lo) & (g_coords <= union_hi)
+            manual_z += p * project_window(
+                wd, freqs, channel="WW-SS", is_half=False, protected_base_span=None, protected_base_mask=u_mask
+            ).z
         self.assertLess(float(np.max(np.abs(r_amb.z - manual_z))), 1e-15)
 
         # Minus strand on contig == plus strand on rc_contig at mirrored center
@@ -475,16 +497,23 @@ class TestAmbiguousOffsetsBatchAndGuards(unittest.TestCase):
         )
         self.assertLess(float(np.max(np.abs(r_amb_minus.z - r_amb_rc.z))), 1e-15)
 
-        # Half-integer offset mixes integer and half-integer centers cleanly
+        # Half-integer offset mixes integer and half-integer centers cleanly with union mask:
+        # d=-0.5 (center-1, is_half=True) protects genomic [center-7, center+6],
+        # d=+0.5 (center, is_half=True) protects genomic [center-6, center+7]
+        # -> union genomic [center-7, center+7]
         r_half_mix = project_ambiguous_offsets(
             contig, center, [(-0.5, 0.5), (0.5, 0.5)], F0_TARGET, channel="WW-SS", is_half=False, protected_base_span=(-7.0, 7.0)
         )
         self.assertTrue(r_half_mix.all_valid)
         wm = extract_window_around_center(contig, center - 1, is_half=True)
         wp = extract_window_around_center(contig, center, is_half=True)
+        gm = (center - 1 - 73) + np.arange(148, dtype=np.int64)
+        gp = (center - 73) + np.arange(148, dtype=np.int64)
+        um_m = (gm >= center - 7) & (gm <= center + 7)
+        um_p = (gp >= center - 7) & (gp <= center + 7)
         exp_half = 0.5 * (
-            project_window(wm, F0_TARGET, channel="WW-SS", is_half=True, protected_base_span=(-7.0, 7.0)).z
-            + project_window(wp, F0_TARGET, channel="WW-SS", is_half=True, protected_base_span=(-7.0, 7.0)).z
+            project_window(wm, F0_TARGET, channel="WW-SS", is_half=True, protected_base_span=None, protected_base_mask=um_m).z
+            + project_window(wp, F0_TARGET, channel="WW-SS", is_half=True, protected_base_span=None, protected_base_mask=um_p).z
         )
         self.assertLess(float(np.max(np.abs(r_half_mix.z - exp_half))), 1e-15)
 
@@ -520,6 +549,65 @@ class TestAmbiguousOffsetsBatchAndGuards(unittest.TestCase):
         )
         self.assertFalse(r_oob.all_valid)
         self.assertTrue(np.all(np.isnan(r_oob.z)))
+
+    def test_ambiguous_offsets_union_protected_base_invariance(self) -> None:
+        # Steer 148: mutating EVERY base in the genomic union of protected spans across all
+        # active offsets (p_j > 0) must leave the ambiguous-offset projection invariant (< 1e-15).
+        grid = build_competitor_grid()
+        contig = _random_seq(500, seed=77)
+        center = 250
+        rng = np.random.default_rng(148)
+        alphabet = list("ACGTN")
+
+        # Include a zero-probability offset (+12.0, 0.0) that must NOT expand the union mask
+        dist = [(-2.0, 0.15), (-1.0, 0.25), (0.0, 0.30), (1.0, 0.20), (2.0, 0.10), (12.0, 0.0)]
+        union_lo, union_hi = center - 9, center + 9  # [-2..+2] + [-7..+7]
+
+        mut_chars = list(contig)
+        for pos in range(union_lo, union_hi + 1):
+            choices = [c for c in alphabet if c != mut_chars[pos]]
+            mut_chars[pos] = choices[int(rng.integers(0, len(choices)))]
+        contig_mut = "".join(mut_chars)
+
+        for strand in ("+", "-"):
+            for ch in CHANNELS:
+                r1 = project_ambiguous_offsets(
+                    contig, center, dist, grid.freqs, channel=ch, is_half=False, strand=strand, protected_base_span=MU_MOTIF_SPAN_15BP
+                )
+                r2 = project_ambiguous_offsets(
+                    contig_mut, center, dist, grid.freqs, channel=ch, is_half=False, strand=strand, protected_base_span=MU_MOTIF_SPAN_15BP
+                )
+                self.assertTrue(r1.all_valid)
+                self.assertTrue(r2.all_valid)
+                self.assertLess(float(np.max(np.abs(r1.beta_cos - r2.beta_cos))), 1e-15)
+                self.assertLess(float(np.max(np.abs(r1.beta_sin - r2.beta_sin))), 1e-15)
+                self.assertLess(float(np.max(np.abs(r1.z - r2.z))), 1e-15)
+
+        # Non-vacuity: mutating immediately outside the union span (center - 10) DOES change WW-SS
+        out_chars = list(contig)
+        out_chars[center - 10] = "G" if out_chars[center - 10] in ("A", "T") else "A"
+        r_ref = project_ambiguous_offsets(
+            contig, center, dist, F0_TARGET, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP
+        )
+        r_out = project_ambiguous_offsets(
+            "".join(out_chars), center, dist, F0_TARGET, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP
+        )
+        self.assertGreater(float(np.abs(r_ref.z[0] - r_out.z[0])), 1e-4)
+
+        # Half-step anchor invariance across offsets [-1, 0, +1] with [-7.5, +7.5]:
+        # union genomic span is [center - 8, center + 9]
+        dist_h = [(-1.0, 0.25), (0.0, 0.50), (1.0, 0.25)]
+        mut_h = list(contig)
+        for pos in range(center - 8, center + 10):
+            mut_h[pos] = "N" if pos % 4 == 0 else ("C" if mut_h[pos] != "C" else "T")
+        for strand in ("+", "-"):
+            rh1 = project_ambiguous_offsets(
+                contig, center, dist_h, grid.freqs, channel="WW-SS", is_half=True, strand=strand, protected_base_span=(-7.5, 7.5)
+            )
+            rh2 = project_ambiguous_offsets(
+                "".join(mut_h), center, dist_h, grid.freqs, channel="WW-SS", is_half=True, strand=strand, protected_base_span=(-7.5, 7.5)
+            )
+            self.assertLess(float(np.max(np.abs(rh1.z - rh2.z))), 1e-15)
 
     def test_batch_projector_parity_and_extractors(self) -> None:
         grid = build_competitor_grid()
