@@ -1,0 +1,1434 @@
+{
+  "audit_version": "TOL_STAGE0_POMBE_HERMES_C06_v1",
+  "generated_utc": "2026-12-28T10:41:52.424020+00:00",
+  "elapsed_sec": 72.587,
+  "threads": 1,
+  "biological_outcomes_read": false,
+  "phase_calculations_run": false,
+  "locks_verified": {
+    "legacy_mode": "DEV_ONLY",
+    "legacy_val_dev_sealed": true,
+    "legacy_vault_final_sealed": true,
+    "tol_mode": "STAGE0_METADATA_AND_DEV_ONLY",
+    "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1"
+  },
+  "disk_budget_audit": {
+    "max_new_disk_bytes": 200000000,
+    "new_staged_bytes": 1649015,
+    "new_staged_mb": 1.649,
+    "within_budget": true,
+    "staged_files": {
+      "asm294v2_gff3": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/002/945/GCF_000002945.1_ASM294v2/GCF_000002945.1_ASM294v2_genomic.gff.gz",
+        "path": "/home/oliver/data/weft_phase_ext/tol_stage0/pombe_hermes/GCF_000002945.1_ASM294v2_genomic.gff.gz",
+        "reused": true,
+        "bytes": 1387873,
+        "sha256": "c67d6cddc753f4f602bd749812d16b9544833962bfd92255ae257bd419c7b355"
+      },
+      "pombase_fypo_viability": {
+        "url": "https://www.pombase.org/data/annotations/Phenotype_annotations/FYPOviability.tsv",
+        "path": "/home/oliver/data/weft_phase_ext/tol_stage0/pombe_hermes/FYPOviability.tsv",
+        "reused": true,
+        "bytes": 261142,
+        "sha256": "3c9c55d45d8ed98f7fe56ca3cf43c964e0e4882ffb108fec12e3d80876c6cac5"
+      }
+    }
+  },
+  "accession_and_schema_audit": {
+    "guo_2013_hermes": {
+      "citation": "Guo et al. 2013, Genetics 195(2):599-609 (PMC3781984, DOI 10.1534/genetics.113.152744)",
+      "ena_sra043841": {
+        "query_accession": "SRA043841",
+        "ok": true,
+        "elapsed_sec": 0.376,
+        "n_runs": 2,
+        "total_fastq_bytes": 3788946743,
+        "total_fastq_gb_decimal": 3.7889,
+        "fits_15gb_local_ceiling": true,
+        "runs": [
+          {
+            "run_accession": "SRR327340",
+            "experiment_accession": "SRX089126",
+            "study_accession": "",
+            "secondary_study_accession": "SRP007662",
+            "sample_accession": "SAMN00691597",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: Hermes transposition",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_count": 45918527,
+            "base_count": 2295926350,
+            "mean_read_len_nt": 50.0,
+            "fastq_bytes": 2009584801,
+            "fastq_gb_decimal": 2.0096,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR327/SRR327340/SRR327340.fastq.gz"
+          },
+          {
+            "run_accession": "SRR836165",
+            "experiment_accession": "SRX272855",
+            "study_accession": "",
+            "secondary_study_accession": "SRP007662",
+            "sample_accession": "SAMN00691597",
+            "experiment_title": "Illumina HiSeq 2500 sequencing: Hermes transposition in-vitro",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina HiSeq 2500",
+            "read_count": 28504491,
+            "base_count": 2850449100,
+            "mean_read_len_nt": 100.0,
+            "fastq_bytes": 1779361942,
+            "fastq_gb_decimal": 1.7794,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR836/SRR836165/SRR836165.fastq.gz"
+          }
+        ]
+      },
+      "ena_srp007452_misattribution_check": {
+        "is_guo_2013": false,
+        "actual_study_note": "SRP007452 resolves to PRJNA48939 (454 GS FLX Titanium WGS of SP4075-00), NOT Guo 2013 Hermes; SRA043841 resolves to SRP007662.",
+        "ena_record": {
+          "query_accession": "SRP007452",
+          "ok": true,
+          "elapsed_sec": 0.104,
+          "n_runs": 2,
+          "total_fastq_bytes": 67532971,
+          "total_fastq_gb_decimal": 0.0675,
+          "fits_15gb_local_ceiling": true,
+          "runs": [
+            {
+              "run_accession": "SRR307620",
+              "experiment_accession": "SRX082463",
+              "study_accession": "PRJNA48939",
+              "secondary_study_accession": "SRP007452",
+              "sample_accession": "SAMN00632922",
+              "experiment_title": "454 GS FLX Titanium sequencing: 454 sequencing of SP4075-00",
+              "library_strategy": "WGS",
+              "library_layout": "SINGLE",
+              "instrument_model": "454 GS FLX Titanium",
+              "read_count": 97989,
+              "base_count": 52575239,
+              "mean_read_len_nt": 536.54,
+              "fastq_bytes": 28049157,
+              "fastq_gb_decimal": 0.028,
+              "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR307/SRR307620/SRR307620.fastq.gz"
+            },
+            {
+              "run_accession": "SRR307619",
+              "experiment_accession": "SRX082462",
+              "study_accession": "PRJNA48939",
+              "secondary_study_accession": "SRP007452",
+              "sample_accession": "SAMN00632922",
+              "experiment_title": "454 GS FLX Titanium sequencing: 454 sequencing of SP4075-00",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "instrument_model": "454 GS FLX Titanium",
+              "read_count": 164526,
+              "base_count": 68183583,
+              "mean_read_len_nt": 414.42,
+              "fastq_bytes": 39483814,
+              "fastq_gb_decimal": 0.0395,
+              "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR307/SRR307619/SRR307619.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR307/SRR307619/SRR307619_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR307/SRR307619/SRR307619_2.fastq.gz"
+            }
+          ]
+        }
+      },
+      "linked_geo_gse": {
+        "term": "\"SRA043841\"[All Fields]",
+        "ok": true,
+        "count": 0,
+        "idlist": []
+      },
+      "pmc_audit": {
+        "pmcid": "PMC3781984",
+        "doi": "10.1534/genetics.113.152744",
+        "eutils_pmc_xml": {
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=PMC3781984&retmode=xml",
+          "ok": true,
+          "http_status": 200,
+          "elapsed_sec": 0.345,
+          "xml_bytes": 10488,
+          "accessions_in_xml": [
+            "SRA043841.1"
+          ],
+          "supp_urls_in_xml": [
+            "http://www.genetics.org/lookup/suppl/doi:10.1534/genetics.113.152744/-/DC1"
+          ],
+          "full_text_restricted_to_abstract_in_eutils": true,
+          "abstract_mentions_in_vitro": true,
+          "abstract_mentions_nucleosome": true,
+          "abstract_mentions_Sap1": false
+        },
+        "pmc_web_access": {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3781984/",
+          "http_status": 200,
+          "elapsed_sec": 0.407,
+          "response_bytes": 201242,
+          "content_type": "text/html; charset=utf-8",
+          "gated_by_anti_bot_or_recaptcha": false,
+          "bypass_attempted": false,
+          "n_bin_links": 16,
+          "bin_filenames": [
+            "010b3f400a9b28543b0122c0059daaed_genetics.113.152744-4.pdf",
+            "118634adb8a3ecd44bd5c9f7ec4a7229_genetics.113.152744-13.pdf",
+            "15bcfcc6898ac62c90854808d900506b_genetics.113.152744-11.pdf",
+            "192345002133947c6eb1cba03179d146_genetics.113.152744-6.pdf",
+            "2cff39e439b4762534642c164c3c365f_genetics.113.152744-7.pdf",
+            "2d712643b262ddacf2edfa04d842e5ef_genetics.113.152744-1.pdf",
+            "30dac2cab30711e5d65e53c0f21d00ec_genetics.113.152744-3.pdf",
+            "801db856c382e4215c3e0fdde00d2827_genetics.113.152744-15.pdf",
+            "8a2a14d3cf297ac6f69ef7dcec8a32ca_genetics.113.152744-10.xls",
+            "90f454c8e13273c9e4f869cd3c83e679_genetics.113.152744-5.pdf",
+            "a7b23c6b957c77b36100158865573f56_genetics.113.152744-14.pdf",
+            "bb2dc4de6a8d5d3d5b12bc234b82bbab_genetics.113.152744-2.pdf",
+            "bd59cece532242a33d246b2388b0e0f5_genetics.113.152744-9.pdf",
+            "cb95ad73556c01c457f4134f28ea0a0e_genetics.113.152744-8.txt",
+            "d9e8b440612315cd7121f29331c84a88_genetics.113.152744-12.pdf",
+            "supp_195_2_599__index.html"
+          ],
+          "supplement_endpoint_access": {
+            "tested_path": "/articles/instance/3781984/bin/cb95ad73556c01c457f4134f28ea0a0e_genetics.113.152744-8.txt",
+            "http_status": 206,
+            "content_type": "text/html; charset=utf-8",
+            "gated_by_recaptcha": false,
+            "gated_by_html_challenge": true,
+            "bypass_attempted": false,
+            "note": "PMC /bin/ supplement endpoint returned an HTML/reCAPTCHA challenge page instead of the raw supplement file to scripted HTTP; not bypassed. Use open ENA raw FASTQ endpoints (<=15 GB) or manual browser download."
+          },
+          "text_checks": {
+            "mentions_SRA043841": true,
+            "mentions_PRJNA279274": false,
+            "mentions_Sanger_Feb_2011": true,
+            "mentions_nTnnnnAn": true,
+            "mentions_360513_in_vivo": true,
+            "mentions_1362743_in_vitro": true,
+            "mentions_duplicate_collapse_same_coord_orient": true,
+            "mentions_10bp_sine_wave": false,
+            "mentions_three_independent_cultures": false,
+            "mentions_1086402_sap1_plus": false,
+            "mentions_512312_sap1_1": false
+          }
+        }
+      },
+      "replicate_and_confounder_summary": {
+        "n_cellular_biological_replicates": 1,
+        "n_naked_in_vitro_replicates": 1,
+        "cellular_run": "SRR327340 (SRX089126; Illumina Genome Analyzer II; 50 nt SE; 45,918,527 reads; 2.010 GB)",
+        "naked_run": "SRR836165 (SRX272855; Illumina HiSeq 2500; 100 nt SE; 28,504,491 reads; 1.779 GB)",
+        "reported_unique_insertions_in_vivo": 360513,
+        "reported_unique_insertions_in_vitro": 1362743,
+        "unique_vs_clonal_depth": "Guo 2013 Table S4 collapses reads to unique (coordinate, orientation) pairs with NO UMI; clonal/PCR duplicates and independent recurrent hits at the same (pos, strand) are indistinguishable. Raw ENA FASTQs (3.789 GB total) retain both unique coordinates and raw read counts.",
+        "library_asymmetry_hazards": [
+          "Zero biological replicates per condition (n=1 cellular vs n=1 naked); library batch effects are fully confounded with condition.",
+          "Platform and read-length mismatch: GAII 50 nt (10 nt TIR + 40 nt genomic) vs HiSeq 2500 100 nt (44 nt TIR/oligo prefix + 56 nt genomic); must trim both libraries to matched 40 nt genomic length before alignment.",
+          "Cellular library underwent ~74-80 generations (12 serial dilutions) + 5-FOA/G418 selection -> strong essential-ORF and fitness-defect outgrowth depletion absent in naked DNA.",
+          "Raw SRR836165 slice shows high non-genomic / donor-oligo fraction (only 18.67% uniquely mapping to ASM294v2 in 512 KB slice), requiring strict unique genomic alignment filtering.",
+          "ENA HTTP 512-KB range probes measured 0.0956 MB/s (SRR327340) and 0.1528 MB/s (SRR836165), projecting ~6.89-11.01 h over a single plain HTTP stream for 3.7889 GB; verify NCBI SRA / AWS S3 / Aspera throughput before bulk staging."
+        ]
+      }
+    },
+    "hickey_2015_tf1_positive_control": {
+      "citation": "Hickey et al. 2015, Genetics 201(3):905-924 (PMC4649660, DOI 10.1534/genetics.115.181602)",
+      "ena_prjna279274": {
+        "query_accession": "PRJNA279274",
+        "ok": true,
+        "elapsed_sec": 1.014,
+        "n_runs": 6,
+        "total_fastq_bytes": 11867962951,
+        "total_fastq_gb_decimal": 11.868,
+        "fits_15gb_local_ceiling": true,
+        "runs": [
+          {
+            "run_accession": "SRR1927213",
+            "experiment_accession": "SRX966756",
+            "study_accession": "PRJNA279274",
+            "secondary_study_accession": "SRP056486",
+            "sample_accession": "SAMN03444618",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Raw Sequence Reads of Sap1-1 mutant S.pombe (25C): Experiment 3",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 31238122,
+            "base_count": 2998859712,
+            "mean_read_len_nt": 96.0,
+            "fastq_bytes": 1748190883,
+            "fastq_gb_decimal": 1.7482,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/003/SRR1927213/SRR1927213.fastq.gz"
+          },
+          {
+            "run_accession": "SRR1929114",
+            "experiment_accession": "SRX968209",
+            "study_accession": "PRJNA279274",
+            "secondary_study_accession": "SRP056486",
+            "sample_accession": "SAMN03444618",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Raw Sequence Reads of Sap1-1 mutant S.pombe (25C): Experiment 2",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 34104917,
+            "base_count": 3274072032,
+            "mean_read_len_nt": 96.0,
+            "fastq_bytes": 1861084315,
+            "fastq_gb_decimal": 1.8611,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/004/SRR1929114/SRR1929114.fastq.gz"
+          },
+          {
+            "run_accession": "SRR1929117",
+            "experiment_accession": "SRX968212",
+            "study_accession": "PRJNA279274",
+            "secondary_study_accession": "SRP056486",
+            "sample_accession": "SAMN03444617",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Raw Sequence Reads of Sap1+ S.pombe (25C): Experiment 2",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 31385824,
+            "base_count": 3013039104,
+            "mean_read_len_nt": 96.0,
+            "fastq_bytes": 1814905530,
+            "fastq_gb_decimal": 1.8149,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/007/SRR1929117/SRR1929117.fastq.gz"
+          },
+          {
+            "run_accession": "SRR1929261",
+            "experiment_accession": "SRX968356",
+            "study_accession": "PRJNA279274",
+            "secondary_study_accession": "SRP056486",
+            "sample_accession": "SAMN03444617",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Raw Sequence Reads of Sap+ S.pombe (25C): Experiment 3",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 34995687,
+            "base_count": 3359585952,
+            "mean_read_len_nt": 96.0,
+            "fastq_bytes": 2011666628,
+            "fastq_gb_decimal": 2.0117,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/001/SRR1929261/SRR1929261.fastq.gz"
+          },
+          {
+            "run_accession": "SRR1929113",
+            "experiment_accession": "SRX968208",
+            "study_accession": "PRJNA279274",
+            "secondary_study_accession": "SRP056486",
+            "sample_accession": "SAMN03444618",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Raw Sequence Reads of Sap1-1 mutant S.pombe (25C): Experiment 2",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 45123590,
+            "base_count": 4331864640,
+            "mean_read_len_nt": 96.0,
+            "fastq_bytes": 2496589830,
+            "fastq_gb_decimal": 2.4966,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/003/SRR1929113/SRR1929113.fastq.gz"
+          },
+          {
+            "run_accession": "SRR1929116",
+            "experiment_accession": "SRX968211",
+            "study_accession": "PRJNA279274",
+            "secondary_study_accession": "SRP056486",
+            "sample_accession": "SAMN03444617",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Raw Sequence Reads of Sap+ S.pombe (25C): Experiment 1",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 33739325,
+            "base_count": 3238975200,
+            "mean_read_len_nt": 96.0,
+            "fastq_bytes": 1935525765,
+            "fastq_gb_decimal": 1.9355,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/006/SRR1929116/SRR1929116.fastq.gz"
+          }
+        ]
+      },
+      "ena_srp056345_misattribution_check": {
+        "is_hickey_2015": false,
+        "actual_study_note": "SRP056345 resolves to PRJNA278740 (Dolicheulota formosensis land snail WGS), NOT Hickey 2015; PRJNA279274 resolves to SRP056486.",
+        "ena_record": {
+          "query_accession": "SRP056345",
+          "ok": true,
+          "elapsed_sec": 0.74,
+          "n_runs": 1,
+          "total_fastq_bytes": 1324680512,
+          "total_fastq_gb_decimal": 1.3247,
+          "fits_15gb_local_ceiling": true,
+          "runs": [
+            {
+              "run_accession": "SRR1920140",
+              "experiment_accession": "SRX960417",
+              "study_accession": "PRJNA278740",
+              "secondary_study_accession": "SRP056345",
+              "sample_accession": "SAMN03431474",
+              "experiment_title": "Illumina HiSeq 2000 paired end sequencing: Partial genomic sequence of Dolicheulota formosensis",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "instrument_model": "Illumina HiSeq 2000",
+              "read_count": 7989534,
+              "base_count": 1438116120,
+              "mean_read_len_nt": 180.0,
+              "fastq_bytes": 1324680512,
+              "fastq_gb_decimal": 1.3247,
+              "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/000/SRR1920140/SRR1920140_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/000/SRR1920140/SRR1920140_2.fastq.gz"
+            }
+          ]
+        }
+      },
+      "linked_geo_gse": {
+        "term": "\"PRJNA279274\"[All Fields]",
+        "ok": true,
+        "count": 0,
+        "idlist": []
+      },
+      "pmc_audit": {
+        "pmcid": "PMC4649660",
+        "doi": "10.1534/genetics.115.181602",
+        "eutils_pmc_xml": {
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=PMC4649660&retmode=xml",
+          "ok": true,
+          "http_status": 200,
+          "elapsed_sec": 0.19,
+          "xml_bytes": 10242,
+          "accessions_in_xml": [],
+          "supp_urls_in_xml": [],
+          "full_text_restricted_to_abstract_in_eutils": true,
+          "abstract_mentions_in_vitro": false,
+          "abstract_mentions_nucleosome": false,
+          "abstract_mentions_Sap1": true
+        },
+        "pmc_web_access": {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4649660/",
+          "http_status": 200,
+          "elapsed_sec": 0.154,
+          "response_bytes": 21425,
+          "content_type": "text/html; charset=utf-8",
+          "gated_by_anti_bot_or_recaptcha": true,
+          "bypass_attempted": false,
+          "note": "PMC web HTML endpoint returned an anti-bot/challenge interstitial to scripted HTTP; not bypassed. Use open NCBI E-utilities + ENA raw FASTQ endpoints (<=15 GB) or manual browser download for Genetics supplements."
+        }
+      },
+      "srr1929116_head_check": {
+        "url": "http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR192/006/SRR1929116/SRR1929116.fastq.gz",
+        "ok": true,
+        "status": 200,
+        "content_length_bytes": 1935525765,
+        "content_type": "application/x-gzip"
+      },
+      "replicate_and_control_summary": {
+        "n_wt_biological_replicates": 3,
+        "n_sap1_1_biological_replicates": 3,
+        "sra_metadata_typo": "Both SRR1929113 and SRR1929114 are titled 'Experiment 2' in SRA/ENA for Sap1-1 mutant (representing Expt 1 & Expt 2 alongside SRR1927213 Expt 3).",
+        "unique_vs_clonal_depth": "Uses 8N random UMI serial-number library (pHL2944, Chatterjee 2014), resolving true independent insertion counts per nucleotide (1,086,402 WT; 512,312 sap1-1).",
+        "positive_control_role": "Hickey 2015 Fig. 7 already published ~10-bp sine-wave periodicity of Tf1 insertions around Sap1 motifs (+19/-9 peaks; 87% of insertions in Sap1 peaks); serves as a known positive control for ~10 bp periodicity detection and Sap1-motif aliasing."
+      }
+    },
+    "chatterjee_2014_tf1_companion": {
+      "citation": "Chatterjee et al. 2014, NAR (SRA044888 -> SRP007761)",
+      "ena_sra044888": {
+        "query_accession": "SRA044888",
+        "ok": true,
+        "elapsed_sec": 0.528,
+        "n_runs": 1,
+        "total_fastq_bytes": 4532404558,
+        "total_fastq_gb_decimal": 4.5324,
+        "fits_15gb_local_ceiling": true,
+        "runs": [
+          {
+            "run_accession": "SRR329673",
+            "experiment_accession": "SRX090812",
+            "study_accession": "",
+            "secondary_study_accession": "SRP007761",
+            "sample_accession": "SAMN00706784",
+            "experiment_title": "Illumina Genome Analyzer IIx sequencing: Tf1 transposition",
+            "library_strategy": "AMPLICON",
+            "library_layout": "SINGLE",
+            "instrument_model": "Illumina Genome Analyzer IIx",
+            "read_count": 76653697,
+            "base_count": 7665369700,
+            "mean_read_len_nt": 100.0,
+            "fastq_bytes": 4532404558,
+            "fastq_gb_decimal": 4.5324,
+            "fastq_ftp": "ftp.sra.ebi.ac.uk/vol1/fastq/SRR329/SRR329673/SRR329673.fastq.gz"
+          }
+        ]
+      }
+    }
+  },
+  "hermes_junction_and_tsd_contract": {
+    "tsd_length_bp": 8,
+    "consensus_motif": "nTnnnnAn (self-reverse-complementary 8-bp palindrome)",
+    "is_half": true,
+    "tol_guard_verification": {
+      "d": 8,
+      "example_target_start_0based": 100,
+      "target_end_0based_half_open": 108,
+      "anchor_half_bp": 207,
+      "left_index": 103,
+      "is_half": true,
+      "midpoint_0based": 103.5
+    },
+    "strand_conventions_from_left_tir_reads": {
+      "plus_strand_read_5p_genomic_p0_0based": "TSD spans [p0, p0 + 8); center = p0 + 3.5 (anchor_half_bp = 2*p0 + 7, left_index = p0 + 3, is_half = True)",
+      "minus_strand_read_5p_genomic_p0_0based_on_plus_ref": "TSD spans [p0 - 7, p0 + 1); center = p0 - 3.5 (anchor_half_bp = 2*p0 - 7, left_index = p0 - 4, is_half = True)",
+      "opposite_strand_same_tsd_separation_bp": 7,
+      "unshifted_pm3p5_bp_pooling_jitter": {
+        "amplitude_retention": 0.5347962859990741,
+        "power_retention": 0.2860070675184035,
+        "phase_shift_rad": 3.141592653589793,
+        "phase_shift_deg": 180.0
+      },
+      "signed_cosine_at_3p5_bp_10p3": -0.5348,
+      "one_bp_build_shift_50_50_jitter": {
+        "amplitude_retention": 0.9538442512436326,
+        "power_retention": 0.9098188556305261,
+        "phase_shift_rad": 0.30500899549415467,
+        "phase_shift_deg": 17.475728155339805
+      },
+      "critical_note": "Pooling raw + and - L-end coordinates without +/-3.5 bp centering separates opposite strands by 7 bp (cos(2*pi*3.5/10.3) = -0.5348), severely attenuating or inverting 10.3 bp phase. Both libraries require TIR trimming anchored on '...TTCTCTG' (10 nt in SRR327340 vs 44 nt in SRR836165)."
+    },
+    "live_fastq_range_verification_on_asm294v2": {
+      "in_vivo_SRR327340": {
+        "label": "SRR327340_in_vivo",
+        "ok": true,
+        "url_probed": "http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR327/SRR327340/SRR327340.fastq.gz",
+        "range_bytes_probed": 524288,
+        "total_remote_bytes": 2009584801,
+        "elapsed_sec": 5.484,
+        "probe_mb_per_sec": 0.0956,
+        "n_reads_parsed": 11041,
+        "read_length_distribution": {
+          "50": 11041
+        },
+        "top_10nt_prefixes": [
+          [
+            "AAGTTCTCTG",
+            10446
+          ],
+          [
+            "AGGTTCTCTG",
+            129
+          ],
+          [
+            "CAGTTCTCTG",
+            91
+          ],
+          [
+            "GAGTTCTCTG",
+            80
+          ]
+        ],
+        "hermes_L_end_TTCTCTG_end_offset_counts": {
+          "10": 10814,
+          "9": 2
+        },
+        "n_reads_matching_TTCTCTG": 10816,
+        "frac_reads_matching_TTCTCTG": 0.9796,
+        "modal_tir_trim_nt": 10,
+        "modal_post_tir_genomic_nt": 40,
+        "asm294v2_exact25bp_alignment_sample": {
+          "n_tested": 300,
+          "n_unique_mapped_plus": 104,
+          "n_unique_mapped_minus": 85,
+          "n_unmapped_or_multi": 111,
+          "frac_unique_mapped": 0.63,
+          "plus_strand_tsd_0to7": {
+            "n_unique_mapped": 104,
+            "n_nTnnnnAn": 65,
+            "frac_nTnnnnAn": 0.625,
+            "pos0_7_T_frac": [
+              0.1538,
+              0.7692,
+              0.1538,
+              0.4231,
+              0.125,
+              0.2404,
+              0.1154,
+              0.2981
+            ],
+            "pos0_7_A_frac": [
+              0.2788,
+              0.1635,
+              0.2981,
+              0.1827,
+              0.3173,
+              0.2212,
+              0.7596,
+              0.125
+            ]
+          },
+          "minus_strand_tsd_on_plus_ref_0to7": {
+            "n_unique_mapped": 85,
+            "n_nTnnnnAn": 54,
+            "frac_nTnnnnAn": 0.6353,
+            "pos0_7_T_frac": [
+              0.2,
+              0.7765,
+              0.1529,
+              0.4353,
+              0.1059,
+              0.2941,
+              0.1059,
+              0.2824
+            ],
+            "pos0_7_A_frac": [
+              0.2,
+              0.1294,
+              0.2588,
+              0.0824,
+              0.2941,
+              0.1294,
+              0.8118,
+              0.1765
+            ]
+          }
+        }
+      },
+      "in_vitro_SRR836165": {
+        "label": "SRR836165_in_vitro",
+        "ok": true,
+        "url_probed": "http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR836/SRR836165/SRR836165.fastq.gz",
+        "range_bytes_probed": 524288,
+        "total_remote_bytes": 1779361942,
+        "elapsed_sec": 3.431,
+        "probe_mb_per_sec": 0.1528,
+        "n_reads_parsed": 8229,
+        "read_length_distribution": {
+          "100": 8229
+        },
+        "top_10nt_prefixes": [
+          [
+            "GCGTCGCATA",
+            8182
+          ],
+          [
+            "GCGTCACATA",
+            9
+          ],
+          [
+            "GCGTGCATAA",
+            7
+          ],
+          [
+            "GCGTCGTATA",
+            5
+          ]
+        ],
+        "hermes_L_end_TTCTCTG_end_offset_counts": {
+          "44": 6515,
+          "43": 61,
+          "45": 12,
+          "42": 8,
+          "81": 5
+        },
+        "n_reads_matching_TTCTCTG": 6628,
+        "frac_reads_matching_TTCTCTG": 0.8054,
+        "modal_tir_trim_nt": 44,
+        "modal_post_tir_genomic_nt": 56,
+        "asm294v2_exact25bp_alignment_sample": {
+          "n_tested": 300,
+          "n_unique_mapped_plus": 22,
+          "n_unique_mapped_minus": 34,
+          "n_unmapped_or_multi": 244,
+          "frac_unique_mapped": 0.1867,
+          "plus_strand_tsd_0to7": {
+            "n_unique_mapped": 22,
+            "n_nTnnnnAn": 15,
+            "frac_nTnnnnAn": 0.6818,
+            "pos0_7_T_frac": [
+              0.0455,
+              0.7727,
+              0.2727,
+              0.4091,
+              0.0909,
+              0.2727,
+              0.0455,
+              0.3182
+            ],
+            "pos0_7_A_frac": [
+              0.2727,
+              0.1364,
+              0.5,
+              0.1818,
+              0.3182,
+              0.4091,
+              0.9091,
+              0.2273
+            ]
+          },
+          "minus_strand_tsd_on_plus_ref_0to7": {
+            "n_unique_mapped": 34,
+            "n_nTnnnnAn": 23,
+            "frac_nTnnnnAn": 0.6765,
+            "pos0_7_T_frac": [
+              0.1765,
+              0.7647,
+              0.1471,
+              0.4412,
+              0.1176,
+              0.2059,
+              0.0882,
+              0.4412
+            ],
+            "pos0_7_A_frac": [
+              0.3529,
+              0.1176,
+              0.3235,
+              0.0588,
+              0.2353,
+              0.3529,
+              0.8824,
+              0.1765
+            ]
+          }
+        }
+      }
+    }
+  },
+  "reference_assembly_and_h4s47c_parity": {
+    "local_ref_dir": "/home/oliver/data/weft_phase_ext/tol_calibration_refs/spombe_h4s47c_gse46975",
+    "asm294v2_fasta_sha256": "ded51f0ece73431629183e612bbeb545af1ea5309baae176db431f461b483dad",
+    "asm294v2_assembly_report": {
+      "header_metadata": {
+        "Assembly name": "ASM294v2",
+        "Organism name": "Schizosaccharomyces pombe (fission yeast)",
+        "Infraspecific name": "strain=972h-",
+        "Taxid": "4896",
+        "BioSample": "SAMEA3138176",
+        "BioProject": "PRJNA13836",
+        "Submitter": "S. pombe European Sequencing Consortium (EUPOM)",
+        "Date": "2007-11-09",
+        "Assembly type": "haploid",
+        "Release type": "major",
+        "Assembly level": "Chromosome",
+        "Genome representation": "full",
+        "GenBank assembly accession": "GCA_000002945.2",
+        "RefSeq assembly accession": "GCF_000002945.1",
+        "RefSeq assembly and GenBank assemblies identical": "yes"
+      },
+      "sequences": [
+        {
+          "sequence_name": "I",
+          "sequence_role": "assembled-molecule",
+          "assigned_molecule": "I",
+          "genbank_accn": "CU329670.1",
+          "refseq_accn": "NC_003424.3",
+          "assembly_unit": "Primary Assembly",
+          "sequence_length": 5579133
+        },
+        {
+          "sequence_name": "II",
+          "sequence_role": "assembled-molecule",
+          "assigned_molecule": "II",
+          "genbank_accn": "CU329671.1",
+          "refseq_accn": "NC_003423.3",
+          "assembly_unit": "Primary Assembly",
+          "sequence_length": 4539804
+        },
+        {
+          "sequence_name": "III",
+          "sequence_role": "assembled-molecule",
+          "assigned_molecule": "III",
+          "genbank_accn": "CU329672.1",
+          "refseq_accn": "NC_003421.2",
+          "assembly_unit": "Primary Assembly",
+          "sequence_length": 2452883
+        },
+        {
+          "sequence_name": "MT",
+          "sequence_role": "assembled-molecule",
+          "assigned_molecule": "MT",
+          "genbank_accn": "X54421.1",
+          "refseq_accn": "NC_001326.1",
+          "assembly_unit": "non-nuclear",
+          "sequence_length": 19431
+        }
+      ]
+    },
+    "fasta_vs_assembly_report_parity": {
+      "NC_003424.3": {
+        "chrom_label": "I",
+        "fasta_len": 5579133,
+        "assembly_report_len": 5579133,
+        "length_exact_match": true,
+        "n_count": 100,
+        "gc_pct": 36.094
+      },
+      "NC_003423.3": {
+        "chrom_label": "II",
+        "fasta_len": 4539804,
+        "assembly_report_len": 4539804,
+        "length_exact_match": true,
+        "n_count": 200,
+        "gc_pct": 35.92
+      },
+      "NC_003421.2": {
+        "chrom_label": "III",
+        "fasta_len": 2452883,
+        "assembly_report_len": 2452883,
+        "length_exact_match": true,
+        "n_count": 102,
+        "gc_pct": 36.239
+      },
+      "NC_001326.1": {
+        "chrom_label": "MT",
+        "fasta_len": 19431,
+        "assembly_report_len": 19431,
+        "length_exact_match": true,
+        "n_count": 0,
+        "gc_pct": 30.091
+      }
+    },
+    "build_crosswalk_verdict": {
+      "local_reference": "ASM294v2 (GCA_000002945.2 / GCF_000002945.1; nuclear I=5,579,133, II=4,539,804, III=2,452,883; total 12,571,820 bp; MT=19,431 bp)",
+      "gse46975_h4s47c_build": "PomBase version 16.28 (released 03-10-2012), chr1/chr2/chr3 -> ASM294v2 coordinates (all sampled GSM1142337 coordinates within ASM294v2 bounds; requires chr1/2/3 -> NC_003424.3/NC_003423.3/NC_003421.2 renaming).",
+      "guo_2013_build": "Sanger Center February 2011 chromosome contigs (explicitly cited in PMC3781984 Results; predates PomBase v16.28 / ASM294v2 release).",
+      "mandatory_safeguard": "Do NOT blindly lift Guo 2013 Table S4 (Feb 2011) coordinates onto ASM294v2 / GSE46975 without 100% nTnnnnAn sequence-parity validation across chromosome arms; re-aligning raw SRR327340 + SRR836165 (3.789 GB total, trimmed to matched 40 nt genomic length) directly onto ASM294v2 eliminates both Feb-2011 coordinate drift and PMC reCAPTCHA friction."
+    },
+    "local_gse46975_h4s47c_audit": {
+      "local_alignment_file": "/home/oliver/data/weft_phase_ext/tol_calibration_refs/spombe_h4s47c_gse46975/GSM1142337_Spombe_Exp1_alignment.txt.gz",
+      "bytes": 1408566275,
+      "sha256": "6b08ad104972139a374bdc7915cc0e108d5ba3222e05eaee999f741ae7c0445e",
+      "lines_sampled_for_schema": 500000,
+      "sample_rows": [
+        "1_91_675_F5-P2/2  chr2  +  532799  532823  P  29_25  V0",
+        "1_91_675_F3/1  chr2  -  532913  532941  P  29_25  V0",
+        "1_91_542_F3/1  chr2  +  4072932  4072960  P  29_25  V0",
+        "1_91_542_F5-P2/2  chr2  -  4073080  4073104  P  29_25  V0"
+      ],
+      "chrom_counts_in_sample": {
+        "chr2": 180606,
+        "chr1": 222314,
+        "chr3": 97080
+      },
+      "strand_counts_in_sample": {
+        "+": 250000,
+        "-": 250000
+      },
+      "coordinate_bounds_vs_asm294v2": {
+        "chr2": {
+          "mapped_refseq": "NC_003423.3",
+          "asm294v2_len": 4539804,
+          "sample_min_coord": 10869,
+          "sample_max_coord": 4539773,
+          "within_asm294v2_bounds": true
+        },
+        "chr1": {
+          "mapped_refseq": "NC_003424.3",
+          "asm294v2_len": 5579133,
+          "sample_min_coord": 5242,
+          "sample_max_coord": 5571850,
+          "within_asm294v2_bounds": true
+        },
+        "chr3": {
+          "mapped_refseq": "NC_003421.2",
+          "asm294v2_len": 2452883,
+          "sample_min_coord": 24617,
+          "sample_max_coord": 2449448,
+          "within_asm294v2_bounds": true
+        }
+      },
+      "geo_metadata": {
+        "GSE46975": {
+          "!Series_title": [
+            "Chemical map of S. pombe reveals species-specific features in nucleosome positioning"
+          ],
+          "!Series_sample_id": [
+            "GSM1142337",
+            "GSM1142338"
+          ],
+          "!Series_supplementary_file": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE46nnn/GSE46975/suppl/GSE46975_RAW.tar"
+          ],
+          "!Series_relation": [
+            "BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA205487",
+            "SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP023196"
+          ]
+        },
+        "GSM1142337": {
+          "!Sample_title": [
+            "Spombe_Exp1 paired-end"
+          ],
+          "!Sample_characteristics_ch1": [
+            "strain: H4S48C: hhf1S48C, hhf2S48C",
+            "growth phase: Mid log phase growth"
+          ],
+          "!Sample_data_processing": [
+            "barcodes were removed first.",
+            "Paired-end reads were aligned by allowing for 0 to 3 mismatches progressively. If any read was aligned for the given mismatch tolerance, it was not re-aligned in the following steps.",
+            "For unaligned reads, we trimmed the last four bases, and repeated last step.",
+            "For unaligned reads, we aligned each end (untrimmed) separately by allowing 0 to 2 mismatches progressively.",
+            "For unaligned reads, we further trimmed the last four bases, and repeated the single-end alignment by allowing up to 1 mismatch",
+            "The alignment results from above steps were combined.",
+            "Genome_build: PomBase version 16.28, released on 03-10-2012",
+            "Supplementary_files_format_and_content: tab delimited text file"
+          ],
+          "!Sample_supplementary_file_1": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1142nnn/GSM1142337/suppl/GSM1142337_Spombe_Exp1_alignment.txt.gz"
+          ]
+        },
+        "GSM1142338": {
+          "!Sample_title": [
+            "Spombe_Exp2 paired-end"
+          ],
+          "!Sample_characteristics_ch1": [
+            "strain: H4S48C: hhf1S48C, hhf2S48C",
+            "growth phase: Mid log phase growth"
+          ],
+          "!Sample_data_processing": [
+            "barcodes were removed first.",
+            "Paired-end reads were aligned by allowing for 0 to 3 mismatches progressively. If any read was aligned for the given mismatch tolerance, it was not re-aligned in the following steps.",
+            "For unaligned reads, we trimmed the last four bases, and repeated last step.",
+            "For unaligned reads, we aligned each end (untrimmed) separately by allowing 0 to 2 mismatches progressively.",
+            "For unaligned reads, we further trimmed the last four bases, and repeated the single-end alignment by allowing up to 1 mismatch",
+            "The alignment results from above steps were combined.",
+            "Genome_build: PomBase version 16.28, released on 03-10-2012",
+            "Supplementary_files_format_and_content: tab delimited text file"
+          ],
+          "!Sample_supplementary_file_1": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1142nnn/GSM1142338/suppl/GSM1142338_Spombe_Exp2_alignment.txt.gz"
+          ]
+        }
+      }
+    }
+  },
+  "prior_exposure_audit": {
+    "tol_stage0_lock_cal_c1_species": [
+      "S. cerevisiae R64",
+      "S. pombe ASM294v2"
+    ],
+    "tol_stage0_lock_cal_c1_status": "CAL_C1_ACTIVE_EXPOSED_REF",
+    "cal_c1_script_actually_analyzed_scer_only": true,
+    "cal_c1_script_references_spombe": false,
+    "rotational_origin_stage0_pre_exposure_record": {
+      "prior_exposure": "None in repo.",
+      "origin_role": "Stage-1 H4S47C cross-species physical calibration ONLY (GSE46975; corrected from typo GSE57179)."
+    },
+    "rotational_origin_pass29_exposed_spombe_dyad_calibration": {
+      "name": "Spombe_GSE46975_H4S47C",
+      "assay": "H4S47C",
+      "n_valid_dyads": 24999,
+      "verified_wwss_offset_bp": -1,
+      "A_bg_R_nb_63pt": 1.591,
+      "cv_t": 20.53,
+      "passed_unseen_direction": false
+    },
+    "prior_spombe_hermes_or_tf1_outcome_files_in_repo": [],
+    "exact_exposure_boundaries": {
+      "exposed_assets": [
+        "ASM294v2 nuclear FASTA (all 3 chromosomes I, II, III)",
+        "GSE46975 GSM1142337 (H4S47C Exp1 paired-end alignments; 24,999 dyads evaluated across all 3 chromosomes in retired Rotational Origin Pass 29 physical calibration, with in-sample -1 bp shift check)"
+      ],
+      "unexposed_assets": [
+        "GSE46975 GSM1142338 (H4S47C Exp2; never staged or read)",
+        "S. pombe tRNA flanking calibration (staged under cal_c1_trna in TOL_STAGE0_LOCK.json, but cal_c1_yeast_trna.py ran strictly on S. cerevisiae R64 + GSE97290)",
+        "All S. pombe transposon insertion cohorts: Guo 2013 Hermes (SRA043841), Chatterjee 2014 Tf1 (SRA044888), Hickey 2015 Tf1 (PRJNA279274), Li 2011 piggyBac (SRR089408)"
+      ],
+      "governance_classification": "EXPOSED_CALIBRATION_GENOME_BENCHMARK (NOT a 0%-exposure virgin Tree-of-Life target; use strictly as a matched cellular-vs-naked methodological calibration benchmark)"
+    }
+  },
+  "effective_dev_support_asm294v2": {
+    "exact_kmer_mappability_runtime_sec": 27.151,
+    "annotation_summary": {
+      "fypo_total_rows": 12689,
+      "fypo_status_counts": {
+        "viable": 3606,
+        "inviable": 1207,
+        "condition-dependent": 177,
+        "unknown": 7699
+      },
+      "nuclear_gff_feature_counts": {
+        "region": 3,
+        "gene": 12575,
+        "mRNA": 5155,
+        "exon": 17971,
+        "CDS": 10295,
+        "lnc_RNA": 7134,
+        "pseudogene": 32,
+        "LONG_TERMINAL_REPEAT": 238,
+        "sequence_feature": 34,
+        "rRNA": 47,
+        "snoRNA": 66,
+        "ncRNA": 38,
+        "tRNA": 171,
+        "snRNA": 6,
+        "three_prime_UTR": 2,
+        "five_prime_UTR": 2
+      },
+      "nuclear_protein_coding_viability_counts": {
+        "viable": 3573,
+        "unknown": 151,
+        "condition-dependent": 177,
+        "inviable": 1203,
+        "not_in_fypo": 9
+      }
+    },
+    "tile_and_split_support": {
+      "tile_bp": 500,
+      "nuclear_total_bp": 12571820,
+      "per_chrom_base_and_site_summary": {
+        "I": {
+          "refseq": "NC_003424.3",
+          "length_bp": 5579133,
+          "n_tiles_500bp": 11158,
+          "frac_umap_k50_start": 0.9681,
+          "frac_umap_k40_start": 0.9673,
+          "frac_protein_coding_gene": 0.789,
+          "frac_cds_exon": 0.5929,
+          "frac_essential_inviable_orf": 0.193,
+          "frac_cond_dep_orf": 0.036,
+          "frac_viable_orf": 0.5702,
+          "frac_intergenic": 0.211,
+          "frac_repeat_ltr_rna_pseudo": 0.0075,
+          "n_nTnnnnAn_total": 577669,
+          "n_nTnnnnAn_clean_sym_u50": 555365,
+          "n_nTnnnnAn_clean_sym_u40": 555183,
+          "n_nTnnnnAn_noness_sym_u40": 427404,
+          "n_nTnnnnAn_intergenic_sym_u40": 121465,
+          "n_nTnnnnAn_dispensable_orf_sym_u40": 314924
+        },
+        "II": {
+          "refseq": "NC_003423.3",
+          "length_bp": 4539804,
+          "n_tiles_500bp": 9079,
+          "frac_umap_k50_start": 0.9631,
+          "frac_umap_k40_start": 0.9622,
+          "frac_protein_coding_gene": 0.7609,
+          "frac_cds_exon": 0.5715,
+          "frac_essential_inviable_orf": 0.2159,
+          "frac_cond_dep_orf": 0.0328,
+          "frac_viable_orf": 0.5312,
+          "frac_intergenic": 0.2391,
+          "frac_repeat_ltr_rna_pseudo": 0.0084,
+          "n_nTnnnnAn_total": 473211,
+          "n_nTnnnnAn_clean_sym_u50": 451544,
+          "n_nTnnnnAn_clean_sym_u40": 451346,
+          "n_nTnnnnAn_noness_sym_u40": 338117,
+          "n_nTnnnnAn_intergenic_sym_u40": 110993,
+          "n_nTnnnnAn_dispensable_orf_sym_u40": 237491
+        },
+        "III": {
+          "refseq": "NC_003421.2",
+          "length_bp": 2452883,
+          "n_tiles_500bp": 4905,
+          "frac_umap_k50_start": 0.9307,
+          "frac_umap_k40_start": 0.9283,
+          "frac_protein_coding_gene": 0.7275,
+          "frac_cds_exon": 0.5198,
+          "frac_essential_inviable_orf": 0.1772,
+          "frac_cond_dep_orf": 0.0289,
+          "frac_viable_orf": 0.52,
+          "frac_intergenic": 0.2725,
+          "frac_repeat_ltr_rna_pseudo": 0.0266,
+          "n_nTnnnnAn_total": 251528,
+          "n_nTnnnnAn_clean_sym_u50": 229497,
+          "n_nTnnnnAn_clean_sym_u40": 229159,
+          "n_nTnnnnAn_noness_sym_u40": 179017,
+          "n_nTnnnnAn_intergenic_sym_u40": 56583,
+          "n_nTnnnnAn_dispensable_orf_sym_u40": 123529
+        }
+      },
+      "genome_wide_500bp_tile_counts": {
+        "all_tiles": {
+          "total": 25142,
+          "by_chrom": {
+            "I": 11158,
+            "II": 9079,
+            "III": 4905
+          }
+        },
+        "clean_umap_k50_100pct": {
+          "total": 23355,
+          "by_chrom": {
+            "I": 10539,
+            "II": 8502,
+            "III": 4314
+          }
+        },
+        "clean_umap_k40_100pct": {
+          "total": 23298,
+          "by_chrom": {
+            "I": 10514,
+            "II": 8486,
+            "III": 4298
+          }
+        },
+        "clean_umap_k40_ge80pct": {
+          "total": 23489,
+          "by_chrom": {
+            "I": 10585,
+            "II": 8551,
+            "III": 4353
+          }
+        },
+        "non_essential_inviable_only_u40_ge80_ge2nt": {
+          "total": 17550,
+          "by_chrom": {
+            "I": 8014,
+            "II": 6206,
+            "III": 3330
+          }
+        },
+        "non_essential_incl_conddep_u40_ge80_ge2nt": {
+          "total": 16610,
+          "by_chrom": {
+            "I": 7566,
+            "II": 5875,
+            "III": 3169
+          }
+        },
+        "non_essential_incl_conddep_u40_100pct_ge2nt": {
+          "total": 16435,
+          "by_chrom": {
+            "I": 7501,
+            "II": 5816,
+            "III": 3118
+          }
+        },
+        "non_essential_incl_conddep_u40_ge80_ge5nt": {
+          "total": 16610,
+          "by_chrom": {
+            "I": 7566,
+            "II": 5875,
+            "III": 3169
+          }
+        },
+        "pure_intergenic_100pct_u40_ge80_ge2nt": {
+          "total": 2246,
+          "by_chrom": {
+            "I": 882,
+            "II": 903,
+            "III": 461
+          }
+        },
+        "intergenic_ge250bp_u40_ge80_ge2nt": {
+          "total": 4369,
+          "by_chrom": {
+            "I": 1841,
+            "II": 1685,
+            "III": 843
+          }
+        },
+        "pure_dispensable_orf_100pct_u40_ge80_ge2nt": {
+          "total": 10498,
+          "by_chrom": {
+            "I": 4905,
+            "II": 3655,
+            "III": 1938
+          }
+        }
+      },
+      "split_scheme_whole_chromosome": {
+        "all_tiles": {
+          "chrI_tiles": 11158,
+          "chrII_tiles": 9079,
+          "chrIII_tiles": 4905,
+          "min_split_tiles": 4905,
+          "all_three_splits_clear_5000": false
+        },
+        "clean_umap_k50_100pct": {
+          "chrI_tiles": 10539,
+          "chrII_tiles": 8502,
+          "chrIII_tiles": 4314,
+          "min_split_tiles": 4314,
+          "all_three_splits_clear_5000": false
+        },
+        "clean_umap_k40_100pct": {
+          "chrI_tiles": 10514,
+          "chrII_tiles": 8486,
+          "chrIII_tiles": 4298,
+          "min_split_tiles": 4298,
+          "all_three_splits_clear_5000": false
+        },
+        "clean_umap_k40_ge80pct": {
+          "chrI_tiles": 10585,
+          "chrII_tiles": 8551,
+          "chrIII_tiles": 4353,
+          "min_split_tiles": 4353,
+          "all_three_splits_clear_5000": false
+        },
+        "non_essential_inviable_only_u40_ge80_ge2nt": {
+          "chrI_tiles": 8014,
+          "chrII_tiles": 6206,
+          "chrIII_tiles": 3330,
+          "min_split_tiles": 3330,
+          "all_three_splits_clear_5000": false
+        },
+        "non_essential_incl_conddep_u40_ge80_ge2nt": {
+          "chrI_tiles": 7566,
+          "chrII_tiles": 5875,
+          "chrIII_tiles": 3169,
+          "min_split_tiles": 3169,
+          "all_three_splits_clear_5000": false
+        },
+        "non_essential_incl_conddep_u40_100pct_ge2nt": {
+          "chrI_tiles": 7501,
+          "chrII_tiles": 5816,
+          "chrIII_tiles": 3118,
+          "min_split_tiles": 3118,
+          "all_three_splits_clear_5000": false
+        },
+        "non_essential_incl_conddep_u40_ge80_ge5nt": {
+          "chrI_tiles": 7566,
+          "chrII_tiles": 5875,
+          "chrIII_tiles": 3169,
+          "min_split_tiles": 3169,
+          "all_three_splits_clear_5000": false
+        },
+        "pure_intergenic_100pct_u40_ge80_ge2nt": {
+          "chrI_tiles": 882,
+          "chrII_tiles": 903,
+          "chrIII_tiles": 461,
+          "min_split_tiles": 461,
+          "all_three_splits_clear_5000": false
+        },
+        "intergenic_ge250bp_u40_ge80_ge2nt": {
+          "chrI_tiles": 1841,
+          "chrII_tiles": 1685,
+          "chrIII_tiles": 843,
+          "min_split_tiles": 843,
+          "all_three_splits_clear_5000": false
+        },
+        "pure_dispensable_orf_100pct_u40_ge80_ge2nt": {
+          "chrI_tiles": 4905,
+          "chrII_tiles": 3655,
+          "chrIII_tiles": 1938,
+          "min_split_tiles": 1938,
+          "all_three_splits_clear_5000": false
+        }
+      },
+      "split_scheme_250kb_block_50kb_buffer": {
+        "block_kb": 250,
+        "buffer_kb": 50,
+        "n_blocks_total": 44,
+        "strata": {
+          "all_tiles": {
+            "DEV": 7358,
+            "VAL_DEV": 6684,
+            "VAULT_FINAL": 7000,
+            "BUFFER": 4100,
+            "dev_clears_5000_floor": true
+          },
+          "clean_umap_k50_100pct": {
+            "DEV": 6734,
+            "VAL_DEV": 6171,
+            "VAULT_FINAL": 6503,
+            "BUFFER": 3947,
+            "dev_clears_5000_floor": true
+          },
+          "clean_umap_k40_100pct": {
+            "DEV": 6712,
+            "VAL_DEV": 6156,
+            "VAULT_FINAL": 6489,
+            "BUFFER": 3941,
+            "dev_clears_5000_floor": true
+          },
+          "clean_umap_k40_ge80pct": {
+            "DEV": 6765,
+            "VAL_DEV": 6209,
+            "VAULT_FINAL": 6553,
+            "BUFFER": 3962,
+            "dev_clears_5000_floor": true
+          },
+          "non_essential_inviable_only_u40_ge80_ge2nt": {
+            "DEV": 5256,
+            "VAL_DEV": 4482,
+            "VAULT_FINAL": 4897,
+            "BUFFER": 2915,
+            "dev_clears_5000_floor": true
+          },
+          "non_essential_incl_conddep_u40_ge80_ge2nt": {
+            "DEV": 5038,
+            "VAL_DEV": 4226,
+            "VAULT_FINAL": 4606,
+            "BUFFER": 2740,
+            "dev_clears_5000_floor": true
+          },
+          "non_essential_incl_conddep_u40_100pct_ge2nt": {
+            "DEV": 4988,
+            "VAL_DEV": 4179,
+            "VAULT_FINAL": 4544,
+            "BUFFER": 2724,
+            "dev_clears_5000_floor": false
+          },
+          "non_essential_incl_conddep_u40_ge80_ge5nt": {
+            "DEV": 5038,
+            "VAL_DEV": 4226,
+            "VAULT_FINAL": 4606,
+            "BUFFER": 2740,
+            "dev_clears_5000_floor": true
+          },
+          "pure_intergenic_100pct_u40_ge80_ge2nt": {
+            "DEV": 714,
+            "VAL_DEV": 575,
+            "VAULT_FINAL": 610,
+            "BUFFER": 347,
+            "dev_clears_5000_floor": false
+          },
+          "intergenic_ge250bp_u40_ge80_ge2nt": {
+            "DEV": 1353,
+            "VAL_DEV": 1126,
+            "VAULT_FINAL": 1188,
+            "BUFFER": 702,
+            "dev_clears_5000_floor": false
+          },
+          "pure_dispensable_orf_100pct_u40_ge80_ge2nt": {
+            "DEV": 3094,
+            "VAL_DEV": 2671,
+            "VAULT_FINAL": 2955,
+            "BUFFER": 1778,
+            "dev_clears_5000_floor": false
+          }
+        }
+      },
+      "split_scheme_200kb_block_25kb_buffer": {
+        "block_kb": 200,
+        "buffer_kb": 25,
+        "n_blocks_total": 57,
+        "strata": {
+          "all_tiles": {
+            "DEV": 7237,
+            "VAL_DEV": 7600,
+            "VAULT_FINAL": 7600,
+            "BUFFER": 2705,
+            "dev_clears_5000_floor": true
+          },
+          "clean_umap_k50_100pct": {
+            "DEV": 6748,
+            "VAL_DEV": 7018,
+            "VAULT_FINAL": 7088,
+            "BUFFER": 2501,
+            "dev_clears_5000_floor": true
+          },
+          "clean_umap_k40_100pct": {
+            "DEV": 6735,
+            "VAL_DEV": 6999,
+            "VAULT_FINAL": 7072,
+            "BUFFER": 2492,
+            "dev_clears_5000_floor": true
+          },
+          "clean_umap_k40_ge80pct": {
+            "DEV": 6779,
+            "VAL_DEV": 7063,
+            "VAULT_FINAL": 7132,
+            "BUFFER": 2515,
+            "dev_clears_5000_floor": true
+          },
+          "non_essential_inviable_only_u40_ge80_ge2nt": {
+            "DEV": 5131,
+            "VAL_DEV": 5177,
+            "VAULT_FINAL": 5399,
+            "BUFFER": 1843,
+            "dev_clears_5000_floor": true
+          },
+          "non_essential_incl_conddep_u40_ge80_ge2nt": {
+            "DEV": 4846,
+            "VAL_DEV": 4908,
+            "VAULT_FINAL": 5094,
+            "BUFFER": 1762,
+            "dev_clears_5000_floor": false
+          },
+          "non_essential_incl_conddep_u40_100pct_ge2nt": {
+            "DEV": 4803,
+            "VAL_DEV": 4847,
+            "VAULT_FINAL": 5041,
+            "BUFFER": 1744,
+            "dev_clears_5000_floor": false
+          },
+          "non_essential_incl_conddep_u40_ge80_ge5nt": {
+            "DEV": 4846,
+            "VAL_DEV": 4908,
+            "VAULT_FINAL": 5094,
+            "BUFFER": 1762,
+            "dev_clears_5000_floor": false
+          },
+          "pure_intergenic_100pct_u40_ge80_ge2nt": {
+            "DEV": 631,
+            "VAL_DEV": 704,
+            "VAULT_FINAL": 689,
+            "BUFFER": 222,
+            "dev_clears_5000_floor": false
+          },
+          "intergenic_ge250bp_u40_ge80_ge2nt": {
+            "DEV": 1229,
+            "VAL_DEV": 1317,
+            "VAULT_FINAL": 1377,
+            "BUFFER": 446,
+            "dev_clears_5000_floor": false
+          },
+          "pure_dispensable_orf_100pct_u40_ge80_ge2nt": {
+            "DEV": 3100,
+            "VAL_DEV": 3079,
+            "VAULT_FINAL": 3183,
+            "BUFFER": 1136,
+            "dev_clears_5000_floor": false
+          }
+        }
+      }
+    }
+  },
+  "w52_multispecies_gating": {
+    "ok": true,
+    "superseries": "GSE21960",
+    "mnase_subseries": "GSE22211",
+    "series_overall_design": "Illumina sequencing of mononucleosomal DNA isolated from mid-log cultures grown in rich medium (abbreviated CM, in house recipe)",
+    "n_mnase_samples": 13,
+    "all_processed_wigs_are_nucCount_100": true,
+    "all_samples_use_2008_2009_legacy_fsa_builds": true,
+    "w52_key_species_samples": [
+      {
+        "gsm": "GSM552910",
+        "suppl_files": [
+          "GSM552910_Scer.fsa.txt.gz",
+          "GSM552910_Scer_CM_Jul2108.read.txt.gz",
+          "GSM552910_Scer_CM_Jul2108_nucCount_100.wig.gz"
+        ],
+        "title": "Saccharomyces cerevisiae genome-wide nucleosome data",
+        "organism": "Saccharomyces cerevisiae"
+      },
+      {
+        "gsm": "GSM552913",
+        "suppl_files": [
+          "GSM552913_Cgla.fsa.txt.gz",
+          "GSM552913_Cgla_CM_Jan2809.read.txt.gz",
+          "GSM552913_Cgla_CM_Jan2809_nucCount_100.wig.gz"
+        ],
+        "title": "Candida glabrata genome-wide nucleosome data Jan2809",
+        "organism": "Nakaseomyces glabratus"
+      },
+      {
+        "gsm": "GSM552914",
+        "suppl_files": [
+          "GSM552914_Cgla_1.fsa.txt.gz",
+          "GSM552914_Cgla_CM_Dec0908.read.txt.gz",
+          "GSM552914_Cgla_CM_Dec0908_nucCount_100.wig.gz"
+        ],
+        "title": "Candida glabrata genome-wide nucleosome data Dec0908",
+        "organism": "Nakaseomyces glabratus"
+      },
+      {
+        "gsm": "GSM552915",
+        "suppl_files": [
+          "GSM552915_Calb.fsa.txt.gz",
+          "GSM552915_Calb_CM_Jan2809.read.txt.gz",
+          "GSM552915_Calb_CM_Jan2809_nucCount_100.wig.gz"
+        ],
+        "title": "Candida albicans genome-wide nucleosome data",
+        "organism": "Candida albicans"
+      },
+      {
+        "gsm": "GSM552919",
+        "suppl_files": [
+          "GSM552919_Ylip.fsa.txt.gz",
+          "GSM552919_Ylip_CM_Jan2809.read.txt.gz",
+          "GSM552919_Ylip_CM_Jan2809_nucCount_100.wig.gz"
+        ],
+        "title": "Yarrowia lipolytica genome-wide nucleosome data",
+        "organism": "Yarrowia lipolytica"
+      }
+    ],
+    "gating_reasons": [
+      "No paired in-vitro naked-DNA transposon control exists in Y. lipolytica (Hermes), C. albicans (Ac/Ds or piggyBac), or C. glabrata (Hermes); only S. pombe Guo 2013 supplies a matched cellular-vs-naked Hermes contrast.",
+      "GSE21960 is a SuperSeries of 12 microarray expression subseries plus 1 MNase-seq subseries (GSE22211) mapped to legacy 2008-2009 .fsa assemblies with 100-bp extended/smoothed nucCount_100.wig.gz tracks (not chemical dyads and not matched to modern CBS138/SC5314/CLIB122 insertion coordinates without re-alignment).",
+      "Each W5.2 fungal genome is similarly small (12.3-20.5 Mb; e.g. C. glabrata 12.3 Mb, C. albicans 14.3 Mb, Y. lipolytica 20.5 Mb) with outgrowth essentiality selection, so testing whether the flank score separates chromatin from intrinsic transposase preference on S. pombe first prevents scaling a confounded assay across four species.",
+      "One transposon family per host (or uncalibrated cross-species MNase) conflates transposase sequence preference, library prep, outgrowth selection, and host chromatin architecture."
+    ]
+  }
+}

@@ -1,0 +1,1072 @@
+{
+  "audit_id": "tol_stage0_rice_c07",
+  "timestamp_utc": "2026-12-28T10:43:44.170442+00:00",
+  "script_path": "investigations/tree_of_life/stage0_rice_empty_allele_c07.py",
+  "governance": {
+    "threads": 1,
+    "biological_outcomes_read": false,
+    "phase_10p3_calculations_run": false,
+    "crispr_analyzed": false,
+    "multi_gb_downloads_performed": false,
+    "disk_staged_mb": 0.0,
+    "network_bytes_transferred_total": 16694133,
+    "network_mb_transferred_total": 16.694,
+    "proposed_oryza_split": {
+      "DEV": [
+        "chr01",
+        "chr04",
+        "chr07",
+        "chr10"
+      ],
+      "VAL_DEV": [
+        "chr02",
+        "chr05",
+        "chr08",
+        "chr11"
+      ],
+      "VAULT_FINAL": [
+        "chr03",
+        "chr06",
+        "chr09",
+        "chr12"
+      ]
+    },
+    "val_dev_records_processed": 0,
+    "vault_final_records_processed": 0,
+    "elapsed_sec": 102.628
+  },
+  "local_prior_exposure_check": {
+    "checked_roots": [
+      "/home/oliver/data/weft_shared",
+      "/home/oliver/data/weft_phase_ext"
+    ],
+    "local_oryza_assets_found": [],
+    "prior_oryza_exposure_zero": true
+  },
+  "guo2025_figshare_and_companions": {
+    "ok": true,
+    "paper_doi": "10.1038/s41586-025-08883-6",
+    "figshare_api_url": "https://api.figshare.com/v2/articles/25697817",
+    "figshare_doi": "10.25452/figshare.plus.25697817.v1",
+    "figshare_title": "A pangenome reference of wild and cultivated rice",
+    "file_count": 18,
+    "total_deposit_bytes": 163352951237,
+    "total_deposit_gb_decimal": 163.353,
+    "files": [
+      {
+        "id": 45875037,
+        "name": "gene_pan.tar.gz",
+        "size_bytes": 46350562,
+        "size_gb_decimal": 0.0464,
+        "computed_md5": "fda76188987d1d92ab659303d8f4385c",
+        "download_url": "https://ndownloader.figshare.com/files/45875037",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46667536,
+        "name": "chromosome_level_annotation.tar.gz",
+        "size_bytes": 625376327,
+        "size_gb_decimal": 0.6254,
+        "computed_md5": "5d326fba269dda1e689884c7b29d2b09",
+        "download_url": "https://ndownloader.figshare.com/files/46667536",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46667641,
+        "name": "gene_annotation.tar.gz",
+        "size_bytes": 790611419,
+        "size_gb_decimal": 0.7906,
+        "computed_md5": "a694a7d6b8219b37c2918e28f7c875b3",
+        "download_url": "https://ndownloader.figshare.com/files/46667641",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46670713,
+        "name": "TE_annotation.tar.gz",
+        "size_bytes": 1263686050,
+        "size_gb_decimal": 1.2637,
+        "computed_md5": "520ff4c9eb81b3a67d7323c94ee87ee3",
+        "download_url": "https://ndownloader.figshare.com/files/46670713",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46738705,
+        "name": "SVIMasm.vcf.tar.gz",
+        "size_bytes": 2521069124,
+        "size_gb_decimal": 2.5211,
+        "computed_md5": "ee0c042507997a7c2c1d494bf410fa15",
+        "download_url": "https://ndownloader.figshare.com/files/46738705",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46739695,
+        "name": "cuteSV.vcf.tar.gz",
+        "size_bytes": 3565821458,
+        "size_gb_decimal": 3.5658,
+        "computed_md5": "960660818836e07d4de0d7273170866d",
+        "download_url": "https://ndownloader.figshare.com/files/46739695",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46765597,
+        "name": "pbsv.vcf.tar.gz",
+        "size_bytes": 4264664333,
+        "size_gb_decimal": 4.2647,
+        "computed_md5": "9586fa54bce79b730cc0293e5bf38e02",
+        "download_url": "https://ndownloader.figshare.com/files/46765597",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46765768,
+        "name": "showsnps.vcf.tar.gz",
+        "size_bytes": 5133832319,
+        "size_gb_decimal": 5.1338,
+        "computed_md5": "8176d2558849d545f8bec8608bb6cf15",
+        "download_url": "https://ndownloader.figshare.com/files/46765768",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46768666,
+        "name": "149genomes_SyRI.vcf.tar.gz",
+        "size_bytes": 10713817059,
+        "size_gb_decimal": 10.7138,
+        "computed_md5": "be7ac9eec2a40fc54ad25ffda344f456",
+        "download_url": "https://ndownloader.figshare.com/files/46768666",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46797916,
+        "name": "masked_contig.tar.gz",
+        "size_bytes": 13541235358,
+        "size_gb_decimal": 13.5412,
+        "computed_md5": "b4f538a1017d412dc7b8e6aad06a55ae",
+        "download_url": "https://ndownloader.figshare.com/files/46797916",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46821997,
+        "name": "longshot.vcf.tar.gz",
+        "size_bytes": 14360320668,
+        "size_gb_decimal": 14.3603,
+        "computed_md5": "019847bc7edbe7f14d1123ec8ef29475",
+        "download_url": "https://ndownloader.figshare.com/files/46821997",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 46830436,
+        "name": "function_annotation.tar.gz_part1",
+        "size_bytes": 22548578304,
+        "size_gb_decimal": 22.5486,
+        "computed_md5": "92fdda3bdf45d97b69a21c4aa32ed630",
+        "download_url": "https://ndownloader.figshare.com/files/46830436",
+        "fits_15gb_alone": false
+      },
+      {
+        "id": 46868638,
+        "name": "chromosome_level.tar.gz",
+        "size_bytes": 18044960816,
+        "size_gb_decimal": 18.045,
+        "computed_md5": "08a92181804d0a30643187e9802c517a",
+        "download_url": "https://ndownloader.figshare.com/files/46868638",
+        "fits_15gb_alone": false
+      },
+      {
+        "id": 46884886,
+        "name": "graph_pan.tar.gz",
+        "size_bytes": 21815908181,
+        "size_gb_decimal": 21.8159,
+        "computed_md5": "a2e5f32eec5d0940bbe3f3377060fdab",
+        "download_url": "https://ndownloader.figshare.com/files/46884886",
+        "fits_15gb_alone": false
+      },
+      {
+        "id": 46963837,
+        "name": "function_annotation.tar.gz_part2",
+        "size_bytes": 19407348600,
+        "size_gb_decimal": 19.4073,
+        "computed_md5": "ccd146cf3cea0a186405a1fe57ca1151",
+        "download_url": "https://ndownloader.figshare.com/files/46963837",
+        "fits_15gb_alone": false
+      },
+      {
+        "id": 47002003,
+        "name": "raw_assembly_contig.tar.gz",
+        "size_bytes": 21012647511,
+        "size_gb_decimal": 21.0126,
+        "computed_md5": "46dc28b1b8e7d198423e06f3906f3af0",
+        "download_url": "https://ndownloader.figshare.com/files/47002003",
+        "fits_15gb_alone": false
+      },
+      {
+        "id": 49689012,
+        "name": "hic_assembly.tar.gz",
+        "size_bytes": 3696721995,
+        "size_gb_decimal": 3.6967,
+        "computed_md5": "f5eb23f5f1344c8b52fda83ad8eab2e4",
+        "download_url": "https://ndownloader.figshare.com/files/49689012",
+        "fits_15gb_alone": true
+      },
+      {
+        "id": 49715187,
+        "name": "README.txt",
+        "size_bytes": 1153,
+        "size_gb_decimal": 0.0,
+        "computed_md5": "3369cb6272aff80f5b6bcdb5b22e324b",
+        "download_url": "https://ndownloader.figshare.com/files/49715187",
+        "fits_15gb_alone": true
+      }
+    ],
+    "readme_txt": "The raw genome assembly data of 149 genomes: raw_assembly_contig.tar.gz\r\nThe repeat-masked assembly data of 149 genomes: masked_contig.tar.gz\r\nThe chromosome-level assembly data of 149 genomes: chromosome_level.tar.gz\r\nThe Hi-C assembly data of 30 genomes: hic_assembly.tar.gz\r\nThe genome annotation data of 149 genomes: gene_annotation.tar.gz\r\nThe genome annotation data on 149 chromosome-level assemblies: chromosome_level_annotation.tar.gz\r\nThe gene function annotation data of 149 genomes: cat function_annotation.tar.gz_part1 function_annotation.tar.gz_part2 > function_annotation.tar.gz\r\nThe TE annotation data of 149 genomes: TE_annotation.tar.gz\r\nThe variant VCF files of show-snp: showsnps.vcf.tar.gz\r\nThe variant VCF files of longshot: longshot.vcf.tar.gz\r\nThe variant VCF files of pbsv: pbsv.vcf.tar.gz\r\nThe variant VCF files of cuteSV: cuteSV.vcf.tar.gz\r\nThe variant VCF files of SVIM-asm: SVIMasm.vcf.tar.gz\r\nThe variant VCF files of SyRI: 149genomes_SyRI.vcf.tar.gz\r\nThe graph-based pangenomes construction results of three pangenomes: graph_pan.tar.gz\r\nThe gene-based pangenomes construction results of three pangenomes: gene_pan.tar.gz",
+    "speed_probes": {
+      "SVIMasm.vcf.tar.gz": {
+        "ok": true,
+        "url": "https://ndownloader.figshare.com/files/46738705",
+        "final_url_no_query": "https://s3-eu-west-1.amazonaws.com/pstorage-plus-7003492043/46738705/SVIMasm.vcf.tar.gz",
+        "status": 206,
+        "bytes_read": 1048576,
+        "total_bytes": 2521069124,
+        "elapsed_sec": 0.3146,
+        "mb_per_sec": 3.333,
+        "attempts": 1
+      },
+      "149genomes_SyRI.vcf.tar.gz": {
+        "ok": true,
+        "url": "https://ndownloader.figshare.com/files/46768666",
+        "final_url_no_query": "https://s3-eu-west-1.amazonaws.com/pstorage-plus-7003492043/46768666/149genomes_SyRI.vcf.tar.gz",
+        "status": 206,
+        "bytes_read": 1048576,
+        "total_bytes": 10713817059,
+        "elapsed_sec": 1.4281,
+        "mb_per_sec": 0.734,
+        "attempts": 1
+      },
+      "TE_annotation.tar.gz": {
+        "ok": true,
+        "url": "https://ndownloader.figshare.com/files/46670713",
+        "final_url_no_query": "https://s3-eu-west-1.amazonaws.com/pstorage-plus-7003492043/46670713/TE_annotation.tar.gz",
+        "status": 206,
+        "bytes_read": 1048576,
+        "total_bytes": 1263686050,
+        "elapsed_sec": 0.3571,
+        "mb_per_sec": 2.937,
+        "attempts": 1
+      },
+      "hic_assembly.tar.gz": {
+        "ok": true,
+        "url": "https://ndownloader.figshare.com/files/49689012",
+        "final_url_no_query": "https://s3-eu-west-1.amazonaws.com/pstorage-plus-7003492043/49689012/hic_assembly.tar.gz",
+        "status": 206,
+        "bytes_read": 1048576,
+        "total_bytes": 3696721995,
+        "elapsed_sec": 0.3724,
+        "mb_per_sec": 2.816,
+        "attempts": 1
+      }
+    },
+    "ngdc_prjca024131": {
+      "url": "https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA024131",
+      "status": 200,
+      "species_listed_on_page": [
+        "Oryza longistaminata",
+        "Oryza meridionalis",
+        "Oryza rufipogon",
+        "Oryza sativa"
+      ]
+    },
+    "ricepandb": {
+      "ok": false,
+      "url": "http://ricepandb.ncgr.ac.cn/",
+      "status": null,
+      "elapsed_sec": 0.315,
+      "attempts": 3,
+      "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+    },
+    "zenodo_14881729_code": {
+      "status": 200,
+      "doi": "10.5281/zenodo.14881729",
+      "title": "All codes and scripts used in the Wild Rice Pangenome Project",
+      "file_count": 8
+    },
+    "ena_prjeb73710": {
+      "ok": true,
+      "status": 200,
+      "run_count": 878,
+      "total_raw_fastq_gb_decimal": 6960.4,
+      "runs_by_species": {
+        "Oryza sativa": 97,
+        "Oryza longistaminata": 10,
+        "Oryza rufipogon": 766,
+        "Oryza meridionalis": 5
+      },
+      "runs_by_strategy": {
+        "WGS": 292,
+        "RNA-Seq": 554,
+        "Hi-C": 32
+      },
+      "unique_sativa_samples": 16,
+      "sativa_sample_aliases": [
+        "Rice 534M",
+        "Rice GP100",
+        "Rice GP117",
+        "Rice GP119",
+        "Rice GP505",
+        "Rice GP523",
+        "Rice GP524",
+        "Rice GP543",
+        "Rice GP58",
+        "Rice GP622",
+        "Rice GP635",
+        "Rice GP680",
+        "Rice Gla4",
+        "Rice HP436",
+        "Rice HP519",
+        "Rice Nipponbare"
+      ],
+      "unique_rufipogon_samples": 129,
+      "outgroup_samples": [
+        {
+          "species": "Oryza longistaminata",
+          "sample_alias": "Rice OL2296"
+        },
+        {
+          "species": "Oryza longistaminata",
+          "sample_alias": "Rice OL3101"
+        },
+        {
+          "species": "Oryza longistaminata",
+          "sample_alias": "Rice OL3102"
+        },
+        {
+          "species": "Oryza meridionalis",
+          "sample_alias": "Rice OM1952"
+        }
+      ],
+      "has_glaberrima_or_barthii": false
+    },
+    "gene_pan_asian_roster": {
+      "member_name": "129Or16Os_2ref_p.CDS.blastn.2022.95.merge.del_v2.5.mge.uniq.rm_bacgene.for_curve",
+      "n_samples_in_asian_pangenome_matrix": 145,
+      "non_W_cultivated_samples": [
+        "Nip",
+        "534M",
+        "Gla4",
+        "GP100",
+        "GP117",
+        "GP119",
+        "GP505",
+        "GP523",
+        "GP524",
+        "GP543",
+        "GP58",
+        "GP622",
+        "GP635",
+        "GP680",
+        "HP436",
+        "HP519"
+      ],
+      "n_W_rufipogon_samples": 129,
+      "gla4_note": "Gla4 is cultivated Oryza sativa indica (Guangluai 4), NOT African O. glaberrima."
+    },
+    "github_cutesv_minus1_shift_documented": true
+  },
+  "shang2022_and_misassigned_zenodo7265880": {
+    "misassigned_zenodo_7265880": {
+      "ok": true,
+      "status": 200,
+      "doi": "10.5281/zenodo.7265880",
+      "title": "Compare Analysis with a High-quality Genome of Weedy Rice Reveals the Evolutionary Game of De-domestication",
+      "publication_date": "2022-10-31",
+      "creators": [
+        "Shang Lianguang"
+      ],
+      "files": [
+        {
+          "key": "A02.SV.vcf",
+          "size_bytes": 14908584,
+          "size_gb_decimal": 0.0149,
+          "checksum": "md5:339af9b7b2b2848d36c04f286779cdea"
+        },
+        {
+          "key": "All.population.SV.vcf",
+          "size_bytes": 11149324053,
+          "size_gb_decimal": 11.1493,
+          "checksum": "md5:96af4bc9f594db4d632ce522ed66d197"
+        }
+      ],
+      "vcf_peeks": {
+        "A02.SV.vcf": {
+          "ok": true,
+          "status": 206,
+          "bytes_probed": 32768,
+          "fileformat_header": "##fileformat=VCFv4.1",
+          "source_header": "##source=SURVIVOR",
+          "svmethods_observed": [
+            "SURVIVOR1.0.7"
+          ],
+          "n_samples": 2,
+          "first_sample_cols": [
+            "/public/home/zhaoFL/mapping/ngmlr/NH242.sort.mq20.bam",
+            "/public/home/zhaoFL/mapping/minimap2/NH242.sort.mq20.bam"
+          ],
+          "dev_chr1_records_in_slice": 14,
+          "heldout_records_skipped": 0,
+          "ref_N_or_symbolic_in_slice": 11
+        },
+        "All.population.SV.vcf": {
+          "ok": true,
+          "status": 206,
+          "bytes_probed": 65536,
+          "fileformat_header": "##fileformat=VCFv4.1",
+          "source_header": "##source=SURVIVOR",
+          "svmethods_observed": [],
+          "n_samples": 238,
+          "first_sample_cols": [
+            "SRR5337212",
+            "SRR5337222",
+            "SRR5337226",
+            "SRR5337236",
+            "SRR5337243"
+          ],
+          "dev_chr1_records_in_slice": 0,
+          "heldout_records_skipped": 0,
+          "ref_N_or_symbolic_in_slice": 0
+        }
+      },
+      "replacement_reason": "Zenodo 7265880 is NOT Shang et al. 2022 Cell Research (251-accession Oryza super-pangenome); it is a separate weedy-rice de-domestication paper (A02 + 238 SRR5337* samples, SURVIVOR VCFv4.1 with REF=N / symbolic breakends), misassigned solely because Shang Lianguang is creator on both."
+    },
+    "ngdc_bioprojects": {
+      "PRJCA011659": {
+        "url": "https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA011659",
+        "status": 200,
+        "project_title": "Weedy rice A02",
+        "species_listed": [
+          "Oryza sativa"
+        ]
+      },
+      "PRJCA004295": {
+        "url": "https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA004295",
+        "status": 200,
+        "project_title": "Super-Pangenome of wild and cultivated rice",
+        "species_listed": [
+          "Oryza barthii",
+          "Oryza glaberrima",
+          "Oryza rufipogon",
+          "Oryza sativa"
+        ]
+      }
+    },
+    "ricesuperpir_db": {
+      "download_search_status": 200,
+      "total_rows": 252,
+      "rows_returned": 252,
+      "species_name_prefixes": {
+        "T2": 1,
+        "NH": 223,
+        "CW": 28
+      },
+      "sample_names_head_tail": {
+        "first_5": [
+          "T2T-NIP",
+          "NH001",
+          "NH002",
+          "NH003",
+          "NH005"
+        ],
+        "last_5": [
+          "CW33",
+          "CW34",
+          "CW35",
+          "CW36",
+          "CW37"
+        ]
+      },
+      "endpoints": {
+        "vg_result.tar.gz": {
+          "url": "http://www.ricesuperpir.com/uploads/common/vg_result.tar.gz",
+          "head_status": 403,
+          "range_get_status": 404,
+          "total_bytes": null,
+          "total_mb": null,
+          "mb_per_sec": null
+        },
+        "minigraph_result.tar.gz": {
+          "url": "http://www.ricesuperpir.com/uploads/common/minigraph_result.tar.gz",
+          "head_status": 403,
+          "range_get_status": 404,
+          "total_bytes": null,
+          "total_mb": null,
+          "mb_per_sec": null
+        },
+        "NIP-T2T.fa.gz": {
+          "url": "http://www.ricesuperpir.com/uploads/common/genome_sequence/NIP-T2T.fa.gz",
+          "head_status": 403,
+          "range_get_status": 206,
+          "total_bytes": 116041402,
+          "total_mb": 116.04,
+          "mb_per_sec": 0.074
+        },
+        "NH001.cr.fa.gz": {
+          "url": "http://www.ricesuperpir.com/uploads/common/genome_sequence/NH001.cr.fa.gz",
+          "head_status": 403,
+          "range_get_status": 206,
+          "total_bytes": 114688722,
+          "total_mb": 114.69,
+          "mb_per_sec": 0.083
+        },
+        "NH001.1M.vcf": {
+          "url": "http://www.ricesuperpir.com/uploads/common/structural_variation/NH001.1M.vcf",
+          "head_status": 403,
+          "range_get_status": 206,
+          "total_bytes": 21798251,
+          "total_mb": 21.8,
+          "mb_per_sec": 0.075,
+          "vcf_schema": {
+            "fileformat_header": "##fileformat=VCFv4.1",
+            "source": "##source=SURVIVOR",
+            "svmethods_observed": [
+              "SURVIVOR1.0.7"
+            ],
+            "sample_columns": [
+              "/public/home/zhaoFL/mapping/minimap2/NH001.sort.mq20.bam",
+              "/public/home/zhaoFL/mapping/ngmlr/NH001.sort.mq20.bam"
+            ],
+            "dev_chr1_records_in_64kb": 33,
+            "heldout_records_skipped": 0,
+            "both_ref_and_alt_base_exact": 0,
+            "ref_is_N": 25,
+            "alt_is_N": 8,
+            "alt_is_symbolic_or_bnd": 8
+          }
+        },
+        "CW37.cr.fa.gz": {
+          "url": "http://www.ricesuperpir.com/uploads/common/genome_sequence/CW37.cr.fa.gz",
+          "head_status": 403,
+          "range_get_status": 206,
+          "total_bytes": 116971125,
+          "total_mb": 116.97,
+          "mb_per_sec": 0.083
+        },
+        "CW37.1M.vcf": {
+          "url": "http://www.ricesuperpir.com/uploads/common/structural_variation/CW37.1M.vcf",
+          "head_status": 403,
+          "range_get_status": 206,
+          "total_bytes": 59837499,
+          "total_mb": 59.84,
+          "mb_per_sec": 0.078,
+          "vcf_schema": {
+            "fileformat_header": "##fileformat=VCFv4.1",
+            "source": "##source=SURVIVOR",
+            "svmethods_observed": [
+              "SURVIVOR1.0.7"
+            ],
+            "sample_columns": [
+              "/public/home/zhaoFL/mapping/minimap2/CW37.sort.mq20.bam",
+              "/public/home/zhaoFL/mapping/ngmlr/CW37.sort.mq20.bam"
+            ],
+            "dev_chr1_records_in_64kb": 37,
+            "heldout_records_skipped": 0,
+            "both_ref_and_alt_base_exact": 0,
+            "ref_is_N": 23,
+            "alt_is_N": 14,
+            "alt_is_symbolic_or_bnd": 9
+          }
+        }
+      }
+    }
+  },
+  "reference_and_outgroup_fastas": {
+    "assemblies": [
+      {
+        "label": "IRGSP-1.0_O_sativa_japonica",
+        "accession": "GCF_001433935.1",
+        "assembly_name": "IRGSP-1.0",
+        "role": "Primary reference coordinate system for Guo 2025 & Shang 2022",
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/433/935/GCF_001433935.1_IRGSP-1.0/GCF_001433935.1_IRGSP-1.0_genomic.fna.gz",
+        "status": 206,
+        "ok": true,
+        "gzip_bytes": 118932090,
+        "gzip_mb": 118.93,
+        "est_uncompressed_mb": 374.6,
+        "probe_mb_per_sec": 0.476
+      },
+      {
+        "label": "O_glaberrima_OglaRS2_RefSeq",
+        "accession": "GCF_000147395.1",
+        "assembly_name": "OglaRS2",
+        "role": "African cultivated outgroup RefSeq",
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/147/395/GCF_000147395.1_OglaRS2/GCF_000147395.1_OglaRS2_genomic.fna.gz",
+        "status": 206,
+        "ok": true,
+        "gzip_bytes": 110576834,
+        "gzip_mb": 110.58,
+        "est_uncompressed_mb": 348.3,
+        "probe_mb_per_sec": 0.506
+      },
+      {
+        "label": "O_glaberrima_HiFi_T2T",
+        "accession": "GCA_051998545.1",
+        "assembly_name": "ASM5199854v1",
+        "role": "African cultivated HiFi/chromosome-level outgroup",
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/051/998/545/GCA_051998545.1_ASM5199854v1/GCA_051998545.1_ASM5199854v1_genomic.fna.gz",
+        "status": 206,
+        "ok": true,
+        "gzip_bytes": 116940415,
+        "gzip_mb": 116.94,
+        "est_uncompressed_mb": 368.4,
+        "probe_mb_per_sec": 0.454
+      },
+      {
+        "label": "O_barthii_HiFi_T2T",
+        "accession": "GCA_051998365.1",
+        "assembly_name": "ASM5199836v1",
+        "role": "African wild HiFi/chromosome-level outgroup",
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/051/998/365/GCA_051998365.1_ASM5199836v1/GCA_051998365.1_ASM5199836v1_genomic.fna.gz",
+        "status": 206,
+        "ok": true,
+        "gzip_bytes": 113782667,
+        "gzip_mb": 113.78,
+        "est_uncompressed_mb": 358.4,
+        "probe_mb_per_sec": 0.47
+      },
+      {
+        "label": "O_rufipogon_HiFi_T2T",
+        "accession": "GCA_037997075.1",
+        "assembly_name": "ASM3799707v1",
+        "role": "Asian wild progenitor HiFi/chromosome-level assembly",
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/037/997/075/GCA_037997075.1_ASM3799707v1/GCA_037997075.1_ASM3799707v1_genomic.fna.gz",
+        "status": 206,
+        "ok": true,
+        "gzip_bytes": 128953470,
+        "gzip_mb": 128.95,
+        "est_uncompressed_mb": 406.2,
+        "probe_mb_per_sec": 0.445
+      },
+      {
+        "label": "O_longistaminata_chr",
+        "accession": "GCA_009805545.1",
+        "assembly_name": "ASM980554v1",
+        "role": "African perennial outgroup (same species as Guo 2025 OL3102)",
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/009/805/545/GCA_009805545.1_ASM980554v1/GCA_009805545.1_ASM980554v1_genomic.fna.gz",
+        "status": 206,
+        "ok": true,
+        "gzip_bytes": 112761752,
+        "gzip_mb": 112.76,
+        "est_uncompressed_mb": 355.2,
+        "probe_mb_per_sec": 0.462
+      }
+    ],
+    "recommended_3genome_bundle": [
+      "IRGSP-1.0_O_sativa_japonica",
+      "O_barthii_HiFi_T2T",
+      "O_glaberrima_HiFi_T2T"
+    ],
+    "bundle_gzip_mb": 349.66,
+    "bundle_est_uncompressed_gb": 1.101,
+    "under_2gb_budget": true
+  },
+  "ledger_exp_d_step2_unit_tests": {
+    "n_tests": 8,
+    "n_passed": 8,
+    "all_passed": true,
+    "checks": [
+      {
+        "test": "tsd_excision_and_rc_conjugacy_mPing_3bp",
+        "passed": true,
+        "detail": "d=3, s=303, e=463, center=301.0, exact_left=True, exact_right=True, rc_ok=True"
+      },
+      {
+        "test": "tsd_excision_and_rc_conjugacy_even_4bp",
+        "passed": true,
+        "detail": "d=4, s=304, e=464, center=301.5, exact_left=True, exact_right=True, rc_ok=True"
+      },
+      {
+        "test": "tsd_excision_and_rc_conjugacy_LTR_5bp",
+        "passed": true,
+        "detail": "d=5, s=305, e=465, center=302.0, exact_left=True, exact_right=True, rc_ok=True"
+      },
+      {
+        "test": "tsd_excision_and_rc_conjugacy_even_8bp",
+        "passed": true,
+        "detail": "d=8, s=308, e=468, center=303.5, exact_left=True, exact_right=True, rc_ok=True"
+      },
+      {
+        "test": "tsd_excision_and_rc_conjugacy_Mutator_9bp",
+        "passed": true,
+        "detail": "d=9, s=309, e=469, center=304.0, exact_left=True, exact_right=True, rc_ok=True"
+      },
+      {
+        "test": "gff3_1based_closed_tsd_included_vs_excluded",
+        "passed": true,
+        "detail": "repeat_region->[305,515), LTRRT->[305,515), exact=True"
+      },
+      {
+        "test": "edge_cropping_501bp_guard",
+        "passed": true,
+        "detail": "anchor=120, contig_len=600 -> properly flagged insufficient_flank=True"
+      },
+      {
+        "test": "noncanonical_host_deletion_detected",
+        "passed": true,
+        "detail": "len(virt)=597 vs len(host)=600 (3-bp host deletion unrecoverable by virtual excision)"
+      }
+    ]
+  },
+  "guo2025_vcf_schema_and_dev_chr01_slice": {
+    "irgsp_chr01_prefix_bp": 4942091,
+    "ol3102_chr1_member": "OL3102.transfer.merge.chr.fasta",
+    "ol3102_chr1_uncompressed_bytes": 342232245,
+    "ol3102_chr1_prefix_bp": 5354075,
+    "syri_chr01_prefix_span_bp": 6013282,
+    "syri_syn_blocks_in_prefix": 822,
+    "syri_non_syn_or_hdr_blocks_in_prefix": 2373,
+    "caller_audits": {
+      "SVIM_asm": {
+        "archive_name": "SVIMasm.vcf.tar.gz",
+        "first_member_name": "OL3102_SVIM_asm.vcf",
+        "first_member_uncompressed_bytes": 25109573,
+        "first_member_uncompressed_mb": 25.11,
+        "fileformat_header": "##fileformat=VCFv4.2",
+        "source_header": "##source=SVIM-asm-v1.0.2",
+        "vcf_columns": 10,
+        "n_sample_columns_per_file": 1,
+        "sample_columns": [
+          "OL3102_SVIM_asm"
+        ],
+        "dev_records_scanned": 3933,
+        "val_dev_records_skipped": 3312,
+        "vault_final_records_skipped": 1441,
+        "other_contigs_skipped": 21,
+        "seq_resolved_records": 3927,
+        "symbolic_or_N_records": 6,
+        "sv50_seq_resolved": 2832,
+        "sv50_symbolic_ins_del": 0,
+        "svtype_counts": {
+          "DEL": 1775,
+          "INS": 2151,
+          "BND": 5,
+          "INV": 1,
+          "DUP:TANDEM": 1
+        },
+        "gt_counts": {
+          "1/1": 3933
+        },
+        "irgsp_chr01_ref_checked": 418,
+        "irgsp_chr01_exact_0bp_matches": 418,
+        "irgsp_chr01_exact_0bp_rate": 1.0,
+        "irgsp_chr01_minus1_shifted_matches": 47,
+        "irgsp_chr01_minus1_shifted_rate": 0.1124,
+        "http_fetch_sec": 0.363,
+        "prefix_decompressed_mb": 5.65,
+        "local_decompress_and_full_parse_sec": 0.0457,
+        "local_full_parse_mb_per_sec_1thread": 123.7
+      },
+      "SyRI": {
+        "archive_name": "149genomes_SyRI.vcf.tar.gz",
+        "first_member_name": "OL3102_Nip_mummer_syrisyri.vcf",
+        "first_member_uncompressed_bytes": 934348896,
+        "first_member_uncompressed_mb": 934.35,
+        "fileformat_header": "##fileformat=VCFv4.3",
+        "source_header": "##source=syri",
+        "vcf_columns": 8,
+        "n_sample_columns_per_file": 0,
+        "sample_columns": [],
+        "dev_records_scanned": 120434,
+        "val_dev_records_skipped": 0,
+        "vault_final_records_skipped": 0,
+        "other_contigs_skipped": 0,
+        "seq_resolved_records": 114540,
+        "symbolic_or_N_records": 5894,
+        "sv50_seq_resolved": 51,
+        "sv50_symbolic_ins_del": 192,
+        "svtype_counts": {
+          "<NOTAL>": 1116,
+          "<INVTR>": 207,
+          "<INVTRAL>": 219,
+          "DEL_SEQ": 11672,
+          "<SYN>": 822,
+          "<SYNAL>": 1437,
+          "SNP": 90011,
+          "INS_SEQ": 12857,
+          "<TRANS>": 191,
+          "<TRANSAL>": 203,
+          "<DUP>": 508,
+          "<DUPAL>": 540,
+          "<HDR>": 347,
+          "<DEL>": 106,
+          "<INS>": 86,
+          "<CPG>": 39,
+          "<CPL>": 59,
+          "<TDM>": 4,
+          "<INV>": 4,
+          "<INVAL>": 6
+        },
+        "gt_counts": {},
+        "irgsp_chr01_ref_checked": 5000,
+        "irgsp_chr01_exact_0bp_matches": 5000,
+        "irgsp_chr01_exact_0bp_rate": 1.0,
+        "irgsp_chr01_minus1_shifted_matches": 1185,
+        "irgsp_chr01_minus1_shifted_rate": 0.237,
+        "http_fetch_sec": 0.5138,
+        "prefix_decompressed_mb": 14.59,
+        "local_decompress_and_full_parse_sec": 0.471,
+        "local_full_parse_mb_per_sec_1thread": 30.98
+      },
+      "pbsv": {
+        "archive_name": "pbsv.vcf.tar.gz",
+        "first_member_name": "OL3102_pbsv.vcf",
+        "first_member_uncompressed_bytes": 202022711,
+        "first_member_uncompressed_mb": 202.02,
+        "fileformat_header": "##fileformat=VCFv4.2",
+        "source_header": "##source=pbsv 2.6.2 (commit SL-release-10.1.0-175-g866ef3c)",
+        "vcf_columns": 10,
+        "n_sample_columns_per_file": 1,
+        "sample_columns": [
+          "OL3102"
+        ],
+        "dev_records_scanned": 3732,
+        "val_dev_records_skipped": 0,
+        "vault_final_records_skipped": 0,
+        "other_contigs_skipped": 0,
+        "seq_resolved_records": 3672,
+        "symbolic_or_N_records": 60,
+        "sv50_seq_resolved": 2843,
+        "sv50_symbolic_ins_del": 0,
+        "svtype_counts": {
+          "DEL": 1683,
+          "INS": 1989,
+          "DUP": 37,
+          "BND": 11,
+          "INV": 11,
+          "cnv": 1
+        },
+        "gt_counts": {
+          "1/1": 2350,
+          "0/1": 1381,
+          "24": 1
+        },
+        "irgsp_chr01_ref_checked": 2142,
+        "irgsp_chr01_exact_0bp_matches": 2142,
+        "irgsp_chr01_exact_0bp_rate": 1.0,
+        "irgsp_chr01_minus1_shifted_matches": 298,
+        "irgsp_chr01_minus1_shifted_rate": 0.1391,
+        "http_fetch_sec": 0.328,
+        "prefix_decompressed_mb": 3.91,
+        "local_decompress_and_full_parse_sec": 0.0317,
+        "local_full_parse_mb_per_sec_1thread": 123.4
+      },
+      "cuteSV": {
+        "archive_name": "cuteSV.vcf.tar.gz",
+        "first_member_name": "OL3102_cuteSV.vcf",
+        "first_member_uncompressed_bytes": 120583643,
+        "first_member_uncompressed_mb": 120.58,
+        "fileformat_header": "##fileformat=VCFv4.2",
+        "source_header": "##source=cuteSV-1.0.11",
+        "vcf_columns": 10,
+        "n_sample_columns_per_file": 1,
+        "sample_columns": [
+          "OL3102_cuteSV"
+        ],
+        "dev_records_scanned": 4855,
+        "val_dev_records_skipped": 0,
+        "vault_final_records_skipped": 0,
+        "other_contigs_skipped": 284,
+        "seq_resolved_records": 4075,
+        "symbolic_or_N_records": 780,
+        "sv50_seq_resolved": 3232,
+        "sv50_symbolic_ins_del": 0,
+        "svtype_counts": {
+          "DEL": 2040,
+          "BND": 728,
+          "INS": 2035,
+          "DUP": 37,
+          "INV": 15
+        },
+        "gt_counts": {
+          "./.": 4855
+        },
+        "irgsp_chr01_ref_checked": 1549,
+        "irgsp_chr01_exact_0bp_matches": 197,
+        "irgsp_chr01_exact_0bp_rate": 0.1272,
+        "irgsp_chr01_minus1_shifted_matches": 1549,
+        "irgsp_chr01_minus1_shifted_rate": 1.0,
+        "http_fetch_sec": 0.4053,
+        "prefix_decompressed_mb": 3.78,
+        "local_decompress_and_full_parse_sec": 0.0258,
+        "local_full_parse_mb_per_sec_1thread": 146.34
+      }
+    },
+    "cross_caller_del_coord_parity": {
+      "svim_asm_dels_tested": 143,
+      "pbsv_exact_0bp_and_svlen_matches": 96,
+      "cutesv_exact_0bp_and_svlen_matches": 2,
+      "cutesv_plus1bp_shifted_and_svlen_matches": 52,
+      "verdict": "SVIM-asm and pbsv share 0-bp IRGSP-1.0 coordinates; cuteSV is shifted +1 bp (and GT=./.)."
+    },
+    "ledger_exp_d_chr01_empirical_slice": {
+      "chr01_span_bp": 4941591,
+      "svim_asm_sv50_total": 300,
+      "svim_asm_sv50_ins": 157,
+      "svim_asm_sv50_del": 143,
+      "clean_syri_syn_+-250bp_count": 116,
+      "clean_syri_syn_survival_rate": 0.3867,
+      "excluded_by_reason": {
+        "overlaps_<HDR>": 27,
+        "outside_syri_SYN_+-250bp": 150,
+        "overlaps_<DUP>": 7
+      },
+      "microhomology_distribution": {
+        "DEL_m=0": 29,
+        "DEL_m=1": 11,
+        "DEL_m=2": 24,
+        "DEL_m=3": 15,
+        "DEL_m=4": 11,
+        "DEL_m=5+": 53,
+        "INS_m=0": 39,
+        "INS_m=1": 18,
+        "INS_m=2": 22,
+        "INS_m=3": 17,
+        "INS_m=4": 16,
+        "INS_m=5+": 45
+      },
+      "del_m_le_4_rate": 0.6294,
+      "ins_m_le_4_rate": 0.7134,
+      "clean_syri_syn_ins_count": 51,
+      "clean_syri_syn_del_count": 65,
+      "clean_syn_ins_with_3to15bp_right_boundary_dup": 29,
+      "clean_syn_ins_with_non_homopolymer_boundary_dup": 28,
+      "vcf_to_irgsp_coord_roundtrip_501bp_passed": 29,
+      "ol3102_real_fasta_virtual_excision_anchored": 13,
+      "ol3102_real_fasta_virtual_excision_exact_501bp_len": 3,
+      "ol3102_real_fasta_virtual_excision_perfect_0snp_501bp": 0,
+      "ol3102_real_fasta_virtual_vs_irgsp_obs_mean_identity": 0.996,
+      "ol3102_real_fasta_virtual_vs_irgsp_obs_min_identity": 0.994,
+      "direct_ol3102_fasta_tested": 116,
+      "direct_ol3102_exact_0mismatch_junction_matches": 67,
+      "direct_ol3102_seed_anchored_junction_matches": 89,
+      "direct_ol3102_del_observed_empty_tested": 65,
+      "direct_ol3102_del_observed_empty_matched": 48,
+      "verified_ol3102_virtual_excision_examples": [
+        {
+          "chrom": "chr01",
+          "pos_1based": 294937,
+          "id": "svim_asm.INS.15",
+          "svlen": 447,
+          "boundary_dup_len_bp": 4,
+          "boundary_dup_seq": "TTGT",
+          "syri_parent": "SYN40",
+          "ol3102_virtual_vs_irgsp_obs_501bp_identity": 0.998
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 873923,
+          "id": "svim_asm.INS.42",
+          "svlen": 1012,
+          "boundary_dup_len_bp": 9,
+          "boundary_dup_seq": "GAAAGTTTG",
+          "syri_parent": "SYN94",
+          "ol3102_virtual_vs_irgsp_obs_501bp_identity": 0.996
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 4040804,
+          "id": "svim_asm.INS.181",
+          "svlen": 77,
+          "boundary_dup_len_bp": 3,
+          "boundary_dup_seq": "ATG",
+          "syri_parent": "SYN499",
+          "ol3102_virtual_vs_irgsp_obs_501bp_identity": 0.994
+        }
+      ]
+    },
+    "syri_fast_bytes_stream_benchmark": {
+      "compressed_mb": 2.097,
+      "decompressed_mb": 14.592,
+      "gzip_decompress_sec": 0.0265,
+      "raw_bytes_dev_struct_filter_sec": 0.0401,
+      "combined_stream_filter_sec": 0.0666,
+      "decompressed_mb_per_sec_1thread": 219.0,
+      "kept_dev_symbolic_struct_lines": 5894
+    },
+    "te_annotation_peek": {
+      "first_member": "OL3102.transfer.merge.fasta.mod.EDTA.TEanno.gff3",
+      "first_member_uncompressed_mb": 56.17,
+      "example_seqid": "OL3102_022",
+      "contig_level_not_chromosome_level": true,
+      "prefix_features_scanned": 23900,
+      "features_with_tsd_attr": 1675,
+      "features_method_structural": 1839
+    },
+    "graph_pan_and_hic_peek": {
+      "graph_pan_first_member": "144OrOs_default.gfa.gz",
+      "graph_pan_first_member_bytes": 2917553440,
+      "hic_first_members": [
+        {
+          "name": "hic_assembly/",
+          "size_mb": 0.0
+        },
+        {
+          "name": "hic_assembly/Gla4.final.fa",
+          "size_mb": 404.74
+        }
+      ]
+    },
+    "slice_audit_elapsed_sec": 4.476
+  },
+  "yield_and_compute_budget": {
+    "split_bp_balance": {
+      "total_12chr_bp": 373245519,
+      "DEV_bp": 131678525,
+      "DEV_fraction": 0.3528,
+      "VAL_DEV_bp": 123359812,
+      "VAL_DEV_fraction": 0.3305,
+      "VAULT_FINAL_bp": 118207182,
+      "VAULT_FINAL_fraction": 0.3167
+    },
+    "empirical_chr01_rates_used": {
+      "single_outgroup_ol3102_sv50_per_mb": 60.71,
+      "single_outgroup_dev_sv50_projection": 7994,
+      "single_outgroup_dev_clean_syn_projection": 3091,
+      "single_outgroup_dev_clean_syn_mh_le4_projection": 2075,
+      "clean_syri_syn_survival_rate_ol3102": 0.3867,
+      "ins_mh_le4_rate": 0.7134,
+      "del_mh_le4_rate": 0.6294,
+      "non_homopolymer_boundary_dup_frac_of_clean_ins": 0.549,
+      "single_outgroup_dev_clean_ins_boundary_dup_projection": 746
+    },
+    "projected_independent_dev_yield": {
+      "projection_basis": "Scaled directly from empirical OL3102 DEV chr01 (0-4.94 Mb) rates using 1.5x (conservative) to 4.0x (nominal) 145-genome collapsed pangenome multiplicity (zero external TE-count attribution).",
+      "strict_tsd_te_clean_dev_conservative": 560,
+      "strict_tsd_te_clean_dev_nominal": 2089,
+      "all_sv50_collapsed_clean_mh_le4_dev_conservative": 3112,
+      "all_sv50_collapsed_clean_mh_le4_dev_nominal": 8300,
+      "clears_5000_floor_for_all_clean_sv50_dev_nominal": true,
+      "clears_5000_floor_for_strict_tsd_te_only_dev": false,
+      "note": "Anchored strictly to empirical OL3102 DEV chr01 rates (1.5x-4.0x collapsed 145-genome multiplicity), strict TSD-bearing TE insertions on DEV (4 chrs = 35.28% of genome) project 560-2,089 clean independent origins (ample for a blinded Exp D empty-site reconstruction benchmark, < 5,000 floor for standalone TE discovery). All clean SyRI-syntenic, outgroup-polarized, MH<=4 collapsed SVIM-asm >=50bp INS+DEL origins on DEV project 3,112-8,300 loci (exact Stage-1 empirical DEV count across all 145 accessions required before committing to a 5,000-unit discovery claim)."
+    },
+    "local_compute_disk_ram_budget": {
+      "svimasm_tar_gz_gb": 2.521,
+      "syri_tar_gz_gb": 10.714,
+      "te_anno_tar_gz_gb": 1.264,
+      "three_ref_outgroup_fastas_gz_gb": 0.35,
+      "option_a_svim_syri_3fastas_gb": 13.585,
+      "option_b_svim_te_3fastas_gb": 4.134,
+      "option_full_svim_syri_te_3fastas_gb": 14.848,
+      "fits_15gb_local_disk_compressed": true,
+      "svimasm_full_uncompressed_est_gb": 3.74,
+      "syri_full_uncompressed_est_gb": 139.2,
+      "syri_streaming_mandatory": true,
+      "est_download_minutes_svimasm": 12.6,
+      "est_download_minutes_syri": 243.3,
+      "measured_stage0_peak_rss_mb": 181.3,
+      "est_stage1_streaming_peak_ram_gb": 0.94,
+      "measured_svim_1t_full_parse_mb_per_sec": 123.7,
+      "measured_syri_1t_full_parse_mb_per_sec": 30.98,
+      "measured_syri_1t_fast_bytes_stream_mb_per_sec": 219.0,
+      "est_svim_1t_full_parse_minutes": 0.5,
+      "est_syri_1t_full_parse_minutes_naive": 74.9,
+      "est_syri_1t_fast_bytes_stream_minutes": 10.6,
+      "est_total_dev_1t_fast_stream_minutes": 11.1,
+      "fits_local_ceiling_12T_1h_12gbRAM_15gbDisk": true
+    }
+  }
+}

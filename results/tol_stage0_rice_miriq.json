@@ -1,0 +1,2013 @@
+{
+  "schema_version": "tol_stage0_rice_miriq_v1",
+  "generated_utc": "2026-12-28T10:42:26.744969+00:00",
+  "elapsed_total_s": 114.97,
+  "governance": {
+    "threads": 1,
+    "phase_calculations_performed": false,
+    "multi_gb_downloads_performed": false,
+    "dev_only_guard_enforced_in_all_variant_parsers": true,
+    "dev_chroms": [
+      "chr01",
+      "chr04",
+      "chr07",
+      "chr10"
+    ],
+    "val_dev_chroms_sealed": [
+      "chr02",
+      "chr05",
+      "chr08",
+      "chr11"
+    ],
+    "vault_final_chroms_sealed": [
+      "chr03",
+      "chr06",
+      "chr09",
+      "chr12"
+    ]
+  },
+  "verdict": {
+    "decision": "STOP_AT_INVENTORY",
+    "question_1_site_level_export": "PASS_WITH_SCHEMA_AND_NESTING_CAVEATS",
+    "question_2_callable_denominator": "HARD_FAIL_NO_CALLABLE_DENOMINATOR_AND_SINGLETON_CENSORING",
+    "question_2_case_only_fallback": "DISQUALIFIED_LOW_MINORITY_COUNT_AND_QUAL_BIAS",
+    "question_3_physical_mnase_reference": "CONDITIONAL_PASS_WITH_BUILD_AND_TISSUE_CAVEATS",
+    "blocking_reasons": [
+      "Zero per-line callable G:C bases, gVCFs, callable BEDs, or per-base depth tracks exist in MiRiQ, miriqfiles, JBrowse2, Zenodo 13373529, DDBJ/ENA PRJDB13293, or PMC supplements; both official GFF3s and Zenodo mnu.zip are strictly positives-only lists.",
+      "Reconstructing callable bases from raw PRJDB13293 WGS FASTQs requires 803.03 GB (DRA014011 alone, 53.5x local 15 GB ceiling), 3324.38 GB (MiRiQ 1.0, 221.6x ceiling), or 6846.04 GB (full PRJDB13293, 456.4x ceiling).",
+      "Strict singleton pre-filtering (0 positions with >=2 samples across all 4 MiRiQ releases on DEV high+moderate tracks; empirical attrition of 8.22% of MiRiQ 0.0 DEV high-impact sites and 8.4% of DEV moderate sites among retained NIMs by MiRiQ 3.0) triggers the recurrence/singleton-censoring trap.",
+      "Fallback case-only substitution-class comparison at called G:C sites is disqualified: G:C->T:A/C:G is only 2.62% of DEV moderate SNVs (MiRiQ 3.0), has 35.97 lower median QUAL than G:C->A:T (Mann-Whitney p=2.06e-16), and suffers high predicted false-positive contamination from the 1.3% overall QV>80 FP rate.",
+      "All 4 MiRiQ releases (266 -> 721 -> 1,154 -> ~1,354 plants) are ONE nested cumulative BioProject (PRJDB13293) mixing M1 leaf DNA (NIM1-496) with bulked M2 DNA (NIM497-1383) and 4 sequencing instruments, not independent replicates."
+    ],
+    "conditional_aws_rescue_path": "Only if Maize Mu fails AND O.J.R. explicitly authorizes an AWS EC2 Spot raw-WGS rebuild: stream a single homogeneous M1 Illumina subset from DRA014011 (e.g., 167 HiSeq X Ten M1 lines out of 266 runs / 803.03 GB total, never mixing M2 pools) on AWS, emit per-line mosdepth/gVCF callable G:C BEDs + unfiltered non-singleton het calls with parental consensus subtraction, and pair with raw PE GSE155267 WT Nipponbare MNase-seq (7.44 GB) remapped to IRGSP-1.0."
+  },
+  "question_1_portal_and_schema": {
+    "home_status": 200,
+    "home_bytes": 468,
+    "is_spa": true,
+    "js_bundle_url": "https://miriq.agr.kyushu-u.ac.jp/assets/index-Bxs1qLFE.js",
+    "download_base_url": "https://miriqfiles.agr.kyushu-u.ac.jp/local",
+    "advertised_rate_limit": "Transfer rate is limited to a maximum of 40 kB/s.",
+    "portal_filter_claim": "Sites where the same variant occurred in multiple M\u2081 plants were excluded (likely sequencing error or mismapping due to repetitive sequences). No quality-score-based filtering was applied to retain as many variants as possible.",
+    "versions_listed_in_spa": [
+      {
+        "version": "MiRiQ0.0",
+        "data_dir": "data0.0",
+        "label": "254 M\u2081 plants"
+      },
+      {
+        "version": "MiRiQ1.0",
+        "data_dir": "data1.0",
+        "label": "721 M\u2081 plants"
+      },
+      {
+        "version": "MiRiQ2.0",
+        "data_dir": "data2.0",
+        "label": "1154 M\u2081 and M\u2082 plants"
+      }
+    ],
+    "bulk_download_files": [
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_pmhigh.gff.gz",
+        "status": 200,
+        "content_length": 935179,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:06 GMT",
+        "elapsed_s": 1.524,
+        "filename": "MSU_pmhigh.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_pmmoderate.gff.gz",
+        "status": 200,
+        "content_length": 12737200,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:08 GMT",
+        "elapsed_s": 0.976,
+        "filename": "MSU_pmmoderate.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_pmlow.gff.gz",
+        "status": 200,
+        "content_length": 7668005,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:08 GMT",
+        "elapsed_s": 0.919,
+        "filename": "MSU_pmlow.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_pmmodifier.gff.gz",
+        "status": 200,
+        "content_length": 120090862,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:07 GMT",
+        "elapsed_s": 0.941,
+        "filename": "MSU_pmmodifier.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_indelhigh.gff.gz",
+        "status": 200,
+        "content_length": 85804,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:06 GMT",
+        "elapsed_s": 0.96,
+        "filename": "MSU_indelhigh.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_indelmoderate.gff.gz",
+        "status": 200,
+        "content_length": 22523,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:06 GMT",
+        "elapsed_s": 0.92,
+        "filename": "MSU_indelmoderate.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_indellow.gff.gz",
+        "status": 200,
+        "content_length": 5038,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:07 GMT",
+        "elapsed_s": 0.947,
+        "filename": "MSU_indellow.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/MSU_indelmodifier.gff.gz",
+        "status": 200,
+        "content_length": 1119021,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:06 GMT",
+        "elapsed_s": 0.979,
+        "filename": "MSU_indelmodifier.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_pmhigh.gff.gz",
+        "status": 200,
+        "content_length": 490343,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:12 GMT",
+        "elapsed_s": 0.898,
+        "filename": "RAP_pmhigh.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_pmmoderate.gff.gz",
+        "status": 200,
+        "content_length": 6355275,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:10 GMT",
+        "elapsed_s": 0.961,
+        "filename": "RAP_pmmoderate.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_pmlow.gff.gz",
+        "status": 200,
+        "content_length": 4372884,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:10 GMT",
+        "elapsed_s": 0.925,
+        "filename": "RAP_pmlow.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_pmmodifier.gff.gz",
+        "status": 200,
+        "content_length": 165025814,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:12 GMT",
+        "elapsed_s": 0.948,
+        "filename": "RAP_pmmodifier.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_indelhigh.gff.gz",
+        "status": 200,
+        "content_length": 70208,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:10 GMT",
+        "elapsed_s": 0.978,
+        "filename": "RAP_indelhigh.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_indelmoderate.gff.gz",
+        "status": 200,
+        "content_length": 20000,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:12 GMT",
+        "elapsed_s": 0.904,
+        "filename": "RAP_indelmoderate.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_indellow.gff.gz",
+        "status": 200,
+        "content_length": 5730,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:12 GMT",
+        "elapsed_s": 0.923,
+        "filename": "RAP_indellow.gff.gz"
+      },
+      {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_indelmodifier.gff.gz",
+        "status": 200,
+        "content_length": 1699231,
+        "content_type": "application/x-gzip",
+        "last_modified": "Tue, 23 Dec 2025 09:26:10 GMT",
+        "elapsed_s": 0.935,
+        "filename": "RAP_indelmodifier.gff.gz"
+      }
+    ],
+    "latest_version_in_spa": "MiRiQ3.0",
+    "bulk_download_total_bytes": 320703117,
+    "bulk_download_total_mb": 320.7,
+    "negative_denominator_probes": {
+      "https://miriqfiles.agr.kyushu-u.ac.jp/local/": {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/",
+        "status": 403,
+        "error": "HTTP Error 403: Forbidden",
+        "content_length": null
+      },
+      "https://miriqfiles.agr.kyushu-u.ac.jp/local/NIM001.bam": {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/NIM001.bam",
+        "status": 404,
+        "error": "HTTP Error 404: Not Found",
+        "content_length": null
+      },
+      "https://miriqfiles.agr.kyushu-u.ac.jp/local/vcf.tar.gz": {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/vcf.tar.gz",
+        "status": 404,
+        "error": "HTTP Error 404: Not Found",
+        "content_length": null
+      },
+      "https://miriqfiles.agr.kyushu-u.ac.jp/local/callable.bed.gz": {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/callable.bed.gz",
+        "status": 404,
+        "error": "HTTP Error 404: Not Found",
+        "content_length": null
+      }
+    },
+    "jbrowse2_configs": {
+      "MiRiQ3.0_root": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/config.json",
+        "status": 200,
+        "session_name": "MiRiQ3.0 Default Session",
+        "assembly_names": [
+          "irgsp1"
+        ],
+        "track_count": 20,
+        "adapter_types": [
+          "Gff3TabixAdapter"
+        ],
+        "has_bam_cram_bigwig_vcf_or_bed": false,
+        "sample_track_uris": [
+          "cis_affected.sorted.gff.gz",
+          "transcripts.sorted.gff.gz",
+          "PredictedTranscripts.sorted.gff.gz",
+          "irgsp1_repeat_unit.sorted.gff.gz",
+          "data3.0/MSU_pmhigh.gff.gz",
+          "data3.0/MSU_pmmoderate.gff.gz"
+        ]
+      },
+      "MiRiQ0.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data0.0/config.json",
+        "status": 200,
+        "session_name": "MiRiQ1.0 Default Session",
+        "assembly_names": [
+          "irgsp1"
+        ],
+        "track_count": 19,
+        "adapter_types": [
+          "Gff3TabixAdapter"
+        ],
+        "has_bam_cram_bigwig_vcf_or_bed": false,
+        "sample_track_uris": [
+          "../transcripts.sorted.gff.gz",
+          "../PredictedTranscripts.sorted.gff.gz",
+          "../irgsp1_repeat_unit.sorted.gff.gz",
+          "MSU_pmhigh.gff.gz",
+          "MSU_pmmoderate.gff.gz",
+          "MSU_pmmodifier.gff.gz"
+        ]
+      },
+      "MiRiQ1.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data1.0/config.json",
+        "status": 200,
+        "session_name": "MiRiQ1.0 Default Session",
+        "assembly_names": [
+          "irgsp1"
+        ],
+        "track_count": 19,
+        "adapter_types": [
+          "Gff3TabixAdapter"
+        ],
+        "has_bam_cram_bigwig_vcf_or_bed": false,
+        "sample_track_uris": [
+          "../transcripts.sorted.gff.gz",
+          "../PredictedTranscripts.sorted.gff.gz",
+          "../irgsp1_repeat_unit.sorted.gff.gz",
+          "MSU_pmhigh.gff.gz",
+          "MSU_pmmoderate.gff.gz",
+          "MSU_pmmodifier.gff.gz"
+        ]
+      },
+      "MiRiQ2.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data2.0/config.json",
+        "status": 200,
+        "session_name": "MiRiQ2.0 Default Session",
+        "assembly_names": [
+          "irgsp1"
+        ],
+        "track_count": 18,
+        "adapter_types": [
+          "Gff3TabixAdapter"
+        ],
+        "has_bam_cram_bigwig_vcf_or_bed": false,
+        "sample_track_uris": [
+          "transcripts.sorted.gff.gz",
+          "all.sorted.gff3.gz",
+          "MSU_pmhigh.gff.gz",
+          "MSU_pmmoderate.gff.gz",
+          "MSU_pmmodifier.gff.gz",
+          "MSU_pmlow.gff.gz"
+        ]
+      }
+    },
+    "versioned_jbrowse2_sizes": {
+      "MiRiQ0.0": {
+        "RAP_pmhigh": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data0.0/RAP_pmhigh.gff.gz",
+          "status": 200,
+          "content_length": 128019,
+          "content_type": "application/octet-stream",
+          "last_modified": "Sun, 08 Mar 2026 01:08:34 GMT",
+          "elapsed_s": 0.839
+        },
+        "RAP_pmmoderate": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data0.0/RAP_pmmoderate.gff.gz",
+          "status": 200,
+          "content_length": 1612542,
+          "content_type": "application/octet-stream",
+          "last_modified": "Sun, 08 Mar 2026 01:08:35 GMT",
+          "elapsed_s": 0.818
+        },
+        "RAP_pmmodifier": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data0.0/RAP_pmmodifier.gff.gz",
+          "status": 200,
+          "content_length": 40683943,
+          "content_type": "application/octet-stream",
+          "last_modified": "Sun, 08 Mar 2026 01:08:34 GMT",
+          "elapsed_s": 0.822
+        }
+      },
+      "MiRiQ1.0": {
+        "RAP_pmhigh": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data1.0/RAP_pmhigh.gff.gz",
+          "status": 200,
+          "content_length": 335433,
+          "content_type": "application/octet-stream",
+          "last_modified": "Fri, 06 Mar 2026 19:01:51 GMT",
+          "elapsed_s": 0.857
+        },
+        "RAP_pmmoderate": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data1.0/RAP_pmmoderate.gff.gz",
+          "status": 200,
+          "content_length": 4307212,
+          "content_type": "application/octet-stream",
+          "last_modified": "Fri, 06 Mar 2026 19:01:51 GMT",
+          "elapsed_s": 0.851
+        },
+        "RAP_pmmodifier": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data1.0/RAP_pmmodifier.gff.gz",
+          "status": 200,
+          "content_length": 111083661,
+          "content_type": "application/octet-stream",
+          "last_modified": "Fri, 06 Mar 2026 19:01:51 GMT",
+          "elapsed_s": 0.833
+        }
+      },
+      "MiRiQ2.0": {
+        "RAP_pmhigh": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data2.0/RAP_pmhigh.gff.gz",
+          "status": 200,
+          "content_length": 445835,
+          "content_type": "application/octet-stream",
+          "last_modified": "Tue, 28 Nov 2023 14:07:41 GMT",
+          "elapsed_s": 0.825
+        },
+        "RAP_pmmoderate": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data2.0/RAP_pmmoderate.gff.gz",
+          "status": 200,
+          "content_length": 5738357,
+          "content_type": "application/octet-stream",
+          "last_modified": "Tue, 28 Nov 2023 14:07:42 GMT",
+          "elapsed_s": 0.788
+        },
+        "RAP_pmmodifier": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data2.0/RAP_pmmodifier.gff.gz",
+          "status": 200,
+          "content_length": 149038947,
+          "content_type": "application/octet-stream",
+          "last_modified": "Tue, 28 Nov 2023 14:08:00 GMT",
+          "elapsed_s": 0.831
+        }
+      },
+      "MiRiQ3.0": {
+        "RAP_pmhigh": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmhigh.gff.gz",
+          "status": 200,
+          "content_length": 490343,
+          "content_type": "application/octet-stream",
+          "last_modified": "Fri, 06 Mar 2026 19:01:51 GMT",
+          "elapsed_s": 0.808
+        },
+        "RAP_pmmoderate": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmmoderate.gff.gz",
+          "status": 200,
+          "content_length": 6355275,
+          "content_type": "application/octet-stream",
+          "last_modified": "Fri, 06 Mar 2026 19:01:51 GMT",
+          "elapsed_s": 0.79
+        },
+        "RAP_pmmodifier": {
+          "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmmodifier.gff.gz",
+          "status": 200,
+          "content_length": 165025814,
+          "content_type": "application/octet-stream",
+          "last_modified": "Fri, 30 Oct 2026 13:38:03 GMT",
+          "elapsed_s": 0.845
+        }
+      }
+    },
+    "throughput_checks": {
+      "miriqfiles_local_256KiB": {
+        "url": "https://miriqfiles.agr.kyushu-u.ac.jp/local/RAP_pmhigh.gff.gz",
+        "status": 206,
+        "bytes_read": 262144,
+        "elapsed_s": 2.247,
+        "throughput_kib_s": 114.0
+      },
+      "jbrowse2_data3_256KiB": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmmodifier.gff.gz",
+        "status": 206,
+        "bytes_read": 262144,
+        "elapsed_s": 1.942,
+        "throughput_kib_s": 131.8
+      }
+    },
+    "reference_build_verification": {
+      "fai_chrom_lengths": {
+        "chr01": 43270923,
+        "chr02": 35937250,
+        "chr03": 36413819,
+        "chr04": 35502694,
+        "chr05": 29958434,
+        "chr06": 31248787,
+        "chr07": 29697621,
+        "chr08": 28443022,
+        "chr09": 23012720,
+        "chr10": 23207287,
+        "chr11": 29021106,
+        "chr12": 27531856
+      },
+      "total_nuclear_bp": 373245519,
+      "ensembl_assembly_name": "IRGSP-1.0",
+      "ensembl_assembly_accession": "GCA_001433935.1",
+      "fai_matches_ensembl_irgsp1_exact": true,
+      "dev_chr01_ref_base_checks": [
+        {
+          "chrom": "chr01",
+          "pos_1based": 1847,
+          "fasta_base": "C",
+          "is_softmasked_lowercase": false,
+          "gff3_hgvs_examples": "NIM383: OS01G0100100(+):c.-1602C>T | EPlOSAG00000002326(-):n.*784G>A | intergenic:n.1847C>T"
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 1875,
+          "fasta_base": "C",
+          "is_softmasked_lowercase": false,
+          "gff3_hgvs_examples": "NIM1271: OS01G0100100(+):c.-1574C>T | EPlOSAG00000002326(-):n.*756G>A | intergenic:n.1875C>T"
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 2161,
+          "fasta_base": "A",
+          "is_softmasked_lowercase": false,
+          "gff3_hgvs_examples": "NIM072: OS01G0100100(+):c.-1288A>T | EPlOSAG00000002326(-):n.*470T>A"
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 10188,
+          "fasta_base": "g",
+          "is_softmasked_lowercase": true,
+          "gff3_hgvs_examples": "NIM1056: OS01G0100100(+):c.2085+1G>A (soft-masked lowercase g in IRGSP-1.0 FASTA)"
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 15172,
+          "fasta_base": "G",
+          "is_softmasked_lowercase": false,
+          "gff3_hgvs_examples": "NIM095: OS01G0100400(+):c.1688+1G>A"
+        },
+        {
+          "chrom": "chr01",
+          "pos_1based": 37712,
+          "fasta_base": "C",
+          "is_softmasked_lowercase": false,
+          "gff3_hgvs_examples": "NIM312: SPL(+):c.574C>T"
+        }
+      ],
+      "stock_api_nim001_high_moderate_hits": 95,
+      "stock_api_dev_example_fields": [
+        "alt",
+        "amino",
+        "annotation",
+        "chr",
+        "gfftype",
+        "id",
+        "impact",
+        "locus",
+        "nuc",
+        "pos",
+        "qual",
+        "ref",
+        "taxa",
+        "transcript",
+        "type",
+        "valtype"
+      ],
+      "stock_api_dev_example": {
+        "id": 56186,
+        "chr": "chr01",
+        "pos": 1999088,
+        "ref": "T",
+        "alt": "A",
+        "qual": 87.76000213623047,
+        "taxa": "NIM001",
+        "annotation": "missense_variant",
+        "impact": "MODERATE",
+        "locus": "OS01G0137282",
+        "type": "transcript",
+        "transcript": "OS01T0137282-00",
+        "nuc": "c.217T>A",
+        "amino": "p.Tyr73Asn",
+        "valtype": "pm",
+        "gfftype": "RAP"
+      }
+    }
+  },
+  "question_1_and_2_prjdb13293_ena": {
+    "bioproject": "PRJDB13293",
+    "secondary_study_accession": "DRP010678",
+    "ena_status": 200,
+    "total_runs": 1368,
+    "total_unique_nims": 1368,
+    "nim_range_overall": [
+      1,
+      1383
+    ],
+    "submissions": {
+      "DRA014011": {
+        "run_count": 266,
+        "unique_nim_count": 266,
+        "nim_min": 1,
+        "nim_max": 281,
+        "missing_nims_within_range": [
+          5,
+          6,
+          10,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "first_public_dates": [
+          "2023-10-22"
+        ],
+        "instrument_counts": {
+          "HiSeq X Ten": 167,
+          "Illumina HiSeq 2500": 29,
+          "Illumina NovaSeq 6000": 70
+        },
+        "sample_title_patterns": {
+          "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 266
+        },
+        "fastq_bytes": 803026658040,
+        "fastq_gb_decimal": 803.03,
+        "fastq_gib_binary": 747.88,
+        "ratio_to_15gb_local_limit": 53.5,
+        "total_bases_gb": 2266.49,
+        "raw_coverage_min_x": 13.91,
+        "raw_coverage_median_x": 21.35,
+        "raw_coverage_mean_x": 22.83,
+        "raw_coverage_max_x": 51.15
+      },
+      "DRA016274": {
+        "run_count": 469,
+        "unique_nim_count": 469,
+        "nim_min": 282,
+        "nim_max": 750,
+        "missing_nims_within_range": [],
+        "first_public_dates": [
+          "2023-10-22"
+        ],
+        "instrument_counts": {
+          "Illumina NovaSeq 6000": 405,
+          "DNBSEQ-T7": 50,
+          "HiSeq X Ten": 14
+        },
+        "sample_title_patterns": {
+          "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 469
+        },
+        "fastq_bytes": 2521358228266,
+        "fastq_gb_decimal": 2521.36,
+        "fastq_gib_binary": 2348.2,
+        "ratio_to_15gb_local_limit": 168.1,
+        "total_bases_gb": 6549.91,
+        "raw_coverage_min_x": 16.46,
+        "raw_coverage_median_x": 38.05,
+        "raw_coverage_mean_x": 37.42,
+        "raw_coverage_max_x": 82.23
+      },
+      "DRA018099": {
+        "run_count": 433,
+        "unique_nim_count": 433,
+        "nim_min": 751,
+        "nim_max": 1183,
+        "missing_nims_within_range": [],
+        "first_public_dates": [
+          "2025-06-02"
+        ],
+        "instrument_counts": {
+          "DNBSEQ-T7": 70,
+          "HiSeq X Ten": 96,
+          "Illumina NovaSeq 6000": 267
+        },
+        "sample_title_patterns": {
+          "M2 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 416,
+          "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 17
+        },
+        "fastq_bytes": 2713090442307,
+        "fastq_gb_decimal": 2713.09,
+        "fastq_gib_binary": 2526.76,
+        "ratio_to_15gb_local_limit": 180.9,
+        "total_bases_gb": 5096.25,
+        "raw_coverage_min_x": 16.11,
+        "raw_coverage_median_x": 34.17,
+        "raw_coverage_mean_x": 31.53,
+        "raw_coverage_max_x": 54.58
+      },
+      "DRA023359": {
+        "run_count": 200,
+        "unique_nim_count": 200,
+        "nim_min": 1184,
+        "nim_max": 1383,
+        "missing_nims_within_range": [],
+        "first_public_dates": [
+          "2026-10-16"
+        ],
+        "instrument_counts": {
+          "Illumina NovaSeq 6000": 200
+        },
+        "sample_title_patterns": {
+          "M2 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 200
+        },
+        "fastq_bytes": 808563292428,
+        "fastq_gb_decimal": 808.56,
+        "fastq_gib_binary": 753.03,
+        "ratio_to_15gb_local_limit": 53.9,
+        "total_bases_gb": 1603.04,
+        "raw_coverage_min_x": 17.21,
+        "raw_coverage_median_x": 21.06,
+        "raw_coverage_mean_x": 21.47,
+        "raw_coverage_max_x": 51.67
+      }
+    },
+    "pairwise_nim_overlap": {
+      "DRA014011__vs__DRA016274": 0,
+      "DRA014011__vs__DRA018099": 0,
+      "DRA014011__vs__DRA023359": 0,
+      "DRA016274__vs__DRA018099": 0,
+      "DRA016274__vs__DRA023359": 0,
+      "DRA018099__vs__DRA023359": 0
+    },
+    "combined_miriq1_dra014011_plus_dra016274": {
+      "runs": 735,
+      "fastq_gb_decimal": 3324.38,
+      "fastq_gib_binary": 3096.07,
+      "ratio_to_15gb_local_limit": 221.6
+    },
+    "total_prjdb13293_fastq_gb_decimal": 6846.04,
+    "total_prjdb13293_fastq_gib_binary": 6375.87,
+    "total_prjdb13293_ratio_to_15gb_local_limit": 456.4,
+    "total_prjdb13293_bases_tb": 15.516
+  },
+  "question_1_and_2_miriq_releases_dev_audit": {
+    "dev_chroms_audited": [
+      "chr01",
+      "chr04",
+      "chr07",
+      "chr10"
+    ],
+    "rap_pmhigh_by_release": {
+      "MiRiQ0.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data0.0/RAP_pmhigh.gff.gz",
+        "status": 200,
+        "compressed_bytes": 128019,
+        "elapsed_s": 1.658,
+        "dev_rows_parsed": 1300,
+        "non_dev_rows_excluded_by_guard": 2331,
+        "dev_unique_positions": 1071,
+        "dev_row_duplication_factor": 1.214,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 207,
+        "dev_nim_min": 1,
+        "dev_nim_max": 280,
+        "qual_all": {
+          "n": 1071,
+          "min": 80.84,
+          "p10": 102.78,
+          "p25": 131.86,
+          "median": 198.43,
+          "mean": 229.13,
+          "p75": 296.87,
+          "p90": 401.88,
+          "max": 769.95,
+          "count_le_80": 0,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 56,
+            "min": 83.96,
+            "p10": 96.11,
+            "p25": 118.97,
+            "median": 178.36,
+            "mean": 218.01,
+            "p75": 283.88,
+            "p90": 356.85,
+            "max": 664.88,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.05229
+          },
+          "GC_to_AT": {
+            "n": 974,
+            "min": 80.84,
+            "p10": 102.87,
+            "p25": 131.91,
+            "median": 198.89,
+            "mean": 229.05,
+            "p75": 295.85,
+            "p90": 401.9,
+            "max": 769.95,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.90943
+          },
+          "GC_to_TA_or_CG": {
+            "n": 41,
+            "min": 80.89,
+            "p10": 101.84,
+            "p25": 135.79,
+            "median": 229.87,
+            "mean": 246.03,
+            "p75": 352.85,
+            "p90": 397.0,
+            "max": 567.85,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.03828
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 974,
+          "n2": 41,
+          "u_stat": 18325.5,
+          "z_score": -0.8927,
+          "p_value": 0.37200925598439993
+        }
+      },
+      "MiRiQ1.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data1.0/RAP_pmhigh.gff.gz",
+        "status": 200,
+        "compressed_bytes": 335433,
+        "elapsed_s": 1.933,
+        "dev_rows_parsed": 3495,
+        "non_dev_rows_excluded_by_guard": 6181,
+        "dev_unique_positions": 2939,
+        "dev_row_duplication_factor": 1.189,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 592,
+        "dev_nim_min": 1,
+        "dev_nim_max": 750,
+        "qual_all": {
+          "n": 2939,
+          "min": 80.47,
+          "p10": 110.49,
+          "p25": 165.51,
+          "median": 275.52,
+          "mean": 316.93,
+          "p75": 424.49,
+          "p90": 586.52,
+          "max": 1540.52,
+          "count_le_80": 0,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 149,
+            "min": 80.53,
+            "p10": 99.51,
+            "p25": 152.66,
+            "median": 254.49,
+            "mean": 302.46,
+            "p75": 406.5,
+            "p90": 597.48,
+            "max": 861.51,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.0507
+          },
+          "GC_to_AT": {
+            "n": 2682,
+            "min": 80.48,
+            "p10": 111.5,
+            "p25": 166.5,
+            "median": 277.81,
+            "mean": 318.37,
+            "p75": 425.51,
+            "p90": 586.52,
+            "max": 1540.52,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.91256
+          },
+          "GC_to_TA_or_CG": {
+            "n": 108,
+            "min": 80.47,
+            "p10": 115.5,
+            "p25": 168.53,
+            "median": 256.55,
+            "mean": 301.25,
+            "p75": 418.53,
+            "p90": 531.54,
+            "max": 1028.5,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.03675
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 2682,
+          "n2": 108,
+          "u_stat": 150583.0,
+          "z_score": 0.7012,
+          "p_value": 0.4832054934954087
+        }
+      },
+      "MiRiQ2.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data2.0/RAP_pmhigh.gff.gz",
+        "status": 200,
+        "compressed_bytes": 445835,
+        "elapsed_s": 2.266,
+        "dev_rows_parsed": 4653,
+        "non_dev_rows_excluded_by_guard": 8296,
+        "dev_unique_positions": 3924,
+        "dev_row_duplication_factor": 1.186,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 908,
+        "dev_nim_min": 1,
+        "dev_nim_max": 1181,
+        "qual_all": {
+          "n": 3924,
+          "min": 80.43,
+          "p10": 109.46,
+          "p25": 161.45,
+          "median": 268.67,
+          "mean": 311.66,
+          "p75": 417.47,
+          "p90": 580.47,
+          "max": 1538.47,
+          "count_le_80": 0,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 215,
+            "min": 80.45,
+            "p10": 95.45,
+            "p25": 137.45,
+            "median": 232.46,
+            "mean": 281.89,
+            "p75": 387.45,
+            "p90": 548.48,
+            "max": 859.47,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.05479
+          },
+          "GC_to_AT": {
+            "n": 3562,
+            "min": 80.43,
+            "p10": 110.48,
+            "p25": 163.45,
+            "median": 271.49,
+            "mean": 314.37,
+            "p75": 421.67,
+            "p90": 582.51,
+            "max": 1538.47,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.90775
+          },
+          "GC_to_TA_or_CG": {
+            "n": 147,
+            "min": 82.83,
+            "p10": 109.44,
+            "p25": 149.48,
+            "median": 233.46,
+            "mean": 289.51,
+            "p75": 390.49,
+            "p90": 552.46,
+            "max": 1026.47,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.03746
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 3562,
+          "n2": 147,
+          "u_stat": 282212.5,
+          "z_score": 1.6038,
+          "p_value": 0.10876210465080041
+        }
+      },
+      "MiRiQ3.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmhigh.gff.gz",
+        "status": 200,
+        "compressed_bytes": 490343,
+        "elapsed_s": 2.212,
+        "dev_rows_parsed": 5179,
+        "non_dev_rows_excluded_by_guard": 9119,
+        "dev_unique_positions": 4350,
+        "dev_row_duplication_factor": 1.191,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 1041,
+        "dev_nim_min": 1,
+        "dev_nim_max": 1383,
+        "qual_all": {
+          "n": 4350,
+          "min": 80.75,
+          "p10": 106.78,
+          "p25": 154.79,
+          "median": 256.77,
+          "mean": 300.59,
+          "p75": 400.78,
+          "p90": 566.81,
+          "max": 1537.77,
+          "count_le_80": 0,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 231,
+            "min": 80.77,
+            "p10": 95.77,
+            "p25": 133.76,
+            "median": 222.75,
+            "mean": 273.22,
+            "p75": 372.79,
+            "p90": 542.78,
+            "max": 858.77,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.0531
+          },
+          "GC_to_AT": {
+            "n": 3953,
+            "min": 80.75,
+            "p10": 108.75,
+            "p25": 156.79,
+            "median": 259.77,
+            "mean": 302.94,
+            "p75": 402.81,
+            "p90": 568.77,
+            "max": 1537.77,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.90874
+          },
+          "GC_to_TA_or_CG": {
+            "n": 166,
+            "min": 82.08,
+            "p10": 108.75,
+            "p25": 148.78,
+            "median": 232.76,
+            "mean": 282.74,
+            "p75": 368.78,
+            "p90": 515.75,
+            "max": 1025.77,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.03816
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 3953,
+          "n2": 166,
+          "u_stat": 347396.0,
+          "z_score": 1.2856,
+          "p_value": 0.1985738383229727
+        }
+      }
+    },
+    "rap_pmmoderate_by_release": {
+      "MiRiQ0.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data0.0/RAP_pmmoderate.gff.gz",
+        "status": 200,
+        "compressed_bytes": 1612542,
+        "elapsed_s": 2.84,
+        "dev_rows_parsed": 17826,
+        "non_dev_rows_excluded_by_guard": 32065,
+        "dev_unique_positions": 14817,
+        "dev_row_duplication_factor": 1.203,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 252,
+        "dev_nim_min": 1,
+        "dev_nim_max": 281,
+        "qual_all": {
+          "n": 14817,
+          "min": 80.01,
+          "p10": 100.95,
+          "p25": 135.75,
+          "median": 200.83,
+          "mean": 226.11,
+          "p75": 288.85,
+          "p90": 387.17,
+          "max": 898.92,
+          "count_le_80": 0,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 726,
+            "min": 80.55,
+            "p10": 94.82,
+            "p25": 122.85,
+            "median": 192.84,
+            "mean": 213.13,
+            "p75": 273.92,
+            "p90": 363.79,
+            "max": 710.92,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.049
+          },
+          "GC_to_AT": {
+            "n": 13733,
+            "min": 80.01,
+            "p10": 101.88,
+            "p25": 136.18,
+            "median": 201.75,
+            "mean": 226.98,
+            "p75": 289.82,
+            "p90": 389.77,
+            "max": 898.92,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.92684
+          },
+          "GC_to_TA_or_CG": {
+            "n": 358,
+            "min": 80.07,
+            "p10": 93.9,
+            "p25": 125.86,
+            "median": 191.05,
+            "mean": 219.03,
+            "p75": 285.91,
+            "p90": 378.83,
+            "max": 678.11,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.02416
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 13733,
+          "n2": 358,
+          "u_stat": 2582976.0,
+          "z_score": 1.6421,
+          "p_value": 0.10057932336770958
+        }
+      },
+      "MiRiQ1.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data1.0/RAP_pmmoderate.gff.gz",
+        "status": 200,
+        "compressed_bytes": 4307212,
+        "elapsed_s": 3.092,
+        "dev_rows_parsed": 50924,
+        "non_dev_rows_excluded_by_guard": 89194,
+        "dev_unique_positions": 42329,
+        "dev_row_duplication_factor": 1.203,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 718,
+        "dev_nim_min": 1,
+        "dev_nim_max": 750,
+        "qual_all": {
+          "n": 42329,
+          "min": 80.0,
+          "p10": 112.52,
+          "p25": 165.5,
+          "median": 270.48,
+          "mean": 314.93,
+          "p75": 418.5,
+          "p90": 581.51,
+          "max": 1597.48,
+          "count_le_80": 1,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 2146,
+            "min": 80.09,
+            "p10": 104.5,
+            "p25": 149.47,
+            "median": 259.48,
+            "mean": 304.79,
+            "p75": 409.5,
+            "p90": 566.69,
+            "max": 1252.49,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.0507
+          },
+          "GC_to_AT": {
+            "n": 39169,
+            "min": 80.0,
+            "p10": 113.52,
+            "p25": 166.52,
+            "median": 271.52,
+            "mean": 316.09,
+            "p75": 419.51,
+            "p90": 583.48,
+            "max": 1597.48,
+            "count_le_80": 1,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.92535
+          },
+          "GC_to_TA_or_CG": {
+            "n": 1014,
+            "min": 80.49,
+            "p10": 102.69,
+            "p25": 141.54,
+            "median": 243.51,
+            "mean": 291.34,
+            "p75": 385.51,
+            "p90": 553.56,
+            "max": 1381.5,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.02396
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 39169,
+          "n2": 1014,
+          "u_stat": 21643540.0,
+          "z_score": 4.8941,
+          "p_value": 9.873162356111779e-07
+        }
+      },
+      "MiRiQ2.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data2.0/RAP_pmmoderate.gff.gz",
+        "status": 200,
+        "compressed_bytes": 5738357,
+        "elapsed_s": 3.208,
+        "dev_rows_parsed": 68729,
+        "non_dev_rows_excluded_by_guard": 120386,
+        "dev_unique_positions": 57090,
+        "dev_row_duplication_factor": 1.204,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 1145,
+        "dev_nim_min": 1,
+        "dev_nim_max": 1183,
+        "qual_all": {
+          "n": 57090,
+          "min": 80.0,
+          "p10": 110.46,
+          "p25": 161.44,
+          "median": 264.48,
+          "mean": 309.53,
+          "p75": 412.48,
+          "p90": 573.48,
+          "max": 1595.45,
+          "count_le_80": 1,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 3119,
+            "min": 80.44,
+            "p10": 102.49,
+            "p25": 144.46,
+            "median": 251.46,
+            "mean": 299.36,
+            "p75": 405.48,
+            "p90": 565.44,
+            "max": 1250.46,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.05463
+          },
+          "GC_to_AT": {
+            "n": 52451,
+            "min": 80.0,
+            "p10": 111.47,
+            "p25": 162.54,
+            "median": 267.43,
+            "mean": 311.1,
+            "p75": 413.58,
+            "p90": 574.58,
+            "max": 1595.45,
+            "count_le_80": 1,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.91874
+          },
+          "GC_to_TA_or_CG": {
+            "n": 1520,
+            "min": 80.46,
+            "p10": 96.51,
+            "p25": 127.62,
+            "median": 223.49,
+            "mean": 276.47,
+            "p75": 368.49,
+            "p90": 549.47,
+            "max": 1379.46,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.02662
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 52451,
+          "n2": 1520,
+          "u_stat": 45320777.0,
+          "z_score": 9.1147,
+          "p_value": 7.888526616110713e-20
+        }
+      },
+      "MiRiQ3.0": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmmoderate.gff.gz",
+        "status": 200,
+        "compressed_bytes": 6355275,
+        "elapsed_s": 3.383,
+        "dev_rows_parsed": 76520,
+        "non_dev_rows_excluded_by_guard": 133940,
+        "dev_unique_positions": 63551,
+        "dev_row_duplication_factor": 1.204,
+        "dev_positions_with_ge2_samples": 0,
+        "dev_max_samples_per_position": 1,
+        "dev_unique_nims": 1341,
+        "dev_nim_min": 1,
+        "dev_nim_max": 1383,
+        "qual_all": {
+          "n": 63551,
+          "min": 80.03,
+          "p10": 107.85,
+          "p25": 155.85,
+          "median": 252.85,
+          "mean": 299.27,
+          "p75": 395.79,
+          "p90": 557.78,
+          "max": 1594.75,
+          "count_le_80": 0,
+          "count_lt_80": 0
+        },
+        "qual_by_substitution_class": {
+          "AT_to_any": {
+            "n": 3497,
+            "min": 80.4,
+            "p10": 101.8,
+            "p25": 142.77,
+            "median": 244.77,
+            "mean": 290.46,
+            "p75": 381.78,
+            "p90": 549.77,
+            "max": 1249.76,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.05503
+          },
+          "GC_to_AT": {
+            "n": 58391,
+            "min": 80.03,
+            "p10": 108.91,
+            "p25": 157.77,
+            "median": 254.75,
+            "mean": 300.58,
+            "p75": 397.78,
+            "p90": 558.79,
+            "max": 1594.75,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.91881
+          },
+          "GC_to_TA_or_CG": {
+            "n": 1663,
+            "min": 80.19,
+            "p10": 97.8,
+            "p25": 127.78,
+            "median": 218.78,
+            "mean": 271.69,
+            "p75": 361.78,
+            "p90": 535.9,
+            "max": 1378.76,
+            "count_le_80": 0,
+            "count_lt_80": 0,
+            "fraction_of_dev_sites": 0.02617
+          }
+        },
+        "mwu_gc_at_vs_gc_transversion_qual": {
+          "n1": 58391,
+          "n2": 1663,
+          "u_stat": 54281255.5,
+          "z_score": 8.2184,
+          "p_value": 2.0626664955019113e-16
+        }
+      }
+    },
+    "release_nesting_and_singleton_attrition": {
+      "MiRiQ0.0_to_MiRiQ1.0": {
+        "nims_a": 252,
+        "nims_b": 719,
+        "nim_overlap": 250,
+        "nim_overlap_pct_of_a": 99.21,
+        "dropped_nims": [
+          70,
+          104
+        ],
+        "added_nims_count": 469,
+        "dev_pmhigh_sites_a": 1071,
+        "dev_pmhigh_lost_total": 68,
+        "dev_pmhigh_lost_in_retained_nims": 39,
+        "dev_pmhigh_lost_in_retained_nims_pct": 3.64,
+        "dev_pmhigh_lost_in_retained_nims_qual_ge_120": 21,
+        "dev_pmmoderate_sites_a": 14817,
+        "dev_pmmoderate_lost_total": 949,
+        "dev_pmmoderate_lost_in_retained_nims": 583,
+        "dev_pmmoderate_lost_in_retained_nims_pct": 3.93,
+        "dev_pmmoderate_lost_in_retained_nims_qual_ge_120": 234
+      },
+      "MiRiQ1.0_to_MiRiQ2.0": {
+        "nims_a": 719,
+        "nims_b": 1147,
+        "nim_overlap": 719,
+        "nim_overlap_pct_of_a": 100.0,
+        "dropped_nims": [],
+        "added_nims_count": 428,
+        "dev_pmhigh_sites_a": 2939,
+        "dev_pmhigh_lost_total": 107,
+        "dev_pmhigh_lost_in_retained_nims": 107,
+        "dev_pmhigh_lost_in_retained_nims_pct": 3.64,
+        "dev_pmhigh_lost_in_retained_nims_qual_ge_120": 68,
+        "dev_pmmoderate_sites_a": 42329,
+        "dev_pmmoderate_lost_total": 1618,
+        "dev_pmmoderate_lost_in_retained_nims": 1618,
+        "dev_pmmoderate_lost_in_retained_nims_pct": 3.82,
+        "dev_pmmoderate_lost_in_retained_nims_qual_ge_120": 1154
+      },
+      "MiRiQ2.0_to_MiRiQ3.0": {
+        "nims_a": 1147,
+        "nims_b": 1343,
+        "nim_overlap": 1147,
+        "nim_overlap_pct_of_a": 100.0,
+        "dropped_nims": [],
+        "added_nims_count": 196,
+        "dev_pmhigh_sites_a": 3924,
+        "dev_pmhigh_lost_total": 26,
+        "dev_pmhigh_lost_in_retained_nims": 26,
+        "dev_pmhigh_lost_in_retained_nims_pct": 0.66,
+        "dev_pmhigh_lost_in_retained_nims_qual_ge_120": 10,
+        "dev_pmmoderate_sites_a": 57090,
+        "dev_pmmoderate_lost_total": 565,
+        "dev_pmmoderate_lost_in_retained_nims": 565,
+        "dev_pmmoderate_lost_in_retained_nims_pct": 0.99,
+        "dev_pmmoderate_lost_in_retained_nims_qual_ge_120": 268
+      },
+      "MiRiQ0.0_to_MiRiQ3.0": {
+        "nims_a": 252,
+        "nims_b": 1343,
+        "nim_overlap": 250,
+        "nim_overlap_pct_of_a": 99.21,
+        "dropped_nims": [
+          70,
+          104
+        ],
+        "added_nims_count": 1093,
+        "dev_pmhigh_sites_a": 1071,
+        "dev_pmhigh_lost_total": 117,
+        "dev_pmhigh_lost_in_retained_nims": 88,
+        "dev_pmhigh_lost_in_retained_nims_pct": 8.22,
+        "dev_pmhigh_lost_in_retained_nims_qual_ge_120": 46,
+        "dev_pmmoderate_sites_a": 14817,
+        "dev_pmmoderate_lost_total": 1607,
+        "dev_pmmoderate_lost_in_retained_nims": 1245,
+        "dev_pmmoderate_lost_in_retained_nims_pct": 8.4,
+        "dev_pmmoderate_lost_in_retained_nims_qual_ge_120": 625
+      }
+    },
+    "rap_pmmodifier_dev_chr01_256KiB_slice": {
+      "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/data3.0/RAP_pmmodifier.gff.gz",
+      "dev_rows_parsed": 357,
+      "non_dev_rows_excluded_by_guard": 0,
+      "unique_sites": 95,
+      "row_duplication_factor": 3.758,
+      "feature_counts": {
+        "upstream_gene_variant": 155,
+        "downstream_gene_variant": 135,
+        "intron_variant": 32,
+        "intergenic_region": 15,
+        "5_prime_UTR_variant": 10,
+        "non_coding_transcript_exon_variant": 5,
+        "3_prime_UTR_variant": 5
+      },
+      "has_intergenic_and_intronic": true,
+      "qual_all": {
+        "n": 95,
+        "min": 82.76,
+        "p10": 95.75,
+        "p25": 150.76,
+        "median": 288.75,
+        "mean": 294.72,
+        "p75": 364.73,
+        "p90": 482.76,
+        "max": 917.76,
+        "count_le_80": 0,
+        "count_lt_80": 0
+      }
+    },
+    "case_only_fallback_disqualification": {
+      "kubo2022_sanger_tp_rate_qv_gt_80": 0.987,
+      "implied_overall_fp_rate": 0.013,
+      "miriq1_dev_pmmoderate_gc_tv_fraction": 0.02396,
+      "miriq3_dev_pmmoderate_gc_tv_fraction": 0.02617,
+      "predicted_fp_share_in_gc_tv_if_50pct_fps_are_gc_tv": 0.248,
+      "predicted_fp_share_in_gc_tv_if_75pct_fps_are_gc_tv": 0.373,
+      "miriq1_dev_pmmoderate_median_qual_gap_gc_at_minus_gc_tv": 28.01,
+      "miriq3_dev_pmmoderate_median_qual_gap_gc_at_minus_gc_tv": 35.97
+    }
+  },
+  "question_1_and_2_zenodo_13373529_ped": {
+    "record_id": 13373529,
+    "doi": "10.5281/zenodo.13373529",
+    "title": "SNP List of Rice (Nipponbare) MNU Mutant Lines",
+    "publication_date": "2024-08-26",
+    "creators": [
+      "Miyao, Akio"
+    ],
+    "files": [
+      {
+        "key": "mnu.zip",
+        "size_bytes": 30958114,
+        "size_mb": 30.96,
+        "checksum": "md5:d4871338de841f95a332ca772bb06d91"
+      }
+    ],
+    "has_callable_denominator_files": false,
+    "dev_chr1_128KiB_stream": {
+      "entry_name": "mnu_chr1.txt",
+      "entry_compressed_bytes": 3477614,
+      "entry_uncompressed_bytes": 14646825,
+      "elapsed_s": 18.875,
+      "dev_rows_parsed": 5188,
+      "non_dev_rows_excluded_by_guard": 0,
+      "unique_positions": 4833,
+      "positions_with_ge2_samples": 54,
+      "recurrent_position_fraction": 0.0112,
+      "recurrent_row_genotypes": {
+        "0/1": 157,
+        "1/1": 252
+      },
+      "recurrent_row_top_subs": {
+        "T>C": 283,
+        "C>T": 46,
+        "A>C": 29,
+        "G>A": 28,
+        "T>G": 11,
+        "T>TT": 3,
+        "TT>T": 3,
+        "C>G": 2
+      },
+      "unique_nims": 647,
+      "nim_range": [
+        "NIM001",
+        "NIM750"
+      ],
+      "genotypes": {
+        "0/1": 4877,
+        "1/1": 311
+      },
+      "noncoding_dash_fraction": 0.847,
+      "subs_all": {
+        "C>T": 2317,
+        "G>A": 2120,
+        "T>C": 347,
+        "A>G": 75,
+        "T>A": 64,
+        "A>T": 60,
+        "A>C": 58,
+        "C>A": 43,
+        "T>G": 39,
+        "G>T": 36,
+        "G>C": 10,
+        "C>G": 9,
+        "T>TT": 4,
+        "TT>T": 4,
+        "C>CC": 1,
+        "AGA>A": 1
+      },
+      "subs_het_0_1": {
+        "C>T": 2284,
+        "G>A": 2096,
+        "T>C": 94,
+        "A>G": 75,
+        "T>A": 64,
+        "A>T": 59,
+        "A>C": 58,
+        "C>A": 43,
+        "T>G": 39,
+        "G>T": 36,
+        "G>C": 10,
+        "C>G": 9,
+        "T>TT": 4,
+        "TT>T": 4,
+        "C>CC": 1,
+        "AGA>A": 1
+      },
+      "subs_hom_1_1": {
+        "T>C": 253,
+        "C>T": 33,
+        "G>A": 24,
+        "A>T": 1
+      },
+      "af_min_med_max": [
+        0.303,
+        0.464,
+        1.0
+      ],
+      "dp_min_med_max": [
+        5,
+        19,
+        60
+      ]
+    }
+  },
+  "pmc_methods_verification": {
+    "PMC9288566": {
+      "status": 200,
+      "title": "Whole-Genome Sequencing of Rice Mutant Library Members Induced by N-Methyl-N-Nitrosourea Mutagenesis of Fertilized Egg Cells",
+      "xml_bytes": 72151,
+      "mentions_unique_heterozygous_single_plant": true,
+      "mentions_all_homozygous_removed": true,
+      "mentions_qv_gt_80": true,
+      "mentions_98_7_pct_tp": true,
+      "mentions_repeatmasked_indels_only": true,
+      "mentions_m2_bulk_nim_497_750": false,
+      "mentions_tigr5": false,
+      "mentions_irgsp1": true
+    },
+    "PMC10799713": {
+      "status": 200,
+      "title": "MiRiQ Database: A Platform for\u00a0In Silico Rice Mutant Screening",
+      "xml_bytes": 60089,
+      "mentions_unique_heterozygous_single_plant": false,
+      "mentions_all_homozygous_removed": false,
+      "mentions_qv_gt_80": false,
+      "mentions_98_7_pct_tp": false,
+      "mentions_repeatmasked_indels_only": false,
+      "mentions_m2_bulk_nim_497_750": true,
+      "mentions_tigr5": false,
+      "mentions_irgsp1": true
+    },
+    "PMC4031139": {
+      "status": 200,
+      "title": "Genome-Wide Nucleosome Positioning Is Orchestrated by Genomic Regions Associated with DNase I Hypersensitivity in Rice",
+      "xml_bytes": 99932,
+      "mentions_unique_heterozygous_single_plant": false,
+      "mentions_all_homozygous_removed": false,
+      "mentions_qv_gt_80": false,
+      "mentions_98_7_pct_tp": false,
+      "mentions_repeatmasked_indels_only": false,
+      "mentions_m2_bulk_nim_497_750": false,
+      "mentions_tigr5": true,
+      "mentions_irgsp1": false
+    }
+  },
+  "question_3_rice_mnase_and_samseq": {
+    "GSE53027_Wu2014": {
+      "pmc": "PMC4031139",
+      "cultivar": "Oryza sativa ssp. japonica cv. Nipponbare",
+      "tissue": "2-week-old greenhouse seedling leaf",
+      "processed_genome_build": "TIGR5 (BUILD MISMATCH vs IRGSP-1.0/MSU7!)",
+      "read_length_bp": 36,
+      "processed_files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53027/suppl/GSE53027_MNase-seq.single.end.gff.gz",
+          "status": 200,
+          "content_length": 142001498,
+          "content_type": "application/x-gzip",
+          "last_modified": "Thu, 05 Dec 2013 16:09:51 GMT",
+          "elapsed_s": 0.389
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53027/suppl/GSE53027_Nuc.pos.bed.peak.txt.gz",
+          "status": 200,
+          "content_length": 49384838,
+          "content_type": "application/x-gzip",
+          "last_modified": "Thu, 05 Dec 2013 16:10:07 GMT",
+          "elapsed_s": 0.309
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53027/suppl/GSE53027_all_peaks.bed.txt.gz",
+          "status": 200,
+          "content_length": 49384835,
+          "content_type": "application/x-gzip",
+          "last_modified": "Thu, 05 Dec 2013 16:10:22 GMT",
+          "elapsed_s": 0.281
+        }
+      ],
+      "processed_total_mb": 240.77,
+      "raw_ena": {
+        "accession": "PRJNA230696",
+        "status": 200,
+        "run_count": 8,
+        "total_fastq_gb": 19.15,
+        "total_fastq_gib": 17.83,
+        "paired_fastq_gb": 18.0,
+        "single_fastq_gb": 1.15,
+        "runs": [
+          {
+            "run_accession": "SRR1043694",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 46199251,
+            "fastq_bytes": 3052447985,
+            "fastq_gb": 3.05
+          },
+          {
+            "run_accession": "SRR1043695",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 45683243,
+            "fastq_bytes": 2997267967,
+            "fastq_gb": 3.0
+          },
+          {
+            "run_accession": "SRR1043696",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 45597874,
+            "fastq_bytes": 2981884744,
+            "fastq_gb": 2.98
+          },
+          {
+            "run_accession": "SRR1043690",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280536: Rice Nipponbare MNase-seq replicate 1 techrep 1 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 13773320,
+            "fastq_bytes": 436737197,
+            "fastq_gb": 0.44
+          },
+          {
+            "run_accession": "SRR1043692",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 44441499,
+            "fastq_bytes": 2930421718,
+            "fastq_gb": 2.93
+          },
+          {
+            "run_accession": "SRR1043697",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 45750230,
+            "fastq_bytes": 3010232647,
+            "fastq_gb": 3.01
+          },
+          {
+            "run_accession": "SRR1043693",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 45956844,
+            "fastq_bytes": 3024815253,
+            "fastq_gb": 3.02
+          },
+          {
+            "run_accession": "SRR1043691",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280537: Rice Nipponbare MNase-seq replicate 1 techrep 2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 24294302,
+            "fastq_bytes": 713432323,
+            "fastq_gb": 0.71
+          }
+        ]
+      },
+      "exceeds_15gb_local_if_remapping_pe": true
+    },
+    "GSE155267_Du2020": {
+      "pmc": "PMC7658359",
+      "cultivar": "Oryza sativa ssp. japonica cv. Nipponbare (WT + oschz1)",
+      "tissue": "seedling",
+      "processed_genome_build": "MSU7 (coordinate-identical to IRGSP-1.0 nuclear pseudomolecules)",
+      "processed_resolution_caveat": "DeepTools binsize=10 bp bigWig (too coarse for 10.3 bp rotational dyad phasing without remapping raw PE reads)",
+      "processed_files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155267/suppl/GSE155267_Chz-NIP.allPeaks.xls.gz",
+          "status": 200,
+          "content_length": 109801688,
+          "content_type": "application/x-gzip",
+          "last_modified": "Tue, 28 Jul 2020 15:03:54 GMT",
+          "elapsed_s": 0.259
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE155nnn/GSE155267/suppl/GSE155267_NIP.Fnor.ajClonal.smooth.wig.gz",
+          "status": 200,
+          "content_length": 107774730,
+          "content_type": "application/x-gzip",
+          "last_modified": "Tue, 28 Jul 2020 15:04:40 GMT",
+          "elapsed_s": 0.295
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4698nnn/GSM4698303/suppl/GSM4698303_NIP_rep1_RPKM.bigwig",
+          "status": 200,
+          "content_length": 136603637,
+          "content_type": null,
+          "last_modified": "Sat, 25 Jul 2020 02:36:08 GMT",
+          "elapsed_s": 0.316
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4698nnn/GSM4698304/suppl/GSM4698304_NIP_rep2_RPKM.bigwig",
+          "status": 200,
+          "content_length": 99589625,
+          "content_type": null,
+          "last_modified": "Fri, 24 Jul 2020 18:26:26 GMT",
+          "elapsed_s": 0.291
+        }
+      ],
+      "processed_total_mb": 453.77,
+      "wt_nipponbare_pe_reads": 56538383,
+      "wt_nipponbare_pe_fastq_gb": 7.44,
+      "wt_nipponbare_pe_fastq_gib": 6.92,
+      "fits_15gb_local_for_raw_pe_remap": true,
+      "raw_ena": {
+        "accession": "PRJNA649224",
+        "status": 200,
+        "run_count": 4,
+        "total_fastq_gb": 14.71,
+        "total_fastq_gib": 13.7,
+        "paired_fastq_gb": 14.71,
+        "single_fastq_gb": 0.0,
+        "runs": [
+          {
+            "run_accession": "SRR12339295",
+            "experiment_title": "Illumina HiSeq 3000 sequencing: GSM4698303: Mnase_NIP_repeat1 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 36490779,
+            "fastq_bytes": 4863837196,
+            "fastq_gb": 4.86
+          },
+          {
+            "run_accession": "SRR12339296",
+            "experiment_title": "Illumina HiSeq 3000 sequencing: GSM4698304: Mnase_NIP_repeat2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 20047604,
+            "fastq_bytes": 2571814705,
+            "fastq_gb": 2.57
+          },
+          {
+            "run_accession": "SRR12339298",
+            "experiment_title": "Illumina HiSeq 3000 sequencing: GSM4698306: Mnase_oschz1_repeat2 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 22128602,
+            "fastq_bytes": 2842622144,
+            "fastq_gb": 2.84
+          },
+          {
+            "run_accession": "SRR12339297",
+            "experiment_title": "Illumina HiSeq 3000 sequencing: GSM4698305: Mnase_oschz1_repeat1 Oryza sativa MNase-Seq",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "PAIRED",
+            "read_count": 33276079,
+            "fastq_bytes": 4426783442,
+            "fastq_gb": 4.43
+          }
+        ]
+      }
+    },
+    "SRP102413_Zhang2018": {
+      "pmc": "PMC5787291",
+      "cultivar": "Oryza sativa Japonica Group (Nipponbare)",
+      "tissue": "5-week-old shoot (control vs -Pi)",
+      "library_layout_caveat": "SINGLE-END reads only (cannot compute paired-end mononucleosome fragment midpoints)",
+      "control_mnase_se_fastq_gb": 13.89,
+      "raw_ena": {
+        "accession": "SRP102413",
+        "status": 200,
+        "run_count": 8,
+        "total_fastq_gb": 49.03,
+        "total_fastq_gib": 45.66,
+        "paired_fastq_gb": 0.0,
+        "single_fastq_gb": 49.03,
+        "runs": [
+          {
+            "run_accession": "SRR5371695",
+            "experiment_title": "Illumina HiSeq 2500 sequencing: RNA-seq of rice: 5-week-old shoot tissue, -Pi replicate 1",
+            "library_strategy": "RNA-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 103856472,
+            "fastq_bytes": 4617432811,
+            "fastq_gb": 4.62
+          },
+          {
+            "run_accession": "SRR5371700",
+            "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of rice: 5-week-old shoot tissue, control replicate 2",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 96406949,
+            "fastq_bytes": 7850311954,
+            "fastq_gb": 7.85
+          },
+          {
+            "run_accession": "SRR5371694",
+            "experiment_title": "Illumina HiSeq 2500 sequencing: RNA-seq of rice: 5-week-old shoot tissue, -Pi replicate 2",
+            "library_strategy": "RNA-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 104198383,
+            "fastq_bytes": 4572325864,
+            "fastq_gb": 4.57
+          },
+          {
+            "run_accession": "SRR5371701",
+            "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of rice: 5-week-old shoot tissue, control replicate 1",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 67447030,
+            "fastq_bytes": 6038709046,
+            "fastq_gb": 6.04
+          },
+          {
+            "run_accession": "SRR5371697",
+            "experiment_title": "Illumina HiSeq 2500 sequencing: RNA-seq of rice: 5-week-old shoot tissue, control replicate 1",
+            "library_strategy": "RNA-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 112157450,
+            "fastq_bytes": 5041054373,
+            "fastq_gb": 5.04
+          },
+          {
+            "run_accession": "SRR5371698",
+            "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of rice: 5-week-old shoot tissue, -Pi replicate 2",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 110226000,
+            "fastq_bytes": 9448767090,
+            "fastq_gb": 9.45
+          },
+          {
+            "run_accession": "SRR5371696",
+            "experiment_title": "Illumina HiSeq 2500 sequencing: RNA-seq of rice: 5-week-old shoot tissue, control replicate 2",
+            "library_strategy": "RNA-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 106136065,
+            "fastq_bytes": 4906946068,
+            "fastq_gb": 4.91
+          },
+          {
+            "run_accession": "SRR5371699",
+            "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of rice: 5-week-old shoot tissue, -Pi replicate 1",
+            "library_strategy": "MNase-Seq",
+            "library_layout": "SINGLE",
+            "read_count": 73475426,
+            "fastq_bytes": 6556188370,
+            "fastq_gb": 6.56
+          }
+        ]
+      }
+    },
+    "GSE196604_MHseq2023": {
+      "cultivar": "Nipponbare & 93-11",
+      "tissue": "seedlings",
+      "assay_caveat": "MH-seq (MNase hypersensitivity = open chromatin accessibility, not core nucleosome dyad map)",
+      "processed_genome_build": "MSU7.0",
+      "processed_files": [
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE196nnn/GSE196604/suppl/GSE196604_NIP_MHS_Rep1_2_merge.bed.gz",
+          "status": 200,
+          "content_length": 2860007,
+          "content_type": "application/x-gzip",
+          "last_modified": "Mon, 07 Feb 2022 05:25:05 GMT",
+          "elapsed_s": 0.29
+        },
+        {
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE196nnn/GSE196604/suppl/GSE196604_NIP_MHS_Rep1_2_merge.bw",
+          "status": 200,
+          "content_length": 84390592,
+          "content_type": null,
+          "last_modified": "Mon, 07 Feb 2022 02:28:32 GMT",
+          "elapsed_s": 0.282
+        }
+      ]
+    },
+    "rice_sam_seq_search": {
+      "europepmc_hit_count": 3,
+      "published_nipponbare_sam_seq_exists": false,
+      "hits_reviewed": [
+        {
+          "year": "2025",
+          "pmcid": "PMC12907382",
+          "title": "From chromatin to crop: epigenetic innovations in bioenergy systems."
+        },
+        {
+          "year": "2026",
+          "pmcid": "PMC12990482",
+          "title": "Many roads lead to a plant cistrome: mapping and interpreting transcription factor binding in plants."
+        },
+        {
+          "year": "2009",
+          "pmcid": "PMC2673065",
+          "title": "Computational and analytical framework for small RNA profiling by high-throughput sequencing."
+        }
+      ]
+    },
+    "tissue_mismatch_caveat": "All public Nipponbare MNase-seq datasets profile vegetative seedling leaf/shoot tissues, whereas MiRiQ MNU mutagenesis occurs in single fertilized egg cells ~18 h post-anthesis (with M1->M2 transmission selection additionally affecting NIM497-1383). Seedling MNase-seq cannot directly establish fertilized-egg rotational nucleosome geometry."
+  },
+  "question_3_standby_split_design": {
+    "status": "STANDBY_ONLY_NOT_REGISTERED",
+    "reference_build": "Os-Nipponbare-Reference-IRGSP-1.0 (GCA_001433935.1)",
+    "split_axis": "single_axis_irgsp1_whole_chromosomes",
+    "excluded_contigs": "organellar (Mt, Pt) and unplaced scaffolds",
+    "total_nuclear_bp": 373245519,
+    "splits": {
+      "DEV": {
+        "chromosomes": [
+          "chr01",
+          "chr04",
+          "chr07",
+          "chr10"
+        ],
+        "n_chromosomes": 4,
+        "total_bp": 131678525,
+        "total_mb": 131.68,
+        "genome_fraction": 0.3528
+      },
+      "VAL_DEV": {
+        "chromosomes": [
+          "chr02",
+          "chr05",
+          "chr08",
+          "chr11"
+        ],
+        "n_chromosomes": 4,
+        "total_bp": 123359812,
+        "total_mb": 123.36,
+        "genome_fraction": 0.3305
+      },
+      "VAULT_FINAL": {
+        "chromosomes": [
+          "chr03",
+          "chr06",
+          "chr09",
+          "chr12"
+        ],
+        "n_chromosomes": 4,
+        "total_bp": 118207182,
+        "total_mb": 118.21,
+        "genome_fraction": 0.3167
+      }
+    },
+    "consistency_note": "Matches W5.1a / genomics_03 / genomics_05 rice 3-way modulo-3 chromosome split to prevent cross-track split leakage if ever rescued via AWS Spot raw-WGS denominator build."
+  }
+}
