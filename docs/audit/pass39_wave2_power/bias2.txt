@@ -1,0 +1,23 @@
+events 156372.0
+cands 5190163 34.501887559
+sd 0.11154841327848079
+S1 motif+shoulder (Order 2 S1, no recov)  X11 (Order3 design) ±7 OR-bias 0.95596 (tile-sample se 0.00059) info/ev 0.01218 | E[z] at 870ev,DEFF2.3 -0.87; 153424ev DEFF1 -17.45, DEFF1.5 -14.25
+S1 motif+shoulder (Order 2 S1, no recov)  X11 (Order3 design) ±10 OR-bias 1.00190 (tile-sample se 0.00061) info/ev 0.01272 | E[z] at 870ev,DEFF2.3 +0.04; 153424ev DEFF1 +0.75, DEFF1.5 +0.61
+S1 + recovery g=1.0                       X11 (Order3 design) ±7 OR-bias 0.95571 (tile-sample se 0.00060) info/ev 0.01219 | E[z] at 870ev,DEFF2.3 -0.87; 153424ev DEFF1 -17.56, DEFF1.5 -14.34
+S1 + recovery g=1.0                       X11 (Order3 design) ±10 OR-bias 1.00152 (tile-sample se 0.00061) info/ev 0.01273 | E[z] at 870ev,DEFF2.3 +0.03; 153424ev DEFF1 +0.60, DEFF1.5 +0.49
+S2 nonlin .8 + recovery 1.25              X17 (Order2 design) ±7 OR-bias 0.99902 (tile-sample se 0.00103) info/ev 0.01042 | E[z] at 870ev,DEFF2.3 -0.02; 153424ev DEFF1 -0.35, DEFF1.5 -0.29
+S2 nonlin .8 + recovery 1.25              X17 (Order2 design) ±10 OR-bias 0.99771 (tile-sample se 0.00099) info/ev 0.01139 | E[z] at 870ev,DEFF2.3 -0.04; 153424ev DEFF1 -0.86, DEFF1.5 -0.70
+S2 nonlin .8 + recovery 1.25              X11 (Order3 design) ±7 OR-bias 0.95467 (tile-sample se 0.00151) info/ev 0.01072 | E[z] at 870ev,DEFF2.3 -0.84; 153424ev DEFF1 -16.86, DEFF1.5 -13.77
+S2 nonlin .8 + recovery 1.25              X11 (Order3 design) ±10 OR-bias 1.00018 (tile-sample se 0.00146) info/ev 0.01120 | E[z] at 870ev,DEFF2.3 +0.00; 153424ev DEFF1 +0.07, DEFF1.5 +0.05
+S2 nonlin only                            X17 (Order2 design) ±7 OR-bias 0.99919 (tile-sample se 0.00103) info/ev 0.01041 | E[z] at 870ev,DEFF2.3 -0.01; 153424ev DEFF1 -0.29, DEFF1.5 -0.24
+S2 nonlin only                            X17 (Order2 design) ±10 OR-bias 0.99816 (tile-sample se 0.00099) info/ev 0.01138 | E[z] at 870ev,DEFF2.3 -0.03; 153424ev DEFF1 -0.69, DEFF1.5 -0.56
+S2 nonlin only                            X11 (Order3 design) ±7 OR-bias 0.95505 (tile-sample se 0.00151) info/ev 0.01072 | E[z] at 870ev,DEFF2.3 -0.83; 153424ev DEFF1 -16.72, DEFF1.5 -13.65
+S2 nonlin only                            X11 (Order3 design) ±10 OR-bias 1.00070 (tile-sample se 0.00145) info/ev 0.01120 | E[z] at 870ev,DEFF2.3 +0.01; 153424ev DEFF1 +0.26, DEFF1.5 +0.21
+31-bp published profile                   X17 (Order2 design) ±7 OR-bias 1.01066 (tile-sample se 0.00044) info/ev 0.01161 | E[z] at 870ev,DEFF2.3 +0.20; 153424ev DEFF1 +4.01, DEFF1.5 +3.28
+31-bp published profile                   X17 (Order2 design) ±10 OR-bias 1.01185 (tile-sample se 0.00043) info/ev 0.01268 | E[z] at 870ev,DEFF2.3 +0.23; 153424ev DEFF1 +4.66, DEFF1.5 +3.81
+31-bp published profile                   X11 (Order3 design) ±7 OR-bias 0.96710 (tile-sample se 0.00080) info/ev 0.01216 | E[z] at 870ev,DEFF2.3 -0.64; 153424ev DEFF1 -12.96, DEFF1.5 -10.58
+31-bp published profile                   X11 (Order3 design) ±10 OR-bias 1.01351 (tile-sample se 0.00080) info/ev 0.01271 | E[z] at 870ev,DEFF2.3 +0.26; 153424ev DEFF1 +5.31, DEFF1.5 +4.34
+builder eta0 (control)                    X17 (Order2 design) ±7 OR-bias 0.99978 (tile-sample se 0.00053) info/ev 0.01162 | E[z] at 870ev,DEFF2.3 -0.00; 153424ev DEFF1 -0.08, DEFF1.5 -0.07
+builder eta0 (control)                    X17 (Order2 design) ±10 OR-bias 0.99922 (tile-sample se 0.00049) info/ev 0.01268 | E[z] at 870ev,DEFF2.3 -0.02; 153424ev DEFF1 -0.31, DEFF1.5 -0.25
+builder eta0 (control)                    X11 (Order3 design) ±7 OR-bias 1.00000 (tile-sample se 0.00000) info/ev 0.01206 | E[z] at 870ev,DEFF2.3 -0.00; 153424ev DEFF1 -0.00, DEFF1.5 -0.00
+builder eta0 (control)                    X11 (Order3 design) ±10 OR-bias 1.00000 (tile-sample se 0.00000) info/ev 0.01261 | E[z] at 870ev,DEFF2.3 -0.00; 153424ev DEFF1 -0.00, DEFF1.5 -0.00

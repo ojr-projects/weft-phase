@@ -1,0 +1,26 @@
+[0/5] Verifying step-axis cropped-DPSS filters (±7, ±8, ±10) & canonical 25-mer encoder...
+  mask ±7: 130/146 steps kept (dropped 16), cond(R)=4.2905, dsp_err=1.39e-17, mut_err=0.00e+00
+  mask ±8: 128/146 steps kept (dropped 18), cond(R)=4.3058, dsp_err=1.39e-17, mut_err=0.00e+00
+  mask ±10: 124/146 steps kept (dropped 22), cond(R)=4.353, dsp_err=1.47e-17, mut_err=0.00e+00
+[1/5] Streaming GSE279993 Combined/Left/Right CSVs on ['chr10', 'chr1', 'chr4', 'chr7'] (same-sample borders, ZERO phase)...
+  Parsed in 15.58s | strict_1p1t_all=83,614 (Stage-1 anysamp=83,614, cross-only=0) | lineage_all=244,143 | RSS=0.140 GB
+[2/5] Pass A: Streaming DEV chroms for exact 25-mer eligibility, internal 15-bp PWM, & short/long event ACF...
+  Pass A chr10: len=149.5 Mb, active_tiles=7,798, 25mer_targets=3,989,327, dt=48.73s, RSS=0.596 GB
+  Pass A chr1: len=310.9 Mb, active_tiles=19,367, 25mer_targets=9,874,269, dt=94.07s, RSS=1.290 GB
+  Pass A chr4: len=254.3 Mb, active_tiles=12,498, 25mer_targets=6,385,872, dt=46.33s, RSS=1.290 GB
+  Pass A chr7: len=181.4 Mb, active_tiles=9,190, 25mer_targets=4,699,315, dt=35.24s, RSS=1.290 GB
+  Empirical 15-bp PWM built (0 flank bases read): total IC=1.351 bits (9-bp TSD=0.522, ±5..±7=0.829)
+[3/5] Pass B: Accumulating exact step-axis Fisher information across ALL eligible DEV tiles...
+  Pass B chr10: processed 6,843 active eligible tiles in 21.96s | RSS=1.290 GB
+  Pass B chr1: processed 17,229 active eligible tiles in 29.80s | RSS=1.290 GB
+  Pass B chr4: processed 11,048 active eligible tiles in 23.30s | RSS=1.290 GB
+  Pass B chr7: processed 8,285 active eligible tiles in 21.92s | RSS=1.290 GB
+[4/5] Pass C: Generating 200 blinded motif-null score draws & block stabilization across DEV...
+  Pass C chr10: 5,853 strict tiles MC-drawn in 16.10s | RSS=1.290 GB
+  Pass C chr1: 14,854 strict tiles MC-drawn in 14.99s | RSS=1.325 GB
+  Pass C chr4: 9,539 strict tiles MC-drawn in 13.97s | RSS=1.339 GB
+  Pass C chr7: 7,079 strict tiles MC-drawn in 14.45s | RSS=1.339 GB
+[5/5] Computing multi-chrom ACF, block-variance stabilization, thinning, & governance report...
+  Exact I_res sum parity (strict_1p1t_all): sum_tiles=820.3504 vs Schur=820.3504 (rel=5.70e-08)
+  Exact I_res sum parity (lineage_all): sum_tiles=2382.3163 vs Schur=2382.3163 (rel=1.63e-08)
+Done in 406.57s | peak RSS=1.4711 GB | wrote /tmp/claude-1000/s/540458332330/scratchpad/audit36/src/results/tol_exp_a_blind_neff_info.json & /tmp/claude-1000/s/540458332330/scratchpad/audit36/src/docs/tol_exp_a_neff_governance.md

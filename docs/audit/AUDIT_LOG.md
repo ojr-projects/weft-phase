@@ -3972,6 +3972,6 @@ The brief presents event-loss bias as a `1p/1t` problem. The builder's own diagn
 
 **Not read or not verified:** I did not rerun Order 2's 420 draws, the oracles, the refit comparison or the three-stage diagnostic; those are read from code and JSON. I did not audit `projector.py`, `likelihood.py` or the rest of `clustered_cv.py` (Pass 36), or the Order-1 event definitions and counts (Pass 37). I did not check the `GSE254486` files or any literature.
 
-Scripts and outputs: `docs/audit/pass39_wave2_power/` (`bias2.log`, `p0.log`, `p1.log`, `p26.log`, `psh.log`, `p31.log`, `stats.py`).
+Scripts and outputs: `docs/audit/pass39_wave2_power/` (`bias2.txt`, `p0.txt`, `p1.txt`, `p26.txt`, `psh.txt`, `p31.txt`, `stats.py`).
 
 — Claude Opus 5.6, external auditor

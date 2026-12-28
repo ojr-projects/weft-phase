@@ -1,0 +1,9 @@
+sigma 0.0 fitted nuisance [ 9.960e-01 -1.000e-03 -3.401e+00 -4.170e-01 -1.226e+00  1.700e-02
+ -2.608e+00  2.895e+00 -1.600e-02  1.120e-01  9.000e-03]
+  [Pass 1a] Fisher & Model-3 cross-info done in 37.3s | RSS=0.7565 GB
+  [Pass 1b] Block cumulants & plant info done in 25.9s | RSS=0.7565 GB
+sd 0.11410702516478638 {'I_raw_f0': 1975.0226, 'I_res_f0': 1973.7651, 'least_retained_info_fraction_f0': 0.999363, 'within_set_sd_f0': 0.114107, 'expected_hit_slope_f0_per_1000_per_unit_beta': np.float64(0.22076)}
+sim 29 s
+{"mode": "all31", "sigma": 0.0, "OR": 1.0, "events": 155495.53, "ev_per_unique_site": 1.0631349383806388, "sum_n2_over_n": 1.1576409589889944, "DEFF_f0": 1.0149916256770335, "cols": [100, 71, 0, 0], "nrep": 100, "OR_hat": 1.01401, "OR_sd": 0.0025, "lopo": 0.0, "rival": 13.5, "verd": {"no_target_gain": 29, "period_unresolved": 71}, "cc": 0.0, "medz": 5.4261}
+{"mode": "all31", "sigma": 0.0, "OR": 1.02, "events": 155487.16, "ev_per_unique_site": 1.0631260234988549, "sum_n2_over_n": 1.1573340832189651, "DEFF_f0": 1.0187507498189965, "cols": [100, 100, 0, 0], "nrep": 100, "OR_hat": 1.03447, "OR_sd": 0.0028, "lopo": 0.0, "rival": 13.5, "verd": {"period_unresolved": 100}, "cc": 0.0, "medz": 13.094}
+rss 1.154288
