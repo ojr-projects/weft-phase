@@ -2,7 +2,7 @@
 
 Comprehensive multi-batch investigation of the `Corduroy` (`weft-phase` `v1.1.0`) engine at its mathematical/systems core and across non-model organism genomic resources, executed by 19 specialist **Gemini Neon** swarm workers + independent code/math & forensic verifiers.
 
-> **Root Synthesis Placeholders:** Per project setup, `genomics_synthesis.md` and `core_method_synthesis.md` at the repository root are intentionally initialized empty (`0 B`) ready for synthesis triage.
+> **Start with [recommendations and decision criteria](RECOMMENDATIONS.md).** The two independent reviews cover [core methods](../../core_method_synthesis.md) and [genomics](../../genomics_synthesis.md).
 
 ---
 
