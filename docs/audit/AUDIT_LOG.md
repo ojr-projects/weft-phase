@@ -3525,3 +3525,453 @@ Close the Tree C test now, or keep it open for a redesign under Steers 136–142
 Scripts and outputs: `docs/audit/pass35_p1_design/`.
 
 — Claude Opus 5.6, external auditor (fresh session)
+
+---
+
+## Pass 36: Track 1A `choice_lab` method library (commit `d5e3218`, handoff 35), 2026-12-28
+
+**Auditor:** Claude Opus 5.6, read-only, started fresh. I read the code and re-derived the key maths with my own scripts. No real cohort data was opened.
+
+**Verdict: CLEARED for blinded sizing with a fixed plant panel and genomic-block inference. NOT YET CLEARED for confirmatory use.** The projector, the likelihood, the score scanner and the cross-validation code are correct at this commit. Two inference safeguards do not do what they say: the period-specificity test ignores plants, and the 20-group rule counts plants that carry no information. The tests would also miss a complete train/validation leak.
+
+### Main findings
+
+**1. The specificity test asks for plants and then ignores them.** `simultaneous_specificity_test` uses `plant_ids` only for the 20-group count (`clustered_cv.py:1784–1789`). Resampling is by genomic block alone (`:1820–1838`). Shuffling the plant labels leaves the result identical. In `mode="population"` the caller therefore gets a verdict that allows for no plant-to-plant variation.
+
+I simulated 24 plants and 10,000 one-event sets with five-fold block cross-validation. The target and one rival were equally predictive on average (slope 0.15 per SD each), so the true margin is zero.
+
+| Plant-to-plant SD of each slope | Called "specific" (nominal at most 5%), 300 runs | Two-way plant and block interval above zero (nominal 2.5%) |
+|---|---|---|
+| 0 | 4.3% | 2.7% |
+| 0.05 | 8.0% | 2.3% |
+| 0.10 | **22.3%** | 1.3% |
+
+- The library's own two-way variance handles this case. The specificity test does not use it.
+- If the mean slope is zero, the problem is mild: 0–3% false "specific" calls (200 runs each, slope SD 0–0.10), because out-of-fold gain is negative under a null.
+- Block-only resampling is a legitimate choice when the claim is limited to the plants measured. The planned Mu analysis (17 plants, panel-restricted) is in that position.
+
+**2. The 20-group rule counts plants with no information.** `enforce_group_count_policy` counts every plant label supplied (`:1043–1066`). Neither `paired_oof_two_way_inference` nor the specificity test removes plants whose sets are all uninformative. A panel with 6 informative plants out of 24 passed as `n_plants = 24` with no warning. The count also sets the degrees of freedom (`:1663`). With 4 informative plants among 24, a nominal 5% two-sided test rejected **17.7%** of true nulls. Counting the 4 plants correctly gave 5.3% (2,000 runs). The project's plan is to keep zero-event tiles, so this can arise.
+
+**3. Several tests cannot fail.** I broke the code in 20 ways in a scratch copy and ran the matching test file. Ten breaks were caught and ten survived. One survivor, removing complement folding, is harmless because the answer stays exact. The other nine matter:
+
+| Break that still passes the tests | What it means |
+|---|---|
+| Train every fold on all data, including the held-out sets | **Total leakage goes unnoticed** |
+| Standardise on all data | The "zero leakage" test (`test_choice_likelihood.py:537–546`) compares two copies of the same training rows, so it must pass |
+| Take the wrong tail of the studentised specificity bound | That bound is untested |
+| Drop the simultaneous maximum over rivals | Same |
+| Use a 1-df cutoff for the 2-D confidence region | Joint coverage is untested |
+| Cluster the out-of-fold sign flip by set, not block | End-to-end clustering is untested |
+| Ignore the tuned Model 3 penalty | Regularisation in the fit is untested |
+| Skip the main-effect refit in the interaction scan | The interaction safeguard is untested |
+| Replace least retained information with the old ratio of separate minima | The test cannot tell the new measure from the one it was written to replace |
+
+The code itself passes these checks today. I scrambled all held-out and embargoed data for one fold, and its coefficient and both chosen penalties were unchanged.
+
+**4. "Extra correct choices per 1,000" is not a proper score.** The likelihood spec (line 70) calls the expected-hit rule the "primary smooth proper score". It is a linear score, which rewards overconfidence. For true probabilities 0.4/0.3/0.2/0.1, the correct model scores 0.300. Multiplying its log-odds by 4 scores 0.367, although its log likelihood per event falls from −1.280 to −1.778. The number is fine as a description but should not be a gate.
+
+### Smaller points
+
+- **Guards that depend on the caller.** `validate_model3_design` refuses a joint harmonic fit only if the caller sets `include_harmonic_jointly=True`. It accepted a harmonic column placed inside the positional basis, and its `collinearity_tol` is never used. The scanner refuses an interaction only if it is labelled as one.
+- **Folds are not checked.** `run_three_model_cv` accepted random folds that split blocks, even with contigs, coordinates, blocks and buffer supplied. If buffered inner folds are impossible, it silently uses none (`:439–448`). This always happened in my run with coordinates omitted. It affects penalty choice only, not the outer comparison.
+- **The 2 bp rival is empty for Mu under the 1-df test.** On half-integer steps the even component at 2 bp is exactly zero (20,000 windows), so the rival is beaten automatically. The maths is right, but the test has 76 live rivals, not 77.
+- **Ambiguous anchors expose motif bases.** `project_ambiguous_offsets` moves the protected window with each offset. With offsets of ±2 bp, changing only the 15 nominal protected bases moved the score by an SD of 0.0038, about 3% of its SD between random windows. The "0.0" motif invariance holds only for a single fixed anchor.
+- **Sign-flip p-values are two-sided.** A model that made predictions worse (−0.44 per event) got p = 0.0005 on both axes. If all cluster sums are identical, or very small (about 1e-10), the exact test returned p = 0, below its own floor of 1/512.
+- **Linked paralogs** share a fold but still count as independent blocks in the variance and bootstrap.
+- **The uninformative-set fix is opt-in.** Passing `k_per_set` without the mask still inflates the event total. The end-to-end test itself makes that call (line 838), though its data have no such sets.
+
+### What holds
+
+| Check | My result |
+|---|---|
+| Projector against independent least squares with my own taper (18 windows, 91 frequencies, both geometries, missing bases) | largest difference 1.3e-14 |
+| Exact likelihood against full enumeration, 165 cases, sets up to 11, log-odds SD up to 15 | log likelihood 1.4e-14; probabilities 1.7e-15; covariance products 4.2e-15 |
+| Interaction score and retained information, weighted sets, against dense covariance | agree to about 1e-15 |
+| Two-parameter retained information against a generalised eigenvalue solve | identical to printed precision |
+| Score test on 400 synthetic nulls | 5.5% at 5%, 2.25% at 2.5%; no disagreement with the refit at 2.5% |
+| Two-way variance against a direct matrix formula | 2e-13 |
+| Exact sign flip against full enumeration; 2-D direction arcs against a traced ellipse (200 random cases) | equal; within 4e-7 degrees |
+| Full cross-validation and inference, no signal, 120 runs of 200 sets | 0 false gains by any of four methods |
+
+- **Handoff figures.** All 36 tests pass under `-O`, and there are no `assert` statements. The two summary scripts reproduce the quoted parity, conditioning, boundary and −501.253 figures. The batch speed was 41.5 ms here against 26.93 ms, on a shared machine.
+- **The two internal fixes are present and correct**, subject to the opt-in point above.
+- **Frozen files.** `rust/`, `weft_phase/` and `splits/` are unchanged from `28ef624`. The engine binary and all eight committed files match their stated SHA256 values.
+- **Period resolution is reasonable.** The nearest rivals (9.908 and 10.670 bp) correlate 0.72 and 0.77 with the target feature on random sequence, so they are close but distinguishable in principle.
+
+### Steers
+
+**Steer 145 [BLOCKING, before any specificity claim in `population` mode]: Use plants in the specificity test.** Add a plant-level or two-way bound for the target-minus-strongest-rival margin and require it alongside the block bound. Otherwise refuse `population` mode. Until then, every "specific" verdict must say it applies to the measured plants only. Show the null in finding 1 at or below its nominal rate.
+
+**Steer 146 [BLOCKING, before confirmatory use]: Count only informative groups.** Apply the 20-group rule, degrees of freedom and small-sample factors to plants and blocks that contribute informative sets. Add a test in which 24 labels hide fewer than 20 informative plants.
+
+**Steer 147 [BLOCKING, before confirmatory use]: Add tests that can fail.** Cover the nine surviving breaks that matter in finding 3, starting with a scrambled-held-out-data test of `run_three_model_cv`. Show that each new test fails when its safeguard is removed.
+
+**Steer 148 [BLOCKING, only if ambiguous anchors are used]: Protect the motif at every offset.** In `project_ambiguous_offsets`, mask the union of the protected bases across all offsets with non-zero probability, and test invariance.
+
+**Steer 149 [WORDING]: Correct the hit-score description.** Remove "proper" and do not use extra hits per 1,000 as a pass rule. Log likelihood stays the primary measure.
+
+**Steer 150 [WORDING]: Describe the guards accurately, or strengthen them.** (i) The Model 3 and interaction refusals depend on the caller's label. (ii) `run_three_model_cv` does not check fold separation. (iii) Record when inner folds fall back to no buffer.
+
+**Steer 151 [WORDING]: State the 2 bp limit.** Say that the 2 bp rival is identically zero for Mu in the 1-df analysis, and that a 2 bp challenge there needs the oriented 2-df test.
+
+**Steer 152 [WORDING]: Tidy the inference outputs.** (i) Label sign-flip p-values two-sided and always report the sign of the gain. (ii) Fix the p = 0 case. (iii) Say that linked paralogs count as separate blocks unless the caller merges them. (iv) Use `k_informative_per_set` in the end-to-end test and examples.
+
+### Decision for O.J.R.
+
+None needed for blinded sizing. Whether 17 plants supports only a panel-restricted claim is already before O.J.R. as Ruling 1, and finding 1 strengthens the case for that wording.
+
+### Scope
+
+**Read in full:** handoff 35; `core_method_synthesis.md`; all three library modules; both test files; both specs. **Read in part:** Passes 34–35 of the audit log; `AUDIT_STATE.md`; `docs/META_PLAN.md` §3.7; the lines of the Wave 2 power script that call the specificity test; search hits in the Stage 2 decision brief and the calibration and power reports.
+**Reproduced:** everything in "What holds", and every simulation or code break above.
+**Read only:** the damped-step path of the fitter; leave-one-plant-out results; two-parameter Model 2 effect sizes; the multinomial likelihood beyond the builder's tests.
+**Not read or not verified:** `docs/mega_investigation/`; the engine's Rust source; the Stage 1 scripts; the rest of the Wave 2 scripts; the builder's internal review; peak memory beyond the summary script. I did not run the library on real candidate sets, so calibration under real sequence, tile overlap and uneven plant sizes is untested here. I did not measure how often confirmatory data would trigger finding 2.
+**From memory (inference):** that a linear score is improper is a standard result; the worked example above shows it directly.
+**Simulation limits:** synthetic independent features, equal set sizes, one event per set and one rival. The slope SDs are illustrative, not estimates for maize.
+Scripts and outputs: `docs/audit/pass36_choice_lab/` (`a1_proj.py`, `a2_lik.py`, `a3_inf.py`, `a4_cv.py`, `a5b.py`, `a6.py`, `a7.py`, `mut.py`).
+
+— Claude Opus 5.6, external auditor (fresh session)
+
+---
+
+## Pass 37: Track 1B blinded maize *Mu* Order 1 (commit `a386710`, handoff 36), 2026-12-28
+
+**Auditor:** Claude Opus 5.6, read-only, fresh session.
+
+**Verdict: NOT CLEARED for Order 4 as written. The counting is correct, no 10.3 bp outcome was computed, and the split seal holds. But the governance numbers were computed on a different endpoint from the one proposed as primary, and two of the supporting arguments do not show what they claim.** The fixes need no new data and can be made blind.
+
+### Main findings
+
+**1. The effective-size figures do not describe the proposed primary endpoint.** The handoff proposes `bound_B_primary` (169,553 events). The `N_eff` script never computes it. Its "lineage" cohort has 244,143 events (`exp_a_blind_neff_info.py:616-645`; `tol_exp_a_neff_governance.md` §1), which is `bound_C`. That includes the 74,590 events `bound_B` excludes as likely inherited. The two scripts also use different eligibility rules (31-mers unique across DEV, against 25-mers unique within one chromosome). So 75,742 and 69,814 are both called "eligible" singletons.
+
+My figures use the cached 31-mer rule and count-based Kish size:
+
+| Endpoint (eligible events) | 25 kb | 50 kb | 100 kb |
+|---|---|---|---|
+| Singleton (75,742) | 5,706 | 4,468 | 3,287 |
+| **`bound_B_primary` (154,255)** | **4,973** | **3,966** | **2,966** |
+| `bound_C` (221,679) | 4,301 | 3,488 | 2,643 |
+
+The proposed primary misses 5,000 even at 25 kb (4,895–4,973 over five block offsets).
+
+**2. "DEFF about 1" cannot fail.** Each null score is drawn independently for each tile (`exp_a_blind_neff_info.py`, Pass C). Summing independent zero-mean scores into blocks gives an expected ratio of 1 at any block size. The stress null is drawn independently too. The result checks the code. It is not evidence that real scores are independent, and there is no failing case.
+
+One dependence is already visible without phase. Events from different plants at the same coordinate have identical sequence. Among eligible events, 19% of `bound_B` and 41% of `bound_C` share a coordinate. If scores at a shared coordinate move together, variance rises by up to 1.28 times for `bound_B` and 2.61 times for `bound_C`.
+
+**3. `bound_B` also removes hotspots, and "inherited" is not shown.** The singleton rule is rightly criticised for this. The `bound_B` filter does it too, less severely:
+
+| Concordant events in the 500 bp tile | Kept by `bound_B` | Kept by singleton |
+|---|---|---|
+| 1 | 99% | 84% |
+| 6–10 | 81% | 36% |
+| 26–50 | 46% | 14% |
+| 51 or more | 33% | 8% |
+
+Truly inherited sites would also raise a tile's burden, so part of this trend is expected. Still:
+- **Low read support:** 52,494 of the 74,590 excluded events (70%) sit where no single tissue reached 20 reads. The 50-read clause alone accounts for 1,293.
+- **No family pattern:** excluded sites are shared as often between the ND58 and ND67 plants as within ND58 (relative rates 65 and 68). Retained sites show the same (1.68 and 1.80).
+
+This fits strong insertion hotspots, or insertions old enough to be in both families. It does not separate them. The filter should mainly cost power and change what is estimated. I found no reason to expect it to create a false phase signal.
+
+**4. A ±7 mask leaves a known part of the motif in the test.** The builder's own profile shows a symmetric shoulder at ±8 to ±10 (0.0058–0.0080 bits, against at most 0.0020 beyond). With 75,742 events that is far above sampling noise. The primary cosine score is also symmetric, so it can pick this up. The 60 nuisance terms do not adjust for it: their base indicators stop at ±7 (`_MOTIF_OFFSETS`).
+
+The quoted 99.5–99.8% retained information measures loss to nuisance terms, not the cost of a wider mask. I measured that cost on 8,000 random eligible chr10 tiles, sequence only:
+
+| Mask | Squared correlation with ±7 score, cosine / sine |
+|---|---|
+| ±8 | 0.99 / 0.97 |
+| ±10 | 0.90 / 0.95 |
+| ±15 | 0.76 / 0.79 |
+
+**5. "100% blind" is slightly too strong.** No harmonic was computed. But the committed JSON gives base composition at observed events for every offset to ±15 (`extended_motif_footprint_pm15.per_offset_pm15`). Under ±7, 14 of the 130 retained steps fall in that inspected region. This needs disclosure. It does not void the work.
+
+**6. "Unique" means unique within DEV, not the genome.** Sealed chromosomes were rightly not read, but the result is not the genome-wide mappability rule in META_PLAN §3.7 Rule 2. In a chr10 sample, the share of low-repeat sites with both 31-mers unique fell from 80% to 75%, 71% and 68% as the other DEV chromosomes were added. Extrapolating to chromosomes 1–10 gives about 62%, so roughly 9% of "unique" candidates may have copies elsewhere. That is a rough estimate from one chromosome.
+
+### What holds
+
+- **Counts.** My own parser reproduced these exactly: 936,585 DEV rows; 890,236 active; 245,533 and 70,631 for the border defect; 83,614; 169,553; 152,470; 244,143.
+- **`N_eff` script.** I reran it in a scratch copy. All 8,639 JSON values match except 12 run-time metadata fields.
+- **Thinning.** With my own code and five seeds, 10 kb thinning gives a 100 kb Kish size of 5,204–5,232 (singleton) and 5,307–5,320 (`bound_B`) under the 31-mer rule. At 5 kb it stays below 5,000.
+- **Split guard.** Both CSV loops extract the chromosome, then skip sealed rows before reading any value. FASTA loops discard sealed sequence. No `assert` statements. My non-DEV row total (1,317,265) equals the reported 1,316,184 sealed plus 1,081 scaffold rows.
+- **Blinding by code reading.** Observed positions are used for counts, eligibility, the motif profile and thinning. They never reach the phase projection.
+- **Frozen assets.** The named paths are unchanged, and the binary, nine files and five caches match their hashes.
+- **Map accessions.** ENA confirms `PRJNA412120` is *Burkholderia pseudomallei*, and `SRP118121` is `PRJNA407954` with four W22 runs from one BioSample. GEO lists W22 v2 endosperm and root samples in `GSE254486`.
+- **Internal fixes.** The 0.3301–0.5944 range matches the JSON. The two metadata statements are now live queries in the code; I did not rerun them.
+
+### Rulings recommended (O.J.R. decides)
+
+1. **5,000 floor: record it as not met at 100 kb, and do not change the unit to pass it.** Stage 1 reported 100 kb blocks. Nine block sizes and five thinning distances were then scanned, and 10 kb was the only distance that cleared at 100 kb. `core_method_synthesis.md:15` calls a shorter block chosen to clear the floor inadmissible. The written rules are ambiguous: `AGENTS.md:19` says "independent blocks/thinned mutations", under which occupied blocks (6,592) or thinned events would pass. If O.J.R. wants to proceed, use an explicit waiver based on demonstrated power under 100 kb clustering, with 10 kb thinning as a sensitivity.
+2. **17 plants: accept, for this panel only.** Make no claim about maize plants in general. Require 100 kb clustering, small-sample plant calibration and leave-one-plant-out results. State that 15 of the 17 plants are ND58 and two are ND67.
+3. **Mask: make ±10 primary, with ±7 and ±8 as sensitivities.** If ±7 stays primary, ±10 must also pass, and ±8 to ±10 base terms must be added. Report ±15 as the check that uses no inspected bases.
+4. **Endpoint and maps: prefer `bound_B_primary` to the singleton, on condition that Steers 153 and 155 are met.** Report singleton, strict and `bound_C` alongside. Use `GSE254486` only as a broad sensitivity covariate for endosperm and root (23 of 43 samples). Keep `PRJNA407954` deferred. Neither supports a claim about individual nucleosome positions.
+
+### Steers
+
+**Steer 153 [BLOCKING]: Recompute governance on the real primary.** Give block, thinning, plant and information results for `bound_B_primary` under one eligibility rule shared with Order 4. Relabel the current "lineage" figures as `bound_C`.
+
+**Steer 154 [BLOCKING]: Settle the floor openly.** Record the 100 kb shortfall and O.J.R.'s decision before unblinding. Do not say the floor is cleared by 25 kb, 5 kb or 10 kb choices.
+
+**Steer 155 [BLOCKING]: Freeze and justify the endpoint filter.** Report its hotspot loss, call the excluded events "possible inherited or recurrent" unless inheritance is shown, and fix how same-coordinate events are weighted.
+
+**Steer 156 [BLOCKING]: Handle the ±8 to ±10 shoulder.** Adopt ±10 as primary, or ±7 with ±10 as a joint requirement and added base terms.
+
+**Steer 157 [BLOCKING]: Withdraw DEFF as evidence of independence.** Call it a code check, or add a null with shared block and coordinate effects that shows the check can fail. Keep 100 kb clustering.
+
+**Steer 158 [WORDING]: Qualify uniqueness.** Say "unique within DEV". State that genome-wide mappability is untested, and name how it will be checked without opening sealed event data.
+
+**Steer 159 [WORDING]: Correct the blindness claims.** Disclose the ±15 composition profile. Drop "deletes `events_by_chrom`" as a safeguard: `parsed` still holds the same object (`:1695-1698`, `:1923`) and `elig_positions` keeps observed coordinates. The protection is that they are never passed on.
+
+**Steer 160 [WORDING]: Compare P99 like for like.** The 0.1579 match with E99 is a private-site score on 9 sites; the 0.0186 and 0.0193 for E85 and P85 use all sites with 20 or more reads. On that second measure E99 scores 0.0568. The reassignment remains the best supported, but "typo" should be "probable typo".
+
+**Steer 161 [WORDING]: Do not present retained information as the cost of masking.** Quote the squared correlations above, or an equivalent.
+
+### Decisions for O.J.R.
+
+- Waive the 5,000 floor on demonstrated power, or stop the confirmatory route.
+- Choose ±10 alone, or ±7 with ±10 as a joint requirement.
+- Decide whether a sequence-only genome-wide uniqueness mask may read sealed chromosomes. I did not.
+
+### Scope
+
+**Read:** `CLAUDE.md`; handoff 36; Pass 35; META_PLAN §3.7 and section headings; the opportunity script to about line 1800 plus the start of `main`; the `N_eff` script except its report renderer and closing plant summary; the opening, `main` to about line 700 and search hits of the map script; the lock guard to about line 120; the opportunity and `N_eff` reports; most of the map report; selected JSON fields; matching lines only in `AGENTS.md`, the synthesis files, the split protocol, the Stage 1 report and the Stage 2 brief.
+**Not read or not verified:** the rest of those files; the Stage 1 script; the internal review; handoffs 35, 37 and 38 beyond a few quoted lines. I did not rebuild the 31-mer index or eligibility caches, rerun the opportunity or map scripts, or check map file sizes, the other accessions or cited papers. I counted non-DEV rows but did not split them into sealed and scaffold.
+**Blocked step:** one script was refused by the permission system. It included counts of between-plant event distances at 0–60 bp, which could have exposed a short-range periodicity in real positions. The refusal gave no specific reason; that is my reading of it. I dropped the distance part and ran only the exact-coordinate sharing and read-depth parts. The blocked script never ran.
+**Inference:** the hotspot reading of finding 3 and the genome-wide extrapolation in finding 6. No VAL_DEV or VAULT_FINAL values were parsed and no phase outcome was computed. My scripts stream past sealed rows and sequence in the shared compressed files, as the builder's do.
+Scripts and outputs: `docs/audit/pass37_maize_order1/`.
+
+— Claude Opus 5.6, external auditor
+
+---
+
+## Pass 38: Track 1C public-dataset inventories (commit `47d0cad`, handoff 37), 2026-12-28
+
+**Auditor:** Claude Opus 5.6, read-only. **Independence:** I did not write the inventories. I recomputed the main numbers from re-downloaded public slices where stated.
+
+**Verdicts**
+
+| Inventory | Builder's disposition | Audit |
+|---|---|---|
+| Rice MiRiQ | `STOP_AT_INVENTORY` | **Upheld.** No public per-line callable denominator was found, and recurrent sites are removed. Two supporting arguments are overstated (Steer 166). |
+| *S. pombe* Hermes | `CALIBRATION_BENCHMARK_ONLY` | **Upheld.** One gap in the read-trimming plan (Steer 167). |
+| Rice C07 | `FEASIBLE FOR LEDGER EXP D BENCHMARK` | **Not cleared as written.** The data can support a small pilot. The accuracy figure, the yield range and the 14.848 GB budget do not support the stronger claim (Steers 162 to 165). |
+
+### Main failure: what C07 measured is much less than what it claims
+
+**1. The 99.60% accuracy comes from the 3 of 29 loci that already had the right length.** The script scores identity only if the rebuilt sequence is exactly 501 bp (`stage0_rice_empty_allele_c07.py:1088`). The other 26 loci are never scored. Exact success is 3/29 (10%, 95% interval 2–27%).
+
+I repeated the excision on the same slice. I located each inserted sequence in the OL3102 assembly, removed it, and compared 501 bp with IRGSP-1.0 by edit distance:
+
+| Same 29 loci | Builder | Audit |
+|---|---|---|
+| Rebuilt and scored | 3 | **28** |
+| Mean / median identity | 99.60% / not given | **95.7% / 97.5%** |
+| Lowest identity | 99.4% | **81.8%** |
+| At least 99% identical | 3 | 6 |
+| 10 bp on both sides of the junction exact | not given | 24 of 28 |
+
+So reconstruction is more often possible than the builder reports, but much less accurate over 501 bp than 99.60%. These differences mix real species divergence with error, so they are not an error rate. Both versions also reuse the inserted sequence from SVIM-asm, which found it by comparing the same OL3102 assembly with IRGSP-1.0. Neither is the blinded test that `genomics_synthesis.md` §3 asks for.
+
+**2. The "strict TSD-TE" yield of 560–2,089 is not an empirical range.**
+
+- **No transposon was identified.** The count is insertions whose first 3 or more bases match the right flank. The ledger (§D, step 2) warns that such matches can arise by chance.
+- **"3–15 bp" is wrong for 8 of the 29.** The loop stops at 15 (`:1051`). The full matches in those eight are 19, 24, 24, 29, 47, 55, 208 and 445 bp, which look like tandem duplications, not target-site duplications. Removing them cuts 28 usable loci to 20. The builder's own multipliers would then give about 400–1,492.
+- **The multipliers are typed in, not measured.** `:1272–1273` use 1.5 × 0.5 and 4.0 × 0.7. The comment above them says 35–50% are intact transposons, "empirically", but the code uses 50% and 70%. No source is given.
+- **The input is one outgroup genome on 4.94 Mb.** OL3102 is *O. longistaminata*. No Asian accession was examined and no event was polarised, yet the larger range is called "outgroup-polarized".
+- **The 1.5× "conservative" floor is not a floor.** In the same 4.94 Mb, the first three wild-rice accessions in the archive (W2319, W0179, and W2332 from a partial file) already give 1.69× the events of an average single accession, or 1.78× for the 3–15 bp insertion class. That is before synteny and outgroup filters, which cut the other way. The true yield could be above or below the stated range.
+- **The two ranges describe largely different events.** 19 of the 29 boundary-duplicated insertions fail the `MH <= 4` filter behind 3,112–8,300. That filter removes 5, 8 and 9 bp target-site duplications.
+
+**3. The 14.848 GB budget omits a file the benchmark needs.** The excision test read `chromosome_level.tar.gz` (18.045 GB), which the builder's own table marks as over the 15 GB limit. It is not in the budget.
+
+- The document suggests individual NCBI or RiceSuperPIRdb genomes instead. Those are different assemblies from the ones behind Guo's calls. ENA and NCBI list no assemblies under `PRJEB73710`.
+- `TE_annotation.tar.gz` uses contig names, so it also needs a contig-to-chromosome map or the 21.0 GB contig archive.
+- The total leaves 0.15 GB for all outputs.
+- The 0.94 GB memory figure is the Stage-0 peak plus two typed-in allowances (0.26 and 0.50, `:1310`). It leaves out aligning the two African genomes, which the polarisation plan requires.
+- The uncompressed sizes assume every file matches OL3102. Compression ratios suggest about 75 GB for SyRI, not 139.2, and about 9.4 GB for SVIM-asm, not 3.74. The three wild-rice files are 63–65 MB each, against 25 MB for OL3102. Streaming is still required and still quick.
+
+Streaming and discarding archives one at a time may solve the disk problem, but that plan has to be written and costed.
+
+**4. Some checks cannot fail.** The "8/8" tests check formulas written inside the test function, not the code that processes real loci. The edge test compares constants (`:714`). The "hard verification" of zero held-out records assigns two literal zeros (`:1391–1393`). By reading the parsers I confirmed that they do skip held-out chromosomes before using a record.
+
+### Rice MiRiQ: the stop is right
+
+- **Reproduced exactly:** 1,368 runs, 803.03 and 6,846.04 GB; all four releases' DEV counts; zero positions with two or more samples; class shares; median qualities and p-values; and the 8.22% and 8.40% losses.
+- **Denominator:** all four genome-browser configurations serve only GFF3 tracks, and the Zenodo record holds one file, `mnu.zip`. This matches the agreed stop rule.
+- **The 8.22% and 8.40% are not all recurrence censoring.** Sites with quality 80–90 were lost 72–76% of the time, which points to the quality cut-off after joint re-calling. Above 90 the loss is flat at about 5% (5.2% high-impact, 5.3% moderate). About 5% is the better figure, and even that is not shown to be recurrence alone. The zero-recurrence result and the paper's Methods prove the filter without it.
+- **The "24.8–37.3% false positives" figure should go.** It assumes that 50–75% of errors fall in one class, with no evidence. The 1.3% error rate itself appears to rest on one failure: the paper Sanger-tested 101 variants over a broad quality range, and 98.7% of the subset above 80 fits about 76 of 77. The interval for 1/77 is 0.03–7.0%.
+- **The quality gap is real but modest.** A G:C→A:T call outranks a transversion call 55–57% of the time in releases 1.0–3.0. The tiny p-values reflect sample size. Dropping the case-only fallback is still reasonable under the agreed rule.
+- **The disk comparison is not the real obstacle.** The largest single run is 12.5 GB and the `DRA014011` median is 2.9 GB, so runs could be processed one at a time. The obstacle is total transfer and computing.
+
+### *S. pombe* Hermes: the limited role is right
+
+- **Reproduced:** `SRA043841` is `SRP007662` (2 runs, 3.789 GB) and `PRJNA279274` is `SRP056486` (6 runs, 11.868 GB). The two rejected accessions are a *Streptococcus pneumoniae* genome and a land snail.
+- **Trim lengths of 10 and 44 bases are correct.**
+- **The insertion midpoint rule is correct.** I scanned offsets from −4 to +4. The expected motif appears in 62–68% of distinct sites at the builder's offset and in at most 10% at any other.
+- **Tile counts match the JSON exactly**, including 2,246 pure intergenic tiles and 714 in DEV. This was a rerun of the builder's functions, not an independent implementation.
+- **Missing step: adapter removal.** Reads run into the `GTCCCTTAAGCGGAG…` linker in about 14% of correctly trimmed cellular reads and 44% of naked-DNA reads. The protocol trims to 40 bases but never mentions the linker. Uneven removal would create a difference between the libraries that is not biological.
+- **Both libraries show the `TTA|GTCCC` join expected at an MseI cut.** The document presents MseI preparation as a difference between them (lines 19 and 138). On this evidence it is shared.
+
+### What else holds
+
+- `rust/`, `weft_phase/` and `splits/` are unchanged, and the engine hash matches. There are no `assert` statements in the three scripts.
+- I found no 10.3 bp calculation or outcome in the three scripts.
+- Eight of nine manifest hashes match. The C07 document's hash has a one-character typo in the handoff (`…342c46c3…` should be `…342c76c3…`).
+- Figshare sizes, the purge of Zenodo `7265880`, the 16 + 129 + 3 + 1 species roster, and the NCBI species and chromosome-level status of the two African genomes are correct. The builder's 300 → 116 → 29 → 13 → 3 counts reproduce exactly.
+
+### Steers
+
+**Steer 162 [BLOCKING]: Withdraw 99.60% as evidence of C07 accuracy.** Report all 29 loci, including failures, with identity, indels and junction agreement. Say that the inserted sequence came from the caller being tested.
+
+**Steer 163 [BLOCKING]: Withdraw both C07 yield ranges, 560–2,089 and 3,112–8,300.** Replace them with counts from several Asian accessions on DEV, after synteny, outgroup and one-count-per-origin filters. Confirm transposon identity from annotation, and do not cap or relabel long duplications. Until then, state the yield as unknown.
+
+**Steer 164 [BLOCKING]: Redo the C07 resource budget.** Include the occupied assemblies, the contig-to-chromosome mapping, outgroup alignment, memory and outputs. Remove the claim that everything fits in 14.848 GB and 0.94 GB of memory.
+
+**Steer 165 [BLOCKING, before any C07 Stage 1 run]: Change the disposition to "pilot only" and fix the pilot first.** Find insertion boundaries without looking at the empty allele, then compare with the observed empty sequence. Set the sample size, error limits at the junction, 147 bp and 501 bp, and the stop rule in advance. Run the coordinate tests on the production code.
+
+**Steer 166 [WORDING]: Correct the MiRiQ arguments.** Separate cut-off losses from the roughly 5% loss above quality 90. Remove the 24.8–37.3% figure or label it an unsupported scenario based on about one failed validation. Give the effect size beside the p-values. Describe the obstacle as total transfer and computing, not local disk. The verdict stands.
+
+**Steer 167 [WORDING]: Complete the Hermes protocol.** Add identical linker removal and a minimum insert length for both libraries. Correct the statement that MseI preparation differs between them. The verdict stands.
+
+**Steer 168 [WORDING]: Correct the C07 and handoff text.**
+- "3–15 bp" is a cap.
+- "Zero hard-coded literals" is untrue.
+- One of the ten "flanking indel" loci (`chr01:3527343`) is a search error: only 30 of 52 bases were removed.
+- The 8/8 tests are synthetic.
+- The zero held-out counts are typed in, not counted.
+- The two African genomes have 17 and 14 contigs for 12 chromosomes, so "T2T" is not established.
+- Fix the manifest hash.
+
+### Decision for O.J.R.
+
+Whether C07 is worth a small pilot now. My recommendation is to keep it in reserve, as `RECOMMENDATIONS.md` §4 already does, and not to queue it on the present evidence. `docs/TOL_EXP_A_STAGE2_BLIND_DECISION.md:54` calls it "ready to queue"; that line should wait for Steers 162 to 165.
+
+### Scope
+
+**Read:** the project charter; handoff 37; Pass 35; `META_PLAN.md` §3.7 in part; the waiver entries my search returned; `genomics_synthesis.md` §§2–3; matching lines of `RECOMMENDATIONS.md`, `wasps_03`, `wasps_04` and `genomics_05`; `FINAL_EXPERIMENTS_LEDGER.md` §§D–E; the three documents; the rice MiRiQ and C07 scripts in full; the tile, exposure and k-mer parts of the *S. pombe* script; and selected parts of the C07 JSON.
+**Reproduced from public data:** ENA records for the main accessions; Figshare and Zenodo listings; NCBI metadata for the two African genomes and IRGSP-1.0; MiRiQ high- and moderate-impact files for all four releases; the C07 slices; the first 63 MB of the SVIM-asm archive; and 512 KB of each Hermes library.
+**Held-out data:** the MiRiQ files and the SVIM-asm archive contain all chromosomes. My parsers skipped every record outside DEV before reading its fields. For *S. pombe* I used the whole genome, as the builder did; no split is registered for it. No 10.3 bp outcome was computed.
+**Read only, not reproduced:** the builder's pbsv and cuteSV comparison, including the `+1 bp` shift; RiceSuperPIRdb status and file checks; the PED call statistics; the H4S47C map check; the Pass 29 exposure details; the k-mer method; and the W5.2 details beyond the GSE21960 series list.
+**Not verified:** the three NGDC project pages (the server closed the connection), so the `PRJCA` descriptions are unconfirmed. The Guo 2013 and Hickey 2015 supplements are not open through Europe PMC, and I did not try to bypass this, so their insertion counts are unchecked. The absence of a rice SAM-seq map is also unchecked.
+**Not read:** most of the MiRiQ and *S. pombe* JSON contents, the other parts of the *S. pombe* script, and the supplementary table behind the 98.7% figure.
+**Inference:** the "tandem duplication" reading of long matches, the 76-of-77 reconstruction, and the MseI reading of the linker join.
+Scripts: `docs/audit/pass38_compgen/`.
+
+**Sources:** [ENA file reports](https://www.ebi.ac.uk/ena/portal/api/), [Figshare 25697817](https://api.figshare.com/v2/articles/25697817), [Zenodo 7265880](https://zenodo.org/records/7265880), [Zenodo 13373529](https://zenodo.org/records/13373529), [MiRiQ](https://miriq.agr.kyushu-u.ac.jp/), [PMC9288566](https://pmc.ncbi.nlm.nih.gov/articles/PMC9288566/), [PMC10799713](https://pmc.ncbi.nlm.nih.gov/articles/PMC10799713/), [PMC12176639](https://pmc.ncbi.nlm.nih.gov/articles/PMC12176639/), [NCBI Datasets](https://api.ncbi.nlm.nih.gov/datasets/v2/).
+
+— Claude Opus 5.6, external auditor
+
+---
+
+## Pass 39: Wave 2 blinded maize *Mu* calibration and power (commit `1557ff4`, handoff 38), 2026-12-28
+
+**Auditor:** Claude Opus 5.6, read-only. Handoffs 35–37 were audited separately.
+
+**Verdict: NOT CLEARED. Do not unblind (Order 4) yet.** The work is blind and its numbers are reproducible. The problem is what they describe. The calibrated procedure and the powered procedure are different, and no Order-4 analysis is written down. At full data size, the powered version of the primary `±7` test gives a large false 10.3 bp score from the motif published in Order 1. The final specificity gate still blocked every motif-only false promotion I tried. All the fixes can be made without seeing an outcome.
+
+### Main failure: calibration and power were measured on two different analyses
+
+| | Order 2 (calibration) | Order 3 (power) |
+|---|---|---|
+| Events per draw | 510–1,566 | 153,424 (`bound_B`), 75,742 (`1p/1t`) |
+| Nuisance model | 18 columns: motif by position, `±8..±10` shoulder, composition, mappability (null script 593–602) | 11 columns: one total motif score and its square, composition; **no shoulder** (power script 640–654) |
+| Baseline | Fitted in every draw | **The true simulated coefficients, never fitted** (655–657, 1679–1685) |
+| Shared hot sites across plants | Yes, strong (`sigma = 2.6`) | **None**, although the null is labelled "motif+recovery+hotspots" (1115) |
+| Main p-value | Block sign-flip, 182 tests | Normal approximation, one test (1334–1339) |
+| Full gate sequence | 40 draws, without the plant and coding/comb gates | 100 draws per scenario |
+
+Order 3 therefore assumes the motif model is exactly right and already known. Order 2 does test a wrong motif model, but with about 1/180 of the primary endpoint's events, where a moderate bias cannot be seen.
+
+I measured that bias directly. I took the motif the repo published, computed the score expected with no 10.3 bp effect, and fitted each nuisance model. OR 1.000 is correct.
+
+| True motif (no 10.3 bp effect) | Fitted model | `±7` OR (expected z, full data) | `±10` OR (expected z, full data) |
+|---|---|---|---|
+| 15 bp plus `±8..±10` shoulder (Order 2's own S1 motif) | Order 3, 11 columns | **0.956 (−17)** | 1.002 (+0.8) |
+| Same | Order 2 design | 1.000 (0) | 1.000 (0) |
+| Order 2's S2 stress | Order 2 design | 0.999 (−0.4) | 0.998 (−0.9) |
+| Whole published `±15` profile | Order 2 design | **1.011 (+4.0)** | **1.012 (+4.7)** |
+
+The z values assume no clustering. In the last row, Order 2's sample size would give z of only about 0.2, so its pass says nothing about this bias. That row is a stress case: some of the weak `±11..±15` signal may be ordinary local composition.
+
+I then ran the builder's own gate code at full size, 100 draws each, without the Model 3 comparison:
+
+| Scenario | Fixed score | + held-out gain | + beats rivals | All gates |
+|---|---|---|---|---|
+| Null, motif with shoulder, `±7`, Order 3 model | **100** | **100** | 0 | 0 |
+| Same, true OR 1.05 | 19 | 0 | 0 | **0** |
+| Null, whole `±15` profile, `±10`, Order 3 model | **100** | **71** | 0 | 0 |
+
+- **False promotion:** the rival-period gate is doing all the protective work here.
+- **Power:** with the shoulder left out, a real OR of 1.05 is cancelled and never detected. The brief quotes 100% for that case.
+
+### Power is modestly overstated even with the right motif model
+
+`bound_B` has 154,255 `E4` events at 137,521 distinct sites, or 1.12 per site. Order 3's generator gives about 1.075 and Order 2's setting about 1.33, both from my replay. The truth lies between them.
+
+| Shared-site strength | Events per site | Variance inflation | All gates at OR 1.03 | 80% MDE |
+|---|---|---|---|---|
+| None (as Order 3) | 1.075 | 1.00 | 83/100 (builder: 86) | 1.029 |
+| **Matched to the real 1.12** | 1.118 | 1.18 | **70/100** (60–78%) | **about 1.034** |
+| Order 2's own setting | 1.33 | 1.9 | 11/100 | about 1.061 |
+
+The brief presents event-loss bias as a `1p/1t` problem. The builder's own diagnostic also shows `bound_B` shrinking a true OR of 1.05 by 17% (6–28%). The report says so (`tol_exp_a_power_waterfall.md` §4), but the brief does not. Together with shared sites, that puts the pre-detection effect needed for 80% power near **1.04**. This is a rough combination of two results, not a simulation.
+
+### Other findings
+
+- **The calibration gate is lenient.** It passes if the lower confidence limit is at or below 0.025 (null script 2172–2173). With 120 draws, 6 rejections (5%) still pass, and a test with twice the allowed error passes 61% of the time. The upper limits are 7.1% for S1, 9.8% for S3 and **8.8%** for the 0/40 joint gate. The pooled 11/420 (1.5–4.6%) mixes four different nulls.
+- **Border recovery is an open route to a false positive.** In the builder's stress null, recovery that depends on the 10.3 bp score gives OR 1.27 before filtering and 1.26 in `bound_B`, detected in 25/25 draws. The later gates were not run on it. Because the bias sits at 10.3 bp, I would expect it to pass them (inference). The ledger requires left-only, right-only and concordant comparisons (Exp A, step 5); neither Wave 2 nor the brief includes them.
+- **`±8` has not been tested.** Ruling 3 makes it a mandatory check, but neither script runs it.
+- **The practical bar was set after the power result.** The ledger says to freeze the smallest worthwhile effect before estimating power. OR 1.03 adds 0.016 correct choices per 1,000 events on a base of about 2.25, a 0.7% relative gain; OR 1.05 adds 1.9%.
+- **The Model 3 comparison is weak evidence.** Model 2 also beats Model 3 in 100% of *null* draws. For the null, OR 1.03 and OR 1.05, all 500 fold fits chose the largest ridge penalty on offer. It is not part of the "all gates" column.
+
+### What holds
+
+- **Blindness.** Neither script uses observed event positions, and every scored outcome is simulated. The array holding the positions is read into memory and then discarded, so "never read" is slightly too strong. Sealed chromosomes are skipped by name.
+- **Frozen assets.** `rust/`, `weft_phase/`, `splits/` and `choice_lab/` are unchanged from the parent commit. The binary hash and all eight file hashes match. There are no `assert` statements.
+- **Arithmetic.** All 285 stored confidence intervals recompute. All eight MDE values reproduce; allowing for simulation noise, the primary one is 1.028–1.032.
+- **Order 3 under its own assumptions.** My independent tiles gave 83/100 against 86/100 at OR 1.03.
+- **Broken oracles.** The recorded failure rates are clear, and the code runs a genuinely broken version of each check.
+- **Block clustering at 100 kb.** With shared sites at full size, the fixed-score null rejected 1/100 and 3/100.
+- **Specificity.** The builder's wrong-period and mixture runs, and my motif stresses, gave 0/100 full promotions each. Each has an upper limit of 3.7%.
+- **Figures.** Both match their JSONs, and the six listed fixes are present. In (b) of the power figure, "False prom." also labels the jittered *real* 10.3 bp signal (24%), which is a detection.
+
+### The four rulings (O.J.R. decides)
+
+1. **Block floor and 17 plants: Option A, as an explicit exception.** Use unthinned 100 kb blocks, with 25 kb blocks and 10 kb thinning as checks, and limit claims to these 17 plants. Record that the 5,000-unit floor is not met. This depends on Pass 37's counts.
+2. **Endpoint: Option A, `bound_B_primary`.** Disclose its own 17% shrinkage and make the border comparison a condition. This depends on Pass 37's event definitions.
+3. **Mask and effect size: neither option as written.** I recommend **`±10` as primary**, which costs almost no power and removes the shoulder risk. Keep `±7` and `±8` as checks and add one wider mask. Fix the motif-by-position model with the shoulder. Do not accept 1.029 as the bar; choose the smallest worthwhile effect first. OR 1.05 looks reachable, but the rerun must confirm it.
+4. **Chromatin and interpretation: Option A.** Lock the sequence-only limit. Use `GSE254486` as a descriptive check only, with its rule fixed in advance, because no simulation includes it.
+
+### Steers
+
+**Steer 169 [BLOCKING]: Freeze one Order-4 analysis.** Commit the script and specification: nuisance columns, fitting, mask, p-value, every gate and its order. Calibration and power must call that same code, with the nuisance model fitted in every draw.
+
+**Steer 170 [BLOCKING]: Calibrate at full size.** Run the complete gate sequence at about 153,000 events under a wrong motif model. Include the `±8..±10` shoulder, the `±11..±15` tail and Order 2's S2 stress. Report the fixed-score and held-out steps separately from the final gate.
+
+**Steer 171 [BLOCKING]: Redo the power.** Match shared sites to the real 1.12 events per site, include `bound_B` shrinkage, and state the smallest worthwhile effect before the run. Show at least 80% power for it.
+
+**Steer 172 [BLOCKING]: Settle the mask.** Adopt `±10` as primary, or show that `±7` is unbiased at full size under Steer 170. Calibrate every mask named in the ruling, including `±8`.
+
+**Steer 173 [BLOCKING]: Add a border-recovery check.** Fix a left-only, right-only and concordant comparison with a stop rule, and show that it catches the builder's own border stress null.
+
+**Steer 174 [BLOCKING]: Tighten the calibration pass rule.** Judge the upper confidence limit for each null separately, and set the limit and number of draws in advance. As a guide, a 95% Wilson upper limit of 2.5% needs about 150 draws with no false promotion.
+
+**Steer 175 [WORDING]: Correct the claims.** (i) Say Order 3 used known nuisance coefficients and no shared hot sites, and rename its null. (ii) Replace "completely eliminates false promotion" with 0/100, upper limit 3.7% per scenario. (iii) Replace "never read" with "loaded and discarded unused". (iv) Say Model 2 also beats Model 3 under the null, at the edge of the ridge grid. (v) Say the 100% score-versus-refit agreement in Order 3 rests on three fits of 60 sets. (vi) Call the Wilson intervals approximate, not exact, and give MDEs to three decimals. (vii) Relabel the jitter bars in the power figure. (viii) In Ruling 3, quote the `bound_B` shoulder (0.008–0.011 bits), not the smaller `1p/1t` one. (ix) Add the 17% `bound_B` shrinkage to Ruling 2.
+
+### Decisions for O.J.R.
+
+- Hold Order 4 until Steers 169 to 174 are met.
+- Choose the smallest effect worth publishing before the power rerun.
+- Rule on the primary mask and on the exception to the 5,000-unit floor.
+
+### Scope
+
+**Read:** the handoff; the decision brief; `CLAUDE.md`; Pass 35; `META_PLAN.md` §3; most of both `exp_a_blind_*` scripts (all simulation, fitting, gate and summary code; not all of the plotting code); both JSONs, through scripts; most of both reports; both figures; the specificity test in `clustered_cv.py`; the lock and split-guard part of `tol_guard.py`; Exp A and the stage table in the experiments ledger; parts of the Order-1 JSONs, Order-1 reports and notebook.
+
+**Reproduced:** intervals, MDEs, hashes, both figures from their JSONs, and Order 3's `±7` `bound_B` result at OR 1.00, 1.02 and 1.03.
+
+**How my simulations differ from the real design:** to avoid loading event positions I did not open the event file. I used 44,821 random eligible chr1 tiles, with event counts drawn from the published burden table. chr1 was the only sequence read. My bias table used 12,000 of those tiles and left out the mappability column. My power runs did not cover `1p/1t`, wrong periods or mixtures. My motif gate runs used the 11-column model, so the full gates remain untested with the Order 2 design at full size.
+
+**Not read or not verified:** I did not rerun Order 2's 420 draws, the oracles, the refit comparison or the three-stage diagnostic; those are read from code and JSON. I did not audit `projector.py`, `likelihood.py` or the rest of `clustered_cv.py` (Pass 36), or the Order-1 event definitions and counts (Pass 37). I did not check the `GSE254486` files or any literature.
+
+Scripts and outputs: `docs/audit/pass39_wave2_power/` (`bias2.log`, `p0.log`, `p1.log`, `p26.log`, `psh.log`, `p31.log`, `stats.py`).
+
+— Claude Opus 5.6, external auditor

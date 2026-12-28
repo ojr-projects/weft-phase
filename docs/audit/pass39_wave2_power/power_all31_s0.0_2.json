@@ -1,0 +1,53 @@
+[
+ {
+  "mode": "all31",
+  "sigma": 0.0,
+  "OR": 1.0,
+  "events": 155495.53,
+  "ev_per_unique_site": 1.0631349383806388,
+  "sum_n2_over_n": 1.1576409589889944,
+  "DEFF_f0": 1.0149916256770335,
+  "cols": [
+   100,
+   71,
+   0,
+   0
+  ],
+  "nrep": 100,
+  "OR_hat": 1.01401,
+  "OR_sd": 0.0025,
+  "lopo": 0.0,
+  "rival": 13.5,
+  "verd": {
+   "no_target_gain": 29,
+   "period_unresolved": 71
+  },
+  "cc": 0.0,
+  "medz": 5.4261
+ },
+ {
+  "mode": "all31",
+  "sigma": 0.0,
+  "OR": 1.02,
+  "events": 155487.16,
+  "ev_per_unique_site": 1.0631260234988549,
+  "sum_n2_over_n": 1.1573340832189651,
+  "DEFF_f0": 1.0187507498189965,
+  "cols": [
+   100,
+   100,
+   0,
+   0
+  ],
+  "nrep": 100,
+  "OR_hat": 1.03447,
+  "OR_sd": 0.0028,
+  "lopo": 0.0,
+  "rival": 13.5,
+  "verd": {
+   "period_unresolved": 100
+  },
+  "cc": 0.0,
+  "medz": 13.094
+ }
+]
