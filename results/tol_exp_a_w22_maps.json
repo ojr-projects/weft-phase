@@ -1,0 +1,1620 @@
+{
+  "audit_id": "TOL_EXP_A_C05_W22_PHYSICAL_MAP_BRIDGE_v1",
+  "generated_utc": "2026-12-28T10:50:12.674609+00:00",
+  "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+  "split_lock": {
+    "track": "exp_a_maize_mu",
+    "reference_build": "Zm-W22-REFERENCE-NRGENE-2.0 (GCA_001644905.2)",
+    "dev_chroms": [
+      "chr1",
+      "chr4",
+      "chr7",
+      "chr10"
+    ],
+    "val_dev_sealed": true,
+    "vault_final_sealed": true,
+    "mu_outcomes_accessed": false
+  },
+  "w22_reference_genome": {
+    "assembly_report_path": "/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_report.txt",
+    "assembly_name": "Zm-W22-REFERENCE-NRGENE-2.0",
+    "genbank_accession": "GCA_001644905.2",
+    "chrom_lengths_bp": {
+      "chr1": 310925244,
+      "chr2": 244237062,
+      "chr3": 241278614,
+      "chr4": 254269898,
+      "chr5": 222590201,
+      "chr6": 171602414,
+      "chr7": 181422836,
+      "chr8": 182570339,
+      "chr9": 163066665,
+      "chr10": 149450367
+    },
+    "total_chr1_10_bp": 2121413640,
+    "dev_chroms": [
+      "chr1",
+      "chr10",
+      "chr4",
+      "chr7"
+    ],
+    "dev_chroms_bp": 896068345,
+    "dev_fraction_of_chr1_10": 0.4224,
+    "n_unplaced_scaffolds": 181,
+    "unplaced_total_bp": 12466588
+  },
+  "gse279993_target_tissues_metadata": {
+    "gse": "GSE279993",
+    "http_status": 200,
+    "n_gsms": 56,
+    "sources": [
+      "Endosperm",
+      "Leaf",
+      "MuInactive Leaf",
+      "Pollen",
+      "Primary Leaf",
+      "Root"
+    ],
+    "tissues": [
+      "Endosperm",
+      "Leaf",
+      "MuInactive Leaf",
+      "Pollen",
+      "Primary Leaf",
+      "Root"
+    ],
+    "genotypes": [
+      "B73 MuKiller & W22 MuActive",
+      "W22 Mu-Active, W22 Mu-Inactive",
+      "W22 Mu-Inactive",
+      "W22 MuActive",
+      "W22 MuActive & B73 MuKiller"
+    ],
+    "mu_insertion_outcomes_read": false
+  },
+  "primary_same_genotype_w22": {
+    "srp118121_w22_dns_mnase": {
+      "citation": "Springer et al. 2018 Nature Genetics (10.1038/s41588-018-0158-0)",
+      "sra_study": "SRP118121",
+      "true_bioproject": "PRJNA407954",
+      "bioproject_summary": {
+        "accession": "PRJNA407954",
+        "http_status": 200,
+        "project_acc": "PRJNA407954",
+        "project_title": "DNS-seq in Zea mays W22",
+        "project_description": "The maize W22 inbred has served as a platform for maize genetics since the mid twentieth century. To streamline maize genome analyses, we have sequenced and de novo assembled a W22 reference genome using small read sequencing technologies. We performed DNS-seq to profile the nucleosome occupancy and open chromatin genome-wide in W22 seedling shoots.",
+        "organism_name": "Zea mays subsp. mays",
+        "registration_date": "2017/09/19 00:00"
+      },
+      "cited_bioproject_discrepancy": {
+        "cited_accession": "PRJNA412120",
+        "actual_organism_and_title": "Loss of efflux-pump regulation decreases meropenem susceptibility in Burkholderia pseudomallei",
+        "actual_n_runs": 17,
+        "actual_scientific_names": [
+          "Burkholderia pseudomallei"
+        ],
+        "verdict": "MISMATCH: PRJNA412120 is Burkholderia pseudomallei WGS; SRP118121 belongs to PRJNA407954."
+      },
+      "genotypes_present": [
+        "W22 (100% of 4 runs; zero B73/PH207 runs in SRP118121)"
+      ],
+      "biosample": {
+        "biosample": "SAMN07664462",
+        "http_status": 200,
+        "title": "9-day-old shoots from Zea mays W22 seedlings",
+        "attributes": {
+          "cultivar": "W22",
+          "age": "9 days",
+          "dev_stage": "seedling",
+          "geo_loc_name": "USA: Tallahassee",
+          "tissue": "seedling above-ground tissue"
+        }
+      },
+      "replicate_structure": {
+        "n_light_runs": 2,
+        "n_heavy_runs": 2,
+        "distinct_biosamples": [
+          "SAMN07664462"
+        ],
+        "note": "All 4 runs share a single NCBI BioSample (SAMN07664462: 9-day-old W22 shoots); Rep1 vs Rep2 biological-vs-technical independence must be verified empirically on DEV."
+      },
+      "tissue_and_stage_match_to_gse279993": {
+        "assay_tissue": "9-day-old seedling above-ground shoots (Tallahassee / Bass lab)",
+        "matches_gse279993": [
+          "Leaf / Primary Leaf (seedling shoot proxy)"
+        ],
+        "does_not_match_gse279993": [
+          "Endosperm",
+          "Pollen",
+          "Root"
+        ]
+      },
+      "library_and_titration": {
+        "layout": "PAIRED (all 4 runs)",
+        "verified_read_length_bp": 50,
+        "spot_length_bp": 100,
+        "nominal_insert_length_bp": 150,
+        "nominal_insert_sdev_bp": 50,
+        "sra_metadata_quirk": "Heavy Rep1 (SRR6051244) and Heavy Rep2 (SRR6051245) are mistagged library_strategy=WGS in SRA/ENA despite library_selection=size fractionation and experiment_title=DNS-seq Heavy.",
+        "heavy_paired_reads_total": 366606898,
+        "light_paired_reads_total": 301939721
+      },
+      "processed_availability": {
+        "geo_gds_search": {
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=SRP118121%20OR%20PRJNA407954&retmax=10&retmode=json",
+          "http_status": 200,
+          "ok": true,
+          "count": 0,
+          "idlist": []
+        },
+        "ena_analysis_files": {
+          "query_url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRP118121&result=analysis&fields=analysis_accession,analysis_type,analysis_title,submitted_bytes,submitted_ftp,submitted_format&format=json",
+          "http_status": 200,
+          "ok": true,
+          "n_analyses": 0,
+          "analyses": []
+        },
+        "maizegdb_and_cyverse_probes": {
+          "download_maizegdb_w22": {
+            "url": "https://download.maizegdb.org/Zm-W22-REFERENCE-NRGENE-2.0/",
+            "ok": false,
+            "status": null,
+            "content_length_bytes": null,
+            "location": null,
+            "error": "TimeoutError: The read operation timed out"
+          },
+          "jbrowse_maizegdb_w22": {
+            "url": "https://jbrowse.maizegdb.org/data/Zm-W22-REFERENCE-NRGENE-2.0/trackList.json",
+            "ok": false,
+            "status": 403,
+            "content_length_bytes": null,
+            "location": null,
+            "error": "HTTPError 403: Forbidden"
+          },
+          "cyverse_maizegdb_w22_noredir": {
+            "url": "https://data.cyverse.org/dav-anon/iplant/projects/maizegdb/maizegdb/Zm-W22-REFERENCE-NRGENE-2.0/",
+            "ok": false,
+            "status": 307,
+            "content_length_bytes": null,
+            "location": "https://unblockme.cyverse.org/",
+            "error": "HTTPError 307: Temporary Redirect"
+          }
+        },
+        "live_processed_bigwig_or_bed_available": false,
+        "reference_build_note": "No live processed track available; raw paired-end FASTQs must be aligned directly to Zm-W22-REFERENCE-NRGENE-2.0 (GCA_001644905.2)."
+      },
+      "raw_sizes_and_compute_feasibility": {
+        "all_4_runs_bytes": 56768432473,
+        "all_4_runs_gb": 56.768,
+        "heavy_2_runs_bytes": 31144369274,
+        "heavy_2_runs_gb": 31.144,
+        "light_2_runs_bytes": 25624063199,
+        "light_2_runs_gb": 25.624,
+        "heavy_rep1_alone_gb": 13.755,
+        "heavy_rep2_alone_gb": 17.389,
+        "local_15gb_feasible_all_4": false,
+        "local_15gb_feasible_both_heavy": false,
+        "recommended_compute_tier": "AWS_EC2_SPOT (31.144 GB Heavy-only / 56.768 GB full DNS-seq raw FASTQ + W22 v2 Bowtie2 alignment exceeds 15 GB local disk and 12T x 1h ceiling)"
+      },
+      "dyad_resolution_assessment": {
+        "raw_heavy_frags_per_bp_chr1_10": 0.1728,
+        "raw_heavy_frags_per_147bp_nucleosome": 25.4,
+        "single_site_bp_dyad_calling_feasible": false,
+        "aggregate_dev_metaplot_feasible": true,
+        "verdict": "BROAD_OCCUPANCY_AND_AGGREGATE_METAPLOT_ONLY (NOT single-site rotational dyad anchor): Heavy Rep1+Rep2 yield 366,606,898 raw 2x50 bp pairs = 0.1728 raw fragments/bp (25.40 raw fragments per 147-bp footprint before ~60-75% maize repeat/size-selection attrition -> ~6-10 usable mononucleosome fragments/nucleosome). Too sparse for single-site dyad calling and lacks a naked-DNA MNase cleavage control (A/T cleavage bias + end-nibbling jitter). However, after AWS alignment to W22 v2 and strict mononucleosome insert filtering (142-152 bp), Heavy Rep1+Rep2 CAN yield (a) broad occupancy / Light-vs-Heavy DNS covariates and (b) an aggregate DEV-only Stipulation-S1 midpoint profile over ~77k-83k Mu sites in leaf/shoot only (NOT pollen, root, or endosperm)."
+      },
+      "runs": [
+        {
+          "run_accession": "SRR6051233",
+          "experiment_accession": "SRX3198100",
+          "sample_accession": "SAMN07664462",
+          "secondary_sample_accession": "SRS2525179",
+          "study_accession": "PRJNA407954",
+          "secondary_study_accession": "SRP118121",
+          "study_title": "DNS-seq in Zea mays W22",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "maize w22 9DAP seedling",
+          "sample_title": "9-day-old shoots from Zea mays W22 seedlings",
+          "experiment_title": "Illumina HiSeq 2500 paired end sequencing: Maize W22 DNS-seq Light Rep1",
+          "library_name": "Light Rep1",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "size fractionation",
+          "library_layout": "PAIRED",
+          "nominal_length": 150,
+          "nominal_sdev": 50,
+          "instrument_model": "Illumina HiSeq 2500",
+          "read_count": 139416524,
+          "base_count": 13941652400,
+          "bp_per_spot": 100.0,
+          "fastq_bytes_total": 11831157324,
+          "fastq_gb": 11.831,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2017-11-09"
+        },
+        {
+          "run_accession": "SRR6051243",
+          "experiment_accession": "SRX3198101",
+          "sample_accession": "SAMN07664462",
+          "secondary_sample_accession": "SRS2525179",
+          "study_accession": "PRJNA407954",
+          "secondary_study_accession": "SRP118121",
+          "study_title": "DNS-seq in Zea mays W22",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "maize w22 9DAP seedling",
+          "sample_title": "9-day-old shoots from Zea mays W22 seedlings",
+          "experiment_title": "Illumina HiSeq 2500 paired end sequencing: Maize W22 DNS-seq Light Rep2",
+          "library_name": "Light Rep2",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "size fractionation",
+          "library_layout": "PAIRED",
+          "nominal_length": 150,
+          "nominal_sdev": 50,
+          "instrument_model": "Illumina HiSeq 2500",
+          "read_count": 162523197,
+          "base_count": 16252319700,
+          "bp_per_spot": 100.0,
+          "fastq_bytes_total": 13792905875,
+          "fastq_gb": 13.793,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051243/SRR6051243_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051243/SRR6051243_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2017-11-09"
+        },
+        {
+          "run_accession": "SRR6051244",
+          "experiment_accession": "SRX3198102",
+          "sample_accession": "SAMN07664462",
+          "secondary_sample_accession": "SRS2525179",
+          "study_accession": "PRJNA407954",
+          "secondary_study_accession": "SRP118121",
+          "study_title": "DNS-seq in Zea mays W22",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "maize w22 9DAP seedling",
+          "sample_title": "9-day-old shoots from Zea mays W22 seedlings",
+          "experiment_title": "Illumina HiSeq 2500 paired end sequencing: Maize W22 DNS-seq Heavy Rep1",
+          "library_name": "Heavy Rep1",
+          "library_strategy": "WGS",
+          "library_selection": "size fractionation",
+          "library_layout": "PAIRED",
+          "nominal_length": 150,
+          "nominal_sdev": 50,
+          "instrument_model": "Illumina HiSeq 2500",
+          "read_count": 162389843,
+          "base_count": 16238984300,
+          "bp_per_spot": 100.0,
+          "fastq_bytes_total": 13755142764,
+          "fastq_gb": 13.755,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2017-11-09"
+        },
+        {
+          "run_accession": "SRR6051245",
+          "experiment_accession": "SRX3198103",
+          "sample_accession": "SAMN07664462",
+          "secondary_sample_accession": "SRS2525179",
+          "study_accession": "PRJNA407954",
+          "secondary_study_accession": "SRP118121",
+          "study_title": "DNS-seq in Zea mays W22",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "maize w22 9DAP seedling",
+          "sample_title": "9-day-old shoots from Zea mays W22 seedlings",
+          "experiment_title": "Illumina HiSeq 2500 paired end sequencing: Maize W22 DNS-seq Heavy Rep2",
+          "library_name": "Heavy Rep2",
+          "library_strategy": "WGS",
+          "library_selection": "size fractionation",
+          "library_layout": "PAIRED",
+          "nominal_length": 150,
+          "nominal_sdev": 50,
+          "instrument_model": "Illumina HiSeq 2500",
+          "read_count": 204217055,
+          "base_count": 20421705500,
+          "bp_per_spot": 100.0,
+          "fastq_bytes_total": 17389226510,
+          "fastq_gb": 17.389,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2017-11-09"
+        }
+      ],
+      "live_fastq_header_probes": {
+        "SRR6051244_Heavy_Rep1_R1": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_1.fastq.gz",
+          "http_status": 206,
+          "ok": true,
+          "content_range": "bytes 0-4095/6827510410",
+          "range_bytes_fetched": 4096,
+          "first_header": "@SRR6051244.1 HWI-ST876:405:HGJTCADXX:1:1101:1240:2084/1",
+          "first_read_len_bp": 50
+        },
+        "SRR6051245_Heavy_Rep2_R1": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_1.fastq.gz",
+          "http_status": 206,
+          "ok": true,
+          "content_range": "bytes 0-4095/8582876982",
+          "range_bytes_fetched": 4096,
+          "first_header": "@SRR6051245.1 HWI-ST876:405:HGJTCADXX:1:1101:1148:2122/1",
+          "first_read_len_bp": 50
+        },
+        "SRR6051233_Light_Rep1_R1": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_1.fastq.gz",
+          "http_status": 206,
+          "ok": true,
+          "content_range": "bytes 0-4095/5831479525",
+          "range_bytes_fetched": 4096,
+          "first_header": "@SRR6051233.1 HWI-ST876:405:HGJTCADXX:1:1101:1156:2105/1",
+          "first_read_len_bp": 50
+        }
+      }
+    },
+    "pmc8496265_noshay2021_w22_atac": {
+      "citation": "Noshay et al. 2021 G3 (PMC8496265, 10.1093/g3journal/jkab190)",
+      "bioproject": "PRJNA709664",
+      "sra_study": "SRP310029",
+      "geo_gds_search": {
+        "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=PRJNA709664%20OR%20SRP310029&retmax=10&retmode=json",
+        "http_status": 200,
+        "ok": true,
+        "count": 0,
+        "idlist": []
+      },
+      "figshare_supplement": {
+        "doi": "10.25387/g3.14637411",
+        "api_url": "https://api.figshare.com/v2/articles?doi=10.25387/g3.14637411",
+        "http_status": 200,
+        "article_id": 14637411,
+        "title": "Supplemental Material for Noshay et al., 2021",
+        "files": [
+          {
+            "name": "Noshay et al_supplemental tables.xlsx",
+            "size_bytes": 15481,
+            "download_url": "https://ndownloader.figshare.com/files/28112799"
+          },
+          {
+            "name": "Noshay et al_SuppFigures.pdf",
+            "size_bytes": 218740,
+            "download_url": "https://ndownloader.figshare.com/files/28112784"
+          }
+        ],
+        "contains_processed_acr_bed_or_bigwig": false
+      },
+      "live_processed_acr_available": false,
+      "assembly_used_in_paper": "Zm-W22-REFERENCE-NRGENE-2.0 (Springer et al. 2018; also cross-mapped to B73 v4)",
+      "all_inbreds_n_runs": 8,
+      "w22_n_runs": 2,
+      "w22_biosamples": {
+        "SAMN18236164": {
+          "biosample": "SAMN18236164",
+          "http_status": 200,
+          "title": "Plant sample from Zea mays",
+          "attributes": {
+            "cultivar": "W22",
+            "dev_stage": "three leaf",
+            "geo_loc_name": "USA: University of Minnesota",
+            "tissue": "3rd leaf",
+            "note": "8"
+          }
+        },
+        "SAMN18236163": {
+          "biosample": "SAMN18236163",
+          "http_status": 200,
+          "title": "Plant sample from Zea mays",
+          "attributes": {
+            "cultivar": "W22",
+            "dev_stage": "three leaf",
+            "geo_loc_name": "USA: University of Minnesota",
+            "tissue": "3rd leaf",
+            "note": "7"
+          }
+        }
+      },
+      "tissue_and_stage": "3rd leaf of 13-day-old / V2 three-leaf seedlings (University of Minnesota)",
+      "tissue_match_to_gse279993": {
+        "matches": [
+          "Leaf / Primary Leaf"
+        ],
+        "missing": [
+          "Endosperm",
+          "Pollen",
+          "Root"
+        ]
+      },
+      "w22_raw_fastq_bytes": 16853641759,
+      "w22_raw_fastq_gb": 16.854,
+      "local_15gb_feasible_both_w22_reps": false,
+      "verified_read_length_bp": 51,
+      "physical_resolution_role": "broad_accessibility_covariate_only",
+      "astra_sec3_verdict": "Tn5 ATAC-seq (50-bp windowed ACRs, no processed BED/bigWig deposited) provides leaf-only broad accessibility covariate adjustment after raw realignment; cannot locate nucleosome dyads or represent pollen, root, or endosperm.",
+      "w22_runs": [
+        {
+          "run_accession": "SRR13920266",
+          "experiment_accession": "SRX10299726",
+          "sample_accession": "SAMN18236164",
+          "secondary_sample_accession": "SRS8421575",
+          "study_accession": "PRJNA709664",
+          "secondary_study_accession": "SRP310029",
+          "study_title": "ATAC-seq of four maize inbreds under control condition",
+          "scientific_name": "Zea mays",
+          "sample_alias": "WN2A",
+          "sample_title": "Plant sample from Zea mays",
+          "experiment_title": "NextSeq 500 sequencing: ATAC-seq of W22 rep2",
+          "library_name": "WN2A",
+          "library_strategy": "ATAC-seq",
+          "library_selection": "unspecified",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "NextSeq 500",
+          "read_count": 180052711,
+          "base_count": 18365376522,
+          "bp_per_spot": 102.0,
+          "fastq_bytes_total": 10178196692,
+          "fastq_gb": 10.178,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2021-08-27"
+        },
+        {
+          "run_accession": "SRR13920267",
+          "experiment_accession": "SRX10299725",
+          "sample_accession": "SAMN18236163",
+          "secondary_sample_accession": "SRS8421573",
+          "study_accession": "PRJNA709664",
+          "secondary_study_accession": "SRP310029",
+          "study_title": "ATAC-seq of four maize inbreds under control condition",
+          "scientific_name": "Zea mays",
+          "sample_alias": "WN1A",
+          "sample_title": "Plant sample from Zea mays",
+          "experiment_title": "NextSeq 500 sequencing: ATAC-seq of W22 rep1",
+          "library_name": "WN1A",
+          "library_strategy": "ATAC-seq",
+          "library_selection": "unspecified",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "NextSeq 500",
+          "read_count": 118569147,
+          "base_count": 12094052994,
+          "bp_per_spot": 102.0,
+          "fastq_bytes_total": 6675445067,
+          "fastq_gb": 6.675,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2021-08-27"
+        }
+      ],
+      "live_fastq_header_probe": {
+        "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_1.fastq.gz",
+        "http_status": 206,
+        "ok": true,
+        "content_range": "bytes 0-4095/3332902521",
+        "range_bytes_fetched": 4096,
+        "first_header": "@SRR13920267.1 1/1",
+        "first_read_len_bp": 51
+      }
+    },
+    "gse254486_maizecode_w22_chip": {
+      "gse": "GSE254486",
+      "superseries": "GSE254496",
+      "bioproject": "PRJNA1070661",
+      "series_http_status": 200,
+      "gsm_http_status": 200,
+      "title": "MaizeCODE reveals bi-directionally expressed enhancers that harbor molecular signatures of maize domestication [ChIP-seq]",
+      "assembly_reported": "W22 v2 (Zm-W22-REFERENCE-NRGENE-2.0; mapped with bowtie2 --end-to-end --maxins 1500)",
+      "n_w22_gsms": 32,
+      "w22_tissues": [
+        "coleoptilar nodes",
+        "endosperm",
+        "immature ears",
+        "root tips"
+      ],
+      "gse279993_tissue_overlap": [
+        "endosperm",
+        "roots"
+      ],
+      "gse279993_tissues_missing": [
+        "leaf",
+        "pollen"
+      ],
+      "data_processing_excerpt": [
+        "Adapter trimming with cutadapt",
+        "Mapping to each respective genome with bowtie2 (parameters:  --end-to-end --maxins 1500)",
+        "For Input, coverage tracks (bigwig) were created with deeptools bamCoverage",
+        "For IP, peaks were identified by calling peak with macs2 using the corresponding Input control. H3K4me1 broad peaks were called with parameter --broad, the other IPs narrow peaks were called with --call-summits.",
+        "For TF IP, tracks of log fold change enrichment of IP over Input were created with deeptools bamCompare (parameters: --scaleFactorsMethod \"None\" --normalizeUsing CPM --extendReads 300)",
+        "Assembly: B73 NAM; NC350 NAM; W22 v2; TIL11 v1.1",
+        "Supplementary files format and content: For Input: bigiwig file (coverage) for histone, logFC IP/Input for TFs.",
+        "Supplementary files format and content: For IP: list of identified peaks (macs2 narrowPeak or broadPeak format)"
+      ],
+      "n_peak_files": 24,
+      "peak_files_total_bytes": 41608231,
+      "peak_files_total_mb": 41.61,
+      "peak_files_local_feasible": true,
+      "n_input_bigwig_files": 8,
+      "input_bigwigs_total_bytes": 9094522746,
+      "input_bigwigs_total_gb": 9.095,
+      "input_bigwigs_local_feasible": true,
+      "peak_files": [
+        {
+          "gsm": "GSM8285353",
+          "title": "ChIPseq of H3K27ac in W22 coleoptilar nodes Rep1",
+          "filename": "GSM8285353_W22_cn_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285353/suppl/GSM8285353_W22_cn_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2042529,
+          "mb": 2.043
+        },
+        {
+          "gsm": "GSM8285354",
+          "title": "ChIPseq of H3K27ac in W22 coleoptilar nodes Rep2",
+          "filename": "GSM8285354_W22_cn_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285354/suppl/GSM8285354_W22_cn_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2622283,
+          "mb": 2.622
+        },
+        {
+          "gsm": "GSM8285355",
+          "title": "ChIPseq of H3K4me1 in W22 coleoptilar nodes Rep1",
+          "filename": "GSM8285355_W22_cn_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285355/suppl/GSM8285355_W22_cn_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 1055063,
+          "mb": 1.055
+        },
+        {
+          "gsm": "GSM8285356",
+          "title": "ChIPseq of H3K4me1 in W22 coleoptilar nodes Rep2",
+          "filename": "GSM8285356_W22_cn_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285356/suppl/GSM8285356_W22_cn_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 1151322,
+          "mb": 1.151
+        },
+        {
+          "gsm": "GSM8285357",
+          "title": "ChIPseq of H3K4me3 in W22 coleoptilar nodes Rep1",
+          "filename": "GSM8285357_W22_cn_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285357/suppl/GSM8285357_W22_cn_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2078047,
+          "mb": 2.078
+        },
+        {
+          "gsm": "GSM8285358",
+          "title": "ChIPseq of H3K4me3 in W22 coleoptilar nodes Rep2",
+          "filename": "GSM8285358_W22_cn_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285358/suppl/GSM8285358_W22_cn_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 1846956,
+          "mb": 1.847
+        },
+        {
+          "gsm": "GSM8285361",
+          "title": "ChIPseq of H3K27ac in W22 ears Rep1",
+          "filename": "GSM8285361_W22_ears_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285361/suppl/GSM8285361_W22_ears_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2343104,
+          "mb": 2.343
+        },
+        {
+          "gsm": "GSM8285362",
+          "title": "ChIPseq of H3K27ac in W22 ears Rep2",
+          "filename": "GSM8285362_W22_ears_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285362/suppl/GSM8285362_W22_ears_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2521282,
+          "mb": 2.521
+        },
+        {
+          "gsm": "GSM8285363",
+          "title": "ChIPseq of H3K4me1 in W22 ears Rep1",
+          "filename": "GSM8285363_W22_ears_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285363/suppl/GSM8285363_W22_ears_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 598480,
+          "mb": 0.598
+        },
+        {
+          "gsm": "GSM8285364",
+          "title": "ChIPseq of H3K4me1 in W22 ears Rep2",
+          "filename": "GSM8285364_W22_ears_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285364/suppl/GSM8285364_W22_ears_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 613601,
+          "mb": 0.614
+        },
+        {
+          "gsm": "GSM8285365",
+          "title": "ChIPseq of H3K4me3 in W22 ears Rep1",
+          "filename": "GSM8285365_W22_ears_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285365/suppl/GSM8285365_W22_ears_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2172356,
+          "mb": 2.172
+        },
+        {
+          "gsm": "GSM8285366",
+          "title": "ChIPseq of H3K4me3 in W22 ears Rep2",
+          "filename": "GSM8285366_W22_ears_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285366/suppl/GSM8285366_W22_ears_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 2280415,
+          "mb": 2.28
+        },
+        {
+          "gsm": "GSM8285369",
+          "title": "ChIPseq of H3K27ac in W22 endosperm Rep1",
+          "filename": "GSM8285369_W22_endosperm_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285369/suppl/GSM8285369_W22_endosperm_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 1333456,
+          "mb": 1.333
+        },
+        {
+          "gsm": "GSM8285370",
+          "title": "ChIPseq of H3K27ac in W22 endosperm Rep2",
+          "filename": "GSM8285370_W22_endosperm_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285370/suppl/GSM8285370_W22_endosperm_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 1805710,
+          "mb": 1.806
+        },
+        {
+          "gsm": "GSM8285371",
+          "title": "ChIPseq of H3K4me1 in W22 endosperm Rep1",
+          "filename": "GSM8285371_W22_endosperm_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285371/suppl/GSM8285371_W22_endosperm_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 1031120,
+          "mb": 1.031
+        },
+        {
+          "gsm": "GSM8285372",
+          "title": "ChIPseq of H3K4me1 in W22 endosperm Rep2",
+          "filename": "GSM8285372_W22_endosperm_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285372/suppl/GSM8285372_W22_endosperm_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 1462340,
+          "mb": 1.462
+        },
+        {
+          "gsm": "GSM8285373",
+          "title": "ChIPseq of H3K4me3 in W22 endosperm Rep1",
+          "filename": "GSM8285373_W22_endosperm_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285373/suppl/GSM8285373_W22_endosperm_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 1668933,
+          "mb": 1.669
+        },
+        {
+          "gsm": "GSM8285374",
+          "title": "ChIPseq of H3K4me3 in W22 endosperm Rep2",
+          "filename": "GSM8285374_W22_endosperm_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285374/suppl/GSM8285374_W22_endosperm_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 1860379,
+          "mb": 1.86
+        },
+        {
+          "gsm": "GSM8285377",
+          "title": "ChIPseq of H3K27ac in W22 roots Rep1",
+          "filename": "GSM8285377_W22_roots_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285377/suppl/GSM8285377_W22_roots_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 3181316,
+          "mb": 3.181
+        },
+        {
+          "gsm": "GSM8285378",
+          "title": "ChIPseq of H3K27ac in W22 roots Rep2",
+          "filename": "GSM8285378_W22_roots_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285378/suppl/GSM8285378_W22_roots_H3K27ac_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 306848,
+          "mb": 0.307
+        },
+        {
+          "gsm": "GSM8285379",
+          "title": "ChIPseq of H3K4me1 in W22 roots Rep1",
+          "filename": "GSM8285379_W22_roots_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285379/suppl/GSM8285379_W22_roots_H3K4me1_Rep1_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 838358,
+          "mb": 0.838
+        },
+        {
+          "gsm": "GSM8285380",
+          "title": "ChIPseq of H3K4me1 in W22 roots Rep2",
+          "filename": "GSM8285380_W22_roots_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285380/suppl/GSM8285380_W22_roots_H3K4me1_Rep2_peaks.broadPeak.gz",
+          "http_status": 200,
+          "bytes": 995293,
+          "mb": 0.995
+        },
+        {
+          "gsm": "GSM8285381",
+          "title": "ChIPseq of H3K4me3 in W22 roots Rep1",
+          "filename": "GSM8285381_W22_roots_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285381/suppl/GSM8285381_W22_roots_H3K4me3_Rep1_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 4042181,
+          "mb": 4.042
+        },
+        {
+          "gsm": "GSM8285382",
+          "title": "ChIPseq of H3K4me3 in W22 roots Rep2",
+          "filename": "GSM8285382_W22_roots_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285382/suppl/GSM8285382_W22_roots_H3K4me3_Rep2_peaks.narrowPeak.gz",
+          "http_status": 200,
+          "bytes": 1756859,
+          "mb": 1.757
+        }
+      ],
+      "input_bigwig_files": [
+        {
+          "gsm": "GSM8285359",
+          "title": "Input for ChIPseq in W22 coleoptilar nodes Rep1",
+          "filename": "GSM8285359_W22_cn_Input_Rep1.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285359/suppl/GSM8285359_W22_cn_Input_Rep1.bw",
+          "http_status": 200,
+          "bytes": 1752525901,
+          "mb": 1752.526
+        },
+        {
+          "gsm": "GSM8285360",
+          "title": "Input for ChIPseq in W22 coleoptilar nodes Rep2",
+          "filename": "GSM8285360_W22_cn_Input_Rep2.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285360/suppl/GSM8285360_W22_cn_Input_Rep2.bw",
+          "http_status": 200,
+          "bytes": 964324143,
+          "mb": 964.324
+        },
+        {
+          "gsm": "GSM8285367",
+          "title": "Input for ChIPseq in W22 ears Rep1",
+          "filename": "GSM8285367_W22_ears_Input_Rep1.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285367/suppl/GSM8285367_W22_ears_Input_Rep1.bw",
+          "http_status": 200,
+          "bytes": 1263123482,
+          "mb": 1263.123
+        },
+        {
+          "gsm": "GSM8285368",
+          "title": "Input for ChIPseq in W22 ears Rep2",
+          "filename": "GSM8285368_W22_ears_Input_Rep2.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285368/suppl/GSM8285368_W22_ears_Input_Rep2.bw",
+          "http_status": 200,
+          "bytes": 1170731786,
+          "mb": 1170.732
+        },
+        {
+          "gsm": "GSM8285375",
+          "title": "Input for ChIPseq in W22 endosperm Rep1",
+          "filename": "GSM8285375_W22_endosperm_Input_Rep1.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285375/suppl/GSM8285375_W22_endosperm_Input_Rep1.bw",
+          "http_status": 200,
+          "bytes": 761194918,
+          "mb": 761.195
+        },
+        {
+          "gsm": "GSM8285376",
+          "title": "Input for ChIPseq in W22 endosperm Rep2",
+          "filename": "GSM8285376_W22_endosperm_Input_Rep2.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285376/suppl/GSM8285376_W22_endosperm_Input_Rep2.bw",
+          "http_status": 200,
+          "bytes": 1459640984,
+          "mb": 1459.641
+        },
+        {
+          "gsm": "GSM8285383",
+          "title": "Input for ChIPseq in W22 roots Rep1",
+          "filename": "GSM8285383_W22_roots_Input_Rep1.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285383/suppl/GSM8285383_W22_roots_Input_Rep1.bw",
+          "http_status": 200,
+          "bytes": 1143842830,
+          "mb": 1143.843
+        },
+        {
+          "gsm": "GSM8285384",
+          "title": "Input for ChIPseq in W22 roots Rep2",
+          "filename": "GSM8285384_W22_roots_Input_Rep2.bw",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285384/suppl/GSM8285384_W22_roots_Input_Rep2.bw",
+          "http_status": 200,
+          "bytes": 579138702,
+          "mb": 579.139
+        }
+      ],
+      "physical_resolution_role": "broad_chromatin_state_covariate_only"
+    },
+    "other_public_w22_deposits": {
+      "prjna1174408_214_inbreds_leaf_atac": {
+        "bioproject_summary": {
+          "accession": "PRJNA1174408",
+          "http_status": 200,
+          "project_acc": "PRJNA1174408",
+          "project_title": "The leaf accessible chromatin regions of 214 maize inbred lines",
+          "project_description": "We utilized ATAC-seq data from the leaf tissue of 214 maize inbred lines to conduct genome-wide association analyses. We also integrated ATAC-seq data with multiomic data, including ChIA-PET, ChIP-seq, RNA-seq, and phenotypic data, to systematically examine the role of chromatin accessibility in shaping the transcriptional landscape and complex traits. This study advances our understanding of the genetic basis of chromatin accessibility and contributes to unravelling the noncoding regulatory complexity associated with complex traits.",
+          "organism_name": "",
+          "registration_date": "2024/10/18 00:00"
+        },
+        "geo_gds_search": {
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=PRJNA1174408%20OR%20SRP539299&retmax=10&retmode=json",
+          "http_status": 200,
+          "ok": true,
+          "count": 0,
+          "idlist": []
+        },
+        "biosample": {
+          "biosample": "SAMN44340828",
+          "http_status": 200,
+          "title": "W22",
+          "attributes": {
+            "isolate": "not applicable",
+            "cultivar": "maize",
+            "ecotype": "not collected",
+            "age": "Nine-day-old seedlings",
+            "dev_stage": "Seedling stage",
+            "collection_date": "not collected",
+            "geo_loc_name": "China: HongKong",
+            "tissue": "leaf",
+            "genotype": "W22"
+          }
+        },
+        "run": {
+          "run_accession": "SRR31036488",
+          "experiment_accession": "SRX26421999",
+          "sample_accession": "SAMN44340828",
+          "secondary_sample_accession": "SRS22941474",
+          "study_accession": "PRJNA1174408",
+          "secondary_study_accession": "SRP539299",
+          "study_title": "The leaf accessible chromatin regions of 214 maize inbred lines",
+          "scientific_name": "Zea mays",
+          "sample_alias": "W22",
+          "sample_title": "W22",
+          "experiment_title": "HiSeq X Ten sequencing: ATAC-seq of Zea mays:W22",
+          "library_name": "W22",
+          "library_strategy": "ATAC-seq",
+          "library_selection": "PCR",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "HiSeq X Ten",
+          "read_count": 74577454,
+          "base_count": 22373236200,
+          "bp_per_spot": 300.0,
+          "fastq_bytes_total": 10726868756,
+          "fastq_gb": 10.727,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2024-10-20"
+        },
+        "live_fastq_header_probe": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_1.fastq.gz",
+          "http_status": 206,
+          "ok": true,
+          "content_range": "bytes 0-4095/5178805656",
+          "range_bytes_fetched": 4096,
+          "first_header": "@SRR31036488.1 E00603:294:H2VJGCCX2:1:1101:23937:1643/1",
+          "first_read_len_bp": 150
+        },
+        "local_15gb_feasible": true,
+        "role_and_caveats": "Single-replicate (n=1) 2x150 bp 9-day W22 seedling leaf ATAC-seq (10.727 GB raw; GEO GDS count=0). Broad leaf accessibility backup only."
+      },
+      "gse294039_b73xw22_f1_moaseq": {
+        "gse": "GSE294039",
+        "bioproject": "PRJNA1101486",
+        "gds_summary": {
+          "gse": "GSE294039",
+          "http_status": 200,
+          "bioproject": "PRJNA1101486",
+          "gds_n_samples": 150
+        },
+        "http_status": 200,
+        "title": "Genetic variation at transcription factor binding sites largely explains phenotypic heritability in maize",
+        "relations": [],
+        "n_samples_total": 150,
+        "n_w22_f1_samples": 6,
+        "w22_f1_gsm_audit": {
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294039&targ=gsm&form=text&view=brief",
+          "http_status": 200,
+          "n_gsms_scanned": 150,
+          "n_w22_matching_gsms": 6,
+          "w22_matching_gsms": [
+            {
+              "gsm": "GSM8897157",
+              "title": "B73xW22_WW_R1"
+            },
+            {
+              "gsm": "GSM8897158",
+              "title": "B73xW22_WW_R2"
+            },
+            {
+              "gsm": "GSM8897159",
+              "title": "B73xW22_WW_R3"
+            },
+            {
+              "gsm": "GSM8897160",
+              "title": "B73xW22_DS_R1"
+            },
+            {
+              "gsm": "GSM8897161",
+              "title": "B73xW22_DS_R2"
+            },
+            {
+              "gsm": "GSM8897162",
+              "title": "B73xW22_DS_R3"
+            }
+          ]
+        },
+        "w22_status": "EXCLUDED_NOT_INBRED_W22: 6 samples are B73xW22 F1 hybrid leaf blades (MOA-seq TF footprints, not homozygous W22 nucleosome dyads)."
+      },
+      "prjna384363_low_depth_w22_single_end": {
+        "bioproject": "PRJNA384363",
+        "w22_runs": [
+          {
+            "run_accession": "SRR5466397",
+            "experiment_accession": "SRX2739025",
+            "sample_accession": "SAMN06758369",
+            "secondary_sample_accession": "SRS2126184",
+            "study_accession": "PRJNA384363",
+            "secondary_study_accession": "SRP105290",
+            "study_title": "Zea and Tripsacum CENH3 ChIP-seq",
+            "scientific_name": "Zea mays subsp. mays",
+            "sample_alias": "W22",
+            "sample_title": "Plant sample from Zea mays subsp. mays",
+            "experiment_title": "NextSeq 500 sequencing: W22 ChIP-seq",
+            "library_name": "W22 ChIP-seq",
+            "library_strategy": "ChIP-Seq",
+            "library_selection": "ChIP",
+            "library_layout": "SINGLE",
+            "nominal_length": null,
+            "nominal_sdev": null,
+            "instrument_model": "NextSeq 500",
+            "read_count": 1316995,
+            "base_count": 198340292,
+            "bp_per_spot": 150.6,
+            "fastq_bytes_total": 117206709,
+            "fastq_gb": 0.117,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR546/007/SRR5466397/SRR5466397.fastq.gz"
+            ],
+            "submitted_format": "",
+            "submitted_bytes_total": 0,
+            "submitted_gb": 0.0,
+            "submitted_https_urls": [],
+            "first_public": "2017-05-31"
+          },
+          {
+            "run_accession": "SRR5466398",
+            "experiment_accession": "SRX2739663",
+            "sample_accession": "SAMN06758369",
+            "secondary_sample_accession": "SRS2126184",
+            "study_accession": "PRJNA384363",
+            "secondary_study_accession": "SRP105290",
+            "study_title": "Zea and Tripsacum CENH3 ChIP-seq",
+            "scientific_name": "Zea mays subsp. mays",
+            "sample_alias": "W22",
+            "sample_title": "Plant sample from Zea mays subsp. mays",
+            "experiment_title": "NextSeq 500 sequencing: W22 input-seq",
+            "library_name": "W22 input-seq",
+            "library_strategy": "MNase-Seq",
+            "library_selection": "MNase",
+            "library_layout": "SINGLE",
+            "nominal_length": null,
+            "nominal_sdev": null,
+            "instrument_model": "NextSeq 500",
+            "read_count": 11110402,
+            "base_count": 1673144398,
+            "bp_per_spot": 150.6,
+            "fastq_bytes_total": 990019032,
+            "fastq_gb": 0.99,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR546/008/SRR5466398/SRR5466398.fastq.gz"
+            ],
+            "submitted_format": "",
+            "submitted_bytes_total": 0,
+            "submitted_gb": 0.0,
+            "submitted_https_urls": [],
+            "first_public": "2017-05-31"
+          }
+        ],
+        "status": "EXCLUDED_LOW_DEPTH_SINGLE_END: 11,110,402 single-end input reads (0.0052 reads/bp) and 1,316,995 ChIP reads; unusable as a W22 nucleosome map."
+      }
+    }
+  },
+  "secondary_cross_genotype_and_monocot_comparators": {
+    "b73_samseq_prjeb69301": {
+      "citation": "Leduque et al. 2024 Nucleic Acids Research (PMC11194078, 10.1093/nar/gkae306)",
+      "bioproject": "PRJEB69301",
+      "genotype_and_tissue": "Maize B73 (B73_USA SMH2013), 7-day-old 2nd leaf containing inner leaves (PromethION R9.4.1; plus Arabidopsis Col-0)",
+      "reference_build_in_paper": "B73 (cites Jiao et al. 2017 B73v4; no W22 reads)",
+      "geo_gds_search": {
+        "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=gds&term=PRJEB69301&retmax=10&retmode=json",
+        "http_status": 200,
+        "ok": true,
+        "count": 0,
+        "idlist": []
+      },
+      "ena_analysis_files": {
+        "query_url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJEB69301&result=analysis&fields=analysis_accession,analysis_type,analysis_title,submitted_bytes,submitted_ftp,submitted_format&format=json",
+        "http_status": 200,
+        "ok": true,
+        "n_analyses": 0,
+        "analyses": []
+      },
+      "zenodo_and_nar_doi_audit": {
+        "zenodo_doi": "10.5281/zenodo.10925534",
+        "zenodo_api_url": "https://zenodo.org/api/records/10925534",
+        "zenodo_http_status": 200,
+        "resolved_record_id": 10925535,
+        "title": "aedera/m6anormalization: release",
+        "files": [
+          {
+            "key": "aedera/m6anormalization-release.zip",
+            "size_bytes": 397101
+          }
+        ],
+        "contains_processed_samseq_tracks": false,
+        "nar_claimed_tracks_doi": "10.1101/2023.11.15.567180",
+        "crossref_check_url": "https://api.crossref.org/works/10.1101/2023.11.15.567180",
+        "crossref_http_status": 200,
+        "crossref_work_type": "posted-content",
+        "crossref_title": "Simultaneous Profiling of Chromatin Accessibility and DNA Methylation in Complete Plant Genomes Using Long-Read Sequencing",
+        "nar_track_doi_is_preprint_not_track_repo": true
+      },
+      "live_processed_tracks_available": false,
+      "n_b73_samseq_runs": 4,
+      "n_b73_ecogii_gdna_runs": 9,
+      "n_arabidopsis_runs": 6,
+      "b73_samseq_raw_bytes": 654858018369,
+      "b73_samseq_raw_gb": 654.86,
+      "b73_ecogii_gdna_raw_bytes": 476098812234,
+      "b73_ecogii_gdna_raw_gb": 476.1,
+      "b73_total_raw_gb": 1130.96,
+      "raw_format": "OXFORDNANOPORE_NATIVE (.tar.gz raw FAST5/POD5; zero FASTQs on ENA)",
+      "local_15gb_feasible": false,
+      "live_head_probe_smallest_b73_run": {
+        "url": "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12804561/SAM-Seq_B73_4.tar.gz",
+        "ok": false,
+        "status": null,
+        "content_length_bytes": null,
+        "location": null,
+        "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+      },
+      "b73_samseq_runs": [
+        {
+          "run_accession": "ERR12804490",
+          "experiment_accession": "ERX12177486",
+          "sample_accession": "SAMEA115437227",
+          "secondary_sample_accession": "ERS18601482",
+          "study_accession": "PRJEB69301",
+          "secondary_study_accession": "ERP154248",
+          "study_title": "Simultaneous Accessibility and DNA Methylation Sequencing (SAM-seq)",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "SAM-Seq_b73_2",
+          "sample_title": "SAM-Seq_b73_2",
+          "experiment_title": "PromethION sequencing",
+          "library_name": "SAM-Seq_b73_2",
+          "library_strategy": "WGS",
+          "library_selection": "RANDOM",
+          "library_layout": "SINGLE",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "PromethION",
+          "read_count": 0,
+          "base_count": 0,
+          "bp_per_spot": null,
+          "fastq_bytes_total": 0,
+          "fastq_gb": 0.0,
+          "fastq_https_urls": [],
+          "submitted_format": "OXFORDNANOPORE_NATIVE",
+          "submitted_bytes_total": 208223984460,
+          "submitted_gb": 208.224,
+          "submitted_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12804490/SAM-Seq_B73_2.tar.gz"
+          ],
+          "first_public": "2024-03-28"
+        },
+        {
+          "run_accession": "ERR12804561",
+          "experiment_accession": "ERX12177557",
+          "sample_accession": "SAMEA115437229",
+          "secondary_sample_accession": "ERS18601484",
+          "study_accession": "PRJEB69301",
+          "secondary_study_accession": "ERP154248",
+          "study_title": "Simultaneous Accessibility and DNA Methylation Sequencing (SAM-seq)",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "SAM-Seq_b73_4",
+          "sample_title": "SAM-Seq_b73_4",
+          "experiment_title": "PromethION sequencing",
+          "library_name": "SAM-Seq_b73_4",
+          "library_strategy": "WGS",
+          "library_selection": "RANDOM",
+          "library_layout": "SINGLE",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "PromethION",
+          "read_count": 0,
+          "base_count": 0,
+          "bp_per_spot": null,
+          "fastq_bytes_total": 0,
+          "fastq_gb": 0.0,
+          "fastq_https_urls": [],
+          "submitted_format": "OXFORDNANOPORE_NATIVE",
+          "submitted_bytes_total": 31259498189,
+          "submitted_gb": 31.259,
+          "submitted_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12804561/SAM-Seq_B73_4.tar.gz"
+          ],
+          "first_public": "2024-03-28"
+        },
+        {
+          "run_accession": "ERR12814815",
+          "experiment_accession": "ERX12187811",
+          "sample_accession": "SAMEA115437226",
+          "secondary_sample_accession": "ERS18601481",
+          "study_accession": "PRJEB69301",
+          "secondary_study_accession": "ERP154248",
+          "study_title": "Simultaneous Accessibility and DNA Methylation Sequencing (SAM-seq)",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "SAM-Seq_b73_1",
+          "sample_title": "SAM-Seq_b73_1",
+          "experiment_title": "PromethION sequencing",
+          "library_name": "SAM-Seq_b73_1",
+          "library_strategy": "WGS",
+          "library_selection": "RANDOM",
+          "library_layout": "SINGLE",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "PromethION",
+          "read_count": 0,
+          "base_count": 0,
+          "bp_per_spot": null,
+          "fastq_bytes_total": 0,
+          "fastq_gb": 0.0,
+          "fastq_https_urls": [],
+          "submitted_format": "OXFORDNANOPORE_NATIVE",
+          "submitted_bytes_total": 197834333583,
+          "submitted_gb": 197.834,
+          "submitted_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12814815/SAM-Seq_B73_1.tar.gz"
+          ],
+          "first_public": "2024-03-29"
+        },
+        {
+          "run_accession": "ERR12814848",
+          "experiment_accession": "ERX12187863",
+          "sample_accession": "SAMEA115437228",
+          "secondary_sample_accession": "ERS18601483",
+          "study_accession": "PRJEB69301",
+          "secondary_study_accession": "ERP154248",
+          "study_title": "Simultaneous Accessibility and DNA Methylation Sequencing (SAM-seq)",
+          "scientific_name": "Zea mays subsp. mays",
+          "sample_alias": "SAM-Seq_b73_3",
+          "sample_title": "SAM-Seq_b73_3",
+          "experiment_title": "PromethION sequencing",
+          "library_name": "SAM-Seq_b73_3",
+          "library_strategy": "WGS",
+          "library_selection": "RANDOM",
+          "library_layout": "SINGLE",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "PromethION",
+          "read_count": 0,
+          "base_count": 0,
+          "bp_per_spot": null,
+          "fastq_bytes_total": 0,
+          "fastq_gb": 0.0,
+          "fastq_https_urls": [],
+          "submitted_format": "OXFORDNANOPORE_NATIVE",
+          "submitted_bytes_total": 217540202137,
+          "submitted_gb": 217.54,
+          "submitted_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12814848/sam-Seq_B73_3.tar.gz"
+          ],
+          "first_public": "2024-03-30"
+        }
+      ],
+      "astra_strict_scope_boundary": "STRICTLY SECONDARY & CURRENTLY INTRACTABLE WITHOUT AWS GPU: 654.86 GB raw ONT native B73 SAM-seq + 476.10 GB naked gDNA (1130.96 GB total) with ZERO live processed tracks (NAR Data Availability prints bioRxiv preprint DOI 10.1101/2023.11.15.567180 instead of a track archive). Even if processed, permissible ONLY on reciprocal, sequence-identical B73 <-> W22 DEV intervals (chr1,4,7,10); genotype-specific features CANNOT be transferred to W22 by coordinate liftover."
+    },
+    "rice_nipponbare_mnase_gse53027": {
+      "citation": "Wu et al. 2014 PLOS Genetics (PMC4031139, 10.1371/journal.pgen.1004378)",
+      "gse": "GSE53027",
+      "bioproject": "PRJNA230696",
+      "sra_study": "SRP033533",
+      "genotype_and_tissue": "Oryza sativa cv. Nipponbare, 2-week-old greenhouse seedling leaf",
+      "processed_geo_build": "TIGR5 (MSU5 \u2014 obsolete; NOT IRGSP-1.0 / MSU7)",
+      "processed_geo_files_total_bytes": 240771171,
+      "processed_geo_files_total_mb": 240.77,
+      "processed_geo_files": [
+        {
+          "filename": "GSE53027_MNase-seq.single.end.gff.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53027/suppl/GSE53027_MNase-seq.single.end.gff.gz",
+          "head_http_status": 200,
+          "bytes": 142001498,
+          "mb": 142.001,
+          "range_http_status": 206,
+          "preview_lines": [
+            "chr01\t.\t.\t12\t47\t.\t+\t.\t.",
+            "chr01\t.\t.\t13\t48\t.\t+\t.\t.",
+            "chr01\t.\t.\t14\t49\t.\t+\t.\t.",
+            "chr01\t.\t.\t18\t53\t.\t+\t.\t.",
+            "chr01\t.\t.\t62\t97\t.\t-\t.\t."
+          ]
+        },
+        {
+          "filename": "GSE53027_Nuc.pos.bed.peak.txt.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53027/suppl/GSE53027_Nuc.pos.bed.peak.txt.gz",
+          "head_http_status": 200,
+          "bytes": 49384838,
+          "mb": 49.385,
+          "range_http_status": 206,
+          "preview_lines": [
+            "chr01\t      28\t     148\tnucl1\t0.4884536",
+            "chr01\t      80\t     200\tnucl2\t0.3317020",
+            "chr01\t     158\t     278\tnucl3\t0.7152850",
+            "chr01\t     216\t     336\tnucl4\t0.5682542",
+            "chr01\t     363\t     483\tnucl5\t0.6429836"
+          ]
+        },
+        {
+          "filename": "GSE53027_all_peaks.bed.txt.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE53nnn/GSE53027/suppl/GSE53027_all_peaks.bed.txt.gz",
+          "head_http_status": 200,
+          "bytes": 49384835,
+          "mb": 49.385,
+          "range_http_status": 206,
+          "preview_lines": [
+            "chr01\t      28\t     148\tnucl1\t0.4884536",
+            "chr01\t      80\t     200\tnucl2\t0.3317020",
+            "chr01\t     158\t     278\tnucl3\t0.7152850",
+            "chr01\t     216\t     336\tnucl4\t0.5682542",
+            "chr01\t     363\t     483\tnucl5\t0.6429836"
+          ]
+        }
+      ],
+      "raw_se_rep1_n_runs": 2,
+      "raw_se_rep1_reads": 38067622,
+      "raw_se_rep1_gb": 1.15,
+      "raw_pe_rep2_n_runs": 6,
+      "raw_pe_rep2_pairs": 273628941,
+      "raw_pe_rep2_gb": 17.997,
+      "raw_pe_verified_read_length_bp": 36,
+      "raw_pe_header_probe": {
+        "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/002/SRR1043692/SRR1043692_1.fastq.gz",
+        "http_status": 206,
+        "ok": true,
+        "content_range": "bytes 0-4095/1451935435",
+        "range_bytes_fetched": 4096,
+        "first_header": "@SRR1043692.1 1/1",
+        "first_read_len_bp": 36
+      },
+      "local_15gb_feasible_processed": true,
+      "local_15gb_feasible_all_6_pe_lanes": false,
+      "runs": [
+        {
+          "run_accession": "SRR1043690",
+          "experiment_accession": "SRX387600",
+          "sample_accession": "SAMN02437287",
+          "secondary_sample_accession": "SRS511500",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280536",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 1 techrep 1",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280536: Rice Nipponbare MNase-seq replicate 1 techrep 1 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "SINGLE",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 13773320,
+          "base_count": 495839520,
+          "bp_per_spot": 36.0,
+          "fastq_bytes_total": 436737197,
+          "fastq_gb": 0.437,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/000/SRR1043690/SRR1043690.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043691",
+          "experiment_accession": "SRX387601",
+          "sample_accession": "SAMN02437285",
+          "secondary_sample_accession": "SRS511501",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280537",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 1 techrep 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280537: Rice Nipponbare MNase-seq replicate 1 techrep 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "SINGLE",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 24294302,
+          "base_count": 874594872,
+          "bp_per_spot": 36.0,
+          "fastq_bytes_total": 713432323,
+          "fastq_gb": 0.713,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/001/SRR1043691/SRR1043691.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043692",
+          "experiment_accession": "SRX387602",
+          "sample_accession": "SAMN02437295",
+          "secondary_sample_accession": "SRS511502",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280538",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 44441499,
+          "base_count": 3199787928,
+          "bp_per_spot": 72.0,
+          "fastq_bytes_total": 2930421718,
+          "fastq_gb": 2.93,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/002/SRR1043692/SRR1043692_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/002/SRR1043692/SRR1043692_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043693",
+          "experiment_accession": "SRX387602",
+          "sample_accession": "SAMN02437295",
+          "secondary_sample_accession": "SRS511502",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280538",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 45956844,
+          "base_count": 3308892768,
+          "bp_per_spot": 72.0,
+          "fastq_bytes_total": 3024815253,
+          "fastq_gb": 3.025,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/003/SRR1043693/SRR1043693_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/003/SRR1043693/SRR1043693_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043694",
+          "experiment_accession": "SRX387602",
+          "sample_accession": "SAMN02437295",
+          "secondary_sample_accession": "SRS511502",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280538",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 46199251,
+          "base_count": 3326346072,
+          "bp_per_spot": 72.0,
+          "fastq_bytes_total": 3052447985,
+          "fastq_gb": 3.052,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/004/SRR1043694/SRR1043694_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/004/SRR1043694/SRR1043694_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043695",
+          "experiment_accession": "SRX387602",
+          "sample_accession": "SAMN02437295",
+          "secondary_sample_accession": "SRS511502",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280538",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 45683243,
+          "base_count": 3289193496,
+          "bp_per_spot": 72.0,
+          "fastq_bytes_total": 2997267967,
+          "fastq_gb": 2.997,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/005/SRR1043695/SRR1043695_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/005/SRR1043695/SRR1043695_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043696",
+          "experiment_accession": "SRX387602",
+          "sample_accession": "SAMN02437295",
+          "secondary_sample_accession": "SRS511502",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280538",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 45597874,
+          "base_count": 3283046928,
+          "bp_per_spot": 72.0,
+          "fastq_bytes_total": 2981884744,
+          "fastq_gb": 2.982,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/006/SRR1043696/SRR1043696_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/006/SRR1043696/SRR1043696_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        },
+        {
+          "run_accession": "SRR1043697",
+          "experiment_accession": "SRX387602",
+          "sample_accession": "SAMN02437295",
+          "secondary_sample_accession": "SRS511502",
+          "study_accession": "PRJNA230696",
+          "secondary_study_accession": "SRP033533",
+          "study_title": "Genome-wide nucleosome positioning is orchestrated by genomic regions associated with DNase I hypersensitivity in rice",
+          "scientific_name": "Oryza sativa Japonica Group",
+          "sample_alias": "GSM1280538",
+          "sample_title": "Rice Nipponbare MNase-seq replicate 2",
+          "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+          "library_name": "",
+          "library_strategy": "MNase-Seq",
+          "library_selection": "MNase",
+          "library_layout": "PAIRED",
+          "nominal_length": null,
+          "nominal_sdev": null,
+          "instrument_model": "Illumina Genome Analyzer II",
+          "read_count": 45750230,
+          "base_count": 3294016560,
+          "bp_per_spot": 72.0,
+          "fastq_bytes_total": 3010232647,
+          "fastq_gb": 3.01,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/007/SRR1043697/SRR1043697_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/007/SRR1043697/SRR1043697_2.fastq.gz"
+          ],
+          "submitted_format": "",
+          "submitted_bytes_total": 0,
+          "submitted_gb": 0.0,
+          "submitted_https_urls": [],
+          "first_public": "2014-05-16"
+        }
+      ],
+      "scope_and_caveats": "Cross-species monocot comparator ONLY (cannot anchor W22 maize coordinates; relevant for rice MNU physical consistency if rice advances). GEO processed peak files (GSE53027_Nuc.pos.bed.peak.txt.gz and GSE53027_all_peaks.bed.txt.gz, 49.385 MB each) are 120-bp NucleR FFT-smoothed intervals on obsolete TIGR5; modern IRGSP-1.0 work requires remapping Rep 2 paired-end 2x36 bp reads (17.997 GB across 6 lanes of a single biological replicate GSM1280538; ~3.0 GB/lane)."
+    }
+  },
+  "bridge_decision_summary": {
+    "immediate_local_w22_covariate_track": "GSE254486 (MaizeCODE W22 v2 ChIP-seq narrowPeak/broadPeak across endosperm, roots, coleoptilar nodes, ears: 24 files, 41.61 MB total, live HTTP 200; broad chromatin-state covariate ONLY).",
+    "primary_leaf_accessibility_covariate": "PRJNA709664 (Noshay 2021 W22 3rd-leaf ATAC-seq, 2 biological reps, 16.854 GB raw -> requires realignment to W22 v2; broad leaf accessibility ONLY; backup: PRJNA1174408 SRR31036488 10.727 GB single rep).",
+    "primary_w22_mnase_reference": "SRP118121 / PRJNA407954 (Springer 2018 W22 9-day shoot DNS-seq, 2 Light + 2 Heavy 2x50 bp PE runs, 56.768 GB total / 31.144 GB Heavy-only -> requires AWS EC2 Spot alignment to W22 v2; supports broad occupancy/DNS and DEV-only aggregate leaf/shoot Stipulation-S1 midpoint profile, NOT single-site rotational dyad calling and NOT pollen/root/endosperm).",
+    "dyad_resolved_w22_reference_exists_today": false,
+    "tissue_gap_warning": "ZERO public W22 pollen chromatin accessibility or MNase-seq datasets exist, and ZERO public W22 MNase-seq datasets exist for endosperm or root. Per Astra \u00a73, leaf/shoot chromatin maps cannot establish pollen, root, or endosperm rotational geometry."
+  }
+}
