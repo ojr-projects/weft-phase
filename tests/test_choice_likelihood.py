@@ -1,0 +1,1123 @@
+"""Comprehensive verification & parity tests for `choice_lab.likelihood` and `choice_lab.clustered_cv`.
+
+Designed to execute cleanly under `OMP_NUM_THREADS=1 python3 -O -m unittest tests/test_choice_likelihood.py`
+with strictly synthetic data (zero cohort reads, zero writes to frozen engine or splits).
+"""
+
+from __future__ import annotations
+
+import itertools
+import unittest
+
+import numpy as np
+from scipy.special import logsumexp
+
+from investigations.tree_of_life.choice_lab.clustered_cv import (
+    InFoldStandardizer,
+    assign_buffered_block_folds,
+    assign_leave_one_plant_out_folds,
+    compute_multisite_hit_counts,
+    enforce_group_count_policy,
+    independent_block_bootstrap,
+    independent_cluster_sign_flip_test,
+    joint_signed_confidence_region,
+    paired_oof_two_way_inference,
+    run_leave_one_plant_out_stability,
+    run_three_model_cv,
+    simultaneous_specificity_test,
+    two_way_sandwich_covariance,
+    validate_model3_design,
+)
+from investigations.tree_of_life.choice_lab.likelihood import (
+    FitNullOnceScanner,
+    benchmark_score_vs_refit,
+    build_choice_dataset,
+    conditional_bernoulli_state,
+    conditional_multinomial_state,
+    evaluate_dataset_likelihood,
+    fit_conditional_choice,
+    fit_effect_from_model,
+    scan_interaction_with_per_freq_main_effect,
+    within_set_sd,
+)
+
+
+def _exhaustive_conditional_bernoulli(
+    eta: np.ndarray, y: np.ndarray
+) -> tuple[float, np.ndarray, np.ndarray]:
+    """Brute-force O(comb(m, k)) reference oracle for small sets."""
+    m = len(eta)
+    k = int(np.sum(y))
+    subsets = list(itertools.combinations(range(m), k))
+    log_weights = np.array([float(np.sum(eta[list(s)])) for s in subsets], dtype=np.float64)
+    log_z = float(logsumexp(log_weights))
+    probs = np.exp(log_weights - log_z)
+
+    obs_idx = tuple(int(i) for i in np.flatnonzero(y))
+    obs_pos = subsets.index(obs_idx)
+    loglik = float(log_weights[obs_pos] - log_z)
+
+    # Indicator matrix of shape (n_subsets, m)
+    ind = np.zeros((len(subsets), m), dtype=np.float64)
+    for r, s in enumerate(subsets):
+        ind[r, list(s)] = 1.0
+
+    pi = probs @ ind
+    centered = ind - pi[None, :]
+    cov = (centered * probs[:, None]).T @ centered
+    return loglik, pi, cov
+
+
+def _sample_conditional_bernoulli_subset(
+    rng: np.random.Generator, eta: np.ndarray, k: int
+) -> np.ndarray:
+    """Exact sequential sampler from P(S | k, eta) using exact marginal inclusion probabilities."""
+    m = eta.shape[0]
+    y = np.zeros(m, dtype=np.int64)
+    if k == 0:
+        return y
+    if k == m:
+        y[:] = 1
+        return y
+
+    remaining_k = k
+    for j in range(m):
+        rem_m = m - j
+        if remaining_k == 0:
+            break
+        if remaining_k == rem_m:
+            y[j:] = 1
+            break
+        # Compute exact marginal inclusion probability of item j among remaining items
+        sub_eta = eta[j:]
+        dummy_y = np.zeros(rem_m, dtype=np.int64)
+        dummy_y[:remaining_k] = 1
+        st = conditional_bernoulli_state(sub_eta, dummy_y)
+        p_j = float(np.clip(st.pi[0], 0.0, 1.0))
+        if rng.random() < p_j:
+            y[j] = 1
+            remaining_k -= 1
+    return y
+
+
+class TestConditionalBernoulliExactness(unittest.TestCase):
+    """Verify exact DP parity (< 1e-12) against exhaustive comb(m, k) enumeration & softmax."""
+
+    def test_exhaustive_parity_small_and_complement_sets(self) -> None:
+        rng = np.random.default_rng(101)
+        configs = [
+            (4, 1),
+            (5, 2),
+            (7, 3),
+            (10, 4),
+            (12, 5),
+            (14, 5),
+            # Complement folding regimes (k > m / 2):
+            (10, 7),
+            (10, 8),
+            (10, 9),
+            (12, 8),
+        ]
+        for m, k in configs:
+            eta = rng.normal(0.0, 1.6, size=m)
+            y = np.zeros(m, dtype=np.int64)
+            y[rng.choice(m, size=k, replace=False)] = 1
+            Z = rng.normal(size=(m, 4))
+
+            ll_ref, pi_ref, cov_ref = _exhaustive_conditional_bernoulli(eta, y)
+            st = conditional_bernoulli_state(eta, y)
+
+            self.assertTrue(st.informative)
+            self.assertLess(abs(st.loglik - ll_ref), 1e-12, f"loglik mismatch for m={m}, k={k}")
+            self.assertLess(float(np.max(np.abs(st.pi - pi_ref))), 1e-12, f"pi mismatch for m={m}, k={k}")
+
+            wz_dp = st.w_matvec(Z)
+            wz_ref = cov_ref @ Z
+            self.assertLess(
+                float(np.max(np.abs(wz_dp - wz_ref))),
+                1e-11,
+                f"W @ Z mismatch for m={m}, k={k}",
+            )
+
+            # Algebraic invariants: sum(pi) == k, W @ 1 == 0, diag(W) == pi(1-pi), symmetry, nonpositive off-diag
+            self.assertLess(abs(float(np.sum(st.pi)) - float(k)), 1e-12)
+            self.assertLess(float(np.max(np.abs(st.w_matvec(np.ones(m))))), 1e-12)
+            W_cols = st.w_matvec(np.eye(m))
+            self.assertLess(float(np.max(np.abs(W_cols - W_cols.T))), 1e-12)
+            self.assertLess(float(np.max(np.abs(np.diag(W_cols) - st.pi * (1.0 - st.pi)))), 1e-12)
+            off_diag = W_cols - np.diag(np.diag(W_cols))
+            self.assertLessEqual(float(np.max(off_diag)), 1e-12)
+
+    def test_k1_exact_softmax_and_multinomial_parity(self) -> None:
+        rng = np.random.default_rng(202)
+        m = 25
+        eta = rng.normal(0.0, 2.5, size=m)
+        y = np.zeros(m, dtype=np.int64)
+        y[7] = 1
+        Z = rng.normal(size=(m, 3))
+
+        st_fast = conditional_bernoulli_state(eta, y, use_dp_for_k1=False)
+        st_dp = conditional_bernoulli_state(eta, y, use_dp_for_k1=True)
+        st_mn = conditional_multinomial_state(eta, y)
+
+        p_ref = np.exp(eta - logsumexp(eta))
+        ll_ref = float(eta[7] - logsumexp(eta))
+        wz_ref = p_ref[:, None] * (Z - (p_ref @ Z)[None, :])
+
+        for st in (st_fast, st_dp, st_mn):
+            self.assertTrue(st.informative)
+            self.assertLess(abs(st.loglik - ll_ref), 1e-13)
+            self.assertLess(float(np.max(np.abs(st.pi - p_ref))), 1e-13)
+            self.assertLess(float(np.max(np.abs(st.w_matvec(Z) - wz_ref))), 1e-13)
+
+    def test_uninformative_sets_k0_and_km(self) -> None:
+        eta = np.array([0.5, -1.2, 2.3, 0.1])
+        Z = np.ones((4, 2))
+        for y in (np.zeros(4, dtype=np.int64), np.ones(4, dtype=np.int64)):
+            st = conditional_bernoulli_state(eta, y)
+            self.assertFalse(st.informative)
+            self.assertEqual(st.loglik, 0.0)
+            self.assertEqual(float(np.max(np.abs(st.residual))), 0.0)
+            self.assertEqual(float(np.max(np.abs(st.w_matvec(Z)))), 0.0)
+
+    def test_shift_invariance_and_extreme_dynamic_range(self) -> None:
+        rng = np.random.default_rng(303)
+        eta = rng.normal(0.0, 1.5, size=18)
+        y = np.zeros(18, dtype=np.int64)
+        y[[1, 4, 9, 15]] = 1
+        Z = rng.normal(size=(18, 2))
+
+        st_base = conditional_bernoulli_state(eta, y)
+        st_shift = conditional_bernoulli_state(eta + 1234.567, y)
+        self.assertLess(abs(st_base.loglik - st_shift.loglik), 1e-11)
+        self.assertLess(float(np.max(np.abs(st_base.pi - st_shift.pi))), 1e-12)
+        self.assertLess(float(np.max(np.abs(st_base.w_matvec(Z) - st_shift.w_matvec(Z)))), 1e-11)
+
+        # Extreme logits spanning [-300, +300] must remain finite without overflow/underflow
+        eta_ext = np.linspace(-300.0, 300.0, 15)
+        y_ext = np.zeros(15, dtype=np.int64)
+        y_ext[[12, 13, 14]] = 1
+        st_ext = conditional_bernoulli_state(eta_ext, y_ext)
+        self.assertTrue(np.isfinite(st_ext.loglik))
+        self.assertTrue(np.all(np.isfinite(st_ext.pi)))
+        self.assertTrue(np.all((st_ext.pi >= -1e-15) & (st_ext.pi <= 1.0 + 1e-15)))
+        self.assertTrue(np.all(np.isfinite(st_ext.w_matvec(np.ones(15)))))
+
+    def test_large_set_matrix_free_operator(self) -> None:
+        rng = np.random.default_rng(404)
+        m, k = 500, 5
+        eta = rng.normal(0.0, 0.8, size=m)
+        y = np.zeros(m, dtype=np.int64)
+        y[[10, 120, 250, 380, 490]] = 1
+        Z = rng.normal(size=(m, 3))
+
+        st = conditional_bernoulli_state(eta, y)
+        wz = st.w_matvec(Z)
+        self.assertEqual(wz.shape, (m, 3))
+        self.assertLess(abs(float(np.sum(st.pi)) - float(k)), 1e-11)
+        # Finite-difference check on directional derivative of pi along Z[:, 0]
+        eps = 1e-6
+        st_p = conditional_bernoulli_state(eta + eps * Z[:, 0], y)
+        st_m = conditional_bernoulli_state(eta - eps * Z[:, 0], y)
+        fd = (st_p.pi - st_m.pi) / (2.0 * eps)
+        self.assertLess(float(np.max(np.abs(wz[:, 0] - fd))), 1e-8)
+
+    def test_multinomial_repeated_counts_and_bernoulli_divergence_at_k_gt_1(self) -> None:
+        eta = np.array([1.2, 0.4, -0.3, -0.9, 0.0])
+        y_counts = np.array([2, 0, 1, 0, 0])
+        with self.assertRaises(ValueError):
+            conditional_bernoulli_state(eta, y_counts)
+        st_mn = conditional_multinomial_state(eta, y_counts)
+        self.assertTrue(st_mn.informative)
+        self.assertLess(abs(float(np.sum(st_mn.pi)) - 3.0), 1e-13)
+
+        # Binary k=2: without-replacement Bernoulli differs from with-replacement Multinomial
+        y_bin = np.array([1, 1, 0, 0, 0])
+        st_b = conditional_bernoulli_state(eta, y_bin)
+        st_m = conditional_multinomial_state(eta, y_bin)
+        self.assertGreater(abs(st_b.loglik - st_m.loglik), 1e-2)
+        self.assertGreater(float(np.max(np.abs(st_b.pi - st_m.pi))), 1e-2)
+
+
+class TestPenalizedMLEAndFitNullOnceScanner(unittest.TestCase):
+    """Verify Newton/L-BFGS parity, W-orthogonalization, and Astra's scanner safeguards."""
+
+    def _make_synthetic_dataset(
+        self,
+        seed: int = 505,
+        n_sets: int = 90,
+        beta_x: tuple[float, float] = (0.7, -0.5),
+        beta_z: float = 0.0,
+        z_corr_x: float = 0.45,
+        family: str = "bernoulli",
+    ):
+        rng = np.random.default_rng(seed)
+        sizes = rng.integers(8, 16, size=n_sets)
+        n_cand = int(np.sum(sizes))
+        X = rng.normal(size=(n_cand, 2))
+        Z = z_corr_x * X[:, :1] + np.sqrt(1.0 - z_corr_x**2) * rng.normal(size=(n_cand, 1))
+        eta_true = X @ np.array(beta_x) + beta_z * Z[:, 0]
+
+        y = np.zeros(n_cand, dtype=np.int64)
+        off = 0
+        for s_i, m in enumerate(sizes):
+            sl = slice(off, off + m)
+            k = 1 if (s_i % 3 != 0) else 2
+            if family == "bernoulli":
+                y[sl] = _sample_conditional_bernoulli_subset(rng, eta_true[sl], k)
+            else:
+                p = np.exp(eta_true[sl] - logsumexp(eta_true[sl]))
+                y[sl] = rng.multinomial(k, p)
+            off += m
+        ds = build_choice_dataset(y, sizes)
+        return ds, X, Z
+
+    def test_newton_vs_lbfgs_and_finite_diff_gradient_hessian(self) -> None:
+        for fam in ("bernoulli", "multinomial"):
+            ds, X, _ = self._make_synthetic_dataset(seed=601, n_sets=50, family=fam)
+            fit_n = fit_conditional_choice(ds, X, family=fam, l2_penalty=0.5, method="newton")
+            fit_l = fit_conditional_choice(ds, X, family=fam, l2_penalty=0.5, method="lbfgs")
+
+            self.assertTrue(fit_n.converged)
+            self.assertTrue(fit_l.converged)
+            self.assertLess(fit_n.grad_norm, 1e-9)
+            self.assertLess(float(np.max(np.abs(fit_n.coef - fit_l.coef))), 1e-7)
+            self.assertLess(abs(fit_n.penalized_loglik - fit_l.penalized_loglik), 1e-9)
+
+            # Check gradient vs finite difference of loglik AND Hessian vs finite difference of gradient
+            b0 = fit_n.coef
+            eps_g = 1e-5
+            eps_h = 1e-6
+
+            def _exact_grad(b_vec: np.ndarray) -> np.ndarray:
+                _, _, _, st_list = evaluate_dataset_likelihood(ds, X @ b_vec, family=fam)
+                g = np.zeros_like(b_vec)
+                for s_i, st_i in enumerate(st_list):
+                    if st_i.informative:
+                        g += X[ds.set_slice(s_i)].T @ st_i.residual
+                return g
+
+            g_exact = _exact_grad(b0)
+            g_fd = np.zeros_like(b0)
+            H_fd = np.zeros((2, 2))
+            for i in range(2):
+                ei_g = np.zeros(2)
+                ei_g[i] = eps_g
+                ll_p = evaluate_dataset_likelihood(ds, X @ (b0 + ei_g), family=fam)[0]
+                ll_m = evaluate_dataset_likelihood(ds, X @ (b0 - ei_g), family=fam)[0]
+                g_fd[i] = (ll_p - ll_m) / (2.0 * eps_g)
+                ei_h = np.zeros(2)
+                ei_h[i] = eps_h
+                H_fd[:, i] = -(_exact_grad(b0 + ei_h) - _exact_grad(b0 - ei_h)) / (2.0 * eps_h)
+
+            self.assertLess(float(np.max(np.abs(g_exact - g_fd))), 1e-7)
+            self.assertLess(float(np.max(np.abs(fit_n.info_matrix - H_fd))), 1e-8)
+
+    def test_rank_deficient_and_constant_within_set_columns(self) -> None:
+        ds, X, _ = self._make_synthetic_dataset(seed=602, n_sets=40)
+        # Add a column that is constant within every set AND a duplicate collinear column
+        const_col = np.zeros(ds.n_candidates)
+        for s in range(ds.n_sets):
+            const_col[ds.set_slice(s)] = float(s + 1)
+        X_bad = np.column_stack([X, const_col, 2.0 * X[:, 0] - X[:, 1]])
+        fit = fit_conditional_choice(ds, X_bad, family="bernoulli", l2_penalty=0.0)
+        self.assertTrue(fit.converged)
+        self.assertEqual(fit.rank, 2)
+
+        scanner = FitNullOnceScanner(fit)
+        self.assertEqual(scanner.nuisance_rank, 2)
+        rng = np.random.default_rng(603)
+        Z2 = rng.normal(size=(ds.n_candidates, 2))
+        res = scanner.scan_frequency(1.0 / 10.3, Z2)
+        self.assertLess(res.max_orthogonality_residual, 1e-11)
+
+    def test_w_orthogonalization_retained_info_and_safeguards(self) -> None:
+        ds, X, Z1 = self._make_synthetic_dataset(seed=701, n_sets=80, beta_z=0.0, z_corr_x=0.6)
+        null_fit = fit_conditional_choice(ds, X, family="bernoulli", l2_penalty=0.0)
+        scanner = FitNullOnceScanner(null_fit)
+
+        # 2-df feature where dim 0 is nearly collinear with X[:, 0] (poorly retained!)
+        # and dim 1 is orthogonal to X -> least_retained_info_fraction must expose dim 0!
+        rng = np.random.default_rng(702)
+        z_bad_dir = X[:, 0] + 0.05 * rng.normal(size=ds.n_candidates)
+        z_good_dir = rng.normal(size=ds.n_candidates)
+        Z2 = np.column_stack([z_bad_dir, z_good_dir])
+        res2 = scanner.scan_frequency(1.0 / 10.3, Z2)
+        self.assertLess(res2.max_orthogonality_residual, 1e-11)
+        self.assertLess(res2.least_retained_info_fraction, 0.05)
+
+        # Safeguard 1: changing support_mask, weights, or offsets must raise ValueError
+        bad_mask = ds.support_mask.copy()
+        bad_mask[0] = False
+        with self.assertRaises(ValueError):
+            scanner.scan_frequency(1.0 / 10.3, Z1, support_mask=bad_mask)
+        bad_weights = ds.weights.copy()
+        bad_weights[0] = 2.0
+        with self.assertRaises(ValueError):
+            scanner.scan_frequency(1.0 / 10.3, Z1, weights=bad_weights)
+        bad_offsets = ds.offsets.copy()
+        bad_offsets[0] = 0.5
+        with self.assertRaises(ValueError):
+            scanner.scan_frequency(1.0 / 10.3, Z1, offsets=bad_offsets)
+
+        # Safeguard 2: interaction scanning via fixed single null must raise ValueError
+        with self.assertRaises(ValueError):
+            scanner.scan_frequency(1.0 / 10.3, Z1, term_type="interaction")
+
+        # Dedicated per-frequency main-effect refit interaction scanner succeeds cleanly
+        tissue_flag = np.zeros(ds.n_candidates)
+        for s in range(ds.n_sets):
+            if s % 2 == 0:
+                tissue_flag[ds.set_slice(s)] = 1.0
+        Z_int = Z1 * tissue_flag[:, None]
+        int_res, int_null = scan_interaction_with_per_freq_main_effect(
+            ds, X, 1.0 / 10.3, Z1, Z_int
+        )
+        self.assertEqual(int_res.term_type, "interaction")
+        self.assertTrue(int_null.converged)
+        self.assertLess(int_res.max_orthogonality_residual, 1e-11)
+
+        # Safeguard 4: FrequencyScoreResult must NOT fabricate effect_size or delta_ll
+        self.assertFalse(hasattr(res2, "beta_target"))
+        self.assertFalse(hasattr(res2, "conditional_or_per_within_set_sd"))
+        self.assertFalse(hasattr(res2, "delta_loglik_per_event"))
+
+    def test_score_vs_refit_benchmark_near_decision_boundary(self) -> None:
+        # Tune signal near p ~ 0.025 decision boundary and compare fast score vs full LRT refit
+        ds, X, Z = self._make_synthetic_dataset(
+            seed=808, n_sets=140, beta_z=0.22, z_corr_x=0.35
+        )
+        null_fit = fit_conditional_choice(ds, X, family="bernoulli", l2_penalty=0.0)
+        scanner = FitNullOnceScanner(null_fit)
+        bench = benchmark_score_vs_refit(
+            scanner, 1.0 / 10.3, Z, decision_boundary=0.025, boundary_window=(0.001, 0.25)
+        )
+        self.assertLess(bench.abs_p_diff_score_lrt, 0.02)
+        self.assertLess(bench.rel_stat_diff_score_lrt, 0.08)
+        self.assertGreater(bench.refit_summary.conditional_or_per_within_set_sd, 1.0)
+        self.assertGreater(bench.refit_summary.delta_loglik_total, 0.0)
+
+
+class TestThreeModelBufferedCVAndTwoWayInference(unittest.TestCase):
+    """Verify buffered-region folds, 3-model CV, two-way CGM, joint regions, and specificity."""
+
+    def _build_genomic_panel(
+        self,
+        seed: int = 909,
+        n_plants: int = 24,
+        n_blocks: int = 30,
+        beta_target: float = 0.45,
+        shared_hotspot_sd: float = 0.0,
+    ):
+        """Build synthetic plant x block panel with contiguous blocks, paralogs, and motif confounding."""
+        rng = np.random.default_rng(seed)
+        contigs: list[str] = []
+        coords: list[float] = []
+        block_ids: list[tuple[str, int]] = []
+        plant_ids: list[str] = []
+        linkage_ids: list[str | None] = []
+        set_sizes: list[int] = []
+
+        # 2 contigs x (n_blocks // 2) blocks spaced 250 kb apart; multiple plants per block
+        blocks_per_chr = n_blocks // 2
+        block_seq_latents = rng.normal(size=(n_blocks, 8))  # shared local genomic features
+
+        X_nuis_list = []
+        Z_tgt_list = []
+        X_pos_list = []
+        y_list = []
+
+        # Fixed linear projection weights mapping 8 flank positions -> 10.3-bp harmonic
+        w_harm = np.cos(2.0 * np.pi * np.arange(8) / 10.3)
+        w_harm = w_harm - np.mean(w_harm)
+        w_harm = w_harm / np.linalg.norm(w_harm)
+
+        for b_idx in range(n_blocks):
+            c_idx = b_idx // blocks_per_chr
+            local_b = b_idx % blocks_per_chr
+            contig = f"chr{c_idx + 1}"
+            coord = float(local_b * 250_000 + 50_000)
+            bid = (contig, local_b)
+            # Link block 2 on chr1 and block 2 on chr2 as a paralog pair!
+            lid = "paralog_pair_A" if (local_b == 2) else None
+
+            # Assign 4 distinct plants deterministically balanced across all n_plants
+            chosen_plants = [(b_idx * 4 + offset) % n_plants for offset in range(4)]
+            for p_idx in chosen_plants:
+                m = 10
+                # Flank additive positional indicators (8 columns)
+                pos_mat = rng.normal(size=(m, 8)) + 0.35 * block_seq_latents[b_idx][None, :]
+                z_tgt = (pos_mat @ w_harm)[:, None]
+                # Nuisance features correlated with flank signal
+                x_nuis = np.column_stack(
+                    [
+                        rng.normal(size=m) + 0.35 * z_tgt[:, 0],
+                        rng.normal(size=m),
+                    ]
+                )
+                eta = (
+                    0.8 * x_nuis[:, 0]
+                    - 0.4 * x_nuis[:, 1]
+                    + beta_target * z_tgt[:, 0]
+                    + shared_hotspot_sd * rng.normal()
+                )
+                k = 2 if (b_idx % 2 == 0) else 1
+                y_s = _sample_conditional_bernoulli_subset(rng, eta, k)
+
+                contigs.append(contig)
+                coords.append(coord)
+                block_ids.append(bid)
+                plant_ids.append(f"P{p_idx:02d}")
+                linkage_ids.append(lid)
+                set_sizes.append(m)
+                X_nuis_list.append(x_nuis)
+                Z_tgt_list.append(z_tgt)
+                X_pos_list.append(pos_mat)
+                y_list.append(y_s)
+
+        ds = build_choice_dataset(
+            np.concatenate(y_list),
+            set_sizes,
+            plant_ids=plant_ids,
+            block_ids=block_ids,
+        )
+        X_nuis = np.vstack(X_nuis_list)
+        Z_tgt = np.vstack(Z_tgt_list)
+        X_pos = np.vstack(X_pos_list)
+        return ds, X_nuis, Z_tgt, X_pos, contigs, np.array(coords), block_ids, plant_ids, linkage_ids
+
+    def test_buffered_block_fold_invariants_and_zero_leakage(self) -> None:
+        ds, X_nuis, Z_tgt, X_pos, contigs, coords, block_ids, plant_ids, linkage_ids = (
+            self._build_genomic_panel(seed=910, n_plants=24, n_blocks=30)
+        )
+        buffer_bp = 300_000.0
+        folds = assign_buffered_block_folds(
+            contigs,
+            coords,
+            block_ids,
+            n_folds=5,
+            buffer_bp=buffer_bp,
+            linkage_ids=linkage_ids,
+            set_weights=ds.set_k(),
+        )
+        self.assertEqual(len(folds), 5)
+
+        # 1. Complete partition of validation sets
+        all_val = np.concatenate([f.val_idx for f in folds])
+        self.assertEqual(sorted(all_val.tolist()), list(range(ds.n_sets)))
+
+        # 2. Every shared block_id (across ALL plants) & linkage_id lands in ONE single fold
+        fold_of_set = {}
+        for f in folds:
+            for s in f.val_idx:
+                fold_of_set[int(s)] = f.fold_id
+
+        by_block: dict[tuple[str, int], set[int]] = {}
+        by_link: dict[str, set[int]] = {}
+        for s in range(ds.n_sets):
+            by_block.setdefault(block_ids[s], set()).add(fold_of_set[s])
+            if linkage_ids[s] is not None:
+                by_link.setdefault(linkage_ids[s], set()).add(fold_of_set[s])
+        for bid, fset in by_block.items():
+            self.assertEqual(len(fset), 1, f"Block {bid} split across folds {fset}")
+        for lid, fset in by_link.items():
+            self.assertEqual(len(fset), 1, f"Paralog linkage {lid} split across folds {fset}")
+
+        # 3. Strict spatial buffer embargo on every contig
+        total_embargoed = 0
+        for f in folds:
+            total_embargoed += f.n_embargoed
+            self.assertEqual(np.intersect1d(f.train_idx, f.val_idx).size, 0)
+            for ti in f.train_idx:
+                for vi in f.val_idx:
+                    if contigs[ti] == contigs[vi]:
+                        self.assertGreater(abs(coords[ti] - coords[vi]), buffer_bp)
+        self.assertGreater(total_embargoed, 0)
+
+        # 4. In-fold preprocessing zero leakage: perturbing validation rows leaves training fit identical
+        fld0 = folds[0]
+        tr_ds, tr_rows = ds.subset_sets(fld0.train_idx)
+        _, va_rows = ds.subset_sets(fld0.val_idx)
+        X_pert = X_nuis.copy()
+        X_pert[va_rows] *= 1e6
+        s1 = InFoldStandardizer().fit(tr_ds, X_nuis[tr_rows])
+        s2 = InFoldStandardizer().fit(tr_ds, X_pert[tr_rows])
+        self.assertTrue(np.array_equal(s1.mean_, s2.mean_))
+        self.assertTrue(np.array_equal(s1.scale_, s2.scale_))
+
+    def test_model3_guards_forbid_unpenalized_or_joint_harmonic_pos_basis(self) -> None:
+        X_pos = np.ones((20, 4))
+        with self.assertRaises(ValueError):
+            validate_model3_design(X_pos, l2_pos_grid=[0.0, 1.0])
+        with self.assertRaises(ValueError):
+            validate_model3_design(X_pos, l2_pos_grid=[-1.0])
+        with self.assertRaises(ValueError):
+            validate_model3_design(X_pos, l2_pos_grid=[1.0], include_harmonic_jointly=True)
+
+    def test_three_model_cv_signal_vs_null_and_lopo_stability(self) -> None:
+        # Signal regime: Model 2 beats Model 1 on OOF Delta_LL, OR > 1, extra hits/1000 > 0
+        ds, X_nuis, Z_tgt, X_pos, contigs, coords, block_ids, plant_ids, linkage_ids = (
+            self._build_genomic_panel(seed=911, n_plants=24, n_blocks=30, beta_target=0.55)
+        )
+        folds = assign_buffered_block_folds(
+            contigs,
+            coords,
+            block_ids,
+            n_folds=5,
+            buffer_bp=260_000.0,
+            linkage_ids=linkage_ids,
+            set_weights=ds.set_k(),
+        )
+        cv_sig = run_three_model_cv(
+            ds,
+            X_nuis,
+            Z_tgt,
+            X_pos,
+            folds,
+            contigs=contigs,
+            coords=coords,
+            block_ids=block_ids,
+            linkage_ids=linkage_ids,
+            buffer_bp=260_000.0,
+            l2_nuisance_grid=(0.05, 0.5),
+            l2_pos_grid=(1.0, 10.0, 50.0),
+        )
+        self.assertGreater(cv_sig.delta_ll_per_event_m2_vs_m1, 0.03)
+        self.assertGreater(cv_sig.median_or_per_within_set_sd_m2, 1.2)
+        self.assertGreater(cv_sig.full_fit_or_per_within_set_sd_m2, 1.2)
+        self.assertGreater(cv_sig.extra_expected_hits_per_1000_m2_vs_m1, 10.0)
+        self.assertGreater(cv_sig.extra_topk_hits_per_1000_m2_vs_m1, 0.0)
+        # All tuned Model 3 penalties strictly positive
+        self.assertTrue(all(v > 0.0 for v in cv_sig.selected_l2_pos_per_fold))
+
+        # Verify LOPO stability
+        lopo = run_leave_one_plant_out_stability(ds, X_nuis, Z_tgt, plant_ids)
+        self.assertEqual(len(lopo.plant_labels), len(set(plant_ids)))
+        self.assertGreater(lopo.pooled_delta_ll_per_event, 0.03)
+        self.assertGreater(lopo.fraction_plants_positive, 0.7)
+
+        # Pure motif null (beta_target = 0.0): Model 2 must NOT gain systematically over Model 1
+        ds0, X0, Z0, Xp0, c0, x0, b0, p0, l0 = self._build_genomic_panel(
+            seed=912, n_plants=24, n_blocks=30, beta_target=0.0
+        )
+        folds0 = assign_buffered_block_folds(
+            c0, x0, b0, n_folds=5, buffer_bp=260_000.0, linkage_ids=l0, set_weights=ds0.set_k()
+        )
+        cv_null = run_three_model_cv(
+            ds0,
+            X0,
+            Z0,
+            Xp0,
+            folds0,
+            contigs=c0,
+            coords=x0,
+            block_ids=b0,
+            linkage_ids=l0,
+            buffer_bp=260_000.0,
+            l2_nuisance_grid=(0.1,),
+            l2_pos_grid=(5.0, 20.0),
+        )
+        self.assertLess(cv_null.delta_ll_per_event_m2_vs_m1, 0.015)
+
+    def test_less_than_20_groups_hard_error_and_panel_restricted_mode(self) -> None:
+        rng = np.random.default_rng(1001)
+        n_sets = 60
+        plants_12 = [f"P{i % 12}" for i in range(n_sets)]
+        blocks_20 = [f"B{i % 20}" for i in range(n_sets)]
+        vals = rng.normal(size=(n_sets, 2))
+        k_arr = np.ones(n_sets)
+
+        # Default population mode MUST raise ValueError (zero silent fallback!)
+        with self.assertRaises(ValueError):
+            enforce_group_count_policy(plants_12)
+        with self.assertRaises(ValueError):
+            two_way_sandwich_covariance(vals, plants_12, blocks_20)
+        with self.assertRaises(ValueError):
+            paired_oof_two_way_inference(vals[:, 0], k_arr, plants_12, blocks_20)
+
+        # Explicit panel_restricted mode succeeds and records explicit warning
+        res = two_way_sandwich_covariance(
+            vals, plants_12, blocks_20, mode="panel_restricted"
+        )
+        self.assertEqual(res.n_plants, 12)
+        self.assertEqual(res.mode, "panel_restricted")
+        self.assertIsNotNone(res.panel_restricted_warning)
+        self.assertIn("panel_restricted", res.panel_restricted_warning or "")
+
+    def test_two_way_sandwich_raw_eigenvalues_no_silent_clipping(self) -> None:
+        # Construct an exact 2-way table where V_plant + V_block - V_cell has a negative eigenvalue:
+        # Take G=20 plants x B=20 blocks where every cell has alternating checkerboard +/-1 values
+        # so row sums (plant sums) == 0 and col sums (block sums) == 0, while cell sums != 0!
+        # Then V_plant = 0, V_block = 0, V_cell > 0 => V_2way_raw = -V_cell < 0!
+        plants = []
+        blocks = []
+        vals = []
+        for g in range(20):
+            for b in range(20):
+                plants.append(f"P{g:02d}")
+                blocks.append(f"B{b:02d}")
+                sign = 1.0 if ((g + b) % 2 == 0) else -1.0
+                vals.append([sign, -0.5 * sign])
+        vals_arr = np.array(vals, dtype=np.float64)
+
+        res = two_way_sandwich_covariance(vals_arr, plants, blocks, center=False)
+        self.assertTrue(
+            np.allclose(res.V_2way_raw, res.V_plant + res.V_block - res.V_cell, atol=1e-12)
+        )
+        self.assertTrue(res.has_negative_eigenvalues)
+        self.assertTrue(res.has_unstable_eigenvalues)
+        self.assertLess(res.min_raw_eigenvalue, -10.0)
+        self.assertTrue(res.psd_clipped_diagnostic)
+        # V_2way_raw must NOT be silently replaced by the clipped diagnostic matrix
+        self.assertFalse(np.allclose(res.V_2way_raw, res.V_2way_psd_diagnostic))
+
+        # Joint signed confidence region must refuse to sign direction when raw covariance is non-PD
+        reg = joint_signed_confidence_region(np.array([1.0, 1.0]), res.V_2way_raw)
+        self.assertFalse(reg.valid)
+        self.assertTrue(reg.contains_zero)
+        self.assertIsNone(reg.direction)
+
+    def test_joint_signed_confidence_regions_1d_and_2d(self) -> None:
+        # 1-D with 0 inside -> direction is None
+        r1_in = joint_signed_confidence_region(0.05, np.array([[0.04]]), alpha=0.05, df=25)
+        self.assertTrue(r1_in.valid)
+        self.assertTrue(r1_in.contains_zero)
+        self.assertIsNone(r1_in.direction)
+
+        # 1-D with 0 outside -> signed direction +1.0 / -1.0
+        r1_pos = joint_signed_confidence_region(0.8, np.array([[0.04]]), alpha=0.05, df=25)
+        self.assertFalse(r1_pos.contains_zero)
+        self.assertEqual(r1_pos.direction, 1.0)
+        r1_neg = joint_signed_confidence_region(-0.8, np.array([[0.04]]), alpha=0.05, df=25)
+        self.assertFalse(r1_neg.contains_zero)
+        self.assertEqual(r1_neg.direction, -1.0)
+
+        # 2-D anisotropic ellipse containing 0 -> direction is None & full circle (-180, 180)
+        cov2 = np.array([[0.16, 0.06], [0.06, 0.09]])
+        r2_in = joint_signed_confidence_region(np.array([0.2, 0.1]), cov2, alpha=0.05, df=30)
+        self.assertTrue(r2_in.valid)
+        self.assertTrue(r2_in.contains_zero)
+        self.assertIsNone(r2_in.direction)
+        self.assertIsNone(r2_in.direction_deg)
+        self.assertEqual(r2_in.phase_ci_deg, (-180.0, 180.0))
+        self.assertEqual(r2_in.arc_width_deg, 360.0)
+
+        # 2-D anisotropic ellipse excluding 0 -> sharp closed-form tangent arc
+        r2_out = joint_signed_confidence_region(np.array([2.0, 2.0]), cov2, alpha=0.05, df=30)
+        self.assertTrue(r2_out.valid)
+        self.assertFalse(r2_out.contains_zero)
+        self.assertIsNotNone(r2_out.direction)
+        self.assertAlmostEqual(r2_out.direction_deg or 0.0, 45.0, places=10)
+        self.assertGreater(r2_out.arc_width_deg or 0.0, 0.0)
+        self.assertLess(r2_out.arc_width_deg or 360.0, 60.0)
+
+    def test_independent_sign_flip_exact_enumeration_and_hotspot_calibration(self) -> None:
+        # Exact 2^(C-1) enumeration for C=8 clusters
+        vals_8 = np.array([1.2, 0.9, 1.5, 1.1, 0.8, 1.3, 1.0, 1.4])
+        cids_8 = [f"B{i}" for i in range(8)]
+        sf = independent_cluster_sign_flip_test(vals_8, cids_8, exact_max_clusters=12)
+        self.assertTrue(sf.exact_enumeration)
+        self.assertEqual(sf.n_flips, 128)
+        self.assertAlmostEqual(sf.p_value_floor, 1.0 / 128.0, places=15)
+        self.assertAlmostEqual(sf.p_value, 1.0 / 128.0, places=15)
+
+        # Hotspot dependence check: 25 plants x 40 shared genomic blocks where each block
+        # has a large shared random effect (null mean 0). Independent block sign-flip must
+        # NOT falsely reject, whereas treating cells as independent would!
+        rng = np.random.default_rng(1101)
+        n_p, n_b = 25, 40
+        false_pos_block_flip = 0
+        n_reps = 40
+        for rep in range(n_reps):
+            b_eff = rng.normal(0.0, 1.0, size=n_b)
+            # Every block appears across 10 plants with identical shared block effect + tiny noise
+            plants = []
+            blocks = []
+            d_vals = []
+            for b in range(n_b):
+                for p in range(10):
+                    plants.append(f"P{(b + p) % n_p}")
+                    blocks.append(f"B{b}")
+                    d_vals.append(b_eff[b] + 0.05 * rng.normal())
+            res_sf = independent_cluster_sign_flip_test(
+                np.array(d_vals), blocks, n_flips=400, seed=1200 + rep
+            )
+            if res_sf.p_value < 0.05:
+                false_pos_block_flip += 1
+        # Under nominal alpha=0.05 across 40 reps, expect ~2 FPs (assert <= 6, far below naive ~95%)
+        self.assertLessEqual(false_pos_block_flip, 6)
+
+    def test_simultaneous_specificity_reselects_rival_in_every_resample(self) -> None:
+        rng = np.random.default_rng(1301)
+        n_blocks = 60
+        n_sets = n_blocks * 2
+        block_ids = [f"B{i % n_blocks:02d}" for i in range(n_sets)]
+        plant_ids = [f"P{i % 24:02d}" for i in range(n_sets)]
+        k_per_set = np.full(n_sets, 2.0)
+
+        # Case A: Strong genuine 1/10.3 peak clearly dominating 12 off-band rivals
+        b_noise_tgt = rng.normal(0.08, 0.04, size=n_blocks)
+        tgt_a = np.array([b_noise_tgt[i % n_blocks] + rng.normal(0.0, 0.01) for i in range(n_sets)])
+        rivals_a = {}
+        for r_i, freq_label in enumerate(["7.8bp", "8.5bp", "9.5bp", "11.0bp", "12.5bp", "3.0bp"]):
+            b_r = rng.normal(0.01, 0.04, size=n_blocks)
+            rivals_a[freq_label] = np.array([b_r[i % n_blocks] for i in range(n_sets)])
+
+        spec_a = simultaneous_specificity_test(
+            tgt_a, rivals_a, k_per_set, block_ids, plant_ids=plant_ids, n_boot=1000, seed=77
+        )
+        self.assertTrue(spec_a.passes_specificity)
+        self.assertEqual(spec_a.verdict, "specific")
+        self.assertGreater(spec_a.lower_bound_percentile, 0.0)
+        self.assertGreater(spec_a.lower_bound_studentized, 0.0)
+
+        # Case B: Close tie with two equally strong off-band rivals (true margin == 0)
+        # Re-selecting the strongest rival inside every resample MUST expose instability
+        # and classify as "period_unresolved" even if point-estimate observed_margin > 0!
+        shared_sig = rng.normal(0.10, 0.05, size=n_blocks)
+        tgt_b = np.array([shared_sig[i % n_blocks] + 0.002 for i in range(n_sets)])
+        rivals_b = {}
+        for j, flab in enumerate(["9.6bp", "10.9bp", "8.2bp", "12.0bp"]):
+            offset = 0.0 if j < 2 else -0.08
+            r_blk = shared_sig + offset + rng.normal(0.0, 0.03, size=n_blocks)
+            rivals_b[flab] = np.array([r_blk[i % n_blocks] for i in range(n_sets)])
+
+        spec_b = simultaneous_specificity_test(
+            tgt_b, rivals_b, k_per_set, block_ids, plant_ids=plant_ids, n_boot=1000, seed=88
+        )
+        self.assertFalse(spec_b.passes_specificity)
+        self.assertEqual(spec_b.verdict, "period_unresolved")
+        self.assertLessEqual(spec_b.lower_bound_percentile, 0.0)
+        # Strongest rival genuinely switches across resamples (not frozen to observed winner!)
+        self.assertLess(max(spec_b.rival_win_fractions.values()), 0.99)
+
+        # Case C: Pure null target -> "no_target_gain"
+        tgt_c = rng.normal(0.0, 0.05, size=n_sets)
+        spec_c = simultaneous_specificity_test(
+            tgt_c, rivals_a, k_per_set, block_ids, plant_ids=plant_ids, n_boot=500, seed=99
+        )
+        self.assertFalse(spec_c.passes_specificity)
+        self.assertEqual(spec_c.verdict, "no_target_gain")
+
+    def test_multisite_hit_counts_tie_handling(self) -> None:
+        # 1 set with m=4, k=2, all equal eta -> top-k hits must equal exactly 2 * (2/4) = 1.0
+        # and expected hits must equal 2 * (2/4) = 1.0!
+        ds = build_choice_dataset(np.array([1, 1, 0, 0]), [4])
+        exp_h, top_h = compute_multisite_hit_counts(ds, np.zeros(4))
+        self.assertAlmostEqual(float(exp_h[0]), 1.0, places=12)
+        self.assertAlmostEqual(float(top_h[0]), 1.0, places=12)
+
+        # Perfect ranking -> top-k hits == 2.0
+        exp_p, top_p = compute_multisite_hit_counts(ds, np.array([5.0, 4.0, -4.0, -5.0]))
+        self.assertAlmostEqual(float(top_p[0]), 2.0, places=12)
+        self.assertGreater(float(exp_p[0]), 1.999)
+
+    def test_paired_oof_two_way_inference_end_to_end(self) -> None:
+        ds, X_nuis, Z_tgt, X_pos, contigs, coords, block_ids, plant_ids, linkage_ids = (
+            self._build_genomic_panel(seed=1401, n_plants=24, n_blocks=30, beta_target=0.55)
+        )
+        folds = assign_buffered_block_folds(
+            contigs, coords, block_ids, n_folds=5, buffer_bp=260_000.0, linkage_ids=linkage_ids
+        )
+        cv = run_three_model_cv(
+            ds,
+            X_nuis,
+            Z_tgt,
+            X_pos,
+            folds,
+            contigs=contigs,
+            coords=coords,
+            block_ids=block_ids,
+            linkage_ids=linkage_ids,
+            buffer_bp=260_000.0,
+            l2_nuisance_grid=(0.1,),
+            l2_pos_grid=(5.0,),
+        )
+        inf = paired_oof_two_way_inference(
+            cv.oof_delta_ll_m2_vs_m1,
+            cv.k_per_set,
+            plant_ids,
+            block_ids,
+            n_resamples=600,
+            seed=42,
+        )
+        self.assertGreater(inf.delta_ll_per_event, 0.03)
+        self.assertLess(inf.block_sign_flip.p_value, 0.05)
+        self.assertGreater(inf.block_bootstrap.ci_two_sided[0], 0.0)
+        self.assertEqual(inf.sandwich.n_plants, 24)
+
+    def test_scan_grid_and_2df_three_model_cv(self) -> None:
+        ds, X_nuis, Z_tgt, X_pos, contigs, coords, block_ids, plant_ids, linkage_ids = (
+            self._build_genomic_panel(seed=1501, n_plants=24, n_blocks=20, beta_target=0.70)
+        )
+        rng = np.random.default_rng(1502)
+        Z_2df = np.column_stack([Z_tgt[:, 0], rng.normal(size=ds.n_candidates)])
+
+        # Fit-Null-Once grid scan across 3 frequencies (1-df and 2-df)
+        null_fit = fit_conditional_choice(ds, X_nuis, family="bernoulli", l2_penalty=0.0)
+        scanner = FitNullOnceScanner(null_fit)
+        freqs = [1.0 / 10.3, 1.0 / 9.5, 1.0 / 11.2]
+        z_map = {
+            freqs[0]: Z_2df,
+            freqs[1]: rng.normal(size=(ds.n_candidates, 2)),
+            freqs[2]: rng.normal(size=(ds.n_candidates, 1)),
+        }
+        grid_res = scanner.scan_grid(freqs, z_map)
+        self.assertEqual(len(grid_res), 3)
+        self.assertEqual(grid_res[0].q_dim, 2)
+        self.assertEqual(grid_res[2].q_dim, 1)
+        for r in grid_res:
+            self.assertLess(r.max_orthogonality_residual, 1e-11)
+
+        # 2-df Model 2 in 3-model buffered CV with tuple block_ids
+        folds = assign_buffered_block_folds(
+            contigs, coords, block_ids, n_folds=4, buffer_bp=260_000.0, linkage_ids=linkage_ids
+        )
+        cv2 = run_three_model_cv(
+            ds,
+            X_nuis,
+            Z_2df,
+            X_pos,
+            folds,
+            contigs=contigs,
+            coords=coords,
+            block_ids=block_ids,
+            linkage_ids=linkage_ids,
+            buffer_bp=260_000.0,
+            l2_nuisance_grid=(0.1,),
+            l2_pos_grid=(5.0,),
+        )
+        self.assertEqual(cv2.fold_beta_target_m2.shape, (4, 2))
+        self.assertGreater(cv2.delta_ll_per_event_m2_vs_m1, 0.02)
+        self.assertGreater(cv2.full_fit_or_per_within_set_sd_m2, 1.1)
+
+    def test_multinomial_k_equals_m_within_set_sd_and_standardizer(self) -> None:
+        # Regression test: for family="multinomial", sets with k == m (e.g. y=[2, 1, 0])
+        # ARE informative and must NOT be dropped by within_set_sd or InFoldStandardizer!
+        rng = np.random.default_rng(1601)
+        n_sets = 24
+        m = 3
+        sizes = np.full(n_sets, m, dtype=np.int64)
+        n_cand = n_sets * m
+        X_nuis = rng.normal(size=(n_cand, 1))
+        Z = rng.normal(size=(n_cand, 1))
+        X_pos = np.column_stack([Z, rng.normal(size=(n_cand, 2))])
+
+        # Construct y such that EVERY set has sum(y) == m == 3 with repeated counts
+        y = np.zeros(n_cand, dtype=np.int64)
+        for s in range(n_sets):
+            sl = slice(s * m, (s + 1) * m)
+            order = np.argsort(0.6 * X_nuis[sl, 0] + 1.2 * Z[sl, 0])
+            y_s = np.zeros(m, dtype=np.int64)
+            y_s[order[-1]] = 2
+            y_s[order[-2]] = 1
+            y[sl] = y_s
+
+        ds = build_choice_dataset(y, sizes)
+        self.assertEqual(within_set_sd(ds, Z[:, 0], family="bernoulli"), 0.0)
+        self.assertGreater(within_set_sd(ds, Z[:, 0], family="multinomial"), 0.3)
+
+        std_mn = InFoldStandardizer().fit(ds, Z, family="multinomial")
+        self.assertEqual(std_mn.transform(Z).shape, (n_cand, 1))
+
+        null_fit = fit_conditional_choice(ds, X_nuis, family="multinomial", l2_penalty=0.0)
+        eff = fit_effect_from_model(null_fit, 1.0 / 10.3, Z)
+        self.assertGreater(eff.within_set_sd_feature, 0.3)
+        self.assertGreater(eff.conditional_or_per_within_set_sd, 1.2)
+
+        contigs = ["chr1"] * n_sets
+        coords = np.arange(n_sets, dtype=np.float64) * 500_000.0
+        blocks = [("chr1", i) for i in range(n_sets)]
+        folds = assign_buffered_block_folds(contigs, coords, blocks, n_folds=4, buffer_bp=100_000.0)
+        cv_mn = run_three_model_cv(
+            ds,
+            X_nuis,
+            Z,
+            X_pos,
+            folds,
+            contigs=contigs,
+            coords=coords,
+            block_ids=blocks,
+            buffer_bp=100_000.0,
+            family="multinomial",
+            l2_nuisance_grid=(0.1,),
+            l2_pos_grid=(2.0,),
+        )
+        self.assertEqual(cv_mn.n_sets_informative, n_sets)
+        self.assertGreater(cv_mn.full_fit_or_per_within_set_sd_m2, 1.2)
+
+    def test_uninformative_km_set_excluded_from_tot_k_in_oof_and_specificity(self) -> None:
+        # Regression test: datasets containing uninformative k == m sets (e.g., y=[1,...,1])
+        # must NOT inflate tot_k in paired_oof_two_way_inference or simultaneous_specificity_test!
+        ds, X_nuis, Z_tgt, X_pos, contigs, coords, block_ids, plant_ids, linkage_ids = (
+            self._build_genomic_panel(seed=1701, n_plants=24, n_blocks=20, beta_target=0.55)
+        )
+        # Force 4 risk sets to be uninformative k == m (all 1s)
+        y_mod = ds.y.copy()
+        for s_uninf in (0, 5, 10, 15):
+            y_mod[ds.set_slice(s_uninf)] = 1
+        ds_mod = build_choice_dataset(
+            y_mod, ds.set_sizes(), plant_ids=plant_ids, block_ids=block_ids
+        )
+        folds = assign_buffered_block_folds(
+            contigs, coords, block_ids, n_folds=4, buffer_bp=260_000.0, linkage_ids=linkage_ids
+        )
+        cv = run_three_model_cv(
+            ds_mod,
+            X_nuis,
+            Z_tgt,
+            X_pos,
+            folds,
+            contigs=contigs,
+            coords=coords,
+            block_ids=block_ids,
+            linkage_ids=linkage_ids,
+            buffer_bp=260_000.0,
+            l2_nuisance_grid=(0.1,),
+            l2_pos_grid=(5.0,),
+        )
+        self.assertEqual(cv.n_sets_informative, ds_mod.n_sets - 4)
+        self.assertLess(int(np.sum(cv.k_informative_per_set)), int(np.sum(cv.k_per_set)))
+        self.assertEqual(int(np.sum(cv.k_informative_per_set)), cv.n_events_informative)
+
+        # Both k_informative_per_set AND (k_per_set + informative_mask) must match cv identically
+        inf_a = paired_oof_two_way_inference(
+            cv.oof_delta_ll_m2_vs_m1,
+            cv.k_informative_per_set,
+            plant_ids,
+            block_ids,
+            n_resamples=300,
+            seed=42,
+        )
+        inf_b = paired_oof_two_way_inference(
+            cv.oof_delta_ll_m2_vs_m1,
+            cv.k_per_set,
+            plant_ids,
+            block_ids,
+            informative_mask=cv.informative_mask,
+            n_resamples=300,
+            seed=42,
+        )
+        self.assertEqual(inf_a.total_events, cv.n_events_informative)
+        self.assertEqual(inf_b.total_events, cv.n_events_informative)
+        self.assertAlmostEqual(inf_a.delta_ll_per_event, cv.delta_ll_per_event_m2_vs_m1, places=14)
+        self.assertAlmostEqual(inf_b.delta_ll_per_event, cv.delta_ll_per_event_m2_vs_m1, places=14)
+
+        rivals = {"r1": np.zeros_like(cv.oof_delta_ll_m2_vs_m1)}
+        spec_a = simultaneous_specificity_test(
+            cv.oof_delta_ll_m2_vs_m1,
+            rivals,
+            cv.k_informative_per_set,
+            block_ids,
+            plant_ids=plant_ids,
+            n_boot=300,
+            seed=42,
+        )
+        spec_b = simultaneous_specificity_test(
+            cv.oof_delta_ll_m2_vs_m1,
+            rivals,
+            cv.k_per_set,
+            block_ids,
+            informative_mask=cv.informative_mask,
+            plant_ids=plant_ids,
+            n_boot=300,
+            seed=42,
+        )
+        self.assertAlmostEqual(spec_a.target_gain_obs, cv.delta_ll_per_event_m2_vs_m1, places=14)
+        self.assertAlmostEqual(spec_b.target_gain_obs, cv.delta_ll_per_event_m2_vs_m1, places=14)
+
+
+def run_verification_summary() -> dict[str, float | int | str]:
+    """Run deterministic quantitative parity & timing summary for `docs/tol_choice_likelihood_spec.md`."""
+    import json
+    import resource
+    import time
+
+    rng = np.random.default_rng(101)
+    max_ll_err = 0.0
+    max_pi_err = 0.0
+    max_w_err = 0.0
+    configs = [
+        (4, 1), (5, 2), (7, 3), (10, 4), (12, 5), (14, 5),
+        (10, 7), (10, 8), (10, 9), (12, 8),
+    ]
+    for m, k in configs:
+        eta = rng.normal(0.0, 1.6, size=m)
+        y = np.zeros(m, dtype=np.int64)
+        y[rng.choice(m, size=k, replace=False)] = 1
+        Z = rng.normal(size=(m, 4))
+        ll_r, pi_r, cov_r = _exhaustive_conditional_bernoulli(eta, y)
+        st = conditional_bernoulli_state(eta, y)
+        max_ll_err = max(max_ll_err, abs(st.loglik - ll_r))
+        max_pi_err = max(max_pi_err, float(np.max(np.abs(st.pi - pi_r))))
+        max_w_err = max(max_w_err, float(np.max(np.abs(st.w_matvec(Z) - cov_r @ Z))))
+
+    t0 = time.perf_counter()
+    eta_big = rng.normal(0.0, 0.8, size=500)
+    y_big = np.zeros(500, dtype=np.int64)
+    y_big[[10, 120, 250, 380, 490]] = 1
+    Z_big = rng.normal(size=(500, 10))
+    st_big = conditional_bernoulli_state(eta_big, y_big)
+    _ = st_big.w_matvec(Z_big)
+    dt_big_ms = (time.perf_counter() - t0) * 1000.0
+
+    # Boundary score vs refit benchmark near p ~ 0.025
+    rng2 = np.random.default_rng(808)
+    sizes = rng2.integers(8, 16, size=140)
+    n_cand = int(np.sum(sizes))
+    X = rng2.normal(size=(n_cand, 2))
+    Z = 0.35 * X[:, :1] + np.sqrt(1.0 - 0.35**2) * rng2.normal(size=(n_cand, 1))
+    eta_t = X @ np.array([0.7, -0.5]) + 0.22 * Z[:, 0]
+    y = np.zeros(n_cand, dtype=np.int64)
+    off = 0
+    for s_i, m in enumerate(sizes):
+        sl = slice(off, off + m)
+        y[sl] = _sample_conditional_bernoulli_subset(rng2, eta_t[sl], 1 if s_i % 3 != 0 else 2)
+        off += m
+    ds = build_choice_dataset(y, sizes)
+    nf = fit_conditional_choice(ds, X, l2_penalty=0.0)
+    sc = FitNullOnceScanner(nf)
+    b = benchmark_score_vs_refit(sc, 1.0 / 10.3, Z, decision_boundary=0.025)
+
+    # Checkerboard negative-eigenvalue two-way sandwich check
+    plants_cb, blocks_cb, vals_cb = [], [], []
+    for g in range(20):
+        for blk in range(20):
+            plants_cb.append(f"P{g:02d}")
+            blocks_cb.append(f"B{blk:02d}")
+            sgn = 1.0 if ((g + blk) % 2 == 0) else -1.0
+            vals_cb.append([sgn, -0.5 * sgn])
+    tw_cb = two_way_sandwich_covariance(np.array(vals_cb), plants_cb, blocks_cb, center=False)
+
+    rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+    summary = {
+        "n_exhaustive_configs": len(configs),
+        "max_loglik_err": max_ll_err,
+        "max_pi_err": max_pi_err,
+        "max_w_matvec_err": max_w_err,
+        "m500_k5_d10_ms": round(dt_big_ms, 3),
+        "boundary_score_stat": round(b.score_stat, 6),
+        "boundary_p_score": round(b.p_score, 6),
+        "boundary_lrt_stat": round(b.lrt_stat, 6),
+        "boundary_p_lrt": round(b.p_lrt, 6),
+        "boundary_wald_stat": round(b.wald_stat, 6),
+        "boundary_p_wald": round(b.p_wald, 6),
+        "boundary_abs_p_diff": round(b.abs_p_diff_score_lrt, 6),
+        "boundary_rel_stat_diff": round(b.rel_stat_diff_score_lrt, 6),
+        "boundary_or_within_set_sd": round(b.refit_summary.conditional_or_per_within_set_sd, 6),
+        "boundary_max_orth_residual": b.score_result.max_orthogonality_residual,
+        "boundary_least_retained_info": round(b.score_result.least_retained_info_fraction, 6),
+        "checkerboard_min_raw_eig": round(tw_cb.min_raw_eigenvalue, 6),
+        "peak_rss_mb": round(rss_mb, 2),
+    }
+    print(json.dumps(summary, indent=2))
+    return summary
+
+
+if __name__ == "__main__":
+    import sys
+
+    if "--summary" in sys.argv:
+        run_verification_summary()
+    else:
+        unittest.main()

@@ -1,0 +1,105 @@
+# Tree-of-Life Conditional Site-Choice Likelihood, W-Metric Score Scanner & Two-Way Clustered CV Specification
+
+> **Modules:** `investigations/tree_of_life/choice_lab/likelihood.py`, `investigations/tree_of_life/choice_lab/clustered_cv.py`
+> **Verification suite:** `tests/test_choice_likelihood.py`
+> **Governance:** Strictly standalone research layer (`core_method_synthesis.md` §2B, §2C, §3; `docs/mega_investigation/RECOMMENDATIONS.md` §2B–§3). Frozen engine (`rust/`, `weft_phase/`), split locks (`splits/`), and cohort outcomes remain completely untouched. All runtime guards raise explicit exceptions without relying on `assert` and remain active under `python3 -O`.
+
+---
+
+## 1. Exact Conditional Independent Bernoulli Subset Likelihood (`likelihood.py`)
+
+### 1.1 Risk-Set Formulation
+Within each risk set $s$ (`plant x tissue x 500-bp tile`) containing $m$ eligible candidate centers indexed $j \in \{0, \dots, m - 1\}$, let $\eta_j = \mathbf{x}_j^\top \boldsymbol{\gamma} + \mathbf{z}_j^\top \boldsymbol{\beta} + \text{offset}_j$ be the candidate linear predictor, $v_j = \exp(\eta_j) > 0$ be baseline odds, and $y \in \{0, 1\}^m$ be the observed binary indicator of distinct used centers $S = \{j : y_j = 1\}$ with cardinality $k = |S| = \sum_{j=0}^{m-1} y_j$.
+
+- **Uninformative sets (`k == 0` or `k == m`):** Exactly $\binom{m}{k} = 1$ subset exists, so `informative = False`, $\log P(S \mid k) = 0.0$, $\pi_j = k / m \in \{0, 1\}$, residual $y_j - \pi_j = 0$, and $W_s \mathbf{Z} = \mathbf{0}$.
+- **Informative sets (`0 < k < m`):** Conditioning on the set total $k$ yields the exact conditional independent Bernoulli subset probability:
+  $$P(S \mid k) = \frac{\prod_{j \in S} v_j}{[u^k]\prod_{j=0}^{m-1}(1 + u v_j)}, \qquad \log P(S \mid k) = \sum_{j \in S} \eta_j - A_k(\boldsymbol{\eta}),$$
+  where $A_k(\boldsymbol{\eta}) = \log e_k(e^{\eta_0}, \dots, e^{\eta_{m-1}})$ is the log elementary symmetric polynomial of degree $k$.
+
+### 1.2 Shift-Invariant Log-Space DP & Complement Folding (`O(m * min(k, m - k))`)
+1. **Complement symmetry:** Whenever $k > m - k$, we fold to $k_{\text{eff}} = m - k$ and $\boldsymbol{\eta}_{\text{eff}} = -\boldsymbol{\eta}$, using:
+   $$A_k(\boldsymbol{\eta}) = \sum_{j=0}^{m-1} \eta_j + A_{m-k}(-\boldsymbol{\eta}), \qquad \pi_j(\boldsymbol{\eta}, k) = 1 - \pi_j(-\boldsymbol{\eta}, m - k), \qquad W_s(\boldsymbol{\eta}, k) = W_s(-\boldsymbol{\eta}, m - k).$$
+2. **Shift-invariant forward recursion:** Shifting $u_j = \eta_{\text{eff},j} - c$ with $c = \max_j \eta_{\text{eff},j}$ prevents overflow while log-space accumulation prevents underflow even across extreme logit ranges ($\eta \in [-300, +300]$):
+   $$L_{j+1}[r] = \operatorname{logaddexp}\bigl(L_j[r],\; L_j[r-1] + u_j\bigr), \qquad p_{j,r} = \operatorname{expit}\bigl(L_j[r-1] + u_j - L_j[r]\bigr), \qquad q_{j,r} = \operatorname{expit}\bigl(-(L_j[r-1] + u_j - L_j[r])\bigr),$$
+   yielding $A_{k_{\text{eff}}}(\boldsymbol{\eta}_{\text{eff}}) = L_m[k_{\text{eff}}] + k_{\text{eff}} c$.
+3. **Exact reverse-mode inclusion probabilities $\pi_j = \frac{\partial A_k}{\partial \eta_j} = P(j \in S \mid k)$:**
+   Initializing $\bar{L}_m = [0, \dots, 0, 1]$, the backward recursion for $j = m - 1, \dots, 0$:
+   $$\pi_{\text{eff},j} = \sum_{r=1}^{\min(j+1, k_{\text{eff}})} \bar{L}_{j+1}[r]\, p_{j,r}, \qquad \bar{L}_j[r] = \bar{L}_{j+1}[r]\, q_{j,r} + \bar{L}_{j+1}[r+1]\, p_{j,r+1}$$
+   sums strictly non-negative probability weights (zero catastrophic cancellation, zero deconvolution instability).
+4. **Exact matrix-free covariance-vector products $W_s \mathbf{Z} = \nabla^2 A_k(\boldsymbol{\eta}) \mathbf{Z}$:**
+   Forward-over-reverse differentiation through the cached $(p_{j,r}, q_{j,r}, \bar{L}_{j,r})$ tables evaluates $(W_s \mathbf{Z})_j = \dot{\pi}_j$ for any $\mathbf{Z} \in \mathbb{R}^{m \times d}$ in $O(m \cdot k_{\text{eff}} \cdot d)$ operations with **zero `m x m` matrix allocations** and zero `exp`/`log` calls. For $k_{\text{eff}} = 1$, exact softmax simplifies to $(W_s \mathbf{Z})_j = p_j (Z_j - \sum_l p_l Z_l)$ in $O(m d)$ time.
+
+### 1.3 Conditional Multinomial Comparator & Penalized MLE (`fit_conditional_choice`)
+- `conditional_multinomial_state` evaluates $k$ i.i.d. softmax draws $p_j = \operatorname{softmax}(\boldsymbol{\eta})_j$ with $\log P(y \mid k) = \log\frac{k!}{\prod_j y_j!} + \sum_j y_j \log p_j$, $\mathbb{E}[y \mid k] = k \mathbf{p}$, and matrix-free $(W_s \mathbf{Z})_j = k p_j (Z_j - \mathbf{p}^\top \mathbf{Z})$. At binary $y$ with $k = 1$, it agrees identically with exact conditional Bernoulli; for $k \ge 2$ on binary subsets, it exposes the with-replacement vs without-replacement difference for ascertainment checks.
+- `fit_conditional_choice` maximizes $\sum_{s \in \mathcal{S}_{\text{inf}}} w_s \log P(S_s \mid k_s) - \frac{1}{2}\sum_j \lambda_j \beta_j^2$ via damped Newton-Raphson (rank-checked symmetric SVD solves on matrix-free $\sum_s w_s \mathbf{X}_s^\top W_s \mathbf{X}_s + \operatorname{diag}(\boldsymbol{\lambda})$) or `L-BFGS-B`.
+
+---
+
+## 2. Fast Fit-Null-Once `W`-Metric Score & Information Scanner (`likelihood.py`)
+
+Given a converged null fit $\hat{\boldsymbol{\gamma}}_0$ on nuisance design $\mathbf{X}_0$ with Fisher information $\mathbf{I}_{xx} = \sum_s w_s \mathbf{X}_{0,s}^\top W_s \mathbf{X}_{0,s}$ and rank-checked Moore-Penrose pseudoinverse $\mathbf{I}_{xx}^+$ on identifiable columns:
+1. For any candidate frequency feature $\mathbf{Z}_f \in \mathbb{R}^{N \times q}$ (`1-df` reflection-even or `2-df` `[cos, sin]`):
+   $$\mathbf{Z}_{s,f}^\perp = \mathbf{Z}_{s,f} - \mathbf{X}_{0,s} (\mathbf{I}_{zx}(f)\mathbf{I}_{xx}^+)^\top, \qquad \mathbf{u}_{s,f} = w_s (\mathbf{Z}_{s,f}^\perp)^\top (y_s - \pi_s), \qquad \mathbf{I}_{\text{res}}(f) = \sum_s w_s (\mathbf{Z}_{s,f}^\perp)^\top W_s \mathbf{Z}_{s,f}^\perp.$$
+2. Reports the exact **least retained information fraction** (`core_method_synthesis.md` §1.3):
+   $$\lambda_{\min}\!\left(\mathbf{I}_{zz}(f)^{-1/2}\, \mathbf{I}_{\text{res}}(f)\, \mathbf{I}_{zz}(f)^{-1/2}\right)$$
+   on the identifiable subspace of $\mathbf{I}_{zz}(f)$, exposing poorly retained directions missed by separate-minima ratios.
+3. **Mandatory Astra safeguards enforced at runtime:**
+   - **Fixed support/weights/offsets lock:** `FitNullOnceScanner` fingerprints `(set_offsets, y, offsets, support_mask, weights)` and raises `ValueError` if any frequency alters candidate support, offsets, or weights.
+   - **Per-frequency interaction main-effect refit:** `scan_frequency(..., term_type="interaction")` raises `ValueError`; callers must use `scan_interaction_with_per_freq_main_effect(...)`, which refits `[X_nuisance, Z_main(f)]` at each frequency before orthogonalizing `Z_interaction(f)`.
+   - **Boundary full-refit benchmark:** `benchmark_score_vs_refit(...)` compares fast score statistics against exact full-model LRT and Wald refits and flags proximity to decision boundaries (e.g., $p \approx 0.025$).
+   - **No score-derived effect sizes:** `FrequencyScoreResult` exposes only orthogonalized scores, residual Fisher information, and score statistics; effect sizes (`beta_target`, conditional OR per within-set SD) and $\Delta\text{LL}$ are produced strictly by actual model fits (`fit_effect_from_model` / `run_three_model_cv`).
+
+---
+
+## 3. 3-Model Buffered-Region Blocked-CV & Multi-Site Gain Metrics (`clustered_cv.py`)
+
+### 3.1 Buffered-Region & LOPO Fold Construction
+- `assign_buffered_block_folds` unions all risk sets sharing a `block_id` (holding all plants/tissues in the same genomic block together) or a non-null `linkage_id` (holding paralogs/overlaps/duplicated loci together across contigs), orders atomic units contiguously by `(contig, coord)` into balanced folds, and embargoes every training set on the same contig within `buffer_bp` of any validation set (`|coord_train - coord_val| > buffer_bp`).
+- `assign_leave_one_plant_out_folds` and `run_leave_one_plant_out_stability` evaluate cross-plant generalization separately.
+- `InFoldStandardizer` and `_select_ridge_in_fold` fit all scaling and inner-CV ridge selection strictly inside each outer training split.
+
+### 3.2 Identical-Support 3-Model Comparison (`run_three_model_cv`)
+- **Model 1:** Nuisance baseline (`X_nuisance`: extended motif, complexity/k-mers, composition cubic, gene/promoter context, repeat/mappability, recoverability, available accessibility).
+- **Model 2:** `Model 1` + fixed masked `1/10.3` flank score (`1-df` or `2-df`).
+- **Model 3:** Strictly regularized free-position additive sequence model over the identical flank span (`l2_pos_grid` strictly `> 0.0`). `validate_model3_design` raises `ValueError` for any `l2_pos <= 0` or any attempt to fit saturated positional bases jointly with `WW-SS` harmonics (`core_method_synthesis.md` §1.2).
+
+### 3.3 Out-of-Fold Predictive & Practical-Gain Metrics
+- **Paired OOF conditional $\Delta\text{LL}$ per event:** $\overline{\Delta\text{LL}}_{\text{event}}^{(2-1)} = \frac{\sum_{s \in \mathcal{S}_{\text{inf}}} (\ell_s^{(2)} - \ell_s^{(1)})}{\sum_{s \in \mathcal{S}_{\text{inf}}} k_s}$. `ThreeModelCVResult` exposes `k_informative_per_set` (zeroed on uninformative `k==0`/`k==m` sets) alongside `informative_mask`, and both `paired_oof_two_way_inference` and `simultaneous_specificity_test` accept `informative_mask` so uninformative sets never inflate `tot_k`.
+- **Conditional OR per within-set SD:** $\exp(\hat{\beta}_{\text{target}} \cdot s_{\text{within}})$ for `1-df` (or $\exp(s_{\text{within}}(\mathbf{Z}\hat{\boldsymbol{\beta}}_{\text{target}}))$ for `2-df`), computed strictly from actual Model 2 fits using family-aware `within_set_sd(..., family=family)` (retaining repeated-count multinomial sets where $k_s = m_s$).
+- **Multi-site "extra correct choices per 1,000 events"** (`compute_multisite_hit_counts`):
+  1. *Expected hit probability rule (primary smooth proper score):* $H_s^{\text{exp}}(M) = \sum_{j \in S_s} \pi_{sj}^{(M)} = \mathbb{E}_{\hat{S} \sim P_M(\cdot \mid k_s)}[|\hat{S} \cap S_s|] \in [0, k_s]$, yielding $\Delta H_{1000}^{\text{exp}} = 1000 \cdot \frac{\sum_s (H_s^{\text{exp}}(M_2) - H_s^{\text{exp}}(M_1))}{\sum_s k_s}$.
+  2. *Tie-aware top-$k_s$ hit rule (companion discrete score):* selects the top $k_s$ candidates by $\hat{\eta}_s^{(M)}$ with proportional tie-splitting at the $k_s$-th rank, scaled per 1,000 events.
+
+---
+
+## 4. Two-Way Clustering, Joint Signed Regions & Honest Simultaneous Specificity (`clustered_cv.py`)
+
+1. **Zero silent `< 20` group fallback (`enforce_group_count_policy`):** Raises `ValueError` whenever $G < 20$ unless `mode="panel_restricted"` is explicitly requested (in which case an explicit panel-restriction warning and Rademacher floor $2^{-(G-1)}$ are recorded; genomic blocks are never silently substituted for groups).
+2. **Two-way CGM sandwich (`two_way_sandwich_covariance`):**
+   $$V_{\text{2way,raw}} = \frac{G}{G-1}\sum_{g=1}^G \mathbf{e}_{g\cdot}\mathbf{e}_{g\cdot}^\top + \frac{B}{B-1}\sum_{b=1}^B \mathbf{e}_{\cdot b}\mathbf{e}_{\cdot b}^\top - \frac{C}{C-1}\sum_{(g,b)\in\mathcal{C}} \mathbf{e}_{gb}\mathbf{e}_{gb}^\top.$$
+   Raw eigenvalues `raw_eigenvalues = eigvalsh(V_2way_raw)` and `has_negative_eigenvalues` / `has_unstable_eigenvalues` are reported verbatim without silent clipping (a separate diagnostic `V_2way_psd_diagnostic` and conservative `V_additive_upper_bound = V_plant + V_block` are exposed alongside).
+3. **Independent resampling checks (zero product wild weights `s_g * s_b`):** `independent_cluster_sign_flip_test` performs exact $2^{C-1}$ enumeration for $C \le 12$ or independent Rademacher flips along a single cluster axis (blocks or plants); `independent_block_bootstrap` resamples genomic blocks via multinomial weights. Product weights $s_g s_b$ are strictly excluded because $\mathbb{E}[s_g s_{g'} s_b s_{b'}] = \mathbb{I}(g=g', b=b')$ destroys both marginal cluster correlations.
+4. **Joint signed confidence regions (`joint_signed_confidence_region`):** Refuses to assign direction (`valid=False, direction=None`) if `cov_matrix` is non-PD; returns `contains_zero=True, direction=None` (and full circle `(-180, 180)` in 2-D) whenever $\mathbf{0}$ lies inside the $(1-\alpha)$ Hotelling/$t$ region; otherwise projects the Cholesky-whitened 2-D ellipse onto $S^1$ in exact closed form (`arc_width_deg in (0, 180)`).
+5. **Simultaneous specificity lower bound (`simultaneous_specificity_test`):** Using shared block-bootstrap weights across target $f_0 = 1/10.3$ and all off-band rivals $\mathcal{R}_{\text{offband}}$, re-selects $f^{*(r)} = \arg\max_{f \in \mathcal{R}_{\text{offband}}} \widehat{\text{gain}}^{(r)}(f)$ inside **every** resample $r = 1, \dots, R$, reporting both the re-selected percentile lower bound on $\text{gain}(f_0) - \max_f \text{gain}(f)$ and the Studentized max-contrast simultaneous lower bound, plus `rival_win_fractions` and honest `verdict` (`"specific"`, `"period_unresolved"`, or `"no_target_gain"`).
+
+---
+
+## 5. Programmatic Verification Results
+
+All results below were generated deterministically by running:
+- `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. python3 -O tests/test_choice_likelihood.py --summary`
+- `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -O -m unittest -v tests/test_choice_likelihood.py`
+
+| Verification Check | Observed Value | Gate / Requirement | Status |
+|---|---|---|---|
+| Exhaustive `comb(m, k)` parity (`10` configs: `m=4..14, k=1..5` + complement `k=7..9`): max $\|\Delta \log P(S \mid k)\|$ | `3.553e-15` | `< 1e-12` | PASS |
+| Exhaustive parity: max $\|\Delta \pi_j\|$ | `1.110e-15` | `< 1e-12` | PASS |
+| Exhaustive parity: max $\|\Delta (W_s Z)\|$ (matrix-free DP vs exact dense covariance) | `8.882e-16` | `< 1e-11` | PASS |
+| Large risk set (`m = 500, k = 5, d = 10`) forward-backward + `W_s @ Z` runtime | `9.182 ms` | Matrix-free $O(mkd)$, no $m \times m$ | PASS |
+| Process peak RSS (`1` thread, `OMP_NUM_THREADS=1`) | `100.08 MB` | `< 400 MB` | PASS |
+| Boundary score vs full refit (`p ~ 0.044`, `140` sets): score / LRT / Wald stats | `4.0581` / `4.0669` / `4.0451` | Close agreement near boundary | PASS |
+| Boundary score vs LRT p-value discrepancy (`p_score = 0.04396`, `p_lrt = 0.04373`) | `abs_p_diff = 0.000229` (`rel_stat_diff = 0.00217`) | Verified against full refit | PASS |
+| Actual refit conditional OR per within-set SD (boundary benchmark) | `1.19414` | Computed from actual fit only | PASS |
+| `W`-metric orthogonality residual $\max |X_0^\top W Z^\perp|$ & least retained info | `2.409e-14` (`lambda_min = 0.8989`) | `< 1e-11` | PASS |
+| Adversarial checkerboard two-way sandwich (`G=20, B=20`): `min_raw_eigenvalue` | `-501.253133` | Reported raw, zero silent clipping | PASS |
+| Full `python3 -O` unit suite (`tests/test_choice_likelihood.py`) | `23 / 23` tests OK | `0` failures, `0` `assert`-only guards | PASS |
