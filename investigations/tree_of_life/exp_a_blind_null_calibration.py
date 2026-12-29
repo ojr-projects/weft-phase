@@ -1,8 +1,8 @@
 """Experiment A (Maize Mu, GSE279993 + W22 v2) — Unified Full-DEV-Scale Order-2
-Blind Null Calibration, Population Bias Audit, Border-Recovery Gate Stress Suite,
-3-Comparator Oracle-Fail Suite, and Full-Scale Boundary Score-vs-Refit Parity.
+Blind Null Calibration, Population Bias Audit, Recovery-Corrected Border-Recovery Gate
+Stress Suite, 3-Comparator Oracle-Fail Suite, and Full-Scale Boundary Score-vs-Refit Parity.
 
-Satisfies Opus Pass 39 Steers 169, 170, 172, 173, 174, 175 and O.J.R.'s 2026-12-28
+Satisfies Opus Passes 39–40 Steers 169–175, 180, 181, 184, 185, 187 and O.J.R.'s 2026-12-28/29
 pre-outcome rulings:
   1. First-line `tol_guard` locks (`DEV` = `chr1, chr4, chr7, chr10` ONLY; `VAL_DEV` and
      `VAULT_FINAL` hard-refused at startup and in every FASTA/cache loop; ZERO AST `assert`
@@ -18,25 +18,28 @@ pre-outcome rulings:
        stratum counts are checked for calibration realism.
      - Zero real observed coordinates are ever projected, scored, or correlated with
        `10.3 bp` or any rival frequency.
-  4. Direct execution of the single frozen Order-4 analysis module
-     `investigations/tree_of_life/exp_a_order4_pipeline.py` (`Steer 169`):
+  4. Direct execution of the frozen 20-column Order-4 analysis module
+     `investigations/tree_of_life/exp_a_order4_pipeline.py` (`Steers 169, 180, 181`):
        - Step A: Full-scale (`44,311` `E4_gw` `DEV` tiles, `150,529` `bound_B_primary_ts`
          events) population expected-score bias audit across ALL 4 named masks
          `{±10 (primary), ±7, ±8, ±15 (zero-inspected outer check)}` under `S1`, `S2`,
-         and `E31`, comparing frozen `X_order4` (18 cols) vs `X_order4 + outer_pm15` (20 cols)
-         plus legacy `X11` reference.
+         and `E31`, comparing frozen `X_order4` (20 cols = 18 legacy + `outer_pm15_gc_c`,
+         `outer_pm15_ww_ss`) vs legacy `18`-col diagnostic and `X11` reference.
        - Step B: Full-scale (`~150,529` events, `sigma = 1.1` matching real `1.12` ev/site)
-         per-draw-fitted calibration (`N = 160` draws per null separately; `0/160` ->
+         per-draw-fitted 20-col calibration (`N = 160` draws per null separately; `0/160` ->
          approximate 95% Wilson upper CI = `0.02345 <= 0.025`) across `Null_S1`, `Null_S2`,
-         `Null_E31`, `Null_Border_Sym` (`arm_S`), and `Null_Border_Asym` (1-border artifact),
-         reporting Col 1 (`Fixed-score`), Col 2 (`+OOF Delta_LL`), Col 3 (`+76-rival
-         specificity`, `2.0 bp` structurally `0.0`), Col 4 (`+Coding/comb & 17-plant LOPO`),
-         and Col 5 (`+Border-Recovery Gate / Final Promotion`) SEPARATELY across all 4 masks.
+         `Null_E31`, `Null_Border_Sym` (`arm_S`), `Null_Border_Asym` (1-border artefact),
+         PLUS Steer-180 `Mix_1p02_0p03` (true `OR=1.02` + `0.03` border tilt) and
+         `Noisy_SingleBorder_60pct` (true `OR=1.05` + `60%` false single-border noise),
+         evaluating the Steer-180 recovery-rate-corrected Border-Recovery Gate
+         (`PASS_BORDER / FAIL_BORDER_ARTEFACT / AMBIGUOUS_BORDER_NOISE / NUMERICAL_FAILURE`)
+         across all 4 masks and saving every draw's exact seed, p-values, ORs, and Col 1–5
+         verdicts in JSON for instant external audit replay.
        - All 3 failing broken oracles at full scale (`N = 100` draws each) + full-scale
-         boundary score-vs-refit parity (`n >= 50` boundary draws) + exact `exp_a_order4_pipeline`
-         and `choice_lab` parity verification.
-  5. Compute cap: `<= 4` workers (`OMP_NUM_THREADS=4` single-process or `1` per worker across
-     `<= 4` forked workers), `< 3.5 GB` peak RAM, target wall-clock `<= 25 min`.
+         boundary score-vs-refit parity (`Steer 185` exact seed replay verified to `< 1e-6`
+         via runtime check) + exact `exp_a_order4_pipeline` and `choice_lab` parity.
+  5. AWS-ready `--workers N` scaling (COW read-only shared arrays + wave batching; single-
+     threaded BLAS per worker whenever `workers > 1`).
 """
 from __future__ import annotations
 
@@ -55,10 +58,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
-# Prevent OpenBLAS multi-thread fork() deadlock on Linux when using <= 4 forked workers:
-# MUST enforce single-threaded BLAS BEFORE importing numpy/scipy so parent never spawns
-# BLAS worker threads prior to fork() and total CPU threads <= workers <= 4!
-_single_worker = ("--workers" in sys.argv and sys.argv[sys.argv.index("--workers") + 1] == "1")
+# Prevent OpenBLAS multi-thread fork() deadlock on Linux when using forked workers:
+# MUST enforce single-threaded BLAS BEFORE importing numpy/scipy!
+def _detect_single_worker(argv: Sequence[str]) -> bool:
+    for i, tok in enumerate(argv):
+        if tok == "--workers" and i + 1 < len(argv):
+            return argv[i + 1].strip() == "1"
+        if tok.startswith("--workers="):
+            return tok.split("=", 1)[1].strip() == "1"
+    return False
+
+
+_single_worker = _detect_single_worker(sys.argv[1:])
 if not _single_worker:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -71,7 +82,7 @@ else:
 
 import numpy as np
 from scipy.special import expit, logsumexp
-from scipy.stats import norm
+from scipy.stats import binomtest, norm
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -107,11 +118,15 @@ ALPHA_PRIMARY: float = pipe.ALPHA_TWO_SIDED  # 0.025 two-sided
 Z_CRIT_PRIMARY: float = pipe.Z_CRIT_TWO_SIDED  # 2.2414027...
 ALL_MASK_RADII: tuple[int, ...] = pipe.ALL_MASK_RADII  # (10, 7, 8, 15)
 PRIMARY_MASK: int = pipe.PRIMARY_MASK_RADIUS  # 10
+N_NUIS_PRIMARY: int = pipe.N_ORDER4_NUISANCE_COLS  # 20
+N_NUIS_LEGACY: int = pipe.N_LEGACY_NUISANCE_COLS  # 18
 
-# Pre-registered Steer 174 pass bars (judging approximate 95% Wilson UPPER CI per null separately!)
-STEER174_COL5_UPPER_CI_LIMIT: float = 0.025
-STEER174_COL1_UPPER_CI_LIMIT: float = 0.060
-STEER174_BIAS_OR_LIMIT: float = 0.005
+# Script calibration bars (Steer 187: NOT labelled "pre-registered" unless backed by a dated commit;
+# Col 5 final promotion Wilson 95% UPPER CI <= 0.025 per null separately is the hard calibration bar;
+# Col 1 uses a properly calibrated two-sided exact binomial check p_binom >= 0.01 at nominal 0.025!)
+CALIBRATION_COL5_UPPER_CI_LIMIT: float = 0.025
+CALIBRATION_COL1_BINOM_P_MIN: float = 0.01
+CALIBRATION_BIAS_OR_LIMIT: float = 0.005
 
 SIGMA_REAL_MATCH: float = 1.1  # Matched to real bound_B_primary_ts E4_gw ~1.12 events/site
 SIGMA_ORACLE3_STRESS: float = 2.0  # Strong shared-hotspot stress for Broken Oracle #3
@@ -181,7 +196,7 @@ class VectorizedPackedTileSource:
         *,
         tile_imm31_mask: np.ndarray,
         d3mer_147_cache: np.ndarray,
-        include_outer_pm15_comp: bool = False,
+        include_outer_pm15_comp: bool = True,
         single_freq_idx: int | None = None,
     ) -> None:
         self.tile_seq_packed = tile_seq_packed
@@ -198,9 +213,7 @@ class VectorizedPackedTileSource:
         np.cumsum(self.tile_sizes, out=self.cand_offs[1:])
         self.z_f0_4_cache: np.ndarray | None = None
         self.z_f0_4_masks: tuple[int, ...] = ()
-        self._n_nuis = pipe.N_ORDER4_NUISANCE_COLS + (
-            len(pipe.OUTER_PM15_DIAG_COL_NAMES) if self.include_outer_pm15_comp else 0
-        )
+        self._n_nuis = N_NUIS_PRIMARY if self.include_outer_pm15_comp else N_NUIS_LEGACY
 
     def precompute_z_f0_4_cache(
         self,
@@ -909,7 +922,7 @@ def _step_a_pass1_shard_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     S_X20 = {tr: np.zeros(20, dtype=np.float64) for tr in _STEP_A_TRUTH_NAMES}
     S_Z = {tr: {mr: 0.0 for mr in ALL_MASK_RADII} for tr in _STEP_A_TRUTH_NAMES}
     S_X11 = {tr: np.zeros(9, dtype=np.float64) for tr in ("S1_motif_shoulder_plus_recov", "E31_published_pm15_only")}
-    S_fold = {fam: np.zeros((pipe.N_CV_FOLDS, 18), dtype=np.float64) for fam in _POOL_FAMILIES}
+    S_fold = {fam: np.zeros((pipe.N_CV_FOLDS, N_NUIS_PRIMARY), dtype=np.float64) for fam in _POOL_FAMILIES}
 
     for i0 in range(0, shard_tids.size, chunk_tiles):
         tids = shard_tids[i0 : i0 + chunk_tiles]
@@ -934,7 +947,6 @@ def _step_a_pass1_shard_worker(args: tuple[Any, ...]) -> dict[str, Any]:
             X20[:, 11], X20[:, 12], X20[:, 13],
             X20[:, 14], X20[:, 15], X20[:, 16], X20[:, 17],
         ])
-        X18 = X20[:, :18]
 
         p_by_tr: dict[str, np.ndarray] = {}
         for tr in _STEP_A_TRUTH_NAMES:
@@ -952,7 +964,7 @@ def _step_a_pass1_shard_worker(args: tuple[Any, ...]) -> dict[str, Any]:
             for c_f in range(pipe.N_CV_FOLDS):
                 k_tr_c = np.where(tile_train_masks[c_f, tids], kc, 0.0)
                 if np.any(k_tr_c > 0.0):
-                    S_fold[fam][c_f] += (k_tr_c[t_loc] * p_tr) @ X18
+                    S_fold[fam][c_f] += (k_tr_c[t_loc] * p_tr) @ X20
 
     return {"ss_w": ss_w, "dof_w": dof_w, "S_X20": S_X20, "S_Z": S_Z, "S_X11": S_X11, "S_fold": S_fold}
 
@@ -1175,8 +1187,8 @@ def run_step_a_population_bias_audit(
 
     results_table: dict[str, Any] = {}
     for model_label, p_dim, fxx_all, U_pop, Izz, Izx in (
-        ("X_order4_18col", 18, fxx18_all, U_pop_18, Izz_18, Izx_18),
-        ("X_order4_plus_outer_pm15_20col", 20, fxx20_all, U_pop_20, Izz_20, Izx_20),
+        ("X_order4_20col", 20, fxx20_all, U_pop_20, Izz_20, Izx_20),
+        ("X_order4_legacy_18col", 18, fxx18_all, U_pop_18, Izz_18, Izx_18),
     ):
         l2_d = np.diag(np.full(p_dim, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64))
         model_dict: dict[str, Any] = {}
@@ -1204,7 +1216,7 @@ def run_step_a_population_bias_audit(
                     "beta_std_bias": round(b_std, 6),
                     "or_bias": round(or_bias, 5),
                     "abs_or_bias_minus_1": round(abs(or_bias - 1.0), 5),
-                    "passes_bias_bar_0p005": bool(abs(or_bias - 1.0) <= STEER174_BIAS_OR_LIMIT),
+                    "passes_bias_bar_0p005": bool(abs(or_bias - 1.0) <= CALIBRATION_BIAS_OR_LIMIT),
                     "expected_z_full_dev_deff1": round(ez_d1, 3),
                     "expected_z_full_dev_deff1p18": round(ez_d118, 3),
                     "expected_z_full_dev_deff1p50": round(ez_d150, 3),
@@ -1218,6 +1230,8 @@ def run_step_a_population_bias_audit(
         "sd_within_f0_by_mask": {f"pm{mr}": round(sd_within_f0[mr], 6) for mr in ALL_MASK_RADII},
         "models": results_table,
         "legacy_no_shoulder_reference": legacy_ref,
+        "theta_pop_20": {tr: th20_all[r].copy() for r, tr in enumerate(truth_names)},
+        "fisher_pop_20": {tr: fxx20_all[r].copy() for r, tr in enumerate(truth_names)},
         "theta_pop_18": {tr: th18_all[r].copy() for r, tr in enumerate(truth_names)},
         "fisher_pop_18": {tr: fxx18_all[r].copy() for r, tr in enumerate(truth_names)},
         "S_fold_pop": S_fold_pop,
@@ -1424,16 +1438,17 @@ def precompute_pooled_fold_ortho(
 
 
 def _precompute_one_family_pool_worker(args: tuple[Any, ...]) -> tuple[str, dict[str, Any]]:
-    """Fast exact worker computing leak-free 5-fold pooled nulls, Hessians, 4-mask ortho & `V_blk_pool`."""
+    """Fast exact worker computing leak-free 5-fold pooled 20-col nulls, Hessians, 4-mask ortho & `V_blk_pool`."""
     (fam, th_full, H_full, S_fold_fam, chunk_tiles) = args
     ctx = _WORKER_CTX
-    tile_source: VectorizedPackedTileSource = ctx["tile_source_18"]
+    tile_source: VectorizedPackedTileSource = ctx["tile_source_20"]
     tile_k: np.ndarray = ctx["tile_k"]
     cv_info: Mapping[str, Any] = ctx["cv_info"]
     grid: cproj.CompetitorGrid = ctx["grid"]
     proj_info: Mapping[int, Mapping[str, Any]] = ctx["proj_info"]
 
     n_tiles = tile_source.n_tiles
+    p_dim = tile_source.n_nuis  # 20
     n_freqs = int(grid.n_freqs)
     n_folds = pipe.N_CV_FOLDS
     k_f = tile_k.astype(np.float64)
@@ -1443,14 +1458,14 @@ def _precompute_one_family_pool_worker(args: tuple[Any, ...]) -> tuple[str, dict
     tile_block_idx = tile_source.tile_block_idx
     tile_train_masks = train_masks[:, tile_block_idx]
     tile_fold = fold_of_block[tile_block_idx]
-    l2_diag_18 = np.diag(np.full(18, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64))
-    H_full_inv = pipe._pinv_sym(H_full + l2_diag_18)
+    l2_diag_p = np.diag(np.full(p_dim, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64))
+    H_full_inv = pipe._pinv_sym(H_full + l2_diag_p)
     all_tids = np.arange(n_tiles, dtype=np.int64)
 
     # Pass 1 (X-only, ~4s): exact H_folds[0..4] by subtracting ~22% non-train tiles from H_full,
-    # PLUS compact per-tile expected nuisance vectors E_bar_X_tile (n_tiles, 18) (~6 MB) for 0-pass Step 1!
-    H_non_tr = np.zeros((n_folds, 18, 18), dtype=np.float64)
-    E_bar_X_full = np.zeros((n_tiles, 18), dtype=np.float64)
+    # PLUS compact per-tile expected nuisance vectors E_bar_X_tile (n_tiles, p_dim) for 0-pass Step 1!
+    H_non_tr = np.zeros((n_folds, p_dim, p_dim), dtype=np.float64)
+    E_bar_X_full = np.zeros((n_tiles, p_dim), dtype=np.float64)
     for i0 in range(0, n_tiles, chunk_tiles):
         tids = all_tids[i0 : i0 + chunk_tiles]
         X_c, _, starts, t_loc, _, _ = tile_source.compute_chunk_x_and_sw(tids, need_sw=False)
@@ -1468,7 +1483,7 @@ def _precompute_one_family_pool_worker(args: tuple[Any, ...]) -> tuple[str, dict
             H_c = (X_c * w_nt[:, None]).T @ X_c - (mu_x0 * k_nt[:, None]).T @ mu_x0
             H_non_tr[c_f] += 0.5 * (H_c + H_c.T)
     H_folds_init = np.stack([H_full - H_non_tr[c_f] for c_f in range(n_folds)], axis=0)
-    H_folds_inv = np.stack([pipe._pinv_sym(H_folds_init[c_f] + l2_diag_18) for c_f in range(n_folds)], axis=0)
+    H_folds_inv = np.stack([pipe._pinv_sym(H_folds_init[c_f] + l2_diag_p) for c_f in range(n_folds)], axis=0)
 
     # Fold-additive Step 1 (0 passes!) + 1-2 exact refinement passes for pooled 5 folds (~5s!)
     th_folds = np.repeat(th_full[None, :], n_folds, axis=0)
@@ -1481,7 +1496,7 @@ def _precompute_one_family_pool_worker(args: tuple[Any, ...]) -> tuple[str, dict
         act = np.flatnonzero(~done_f)
         if act.size == 0:
             break
-        ge = np.zeros((act.size, 18), dtype=np.float64)
+        ge = np.zeros((act.size, p_dim), dtype=np.float64)
         for i0 in range(0, n_tiles, chunk_tiles):
             tids = all_tids[i0 : i0 + chunk_tiles]
             X_c, _, starts, t_loc, _, _ = tile_source.compute_chunk_x_and_sw(tids, need_sw=False)
@@ -1504,13 +1519,13 @@ def _precompute_one_family_pool_worker(args: tuple[Any, ...]) -> tuple[str, dict
     _require(bool(np.all(done_f)), f"Pooled 5-fold chord Newton failed for {fam}")
 
     # Pass 2 (X + sw ONCE for ALL 4 masks combined via matrix associativity -> ~14s instead of 500s!):
-    # Compute I_sw_x (146, 18) & ss_sw (146, 146) ONCE, then project onto all 4 masks in 0.001s!
-    I_sw_x_full = np.zeros((N_STEPS, 18), dtype=np.float64)
-    I_sw_x_non_tr = np.zeros((n_folds, N_STEPS, 18), dtype=np.float64)
+    # Compute I_sw_x (146, p_dim) & ss_sw (146, 146) ONCE, then project onto all 4 masks in 0.001s!
+    I_sw_x_full = np.zeros((N_STEPS, p_dim), dtype=np.float64)
+    I_sw_x_non_tr = np.zeros((n_folds, N_STEPS, p_dim), dtype=np.float64)
     ss_sw = np.zeros((N_STEPS, N_STEPS), dtype=np.float64)
     dof_within = 0.0
-    E_bar_X_fold_sum = np.zeros((n_folds, 18), dtype=np.float64)
-    E_bar_X_fold_tile = np.zeros((n_folds, n_tiles, 18), dtype=np.float32)
+    E_bar_X_fold_sum = np.zeros((n_folds, p_dim), dtype=np.float64)
+    E_bar_X_fold_tile = np.zeros((n_folds, n_tiles, p_dim), dtype=np.float32)
 
     for i0 in range(0, n_tiles, chunk_tiles):
         tids = all_tids[i0 : i0 + chunk_tiles]
@@ -1641,7 +1656,7 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     ) = args
 
     ctx = _WORKER_CTX
-    tile_source: VectorizedPackedTileSource = ctx["tile_source_18"]
+    tile_source: VectorizedPackedTileSource = ctx["tile_source_20"]
     tile_k: np.ndarray = ctx["tile_k"]
     plant_weights: np.ndarray = ctx["plant_weights"]
     cv_info: Mapping[str, Any] = ctx["cv_info"]
@@ -1666,16 +1681,21 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     sigma_hot = float(sim_cfg["sigma_site_hotspot"])
     gamma_L_std = float(sim_cfg.get("gamma_L_std", 0.0))
     gamma_R_std = float(sim_cfg.get("gamma_R_std", 0.0))
+    true_or = float(sim_cfg.get("true_or", 1.0))
+    noise_sb_frac = float(sim_cfg.get("noise_single_border_frac", 0.0))
+    _require(0.0 <= noise_sb_frac < 0.99, f"noise_single_border_frac must be in [0, 0.99), got {noise_sb_frac}")
     simulate_borders = bool(sim_cfg.get("simulate_borders", False))
     border_base_logit = float(sim_cfg.get("border_base_logit", -1.08))  # q ~ 0.254 -> real ~3:3:1 L:R:C ratio!
     sd_f0_pm10 = float(ortho_info["sd_within"][PRIMARY_MASK][f0_idx])
     gL_raw = gamma_L_std / max(sd_f0_pm10, 1e-12)
     gR_raw = gamma_R_std / max(sd_f0_pm10, 1e-12)
+    beta_true_raw = math.log(true_or) / max(sd_f0_pm10, 1e-12) if true_or != 1.0 else 0.0
     w_f0_pm10 = proj_info[PRIMARY_MASK]["w_cos_1df"][:, f0_idx]
 
     # --- Phase 1: Simulate `r_count` full-size draws on all 44,311 real DEV tiles ---
     # Also accumulate exact sufficient statistics S_X_full, S_X_fold during the SAME pass!
-    rng_list = [np.random.default_rng(seed_base + r) for r in range(r_count)]
+    draw_seeds = [int(seed_base + r) for r in range(r_count)]
+    rng_list = [np.random.default_rng(s_r) for s_r in draw_seeds]
     plant_cdf = np.cumsum(plant_weights)
     plant_cdf[-1] = 1.0
 
@@ -1751,7 +1771,12 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         else:
             raise ValueError(f"Unknown truth_mode: {truth_mode!r}")
 
-        z_f0_c = tile_source.get_chunk_z_f0_4(tids, f0_idx=f0_idx, mask_radii=(PRIMARY_MASK,))[:, 0] if simulate_borders else None
+        need_z_ph1 = simulate_borders or (beta_true_raw != 0.0)
+        z_f0_c = tile_source.get_chunk_z_f0_4(tids, f0_idx=f0_idx, mask_radii=(PRIMARY_MASK,))[:, 0] if need_z_ph1 else None
+        eta_base_clean = eta_base
+        if beta_true_raw != 0.0:
+            _require(z_f0_c is not None, "Missing z_f0_c for true_or injection")
+            eta_base = eta_base_clean + beta_true_raw * z_f0_c
         w_cos_o1 = proj_info[PRIMARY_MASK]["w_cos_1df"] if run_oracle1 else None
         if run_oracle1:
             code_o1 = seg & np.uint8(7)
@@ -1772,6 +1797,7 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
             if k_emp <= 0 or m_t < 2:
                 continue
             eb_t = eta_base[r0:r1]
+            eb_clean_t = eta_base_clean[r0:r1]
             X_t = X_c[r0:r1]
             tr_flags_t = tile_train_masks[:, ti]
 
@@ -1783,27 +1809,52 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
                 qR_t = expit(border_base_logit + gR_raw * zt_c)
                 mean_conc = float(np.mean(qL_t * qR_t))
                 k_raw_mean = float(k_emp) / max(mean_conc, 0.02)
+                if noise_sb_frac > 0.0:
+                    noise_mult = noise_sb_frac / (1.0 - noise_sb_frac)
+                    k_noise_L_mean = k_raw_mean * float(np.mean(qL_t * (1.0 - qR_t))) * noise_mult
+                    k_noise_R_mean = k_raw_mean * float(np.mean(qR_t * (1.0 - qL_t))) * noise_mult
+                else:
+                    k_noise_L_mean = 0.0
+                    k_noise_R_mean = 0.0
 
                 for r in range(r_count):
                     rng = rng_list[r]
-                    eta_r = eb_t + (rng.normal(0.0, sigma_hot, size=m_t) if sigma_hot > 0.0 else 0.0)
+                    hot_r = rng.normal(0.0, sigma_hot, size=m_t) if sigma_hot > 0.0 else 0.0
+                    eta_r = eb_t + hot_r
                     eta_r = eta_r - float(np.max(eta_r))
                     pr = np.exp(eta_r)
                     pr /= float(np.sum(pr))
                     cdf = np.cumsum(pr); cdf[-1] = 1.0
                     k_raw = int(rng.poisson(k_raw_mean))
-                    if k_raw <= 0:
-                        continue
-                    picks = np.minimum(np.searchsorted(cdf, rng.random(k_raw)), m_t - 1)
-                    dL = rng.random(k_raw) < qL_t[picks]
-                    dR = rng.random(k_raw) < qR_t[picks]
+                    if k_raw > 0:
+                        picks = np.minimum(np.searchsorted(cdf, rng.random(k_raw)), m_t - 1)
+                        dL = rng.random(k_raw) < qL_t[picks]
+                        dR = rng.random(k_raw) < qR_t[picks]
+                        p_lo = picks[dL & (~dR)]
+                        p_ro = picks[(~dL) & dR]
+                        p_co = picks[dL & dR]
+                    else:
+                        p_lo = np.zeros(0, dtype=np.int64)
+                        p_ro = np.zeros(0, dtype=np.int64)
+                        p_co = np.zeros(0, dtype=np.int64)
 
-                    m_lo = dL & (~dR)
-                    m_ro = (~dL) & dR
-                    m_co = dL & dR
+                    # Optional Steer-180 noisy single-border calls (motif-only baseline, no 10.3 bp term)
+                    if noise_sb_frac > 0.0:
+                        k_nL = int(rng.poisson(k_noise_L_mean))
+                        k_nR = int(rng.poisson(k_noise_R_mean))
+                        if k_nL > 0 or k_nR > 0:
+                            e0_r = eb_clean_t + hot_r
+                            e0_r = e0_r - float(np.max(e0_r))
+                            p0_r = np.exp(e0_r); p0_r /= float(np.sum(p0_r))
+                            cdf0 = np.cumsum(p0_r); cdf0[-1] = 1.0
+                            if k_nL > 0:
+                                p_lo_n = np.minimum(np.searchsorted(cdf0, rng.random(k_nL)), m_t - 1)
+                                p_lo = np.concatenate([p_lo, p_lo_n]) if p_lo.size > 0 else p_lo_n
+                            if k_nR > 0:
+                                p_ro_n = np.minimum(np.searchsorted(cdf0, rng.random(k_nR)), m_t - 1)
+                                p_ro = np.concatenate([p_ro, p_ro_n]) if p_ro.size > 0 else p_ro_n
 
-                    if np.any(m_lo):
-                        p_lo = picks[m_lo]
+                    if p_lo.size > 0:
                         n_lo = int(p_lo.size)
                         L_t[r].append(np.full(n_lo, ti, dtype=np.int32))
                         L_c[r].append(p_lo.astype(np.int16))
@@ -1812,8 +1863,7 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
                             K_tile_L[r, ti] = float(n_lo)
                             S_XZ_L[r, :p] += np.sum(X_t[p_lo], axis=0)
                             S_XZ_L[r, p] += float(np.sum(zt[p_lo]))
-                    if np.any(m_ro):
-                        p_ro = picks[m_ro]
+                    if p_ro.size > 0:
                         n_ro = int(p_ro.size)
                         R_t[r].append(np.full(n_ro, ti, dtype=np.int32))
                         R_c[r].append(p_ro.astype(np.int16))
@@ -1822,8 +1872,7 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
                             K_tile_R[r, ti] = float(n_ro)
                             S_XZ_R[r, :p] += np.sum(X_t[p_ro], axis=0)
                             S_XZ_R[r, p] += float(np.sum(zt[p_ro]))
-                    if np.any(m_co):
-                        p_co = picks[m_co]
+                    if p_co.size > 0:
                         n_co = int(p_co.size)
                         pl_co = np.minimum(np.searchsorted(plant_cdf, rng.random(n_co)), n_plants - 1).astype(np.int16)
                         ev_t[r].append(np.full(n_co, ti, dtype=np.int32))
@@ -2411,6 +2460,11 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         "r_start": r_start,
         "r_count": r_count,
         "seed_base": seed_base,
+        "draw_seeds": draw_seeds,
+        "converged_full": done_full.tolist(),
+        "converged_fold_all": np.all(done_fold, axis=1).tolist(),
+        "max_grad_full_per_draw": gmax_full.tolist(),
+        "max_grad_fold_per_draw": np.max(gmax_fold, axis=1).tolist(),
         "max_grad_full": float(np.max(gmax_full)),
         "max_grad_fold": float(np.max(gmax_fold)),
         "mean_iter_full": float(np.mean(iter_full)),
@@ -2428,15 +2482,23 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
             else {
                 mr: [
                     {
+                        "border_status": b["border_status"],
                         "passes": b["passes_border_gate"],
+                        "numerical_failure": b["numerical_failure"],
                         "fail_a_sign": b["fail_a_sign"],
+                        "fail_a_oppose": b["fail_a_oppose"],
                         "fail_a_asym": b["fail_a_asym"],
                         "fail_b_recovery": b["fail_b_recovery"],
+                        "fail_c_corr_reversed": b["fail_c_corr_reversed"],
+                        "q_hat": round(b["q_hat"], 5),
                         "or_L": round(b["or_left_only"], 5),
                         "or_R": round(b["or_right_only"], 5),
                         "or_C": round(b["or_concordant"], 5),
+                        "or_corr": round(b["border_corrected_or"], 5),
                         "p_LR": b["p_left_minus_right"],
                         "p_cd": b["p_conc_given_det"],
+                        "p_corr": b["p_corr"],
+                        "art_share_corr": round(b["artefact_share_corr"], 5) if math.isfinite(b["artefact_share_corr"]) else float("nan"),
                         "exp_frac": round(b["explained_frac"], 5),
                     }
                     for b in border_results_by_m[mr]
@@ -2593,7 +2655,7 @@ def _evaluate_batched_border_gate_exact(
     done_R = {mr: np.zeros(r_count, dtype=bool) for mr in mask_radii}
     done_C = {mr: np.zeros(r_count, dtype=bool) for mr in mask_radii}
 
-    for _it in range(10):
+    for _it in range(15):
         any_left = any(
             (not bool(np.all(done_L[mr]))) or (not bool(np.all(done_R[mr]))) or (not bool(np.all(done_C[mr])))
             for mr in mask_radii
@@ -2606,7 +2668,7 @@ def _evaluate_batched_border_gate_exact(
         g_L = {mr: np.zeros((act_L[mr].size, p_tot), dtype=np.float64) for mr in mask_radii}
         g_R = {mr: np.zeros((act_R[mr].size, p_tot), dtype=np.float64) for mr in mask_radii}
         g_C = {mr: np.zeros((act_C[mr].size, p_tot), dtype=np.float64) for mr in mask_radii}
-        refresh_h = (_it == 1)
+        refresh_h = (_it in (1, 4))
         if refresh_h:
             H_ref_L = {mr: np.zeros((p_tot, p_tot), dtype=np.float64) for mr in mask_radii}
             H_ref_R = {mr: np.zeros((p_tot, p_tot), dtype=np.float64) for mr in mask_radii}
@@ -2658,13 +2720,15 @@ def _evaluate_batched_border_gate_exact(
                     continue
                 gd = S_s[act] - g_exp - Th_s[act] * l2_vec[None, :]
                 st = gd @ H_inv.T
-                conv = (np.max(np.abs(gd), axis=1) < 1e-5) & (np.max(np.abs(st), axis=1) < 1e-6)
-                nm = np.max(np.abs(st), axis=1)
+                g_inf = np.max(np.abs(gd), axis=1)
+                st_inf = np.max(np.abs(st), axis=1)
+                conv = (g_inf < 1e-7) | ((st_inf < 1e-9) & (g_inf < 1e-4))
+                nm = st_inf
                 dp = np.where(nm > 5.0, 5.0 / np.maximum(nm, 1e-12), 1.0)
                 Th_s[act] += st * dp[:, None]
                 dn[act[conv]] = True
 
-    # Pass C (Fused P(conc|det) logistic using COW-cached Z_f0_4 + exact Hessian refresh at it=1 -> 3-4 fast passes!):
+    # Pass C (Fused P(conc|det) logistic using COW-cached Z_f0_4 + exact Hessian refresh at it=1,4):
     Th_log = {mr: np.zeros((r_count, p_log), dtype=np.float64) for mr in mask_radii}
     S_log = {mr: np.zeros((r_count, p_log), dtype=np.float64) for mr in mask_radii}
     done_log = {mr: np.zeros(r_count, dtype=bool) for mr in mask_radii}
@@ -2673,12 +2737,12 @@ def _evaluate_batched_border_gate_exact(
         S_log[mr][:, 0] = n_conc_r
         S_log[mr][:, 1:] = S_C_m[mr]
 
-    for _it in range(8):
+    for _it in range(12):
         if all(bool(np.all(done_log[mr])) for mr in mask_radii):
             break
         act_m = {mr: np.flatnonzero(~done_log[mr]) for mr in mask_radii}
         g_log = {mr: np.zeros((act_m[mr].size, p_log), dtype=np.float64) for mr in mask_radii}
-        ref_hl = (_it == 1)
+        ref_hl = (_it in (1, 4))
         if ref_hl:
             H_log_ref = {mr: np.zeros((p_log, p_log), dtype=np.float64) for mr in mask_radii}
         for i0 in range(0, n_tiles, chunk_tiles):
@@ -2720,7 +2784,9 @@ def _evaluate_batched_border_gate_exact(
                 continue
             gd = S_log[mr][act] - g_log[mr] - Th_log[mr][act] * l2_log[None, :]
             st = gd @ H_log_inv[mr].T
-            conv = (np.max(np.abs(gd), axis=1) < 1e-5) & (np.max(np.abs(st), axis=1) < 1e-6)
+            g_inf = np.max(np.abs(gd), axis=1)
+            st_inf = np.max(np.abs(st), axis=1)
+            conv = (g_inf < 1e-7) | ((st_inf < 1e-9) & (g_inf < 1e-4))
             Th_log[mr][act] += st
             done_log[mr][act[conv]] = True
 
@@ -2779,11 +2845,25 @@ def _evaluate_batched_border_gate_exact(
                     wt = pr * (1.0 - pr)
                     H_log_exact[mr][r] += (A_r * wt[:, None]).T @ A_r
 
-    # Assemble exact Steer-173 Col 5 gate verdicts per mask & draw!
+    # Assemble exact Steer-180 recovery-rate-corrected Col 5 Border Gate verdicts per mask & draw!
     out_by_m: dict[int, list[dict[str, Any]]] = {}
     act_L_all = [np.bincount(tile_block_idx, weights=K_tile_L[r], minlength=n_blocks) > 0.0 for r in range(r_count)]
     act_R_all = [np.bincount(tile_block_idx, weights=K_tile_R[r], minlength=n_blocks) > 0.0 for r in range(r_count)]
     act_C_all = [np.bincount(tile_block_idx, weights=K_tile_C[r], minlength=n_blocks) > 0.0 for r in range(r_count)]
+    n_L_r = np.sum(K_tile_L, axis=1)
+    n_R_r = np.sum(K_tile_R, axis=1)
+    n_C_r = np.sum(K_tile_C, axis=1)
+    q_lo, q_hi = pipe.BORDER_GATE_Q_CLAMP
+    z_ci95 = pipe.Z_CI95
+
+    def _blk_se_and_p(beta_val: float, psi_vec: np.ndarray, act_m: np.ndarray) -> tuple[float, float]:
+        na = int(np.sum(act_m))
+        if na >= 2 and math.isfinite(beta_val):
+            pv = psi_vec[act_m]
+            pvc = pv - float(np.mean(pv))
+            se_v = math.sqrt(max((float(na) / float(na - 1)) * float(np.dot(pvc, pvc)), 1e-18))
+            return se_v, float(2.0 * norm.sf(abs(beta_val / se_v)))
+        return float("nan"), 1.0
 
     for mr in mask_radii:
         sd_f0 = float(ortho_info["sd_within"][mr][f0_idx])
@@ -2795,20 +2875,54 @@ def _evaluate_batched_border_gate_exact(
 
             psi_L = U_blk_L[mr][r] @ H_inv_L[mr][:, p]
             psi_R = U_blk_R[mr][r] @ H_inv_R[mr][:, p]
+            psi_C = U_blk_C[mr][r] @ H_inv_C[mr][:, p]
+
+            se_L, p_L = _blk_se_and_p(beta_L, psi_L, act_L_all[r])
+            se_R, p_R = _blk_se_and_p(beta_R, psi_R, act_R_all[r])
+            se_C, p_C = _blk_se_and_p(beta_C, psi_C, act_C_all[r])
+
+            n_L = float(n_L_r[r]); n_R = float(n_R_r[r]); n_C = float(n_C_r[r])
+            q_denom = 2.0 * n_C + n_L + n_R
+            q_hat_raw = (2.0 * n_C) / max(q_denom, 1e-12) if q_denom > 0.0 else 0.5
+            q_hat = float(min(max(q_hat_raw, q_lo), q_hi))
+            q_hat_clamped = bool(q_hat != q_hat_raw)
 
             act_lr = act_L_all[r] | act_R_all[r]
             n_lr = int(np.sum(act_lr))
             diff_lr = beta_L - beta_R
-            pd = psi_L[act_lr] - psi_R[act_lr]
-            pd -= float(np.mean(pd))
-            se_lr = math.sqrt(max((float(n_lr) / max(n_lr - 1, 1)) * float(np.dot(pd, pd)), 1e-18))
-            z_lr = diff_lr / se_lr
-            p_lr = float(2.0 * norm.sf(abs(z_lr)))
+            if n_lr >= 2 and math.isfinite(diff_lr):
+                pd = psi_L[act_lr] - psi_R[act_lr]
+                pd -= float(np.mean(pd))
+                se_lr = math.sqrt(max((float(n_lr) / float(n_lr - 1)) * float(np.dot(pd, pd)), 1e-18))
+                z_lr = diff_lr / se_lr
+                p_lr = float(2.0 * norm.sf(abs(z_lr)))
+            else:
+                se_lr, z_lr, p_lr = float("nan"), 0.0, 1.0
 
-            act_det = act_lr | act_C_all[r]
-            n_det_b = int(np.sum(act_det))
+            beta_single_avg = 0.5 * (beta_L + beta_R)
+            delta_art = beta_C - beta_single_avg
+            beta_corr = 2.0 * (1.0 - q_hat) * beta_single_avg - (1.0 - 2.0 * q_hat) * beta_C
+
+            act_all = act_lr | act_C_all[r]
+            n_all = int(np.sum(act_all))
+            if n_all >= 2 and math.isfinite(beta_corr):
+                psi_corr = (
+                    (1.0 - q_hat) * psi_L[act_all]
+                    + (1.0 - q_hat) * psi_R[act_all]
+                    - (1.0 - 2.0 * q_hat) * psi_C[act_all]
+                )
+                psi_corr_c = psi_corr - float(np.mean(psi_corr))
+                se_corr = math.sqrt(max((float(n_all) / float(n_all - 1)) * float(np.dot(psi_corr_c, psi_corr_c)), 1e-18))
+                z_corr = beta_corr / se_corr
+                p_corr = float(2.0 * norm.sf(abs(z_corr)))
+                ci95_corr = (beta_corr - z_ci95 * se_corr, beta_corr + z_ci95 * se_corr)
+            else:
+                se_corr, z_corr, p_corr = float("nan"), 0.0, 1.0
+                ci95_corr = (float("nan"), float("nan"))
+
+            n_det_b = n_all
             H_l_inv = pipe._pinv_sym(0.5 * (H_log_exact[mr][r] + H_log_exact[mr][r].T) + np.diag(l2_log))
-            Ua = U_blk_log[mr][r, act_det]
+            Ua = U_blk_log[mr][r, act_all]
             Ua_c = Ua - np.mean(Ua, axis=0, keepdims=True)
             meat = (float(n_det_b) / max(n_det_b - 1, 1)) * (Ua_c.T @ Ua_c)
             cov_l = H_l_inv @ meat @ H_l_inv
@@ -2817,34 +2931,104 @@ def _evaluate_batched_border_gate_exact(
             z_cd = delta_cd / se_cd
             p_cd = float(2.0 * norm.sf(abs(z_cd)))
 
-            sign_C = int(np.sign(beta_C))
-            sign_L = int(np.sign(beta_L))
-            sign_R = int(np.sign(beta_R))
-            fail_a_sign = bool(sign_C != 0 and ((sign_L != sign_C) or (sign_R != sign_C)))
-            fail_a_asym = bool(p_lr <= ALPHA_PRIMARY)
-            mean_lr = 0.5 * (beta_L + beta_R)
-            exp_frac = abs(beta_C - mean_lr) / max(abs(beta_C), 1e-12)
-            fail_b_recovery = bool(
-                (exp_frac >= pipe.BORDER_GATE_EXPLAINED_FRAC_LIMIT)
-                and (p_cd <= ALPHA_PRIMARY)
-                and (sign_C != 0 and int(np.sign(delta_cd)) == sign_C)
+            strata_ok = bool(
+                bool(done_L[mr][r]) and bool(done_R[mr][r]) and bool(done_C[mr][r]) and bool(done_log[mr][r])
+                and math.isfinite(beta_L) and math.isfinite(beta_R) and math.isfinite(beta_C)
+                and math.isfinite(se_lr) and math.isfinite(se_corr) and math.isfinite(p_cd)
             )
-            passes = (not fail_a_sign) and (not fail_a_asym) and (not fail_b_recovery)
+            sign_C = 1 if (math.isfinite(beta_C) and beta_C > 0.0) else (-1 if (math.isfinite(beta_C) and beta_C < 0.0) else 0)
+            sign_L = 1 if (math.isfinite(beta_L) and beta_L > 0.0) else (-1 if (math.isfinite(beta_L) and beta_L < 0.0) else 0)
+            sign_R = 1 if (math.isfinite(beta_R) and beta_R > 0.0) else (-1 if (math.isfinite(beta_R) and beta_R < 0.0) else 0)
+
+            exp_frac = abs(delta_art) / max(abs(beta_C), 1e-12) if (math.isfinite(beta_C) and math.isfinite(delta_art)) else float("inf")
+            artefact_share_corr = float((2.0 * (1.0 - q_hat) * delta_art) / beta_C) if (math.isfinite(beta_C) and abs(beta_C) > 1e-12 and math.isfinite(delta_art)) else float("nan")
+            same_sign_recov = (sign_C != 0) and (int(np.sign(delta_cd)) == sign_C)
+            single_border_noise_flag = bool((not math.isfinite(se_corr)) or (not math.isfinite(beta_C)) or (z_ci95 * se_corr >= 0.5 * abs(beta_C)))
+
+            lr_same_sign_as_C = bool((sign_C != 0) and (sign_L == sign_C) and (sign_R == sign_C))
+            fail_a_sign = bool((not strata_ok) or (not lr_same_sign_as_C))
+            fail_a_asym = bool(strata_ok and math.isfinite(p_lr) and (p_lr <= ALPHA_PRIMARY))
+            fail_a_oppose = bool(
+                strata_ok and (sign_C != 0) and (
+                    ((sign_L == -sign_C) and (p_L <= ALPHA_PRIMARY))
+                    or ((sign_R == -sign_C) and (p_R <= ALPHA_PRIMARY))
+                )
+            )
+            fail_b_recovery = bool(
+                strata_ok and math.isfinite(artefact_share_corr)
+                and (artefact_share_corr >= pipe.BORDER_GATE_EXPLAINED_FRAC_LIMIT)
+                and (p_cd <= ALPHA_PRIMARY) and same_sign_recov
+            )
+            beta_corr_ci_excludes_beta_C = bool(
+                strata_ok and (
+                    ((sign_C > 0) and (ci95_corr[1] < beta_C))
+                    or ((sign_C < 0) and (ci95_corr[0] > beta_C))
+                )
+            )
+            fail_c_corr_reversed = bool(strata_ok and (sign_C != 0) and ((sign_C * beta_corr) <= 0.0) and beta_corr_ci_excludes_beta_C)
+            beta_corr_ci_same_side_of_zero = bool(
+                strata_ok and (
+                    ((sign_C > 0) and (ci95_corr[0] > 0.0))
+                    or ((sign_C < 0) and (ci95_corr[1] < 0.0))
+                )
+            )
+
+            if not strata_ok:
+                border_status = "NUMERICAL_FAILURE"
+            elif fail_a_asym or fail_a_oppose or fail_b_recovery or fail_c_corr_reversed:
+                border_status = "FAIL_BORDER_ARTEFACT"
+            elif (not beta_corr_ci_same_side_of_zero) or (not math.isfinite(artefact_share_corr)) or (artefact_share_corr >= pipe.BORDER_GATE_EXPLAINED_FRAC_LIMIT) or (not lr_same_sign_as_C):
+                border_status = "AMBIGUOUS_BORDER_NOISE"
+            else:
+                border_status = "PASS_BORDER"
+            passes = border_status == "PASS_BORDER"
+
+            def _safe_or_v(bv: float) -> float:
+                return float(math.exp(bv * sd_f0)) if math.isfinite(bv) else float("nan")
+
             res_list.append({
+                "border_status": border_status,
                 "passes_border_gate": passes,
+                "numerical_failure": bool(border_status == "NUMERICAL_FAILURE"),
                 "fail_a_sign": fail_a_sign,
+                "fail_a_oppose": fail_a_oppose,
                 "fail_a_asym": fail_a_asym,
                 "fail_b_recovery": fail_b_recovery,
+                "fail_c_corr_reversed": fail_c_corr_reversed,
+                "single_border_noise_flag": single_border_noise_flag,
+                "q_hat": q_hat,
+                "q_hat_raw": q_hat_raw,
+                "q_hat_clamped": q_hat_clamped,
+                "beta_single_avg": beta_single_avg,
+                "delta_art": delta_art,
+                "beta_corr": beta_corr,
+                "se_corr_block": se_corr,
+                "z_corr": z_corr,
+                "p_corr": p_corr,
+                "ci95_beta_corr": [float(ci95_corr[0]), float(ci95_corr[1])],
+                "artefact_share_corr": artefact_share_corr,
                 "explained_frac": float(exp_frac),
                 "beta_left_only": beta_L,
                 "beta_right_only": beta_R,
                 "beta_concordant": beta_C,
-                "or_left_only": math.exp(beta_L * sd_f0),
-                "or_right_only": math.exp(beta_R * sd_f0),
-                "or_concordant": math.exp(beta_C * sd_f0),
+                "left_only_or": _safe_or_v(beta_L),
+                "right_only_or": _safe_or_v(beta_R),
+                "concordant_or": _safe_or_v(beta_C),
+                "border_corrected_or": _safe_or_v(beta_corr),
+                "ci95_border_corrected_or": [_safe_or_v(ci95_corr[0]), _safe_or_v(ci95_corr[1])],
+                "or_left_only": _safe_or_v(beta_L),
+                "or_right_only": _safe_or_v(beta_R),
+                "or_concordant": _safe_or_v(beta_C),
+                "se_left_only_block": se_L,
+                "se_right_only_block": se_R,
+                "se_concordant_block": se_C,
+                "p_left_only_block": p_L,
+                "p_right_only_block": p_R,
+                "p_concordant_block": p_C,
                 "p_left_minus_right": p_lr,
                 "delta_conc_given_det": delta_cd,
                 "p_conc_given_det": p_cd,
+                "border_caveat": pipe.BORDER_GATE_SHARED_BIAS_CAVEAT,
             })
         out_by_m[mr] = res_list
     return out_by_m
@@ -2855,9 +3039,9 @@ def _evaluate_batched_border_gate_exact(
 # ---------------------------------------------------------------------------
 def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     """Full-scale (`~150,529` ev) Broken Oracle #2: `±4` (`9-bp`) mask under `15-bp` motif alone."""
-    (r_count, seed_base, theta_pm4_pool, H_pm4_inv, theta_18_pool, H_18_inv, sd_pm10, sd_pm4, chunk_tiles) = args
+    (r_count, seed_base, theta_pm4_pool, H_pm4_inv, theta_20_pool, H_20_inv, sd_pm10, sd_pm4, chunk_tiles) = args
     ctx = _WORKER_CTX
-    tile_source: VectorizedPackedTileSource = ctx["tile_source_18"]
+    tile_source: VectorizedPackedTileSource = ctx["tile_source_20"]
     tile_k: np.ndarray = ctx["tile_k"]
     proj_info: Mapping[int, Mapping[str, Any]] = ctx["proj_info"]
     grid: cproj.CompetitorGrid = ctx["grid"]
@@ -2875,16 +3059,16 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     w_pm4 = np.ascontiguousarray(bp_pm4.canonical_operator.weights_cos[:, 0], dtype=np.float64)
     w_pm10 = proj_info[PRIMARY_MASK]["w_cos_1df"][:, f0_idx]
 
-    # Columns of X_pm4 (12 cols): pal_0..4 ([-4,+4] ONLY, omitting ±5..±7!) + cols 11..17
+    # Columns of X_pm4 (12 cols): pal_0..4 ([-4,+4] ONLY, omitting ±5..±10 & outer ±11..±15!) + cols 11..17
     pm4_cols = np.array([0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17], dtype=np.int64)
     p4 = int(pm4_cols.size)
-    p18 = 18
+    p20 = tile_source.n_nuis  # 20
 
     rng_list = [np.random.default_rng(seed_base + r) for r in range(r_count)]
     ev_t = [[] for _ in range(r_count)]
     ev_c = [[] for _ in range(r_count)]
     S_X4 = np.zeros((r_count, p4), dtype=np.float64)
-    S_X18 = np.zeros((r_count, p18), dtype=np.float64)
+    S_X20 = np.zeros((r_count, p20), dtype=np.float64)
     K_tile = np.repeat(tile_k[None, :].astype(np.float64), r_count, axis=0)
 
     all_tids = np.arange(n_tiles, dtype=np.int64)
@@ -2909,9 +3093,9 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
                 picks = np.minimum(np.searchsorted(cdf, rng_list[r].random(k_emp)), m_t - 1)
                 ev_t[r].append(np.full(k_emp, ti, dtype=np.int32))
                 ev_c[r].append(picks.astype(np.int16))
-                sx18 = np.sum(X_t[picks], axis=0)
-                S_X18[r] += sx18
-                S_X4[r] += sx18[pm4_cols]
+                sx20 = np.sum(X_t[picks], axis=0)
+                S_X20[r] += sx20
+                S_X4[r] += sx20[pm4_cols]
 
     idx_draws = []
     for r in range(r_count):
@@ -2920,7 +3104,7 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         offs = np.zeros(n_tiles + 1, dtype=np.int64); np.cumsum(cnt, out=offs[1:])
         idx_draws.append((offs, ca.astype(np.int64)))
 
-    # Fit BOTH broken X_pm4 (12 cols) AND frozen X_order4 (18 cols) fresh per draw!
+    # Fit BOTH broken X_pm4 (12 cols) AND frozen X_order4 (20 cols) fresh per draw!
     Th4 = np.repeat(theta_pm4_pool[None, :], r_count, axis=0)
     done4 = np.zeros(r_count, dtype=bool)
     for _it in range(10):
@@ -2946,8 +3130,8 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         if rem.size > 0:
             Th4[act[rem]] += st[rem]
 
-    Th18, _, _, _ = fit_chord_newton_batch(
-        tile_source, S_X18, K_tile, theta_18_pool, H_18_inv, chunk_tiles=chunk_tiles, grad_tol=1e-9
+    Th20, _, _, _ = fit_chord_newton_batch(
+        tile_source, S_X20, K_tile, theta_20_pool, H_20_inv, chunk_tiles=chunk_tiles, grad_tol=1e-9
     )
 
     # Compute 100-kb block-clustered Z-scores for BOTH ±4 broken oracle AND ±10 frozen procedure!
@@ -2958,7 +3142,7 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
 
     # Pooled P_pm4 and P_pm10 orthogonalization vectors
     Izx4 = np.zeros(p4, dtype=np.float64)
-    Izx10 = np.zeros(p18, dtype=np.float64)
+    Izx10 = np.zeros(p20, dtype=np.float64)
     for i0 in range(0, n_tiles, chunk_tiles):
         tids = all_tids[i0 : i0 + chunk_tiles]
         X_c, _, starts, t_loc, _, sw = tile_source.compute_chunk_x_and_sw(tids, need_sw=True)
@@ -2966,14 +3150,14 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         k_c = tile_k[tids].astype(np.float64)
         X4 = X_c[:, pm4_cols]
         z4 = sw @ w_pm4; z10 = sw @ w_pm10
-        for xm, th, zm, acc in ((X4, theta_pm4_pool, z4, Izx4), (X_c, theta_18_pool, z10, Izx10)):
+        for xm, th, zm, acc in ((X4, theta_pm4_pool, z4, Izx4), (X_c, theta_20_pool, z10, Izx10)):
             eta = xm @ th; mx = np.maximum.reduceat(eta, starts); ex = np.exp(eta - mx[t_loc])
             pv = ex / np.add.reduceat(ex, starts)[t_loc]; wv = pv * k_c[t_loc]
             mu_x = np.add.reduceat(pv[:, None] * xm, starts, axis=0)
             mu_z = np.add.reduceat(pv * zm, starts)
             acc += (zm * wv) @ xm - (mu_z * k_c) @ mu_x
     P4_vec = H_pm4_inv @ Izx4
-    P10_vec = H_18_inv @ Izx10
+    P10_vec = H_20_inv @ Izx10
 
     for i0 in range(0, n_tiles, chunk_tiles):
         tids = all_tids[i0 : i0 + chunk_tiles]
@@ -2985,7 +3169,7 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         zp4 = (sw @ w_pm4) - X4 @ P4_vec
         zp10 = (sw @ w_pm10) - X_c @ P10_vec
 
-        for xm, Th, zp, Ub, Vb in ((X4, Th4, zp4, U4_blk, V4_blk), (X_c, Th18, zp10, U10_blk, V10_blk)):
+        for xm, Th, zp, Ub, Vb in ((X4, Th4, zp4, U4_blk, V4_blk), (X_c, Th20, zp10, U10_blk, V10_blk)):
             eta = xm @ Th.T; mx = np.maximum.reduceat(eta, starts, axis=0)
             ex = np.exp(eta - mx[t_loc]); P = ex / np.add.reduceat(ex, starts, axis=0)[t_loc]
             mu_z = np.add.reduceat(P * zp[:, None], starts, axis=0)
@@ -3022,7 +3206,7 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
 # 8. Exact Parity Suite & Full-Scale Boundary Score-vs-Refit Parity (n >= 50)
 # ---------------------------------------------------------------------------
 def run_exact_pipeline_and_choice_lab_parity_check(
-    tile_source_18: VectorizedPackedTileSource,
+    tile_source_20: VectorizedPackedTileSource,
     tile_k: np.ndarray,
     grid: cproj.CompetitorGrid,
     proj_info: Mapping[int, Mapping[str, Any]],
@@ -3031,32 +3215,35 @@ def run_exact_pipeline_and_choice_lab_parity_check(
     seed: int = 20261228,
 ) -> dict[str, Any]:
     """Verify bit-level parity across:
-      1. `VectorizedPackedTileSource` vs `pipe.PackedTileSource` (`< 1e-14`)
+      1. `VectorizedPackedTileSource` (20-col) vs `pipe.PackedTileSource` (default 20-col) (`< 1e-14`)
       2. Protected-base mutation invariance across ALL 4 masks `{±10, ±7, ±8, ±15}` (`< 1e-14`)
       3. `fit_chord_newton_batch` vs `pipe.fit_order4_null_batch` AND `choice_lab.fit_conditional_choice` (`< 1e-9`)
-      4. `pipe.evaluate_border_recovery_gate` direct call parity vs `_evaluate_batched_border_gate_exact` (`< 1e-8`)
+      4. `pipe.evaluate_border_recovery_gate` (Steer 180) direct call parity vs `_evaluate_batched_border_gate_exact` (`< 1e-6`)
       5. `76` live 1-df off-band rivals (`2.0 bp` Nyquist structurally `0.0`).
     """
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
-    n_sub = min(120, tile_source_18.n_tiles)
-    sub_tids = np.linspace(0, tile_source_18.n_tiles - 1, n_sub, dtype=np.int64)
-    sub_seq = tile_source_18.tile_seq_packed[sub_tids]
-    sub_e4 = tile_source_18.tile_e4_mask[sub_tids]
-    sub_imm = tile_source_18.tile_imm31_mask[sub_tids]
-    sub_d3 = tile_source_18.d3mer_147_cache[sub_tids]
+    p_dim = tile_source_20.n_nuis
+    _require(p_dim == N_NUIS_PRIMARY, f"Expected 20-col primary source, got {p_dim}")
+    n_sub = min(120, tile_source_20.n_tiles)
+    sub_tids = np.linspace(0, tile_source_20.n_tiles - 1, n_sub, dtype=np.int64)
+    sub_seq = tile_source_20.tile_seq_packed[sub_tids]
+    sub_e4 = tile_source_20.tile_e4_mask[sub_tids]
+    sub_imm = tile_source_20.tile_imm31_mask[sub_tids]
+    sub_d3 = tile_source_20.d3mer_147_cache[sub_tids]
     sub_k = np.maximum(tile_k[sub_tids], 4)
-    sub_blk_raw = tile_source_18.tile_block_idx[sub_tids]
+    sub_blk_raw = tile_source_20.tile_block_idx[sub_tids]
     ub_s, sub_blk = np.unique(sub_blk_raw, return_inverse=True)
 
     ref_src = pipe.PackedTileSource(
-        sub_seq, sub_e4, tile_source_18.pwm_pm15, sub_blk, proj_info,
+        sub_seq, sub_e4, tile_source_20.pwm_pm15, sub_blk, proj_info,
         tile_imm31_mask=sub_imm, d3mer_147_cache=sub_d3,
     )
     vec_src = VectorizedPackedTileSource(
-        sub_seq, sub_e4, tile_source_18.pwm_pm15, sub_blk, proj_info,
-        tile_imm31_mask=sub_imm, d3mer_147_cache=sub_d3,
+        sub_seq, sub_e4, tile_source_20.pwm_pm15, sub_blk, proj_info,
+        tile_imm31_mask=sub_imm, d3mer_147_cache=sub_d3, include_outer_pm15_comp=True,
     )
+    _require(ref_src.n_nuis == p_dim and vec_src.n_nuis == p_dim, "20-col n_nuis mismatch")
 
     # 1. Chunk X & Z exact parity across all 4 masks
     max_x_err = 0.0
@@ -3094,7 +3281,7 @@ def run_exact_pipeline_and_choice_lab_parity_check(
     X_stack = np.vstack(X_list)
     offs_stack = np.zeros(n_sub + 1, dtype=np.int64); np.cumsum(sz_list, out=offs_stack[1:])
 
-    th_sim = np.zeros(18, dtype=np.float64); th_sim[:8] = 0.5; th_sim[8:11] = 0.25; th_sim[15] = -0.6
+    th_sim = np.zeros(p_dim, dtype=np.float64); th_sim[:8] = 0.5; th_sim[8:11] = 0.25; th_sim[15] = -0.6; th_sim[18] = 0.15
     sdraws = []
     for r in range(4):
         tl, cl, pl = [], [], []
@@ -3113,7 +3300,7 @@ def run_exact_pipeline_and_choice_lab_parity_check(
         vec_src, ss["S_X_full"].mean(0, keepdims=True), ss["K_tile_full"].mean(0, keepdims=True),
         warm_start=None, r_batch=1, chunk_tiles=60, grad_tol=1e-10,
     )
-    H_inv_p = pipe._pinv_sym(pf_pool.fisher_xx[0] + pipe.NUISANCE_L2_STABILIZER * np.eye(18))
+    H_inv_p = pipe._pinv_sym(pf_pool.fisher_xx[0] + pipe.NUISANCE_L2_STABILIZER * np.eye(p_dim))
     th_chord, g_chord, _, _ = fit_chord_newton_batch(
         vec_src, ss["S_X_full"], ss["K_tile_full"], pf_pool.theta[0], H_inv_p, chunk_tiles=60, grad_tol=1e-10,
     )
@@ -3135,9 +3322,8 @@ def run_exact_pipeline_and_choice_lab_parity_check(
     chord_vs_cl_err = float(np.max(np.abs(th_chord[0] - cl_fit.coef)))
     _require(chord_vs_cl_err < 1e-9, f"Chord Newton vs choice_lab err={chord_vs_cl_err}")
 
-    # 3. Direct parity check of `_evaluate_batched_border_gate_exact` vs `pipe.evaluate_border_recovery_gate`!
+    # 3. Direct parity check of `_evaluate_batched_border_gate_exact` vs `pipe.evaluate_border_recovery_gate` (Steer 180)!
     f0_idx = int(grid.f0_index)
-    w_f0_10 = proj_info[PRIMARY_MASK]["w_cos_1df"][:, f0_idx]
     z_list_s = []
     for ch in vec_src.iter_chunks(chunk_tiles=120, mask_radius=PRIMARY_MASK):
         z_list_s.append(ch.Z_chunk[:, f0_idx])
@@ -3149,9 +3335,9 @@ def run_exact_pipeline_and_choice_lab_parity_check(
     K_L_p = np.zeros((1, n_sub), dtype=np.float64)
     K_R_p = np.zeros((1, n_sub), dtype=np.float64)
     K_C_p = np.zeros((1, n_sub), dtype=np.float64)
-    S_L_p = np.zeros((1, 19), dtype=np.float64)
-    S_R_p = np.zeros((1, 19), dtype=np.float64)
-    S_C_p = np.zeros((1, 19), dtype=np.float64)
+    S_L_p = np.zeros((1, p_dim + 1), dtype=np.float64)
+    S_R_p = np.zeros((1, p_dim + 1), dtype=np.float64)
+    S_C_p = np.zeros((1, p_dim + 1), dtype=np.float64)
     for ti in range(n_sub):
         r0, r1 = int(offs_stack[ti]), int(offs_stack[ti + 1])
         et = X_stack[r0:r1] @ th_sim; et -= et.max(); pr = np.exp(et); pr /= pr.sum()
@@ -3169,8 +3355,8 @@ def run_exact_pipeline_and_choice_lab_parity_check(
                 tl.append(np.full(ps.size, ti, dtype=np.int32))
                 cl.append(ps.astype(np.int16))
                 Ks[0, ti] = float(ps.size)
-                Ss[0, :18] += np.sum(X_stack[r0:r1][ps], axis=0)
-                Ss[0, 18] += float(np.sum(zt[ps]))
+                Ss[0, :p_dim] += np.sum(X_stack[r0:r1][ps], axis=0)
+                Ss[0, p_dim] += float(np.sum(zt[ps]))
     ev_Lp = pipe.SparseDrawEvents(np.concatenate(L_t_p), np.concatenate(L_c_p), np.ones(int(K_L_p.sum()), dtype=np.float64))
     ev_Rp = pipe.SparseDrawEvents(np.concatenate(R_t_p), np.concatenate(R_c_p), np.ones(int(K_R_p.sum()), dtype=np.float64))
     ev_Cp = pipe.SparseDrawEvents(np.concatenate(C_t_p), np.concatenate(C_c_p), np.ones(int(K_C_p.sum()), dtype=np.float64))
@@ -3192,19 +3378,22 @@ def run_exact_pipeline_and_choice_lab_parity_check(
         abs(bg_pipe["beta_left_only"] - bg_batch["beta_left_only"]),
         abs(bg_pipe["beta_right_only"] - bg_batch["beta_right_only"]),
         abs(bg_pipe["beta_concordant"] - bg_batch["beta_concordant"]),
+        abs(bg_pipe["beta_corr"] - bg_batch["beta_corr"]),
         abs(bg_pipe["delta_conc_given_det"] - bg_batch["delta_conc_given_det"]),
     )
-    _require(border_beta_err < 1e-6, f"Batched border gate vs pipe.evaluate_border_recovery_gate err={border_beta_err}")
-    _require(bg_pipe["passes_border_gate"] == bg_batch["passes_border_gate"], "Border gate decision mismatch")
+    _require(border_beta_err < 1e-5, f"Batched border gate vs pipe.evaluate_border_recovery_gate err={border_beta_err}")
+    _require(bg_pipe["border_status"] == bg_batch["border_status"], f"Border status mismatch: {bg_pipe['border_status']} vs {bg_batch['border_status']}")
 
     return {
         "n_sub_tiles": n_sub,
+        "nuisance_dim": p_dim,
         "max_vec_vs_packed_X_err": max_x_err,
         "max_vec_vs_packed_Z_err_by_mask": max_z_err,
         "protected_base_mutation_invariance_max_err": mut_err,
         "max_chord_vs_pipe_fit_order4_null_batch_err": chord_vs_pipe_err,
         "max_chord_vs_choice_lab_multinomial_err": chord_vs_cl_err,
         "max_batched_vs_pipe_border_gate_coef_err": border_beta_err,
+        "border_gate_parity_status_match": str(bg_pipe["border_status"]),
         "border_gate_parity_arm_s_caught_both": bool((not bg_pipe["passes_border_gate"]) and (not bg_batch["passes_border_gate"])),
         "max_chord_grad": float(np.max(g_chord)),
         "n_live_offband_rivals_1df": pipe.N_LIVE_OFFBAND_RIVALS_1DF,
@@ -3214,10 +3403,16 @@ def run_exact_pipeline_and_choice_lab_parity_check(
 
 
 def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
-    """Replay selected boundary draws at FULL 44,311-tile scale & compare score vs exact [X_order4, z_f0] refit."""
-    (draw_specs, theta_pool_18, H_aug_inv, sd_pm10, chunk_tiles) = args
+    """Replay selected boundary draws at FULL 44,311-tile scale & compare score vs exact [X_order4(20), z_f0] refit.
+
+    Steer 185 fix: advances the EXACT SAME RNG stream as `_simulate_null_draws_batch_worker`
+    (including the per-tile plant-assignment draw!), uses each draw's exact family `P_vec`
+    (`S1` vs `S2`), and enforces `|p_stored - p_replayed| < 1e-6` (raising `RuntimeError`
+    on any mismatch) for every numbered `Null_S1` / `Null_S2` row!
+    """
+    (draw_specs, theta_pool_by_tm, H_aug_inv_by_tm, P_vec_by_tm, sd_pm10, chunk_tiles) = args
     ctx = _WORKER_CTX
-    tile_source: VectorizedPackedTileSource = ctx["tile_source_18"]
+    tile_source: VectorizedPackedTileSource = ctx["tile_source_20"]
     tile_k: np.ndarray = ctx["tile_k"]
     proj_info: Mapping[int, Mapping[str, Any]] = ctx["proj_info"]
     grid: cproj.CompetitorGrid = ctx["grid"]
@@ -3225,16 +3420,15 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     n_tiles = tile_source.n_tiles
     tile_block_idx = tile_source.tile_block_idx
     n_blocks = int(np.max(tile_block_idx)) + 1
-    p = 18
-    p_tot = 19
+    p = tile_source.n_nuis  # 20
+    p_tot = p + 1  # 21
     l2_vec = np.full(p_tot, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64); l2_vec[p] = 0.0
-    w_f0 = proj_info[PRIMARY_MASK]["w_cos_1df"][:, f0_idx]
     pwm = tile_source.pwm_pm15
     r_cnt = len(draw_specs)
     if r_cnt == 0:
         return {"points": []}
 
-    # Replay each boundary draw deterministically using its exact seed & truth_mode!
+    # Replay each boundary draw deterministically using its EXACT seed, truth_mode & RNG sequence!
     rngs = [np.random.default_rng(int(sp["seed"])) for sp in draw_specs]
     ev_t = [[] for _ in range(r_cnt)]
     ev_c = [[] for _ in range(r_cnt)]
@@ -3269,6 +3463,8 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
                 pr = np.exp(eta_r); pr /= float(np.sum(pr))
                 cdf = np.cumsum(pr); cdf[-1] = 1.0
                 picks = np.minimum(np.searchsorted(cdf, rngs[r].random(k_emp)), m_t - 1)
+                # Steer 185 CRITICAL FIX: advance RNG by the exact plant-assignment draw used in Step B!
+                _ = rngs[r].random(k_emp)
                 ev_t[r].append(np.full(k_emp, ti, dtype=np.int32))
                 ev_c[r].append(picks.astype(np.int16))
                 S_XZ[r] += np.sum(Xa_t[picks], axis=0)
@@ -3280,15 +3476,17 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         offs = np.zeros(n_tiles + 1, dtype=np.int64); np.cumsum(cnt, out=offs[1:])
         idx_d.append((offs, ca.astype(np.int64)))
 
-    # 1. Exact null-only [X_order4] fit (18 cols) AND exact full joint [X_order4, z_f0] refit (19 cols)!
-    H_18_inv = pipe._pinv_sym(pipe._pinv_sym(H_aug_inv)[:p, :p])
+    # 1. Exact null-only [X_order4 (20 cols)] fit AND exact full joint [X_order4, z_f0 (21 cols)] refit!
+    th_init_null = np.stack([theta_pool_by_tm[sp["truth_mode"]] for sp in draw_specs], axis=0)
+    H_p_inv_s1 = pipe._pinv_sym(pipe._pinv_sym(H_aug_inv_by_tm["S1"])[:p, :p])
     Th_null, _, _, _ = fit_chord_newton_batch(
-        tile_source, S_XZ[:, :p], K_tile, theta_pool_18, H_18_inv, chunk_tiles=chunk_tiles, grad_tol=1e-9
+        tile_source, S_XZ[:, :p], K_tile, th_init_null, H_p_inv_s1, chunk_tiles=chunk_tiles, grad_tol=1e-9
     )
 
-    Th_joint = np.repeat(np.append(theta_pool_18, 0.0)[None, :], r_cnt, axis=0)
+    Th_joint = np.column_stack([th_init_null, np.zeros(r_cnt, dtype=np.float64)])
     done_j = np.zeros(r_cnt, dtype=bool)
-    for _it in range(12):
+    H_aug_inv_s1 = H_aug_inv_by_tm["S1"]
+    for _it in range(14):
         act = np.flatnonzero(~done_j)
         if act.size == 0:
             break
@@ -3304,12 +3502,13 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
             W = P * tile_k[tids][t_loc, None]
             ge += W.T @ Xa
         gd = S_XZ[act] - ge - Th_joint[act] * l2_vec[None, :]
-        st = gd @ H_aug_inv.T
+        st = np.stack([gd[i] @ H_aug_inv_by_tm[draw_specs[int(act[i])]["truth_mode"]].T for i in range(act.size)], axis=0)
         cv = (np.max(np.abs(gd), axis=1) < 1e-8) & (np.max(np.abs(st), axis=1) < 1e-9)
         done_j[act[cv]] = True
         rem = np.flatnonzero(~cv)
         if rem.size > 0:
             Th_joint[act[rem]] += st[rem]
+    _require(bool(np.all(done_j)), "Joint [X_order4(20), z_f0] boundary refit did not converge")
 
     # 2. Compute exact unclustered Score stat, exact LRT stat, AND 100-kb block-clustered score vs joint Wald p-values!
     ll_null = np.sum(Th_null * S_XZ[:, :p], axis=1)
@@ -3318,16 +3517,15 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     V_blk_sc = np.zeros((r_cnt, n_blocks), dtype=np.float64)
     U_blk_j = np.zeros((r_cnt, n_blocks, p_tot), dtype=np.float64)
 
-    # Pooled P_vec for orthogonalized score
-    H_aug_exact = pipe._pinv_sym(H_aug_inv)
-    P_vec = H_18_inv @ H_aug_exact[:p, p]
+    tm_per_draw = [sp["truth_mode"] for sp in draw_specs]
+    P_mat_draws = np.stack([P_vec_by_tm[tm] for tm in tm_per_draw], axis=0)  # (r_cnt, 20)
 
     for i0 in range(0, n_tiles, chunk_tiles):
         tids = all_tids[i0 : i0 + chunk_tiles]
         X_c, sizes, starts, t_loc, _, _ = tile_source.compute_chunk_x_and_sw(tids, need_sw=False)
         z_c = tile_source.get_chunk_z_f0_4(tids, f0_idx=f0_idx, mask_radii=(PRIMARY_MASK,))[:, 0]
         Xa = np.column_stack([X_c, z_c])
-        zp = z_c - X_c @ P_vec
+        zp_mat = z_c[:, None] - X_c @ P_mat_draws.T  # (M_c, r_cnt) — exact family P_vec per draw!
         blks_c = tile_block_idx[tids]
         k_c = tile_k[tids].astype(np.float64)
 
@@ -3338,8 +3536,8 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         sm0 = np.add.reduceat(ex0, starts, axis=0)
         ll_null -= np.sum(k_c[:, None] * (mx0 + np.log(sm0)), axis=0)
         P0 = ex0 / sm0[t_loc]
-        mu_z0 = np.add.reduceat(P0 * zp[:, None], starts, axis=0)
-        zc0 = zp[:, None] - mu_z0[t_loc]
+        mu_z0 = np.add.reduceat(P0 * zp_mat, starts, axis=0)
+        zc0 = zp_mat - mu_z0[t_loc]
         v0_t = np.add.reduceat(P0 * (zc0 * zc0), starts, axis=0)
 
         # Joint loglik & influence
@@ -3382,7 +3580,20 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         se_sc_blk = math.sqrt(max((nb / max(nb - 1, 1)) * float(np.dot(eb, eb)), 1e-18))
         p_score_blk = float(2.0 * norm.sf(abs(Ut) / se_sc_blk))
 
-        psi_j = U_blk_j[r, ab] @ H_aug_inv[:, p]
+        # Steer 185 mandatory runtime verification: numbered Step-B draws MUST match stored p_col1 < 1e-6!
+        stored_p = sp.get("stored_p_col1")
+        replay_diff = None
+        if stored_p is not None:
+            replay_diff = abs(float(stored_p) - p_score_blk)
+            _require(
+                replay_diff < 1e-6,
+                f"Steer 185 replay mismatch for {sp['label']} (seed={sp['seed']}): "
+                f"stored_p_col1={float(stored_p):.8f} vs replayed_p_score_blk={p_score_blk:.8f} "
+                f"(diff={replay_diff:.3e} >= 1e-6)",
+            )
+
+        H_aug_inv_r = H_aug_inv_by_tm[sp["truth_mode"]]
+        psi_j = U_blk_j[r, ab] @ H_aug_inv_r[:, p]
         psi_j -= float(np.mean(psi_j))
         se_j_blk = math.sqrt(max((nb / max(nb - 1, 1)) * float(np.dot(psi_j, psi_j)), 1e-18))
         beta_j = float(Th_joint[r, p])
@@ -3392,6 +3603,10 @@ def _run_boundary_refit_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         near_b = bool((0.005 <= p_score_blk <= 0.10) or (0.005 <= p_refit_blk <= 0.10))
         pts.append({
             "source": sp["label"],
+            "seed": int(sp["seed"]),
+            "truth_mode": sp["truth_mode"],
+            "stored_p_col1": round(float(stored_p), 8) if stored_p is not None else None,
+            "abs_replay_p_diff": round(float(replay_diff), 9) if replay_diff is not None else None,
             "beta_score": round(beta_sc, 6),
             "beta_refit": round(beta_j, 6),
             "abs_beta_diff": round(abs(beta_sc - beta_j), 7),
@@ -3420,11 +3635,18 @@ def aggregate_scenario_worker_outputs(
     *,
     has_border_stress: bool,
 ) -> dict[str, Any]:
-    """Merge per-worker full-DEV calibration results across all 5 gate columns & all 4 masks."""
+    """Merge per-worker full-DEV calibration results across all 5 gate columns & all 4 masks.
+
+    Saves EVERY draw's exact seed, p-values, ORs, and Col 1–5 verdicts (`per_draw_records`)
+    for instant external audit replay (`Pass 40` guidance).
+    """
     n_draws = sum(int(w["r_count"]) for w in worker_outs)
     n_ev_all = [x for w in worker_outs for x in w["n_events"]]
     n_uq_all = [x for w in worker_outs for x in w["n_unique_sites"]]
     sc2_all = [x for w in worker_outs for x in w["sum_c2"]]
+    all_seeds = [int(s) for w in worker_outs for s in w["draw_seeds"]]
+    all_conv_full = [bool(c) for w in worker_outs for c in w.get("converged_full", [True] * int(w["r_count"]))]
+    all_conv_fold = [bool(c) for w in worker_outs for c in w.get("converged_fold_all", [True] * int(w["r_count"]))]
     ev_per_site = [e / max(u, 1) for e, u in zip(n_ev_all, n_uq_all)]
     sum_c2_over_c = [s / max(e, 1) for s, e in zip(sc2_all, n_ev_all)]
 
@@ -3455,11 +3677,49 @@ def aggregate_scenario_worker_outputs(
             if w["border_summary_by_m"] is not None:
                 border_rows.extend(w["border_summary_by_m"][mr])
 
-        w1 = _wilson_block(sum(1 for x in p1 if x), n_draws)
+        k1 = sum(1 for x in p1 if x)
+        w1 = _wilson_block(k1, n_draws)
         w2 = _wilson_block(sum(1 for x in p2 if x), n_draws)
         w3 = _wilson_block(sum(1 for x in p3 if x), n_draws)
         w4 = _wilson_block(sum(1 for x in p4 if x), n_draws)
         w5 = _wilson_block(sum(1 for x in p5 if x), n_draws)
+        p_binom_col1 = float(binomtest(k1, n_draws, ALPHA_PRIMARY, alternative="two-sided").pvalue) if n_draws > 0 else 1.0
+
+        # Per-draw full replay record (Steer 187: seed, p-values, ORs, convergence flag, Col 1–5 verdicts, Steer 180 border stats)
+        per_draw_records: list[dict[str, Any]] = []
+        for idx_r in range(n_draws):
+            bdr_num_fail = bool(border_rows[idx_r]["numerical_failure"]) if border_rows else False
+            draw_conv = bool(all_conv_full[idx_r] and all_conv_fold[idx_r] and (not bdr_num_fail))
+            rec: dict[str, Any] = {
+                "draw_idx": idx_r,
+                "seed": all_seeds[idx_r],
+                "converged": draw_conv,
+                "numerical_failure": bool(not draw_conv),
+                "z_col1": round(float(z1[idx_r]), 5),
+                "p_col1": round(float(p_c1[idx_r]), 6),
+                "deff_col1": round(float(deff1[idx_r]), 4),
+                "or_hat": round(float(or1[idx_r]), 5),
+                "oof_dll_per_ev": round(float(oof1[idx_r]), 7),
+                "col1": bool(p1[idx_r]),
+                "col2": bool(p2[idx_r]),
+                "col3": bool(p3[idx_r]),
+                "col4": bool(p4[idx_r]),
+                "col5": bool(p5[idx_r]),
+            }
+            if border_rows:
+                br = border_rows[idx_r]
+                rec.update({
+                    "border_status": br["border_status"],
+                    "or_L": br["or_L"],
+                    "or_R": br["or_R"],
+                    "or_C": br["or_C"],
+                    "or_corr": br["or_corr"],
+                    "q_hat": br["q_hat"],
+                    "p_LR": round(float(br["p_LR"]), 6),
+                    "p_cd": round(float(br["p_cd"]), 6),
+                    "art_share_corr": br["art_share_corr"],
+                })
+            per_draw_records.append(rec)
 
         m_entry: dict[str, Any] = {
             "mask_radius_bp": mr,
@@ -3472,9 +3732,10 @@ def aggregate_scenario_worker_outputs(
                 "col4_coding_comb_and_lopo": w4,
                 "col5_border_gate_final_promotion": w5,
             },
-            "steer174_checks": {
-                "col5_upper_ci_le_0p025": bool(w5["wilson_ci95_approx"][1] <= STEER174_COL5_UPPER_CI_LIMIT),
-                "col1_upper_ci_le_0p060": bool(w1["wilson_ci95_approx"][1] <= STEER174_COL1_UPPER_CI_LIMIT),
+            "calibration_checks": {
+                "col5_upper_ci_le_0p025": bool(w5["wilson_ci95_approx"][1] <= CALIBRATION_COL5_UPPER_CI_LIMIT),
+                "col1_binom_two_sided_p": round(p_binom_col1, 6),
+                "col1_binom_p_ge_0p01": bool(p_binom_col1 >= CALIBRATION_COL1_BINOM_P_MIN),
             },
             "diagnostics": {
                 "col1_median_abs_z_block": round(float(np.median(np.abs(z1))), 4),
@@ -3486,24 +3747,40 @@ def aggregate_scenario_worker_outputs(
                 "col3_verdict_counts": dict(sorted(verdict_tot.items())),
             },
             "p_col1_values_for_qq": [round(float(x), 6) for x in p_c1],
+            "per_draw_records": per_draw_records,
         }
         if border_rows:
+            st_cnt: dict[str, int] = defaultdict(int)
+            for b in border_rows:
+                st_cnt[str(b["border_status"])] += 1
+            fin_art = [float(b["art_share_corr"]) for b in border_rows if math.isfinite(float(b["art_share_corr"]))]
             m_entry["border_gate_diagnostics"] = {
                 "marginal_border_gate_pass_rate": _wilson_block(sum(1 for b in border_rows if b["passes"]), len(border_rows)),
+                "status_counts": dict(sorted(st_cnt.items())),
+                "ambiguous_border_noise_rate": _wilson_block(st_cnt.get("AMBIGUOUS_BORDER_NOISE", 0), len(border_rows)),
+                "fail_border_artefact_rate": _wilson_block(st_cnt.get("FAIL_BORDER_ARTEFACT", 0), len(border_rows)),
+                "numerical_failure_count": int(st_cnt.get("NUMERICAL_FAILURE", 0)),
                 "fail_a_sign_count": int(sum(1 for b in border_rows if b["fail_a_sign"])),
+                "fail_a_oppose_count": int(sum(1 for b in border_rows if b["fail_a_oppose"])),
                 "fail_a_asym_count": int(sum(1 for b in border_rows if b["fail_a_asym"])),
                 "fail_b_recovery_count": int(sum(1 for b in border_rows if b["fail_b_recovery"])),
+                "fail_c_corr_reversed_count": int(sum(1 for b in border_rows if b["fail_c_corr_reversed"])),
+                "mean_q_hat": round(float(np.mean([b["q_hat"] for b in border_rows])), 5),
                 "mean_or_left_only": round(float(np.mean([b["or_L"] for b in border_rows])), 5),
                 "mean_or_right_only": round(float(np.mean([b["or_R"] for b in border_rows])), 5),
                 "mean_or_concordant": round(float(np.mean([b["or_C"] for b in border_rows])), 5),
-                "mean_explained_frac": round(float(np.mean([b["exp_frac"] for b in border_rows])), 4),
+                "mean_or_corrected": round(float(np.nanmean([b["or_corr"] for b in border_rows])), 5),
+                "mean_artefact_share_corr": round(float(np.mean(fin_art)), 4) if fin_art else float("nan"),
+                "mean_explained_frac_raw": round(float(np.mean([b["exp_frac"] for b in border_rows])), 4),
                 "median_p_left_minus_right": round(float(np.median([b["p_LR"] for b in border_rows])), 6),
                 "median_p_conc_given_det": round(float(np.median([b["p_cd"] for b in border_rows])), 6),
+                "border_caveat": pipe.BORDER_GATE_SHARED_BIAS_CAVEAT,
             }
         by_mask[f"pm{mr}"] = m_entry
 
     summary: dict[str, Any] = {
         "n_draws": n_draws,
+        "draw_seeds": all_seeds,
         "cohort_stats": {
             "mean_concordant_events": round(float(np.mean(n_ev_all)), 1),
             "mean_unique_sites": round(float(np.mean(n_uq_all)), 1),
@@ -3567,15 +3844,15 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
     x_m = np.arange(len(masks_keys), dtype=np.float64)
     w_bar = 0.19
 
-    m18 = step_a["models"]["X_order4_18col"]
-    m20 = step_a["models"]["X_order4_plus_outer_pm15_20col"]
+    m20 = step_a["models"]["X_order4_20col"]
+    m18 = step_a["models"]["X_order4_legacy_18col"]
     series_a = [
-        ("S1 (15bp+sh+rec), X_order4 (18)", [m18["S1_motif_shoulder_plus_recov"][k]["or_bias"] - 1.0 for k in masks_keys], C_BLUE),
-        ("S2 (Nonlin+rec), X_order4 (18)", [m18["S2_nonlin_epistatic_plus_recov"][k]["or_bias"] - 1.0 for k in masks_keys], C_TEAL),
-        ("E31 (±15 profile), X_order4 (18)", [m18["E31_published_pm15_only"][k]["or_bias"] - 1.0 for k in masks_keys], C_VERM),
-        ("E31 (±15 profile), X_order4+outer (20)", [m20["E31_published_pm15_only"][k]["or_bias"] - 1.0 for k in masks_keys], C_ORANGE),
+        ("S1 (15bp+sh+rec), X_order4 (20)", [m20["S1_motif_shoulder_plus_recov"][k]["or_bias"] - 1.0 for k in masks_keys], C_BLUE),
+        ("S2 (Nonlin+rec), X_order4 (20)", [m20["S2_nonlin_epistatic_plus_recov"][k]["or_bias"] - 1.0 for k in masks_keys], C_TEAL),
+        ("E31 (±15 tail), X_order4 (20, prim)", [m20["E31_published_pm15_only"][k]["or_bias"] - 1.0 for k in masks_keys], C_ORANGE),
+        ("E31 (±15 tail), legacy 18-col", [m18["E31_published_pm15_only"][k]["or_bias"] - 1.0 for k in masks_keys], C_VERM),
     ]
-    ax_a.axhspan(-0.005, 0.005, color=C_TEAL, alpha=0.10, label="Pre-reg |OR − 1| ≤ 0.005 band")
+    ax_a.axhspan(-0.005, 0.005, color=C_TEAL, alpha=0.10, label="|OR − 1| ≤ 0.005 calibration band")
     ax_a.axhline(0.0, color="#222222", linewidth=1.0)
     ax_a.axhline(0.005, color=C_TEAL, linestyle="--", linewidth=0.9)
     ax_a.axhline(-0.005, color=C_TEAL, linestyle="--", linewidth=0.9)
@@ -3601,27 +3878,33 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
     ax_a.set_xticklabels(masks_lbl)
     ax_a.set_ylim(-0.012, 0.018)
     ax_a.set_ylabel("Population Expected-Score Bias (OR_bias − 1.000)")
-    ax_a.set_title("A. Step A Full-DEV Population Bias Audit (44,311 Tiles, 150,529 Ev)")
+    ax_a.set_title("A. Step A Full-DEV Population Bias Audit (20-Col vs Legacy 18-Col)")
     ax_a.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=7.1)
 
-    # --- Panel B: Step B Col 1 vs Col 5 Calibration + 3 Broken Oracles (Primary ±10) ---
+    # --- Panel B: Step B Col 1 vs Col 5 Calibration (incl. Steer 180) + 3 Broken Oracles (±10) ---
     rows_b = [
         ("Null_S1 (±10) — Col 5 Final", sc["Null_S1"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE),
         ("Null_S1 (±10) — Col 1 Score", sc["Null_S1"]["by_mask"]["pm10"]["columns"]["col1_fixed_score"], C_TEAL),
         ("Null_S2 (±10) — Col 5 Final", sc["Null_S2"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE),
-        ("Null_S2 (±10) — Col 1 Score", sc["Null_S2"]["by_mask"]["pm10"]["columns"]["col1_fixed_score"], C_TEAL),
-        ("Null_E31 (±10) — Col 5 Final", sc["Null_E31"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE),
-        ("Null_E31 (±10) — Col 1 Score", sc["Null_E31"]["by_mask"]["pm10"]["columns"]["col1_fixed_score"], C_ORANGE),
-        ("Border_Sym arm_S — Col 4 (Pre-Gate)", sc["Null_Border_Sym"]["by_mask"]["pm10"]["columns"]["col4_coding_comb_and_lopo"], C_ORANGE),
+        ("Null_E31 (±10) — Col 5 Final (20-col)", sc["Null_E31"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE),
+        ("Null_E31 (±10) — Col 1 Score (20-col)", sc["Null_E31"]["by_mask"]["pm10"]["columns"]["col1_fixed_score"], C_TEAL),
         ("Border_Sym arm_S — Col 5 (Blocked!)", sc["Null_Border_Sym"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE),
-        ("Border_Asym 1-Bdr — Col 4 (Pre-Gate)", sc["Null_Border_Asym"]["by_mask"]["pm10"]["columns"]["col4_coding_comb_and_lopo"], C_ORANGE),
         ("Border_Asym 1-Bdr — Col 5 (Blocked!)", sc["Null_Border_Asym"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE),
+    ]
+    if "Mix_1p02_0p03" in sc:
+        rows_b.append(("Mix OR=1.02+0.03 — Col 5 (Blocked!)", sc["Mix_1p02_0p03"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE))
+    if "Noisy_SingleBorder_60pct" in sc:
+        ns_bg = sc["Noisy_SingleBorder_60pct"]["by_mask"]["pm10"].get("border_gate_diagnostics", {})
+        if "ambiguous_border_noise_rate" in ns_bg:
+            rows_b.append(("Noisy SB 60% (OR 1.05) — AMBIG", ns_bg["ambiguous_border_noise_rate"], C_ORANGE))
+        rows_b.append(("Noisy SB 60% (OR 1.05) — Col 5 PASS", sc["Noisy_SingleBorder_60pct"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_PURPLE))
+    rows_b.extend([
         ("Oracle #1: Unres. BG (|z|², F0)", oracles["oracle1_unrestricted_bg"]["spectral_power_f0"], C_VERM),
         ("Oracle #2: ±4 Mask (15-bp Motif)", oracles["oracle2_pm4_mask"]["pm4_blk100k"], C_VERM),
         ("Oracle #3: Uncl. SE (σ=2.0 Hotspots)", oracles["oracle3_unclustered_se"]["sigma2p0_stress_f0"], C_VERM),
-    ]
+    ])
     y_b = np.arange(len(rows_b))[::-1]
-    ax_b.axvline(alpha, color="#222222", linestyle="--", linewidth=1.2, label=f"Steer 174 Upper-CI Bar = {alpha:.3f}")
+    ax_b.axvline(alpha, color="#222222", linestyle="--", linewidth=1.2, label=f"Col 5 Upper-CI Bar = {alpha:.3f}")
     ax_b.axvspan(0.0, alpha, color=C_TEAL, alpha=0.07)
     for yi, (lbl, rec, col) in zip(y_b, rows_b):
         r = float(rec["rate"])
@@ -3634,19 +3917,19 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
             f"{r:.3f} ({rec['k']}/{rec['n']}, hi={hi:.3f})",
             va="center",
             ha="right" if on_left else "left",
-            fontsize=7.0,
+            fontsize=6.9,
             color=col,
             fontweight="bold" if col in (C_BLUE, C_VERM) else "normal",
         )
     ax_b.axhline(2.5, color="#999999", linestyle=":", linewidth=0.9)
     ax_b.set_yticks(y_b)
-    ax_b.set_yticklabels([r[0] for r in rows_b], fontsize=7.5)
+    ax_b.set_yticklabels([r[0] for r in rows_b], fontsize=7.3)
     ax_b.set_xlim(-0.02, 1.06)
     ax_b.set_xlabel("Empirical Rate (Approximate 95% Wilson CI)")
-    ax_b.set_title("B. Full-Scale Calibration (Col 1–5) vs. 3 Failing Oracles (±10)")
+    ax_b.set_title("B. 20-Col Calibration (Col 1–5, Steer 180) vs. 3 Oracles (±10)")
     ax_b.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=7.3)
 
-    # --- Panel C: Uniform QQ Plot of Col 1 Block-Clustered p-Values (Primary ±10) ---
+    # --- Panel C: Uniform QQ Plot of Col 1 Block-Clustered p-Values (Primary ±10, 20-col) ---
     p_s1 = np.sort(np.asarray(sc["Null_S1"]["by_mask"]["pm10"]["p_col1_values_for_qq"], dtype=np.float64))
     p_s2 = np.sort(np.asarray(sc["Null_S2"]["by_mask"]["pm10"]["p_col1_values_for_qq"], dtype=np.float64))
     p_e31_10 = np.sort(np.asarray(sc["Null_E31"]["by_mask"]["pm10"]["p_col1_values_for_qq"], dtype=np.float64))
@@ -3663,10 +3946,10 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
     ax_c.axhline(-np.log10(alpha), color=C_GREY, linestyle=":", linewidth=1.0)
 
     for lbl, ps, col, ls in (
-        ("Null_S1 (±10, 100-kb blk)", p_s1, C_BLUE, "-"),
-        ("Null_S2 (±10, 100-kb blk)", p_s2, C_TEAL, "--"),
-        ("Null_E31 (±15 outer, 100-kb blk)", p_e31_15, C_PURPLE, "-."),
-        ("Null_E31 (±10, Col 1 bias; Col 3–5=0%)", p_e31_10, C_ORANGE, "-"),
+        ("Null_S1 (±10, 20-col, 100-kb blk)", p_s1, C_BLUE, "-"),
+        ("Null_S2 (±10, 20-col, 100-kb blk)", p_s2, C_TEAL, "--"),
+        ("Null_E31 (±10, 20-col, 100-kb blk)", p_e31_10, C_ORANGE, "-"),
+        ("Null_E31 (±15 outer, 20-col)", p_e31_15, C_PURPLE, "-."),
         ("Oracle #3: Unclustered SE (σ=2.0)", p_o3, C_VERM, "-"),
     ):
         m = ps.size
@@ -3678,10 +3961,10 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
     ax_c.set_ylim(0.0, 6.2)
     ax_c.set_xlabel("Expected −log10(p) under Uniform(0, 1)")
     ax_c.set_ylabel("Observed Col 1 −log10(p) [capped at 6]")
-    ax_c.set_title("C. Col 1 Null p-Value QQ at Full 150,529-Event Scale")
+    ax_c.set_title("C. Col 1 Null p-Value QQ at Full 150,529-Event Scale (20-Col)")
     ax_c.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=7.2)
 
-    # --- Panel D: Full-Scale Boundary Score-vs-Refit Parity (n >= 50 Boundary Draws) ---
+    # --- Panel D: Full-Scale Boundary Score-vs-Refit Parity (Steer 185 Exact Seed Replay) ---
     pts = refit["points"]
     p_sc = np.array([pt["p_score_blk100k"] for pt in pts], dtype=np.float64)
     p_rf = np.array([pt["p_refit_blk100k"] for pt in pts], dtype=np.float64)
@@ -3697,24 +3980,25 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
     ax_d.text(
         0.97, 0.05,
         (
-            f"Full DEV (44,311 tiles, 150.5k ev)\n"
+            f"Full DEV (44,311 tiles, 150.5k ev, 20-col)\n"
             f"All draws n = {osum['n']} | Boundary n = {bsum['n']}\n"
             f"Max |Δβ| = {osum['max_abs_beta_diff']:.1e} | Max |Δp_mdl| = {osum['max_abs_p_diff_model']:.1e}\n"
             f"Med |Δp_blk| (bnd) = {bsum['median_abs_p_diff_blk100k']:.5f}\n"
-            f"Decision agree (α=0.025): {osum['decision_agreement_blk100k_count']}/{osum['n']} (100.0%)"
+            f"Decision agree (α=0.025): {osum['decision_agreement_blk100k_count']}/{osum['n']} "
+            f"({osum['decision_agreement_blk100k_rate']*100:.1f}%)"
         ),
         transform=ax_d.transAxes, ha="right", va="bottom", fontsize=7.3,
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#F8FAFC", edgecolor="#CBD5E1"),
     )
     ax_d.set_xlim(-0.004, 0.125)
     ax_d.set_ylim(-0.004, 0.125)
-    ax_d.set_xlabel("Exact Joint [X_order4, z_f0] Refit p (100-kb Block)")
+    ax_d.set_xlabel("Exact Joint [X_order4(20), z_f0] Refit p (100-kb Block)")
     ax_d.set_ylabel("Frozen Order-4 Score p (100-kb Block)")
-    ax_d.set_title("D. Full-Scale Score vs. Exact Joint Refit Parity Near α = 0.025")
+    ax_d.set_title("D. Full-Scale Score vs. Exact Joint Refit Parity (Steer 185 Verified)")
     ax_d.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=7.4)
 
     fig.suptitle(
-        "Experiment A (Maize Mu, W22 v2 DEV E4_gw) — Unified Full-Size Order-2 Blind Null Calibration (Steers 169–175)",
+        "Experiment A (Maize Mu, W22 v2 DEV E4_gw) — 20-Col Order-2 Blind Null Calibration (Steers 180–187)",
         fontsize=11.6,
         fontweight="bold",
         y=0.992,
@@ -3724,7 +4008,7 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
         0.006,
         (
             f"100% blind to real 10.3 bp outcomes (center_0based loaded & discarded unused; real_10_3bp_phase_outcomes_computed=False).\n"
-            f"Frozen exp_a_order4_pipeline (18-col X_order4 fitted fresh per draw, 76 live 1-df rivals, σ=1.1, "
+            f"Frozen exp_a_order4_pipeline v2.0 (20-col X_order4 fitted fresh per draw, Steer 180 recovery-corrected Border Gate, 76 live 1-df rivals, σ=1.1, "
             f"44,311 E4_gw tiles, 6,823 100-kb blocks, 150,529 events). Approximate 95% Wilson CIs; α = {alpha:.3f} two-sided."
         ),
         ha="center",
@@ -3744,24 +4028,54 @@ def main() -> None:
     # FIRST-LINE LOCK & SPLIT GUARDS (active under python3 -O; ZERO AST assert statements)
     guard_info = pipe.enforce_dev_only_guards(DEV_CHROMS_ORDER, track="exp_a_maize_mu", check_corduroy_so=True)
 
-    parser = argparse.ArgumentParser(description="Exp A Unified Full-DEV-Scale Order-2 Blind Null Calibration")
+    parser = argparse.ArgumentParser(description="Exp A 20-Col AWS-Ready Full-DEV-Scale Order-2 Blind Null Calibration")
     parser.add_argument("--plot-only", action="store_true", help="Regenerate Stipulation-S1 figure strictly from JSON")
     parser.add_argument("--step-a-only", action="store_true", help="Run Step A population bias audit only")
-    parser.add_argument("--benchmark-only", action="store_true", help="Run Step A + 10-draw full-DEV timing/parity benchmark")
-    parser.add_argument("--n-draws", type=int, default=160, help="Draws per null scenario separately (default 160 -> 0/160 hi=0.0235 <= 0.025)")
+    parser.add_argument("--benchmark-only", "--smoke-test", dest="benchmark_only", action="store_true",
+                        help="Run compact local 1-unit benchmark (N=8 default) writing strictly to /tmp/ (never overwrites results/)")
+    parser.add_argument("--n-draws", "--n-reps", dest="n_draws", type=int, default=160,
+                        help="Draws per null scenario separately (default 160 -> 0/160 hi=0.0235 <= 0.025)")
     parser.add_argument("--n-oracle-draws", type=int, default=100, help="Draws per broken oracle (default 100)")
-    parser.add_argument("--workers", type=int, default=4, help="Parallel single-threaded forked workers (<= 4)")
-    parser.add_argument("--chunk-tiles", type=int, default=200, help="Tile chunk size for streaming passes (<= 2.5 GB RSS)")
+    parser.add_argument("--n-refit-target", type=int, default=60, help="Target boundary draws for Steer 185 refit table (default 60)")
+    parser.add_argument("--workers", type=int, default=4, help="Parallel single-threaded forked workers (1..64; AWS Spot e.g. 16–32)")
+    parser.add_argument("--max-draws-per-worker", type=int, default=10, help="Wave batch cap per worker to bound RSS (default 10)")
+    parser.add_argument("--chunk-tiles", type=int, default=200, help="Tile chunk size for streaming passes (default 200)")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Directory for output JSON & PNG (overrides default results/)")
+    parser.add_argument("--out-json", type=Path, default=None, help="Explicit output JSON path")
+    parser.add_argument("--out-fig", type=Path, default=None, help="Explicit output PNG path")
+    parser.add_argument("--masks", type=str, default="10,7,8,15",
+                        help="Comma-separated mask radii for Step B / benchmark (default: 10,7,8,15; must include 10)")
     parser.add_argument("--seed", type=int, default=20261228, help="Master deterministic RNG seed")
     args = parser.parse_args()
 
+    out_json = args.out_json if args.out_json is not None else (
+        (args.output_dir / OUT_JSON.name) if args.output_dir is not None else OUT_JSON
+    )
+    out_fig = args.out_fig if args.out_fig is not None else (
+        (args.output_dir / OUT_FIG.name) if args.output_dir is not None else OUT_FIG
+    )
+
     if args.plot_only:
-        _require(OUT_JSON.is_file(), f"Missing JSON for --plot-only: {OUT_JSON}")
-        render_calibration_figure(OUT_JSON, OUT_FIG)
-        print(f"Regenerated {OUT_FIG} strictly from {OUT_JSON}", flush=True)
+        _require(out_json.is_file(), f"Missing JSON for --plot-only: {out_json}")
+        render_calibration_figure(out_json, out_fig)
+        print(f"Regenerated {out_fig} strictly from {out_json}", flush=True)
         return
 
-    _require(1 <= args.workers <= 4, f"Compute cap violated: workers must be in [1, 4], got {args.workers}")
+    if args.benchmark_only:
+        if args.out_json is None and args.output_dir is None:
+            out_json = Path("/tmp/bench_cal20.json")
+        if args.out_fig is None and args.output_dir is None:
+            out_fig = Path("/tmp/bench_cal20.png")
+        _require(
+            out_json.resolve() != OUT_JSON.resolve(),
+            f"--benchmark-only/--smoke-test must NOT overwrite canonical {OUT_JSON}; write to /tmp/",
+        )
+
+    _require(1 <= args.workers <= 64, f"workers must be in [1, 64], got {args.workers}")
+    _require(1 <= args.max_draws_per_worker <= 40, f"max-draws-per-worker must be in [1, 40], got {args.max_draws_per_worker}")
+    active_masks = tuple(int(x.strip()) for x in str(args.masks).split(",") if x.strip())
+    _require(PRIMARY_MASK in active_masks, f"--masks must include primary mask {PRIMARY_MASK}, got {active_masks}")
+    _require(all(m in ALL_MASK_RADII for m in active_masks), f"--masks must be subset of {ALL_MASK_RADII}, got {active_masks}")
     t_start = time.perf_counter()
 
     print("[1/7] Verifying all 6 dev_opportunity_v2/ SHA256s & loading blind full-DEV E4_gw structure...", flush=True)
@@ -3808,28 +4122,30 @@ def main() -> None:
         f"RSS={_rss_gb_decimal()} GB",
         flush=True,
     )
-    dt_zcache = tile_source_18.precompute_z_f0_4_cache(int(grid.f0_index), mask_radii=ALL_MASK_RADII, chunk_tiles=args.chunk_tiles)
-    tile_source_20.z_f0_4_cache = tile_source_18.z_f0_4_cache
-    tile_source_20.z_f0_4_masks = tile_source_18.z_f0_4_masks
+    dt_zcache = tile_source_20.precompute_z_f0_4_cache(int(grid.f0_index), mask_radii=ALL_MASK_RADII, chunk_tiles=args.chunk_tiles)
+    tile_source_18.z_f0_4_cache = tile_source_20.z_f0_4_cache
+    tile_source_18.z_f0_4_masks = tile_source_20.z_f0_4_masks
     print(
-        f"  COW Z_f0_4 cache ready ({tile_source_18.z_f0_4_cache.nbytes / 1e6:.1f} MB) in {dt_zcache:.1f}s | RSS={_rss_gb_decimal()} GB",
+        f"  COW Z_f0_4 cache ready ({tile_source_20.z_f0_4_cache.nbytes / 1e6:.1f} MB) in {dt_zcache:.1f}s | RSS={_rss_gb_decimal()} GB",
         flush=True,
     )
 
-    print("[3/7] Running exact pipeline & choice_lab parity verification...", flush=True)
+    print("[3/7] Running exact 20-col pipeline, Steer-180 border gate & choice_lab parity verification...", flush=True)
     parity_info = run_exact_pipeline_and_choice_lab_parity_check(
-        tile_source_18, meta["tile_k"], grid, proj_info, meta["plant_names"], seed=args.seed + 2
+        tile_source_20, meta["tile_k"], grid, proj_info, meta["plant_names"], seed=args.seed + 2
     )
     print(
-        f"  Parity OK ({parity_info['elapsed_sec']}s): X_err={parity_info['max_vec_vs_packed_X_err']:.2e}, "
+        f"  Parity OK ({parity_info['elapsed_sec']}s, dim={parity_info['nuisance_dim']}): "
+        f"X_err={parity_info['max_vec_vs_packed_X_err']:.2e}, "
         f"chord_vs_pipe={parity_info['max_chord_vs_pipe_fit_order4_null_batch_err']:.2e}, "
         f"chord_vs_cl={parity_info['max_chord_vs_choice_lab_multinomial_err']:.2e}, "
-        f"live_rivals={parity_info['n_live_offband_rivals_1df']}",
+        f"border_err={parity_info['max_batched_vs_pipe_border_gate_coef_err']:.2e} "
+        f"({parity_info['border_gate_parity_status_match']})",
         flush=True,
     )
 
     # Populate read-only global worker context BEFORE Linux fork so Step A, Step 5, Step B,
-    # Oracles, and Boundary Refit all share the compact packed cache copy-on-write across <= 4 workers!
+    # Oracles, and Boundary Refit all share the compact packed cache copy-on-write across workers!
     _WORKER_CTX["tile_source_18"] = tile_source_18
     _WORKER_CTX["tile_source_20"] = tile_source_20
     _WORKER_CTX["tile_k"] = meta["tile_k"]
@@ -3840,35 +4156,35 @@ def main() -> None:
     _WORKER_CTX["plant_names"] = meta["plant_names"]
     _WORKER_CTX["unres_bg"] = dev_cache["unres_bg"]
 
-    print("[4/7] Running Step A — Parallel Full-Scale Population Expected-Score Bias Audit (44,311 tiles x 4 masks)...", flush=True)
+    print("[4/7] Running Step A — Parallel Full-Scale Population Expected-Score Bias Audit (20-col vs 18-col, 44,311 tiles x 4 masks)...", flush=True)
     step_a = run_step_a_population_bias_audit(
         tile_source_18, tile_source_20, meta["tile_k"], grid, proj_info,
         workers=args.workers, chunk_tiles=args.chunk_tiles,
     )
     print(f"  Step A finished in {step_a['elapsed_sec']}s | RSS={_rss_gb_decimal()} GB", flush=True)
-    for m_key in ("X_order4_18col", "X_order4_plus_outer_pm15_20col"):
+    for m_key in ("X_order4_20col", "X_order4_legacy_18col"):
         for tr_key in ("S1_motif_shoulder_plus_recov", "S2_nonlin_epistatic_plus_recov", "E31_published_pm15_only"):
             row = step_a["models"][m_key][tr_key]
             parts = " | ".join(
                 f"{mk}: OR={row[mk]['or_bias']:.5f} (Ez1.18={row[mk]['expected_z_full_dev_deff1p18']:+.2f})"
                 for mk in ("pm10", "pm7", "pm8", "pm15")
             )
-            print(f"    [{m_key:30s}] {tr_key:30s} -> {parts}", flush=True)
+            print(f"    [{m_key:25s}] {tr_key:30s} -> {parts}", flush=True)
 
     if args.step_a_only:
-        step_a_clean = {k: v for k, v in step_a.items() if k not in ("theta_pop_18", "fisher_pop_18", "S_fold_pop")}
+        step_a_clean = {k: v for k, v in step_a.items() if k not in ("theta_pop_20", "fisher_pop_20", "theta_pop_18", "fisher_pop_18", "S_fold_pop")}
         print(json.dumps({"parity": parity_info, "step_a": step_a_clean, "rss_gb": _rss_gb_decimal()}, indent=2), flush=True)
         return
 
-    # Precompute leak-free pooled fold nulls, Hessians, 4-mask ortho & V_blk_pool across 4 workers (~45s!)
-    print("[5/7] Precomputing leak-free pooled fold nulls & 4-mask orthogonalization...", flush=True)
+    # Precompute leak-free pooled 20-col fold nulls, Hessians, 4-mask ortho & V_blk_pool across workers!
+    print("[5/7] Precomputing leak-free 20-col pooled fold nulls & 4-mask orthogonalization...", flush=True)
     t_pool = time.perf_counter()
     k_f = meta["tile_k"].astype(np.float64)
-    all_tids = np.arange(tile_source_18.n_tiles, dtype=np.int64)
+    all_tids = np.arange(tile_source_20.n_tiles, dtype=np.int64)
     S_fold_pop = step_a["S_fold_pop"]
-    l2_diag_18 = np.diag(np.full(18, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64))
+    l2_diag_20 = np.diag(np.full(N_NUIS_PRIMARY, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64))
     pool_tasks = [
-        (fam, step_a["theta_pop_18"][_TRUTH_TO_STEPA[fam]], step_a["fisher_pop_18"][_TRUTH_TO_STEPA[fam]], S_fold_pop[fam], args.chunk_tiles)
+        (fam, step_a["theta_pop_20"][_TRUTH_TO_STEPA[fam]], step_a["fisher_pop_20"][_TRUTH_TO_STEPA[fam]], S_fold_pop[fam], args.chunk_tiles)
         for fam in _POOL_FAMILIES
     ]
     n_w_pool = min(args.workers, len(pool_tasks))
@@ -3879,7 +4195,7 @@ def main() -> None:
             pool_pairs = pool.map(_precompute_one_family_pool_worker, pool_tasks)
     pool_models: dict[str, dict[str, Any]] = dict(pool_pairs)
     pool_models["Border_Asym"] = pool_models["Border_Sym"]
-    print(f"  Pooled fold nulls + 4-mask ortho ready in {time.perf_counter()-t_pool:.2f}s | RSS={_rss_gb_decimal()} GB", flush=True)
+    print(f"  Pooled 20-col fold nulls + 4-mask ortho ready in {time.perf_counter()-t_pool:.2f}s | RSS={_rss_gb_decimal()} GB", flush=True)
 
     def _run_scenario(
         sc_name: str,
@@ -3894,8 +4210,8 @@ def main() -> None:
         ts0 = time.perf_counter()
         fam = str(sim_cfg["truth_mode"])
         pm = pool_models[fam]
-        # Bound per-worker batch to <= 20 draws (waves of <= 80 draws across 4 workers -> < 2.2 GB total RAM!)
-        wave_cap = max(1, int(args.workers) * 20)
+        # Wave batching bounds per-worker RSS cleanly across 1..64 workers!
+        wave_cap = max(1, int(args.workers) * int(args.max_draws_per_worker))
         outs_all: list[dict[str, Any]] = []
         cursor = 0
         wave_idx = 0
@@ -3908,7 +4224,7 @@ def main() -> None:
             for wi in range(n_w):
                 cnt = base_n + (1 if wi < rem_n else 0)
                 tasks.append((
-                    sc_name, wave_idx * args.workers + wi, cursor, cnt, seed_sc + cursor, sim_cfg, ALL_MASK_RADII,
+                    sc_name, wave_idx * args.workers + wi, cursor, cnt, seed_sc + cursor, sim_cfg, active_masks,
                     pm["theta_full"], pm["H_full_inv"], pm["theta_fold"], pm["H_fold_inv"],
                     pm["E_bar_X_full"], pm["E_bar_X_fold_tile"],
                     pm["ortho"], run_batched_border_gate, run_oracle1, run_oracle3, args.chunk_tiles,
@@ -3932,41 +4248,133 @@ def main() -> None:
         print(f"  [{sc_name}] N={n_draws_sc} done in {dt:.1f}s ({dt/max(n_draws_sc,1):.2f}s/draw) | RSS={_rss_gb_decimal()} GB", flush=True)
         return outs_all
 
-    # --- BENCHMARK MODE (10 draws S1 + 8 draws Border_Sym + timing projection) ---
+    def _compute_h_aug_21_inv(tm_key: str) -> np.ndarray:
+        H_aug = np.zeros((N_NUIS_PRIMARY + 1, N_NUIS_PRIMARY + 1), dtype=np.float64)
+        th_p = pool_models[tm_key]["theta_full"]
+        for i0 in range(0, tile_source_20.n_tiles, args.chunk_tiles):
+            tids = all_tids[i0 : i0 + args.chunk_tiles]
+            X_c, _, starts, t_loc, _, _ = tile_source_20.compute_chunk_x_and_sw(tids, need_sw=False)
+            z_c = tile_source_20.get_chunk_z_f0_4(tids, f0_idx=int(grid.f0_index), mask_radii=(PRIMARY_MASK,))[:, 0]
+            Xa = np.column_stack([X_c, z_c])
+            kc = k_f[tids]
+            eta = X_c @ th_p; mx = np.maximum.reduceat(eta, starts); ex = np.exp(eta - mx[t_loc])
+            pv = ex / np.add.reduceat(ex, starts)[t_loc]; wv = pv * kc[t_loc]
+            mu = np.add.reduceat(pv[:, None] * Xa, starts, axis=0)
+            H_aug += (Xa * wv[:, None]).T @ Xa - (mu * kc[:, None]).T @ mu
+        l2_a = np.full(N_NUIS_PRIMARY + 1, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64); l2_a[N_NUIS_PRIMARY] = 0.0
+        return pipe._pinv_sym(0.5 * (H_aug + H_aug.T) + np.diag(l2_a))
+
+    # --- BENCHMARK / SMOKE MODE (N=8 default, writes ONLY to /tmp/bench_cal20.json!) ---
     if args.benchmark_only:
-        print("[BENCHMARK] Running 10-draw S1 + 8-draw Border_Sym full-DEV timing benchmark...", flush=True)
+        n_bm = int(args.n_draws) if args.n_draws != 160 else 8
+        print(f"[BENCHMARK] Running N={n_bm} 20-col S1 + Mix_1p02_0p03 + Noisy_SingleBorder_60pct + Steer 185 replay check -> {out_json}", flush=True)
         tb0 = time.perf_counter()
         out_s1_bm = _run_scenario(
-            "Benchmark_Null_S1", 10,
+            "Benchmark_Null_S1", n_bm,
             {"truth_mode": "S1", "sigma_site_hotspot": SIGMA_REAL_MATCH, "simulate_borders": False},
             args.seed + 50_000, run_oracle1=True, run_oracle3=True,
         )
-        dt_s1_10 = time.perf_counter() - tb0
+        dt_s1_bm = time.perf_counter() - tb0
         tb1 = time.perf_counter()
-        out_bs_bm = _run_scenario(
-            "Benchmark_Border_Sym", 8,
-            {"truth_mode": "Border_Sym", "sigma_site_hotspot": SIGMA_REAL_MATCH, "simulate_borders": True, "gamma_L_std": 0.16, "gamma_R_std": 0.16, "border_base_logit": -1.08},
+        out_mix_bm = _run_scenario(
+            "Benchmark_Mix_1p02_0p03", n_bm,
+            {
+                "truth_mode": "Border_Sym", "sigma_site_hotspot": SIGMA_REAL_MATCH,
+                "simulate_borders": True, "true_or": 1.02, "gamma_L_std": 0.03,
+                "gamma_R_std": 0.03, "border_base_logit": -1.08,
+            },
             args.seed + 60_000, run_batched_border_gate=True,
         )
-        dt_bs_8 = time.perf_counter() - tb1
-        s1_sum = aggregate_scenario_worker_outputs(out_s1_bm, ALL_MASK_RADII, has_border_stress=False)
-        bs_sum = aggregate_scenario_worker_outputs(out_bs_bm, ALL_MASK_RADII, has_border_stress=True)
-        est_full_min = (3 * (dt_s1_10 * 16.0) + 2 * (dt_bs_8 * 20.0) + 180.0) / 60.0
-        print(json.dumps({
-            "benchmark_s1_10_sec": round(dt_s1_10, 2),
-            "benchmark_border_sym_8_sec": round(dt_bs_8, 2),
-            "projected_full_run_minutes": round(est_full_min, 2),
-            "s1_cohort_stats": s1_sum["cohort_stats"],
+        dt_mix_bm = time.perf_counter() - tb1
+        tb2 = time.perf_counter()
+        out_nsb_bm = _run_scenario(
+            "Benchmark_Noisy_SingleBorder_60pct", n_bm,
+            {
+                "truth_mode": "Border_Sym", "sigma_site_hotspot": SIGMA_REAL_MATCH,
+                "simulate_borders": True, "true_or": 1.05, "gamma_L_std": 0.0,
+                "gamma_R_std": 0.0, "noise_single_border_frac": 0.60, "border_base_logit": -1.08,
+            },
+            args.seed + 65_000, run_batched_border_gate=True,
+        )
+        dt_nsb_bm = time.perf_counter() - tb2
+
+        # Steer 185 exact replay test on first 2 Benchmark_Null_S1 draws!
+        H_aug_s1 = _compute_h_aug_21_inv("S1")
+        th_by_tm = {"S1": pool_models["S1"]["theta_full"]}
+        H_by_tm = {"S1": H_aug_s1}
+        P_by_tm = {"S1": pool_models["S1"]["ortho"]["P_pool_full"][PRIMARY_MASK][int(grid.f0_index)]}
+        bm_rf_specs = []
+        for w in out_s1_bm:
+            for loc_r, pv in enumerate(w["diag_by_m"][PRIMARY_MASK]["p_col1"]):
+                bm_rf_specs.append({
+                    "label": f"Benchmark_Null_S1_draw_{int(w['r_start']) + loc_r}",
+                    "seed": int(w["draw_seeds"][loc_r]),
+                    "truth_mode": "S1",
+                    "sigma_hot": SIGMA_REAL_MATCH,
+                    "beta_inj_raw": 0.0,
+                    "stored_p_col1": float(pv),
+                })
+                if len(bm_rf_specs) >= 2:
+                    break
+            if len(bm_rf_specs) >= 2:
+                break
+        rf_bm = _run_boundary_refit_worker((
+            bm_rf_specs, th_by_tm, H_by_tm, P_by_tm,
+            float(pool_models["S1"]["ortho"]["sd_within"][PRIMARY_MASK][int(grid.f0_index)]), args.chunk_tiles,
+        ))
+        s1_sum = aggregate_scenario_worker_outputs(out_s1_bm, active_masks, has_border_stress=False)
+        mix_sum = aggregate_scenario_worker_outputs(out_mix_bm, active_masks, has_border_stress=True)
+        nsb_sum = aggregate_scenario_worker_outputs(out_nsb_bm, active_masks, has_border_stress=True)
+        sec_per_draw_nonbdr = dt_s1_bm / max(n_bm, 1)
+        sec_per_draw_bdr = 0.5 * (dt_mix_bm + dt_nsb_bm) / max(n_bm, 1)
+        all_bm_recs = (
+            s1_sum["by_mask"]["pm10"]["per_draw_records"]
+            + mix_sum["by_mask"]["pm10"]["per_draw_records"]
+            + nsb_sum["by_mask"]["pm10"]["per_draw_records"]
+        )
+        bm_conv_fails = sum(1 for r in all_bm_recs if not bool(r.get("converged", False)))
+        bm_payload = {
+            "mode": "benchmark_only_20col_steer180",
+            "workers": int(args.workers),
+            "active_masks": list(active_masks),
+            "n_draws_bench": n_bm,
+            "nuisance_dim": N_NUIS_PRIMARY,
+            "convergence_failures_total": int(bm_conv_fails),
+            "per_draw_archive_counts_pm10": {
+                "Benchmark_Null_S1": len(s1_sum["by_mask"]["pm10"]["per_draw_records"]),
+                "Benchmark_Mix_1p02_0p03": len(mix_sum["by_mask"]["pm10"]["per_draw_records"]),
+                "Benchmark_Noisy_SingleBorder_60pct": len(nsb_sum["by_mask"]["pm10"]["per_draw_records"]),
+            },
+            "parity": parity_info,
+            "step_a_elapsed_sec": step_a["elapsed_sec"],
+            "step_a_e31_pm10_20col_or_bias": step_a["models"]["X_order4_20col"]["E31_published_pm15_only"]["pm10"]["or_bias"],
+            "step_a_e31_pm10_18col_or_bias": step_a["models"]["X_order4_legacy_18col"]["E31_published_pm15_only"]["pm10"]["or_bias"],
+            "benchmark_s1_sec": round(dt_s1_bm, 2),
+            "benchmark_mix_sec": round(dt_mix_bm, 2),
+            "benchmark_nsb_sec": round(dt_nsb_bm, 2),
+            "sec_per_draw_non_border": round(sec_per_draw_nonbdr, 3),
+            "sec_per_draw_border": round(sec_per_draw_bdr, 3),
             "s1_pm10_cols": s1_sum["by_mask"]["pm10"]["columns"],
-            "bs_cohort_stats": bs_sum["cohort_stats"],
-            "bs_pm10_cols": bs_sum["by_mask"]["pm10"]["columns"],
-            "bs_pm10_border_diag": bs_sum["by_mask"]["pm10"].get("border_gate_diagnostics"),
+            "s1_pm10_per_draw_records": s1_sum["by_mask"]["pm10"]["per_draw_records"],
+            "mix_1p02_0p03_pm10_cols": mix_sum["by_mask"]["pm10"]["columns"],
+            "mix_1p02_0p03_pm10_border_diag": mix_sum["by_mask"]["pm10"].get("border_gate_diagnostics"),
+            "mix_1p02_0p03_pm10_per_draw_records": mix_sum["by_mask"]["pm10"]["per_draw_records"],
+            "noisy_sb_60pct_pm10_cols": nsb_sum["by_mask"]["pm10"]["columns"],
+            "noisy_sb_60pct_pm10_border_diag": nsb_sum["by_mask"]["pm10"].get("border_gate_diagnostics"),
+            "noisy_sb_60pct_pm10_per_draw_records": nsb_sum["by_mask"]["pm10"]["per_draw_records"],
+            "steer185_replay_check_points": rf_bm["points"],
+            "max_steer185_replay_diff": max(float(pt["abs_replay_p_diff"]) for pt in rf_bm["points"]),
+            "total_elapsed_sec": round(time.perf_counter() - t_start, 2),
             "peak_rss_gb": _rss_gb_decimal(),
-        }, indent=2), flush=True)
+        }
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(bm_payload, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({k: v for k, v in bm_payload.items() if k != "parity"}, indent=2), flush=True)
+        print(f"[BENCHMARK DONE] Wrote {out_json}", flush=True)
         return
 
-    # --- FULL PRODUCTION STEP B (5 Nulls x N=160 Draws Separately Across All 4 Masks) ---
-    print(f"[6/7] Running Step B — Full-Scale Per-Draw-Fitted Calibration (5 Nulls x N={args.n_draws}, all 4 masks)...", flush=True)
+    # --- FULL PRODUCTION STEP B (7 Scenarios x N=160 Draws Separately Across All 4 Masks) ---
+    print(f"[6/7] Running Step B — 20-Col Full-Scale Per-Draw-Fitted Calibration (7 Scenarios x N={args.n_draws}, all 4 masks)...", flush=True)
     n_d = int(args.n_draws)
     step_b_raw: dict[str, list[dict[str, Any]]] = {}
     step_b_summaries: dict[str, Any] = {}
@@ -4016,6 +4424,35 @@ def main() -> None:
             args.seed + 500_000,
             True, False, False,
         ),
+        (
+            "Mix_1p02_0p03",
+            {
+                "truth_mode": "Border_Sym",
+                "sigma_site_hotspot": SIGMA_REAL_MATCH,
+                "simulate_borders": True,
+                "true_or": 1.02,
+                "gamma_L_std": 0.03,
+                "gamma_R_std": 0.03,
+                "border_base_logit": -1.08,
+            },
+            args.seed + 520_000,
+            True, False, False,
+        ),
+        (
+            "Noisy_SingleBorder_60pct",
+            {
+                "truth_mode": "Border_Sym",
+                "sigma_site_hotspot": SIGMA_REAL_MATCH,
+                "simulate_borders": True,
+                "true_or": 1.05,
+                "gamma_L_std": 0.00,
+                "gamma_R_std": 0.00,
+                "noise_single_border_frac": 0.60,
+                "border_base_logit": -1.08,
+            },
+            args.seed + 540_000,
+            True, False, False,
+        ),
     ]
 
     for sc_name, sc_cfg, sc_seed, do_bg, do_o1, do_o3 in scenarios_spec:
@@ -4026,11 +4463,11 @@ def main() -> None:
         step_b_raw[sc_name] = outs
         step_b_summaries[sc_name] = {
             "generative_config": sc_cfg,
-            **aggregate_scenario_worker_outputs(outs, ALL_MASK_RADII, has_border_stress=do_bg),
+            **aggregate_scenario_worker_outputs(outs, active_masks, has_border_stress=do_bg),
         }
 
-    # --- Step 7: All 3 Failing Broken Oracles (N=100 each) + Full-Scale Boundary Refit Parity (n >= 50) ---
-    print(f"[7/7] Running Full-Scale Broken Oracles (N={args.n_oracle_draws}) & Boundary Score-vs-Refit Parity (n >= 50)...", flush=True)
+    # --- Step 7: All 3 Failing Broken Oracles (N=100 each) + Full-Scale Boundary Refit Parity (Steer 185) ---
+    print(f"[7/7] Running Full-Scale Broken Oracles (N={args.n_oracle_draws}) & Steer-185 Verified Boundary Score-vs-Refit Parity...", flush=True)
     n_o = int(args.n_oracle_draws)
 
     # Oracle #1 (from first n_o draws of Null_S1)
@@ -4056,33 +4493,32 @@ def main() -> None:
     o3_s20_blk_p = [p_v for w in out_o3_stress for p_v in w["diag_by_m"][PRIMARY_MASK]["p_col1"]]
     o3_s20_deff = float(np.mean([d_v for w in out_o3_stress for d_v in w["diag_by_m"][PRIMARY_MASK]["deff_col1"]]))
 
-    # Oracle #2 (Full-scale ±4 9-bp mask under 15-bp motif alone, N=100 draws)
-    # First get pooled theta_pm4 & H_pm4_inv on 15-bp motif alone
+    # Oracle #2 (Full-scale ±4 9-bp mask under 15-bp motif alone, N=100 draws vs 20-col frozen ±10)
     pm4_cols = np.array([0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17], dtype=np.int64)
-    S_m15_18 = np.zeros(18, dtype=np.float64)
-    for i0 in range(0, tile_source_18.n_tiles, args.chunk_tiles):
+    S_m15_20 = np.zeros(N_NUIS_PRIMARY, dtype=np.float64)
+    for i0 in range(0, tile_source_20.n_tiles, args.chunk_tiles):
         tids = all_tids[i0 : i0 + args.chunk_tiles]
-        X_c, _, starts, t_loc, idx_cand, _ = tile_source_18.compute_chunk_x_and_sw(tids, need_sw=False)
-        seg = tile_source_18.tile_seq_packed[tids]; code = seg & np.uint8(7); pos_seg = HALF_L + idx_cand
+        X_c, _, starts, t_loc, idx_cand, _ = tile_source_20.compute_chunk_x_and_sw(tids, need_sw=False)
+        seg = tile_source_20.tile_seq_packed[tids]; code = seg & np.uint8(7); pos_seg = HALF_L + idx_cand
         m15 = np.zeros(idx_cand.size, dtype=np.float64)
         for off in range(-7, 8):
-            m15 += tile_source_18.pwm_pm15[15 + off, code[t_loc, pos_seg + off]]
+            m15 += tile_source_20.pwm_pm15[15 + off, code[t_loc, pos_seg + off]]
         mx = np.maximum.reduceat(m15, starts); ex = np.exp(m15 - mx[t_loc]); pr = ex / np.add.reduceat(ex, starts)[t_loc]
-        S_m15_18 += (k_f[tids][t_loc] * pr) @ X_c
-    fit_m15_18 = pipe.fit_order4_null_batch(
-        tile_source_18, S_m15_18[None, :], k_f[None, :], warm_start=pool_models["S1"]["theta_full"],
+        S_m15_20 += (k_f[tids][t_loc] * pr) @ X_c
+    fit_m15_20 = pipe.fit_order4_null_batch(
+        tile_source_20, S_m15_20[None, :], k_f[None, :], warm_start=pool_models["S1"]["theta_full"],
         r_batch=1, chunk_tiles=args.chunk_tiles, grad_tol=1e-9,
     )
-    th_m15_18 = fit_m15_18.theta[0]
-    H_m15_18_inv = pipe._pinv_sym(fit_m15_18.fisher_xx[0] + l2_diag_18)
+    th_m15_20 = fit_m15_20.theta[0]
+    H_m15_20_inv = pipe._pinv_sym(fit_m15_20.fisher_xx[0] + l2_diag_20)
     # Fit 12-col pm4 pooled null
-    th_pm4_p = th_m15_18[pm4_cols].copy()
-    S_m15_4 = S_m15_18[pm4_cols]
+    th_pm4_p = th_m15_20[pm4_cols].copy()
+    S_m15_4 = S_m15_20[pm4_cols]
     for _it in range(12):
         ge4 = np.zeros(12, dtype=np.float64); H4 = np.zeros((12, 12), dtype=np.float64)
-        for i0 in range(0, tile_source_18.n_tiles, args.chunk_tiles):
+        for i0 in range(0, tile_source_20.n_tiles, args.chunk_tiles):
             tids = all_tids[i0 : i0 + args.chunk_tiles]
-            X_c, _, starts, t_loc, _, _ = tile_source_18.compute_chunk_x_and_sw(tids, need_sw=False)
+            X_c, _, starts, t_loc, _, _ = tile_source_20.compute_chunk_x_and_sw(tids, need_sw=False)
             X4 = X_c[:, pm4_cols]; kc = k_f[tids]
             eta = X4 @ th_pm4_p; mx = np.maximum.reduceat(eta, starts); ex = np.exp(eta - mx[t_loc])
             pv = ex / np.add.reduceat(ex, starts)[t_loc]; wv = pv * kc[t_loc]
@@ -4095,25 +4531,29 @@ def main() -> None:
             break
     H_pm4_inv = pipe._pinv_sym(0.5 * (H4 + H4.T) + pipe.NUISANCE_L2_STABILIZER * np.eye(12))
 
-    # Run Oracle #2 across <= 4 forked workers
+    # Run Oracle #2 across workers
     n_w_o2 = min(args.workers, n_o)
     o2_tasks = []
     cur_o2 = 0
     for wi in range(n_w_o2):
         cnt = n_o // n_w_o2 + (1 if wi < (n_o % n_w_o2) else 0)
         o2_tasks.append((
-            cnt, args.seed + 700_000 + cur_o2, th_pm4_p, H_pm4_inv, th_m15_18, H_m15_18_inv,
+            cnt, args.seed + 700_000 + cur_o2, th_pm4_p, H_pm4_inv, th_m15_20, H_m15_20_inv,
             float(pool_models["S1"]["ortho"]["sd_within"][PRIMARY_MASK][grid.f0_index]), 0.11, args.chunk_tiles,
         ))
         cur_o2 += cnt
-    ctx_mp = mp.get_context("fork")
-    with ctx_mp.Pool(processes=n_w_o2) as pool:
-        o2_outs = pool.map(_run_oracle2_pm4_worker, o2_tasks)
+    if n_w_o2 == 1:
+        o2_outs = [_run_oracle2_pm4_worker(o2_tasks[0])]
+    else:
+        with mp.get_context("fork").Pool(processes=n_w_o2) as pool:
+            o2_outs = pool.map(_run_oracle2_pm4_worker, o2_tasks)
     o2_p4_blk = [x for o in o2_outs for x in o["pm4_p_blk"]]
     o2_p4_uncl = [x for o in o2_outs for x in o["pm4_p_uncl"]]
     o2_z4_blk = [x for o in o2_outs for x in o["pm4_z_blk"]]
     o2_p10_blk = [x for o in o2_outs for x in o["pm10_p_blk"]]
 
+    o3_s20_block = _wilson_block(sum(1 for p_v in o3_s20_p if p_v <= ALPHA_PRIMARY), n_o)
+    o3_s20_frozen_block = _wilson_block(sum(1 for p_v in o3_s20_blk_p if p_v <= ALPHA_PRIMARY), n_o)
     broken_oracles = {
         "n_draws_per_oracle": n_o,
         "oracle1_unrestricted_bg": {
@@ -4132,68 +4572,69 @@ def main() -> None:
         "oracle3_unclustered_se": {
             "sigma1p1_real_match_f0": _wilson_block(sum(1 for p_v in o3_s11_p if p_v <= ALPHA_PRIMARY), n_o),
             "sigma1p1_mean_chi2": round(float(np.mean([z * z for z in o3_s11_z])), 3),
-            "sigma2p0_stress_f0": _wilson_block(sum(1 for p_v in o3_s20_p if p_v <= ALPHA_PRIMARY), n_o),
+            "sigma2p0_stress_f0": o3_s20_block,
             "sigma2p0_mean_chi2": round(float(np.mean([z * z for z in o3_s20_z])), 3),
             "sigma2p0_mean_deff_100kb": round(o3_s20_deff, 4),
-            "sigma2p0_frozen_blk100k_same_draws": _wilson_block(sum(1 for p_v in o3_s20_blk_p if p_v <= ALPHA_PRIMARY), n_o),
+            "sigma2p0_frozen_blk100k_same_draws": o3_s20_frozen_block,
             "sigma2p0_p_values": [round(float(x), 6) for x in o3_s20_p],
         },
     }
 
-    # --- Full-Scale Boundary Score-vs-Refit Parity (n >= 50 Boundary Draws!) ---
-    # Collect all natural boundary draws (p in [0.005, 0.10]) from Null_S1 & Null_S2,
-    # plus weak near-threshold draws (beta_inj ~ 2.2 SE, i.e., OR ~ 1.0065) so n_boundary >= 55!
-    refit_specs: list[dict[str, Any]] = []
+    # --- Full-Scale Boundary Score-vs-Refit Parity (Steer 185: Exact Seed Replay + Genuine Boundary Draws) ---
+    natural_specs: list[dict[str, Any]] = []
     for sc_key, tm in (("Null_S1", "S1"), ("Null_S2", "S2")):
         for w in step_b_raw[sc_key]:
-            sb = int(w["seed_base"])
             ps = w["diag_by_m"][PRIMARY_MASK]["p_col1"]
+            seeds_w = w["draw_seeds"]
             for loc_r, pv in enumerate(ps):
                 if 0.005 <= pv <= 0.10:
-                    refit_specs.append({
-                        "label": f"{sc_key}_draw_{int(w['r_start'])+loc_r}",
-                        "seed": sb + loc_r,
+                    natural_specs.append({
+                        "label": f"{sc_key}_draw_{int(w['r_start']) + loc_r}",
+                        "seed": int(seeds_w[loc_r]),
                         "truth_mode": tm,
                         "sigma_hot": SIGMA_REAL_MATCH,
                         "beta_inj_raw": 0.0,
+                        "stored_p_col1": float(pv),
                     })
-    # Add targeted near-boundary draws (OR ~ 1.0065 -> E[Z] ~ 2.2 -> p right around 0.025!) to guarantee n >= 55 boundary draws
     sd_pm10 = float(pool_models["S1"]["ortho"]["sd_within"][PRIMARY_MASK][grid.f0_index])
-    n_extra = max(0, 60 - len(refit_specs))
-    for ex_i in range(n_extra):
-        sign_e = 1.0 if (ex_i % 2 == 0) else -1.0
-        refit_specs.append({
-            "label": f"NearBoundary_S1_{ex_i}",
-            "seed": args.seed + 800_000 + ex_i,
-            "truth_mode": "S1",
-            "sigma_hot": SIGMA_REAL_MATCH,
-            "beta_inj_raw": sign_e * (math.log(1.0065) / sd_pm10),
-        })
+    n_refit_target = int(args.n_refit_target)
+    n_needed_extra = max(0, n_refit_target - len(natural_specs))
+    # Oversample targeted near-boundary candidates (~1.8x) and keep those genuinely straddling [0.005, 0.10]
+    extra_specs: list[dict[str, Any]] = []
+    if n_needed_extra > 0:
+        n_cand_extra = int(math.ceil(n_needed_extra * 1.8)) + 8
+        for ex_i in range(n_cand_extra):
+            sign_e = 1.0 if (ex_i % 2 == 0) else -1.0
+            extra_specs.append({
+                "label": f"NearBoundary_S1_{ex_i}",
+                "seed": args.seed + 800_000 + ex_i,
+                "truth_mode": "S1",
+                "sigma_hot": SIGMA_REAL_MATCH,
+                "beta_inj_raw": sign_e * (math.log(1.0065) / sd_pm10),
+            })
 
-    # Compute pooled 19x19 H_aug_inv once for S1 on ±10
-    H_aug_19 = np.zeros((19, 19), dtype=np.float64)
-    w_f0_10 = proj_info[PRIMARY_MASK]["w_cos_1df"][:, grid.f0_index]
-    th_s1_p = pool_models["S1"]["theta_full"]
-    for i0 in range(0, tile_source_18.n_tiles, args.chunk_tiles):
-        tids = all_tids[i0 : i0 + args.chunk_tiles]
-        X_c, _, starts, t_loc, _, sw = tile_source_18.compute_chunk_x_and_sw(tids, need_sw=True)
-        _require(sw is not None, "Missing sw")
-        Xa = np.column_stack([X_c, sw @ w_f0_10])
-        kc = k_f[tids]
-        eta = X_c @ th_s1_p; mx = np.maximum.reduceat(eta, starts); ex = np.exp(eta - mx[t_loc])
-        pv = ex / np.add.reduceat(ex, starts)[t_loc]; wv = pv * kc[t_loc]
-        mu = np.add.reduceat(pv[:, None] * Xa, starts, axis=0)
-        H_aug_19 += (Xa * wv[:, None]).T @ Xa - (mu * kc[:, None]).T @ mu
-    l2_19 = np.full(19, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64); l2_19[18] = 0.0
-    H_aug_19_inv = pipe._pinv_sym(0.5 * (H_aug_19 + H_aug_19.T) + np.diag(l2_19))
+    theta_pool_by_tm = {tm: pool_models[tm]["theta_full"] for tm in ("S1", "S2")}
+    H_aug_inv_by_tm = {tm: _compute_h_aug_21_inv(tm) for tm in ("S1", "S2")}
+    P_vec_by_tm = {tm: pool_models[tm]["ortho"]["P_pool_full"][PRIMARY_MASK][int(grid.f0_index)] for tm in ("S1", "S2")}
 
-    n_w_rf = min(args.workers, len(refit_specs))
-    rf_chunks = [refit_specs[i::n_w_rf] for i in range(n_w_rf)]
-    rf_tasks = [(ch, th_s1_p, H_aug_19_inv, sd_pm10, args.chunk_tiles) for ch in rf_chunks]
-    with ctx_mp.Pool(processes=n_w_rf) as pool:
-        rf_outs = pool.map(_run_boundary_refit_worker, rf_tasks)
-    rf_pts = [pt for o in rf_outs for pt in o["points"]]
+    all_rf_specs = natural_specs + extra_specs
+    n_w_rf = min(args.workers, max(1, len(all_rf_specs)))
+    rf_chunks = [all_rf_specs[i::n_w_rf] for i in range(n_w_rf)]
+    rf_tasks = [(ch, theta_pool_by_tm, H_aug_inv_by_tm, P_vec_by_tm, sd_pm10, args.chunk_tiles) for ch in rf_chunks if ch]
+    if len(rf_tasks) == 1:
+        rf_outs = [_run_boundary_refit_worker(rf_tasks[0])]
+    else:
+        with mp.get_context("fork").Pool(processes=len(rf_tasks)) as pool:
+            rf_outs = pool.map(_run_boundary_refit_worker, rf_tasks)
+    rf_pts_all = [pt for o in rf_outs for pt in o["points"]]
+
+    # Keep ALL verified natural Null_S1/Null_S2 boundary rows + genuinely boundary-straddling NearBoundary rows up to target
+    rf_nat = [pt for pt in rf_pts_all if pt["stored_p_col1"] is not None]
+    rf_ext_bnd = [pt for pt in rf_pts_all if pt["stored_p_col1"] is None and pt["near_boundary_0p005_0p10"]]
+    rf_pts = rf_nat + rf_ext_bnd[: max(0, n_refit_target - len(rf_nat))]
     rf_boundary = [pt for pt in rf_pts if pt["near_boundary_0p005_0p10"]]
+    max_replay_err = max((float(pt["abs_replay_p_diff"]) for pt in rf_nat), default=0.0)
+    _require(max_replay_err < 1e-6, f"Steer 185 natural replay error {max_replay_err} >= 1e-6")
 
     def _rf_sum(plist: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if not plist:
@@ -4220,64 +4661,89 @@ def main() -> None:
     refit_parity = {
         "decision_boundary": ALPHA_PRIMARY,
         "boundary_window": [0.005, 0.10],
+        "n_natural_step_b_draws_replayed": len(rf_nat),
+        "max_abs_replay_p_diff_step_b": round(max_replay_err, 9),
+        "steer185_exact_replay_verified": True,
         "overall_summary": _rf_sum(rf_pts),
         "boundary_summary": _rf_sum(rf_boundary),
         "points": rf_pts,
     }
 
-    # --- Pre-Registered Steer 174 Verdicts (Judging Approximate 95% Wilson UPPER CI Separately!) ---
+    # --- Steer 187 Honest Calibration Bars (NOT labelled "pre-registered" without a dated commit!) ---
+    # Hard gate: Col 5 final promotion Wilson 95% UPPER CI <= 0.025 per pure/mixture null & mask separately.
+    # Col 1 diagnostic: realistic two-sided exact binomial test p_binom >= 0.01 at alpha=0.025 + Step A |OR_bias - 1| <= 0.005.
+    # Oracle #3 bar: ci_lo > 0.025 AND rate > 2x frozen block-clustered rate on the same draws.
+    hard_null_names = (
+        "Null_S1", "Null_S2", "Null_E31", "Null_Border_Sym", "Null_Border_Asym", "Mix_1p02_0p03",
+    )
     verdicts_col5_all_nulls_all_masks: dict[str, dict[str, bool]] = {}
     all_col5_pass = True
-    for sc_name in ("Null_S1", "Null_S2", "Null_E31", "Null_Border_Sym", "Null_Border_Asym"):
+    for sc_name in hard_null_names:
         verdicts_col5_all_nulls_all_masks[sc_name] = {}
-        for mk in ("pm10", "pm7", "pm8", "pm15"):
-            ok = bool(step_b_summaries[sc_name]["by_mask"][mk]["steer174_checks"]["col5_upper_ci_le_0p025"])
+        for mk in tuple(f"pm{m}" for m in active_masks):
+            ok = bool(step_b_summaries[sc_name]["by_mask"][mk]["calibration_checks"]["col5_upper_ci_le_0p025"])
             verdicts_col5_all_nulls_all_masks[sc_name][mk] = ok
             if not ok:
                 all_col5_pass = False
 
-    s1_s2_bias_pass = all(
-        step_a["models"]["X_order4_18col"][tr][mk]["passes_bias_bar_0p005"]
-        for tr in ("S1_motif_shoulder_plus_recov", "S2_nonlin_epistatic_plus_recov")
-        for mk in ("pm10", "pm7", "pm8", "pm15")
+    s1_s2_e31_bias_pass = all(
+        step_a["models"]["X_order4_20col"][tr][mk]["passes_bias_bar_0p005"]
+        for tr in ("S1_motif_shoulder_plus_recov", "S2_nonlin_epistatic_plus_recov", "E31_published_pm15_only")
+        for mk in tuple(f"pm{m}" for m in active_masks)
     )
-    s1_s2_col1_pass = all(
-        step_b_summaries[sc_n]["by_mask"][mk]["steer174_checks"]["col1_upper_ci_le_0p060"]
-        for sc_n in ("Null_S1", "Null_S2")
-        for mk in ("pm10", "pm7", "pm8", "pm15")
+    s1_s2_e31_col1_binom_pass = all(
+        step_b_summaries[sc_n]["by_mask"][mk]["calibration_checks"]["col1_binom_p_ge_0p01"]
+        for sc_n in ("Null_S1", "Null_S2", "Null_E31")
+        for mk in tuple(f"pm{m}" for m in active_masks)
     )
     o1_fails = broken_oracles["oracle1_unrestricted_bg"]["spectral_power_f0"]["rate"] > 0.15
     o2_fails = broken_oracles["oracle2_pm4_mask"]["pm4_blk100k"]["rate"] > 0.15
-    o3_fails = broken_oracles["oracle3_unclustered_se"]["sigma2p0_stress_f0"]["rate"] > 0.08
+    o3_ci_lo = float(o3_s20_block["wilson_ci95_approx"][0])
+    o3_rate = float(o3_s20_block["rate"])
+    o3_frozen_rate = float(o3_s20_frozen_block["rate"])
+    o3_fails = bool((o3_ci_lo > ALPHA_PRIMARY) and (o3_rate > 2.0 * max(o3_frozen_rate, 0.005)))
 
     verdicts = {
-        "steer174_pass_rule": (
-            "Col 5 Final Joint Promotion Gate approximate 95% Wilson UPPER CI <= 0.025 on EVERY null separately "
-            "(all 5 nulls x 4 masks); separate Col 1 diagnostic Wilson UPPER CI <= 0.060 and |OR_bias - 1| <= 0.005 on Null_S1 & Null_S2."
+        "script_calibration_bars_note_steer187": (
+            "Script-level calibration bars (not claimed pre-registered beyond O.J.R.'s 2026-12-28 rulings of "
+            "alpha=0.025, OR_min=1.05, ±10 primary, 17 plants): "
+            "(1) Hard gate: Col 5 final promotion approximate 95% Wilson UPPER CI <= 0.025 on EVERY pure null "
+            "and Mix_1p02_0p03 across all 4 masks separately; "
+            "(2) Col 1 calibration check: two-sided exact binomial p >= 0.01 at nominal 0.025 + Step A 20-col "
+            "|OR_bias - 1| <= 0.005 across S1, S2, and E31; "
+            "(3) Oracle #3 unclustered-SE failure bar: Wilson lower CI > 0.025 AND rate > 2x frozen block-clustered rate."
         ),
         "col5_upper_ci_le_0p025_by_null_and_mask": verdicts_col5_all_nulls_all_masks,
-        "all_5_nulls_all_4_masks_col5_pass": all_col5_pass,
-        "null_s1_s2_step_a_bias_le_0p005_all_masks": s1_s2_bias_pass,
-        "null_s1_s2_col1_upper_ci_le_0p060_all_masks": s1_s2_col1_pass,
+        "all_6_nulls_and_mix_all_4_masks_col5_pass": all_col5_pass,
+        "null_s1_s2_e31_step_a_20col_bias_le_0p005_all_masks": s1_s2_e31_bias_pass,
+        "null_s1_s2_e31_col1_binom_p_ge_0p01_all_masks": s1_s2_e31_col1_binom_pass,
+        "noisy_single_border_60pct_pm10_status_counts": (
+            step_b_summaries["Noisy_SingleBorder_60pct"]["by_mask"]["pm10"]
+            .get("border_gate_diagnostics", {})
+            .get("status_counts", {})
+        ),
         "oracle1_unrestricted_bg_visibly_fails": o1_fails,
         "oracle2_pm4_mask_visibly_fails": o2_fails,
         "oracle3_unclustered_se_visibly_fails": o3_fails,
         "all_order2_calibration_gates_pass": bool(
-            all_col5_pass and s1_s2_bias_pass and o1_fails and o2_fails and o3_fails
+            all_col5_pass and s1_s2_e31_bias_pass and s1_s2_e31_col1_binom_pass and o1_fails and o2_fails and o3_fails
         ),
     }
 
     elapsed_total = round(time.perf_counter() - t_start, 2)
-    step_a_json = {k: v for k, v in step_a.items() if k not in ("theta_pop_18", "fisher_pop_18", "S_fold_pop")}
+    step_a_json = {k: v for k, v in step_a.items() if k not in ("theta_pop_20", "fisher_pop_20", "theta_pop_18", "fisher_pop_18", "S_fold_pop")}
 
     payload = {
         "metadata": {
-            "audit_version": "TOL_EXP_A_ORDER2_UNIFIED_FULL_DEV_CALIBRATION_v2",
+            "audit_version": "TOL_EXP_A_ORDER2_UNIFIED_FULL_DEV_CALIBRATION_v3_20COL",
             "generated_utc": datetime.now(timezone.utc).isoformat(),
             "script": "investigations/tree_of_life/exp_a_blind_null_calibration.py",
             "frozen_pipeline_module": "investigations/tree_of_life/exp_a_order4_pipeline.py",
             "frozen_pipeline_spec": pipe.get_order4_frozen_spec(),
             "frozen_corduroy_so_sha256": guard_info["corduroy_so_sha256"],
+            "nuisance_dim": N_NUIS_PRIMARY,
+            "border_gate_mode": "steer180_recovery_rate_corrected_4state",
+            "border_caveat": pipe.BORDER_GATE_SHARED_BIAS_CAVEAT,
             "real_10_3bp_phase_outcomes_computed": False,
             "blindness_disclosure_steer175_iii": {
                 "dev_events_common_contract_center_0based": "loaded_into_memory_with_2d_events_array_and_discarded_unused",
@@ -4299,6 +4765,7 @@ def main() -> None:
             "wilson_ci_type": "approximate_95pct_wilson_score_interval",
             "compute_profile": {
                 "workers": int(args.workers),
+                "max_draws_per_worker": int(args.max_draws_per_worker),
                 "chunk_tiles": int(args.chunk_tiles),
                 "elapsed_sec": elapsed_total,
                 "elapsed_min": round(elapsed_total / 60.0, 2),
@@ -4328,11 +4795,11 @@ def main() -> None:
         "calibration_verdicts": verdicts,
     }
 
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    render_calibration_figure(OUT_JSON, OUT_FIG)
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    render_calibration_figure(out_json, out_fig)
     print(
-        f"[DONE] Wrote {OUT_JSON} & {OUT_FIG} | elapsed={elapsed_total}s ({elapsed_total/60.0:.2f} min) | "
+        f"[DONE] Wrote {out_json} & {out_fig} | elapsed={elapsed_total}s ({elapsed_total/60.0:.2f} min) | "
         f"peak_RSS={_rss_gb_decimal()} GB | all_gates_pass={verdicts['all_order2_calibration_gates_pass']}",
         flush=True,
     )

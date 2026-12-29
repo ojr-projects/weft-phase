@@ -1077,6 +1077,16 @@ class LeaveOnePlantOutResult:
     min_plant_delta_ll_per_event: float
     median_plant_delta_ll_per_event: float
     max_plant_delta_ll_per_event: float
+    per_plant_informative: np.ndarray
+    n_plants_total: int
+    n_plants_informative: int
+    n_plants_empty: int
+    n_plants_eff: float
+    plant_imbalance_warning: Optional[str]
+
+    @property
+    def n_plants(self) -> int:
+        return self.n_plants_informative
 
 
 def run_leave_one_plant_out_stability(
@@ -1090,7 +1100,14 @@ def run_leave_one_plant_out_stability(
     l2_target: float = 0.0,
     rcond: float = 1e-10,
 ) -> LeaveOnePlantOutResult:
-    """Check leave-one-plant-out stability of Model 2 vs Model 1 across plants."""
+    """Check leave-one-plant-out stability of Model 2 vs Model 1 across plants.
+
+    Excludes empty/uninformative plants (`per_plant_events == 0` or zero informative
+    risk sets) from `fraction_plants_positive`, `min_plant_delta_ll_per_event`,
+    `median_plant_delta_ll_per_event`, and `max_plant_delta_ll_per_event`, while
+    reporting `n_plants_total`, `n_plants_informative`, `n_plants_empty`, and the
+    Kish effective plant count `n_plants_eff` weighted by informative events per plant.
+    """
     folds = assign_leave_one_plant_out_folds(plant_ids)
     n_cand = dataset.n_candidates
     X0 = np.asarray(X_nuisance, dtype=np.float64)
@@ -1107,6 +1124,7 @@ def run_leave_one_plant_out_stability(
     hits_vec = np.zeros(len(folds), dtype=np.float64)
     or_vec = np.zeros(len(folds), dtype=np.float64)
     ev_vec = np.zeros(len(folds), dtype=np.int64)
+    inf_sets_vec = np.zeros(len(folds), dtype=np.int64)
     total_dll = 0.0
     total_ev = 0
 
@@ -1143,7 +1161,9 @@ def run_leave_one_plant_out_stability(
         exp2, _ = compute_multisite_hit_counts(va_ds, eta2, family=family)
 
         k_va = va_ds.set_k()
+        n_inf_s = int(np.sum(inf1))
         n_ev = int(np.sum(k_va[inf1]))
+        inf_sets_vec[idx] = n_inf_s
         ev_vec[idx] = n_ev
         d_sum = float(np.sum(np.where(inf1, ll2 - ll1, 0.0)))
         h_sum = float(np.sum(np.where(inf1, exp2 - exp1, 0.0)))
@@ -1163,6 +1183,25 @@ def run_leave_one_plant_out_stability(
         else:
             or_vec[idx] = float(np.exp(within_set_sd(tr_ds, Zt[tr_rows] @ raw_beta, family=family)))
 
+    inf_plant_mask = (ev_vec > 0) & (inf_sets_vec > 0)
+    n_plants_total = int(len(folds))
+    n_plants_inf = int(np.sum(inf_plant_mask))
+    n_plants_empty = int(n_plants_total - n_plants_inf)
+    n_plants_eff = compute_kish_effective_count(ev_vec[inf_plant_mask].astype(np.float64))
+    imbalance_warn = _build_plant_imbalance_warning(n_plants_inf, n_plants_eff)
+
+    if n_plants_inf > 0:
+        dll_active = dll_vec[inf_plant_mask]
+        frac_pos = float(np.mean(dll_active > 0.0))
+        min_dll = float(np.min(dll_active))
+        med_dll = float(np.median(dll_active))
+        max_dll = float(np.max(dll_active))
+    else:
+        frac_pos = float("nan")
+        min_dll = float("nan")
+        med_dll = float("nan")
+        max_dll = float("nan")
+
     return LeaveOnePlantOutResult(
         plant_labels=tuple(labels),
         per_plant_delta_ll_per_event=dll_vec,
@@ -1170,10 +1209,16 @@ def run_leave_one_plant_out_stability(
         per_plant_or_per_within_set_sd=or_vec,
         per_plant_events=ev_vec,
         pooled_delta_ll_per_event=float(total_dll / float(max(1, total_ev))),
-        fraction_plants_positive=float(np.mean(dll_vec > 0.0)),
-        min_plant_delta_ll_per_event=float(np.min(dll_vec)),
-        median_plant_delta_ll_per_event=float(np.median(dll_vec)),
-        max_plant_delta_ll_per_event=float(np.max(dll_vec)),
+        fraction_plants_positive=frac_pos,
+        min_plant_delta_ll_per_event=min_dll,
+        median_plant_delta_ll_per_event=med_dll,
+        max_plant_delta_ll_per_event=max_dll,
+        per_plant_informative=inf_plant_mask,
+        n_plants_total=n_plants_total,
+        n_plants_informative=n_plants_inf,
+        n_plants_empty=n_plants_empty,
+        n_plants_eff=n_plants_eff,
+        plant_imbalance_warning=imbalance_warn,
     )
 
 
@@ -1182,38 +1227,130 @@ def run_leave_one_plant_out_stability(
 # ---------------------------------------------------------------------------
 
 
+def compute_kish_effective_count(weights: Sequence[float] | np.ndarray) -> float:
+    """Compute Kish effective group count `(sum w_g)^2 / sum(w_g^2)` over positive weights."""
+    w = np.asarray(weights, dtype=np.float64)
+    if w.ndim != 1:
+        raise ValueError("weights must be a 1-D array")
+    if not np.all(np.isfinite(w)) or np.any(w < 0.0):
+        raise ValueError("weights must be finite and non-negative")
+    pos = w[w > 0.0]
+    if pos.size == 0:
+        return 0.0
+    tot = float(np.sum(pos))
+    sum_sq = float(np.sum(pos * pos))
+    return float((tot * tot) / sum_sq) if sum_sq > 0.0 else 0.0
+
+
+def _build_plant_imbalance_warning(
+    n_plants: int,
+    n_plants_eff: float,
+    *,
+    min_eff_groups: float = 15.0,
+    min_eff_ratio: float = 0.5,
+) -> Optional[str]:
+    """Emit an explicit warning string when Kish effective plant count is dangerously low."""
+    if n_plants <= 0:
+        return None
+    if (n_plants_eff < min_eff_groups) or (n_plants_eff < min_eff_ratio * float(n_plants)):
+        ratio = float(n_plants_eff) / float(n_plants)
+        return (
+            f"Plant-size imbalance warning: Kish effective plant count n_plants_eff="
+            f"{n_plants_eff:.2f} out of n_plants={n_plants} informative plants "
+            f"(ratio={ratio:.3f}; warning threshold n_plants_eff < {min_eff_groups:.1f} "
+            f"or < {min_eff_ratio:.2f} * n_plants)."
+        )
+    return None
+
+
+class GroupCountPolicyResult(tuple):
+    """2-tuple `(n_plants, warning)` also exposing Kish effective plant count & imbalance details.
+
+    Fully backward-compatible with `n_groups, warning = enforce_group_count_policy(...)`.
+    """
+
+    n_plants: int
+    n_plants_eff: float
+    warning: Optional[str]
+    panel_restricted_warning: Optional[str]
+    plant_imbalance_warning: Optional[str]
+
+    def __new__(
+        cls,
+        n_plants: int,
+        warning: Optional[str],
+        *,
+        n_plants_eff: float,
+        panel_restricted_warning: Optional[str],
+        plant_imbalance_warning: Optional[str],
+    ) -> "GroupCountPolicyResult":
+        obj = super().__new__(cls, (int(n_plants), warning))
+        obj.n_plants = int(n_plants)
+        obj.n_plants_eff = float(n_plants_eff)
+        obj.warning = warning
+        obj.panel_restricted_warning = panel_restricted_warning
+        obj.plant_imbalance_warning = plant_imbalance_warning
+        return obj
+
+
 def enforce_group_count_policy(
     plant_ids: Sequence[Any],
     *,
     mode: str = "population",
     min_groups: int = 20,
     informative_mask: Optional[np.ndarray] = None,
-) -> tuple[int, Optional[str]]:
-    """Enforce hard `< 20` informative-group guard — NEVER silently fall back to genomic blocks.
+    weights: Optional[Sequence[float] | np.ndarray] = None,
+) -> GroupCountPolicyResult:
+    """Enforce hard `< 20` informative-group guard & report Kish effective plant count.
 
-    When `informative_mask` is supplied, uninformative rows are filtered out BEFORE
-    counting distinct groups. Raises `ValueError` if `G < min_groups` and
-    `mode != "panel_restricted"`.
+    When `informative_mask` and/or `weights` (informative events per risk set) are
+    supplied, uninformative rows (`informative_mask == False` or `weights == 0`) are
+    filtered out BEFORE counting distinct groups and computing
+    `n_plants_eff = (sum w_g)^2 / sum(w_g^2)`. Raises `ValueError` if `G < min_groups`
+    and `mode != "panel_restricted"`. Emits an explicit imbalance warning whenever
+    `n_plants_eff < 15.0` or `n_plants_eff < 0.5 * n_plants`.
     """
     if mode not in ("population", "panel_restricted"):
         raise ValueError(
             f"Unsupported clustering mode {mode!r}; expected 'population' or 'panel_restricted'"
         )
     p_list = list(plant_ids)
-    if len(p_list) == 0:
+    n_total = len(p_list)
+    if n_total == 0:
         raise ValueError("plant_ids must be a non-empty 1-D sequence")
+
+    if weights is not None:
+        w_arr = np.asarray(weights, dtype=np.float64)
+        if w_arr.ndim != 1 or w_arr.shape[0] != n_total or not np.all(np.isfinite(w_arr)) or np.any(w_arr < 0.0):
+            raise ValueError("weights must be finite non-negative 1-D matching plant_ids")
+    else:
+        w_arr = np.ones(n_total, dtype=np.float64)
+
     if informative_mask is not None:
         inf_m = np.asarray(informative_mask, dtype=bool)
-        if inf_m.ndim != 1 or inf_m.shape[0] != len(p_list):
+        if inf_m.ndim != 1 or inf_m.shape[0] != n_total:
             raise ValueError("informative_mask must be 1-D bool matching plant_ids")
-        p_list = [p for p, keep in zip(p_list, inf_m.tolist()) if keep]
-        if len(p_list) == 0:
-            raise ValueError("No informative observations remain after applying informative_mask")
-    n_groups = len(set(p_list))
+        keep_mask = inf_m & (w_arr > 0.0)
+    else:
+        keep_mask = w_arr > 0.0
+
+    keep_idx = np.flatnonzero(keep_mask)
+    if keep_idx.size == 0:
+        raise ValueError("No informative observations remain after applying informative_mask/weights")
+
+    plant_weights: dict[Any, float] = {}
+    for i in keep_idx.tolist():
+        g = p_list[i]
+        plant_weights[g] = plant_weights.get(g, 0.0) + float(w_arr[i])
+
+    n_groups = len(plant_weights)
+    n_plants_eff = compute_kish_effective_count(list(plant_weights.values()))
     if n_groups < 2:
         raise ValueError(
             f"Group-clustered inference requires >= 2 informative groups even in panel_restricted mode; got {n_groups}"
         )
+
+    panel_warn: Optional[str] = None
     if n_groups < min_groups:
         if mode != "panel_restricted":
             raise ValueError(
@@ -1223,13 +1360,25 @@ def enforce_group_count_policy(
                 f"mode='panel_restricted' explicitly to restrict inference to the measured panel."
             )
         rad_floor = 2.0 ** (-(n_groups - 1)) if n_groups <= 30 else 0.0
-        warning = (
-            f"panel_restricted mode active with G={n_groups} (< {min_groups}) informative groups; "
-            f"population-level extrapolation is unsupported and Rademacher sign-flip "
-            f"p-value floor is 2^(-(G-1)) = {rad_floor:.6g}."
+        panel_warn = (
+            f"panel_restricted mode active with G={n_groups} (< {min_groups}) informative groups "
+            f"(Kish n_plants_eff={n_plants_eff:.2f}); population-level extrapolation is unsupported "
+            f"and Rademacher sign-flip p-value floor is 2^(-(G-1)) = {rad_floor:.6g}."
         )
-        return n_groups, warning
-    return n_groups, None
+
+    imbalance_warn = _build_plant_imbalance_warning(n_groups, n_plants_eff)
+    if panel_warn is not None and imbalance_warn is not None:
+        combined_warn: Optional[str] = f"{panel_warn} {imbalance_warn}"
+    else:
+        combined_warn = panel_warn if panel_warn is not None else imbalance_warn
+
+    return GroupCountPolicyResult(
+        n_groups,
+        combined_warn,
+        n_plants_eff=n_plants_eff,
+        panel_restricted_warning=panel_warn,
+        plant_imbalance_warning=imbalance_warn,
+    )
 
 
 @dataclass(frozen=True)
@@ -1254,6 +1403,8 @@ class TwoWaySandwichResult:
     psd_clipped_diagnostic: bool
     V_2way_psd_diagnostic: np.ndarray  # clearly labeled separate diagnostic only
     V_additive_upper_bound: np.ndarray  # V_plant + V_block (guaranteed PSD)
+    n_plants_eff: float
+    plant_imbalance_warning: Optional[str]
 
 
 def two_way_sandwich_covariance(
@@ -1266,6 +1417,7 @@ def two_way_sandwich_covariance(
     min_groups: int = 20,
     center: bool = True,
     center_weights: Optional[np.ndarray] = None,
+    event_weights: Optional[Sequence[float] | np.ndarray] = None,
     instability_rtol: float = 1e-10,
 ) -> TwoWaySandwichResult:
     """Compute two-way CGM sandwich `V_2way = V_plant + V_block - V_cell` on per-set vectors.
@@ -1298,6 +1450,14 @@ def two_way_sandwich_covariance(
         if cw_arr.ndim != 1 or cw_arr.shape[0] != n_sets or not np.all(np.isfinite(cw_arr)):
             raise ValueError("center_weights must be finite 1-D matching per_set_values")
 
+    ew_arr: Optional[np.ndarray] = None
+    if event_weights is not None:
+        ew_arr = np.asarray(event_weights, dtype=np.float64)
+        if ew_arr.ndim != 1 or ew_arr.shape[0] != n_sets or not np.all(np.isfinite(ew_arr)) or np.any(ew_arr < 0.0):
+            raise ValueError("event_weights must be finite non-negative 1-D matching per_set_values")
+    elif cw_arr is not None and np.all(cw_arr >= 0.0):
+        ew_arr = cw_arr
+
     if informative_mask is not None:
         inf_m = np.asarray(informative_mask, dtype=bool)
         if inf_m.ndim != 1 or inf_m.shape[0] != n_sets:
@@ -1310,11 +1470,15 @@ def two_way_sandwich_covariance(
         b_list = [b_list[int(i)] for i in active_idx]
         if cw_arr is not None:
             cw_arr = cw_arr[active_idx]
+        if ew_arr is not None:
+            ew_arr = ew_arr[active_idx]
         n_sets = vals.shape[0]
 
-    n_plants, warning = enforce_group_count_policy(
-        p_list, mode=mode, min_groups=min_groups
+    policy = enforce_group_count_policy(
+        p_list, mode=mode, min_groups=min_groups, weights=ew_arr
     )
+    n_plants = policy.n_plants
+    warning = policy.panel_restricted_warning
 
     unique_blocks = set(b_list)
     n_blocks = len(unique_blocks)
@@ -1407,6 +1571,8 @@ def two_way_sandwich_covariance(
         psd_clipped_diagnostic=psd_clipped,
         V_2way_psd_diagnostic=v_psd_diag,
         V_additive_upper_bound=v_add,
+        n_plants_eff=policy.n_plants_eff,
+        plant_imbalance_warning=policy.plant_imbalance_warning,
     )
 
 
@@ -1865,6 +2031,10 @@ class PairedOOFInferenceResult:
     plant_sign_flip: SignFlipTestResult
     block_bootstrap: BlockBootstrapResult
     df_eff: int
+    n_plants: int
+    n_plants_eff: float
+    plant_imbalance_warning: Optional[str]
+    direction_blocked_by_plant_flip: bool
 
 
 def paired_oof_two_way_inference(
@@ -1884,8 +2054,16 @@ def paired_oof_two_way_inference(
 
     Subsets ALL arrays (`delta_ll_per_set`, `k_per_set`, `plant_ids`, `block_ids`) to
     active informative sets `active = (k_per_set > 0) & informative_mask` upfront so
-    group counts (`n_plants`, `n_blocks`, `n_cells`), `df_eff`, small-sample factors,
-    sign-flips, and bootstraps reflect ONLY informative groups.
+    group counts (`n_plants`, `n_plants_eff`, `n_blocks`, `n_cells`), `df_eff`,
+    small-sample factors, sign-flips, and bootstraps reflect ONLY informative groups.
+
+    In `mode="population"`, a non-None `signed_region_2way.direction` is NEVER assigned
+    from the two-way CGM confidence region alone: BOTH the two-way CGM region excluding
+    zero AND the independent plant sign-flip test (`plant_sign_flip.p_value <= alpha`
+    with matching sign `plant_sign_flip.observed_sign == sign(delta_ll_per_event)`) must
+    agree before assigning a signed direction (otherwise `direction=None` and
+    `direction_blocked_by_plant_flip=True`), preserving nominal false-positive direction
+    control even under severe plant-size imbalance (Steer 182).
 
     Pass `k_per_set=cv.k_informative_per_set` and/or `informative_mask=cv.informative_mask`
     so uninformative (`k==0` or `k==m`) sets are excluded cleanly. Note: distinct `block_ids`
@@ -1934,6 +2112,7 @@ def paired_oof_two_way_inference(
         mode=mode,
         min_groups=min_groups,
         center=False,
+        event_weights=k_arr,
     )
     raw_var = float(sandwich.V_2way_raw[0, 0])
     se_raw = float(np.sqrt(raw_var)) if raw_var > 0.0 else None
@@ -1972,6 +2151,39 @@ def paired_oof_two_way_inference(
         seed=seed + 202,
     )
 
+    direction_blocked = False
+    if mode == "population" and region.valid and (not region.contains_zero) and (region.direction is not None):
+        mean_sign = 1 if theta_hat > 0.0 else (-1 if theta_hat < 0.0 else 0)
+        plant_flip_agrees = (
+            (plt_flip.p_value <= float(alpha))
+            and (plt_flip.observed_sign == mean_sign)
+            and (mean_sign != 0)
+        )
+        if not plant_flip_agrees:
+            direction_blocked = True
+            block_msg = (
+                f"Direction withheld in mode='population': two-way CGM region excluded 0, "
+                f"but independent plant sign-flip test did not confirm sign={mean_sign} at "
+                f"alpha={float(alpha):.4g} (p_plant_flip={plt_flip.p_value:.4g}, "
+                f"plant_flip_sign={plt_flip.observed_sign}, n_plants_eff={sandwich.n_plants_eff:.2f})."
+            )
+            merged_warn = f"{region.warning} {block_msg}" if region.warning else block_msg
+            region = JointSignedConfidenceRegion(
+                d=region.d,
+                alpha=region.alpha,
+                valid=region.valid,
+                contains_zero=region.contains_zero,
+                direction=None,
+                direction_deg=None,
+                phase_ci_deg=region.phase_ci_deg,
+                arc_width_deg=region.arc_width_deg,
+                ci_1d=region.ci_1d,
+                t2_stat=region.t2_stat,
+                crit_sq=region.crit_sq,
+                warning=merged_warn,
+                df=region.df,
+            )
+
     return PairedOOFInferenceResult(
         delta_ll_per_event=theta_hat,
         total_events=int(round(tot_k)),
@@ -1983,6 +2195,10 @@ def paired_oof_two_way_inference(
         plant_sign_flip=plt_flip,
         block_bootstrap=blk_boot,
         df_eff=df_eff,
+        n_plants=sandwich.n_plants,
+        n_plants_eff=sandwich.n_plants_eff,
+        plant_imbalance_warning=sandwich.plant_imbalance_warning,
+        direction_blocked_by_plant_flip=direction_blocked,
     )
 
 
@@ -2193,6 +2409,8 @@ class SimultaneousSpecificityResult:
     lower_bound_studentized_plant: Optional[float]
     lower_bound_cgm_margin: Optional[float]
     lower_bound_cgm_target_two_sided: Optional[float]
+    n_plants_eff: Optional[float]
+    plant_imbalance_warning: Optional[str]
 
     @property
     def is_specific(self) -> bool:
@@ -2289,11 +2507,17 @@ def simultaneous_specificity_test(
     )
 
     n_plants_val: Optional[int] = None
+    n_plants_eff_val: Optional[float] = None
     panel_warning: Optional[str] = None
+    plant_imbalance_warn: Optional[str] = None
     if active_plants is not None:
-        n_plants_val, panel_warning = enforce_group_count_policy(
-            active_plants, mode=mode, min_groups=min_groups
+        policy = enforce_group_count_policy(
+            active_plants, mode=mode, min_groups=min_groups, weights=k_arr
         )
+        n_plants_val = policy.n_plants
+        n_plants_eff_val = policy.n_plants_eff
+        panel_warning = policy.panel_restricted_warning
+        plant_imbalance_warn = policy.plant_imbalance_warning
     else:
         panel_warning = (
             "panel_restricted mode active without plant_ids; specificity inference is "
@@ -2442,4 +2666,6 @@ def simultaneous_specificity_test(
         lower_bound_studentized_plant=lo_stud_plant,
         lower_bound_cgm_margin=lo_cgm_margin,
         lower_bound_cgm_target_two_sided=lo_cgm_tgt_2s,
+        n_plants_eff=n_plants_eff_val,
+        plant_imbalance_warning=plant_imbalance_warn,
     )

@@ -594,6 +594,27 @@ class TestAmbiguousOffsetsBatchAndGuards(unittest.TestCase):
         )
         self.assertGreater(float(np.abs(r_ref.z[0] - r_out.z[0])), 1e-4)
 
+        # Steer 190: zero-probability offset (+12.0, 0.0) MUST NOT widen the protected union span:
+        # 1) projection & valid step count match the positive-probability distribution identically;
+        # 2) mutating center + 12 (inside offset +12's span, outside active union [center-9, center+9])
+        #    MUST change the WW-SS projection!
+        dist_pos_only = [(d, p) for d, p in dist if p > 0.0]
+        r_pos_only = project_ambiguous_offsets(
+            contig, center, dist_pos_only, grid.freqs, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP
+        )
+        r_with_zero = project_ambiguous_offsets(
+            contig, center, dist, grid.freqs, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP
+        )
+        self.assertEqual(r_with_zero.n_valid_steps, r_pos_only.n_valid_steps)
+        self.assertLess(float(np.max(np.abs(r_with_zero.z - r_pos_only.z))), 1e-15)
+
+        zero_span_chars = list(contig)
+        zero_span_chars[center + 12] = "G" if zero_span_chars[center + 12] in ("A", "T") else "A"
+        r_zero_mut = project_ambiguous_offsets(
+            "".join(zero_span_chars), center, dist, F0_TARGET, channel="WW-SS", is_half=False, protected_base_span=MU_MOTIF_SPAN_15BP
+        )
+        self.assertGreater(float(np.abs(r_ref.z[0] - r_zero_mut.z[0])), 1e-4)
+
         # Half-step anchor invariance across offsets [-1, 0, +1] with [-7.5, +7.5]:
         # union genomic span is [center - 8, center + 9]
         dist_h = [(-1.0, 0.25), (0.0, 0.50), (1.0, 0.25)]

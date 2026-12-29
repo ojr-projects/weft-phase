@@ -1,22 +1,28 @@
 """Unit tests for the frozen unified Experiment A Order-4 pipeline.
 
-Verifies Pass 39 Steers 169–174 & O.J.R. 2026-12-28 pre-outcome rulings under `python3 -O`:
+Verifies Pass 39–40 Steers 169–184 & O.J.R. 2026-12-28 / 2026-12-29 rulings under `python3 -O`:
   1. Zero AST `assert` statements in `exp_a_order4_pipeline.py`, `tol_guard` DEV-only barrier,
      and hard `Order4ExecutionLockedError` refusal unless an O.J.R.-signed lock file matches.
   2. Exact 4-mask `choice_lab` projectors (`±10` primary 124 steps; `±7/±8/±15` 130/128/114 steps),
      `76` live 1-df off-band rivals (`2.0 bp` structurally zero), protected-base invariance,
-     and exact 18-col (and optional 20-col diagnostic) `build_order4_nuisance` parity.
+     frozen **20-column** primary default `build_order4_nuisance` (`+ outer_pm15_gc_c,
+     outer_pm15_ww_ss`), and legacy `nuisance_dim=18` diagnostic toggle.
   3. `< 1e-9` parity of warm-started batched streaming conditional-multinomial Newton MLE
      (`fit_order4_null_batch`) vs cold-start Newton AND
      `choice_lab.likelihood.fit_conditional_choice(..., family="multinomial")`, plus
-     exact block-score parity with `FitNullOnceScanner`.
+     exact block-score parity with `FitNullOnceScanner`, `0` convergence failures at `2.4x`
+     real stratum sizes, and explicit `NUMERICAL_FAILURE` propagation when a fit fails.
   4. Exact 5-fold buffered CV zero-leakage invariance: scrambling held-out + embargoed folds
-     leaves trained `theta_fold`, `P_fold`, and `beta_fold` bit-for-bit identical!
-  5. Border-Recovery Gate (`Steer 173 [BLOCKING]`) passing clean true `OR = 1.05` signals
-     while catching BOTH symmetric `arm_S` (`beta_L ~ beta_R ~ 0, beta_conc > 0`) AND
-     asymmetric 1-border artifacts (`beta_L > 0, beta_R < 0, beta_conc > 0`).
-  6. End-to-end 5-gate `evaluate_order4_gates` (`mode="panel_restricted"`, `76` live 1-df
-     rivals, 17-plant LOPO, widened Model-3 ridge grid `[1e0..1e6]`, and Col 5 Border Gate).
+     leaves trained `theta_fold`, `P_fold`, and `beta_fold` bit-for-bit identical.
+  5. Steer 180/183 Recovery-Rate-Corrected Border-Recovery Gate calibrated against Opus's
+     Part D table: pure true `OR=1.05` & `0.952`, pure symmetric/asymmetric artefacts,
+     mixtures (`1.01+0.02`, `1.02+0.03`, `1.03+0.05` blocked!), and noisy/sparse single-border
+     calls (`25%` noise passes, `60%/75%` noise blocked, sparse noisy single-border -> `AMBIGUOUS_BORDER_NOISE`).
+  6. Steer 177 Hard Input Validator `validate_order4_inputs` rejecting all 12+ Part-D faults
+     with `ValueError`.
+  7. Steer 179 Deterministic Final Verdict Engine `compute_order4_verdict` covering
+     `PASS / FAIL / AMBIGUOUS / NUMERICAL_FAILURE`, anti-phase direction, `OR_min = 1.05`,
+     mask disagreement (`±10` vs `±15`), and pre-registered `10-kb` thinned Col-1 reading.
 """
 from __future__ import annotations
 
@@ -192,7 +198,11 @@ class TestOrder4GovernanceAndLocks(unittest.TestCase):
         self.assertEqual(spec["n_active_plants"], 17)
         self.assertAlmostEqual(spec["target_mde_or_pre_detection"], 1.05)
         self.assertAlmostEqual(spec["alpha_two_sided"], 0.025)
-        self.assertEqual(spec["n_order4_nuisance_cols"], 18)
+        self.assertEqual(spec["n_order4_nuisance_cols"], 20)
+        self.assertEqual(pipe.N_NUIS_COLS, 20)
+        self.assertEqual(spec["order4_nuisance_col_names"][-2:], ["outer_pm15_gc_c", "outer_pm15_ww_ss"])
+        self.assertEqual(spec["border_gate_mode"], "recovery_rate_corrected_3way")
+        self.assertEqual(spec["thinned_10kb_reading"], "col1_directional_and_effect_size_consistency_check")
         self.assertEqual(spec["n_live_offband_rivals_1df"], 76)
         self.assertEqual(spec["model3_l2_pos_grid"], [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6])
 
@@ -250,18 +260,48 @@ class TestProjectorsAndNuisanceDesign(unittest.TestCase):
         d3_slow = pipe.distinct_3mers_batch_windows(win_b)
         self.assertEqual(float(np.max(np.abs(d3_fast - d3_slow))), 0.0)
 
-        for flag, exp_cols in ((False, 18), (True, 20)):
+        # Frozen default (no flags) MUST return 20 columns (Steer 181)!
+        X_def_pack = pipe.build_order4_nuisance(
+            {"packed_seg": packed, "idx_cand": idx_c, "pwm_pm15": pwm, "imm31": imm31}
+        )
+        X_def_win = pipe.build_order4_nuisance(
+            {"win147_b": win_b, "win147_s": win_s, "pwm_pm15": pwm, "imm31": imm31[idx_c]}
+        )
+        self.assertEqual(X_def_pack.shape, (45, 20))
+        self.assertEqual(X_def_win.shape, (45, 20))
+        self.assertLess(float(np.max(np.abs(X_def_pack - X_def_win))), 1e-14)
+
+        # Explicit legacy 18-col toggle and explicit 20-col toggle
+        for dim, flag, exp_cols in ((18, False, 18), (20, True, 20)):
             X_pack = pipe.build_order4_nuisance(
+                {"packed_seg": packed, "idx_cand": idx_c, "pwm_pm15": pwm, "imm31": imm31},
+                nuisance_dim=dim,
+            )
+            X_pack_flag = pipe.build_order4_nuisance(
                 {"packed_seg": packed, "idx_cand": idx_c, "pwm_pm15": pwm, "imm31": imm31},
                 include_outer_pm15_comp=flag,
             )
             X_win = pipe.build_order4_nuisance(
                 {"win147_b": win_b, "win147_s": win_s, "pwm_pm15": pwm, "imm31": imm31[idx_c]},
-                include_outer_pm15_comp=flag,
+                nuisance_dim=dim,
             )
             self.assertEqual(X_pack.shape, (45, exp_cols))
             self.assertEqual(X_win.shape, (45, exp_cols))
+            self.assertLess(float(np.max(np.abs(X_pack - X_pack_flag))), 1e-15)
             self.assertLess(float(np.max(np.abs(X_pack - X_win))), 1e-14)
+
+        # Conflicting or invalid nuisance_dim must raise ValueError
+        with self.assertRaises(ValueError):
+            pipe.build_order4_nuisance(
+                {"packed_seg": packed, "idx_cand": idx_c, "pwm_pm15": pwm},
+                include_outer_pm15_comp=True,
+                nuisance_dim=18,
+            )
+        with self.assertRaises(ValueError):
+            pipe.build_order4_nuisance(
+                {"packed_seg": packed, "idx_cand": idx_c, "pwm_pm15": pwm},
+                nuisance_dim=19,
+            )
 
 
 class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
@@ -283,7 +323,7 @@ class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
             np.vstack(X_list), sz_list, blk_idx, Z_by_mask={10: np.vstack(Z_list)}
         )
 
-        theta_true = np.zeros(18, dtype=np.float64)
+        theta_true = np.zeros(20, dtype=np.float64)
         theta_true[:8] = 0.7
         theta_true[8:11] = 0.4
         theta_true[11] = 0.5
@@ -291,9 +331,11 @@ class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
         theta_true[15] = -0.8
         theta_true[16] = 0.4
         theta_true[17] = -0.3
+        theta_true[18] = 0.25
+        theta_true[19] = -0.20
 
         draws = [
-            _simulate_draw_from_source(stacked_src, theta_true, events_per_tile=15, seed=500 + r)
+            _simulate_draw_from_source(stacked_src, theta_true, events_per_tile=50, seed=500 + r)
             for r in range(8)
         ]
         sstats = pipe.compute_sufficient_stats_batch(packed_src, draws, chunk_tiles=7)
@@ -403,7 +445,7 @@ class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
         # Verify embargo blocks actually exist
         self.assertGreater(sum(cv_info["n_embargoed_per_fold"]), 0)
 
-        theta_true = np.linspace(-0.2, 0.3, 18)
+        theta_true = np.linspace(-0.2, 0.3, 20)
         draws_orig = [
             _simulate_draw_from_source(src_orig, theta_true, events_per_tile=10, seed=900 + r)
             for r in range(3)
@@ -433,7 +475,7 @@ class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
         for t in np.flatnonzero(non_train_tiles).tolist():
             r0 = int(src_orig.tile_offsets[t])
             r1 = int(src_orig.tile_offsets[t + 1])
-            X_scram[r0:r1] = rng.normal(5.0, 3.0, size=(r1 - r0, 18))
+            X_scram[r0:r1] = rng.normal(5.0, 3.0, size=(r1 - r0, 20))
             Z_scram[r0:r1] = rng.normal(-4.0, 2.0, size=(r1 - r0, 91))
         src_scram = pipe.StackedTileSource(X_scram, sz_list, blk_idx, Z_by_mask={10: Z_scram})
 
@@ -479,7 +521,7 @@ class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
         src = pipe.StackedTileSource(np.vstack(X_list), sz_list, blk_idx, Z_by_mask={10: np.vstack(Z_list)})
         cv_info = pipe.build_buffered_block_folds(uniq_blks, ["chr10"], np.ones(15), n_folds=5, buffer_bp=100_000.0)
 
-        theta_true = np.zeros(18, dtype=np.float64)
+        theta_true = np.zeros(20, dtype=np.float64)
         theta_true[:8] = 0.4
         z_f0 = src.Z_by_mask[10][:, grid.f0_index]
         ev = _simulate_draw_from_source(src, theta_true, z_col=z_f0, beta_z=0.35, events_per_tile=25, seed=125)
@@ -523,7 +565,7 @@ class TestBatchedNewtonParityAndZeroCVLeakage(unittest.TestCase):
         # Inject strong non-periodic positional flank effect on 6 flank bases so Model 3 prefers interior ridge
         Xp_all = src.X_pos_by_mask[10]
         pos_signal = 0.25 * (Xp_all[:, 5] - Xp_all[:, 12] + Xp_all[:, 20] - Xp_all[:, 40] + Xp_all[:, 80] - Xp_all[:, 100])
-        theta_true = np.zeros(18, dtype=np.float64)
+        theta_true = np.zeros(20, dtype=np.float64)
         theta_true[:8] = 0.3
         ev_pos = _simulate_draw_from_source(src, theta_true, z_col=pos_signal, beta_z=1.0, events_per_tile=45, seed=224)
         cv_sc = pipe.fit_order4_cv_and_scores_batch(src, [ev_pos], cv_info, grid, mask_radius=10, include_model3=True)
@@ -578,12 +620,14 @@ class TestBorderRecoveryGateAndFiveGateStack(unittest.TestCase):
             dof += float(r1 - r0 - 1)
         cls.sd_f0 = math.sqrt(ss / dof)
 
-        cls.theta_base = np.zeros(18, dtype=np.float64)
+        cls.theta_base = np.zeros(20, dtype=np.float64)
         cls.theta_base[:8] = 0.45
         cls.theta_base[8:11] = 0.25
         cls.theta_base[11] = 0.30
         cls.theta_base[15] = -0.50
         cls.theta_base[16] = 0.35
+        cls.theta_base[18] = 0.15
+        cls.theta_base[19] = -0.10
 
         cls.cv_info = pipe.build_buffered_block_folds(
             cls.uniq_blocks, ["chr10"], np.ones(cls.n_blocks), n_folds=5, buffer_bp=100_000.0
@@ -677,9 +721,11 @@ class TestBorderRecoveryGateAndFiveGateStack(unittest.TestCase):
         ds_c = clik.build_choice_dataset(y_c, self.source.tile_sizes)
         X_aug = np.column_stack([self.source.X_all, self.z_f0])
         cl_c = clik.fit_conditional_choice(
-            ds_c, X_aug, family="multinomial", l2_penalty=[pipe.NUISANCE_L2_STABILIZER] * 18 + [0.0], tol=1e-11
+            ds_c, X_aug, family="multinomial", l2_penalty=[pipe.NUISANCE_L2_STABILIZER] * 20 + [0.0], tol=1e-11
         )
         self.assertLess(abs(res["beta_concordant"] - float(cl_c.coef[-1])), 1e-9)
+        self.assertEqual(res["border_status"], "PASS_BORDER")
+        self.assertEqual(res["border_caveat"], pipe.BORDER_GATE_SHARED_BIAS_CAVEAT)
 
     def test_border_gate_catches_symmetric_arm_s_artifact(self) -> None:
         # Null true insertion (OR=1.00), symmetric border recovery tilted positively on z_f0:
@@ -730,7 +776,7 @@ class TestBorderRecoveryGateAndFiveGateStack(unittest.TestCase):
     def test_end_to_end_five_gates_clean_pass_vs_arm_s_and_wrong_period(self) -> None:
         # 1. Clean strong 10.3 bp signal (OR=1.18 on compact 120-tile synthetic panel) -> passes ALL 5 gates!
         ev_L, ev_R, ev_C = self._simulate_border_strata(
-            or_true=1.18, gamma_L_std=0.0, gamma_R_std=0.0, raw_per_tile=260, seed=3001
+            or_true=1.18, gamma_L_std=0.0, gamma_R_std=0.0, raw_per_tile=260, seed=3010
         )
         cv_clean = pipe.fit_order4_cv_and_scores_batch(
             self.source,
@@ -826,6 +872,740 @@ class TestBorderRecoveryGateAndFiveGateStack(unittest.TestCase):
         self.assertEqual(g_wrong["waterfall"]["col3_beats_rivals_76_live"]["pass_count"], 0)
         self.assertFalse(g_wrong["border_gate_evaluated"])
         self.assertIsNone(g_wrong["waterfall"]["col5_border_recovery_gate"])
+
+
+class TestConvergenceHardeningAndNumericalFailure(unittest.TestCase):
+    """Verify Pass 40 Part D conv2.py 2x-size convergence & dedicated NUMERICAL_FAILURE."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        rng = np.random.default_rng(701)
+        cls.n_blocks = 60
+        tpb = 2
+        cls.n_tiles = cls.n_blocks * tpb
+        bases = rng.integers(0, 4, size=(cls.n_tiles, pipe.SEG_LEN), dtype=np.uint8)
+        e4 = np.zeros((cls.n_tiles, pipe.TILE_BP), dtype=bool)
+        for t in range(cls.n_tiles):
+            e4[t, rng.choice(pipe.TILE_BP, size=90, replace=False)] = True
+        imm = rng.random((cls.n_tiles, pipe.TILE_BP)) < 0.85
+        pwm = _make_synthetic_pwm(seed=702)
+        cls.grid, cls.proj_info = pipe.build_order4_projectors((10,))
+        cls.f0 = int(cls.grid.f0_index)
+        cls.blk = np.repeat(np.arange(cls.n_blocks, dtype=np.int64), tpb)
+        ps = pipe.PackedTileSource(bases, e4, pwm, cls.blk, cls.proj_info, tile_imm31_mask=imm)
+        Xs, Zs, sz = [], [], []
+        for ch in ps.iter_chunks(mask_radius=10):
+            Xs.append(ch.X_chunk)
+            Zs.append(ch.Z_chunk)
+            sz.extend(ch.tile_sizes.tolist())
+        cls.X = np.vstack(Xs)
+        cls.Z = np.vstack(Zs)
+        cls.src = pipe.StackedTileSource(cls.X, sz, cls.blk, Z_by_mask={10: cls.Z})
+        sz_a = np.asarray(sz, dtype=np.int64)
+        cls.ti = np.repeat(np.arange(sz_a.size, dtype=np.int64), sz_a)
+        cls.lc = np.concatenate([np.arange(k, dtype=np.int64) for k in sz_a])
+        off = cls.src.tile_offsets[:-1]
+        z = cls.Z[:, cls.f0]
+        zc = z - (np.add.reduceat(z, off) / sz_a)[cls.ti]
+        cls.sd = math.sqrt(float(zc @ zc) / float(np.sum(sz_a - 1)))
+        cls.zs = zc / cls.sd
+        base = cls.X[:, :11].sum(axis=1)
+        mx = np.maximum.reduceat(base, off)[cls.ti]
+        ex = np.exp(base - mx)
+        cls.p0 = ex / np.add.reduceat(ex, off)[cls.ti] / float(sz_a.size)
+        cls.off = off
+        cls.sz_a = sz_a
+        cls.base = base
+        cls.cv_info = pipe.build_buffered_block_folds(
+            np.arange(cls.n_blocks, dtype=np.int64) * 2,
+            ["chr10"],
+            np.ones(cls.n_blocks),
+            n_folds=5,
+            buffer_bp=100_000.0,
+        )
+
+    def _draw_poisson_strata(
+        self,
+        seed: int,
+        *,
+        b: float = 0.0,
+        gL: float = 0.0,
+        gR: float = 0.0,
+        q: float = 0.254,
+        noise: float = 0.0,
+        scale: float = 1.0,
+    ) -> tuple[pipe.SparseDrawEvents, pipe.SparseDrawEvents, pipe.SparseDrawEvents]:
+        r = np.random.default_rng(seed)
+        lo = math.log(q / (1.0 - q))
+        qL = expit(lo + gL * self.zs)
+        qR = expit(lo + gR * self.zs)
+        eta = self.base + b * self.zs
+        mx = np.maximum.reduceat(eta, self.off)[self.ti]
+        ex = np.exp(eta - mx)
+        p = ex / np.add.reduceat(ex, self.off)[self.ti] / float(self.sz_a.size)
+        nc_target = (150529.0 / 1.2) * scale
+        n_tot = nc_target / float(p @ (qL * qR))
+        c_cnt = r.poisson(n_tot * p * qL * qR)
+        add = (noise / (1.0 - noise)) * n_tot * float(p @ (qL * (1.0 - qR))) if noise > 0.0 else 0.0
+        l_cnt = r.poisson(n_tot * p * qL * (1.0 - qR) + add * self.p0)
+        r_cnt = r.poisson(n_tot * p * qR * (1.0 - qL) + add * self.p0)
+
+        def _ev(cnt: np.ndarray) -> pipe.SparseDrawEvents:
+            k = cnt > 0
+            return pipe.SparseDrawEvents(self.ti[k], self.lc[k], cnt[k].astype(np.float64))
+
+        return _ev(l_cnt), _ev(r_cnt), _ev(c_cnt)
+
+    def test_zero_convergence_failures_at_2x_real_stratum_sizes(self) -> None:
+        """Matches Opus Part D conv2.py at 2.4x scale (20 draws x 3 strata = 60 fits): 0 failures."""
+        failures = 0
+        for s in range(20):
+            ev_L, ev_R, ev_C = self._draw_poisson_strata(900 + s, b=math.log(1.05), scale=2.4)
+            for ev in (ev_L, ev_R, ev_C):
+                fit = pipe._fit_multinomial_with_block_influence(
+                    self.src, ev, None, n_blocks=self.n_blocks, f0_idx=self.f0, max_iter=25
+                )
+                if not fit["converged"]:
+                    failures += 1
+        self.assertEqual(failures, 0, f"Expected 0 convergence failures at 2.4x size, got {failures}")
+
+    def test_nonconvergence_triggers_numerical_failure_not_scientific_fail(self) -> None:
+        ev_L, ev_R, ev_C = self._draw_poisson_strata(950, b=math.log(1.05), scale=0.2)
+        # Force non-convergence via max_iter=1 on border gate
+        bg_nc = pipe.evaluate_border_recovery_gate(
+            self.src,
+            ev_L,
+            ev_R,
+            ev_C,
+            n_blocks=self.n_blocks,
+            sd_within_f0=self.sd,
+            f0_idx=self.f0,
+            max_iter=1,
+            grad_tol=1e-12,
+            step_tol=1e-15,
+        )
+        self.assertEqual(bg_nc["border_status"], "NUMERICAL_FAILURE")
+        self.assertTrue(bg_nc["numerical_failure"])
+        self.assertFalse(bg_nc["passes_border_gate"])
+
+        # Force non-convergence via max_iter=1 on CV null fits -> explicit NUMERICAL_FAILURE
+        rng = np.random.default_rng(951)
+        ev_c_pl = pipe.SparseDrawEvents(
+            ev_C.tile_idx,
+            ev_C.local_cand_idx,
+            ev_C.weight,
+            rng.integers(0, 17, size=ev_C.tile_idx.size, dtype=np.int64),
+        )
+        cv_nc = pipe.fit_order4_cv_and_scores_batch(
+            self.src,
+            [ev_c_pl],
+            self.cv_info,
+            self.grid,
+            mask_radius=10,
+            include_model3=False,
+            max_iter=1,
+            grad_tol=1e-12,
+            step_tol=1e-15,
+            raise_on_nonconvergence=False,
+        )
+        self.assertTrue(cv_nc["numerical_failure"])
+        self.assertFalse(bool(cv_nc["all_converged"][0]))
+
+        g_nc = pipe.evaluate_order4_gates(
+            cv_nc,
+            self.cv_info,
+            self.grid,
+            self.proj_info,
+            [f"P{i:02d}" for i in range(17)],
+            border_gate_results=bg_nc,
+            n_boot_spec=100,
+            seed=952,
+        )
+        self.assertTrue(g_nc["numerical_failure"])
+        self.assertEqual(g_nc["waterfall"]["col1_fixed_score"]["pass_count"], 0)
+        verdict = pipe.compute_order4_verdict(g_nc)
+        self.assertEqual(verdict.verdict, "NUMERICAL_FAILURE")
+        self.assertNotEqual(verdict.verdict, "FAIL")
+
+
+class TestRecoveryCorrectedBorderGateCalibration(unittest.TestCase):
+    """Calibrate Steer 180/183 Recovery-Rate-Corrected Border Gate against Opus Part D table."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        rng = np.random.default_rng(801)
+        cls.n_blocks = 75
+        tpb = 2
+        cls.n_tiles = cls.n_blocks * tpb
+        bases = rng.integers(0, 4, size=(cls.n_tiles, pipe.SEG_LEN), dtype=np.uint8)
+        e4 = np.zeros((cls.n_tiles, pipe.TILE_BP), dtype=bool)
+        for t in range(cls.n_tiles):
+            e4[t, rng.choice(pipe.TILE_BP, size=90, replace=False)] = True
+        imm = rng.random((cls.n_tiles, pipe.TILE_BP)) < 0.85
+        pwm = _make_synthetic_pwm(seed=802)
+        grid, proj_info = pipe.build_order4_projectors((10,))
+        cls.f0 = int(grid.f0_index)
+        blk = np.repeat(np.arange(cls.n_blocks, dtype=np.int64), tpb)
+        ps = pipe.PackedTileSource(bases, e4, pwm, blk, proj_info, tile_imm31_mask=imm)
+        Xs, Zs, sz = [], [], []
+        for ch in ps.iter_chunks(mask_radius=10):
+            Xs.append(ch.X_chunk)
+            Zs.append(ch.Z_chunk)
+            sz.extend(ch.tile_sizes.tolist())
+        X = np.vstack(Xs)
+        Z = np.vstack(Zs)
+        cls.src = pipe.StackedTileSource(X, sz, blk, Z_by_mask={10: Z})
+        sz_a = np.asarray(sz, dtype=np.int64)
+        cls.ti = np.repeat(np.arange(sz_a.size, dtype=np.int64), sz_a)
+        cls.lc = np.concatenate([np.arange(k, dtype=np.int64) for k in sz_a])
+        cls.off = cls.src.tile_offsets[:-1]
+        cls.sz_a = sz_a
+        z = Z[:, cls.f0]
+        zc = z - (np.add.reduceat(z, cls.off) / sz_a)[cls.ti]
+        cls.sd = math.sqrt(float(zc @ zc) / float(np.sum(sz_a - 1)))
+        cls.zs = zc / cls.sd
+        cls.base = X[:, :11].sum(axis=1)
+        mx = np.maximum.reduceat(cls.base, cls.off)[cls.ti]
+        ex = np.exp(cls.base - mx)
+        cls.p0 = ex / np.add.reduceat(ex, cls.off)[cls.ti] / float(sz_a.size)
+
+    def _run_scenario(self, n_draws: int, seed_base: int, **kw: float) -> tuple[dict[str, int], list[dict[str, object]]]:
+        counts = {
+            "PASS_BORDER": 0,
+            "FAIL_BORDER_ARTEFACT": 0,
+            "AMBIGUOUS_BORDER_NOISE": 0,
+            "NUMERICAL_FAILURE": 0,
+        }
+        outs: list[dict[str, object]] = []
+        b = kw.get("b", 0.0)
+        gL = kw.get("gL", 0.0)
+        gR = kw.get("gR", 0.0)
+        q = kw.get("q", 0.254)
+        noise = kw.get("noise", 0.0)
+        scale = kw.get("scale", 1.0)
+        lo = math.log(q / (1.0 - q))
+        qL = expit(lo + gL * self.zs)
+        qR = expit(lo + gR * self.zs)
+        eta = self.base + b * self.zs
+        mx = np.maximum.reduceat(eta, self.off)[self.ti]
+        ex = np.exp(eta - mx)
+        p = ex / np.add.reduceat(ex, self.off)[self.ti] / float(self.sz_a.size)
+        n_tot = ((150529.0 / 1.2) * scale) / float(p @ (qL * qR))
+        lam_c = n_tot * p * qL * qR
+        add = (noise / (1.0 - noise)) * n_tot * float(p @ (qL * (1.0 - qR))) if noise > 0.0 else 0.0
+        lam_l = n_tot * p * qL * (1.0 - qR) + add * self.p0
+        lam_r = n_tot * p * qR * (1.0 - qL) + add * self.p0
+
+        for k in range(n_draws):
+            r = np.random.default_rng(seed_base + k)
+            c_cnt = r.poisson(lam_c)
+            l_cnt = r.poisson(lam_l)
+            r_cnt = r.poisson(lam_r)
+            ev_L = pipe.SparseDrawEvents(self.ti[l_cnt > 0], self.lc[l_cnt > 0], l_cnt[l_cnt > 0].astype(np.float64))
+            ev_R = pipe.SparseDrawEvents(self.ti[r_cnt > 0], self.lc[r_cnt > 0], r_cnt[r_cnt > 0].astype(np.float64))
+            ev_C = pipe.SparseDrawEvents(self.ti[c_cnt > 0], self.lc[c_cnt > 0], c_cnt[c_cnt > 0].astype(np.float64))
+            res = pipe.evaluate_border_recovery_gate(
+                self.src,
+                ev_L,
+                ev_R,
+                ev_C,
+                n_blocks=self.n_blocks,
+                sd_within_f0=self.sd,
+                f0_idx=self.f0,
+            )
+            counts[res["border_status"]] += 1
+            outs.append(res)
+        return counts, outs
+
+    def test_pure_true_positive_and_antiphase_signals_pass(self) -> None:
+        c_pos, o_pos = self._run_scenario(20, 3100, b=math.log(1.05))
+        self.assertGreaterEqual(c_pos["PASS_BORDER"], 18, f"True OR=1.05 pass rate too low: {c_pos}")
+        self.assertEqual(c_pos["NUMERICAL_FAILURE"], 0)
+        # Verify Steer 180/183 required fields
+        r0 = o_pos[0]
+        for key in (
+            "left_only_or",
+            "right_only_or",
+            "concordant_or",
+            "border_corrected_or",
+            "q_hat",
+            "artefact_share_corr",
+            "single_border_noise_flag",
+            "border_caveat",
+        ):
+            self.assertIn(key, r0)
+        self.assertEqual(r0["border_caveat"], "Border pass cannot rule out recovery bias shared identically by both borders")
+        self.assertAlmostEqual(float(r0["q_hat"]), 0.254, delta=0.02)
+
+        c_neg, _ = self._run_scenario(20, 3200, b=-math.log(1.05))
+        self.assertGreaterEqual(c_neg["PASS_BORDER"], 18, f"True anti-phase OR=0.952 pass rate too low: {c_neg}")
+
+    def test_pure_symmetric_and_asymmetric_artefacts_blocked(self) -> None:
+        c_sym, _ = self._run_scenario(20, 3300, gL=0.04, gR=0.04)
+        self.assertEqual(c_sym["PASS_BORDER"], 0, f"Pure symmetric artefact leaked: {c_sym}")
+        self.assertEqual(c_sym["FAIL_BORDER_ARTEFACT"], 20)
+
+        c_lowq, _ = self._run_scenario(20, 3350, gL=0.04, gR=0.04, q=0.05)
+        self.assertEqual(c_lowq["PASS_BORDER"], 0, f"Low-q symmetric artefact leaked: {c_lowq}")
+
+        c_asym, _ = self._run_scenario(20, 3400, gL=0.05, gR=0.0)
+        self.assertEqual(c_asym["PASS_BORDER"], 0, f"Asymmetric artefact leaked: {c_asym}")
+        self.assertEqual(c_asym["FAIL_BORDER_ARTEFACT"], 20)
+
+    def test_opus_part_d_artefact_mixtures_blocked(self) -> None:
+        """Opus Part D mixtures (1.01+0.02, 1.02+0.03, 1.03+0.05) must have <= 5% PASS_BORDER."""
+        for idx, (or_v, tilt) in enumerate(((1.01, 0.02), (1.02, 0.03), (1.03, 0.05))):
+            cnts, outs = self._run_scenario(20, 3500 + idx * 100, b=math.log(or_v), gL=tilt, gR=tilt)
+            self.assertLessEqual(
+                cnts["PASS_BORDER"],
+                1,
+                f"Mixture OR={or_v} + tilt={tilt} passed too often: {cnts}",
+            )
+            med_art = float(np.median([float(o["artefact_share_corr"]) for o in outs]))
+            self.assertGreaterEqual(med_art, 0.65)
+
+    def test_noisy_single_border_calls_and_ambiguous_noise_status(self) -> None:
+        # 25% noise -> mostly PASS_BORDER (artefact_share_corr ~ 0.40 < 0.50)
+        c_25, _ = self._run_scenario(20, 3800, b=math.log(1.05), noise=0.25)
+        self.assertGreaterEqual(c_25["PASS_BORDER"], 15, f"25% noise should mostly pass: {c_25}")
+
+        # 60% & 75% noise -> ZERO false PASS_BORDER!
+        c_60, _ = self._run_scenario(20, 3900, b=math.log(1.05), noise=0.60)
+        self.assertEqual(c_60["PASS_BORDER"], 0, f"60% noise falsely passed: {c_60}")
+        c_75, _ = self._run_scenario(20, 4000, b=math.log(1.05), noise=0.75)
+        self.assertEqual(c_75["PASS_BORDER"], 0, f"75% noise falsely passed: {c_75}")
+
+        # Sparse / high-variance single-border strata (beta_corr CI crosses 0, p_cd > 0.025)
+        # MUST trigger AMBIGUOUS_BORDER_NOISE cleanly!
+        c_sp, o_sp = self._run_scenario(20, 4100, b=math.log(1.05), q=0.95, scale=0.05)
+        self.assertGreater(c_sp["AMBIGUOUS_BORDER_NOISE"], 0, f"Expected AMBIGUOUS_BORDER_NOISE cases: {c_sp}")
+        self.assertTrue(any(bool(o["single_border_noise_flag"]) for o in o_sp))
+
+
+class TestValidateOrder4Inputs(unittest.TestCase):
+    """Verify Steer 177 [BLOCKING] hard validator rejects ALL 12+ Opus Part-D malformed faults."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.grid, cls.proj_info = pipe.build_order4_projectors(pipe.ALL_MASK_RADII)
+        cls.n_blocks = 25
+        cls.n_tiles = 50
+        cls.pwm = _make_synthetic_pwm(seed=5001)
+        seq_pk, e4, imm31, blk_idx, _ = _make_synthetic_packed_tiles(
+            cls.n_tiles, cls.n_blocks, cands_per_tile=50, seed=5002
+        )
+        cls.seq_pk = seq_pk
+        cls.e4 = e4
+        cls.imm31 = imm31
+        cls.blk_idx = blk_idx
+        cls.uniq_blocks = np.arange(cls.n_blocks, dtype=np.int64)  # adjacent 100-kb blocks on chr10
+        cls.tile_chroms = ["chr10"] * cls.n_tiles
+        cls.packed_src = pipe.PackedTileSource(
+            seq_pk, e4, cls.pwm, blk_idx, cls.proj_info, tile_imm31_mask=imm31, tile_chroms=cls.tile_chroms
+        )
+        Xs, sz = [], []
+        for ch in cls.packed_src.iter_chunks(chunk_tiles=25):
+            Xs.append(ch.X_chunk)
+            sz.extend(ch.tile_sizes.tolist())
+        cls.stacked_src = pipe.StackedTileSource(np.vstack(Xs), sz, blk_idx, tile_chroms=cls.tile_chroms)
+        cls.cv_info = pipe.build_buffered_block_folds(
+            cls.uniq_blocks, ["chr10"], np.ones(cls.n_blocks), n_folds=5, buffer_bp=100_000.0
+        )
+        cls.plants = [f"P{i:02d}" for i in range(17)]
+
+        theta = np.zeros(20, dtype=np.float64)
+        theta[:8] = 0.3
+        # >= 1000 events per stratum so require_real_defaults=True passes cleanly
+        cls.prim = _simulate_draw_from_source(cls.stacked_src, theta, events_per_tile=25, n_plants=17, seed=5010)
+        # Concordant is an exact (shuffled-order) copy of primary!
+        perm = np.random.default_rng(5011).permutation(cls.prim.tile_idx.size)
+        cls.conc = pipe.SparseDrawEvents(
+            cls.prim.tile_idx[perm].copy(),
+            cls.prim.local_cand_idx[perm].copy(),
+            cls.prim.weight[perm].copy(),
+            cls.prim.plant_idx[perm].copy(),  # type: ignore[index]
+        )
+        cls.left = _simulate_draw_from_source(cls.stacked_src, theta, events_per_tile=30, n_plants=17, seed=5012)
+        cls.right = _simulate_draw_from_source(cls.stacked_src, theta, events_per_tile=30, n_plants=17, seed=5013)
+
+    def _valid_kwargs(self) -> dict[str, object]:
+        return dict(
+            tile_source=self.packed_src,
+            primary_events=self.prim,
+            left_only_events=self.left,
+            right_only_events=self.right,
+            concordant_events=self.conc,
+            cv_info=self.cv_info,
+            plant_names=self.plants,
+            mask_radii=pipe.ALL_MASK_RADII,
+            n_boot_spec=2000,
+            expected_counts={
+                "bound_B_primary_ts": int(self.prim.tile_idx.size),
+                "left_only": int(self.left.tile_idx.size),
+                "right_only": int(self.right.tile_idx.size),
+            },
+            dropped_unexplained=0,
+            require_real_defaults=True,
+        )
+
+    def test_valid_baseline_passes(self) -> None:
+        info = pipe.validate_order4_inputs(**self._valid_kwargs())  # type: ignore[arg-type]
+        self.assertTrue(info["validated"])
+        self.assertEqual(info["n_nuis"], 20)
+        self.assertEqual(info["n_plants_active"], 17)
+        self.assertGreater(info["min_cv_train_val_distance_bp"], 100_000.0)
+
+    def test_all_malformed_faults_refused_with_value_error(self) -> None:
+        Ev = pipe.SparseDrawEvents
+
+        # 1. Concordant stratum does not match primary (e.g. from opposite-sign dataset)
+        kw = self._valid_kwargs()
+        kw["concordant_events"] = _simulate_draw_from_source(
+            self.stacked_src, np.zeros(20), events_per_tile=25, n_plants=17, seed=5099
+        )
+        with self.assertRaisesRegex(ValueError, "concordant_events"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 2. Left and right strata identical (same object AND distinct copied array)
+        kw = self._valid_kwargs()
+        kw["right_only_events"] = self.left
+        with self.assertRaisesRegex(ValueError, "left_only_events and right_only_events"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+        kw = self._valid_kwargs()
+        kw["right_only_events"] = Ev(
+            self.left.tile_idx.copy(), self.left.local_cand_idx.copy(), self.left.weight.copy(), self.left.plant_idx.copy()  # type: ignore[union-attr]
+        )
+        with self.assertRaisesRegex(ValueError, "identical"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 3. Half primary events missing (fails expected_counts!)
+        kw = self._valid_kwargs()
+        half = np.arange(self.prim.tile_idx.size) % 2 == 0
+        sub_p = Ev(self.prim.tile_idx[half], self.prim.local_cand_idx[half], self.prim.weight[half], self.prim.plant_idx[half])  # type: ignore[index]
+        kw["primary_events"] = sub_p
+        kw["concordant_events"] = sub_p
+        with self.assertRaises(ValueError):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 4. Non-zero dropped_unexplained
+        kw = self._valid_kwargs()
+        kw["dropped_unexplained"] = 3
+        with self.assertRaisesRegex(ValueError, "dropped_unexplained"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 5. Negative local_cand_idx (-3)
+        kw = self._valid_kwargs()
+        bad_c = self.prim.local_cand_idx.copy()
+        bad_c[0] = -3
+        bad_ev = Ev(self.prim.tile_idx, bad_c, self.prim.weight, self.prim.plant_idx)
+        kw["primary_events"] = bad_ev
+        kw["concordant_events"] = bad_ev
+        with self.assertRaisesRegex(ValueError, "negative local_cand_idx"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 6. local_cand_idx past end of own tile
+        kw = self._valid_kwargs()
+        oob_c = self.prim.local_cand_idx.copy()
+        oob_c[10] = int(self.packed_src.tile_sizes[self.prim.tile_idx[10]])
+        oob_ev = Ev(self.prim.tile_idx, oob_c, self.prim.weight, self.prim.plant_idx)
+        kw["primary_events"] = oob_ev
+        kw["concordant_events"] = oob_ev
+        with self.assertRaisesRegex(ValueError, "local_cand_idx="):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 7. NaN weight
+        kw = self._valid_kwargs()
+        w_nan = self.prim.weight.copy()
+        w_nan[5] = np.nan
+        ev_nan = Ev(self.prim.tile_idx, self.prim.local_cand_idx, w_nan, self.prim.plant_idx)
+        kw["primary_events"] = ev_nan
+        kw["concordant_events"] = ev_nan
+        with self.assertRaisesRegex(ValueError, "non-finite"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 8. Negative weights on 5%
+        kw = self._valid_kwargs()
+        w_neg = np.where(np.arange(self.prim.weight.size) % 20 == 0, -1.0, 1.0)
+        ev_neg = Ev(self.prim.tile_idx, self.prim.local_cand_idx, w_neg, self.prim.plant_idx)
+        kw["primary_events"] = ev_neg
+        kw["concordant_events"] = ev_neg
+        with self.assertRaisesRegex(ValueError, "non-positive"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 9. plant_idx missing (None)
+        kw = self._valid_kwargs()
+        ev_nop = Ev(self.prim.tile_idx, self.prim.local_cand_idx, self.prim.weight, None)
+        kw["primary_events"] = ev_nop
+        kw["concordant_events"] = ev_nop
+        with self.assertRaisesRegex(ValueError, "plant_idx is required"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 10. 16 plants with last id -1
+        kw = self._valid_kwargs()
+        p_neg = np.where(self.prim.plant_idx == 16, -1, self.prim.plant_idx)  # type: ignore[arg-type]
+        ev_pneg = Ev(self.prim.tile_idx, self.prim.local_cand_idx, self.prim.weight, p_neg)
+        kw["primary_events"] = ev_pneg
+        kw["concordant_events"] = ev_pneg
+        with self.assertRaisesRegex(ValueError, "plant_idx out of bounds"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 11. Plant 16 has 0 events (only 16 active plants)
+        kw = self._valid_kwargs()
+        p_miss = np.where(self.prim.plant_idx == 16, 0, self.prim.plant_idx)  # type: ignore[arg-type]
+        ev_pmiss = Ev(self.prim.tile_idx, self.prim.local_cand_idx, self.prim.weight, p_miss)
+        kw["primary_events"] = ev_pmiss
+        kw["concordant_events"] = ev_pmiss
+        with self.assertRaisesRegex(ValueError, "empty plants"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 12. 20 plant names instead of 17
+        kw = self._valid_kwargs()
+        kw["plant_names"] = [f"P{i:02d}" for i in range(20)]
+        with self.assertRaisesRegex(ValueError, "Expected exactly 17 plants"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 13. Zero motif matrix
+        kw = self._valid_kwargs()
+        kw["tile_source"] = pipe.PackedTileSource(
+            self.seq_pk, self.e4, np.zeros((31, 4)), self.blk_idx, self.proj_info, tile_imm31_mask=self.imm31
+        )
+        with self.assertRaisesRegex(ValueError, "Motif PWM"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 14. CV folds with no spatial buffer (buffer_bp=0.0)
+        kw = self._valid_kwargs()
+        kw["cv_info"] = pipe.build_buffered_block_folds(
+            self.uniq_blocks, ["chr10"], np.ones(self.n_blocks), n_folds=5, buffer_bp=0.0
+        )
+        with self.assertRaisesRegex(ValueError, "Spatial CV buffer violated"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 15. Non-DEV chromosomes in folds AND in tile_chroms
+        kw = self._valid_kwargs()
+        kw["cv_info"] = pipe.build_buffered_block_folds(
+            self.uniq_blocks, ["chr2"], np.ones(self.n_blocks), n_folds=5, buffer_bp=100_000.0
+        )
+        with self.assertRaisesRegex(ValueError, "Non-DEV chromosomes"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+        kw = self._valid_kwargs()
+        kw["tile_chroms"] = ["chr3"] * self.n_tiles
+        with self.assertRaisesRegex(ValueError, "Non-DEV chromosomes"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 16. Missing primary mask ±10, or n_boot_spec < 2000 in real mode
+        kw = self._valid_kwargs()
+        kw["mask_radii"] = (7,)
+        with self.assertRaisesRegex(ValueError, "Primary mask ±10"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+        kw = self._valid_kwargs()
+        kw["n_boot_spec"] = 5
+        with self.assertRaisesRegex(ValueError, "n_boot_spec >= 2000"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 17. Empty or tiny left/right strata (300 each) in real mode
+        kw = self._valid_kwargs()
+        kw["expected_counts"] = None
+        kw["left_only_events"] = Ev(self.left.tile_idx[:300], self.left.local_cand_idx[:300], self.left.weight[:300])
+        with self.assertRaisesRegex(ValueError, "below minimum required"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        # 18. 18-column tile_source refused under real defaults
+        kw = self._valid_kwargs()
+        kw["tile_source"] = pipe.PackedTileSource(
+            self.seq_pk, self.e4, self.pwm, self.blk_idx, self.proj_info, nuisance_dim=18
+        )
+        with self.assertRaisesRegex(ValueError, "expected_n_nuis=20"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+
+class TestComputeOrder4VerdictAndRealEntrypoint(unittest.TestCase):
+    """Verify Steer 179 [BLOCKING] deterministic verdict engine & locked real entrypoint."""
+
+    @staticmethod
+    def _mock_gate_res(
+        *,
+        or_hat: float = 1.08,
+        or_ci95: tuple[float, float] = (1.06, 1.10),
+        p_col1: float = 1e-12,
+        cols: tuple[bool, bool, bool, bool, bool] = (True, True, True, True, True),
+        border_status: str = "PASS_BORDER",
+        numerical_failure: bool = False,
+    ) -> dict[str, object]:
+        def _b(ok: bool) -> dict[str, object]:
+            return {"pass_count": 1 if ok else 0, "n_reps": 1, "rate": 1.0 if ok else 0.0, "wilson_ci95_approx": [0.0, 1.0]}
+
+        return {
+            "border_gate_evaluated": True,
+            "numerical_failure": numerical_failure,
+            "numerical_failure_reasons": ["forced_test"] if numerical_failure else [],
+            "waterfall": {
+                "col1_fixed_score": _b(cols[0]),
+                "col2_pos_oof_gain": _b(cols[1]),
+                "col3_beats_rivals_76_live": _b(cols[2]),
+                "col4_coding_comb_and_lopo": _b(cols[3]),
+                "col5_border_recovery_gate": _b(cols[4]),
+            },
+            "step_diagnostics": {
+                "col1_or_hat": or_hat,
+                "col1_mean_or_hat": or_hat,
+                "col1_or_ci95": [or_ci95[0], or_ci95[1]],
+                "col1_p_block": p_col1,
+                "col1_mean_p_block": p_col1,
+                "col1_beta_hat": math.log(or_hat) if (math.isfinite(or_hat) and or_hat > 0) else float("nan"),
+                "col5_border_status": border_status,
+            },
+        }
+
+    def test_verdict_all_deterministic_branches(self) -> None:
+        # 1. Clean positive OR >= 1.05 + consistent ±15 + thinned_10kb Col-1 consistent (even with thinned Col-4 FAIL!)
+        pm10 = self._mock_gate_res(or_hat=1.08, or_ci95=(1.06, 1.10))
+        pm15 = self._mock_gate_res(or_hat=1.07, or_ci95=(1.05, 1.09))
+        thin = self._mock_gate_res(
+            or_hat=1.07, or_ci95=(1.02, 1.12), p_col1=0.004, cols=(True, True, False, False, False)
+        )
+        v1 = pipe.compute_order4_verdict(
+            pm10,
+            sensitivity_mask_results={"pm15": pm15},
+            secondary_endpoint_results={"thinned_10kb": thin},
+        )
+        self.assertEqual(v1.verdict, "PASS")
+        self.assertEqual(v1.sub_label, "PASS_MEETS_OR_MIN")
+        self.assertEqual(v1.direction, "positive")
+        self.assertTrue(v1.meets_or_min_1p05)
+        self.assertTrue(v1.thinned_10kb_col1_consistent)
+
+        # 2. Significant positive below OR_min = 1.05
+        v2 = pipe.compute_order4_verdict(self._mock_gate_res(or_hat=1.03, or_ci95=(1.02, 1.04)))
+        self.assertEqual(v2.verdict, "PASS")
+        self.assertEqual(v2.sub_label, "PASS_SIGNIFICANT_BELOW_OR_MIN")
+        self.assertFalse(v2.meets_or_min_1p05)
+        self.assertIn("BELOW_OR_MIN_1P05", v2.reason_codes)
+
+        # 3. Clean anti-phase negative OR <= 1/1.05
+        v3 = pipe.compute_order4_verdict(
+            self._mock_gate_res(or_hat=0.92, or_ci95=(0.90, 0.94)),
+            sensitivity_mask_results={"pm15": self._mock_gate_res(or_hat=0.93, or_ci95=(0.91, 0.95))},
+        )
+        self.assertEqual(v3.verdict, "PASS")
+        self.assertEqual(v3.sub_label, "PASS_ANTI_PHASE_MEETS_OR_MIN")
+        self.assertEqual(v3.direction, "negative_anti_phase")
+        self.assertTrue(v3.meets_or_min_1p05)
+        self.assertIn("anti-phase", v3.summary_text)
+
+        # 4. Mask disagreement (±10 positive vs ±15 negative) -> AMBIGUOUS
+        v4 = pipe.compute_order4_verdict(
+            pm10,
+            sensitivity_mask_results={"pm15": self._mock_gate_res(or_hat=0.97, or_ci95=(0.95, 0.99))},
+        )
+        self.assertEqual(v4.verdict, "AMBIGUOUS")
+        self.assertEqual(v4.sub_label, "AMBIGUOUS_MASK_DISAGREEMENT")
+        self.assertIn("MASK_PM10_VS_PM15_SIGN_MISMATCH", v4.reason_codes)
+
+        # 5. Border AMBIGUOUS_BORDER_NOISE -> AMBIGUOUS
+        v5 = pipe.compute_order4_verdict(
+            self._mock_gate_res(cols=(True, True, True, True, False), border_status="AMBIGUOUS_BORDER_NOISE")
+        )
+        self.assertEqual(v5.verdict, "AMBIGUOUS")
+        self.assertEqual(v5.sub_label, "AMBIGUOUS_BORDER_NOISE")
+
+        # 6. Border FAIL_BORDER_ARTEFACT -> FAIL
+        v6 = pipe.compute_order4_verdict(
+            self._mock_gate_res(cols=(True, True, True, True, False), border_status="FAIL_BORDER_ARTEFACT")
+        )
+        self.assertEqual(v6.verdict, "FAIL")
+        self.assertEqual(v6.sub_label, "FAIL_BORDER_ARTEFACT")
+
+        # 7. Col-1 null -> FAIL_NO_SIGNAL
+        v7 = pipe.compute_order4_verdict(
+            self._mock_gate_res(or_hat=1.002, or_ci95=(0.99, 1.01), p_col1=0.72, cols=(False, False, False, False, False))
+        )
+        self.assertEqual(v7.verdict, "FAIL")
+        self.assertEqual(v7.sub_label, "FAIL_NO_SIGNAL")
+        self.assertEqual(v7.direction, "none")
+
+        # 8. Numerical failure -> NUMERICAL_FAILURE (never FAIL!)
+        v8 = pipe.compute_order4_verdict(
+            self._mock_gate_res(cols=(False, False, False, False, False), border_status="NUMERICAL_FAILURE", numerical_failure=True)
+        )
+        self.assertEqual(v8.verdict, "NUMERICAL_FAILURE")
+        self.assertIn("NUMERICAL_FAILURE_CONVERGENCE", v8.reason_codes)
+
+        # 9. Thinned 10-kb significant opposite-sign reversal -> AMBIGUOUS
+        thin_opp = self._mock_gate_res(
+            or_hat=0.92, or_ci95=(0.88, 0.96), p_col1=0.001, cols=(True, False, False, False, False)
+        )
+        v9 = pipe.compute_order4_verdict(pm10, secondary_endpoint_results={"thinned_10kb": thin_opp})
+        self.assertEqual(v9.verdict, "AMBIGUOUS")
+        self.assertFalse(v9.thinned_10kb_col1_consistent)
+
+    def test_run_order4_real_dev_enforces_validator_and_returns_verdict(self) -> None:
+        grid, proj_info = pipe.build_order4_projectors((10, 15))
+        n_blocks = 40
+        n_tiles = 120
+        pwm = _make_synthetic_pwm(seed=6001)
+        seq_pk, e4, imm31, blk_idx, uniq_blks = _make_synthetic_packed_tiles(
+            n_tiles, n_blocks, cands_per_tile=60, seed=6002
+        )
+        t_chroms = ["chr10"] * n_tiles
+        packed_src = pipe.PackedTileSource(
+            seq_pk, e4, pwm, blk_idx, proj_info, tile_imm31_mask=imm31, tile_chroms=t_chroms
+        )
+        Xs, Z10s, Z15s, Xp10s, Xp15s, sz = [], [], [], [], [], []
+        for ch in packed_src.iter_chunks(chunk_tiles=40, mask_radius=10, include_pos_flank=True):
+            Xs.append(ch.X_chunk)
+            Z10s.append(ch.Z_chunk)
+            Xp10s.append(ch.X_pos_chunk)
+            sz.extend(ch.tile_sizes.tolist())
+        for ch in packed_src.iter_chunks(chunk_tiles=40, mask_radius=15, include_pos_flank=True):
+            Z15s.append(ch.Z_chunk)
+            Xp15s.append(ch.X_pos_chunk)
+        src = pipe.StackedTileSource(
+            np.vstack(Xs),
+            sz,
+            blk_idx,
+            Z_by_mask={10: np.vstack(Z10s), 15: np.vstack(Z15s)},
+            X_pos_by_mask={10: np.vstack(Xp10s), 15: np.vstack(Xp15s)},
+            tile_chroms=t_chroms,
+        )
+        cv_info = pipe.build_buffered_block_folds(uniq_blks, ["chr10"], np.ones(n_blocks), n_folds=5, buffer_bp=100_000.0)
+        plants = [f"P{i:02d}" for i in range(17)]
+        z_f0 = src.Z_by_mask[10][:, grid.f0_index]
+        sd = float(np.std(z_f0))
+        theta = np.zeros(20, dtype=np.float64)
+        theta[:8] = 0.35
+        ev_C = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=50, seed=6010)
+        ev_L = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=60, seed=6011)
+        ev_R = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=60, seed=6012)
+
+        actual_sha = tg.sha256_file(Path(pipe.__file__).resolve())
+        valid_lock = {
+            "authorized_by": "O.J.R.",
+            "allow_real_dev_order4": True,
+            "track": "exp_a_maize_mu",
+            "val_dev_sealed": True,
+            "vault_final_sealed": True,
+            "pre_registration_pass": "Pass40_SYNTHETIC_UNIT_TEST",
+            "frozen_pipeline_sha256": actual_sha,
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lp = Path(tmpdir) / "synth_lock.json"
+            lp.write_text(json.dumps(valid_lock), encoding="utf-8")
+
+            # Malformed call (L == R) MUST raise ValueError even with valid lock
+            with self.assertRaises(ValueError):
+                pipe.run_order4_real_dev(
+                    src, ev_C, ev_L, ev_L, ev_C, cv_info, plants,
+                    mask_radii=(10,), lock_path=lp, n_boot_spec=200, require_real_defaults=False
+                )
+
+            # Valid synthetic positive call -> deterministic PASS verdict!
+            res = pipe.run_order4_real_dev(
+                src, ev_C, ev_L, ev_R, ev_C, cv_info, plants,
+                mask_radii=(10, 15), lock_path=lp, n_boot_spec=200, require_real_defaults=False
+            )
+            self.assertEqual(res["verdict"]["verdict"], "PASS")
+            self.assertEqual(res["verdict"]["direction"], "positive")
+            self.assertTrue(res["validation"]["validated"])
 
 
 if __name__ == "__main__":

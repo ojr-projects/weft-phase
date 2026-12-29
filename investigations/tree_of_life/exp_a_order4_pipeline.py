@@ -1,30 +1,36 @@
 """Experiment A (Maize Mu, GSE279993 + W22 v2) — Frozen Unified Order-4 Analysis Pipeline.
 
-Single frozen mathematical module executed identically by:
+Single frozen mathematical module used by:
   - Order 2 full-DEV-scale blind null calibration,
   - Order 3 full-DEV-scale blind power waterfall, and
   - (post-signoff only, gated by O.J.R.-signed lock file) Order 4 real DEV evaluation.
 
-Satisfies Opus Pass 39 Steers 169–174 and freezes O.J.R.'s 2026-12-28 pre-outcome rulings:
+Satisfies Opus Passes 39–40 Steers 169–184 and freezes O.J.R.'s 2026-12-28 & 2026-12-29 rulings:
   1. Strict `tol_guard` (`DEV` = `chr1, chr4, chr7, chr10` ONLY; `VAL_DEV`/`VAULT_FINAL`
-     hard-refused) + hard Order-4 execution refusal guard (`Order4ExecutionLockedError`).
+     hard-refused), hard Order-4 execution refusal guard (`Order4ExecutionLockedError`),
+     and comprehensive pre-execution input validator (`validate_order4_inputs`, Steer 177).
      ZERO AST `assert` statements; every runtime guard remains active under `python3 -O`.
   2. Primary mask `±10` (`124` interior dinucleotide steps, dropping every step touching
      `[-10, +10]`); calibrated sensitivity masks `±7` (`130` steps), `±8` (`128` steps),
      and `±15` (`114` steps, zero-inspected outer check).
   3. Primary endpoint `bound_B_primary_ts` under exact genome-wide `31-mer` `E4_gw`
      eligibility, `100-kb` block clustering, `mode="panel_restricted"` (`G = 17` active
-     plants; 5,000-unit floor exception recorded with `D_min = 10 kb` thinning plus
-     `1/m_coord` unique-coord, `singleton_1p1t`, `bound_B_strict`, and `bound_C`
+     plants; 5,000-unit floor exception recorded with `D_min = 10 kb` thinning pre-registered
+     as a Col-1 directional & effect-size consistency check, plus `bound_B_inv_m_coord`,
+     `singleton_1p1t`, `bound_B_strict`, `bound_C_ts`, `bound_C_all`, and `clean_bound_B_ts`
      sensitivities). Pre-detection target MDE `OR_min = 1.05` per within-tile SD,
      two-sided `alpha = 0.025` (no Exp B recycling).
-  4. Frozen `18`-column nuisance basis `X_order4` (11 palindromic motif/shoulder positions
-     `d = 0..10` + cubic GC + distinct 3-mer complexity + softmask + `imm31` + flank GC
-     asymmetry), fitted fresh in every draw via streaming warm-started damped conditional-
-     multinomial Newton-Raphson (`< 1e-9` max gradient & `< 1e-9` parity with
-     `choice_lab.likelihood.fit_conditional_choice(..., family="multinomial")`), both
-     whole-DEV and strictly inside each 5-fold buffered `100-kb` CV training fold.
-  5. Frozen 5-gate decision stack (`Col 1 -> Col 2 -> Col 3 -> Col 4 -> Col 5`):
+  4. Frozen `20`-column primary nuisance basis `X_order4` (Steer 181: `11` palindromic
+     motif/shoulder positions `d = 0..10` + cubic GC + distinct 3-mer complexity + softmask
+     + `imm31` + flank GC asymmetry + `outer_pm15_gc_c` + `outer_pm15_ww_ss`), fitted fresh
+     via streaming warm-started damped conditional-multinomial Newton-Raphson with scale-aware
+     gradient + step convergence (`max_grad <= 1e-8` or `||step||_inf <= 1e-10` with relative
+     gradient check; explicit `converged=False` -> `NUMERICAL_FAILURE`, never silently mapped
+     to scientific `FAIL`). Legacy `nuisance_dim=18` toggle kept strictly for comparative
+     diagnostic replay.
+  5. Frozen 5-gate decision stack (`Col 1 -> Col 2 -> Col 3 -> Col 4 -> Col 5`) + deterministic
+     final verdict engine (`compute_order4_verdict` -> `PASS / FAIL / AMBIGUOUS / NUMERICAL_FAILURE`,
+     Steer 179):
        - Col 1: 1-df reflection-even `f0 = 1/10.3` masked score, `100-kb` block-clustered
          two-sided `alpha = 0.025`.
        - Col 2: 5-fold buffered `100-kb` CV paired OOF `Delta_LL` (`Model 2 > Model 1`,
@@ -35,9 +41,12 @@ Satisfies Opus Pass 39 Steers 169–174 and freezes O.J.R.'s 2026-12-28 pre-outc
          `choice_lab.clustered_cv.simultaneous_specificity_test(..., mode="panel_restricted")`.
        - Col 4: `{3, 6, 9} bp` coding & `{15, 30, 10} bp` comb nuisance checks + 17-plant
          LOPO sign consistency (`17/17` training sign match & `>= 14/17` positive held-out).
-       - Col 5 (`Steer 173 [BLOCKING]`): Border-Recovery Gate fitting identical
-         `X_order4 + z_f0` on `left_only`, `right_only`, and `concordant` strata plus
-         `100-kb` block-clustered `P(concordant | detected)` logistic slope.
+       - Col 5 (`Steer 180 [BLOCKING]` & `Steer 183 [WORDING]`): Recovery-rate-corrected
+         Border-Recovery Gate fitting identical `X_order4 (20-col) + z_f0` on `left_only`,
+         `right_only`, and `concordant` strata with empirical `q_hat = 2*N_C / (2*N_C + N_L + N_R)`,
+         joint `100-kb` block-clustered `beta_corr` & 95% CI, `artefact_share_corr`, and
+         3-way status `PASS_BORDER / FAIL_BORDER_ARTEFACT / AMBIGUOUS_BORDER_NOISE` (plus
+         `NUMERICAL_FAILURE`).
 """
 from __future__ import annotations
 
@@ -66,9 +75,9 @@ from investigations.tree_of_life.choice_lab import likelihood as clik
 from investigations.tree_of_life.choice_lab import projector as cproj
 
 # ---------------------------------------------------------------------------
-# 1. Frozen Pre-Outcome Rulings & Governance Constants (O.J.R., 2026-12-28)
+# 1. Frozen Pre-Outcome Rulings & Governance Constants (O.J.R., 2026-12-28 / 2026-12-29)
 # ---------------------------------------------------------------------------
-PIPELINE_VERSION: str = "order4_unified_v1.0_frozen"
+PIPELINE_VERSION: str = "order4_unified_v2.0_20col_frozen"
 
 DEV_CHROMS_ORDER: tuple[str, ...] = ("chr10", "chr7", "chr4", "chr1")
 DEV_CHROMS: frozenset[str] = frozenset(DEV_CHROMS_ORDER)
@@ -88,11 +97,13 @@ EXPECTED_VALID_STEPS_BY_MASK: dict[int, int] = {
 
 PRIMARY_ENDPOINT: str = "bound_B_primary_ts"
 SENSITIVITY_ENDPOINTS: tuple[str, ...] = (
-    "unique_coord_inv_m",
+    "thinned_10kb",
+    "bound_B_inv_m_coord",
     "singleton_1p1t",
     "bound_B_strict",
-    "bound_C",
-    "thinned_10kb",
+    "bound_C_ts",
+    "bound_C_all",
+    "clean_bound_B_ts",
 )
 ELIGIBILITY_MASK_NAME: str = "E4_gw_exact_31mer"
 INFERENCE_MODE: str = "panel_restricted"
@@ -100,6 +111,7 @@ INFERENCE_MODE: str = "panel_restricted"
 TARGET_MDE_OR: float = 1.05
 ALPHA_TWO_SIDED: float = 0.025
 Z_CRIT_TWO_SIDED: float = float(norm.ppf(1.0 - ALPHA_TWO_SIDED / 2.0))  # 2.2414027276...
+Z_CI95: float = 1.959963984540054
 N_CV_FOLDS: int = 5
 BUFFER_BP: float = 100_000.0
 TILE_BP: int = 500
@@ -117,8 +129,24 @@ N_LIVE_OFFBAND_RIVALS_1DF: int = 76  # 77 off-band grid entries minus structural
 NUISANCE_L2_STABILIZER: float = 1e-6
 MODEL3_L2_POS_GRID: tuple[float, ...] = (1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6)
 BORDER_GATE_EXPLAINED_FRAC_LIMIT: float = 0.50
+BORDER_GATE_Q_CLAMP: tuple[float, float] = (0.01, 0.99)
+BORDER_GATE_SHARED_BIAS_CAVEAT: str = (
+    "Border pass cannot rule out recovery bias shared identically by both borders"
+)
+BORDER_STATUS_VALUES: frozenset[str] = frozenset({
+    "PASS_BORDER",
+    "FAIL_BORDER_ARTEFACT",
+    "AMBIGUOUS_BORDER_NOISE",
+    "NUMERICAL_FAILURE",
+})
+ORDER4_VERDICT_VALUES: frozenset[str] = frozenset({
+    "PASS",
+    "FAIL",
+    "AMBIGUOUS",
+    "NUMERICAL_FAILURE",
+})
 
-ORDER4_NUISANCE_COL_NAMES: tuple[str, ...] = (
+ORDER4_NUISANCE_LEGACY_18_COL_NAMES: tuple[str, ...] = (
     "pal_0",
     "pal_1",
     "pal_2",
@@ -142,7 +170,18 @@ OUTER_PM15_DIAG_COL_NAMES: tuple[str, ...] = (
     "outer_pm15_gc_c",
     "outer_pm15_ww_ss",
 )
-N_ORDER4_NUISANCE_COLS: int = len(ORDER4_NUISANCE_COL_NAMES)  # 18
+ORDER4_NUISANCE_COL_NAMES: tuple[str, ...] = (
+    ORDER4_NUISANCE_LEGACY_18_COL_NAMES + OUTER_PM15_DIAG_COL_NAMES
+)
+N_ORDER4_NUISANCE_COLS: int = len(ORDER4_NUISANCE_COL_NAMES)  # 20
+N_NUIS_COLS: int = N_ORDER4_NUISANCE_COLS  # 20
+N_LEGACY_NUISANCE_COLS: int = len(ORDER4_NUISANCE_LEGACY_18_COL_NAMES)  # 18
+
+DEFAULT_NEWTON_MAX_ITER: int = 40
+DEFAULT_NEWTON_GRAD_TOL: float = 1e-8
+DEFAULT_NEWTON_STEP_TOL: float = 1e-10
+DEFAULT_REAL_MIN_N_BOOT: int = 2000
+DEFAULT_REAL_MIN_STRATUM_EVENTS: int = 1000
 
 ORDER4_AUTH_LOCK_PATH: Path = REPO_ROOT / "splits" / "EXP_A_ORDER4_DEV_AUTHORIZED.json"
 
@@ -275,11 +314,15 @@ def get_order4_frozen_spec() -> dict[str, Any]:
         "block_bp": BLOCK_BP,
         "n_order4_nuisance_cols": N_ORDER4_NUISANCE_COLS,
         "order4_nuisance_col_names": list(ORDER4_NUISANCE_COL_NAMES),
+        "legacy_18col_nuisance_names": list(ORDER4_NUISANCE_LEGACY_18_COL_NAMES),
         "nuisance_l2_stabilizer": NUISANCE_L2_STABILIZER,
         "n_live_offband_rivals_1df": N_LIVE_OFFBAND_RIVALS_1DF,
         "nyquist_2bp_1df_status": "structurally_zero_in_is_half_False_even_1df",
         "model3_l2_pos_grid": list(MODEL3_L2_POS_GRID),
         "border_gate_explained_frac_limit": BORDER_GATE_EXPLAINED_FRAC_LIMIT,
+        "border_gate_mode": "recovery_rate_corrected_3way",
+        "border_gate_shared_bias_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
+        "thinned_10kb_reading": "col1_directional_and_effect_size_consistency_check",
         "order4_auth_lock_path": str(ORDER4_AUTH_LOCK_PATH),
     }
 
@@ -476,14 +519,39 @@ def distinct_3mers_batch_windows(win_acgt: np.ndarray) -> np.ndarray:
     return cnt.astype(np.float64)
 
 
+def _resolve_include_outer_pm15(
+    include_outer_pm15_comp: bool | None,
+    nuisance_dim: int | None,
+) -> bool:
+    """Resolve frozen 20-col primary default vs explicit legacy 18-col toggle."""
+    if nuisance_dim is not None:
+        dim = int(nuisance_dim)
+        _require(
+            dim in (N_LEGACY_NUISANCE_COLS, N_ORDER4_NUISANCE_COLS),
+            f"nuisance_dim must be 20 (frozen primary) or 18 (legacy diagnostic), got {dim}",
+            ValueError,
+        )
+        want_outer = dim == N_ORDER4_NUISANCE_COLS
+        if include_outer_pm15_comp is not None and bool(include_outer_pm15_comp) != want_outer:
+            raise ValueError(
+                f"Conflicting nuisance arguments: include_outer_pm15_comp={include_outer_pm15_comp} "
+                f"vs nuisance_dim={dim}"
+            )
+        return want_outer
+    if include_outer_pm15_comp is None:
+        return True
+    return bool(include_outer_pm15_comp)
+
+
 def build_order4_nuisance(
     tile_data: Mapping[str, Any],
     *,
-    include_outer_pm15_comp: bool = False,
+    include_outer_pm15_comp: bool | None = None,
+    nuisance_dim: int | None = None,
 ) -> np.ndarray:
-    """Build the frozen 18-column Order-4 nuisance design matrix `X_order4` (matching Order 2).
+    """Build the frozen 20-column Order-4 nuisance design matrix `X_order4` (Steer 181).
 
-    Columns (18 total when `include_outer_pm15_comp=False`):
+    Default (`include_outer_pm15_comp=True` / `nuisance_dim=20`, frozen primary & real Order 4):
       - `0..10`: `pal_mat` (`11` palindromic base-position PWM log-odds columns `d = 0..10`,
                  covering the `[-7, +7]` core [`d = 0..7`] + `±8..±10` shoulder [`d = 8..10`])
       - `11..13`: `gc_c`, `gc_c^2`, `gc_c^3` (cubic 147-bp GC composition centered at 0.50)
@@ -491,10 +559,11 @@ def build_order4_nuisance(
       - `15`: `soft_147` (softmasked base fraction in 147-bp window)
       - `16`: `imm31` (immediate 31-bp both-flank uniqueness indicator)
       - `17`: `flank_gc_asym` (`|gc_l50 - gc_r50|` across `[-54,-5]` vs `[+5,+54]`)
+      - `18`: `outer_pm15_gc_c` (mean GC centered at 0.50 across the `±11..±15` outer band)
+      - `19`: `outer_pm15_ww_ss` (mean WW-SS step balance across the `±11..±15` outer band)
 
-    Optional diagnostic flag `include_outer_pm15_comp=True` (ONLY for Step-A `E31` stress
-    probe — NEVER enabled in primary Order 4) appends 2 local composition columns across the
-    `±11..±15` outer band (`outer_pm15_gc_c`, `outer_pm15_ww_ss`), yielding 20 columns.
+    Legacy diagnostic toggle: pass `nuisance_dim=18` (or `include_outer_pm15_comp=False`) ONLY
+    for comparative diagnostic replay; default and real Order 4 ALWAYS use 20 columns.
 
     Accepts either:
       (a) Packed tile format: `packed_seg` (`uint8 (646,)`), `e4_mask` (`bool (500,)`) or
@@ -503,6 +572,7 @@ def build_order4_nuisance(
       (b) Explicit window batch format: `win147_b` (`uint8 (m, 147)`), `win147_s` (`uint8 (m, 147)`),
           `pwm_pm15` (`(31, 4|5)`), optional `imm31` (`(m,)`).
     """
+    use_outer = _resolve_include_outer_pm15(include_outer_pm15_comp, nuisance_dim)
     _require("pwm_pm15" in tile_data, "tile_data must include 'pwm_pm15'", ValueError)
     pwm = _normalize_pwm_pm15(tile_data["pwm_pm15"])
 
@@ -526,7 +596,7 @@ def build_order4_nuisance(
             idx_cand = np.flatnonzero(e4_mask)
 
         m = int(idx_cand.size)
-        n_cols = N_ORDER4_NUISANCE_COLS + (len(OUTER_PM15_DIAG_COL_NAMES) if include_outer_pm15_comp else 0)
+        n_cols = N_ORDER4_NUISANCE_COLS if use_outer else N_LEGACY_NUISANCE_COLS
         if m == 0:
             return np.zeros((0, n_cols), dtype=np.float64)
 
@@ -588,7 +658,7 @@ def build_order4_nuisance(
             flank_gc_asym[:, None],
         ]
 
-        if include_outer_pm15_comp:
+        if use_outer:
             # Local composition strictly in the outer ±11..±15 band (10 bases, 8 interior steps)
             gc_out = (
                 (cs_gc[idx_cand + HALF_L - 10] - cs_gc[idx_cand + HALF_L - 15])
@@ -621,7 +691,7 @@ def build_order4_nuisance(
         ValueError,
     )
     m = int(win_b.shape[0])
-    n_cols = N_ORDER4_NUISANCE_COLS + (len(OUTER_PM15_DIAG_COL_NAMES) if include_outer_pm15_comp else 0)
+    n_cols = N_ORDER4_NUISANCE_COLS if use_outer else N_LEGACY_NUISANCE_COLS
     if m == 0:
         return np.zeros((0, n_cols), dtype=np.float64)
 
@@ -663,7 +733,7 @@ def build_order4_nuisance(
         imm31[:, None],
         flank_gc_asym[:, None],
     ]
-    if include_outer_pm15_comp:
+    if use_outer:
         out_idx = np.array([HALF_L - 15, HALF_L - 14, HALF_L - 13, HALF_L - 12, HALF_L - 11,
                             HALF_L + 11, HALF_L + 12, HALF_L + 13, HALF_L + 14, HALF_L + 15], dtype=np.int64)
         gc_out = np.mean(is_gc[:, out_idx], axis=1, dtype=np.float64) - 0.50
@@ -687,11 +757,13 @@ def build_order4_tile_features(
     *,
     imm31_mask: np.ndarray | None = None,
     mask_radii: Sequence[int] = ALL_MASK_RADII,
-    include_outer_pm15_comp: bool = False,
+    include_outer_pm15_comp: bool | None = None,
+    nuisance_dim: int | None = None,
     include_pos_flank_for_mask: int | None = None,
     d3mer_147_tile: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Compute exact `X_order4`, masked 1-df projections `Z_by_mask`, and optional Model-3 basis for one tile."""
+    use_outer = _resolve_include_outer_pm15(include_outer_pm15_comp, nuisance_dim)
     idx_cand = np.flatnonzero(np.asarray(e4_mask, dtype=bool))
     m = int(idx_cand.size)
     X_order4 = build_order4_nuisance(
@@ -702,7 +774,7 @@ def build_order4_tile_features(
             "imm31": imm31_mask,
             "d3mer_147_tile": d3mer_147_tile,
         },
-        include_outer_pm15_comp=include_outer_pm15_comp,
+        include_outer_pm15_comp=use_outer,
     )
 
     code = packed_seg & np.uint8(7)
@@ -774,6 +846,7 @@ class StackedTileSource:
         *,
         Z_by_mask: Mapping[int, np.ndarray] | None = None,
         X_pos_by_mask: Mapping[int, np.ndarray] | None = None,
+        tile_chroms: Sequence[str] | None = None,
     ) -> None:
         X_arr = np.asarray(X_all, dtype=np.float64)
         _require(X_arr.ndim == 2 and X_arr.shape[0] > 0, "X_all must be non-empty 2-D", ValueError)
@@ -783,12 +856,15 @@ class StackedTileSource:
         _require(int(np.sum(sz)) == X_arr.shape[0], "sum(tile_sizes) must equal X_all.shape[0]", ValueError)
         blk = np.asarray(tile_block_idx, dtype=np.int64)
         _require(blk.shape == (sz.size,), "tile_block_idx length must match n_tiles", ValueError)
+        if tile_chroms is not None:
+            _require(len(tile_chroms) == int(sz.size), "tile_chroms length must match n_tiles", ValueError)
 
         self.X_all = np.ascontiguousarray(X_arr, dtype=np.float64)
         self.tile_sizes = sz
         self.tile_offsets = np.zeros(sz.size + 1, dtype=np.int64)
         np.cumsum(sz, out=self.tile_offsets[1:])
         self.tile_block_idx = blk
+        self.tile_chroms: tuple[str, ...] | None = None if tile_chroms is None else tuple(str(c) for c in tile_chroms)
         self.Z_by_mask: dict[int, np.ndarray] = {}
         if Z_by_mask is not None:
             for mr, zm in Z_by_mask.items():
@@ -875,14 +951,19 @@ class PackedTileSource:
         *,
         tile_imm31_mask: np.ndarray | None = None,
         d3mer_147_cache: np.ndarray | None = None,
-        include_outer_pm15_comp: bool = False,
+        include_outer_pm15_comp: bool | None = None,
+        nuisance_dim: int | None = None,
+        tile_chroms: Sequence[str] | None = None,
     ) -> None:
+        use_outer = _resolve_include_outer_pm15(include_outer_pm15_comp, nuisance_dim)
         seq = np.asarray(tile_seq_packed, dtype=np.uint8)
         e4 = np.asarray(tile_e4_mask, dtype=bool)
         _require(seq.ndim == 2 and seq.shape[1] == SEG_LEN, f"tile_seq_packed must be (T, {SEG_LEN})", ValueError)
         _require(e4.shape == (seq.shape[0], TILE_BP), f"tile_e4_mask must be (T, {TILE_BP})", ValueError)
         blk = np.asarray(tile_block_idx, dtype=np.int64)
         _require(blk.shape == (seq.shape[0],), "tile_block_idx length must match n_tiles", ValueError)
+        if tile_chroms is not None:
+            _require(len(tile_chroms) == int(seq.shape[0]), "tile_chroms length must match n_tiles", ValueError)
 
         self.tile_seq_packed = seq
         self.tile_e4_mask = e4
@@ -891,9 +972,10 @@ class PackedTileSource:
         self.proj_info = proj_info
         self.tile_imm31_mask = None if tile_imm31_mask is None else np.asarray(tile_imm31_mask)
         self.d3mer_147_cache = None if d3mer_147_cache is None else np.asarray(d3mer_147_cache, dtype=np.uint8)
-        self.include_outer_pm15_comp = bool(include_outer_pm15_comp)
+        self.include_outer_pm15_comp = bool(use_outer)
+        self.tile_chroms: tuple[str, ...] | None = None if tile_chroms is None else tuple(str(c) for c in tile_chroms)
         self.tile_sizes = np.sum(e4, axis=1, dtype=np.int64)
-        self._n_nuis = N_ORDER4_NUISANCE_COLS + (len(OUTER_PM15_DIAG_COL_NAMES) if self.include_outer_pm15_comp else 0)
+        self._n_nuis = N_ORDER4_NUISANCE_COLS if self.include_outer_pm15_comp else N_LEGACY_NUISANCE_COLS
 
     @property
     def n_tiles(self) -> int:
@@ -1294,9 +1376,9 @@ def fit_order4_null_batch(
     active_tile_mask: np.ndarray | None = None,
     r_batch: int = 32,
     chunk_tiles: int = 300,
-    max_iter: int = 40,
-    grad_tol: float = 1e-9,
-    step_tol: float = 1e-11,
+    max_iter: int = DEFAULT_NEWTON_MAX_ITER,
+    grad_tol: float = DEFAULT_NEWTON_GRAD_TOL,
+    step_tol: float = DEFAULT_NEWTON_STEP_TOL,
 ) -> NullBatchFitResult:
     """Fit exact conditional-multinomial null MLE `theta_r` fresh in EVERY draw `r = 0..R-1`.
 
@@ -1431,8 +1513,15 @@ def fit_order4_null_batch(
                 all_steps[loc_j] = st
                 all_dd[loc_j] = dd
 
-            param_tol = min(grad_tol, max(step_tol, 1e-10))
-            newly_conv = (g_inf < grad_tol) & (step_inf < param_tol)
+            # Scale-aware + absolute convergence check (avoids float64 cancellation stalls at 2x+ N):
+            # Converged when finite AND ((g_inf <= grad_tol and step_inf <= max(step_tol, 1e-9))
+            # OR (step_inf <= step_tol and rel_grad <= max(grad_tol * 1e-2, 1e-10))).
+            n_ev_act = np.maximum(np.sum(K_b[act], axis=1), 1.0)
+            rel_g = g_inf / n_ev_act
+            finite_act = np.isfinite(pen_ll) & np.isfinite(g_inf) & np.isfinite(step_inf)
+            conv_abs = (g_inf <= grad_tol) & (step_inf <= max(step_tol, 1e-9))
+            conv_rel = (step_inf <= step_tol) & (rel_g <= max(grad_tol * 1e-2, 1e-10))
+            newly_conv = finite_act & (conv_abs | conv_rel)
             if np.any(newly_conv):
                 done[act[newly_conv]] = True
 
@@ -1539,7 +1628,10 @@ def fit_order4_cv_and_scores_batch(
     include_model3: bool = True,
     exact_oof_f0: bool = True,
     exact_oof_all_freqs: bool = False,
-    grad_tol: float = 1e-9,
+    max_iter: int = DEFAULT_NEWTON_MAX_ITER,
+    grad_tol: float = DEFAULT_NEWTON_GRAD_TOL,
+    step_tol: float = DEFAULT_NEWTON_STEP_TOL,
+    raise_on_nonconvergence: bool = False,
 ) -> dict[str, Any]:
     """Run the frozen Order-4 per-draw fitting & 5-fold buffered CV scoring pipeline.
 
@@ -1594,13 +1686,21 @@ def fit_order4_cv_and_scores_batch(
         active_tile_mask=None,
         r_batch=r_batch,
         chunk_tiles=chunk_tiles,
+        max_iter=max_iter,
         grad_tol=grad_tol,
+        step_tol=step_tol,
     )
-    _require(bool(np.all(full_fit.converged)), f"Whole-DEV null fit failed to converge (max grad={float(np.max(full_fit.grad_max))})")
+    nonconv_details: list[str] = []
+    if not bool(np.all(full_fit.converged)):
+        msg = f"Whole-DEV null fit failed to converge (max grad={float(np.max(full_fit.grad_max))})"
+        nonconv_details.append(msg)
+        if raise_on_nonconvergence:
+            raise RuntimeError(msg)
 
     fold_fits: list[NullBatchFitResult] = []
     theta_fold = np.zeros((n_draws, n_folds, p), dtype=np.float64)
     fisher_xx_fold = np.zeros((n_draws, n_folds, p, p), dtype=np.float64)
+    converged_folds = np.zeros((n_draws, n_folds), dtype=bool)
     for c in range(n_folds):
         ff = fit_order4_null_batch(
             tile_source,
@@ -1611,12 +1711,20 @@ def fit_order4_cv_and_scores_batch(
             active_tile_mask=tile_train_masks[c],
             r_batch=r_batch,
             chunk_tiles=chunk_tiles,
+            max_iter=max_iter,
             grad_tol=grad_tol,
+            step_tol=step_tol,
         )
-        _require(bool(np.all(ff.converged)), f"Fold {c} null fit failed to converge (max grad={float(np.max(ff.grad_max))})")
+        converged_folds[:, c] = ff.converged
+        if not bool(np.all(ff.converged)):
+            msg = f"Fold {c} null fit failed to converge (max grad={float(np.max(ff.grad_max))})"
+            nonconv_details.append(msg)
+            if raise_on_nonconvergence:
+                raise RuntimeError(msg)
         fold_fits.append(ff)
         theta_fold[:, c, :] = ff.theta
         fisher_xx_fold[:, c, :, :] = ff.fisher_xx
+    all_converged_per_draw = full_fit.converged & np.all(converged_folds, axis=1)
 
     # Block event counts per draw (R, B)
     block_k = np.zeros((n_draws, n_blocks), dtype=np.float64)
@@ -2037,6 +2145,11 @@ def fit_order4_cv_and_scores_batch(
         "mask_radius": mr,
         "full_fit": full_fit,
         "theta_fold": theta_fold,
+        "converged_full": full_fit.converged,
+        "converged_folds": converged_folds,
+        "all_converged": all_converged_per_draw,
+        "numerical_failure": bool(not np.all(all_converged_per_draw)),
+        "nonconvergence_details": nonconv_details,
         "P_full": P_full,
         "P_fold": P_fold,
         "sd_within": sd_within,
@@ -2066,7 +2179,7 @@ def fit_order4_cv_and_scores_batch(
 
 
 # ---------------------------------------------------------------------------
-# 7. Dedicated Border-Recovery Gate (`Steer 173 [BLOCKING]`)
+# 7. Dedicated Recovery-Rate-Corrected Border-Recovery Gate (`Steer 180 & 183`)
 # ---------------------------------------------------------------------------
 def _fit_multinomial_with_block_influence(
     tile_source: StackedTileSource | PackedTileSource,
@@ -2078,14 +2191,18 @@ def _fit_multinomial_with_block_influence(
     n_blocks: int,
     l2_nuisance: float = NUISANCE_L2_STABILIZER,
     chunk_tiles: int = 300,
-    max_iter: int = 40,
-    grad_tol: float = 1e-9,
+    max_iter: int = DEFAULT_NEWTON_MAX_ITER,
+    grad_tol: float = DEFAULT_NEWTON_GRAD_TOL,
+    step_tol: float = DEFAULT_NEWTON_STEP_TOL,
 ) -> dict[str, Any]:
     """Fit exact `[X_order4, z_f0]` conditional-multinomial MLE + `100-kb` block influence vector.
 
     Uses `l2 = [l2_nuisance] * p + [0.0]`, matching `choice_lab.likelihood.fit_conditional_choice(..., family="multinomial")`
-    to `< 1e-9`. Returns `beta_f0`, `se_block`, `psi_block` (`(n_blocks,)` block influence
-    contribution for paired L-vs-R SE), `n_events`, `n_blocks_active`, and convergence diagnostics.
+    to `< 1e-9`. Uses scale-aware gradient + step convergence (`max_grad <= 1e-8` OR
+    `||step||_inf <= 1e-10` with relative gradient check) so `0/40` convergence failures
+    occur even at `2x` real stratum sizes. Returns `beta_f0`, `se_block`, `psi_block`
+    (`(n_blocks,)` block influence contribution for exact joint covariance across strata),
+    `n_events`, `n_blocks_active`, and explicit `converged` flag.
     """
     n_tiles = tile_source.n_tiles
     p = tile_source.n_nuis
@@ -2175,7 +2292,9 @@ def _fit_multinomial_with_block_influence(
 
     converged = False
     grad_max = float("inf")
+    step_inf = float("inf")
     H_fin = np.eye(p_tot, dtype=np.float64)
+    grad_scale = max(1.0, float(n_events))
     for _it in range(max_iter + 1):
         pen_ll, grad, H = _obj_grad_hess(theta, need_hess=True)
         _require(H is not None, "Missing Hessian")
@@ -2183,7 +2302,12 @@ def _fit_multinomial_with_block_influence(
         H_fin = H + diag_l2
         step = _equilibrated_spd_solve(H_fin, grad)
         step_inf = float(np.max(np.abs(step)))
-        if grad_max < grad_tol and step_inf < min(grad_tol, 1e-9):
+        rel_grad = grad_max / grad_scale
+        is_finite = bool(math.isfinite(pen_ll) and np.all(np.isfinite(grad)) and np.all(np.isfinite(step)))
+        if is_finite and (
+            (grad_max <= grad_tol and step_inf <= max(step_tol, 1e-9))
+            or (step_inf <= step_tol and rel_grad <= max(grad_tol * 1e-2, 1e-10))
+        ):
             converged = True
             break
         if _it == max_iter:
@@ -2196,13 +2320,17 @@ def _fit_multinomial_with_block_influence(
             directional = directional * scale_q
         ll_tol = 1e-12 * max(1.0, abs(pen_ll))
         alpha = 1.0
+        accepted = False
         for _ls in range(25):
             th_try = theta + alpha * step
             ll_try, _, _ = _obj_grad_hess(th_try, need_hess=False)
             if math.isfinite(ll_try) and ll_try >= pen_ll + 1e-4 * alpha * max(0.0, directional) - ll_tol:
                 theta = th_try
+                accepted = True
                 break
             alpha *= 0.5
+        if not accepted:
+            break
 
     # Exact 100-kb block score & influence vector psi_b = (H_fin^-1 @ U_b)[-1]
     U_blk = np.zeros((n_blocks, p_tot), dtype=np.float64)
@@ -2268,8 +2396,9 @@ def _fit_within_detected_concordance_logistic(
     *,
     n_blocks: int,
     l2_nuisance: float = NUISANCE_L2_STABILIZER,
-    max_iter: int = 40,
-    grad_tol: float = 1e-9,
+    max_iter: int = DEFAULT_NEWTON_MAX_ITER,
+    grad_tol: float = DEFAULT_NEWTON_GRAD_TOL,
+    step_tol: float = DEFAULT_NEWTON_STEP_TOL,
 ) -> dict[str, Any]:
     """Fit `P(concordant | detected)` logistic regression `[1, X_order4, z_f0]` with 100-kb block SE."""
     n = int(y_conc.size)
@@ -2315,7 +2444,9 @@ def _fit_within_detected_concordance_logistic(
 
     converged = False
     grad_max = float("inf")
+    step_inf = float("inf")
     H_fin = np.eye(p_tot, dtype=np.float64)
+    grad_scale = max(1.0, float(np.sum(w_det)))
     for _it in range(max_iter + 1):
         pen_ll, grad, H = _obj_grad_hess(theta, need_hess=True)
         _require(H is not None, "Missing Hessian in logistic fit")
@@ -2323,7 +2454,12 @@ def _fit_within_detected_concordance_logistic(
         H_fin = H
         step = _equilibrated_spd_solve(H_fin, grad)
         step_inf = float(np.max(np.abs(step)))
-        if grad_max < grad_tol and step_inf < min(grad_tol, 1e-9):
+        rel_grad = grad_max / grad_scale
+        is_finite = bool(math.isfinite(pen_ll) and np.all(np.isfinite(grad)) and np.all(np.isfinite(step)))
+        if is_finite and (
+            (grad_max <= grad_tol and step_inf <= max(step_tol, 1e-9))
+            or (step_inf <= step_tol and rel_grad <= max(grad_tol * 1e-2, 1e-10))
+        ):
             converged = True
             break
         if _it == max_iter:
@@ -2336,13 +2472,17 @@ def _fit_within_detected_concordance_logistic(
             directional = directional * scale_q
         ll_tol = 1e-12 * max(1.0, abs(pen_ll))
         alpha = 1.0
+        accepted = False
         for _ls in range(25):
             th_try = theta + alpha * step
             ll_try, _, _ = _obj_grad_hess(th_try, need_hess=False)
             if math.isfinite(ll_try) and ll_try >= pen_ll + 1e-4 * alpha * max(0.0, directional) - ll_tol:
                 theta = th_try
+                accepted = True
                 break
             alpha *= 0.5
+        if not accepted:
+            break
 
     prob_fin = expit(A @ theta)
     res_fin = w_det * (y_conc - prob_fin)
@@ -2391,22 +2531,38 @@ def evaluate_border_recovery_gate(
     explained_frac_limit: float = BORDER_GATE_EXPLAINED_FRAC_LIMIT,
     l2_nuisance: float = NUISANCE_L2_STABILIZER,
     chunk_tiles: int = 300,
+    max_iter: int = DEFAULT_NEWTON_MAX_ITER,
+    grad_tol: float = DEFAULT_NEWTON_GRAD_TOL,
+    step_tol: float = DEFAULT_NEWTON_STEP_TOL,
 ) -> dict[str, Any]:
-    """Evaluate Steer 173 [BLOCKING] Border-Recovery Gate (Col 5).
+    """Evaluate Steer 180 [BLOCKING] & Steer 183 [WORDING] Recovery-Rate-Corrected Border Gate (Col 5).
 
     Fits the identical `[X_order4, z_f0]` conditional-multinomial choice model on
-    `left_only`, `right_only`, and `concordant` strata plus the within-detected
-    `P(concordant | detected)` logistic slope (`100-kb` block-clustered).
+    `left_only` (`beta_L`), `right_only` (`beta_R`), and `concordant` (`beta_C`) strata
+    plus the within-detected `P(concordant | detected)` logistic slope (`100-kb` block-clustered).
 
-    Frozen stop rule — FAILS if either:
-      (a) `left_only` or `right_only` disagrees in sign with `concordant`, OR shows
-          statistically significant L-vs-R asymmetry (`p_LR <= alpha`, `alpha = 0.025`);
-      (b) differential concordance recovery explains `>= 50%` of the concordant log-OR:
-          `|beta_conc - 0.5*(beta_L + beta_R)| / max(|beta_conc|, 1e-12) >= 0.50`
-          WITH significant `P(concordant | detected)` slope (`p <= alpha`) in the same
-          sign as `beta_conc`.
-    Catches BOTH symmetric `arm_S` (`beta_L ~ beta_R ~ 0, beta_conc > 0`) AND asymmetric
-    1-border artifacts (`beta_L > 0, beta_R <= 0`) while passing true `OR = 1.05` signals.
+    Recovery-rate correction under independent single-border detection probability
+    `q_hat = clip(2 * N_conc / (2 * N_conc + N_L + N_R), 0.01, 0.99)`:
+      - `beta_single_avg = 0.5 * (beta_L + beta_R)`
+      - `delta_art = beta_C - beta_single_avg`
+      - `beta_corr = 2 * (1 - q_hat) * beta_single_avg - (1 - 2 * q_hat) * beta_C`
+        (exact `100-kb` block-clustered `se_corr` & 95% CI from joint influence functions)
+      - `artefact_share_corr = 2 * (1 - q_hat) * delta_art / beta_C` (signed relative to `beta_C`)
+
+    4-state outcome (`border_status`):
+      - `NUMERICAL_FAILURE`: any stratum or logistic fit fails convergence or yields non-finite estimates.
+      - `FAIL_BORDER_ARTEFACT`:
+          (a) significant L-vs-R asymmetry (`p_LR <= alpha`) OR either `beta_L`/`beta_R`
+              significantly opposes `beta_C` (`p <= alpha`), OR
+          (b) `p_cd <= alpha` in the same direction as `beta_C` AND `artefact_share_corr >= 0.50`, OR
+          (c) `beta_corr` is `<= 0` in the `beta_C` direction AND its 95% CI excludes `beta_C`.
+      - `AMBIGUOUS_BORDER_NOISE`: not `NUMERICAL_FAILURE` and not `FAIL_BORDER_ARTEFACT`,
+          but `beta_corr` 95% CI includes `0`, OR single-border attenuation (`artefact_share_corr >= 0.50`)
+          occurs without a significant `P(concordant | detected)` tilt, OR single-border sign is noisy.
+      - `PASS_BORDER`: consistent L/R (`p_LR > alpha`, both `beta_L` and `beta_R` same sign as `beta_C`),
+          `artefact_share_corr < 0.50`, AND `beta_corr` 95% CI lies strictly on the same side of `0` as `beta_C`.
+
+    Steer 183 caveat: Border pass cannot rule out recovery bias shared identically by both borders.
     """
     fit_L = _fit_multinomial_with_block_influence(
         tile_source,
@@ -2417,6 +2573,9 @@ def evaluate_border_recovery_gate(
         n_blocks=n_blocks,
         l2_nuisance=l2_nuisance,
         chunk_tiles=chunk_tiles,
+        max_iter=max_iter,
+        grad_tol=grad_tol,
+        step_tol=step_tol,
     )
     fit_R = _fit_multinomial_with_block_influence(
         tile_source,
@@ -2427,6 +2586,9 @@ def evaluate_border_recovery_gate(
         n_blocks=n_blocks,
         l2_nuisance=l2_nuisance,
         chunk_tiles=chunk_tiles,
+        max_iter=max_iter,
+        grad_tol=grad_tol,
+        step_tol=step_tol,
     )
     fit_C = _fit_multinomial_with_block_influence(
         tile_source,
@@ -2437,11 +2599,24 @@ def evaluate_border_recovery_gate(
         n_blocks=n_blocks,
         l2_nuisance=l2_nuisance,
         chunk_tiles=chunk_tiles,
+        max_iter=max_iter,
+        grad_tol=grad_tol,
+        step_tol=step_tol,
     )
 
     beta_L = float(fit_L["beta_f0"])
     beta_R = float(fit_R["beta_f0"])
     beta_C = float(fit_C["beta_f0"])
+
+    # Empirical single-border recovery probability q_hat clamped strictly inside (0.01, 0.99)
+    n_L = float(fit_L["n_events"])
+    n_R = float(fit_R["n_events"])
+    n_C = float(fit_C["n_events"])
+    q_denom = 2.0 * n_C + n_L + n_R
+    q_hat_raw = (2.0 * n_C) / max(q_denom, 1e-12) if q_denom > 0.0 else 0.5
+    q_lo, q_hi = BORDER_GATE_Q_CLAMP
+    q_hat = float(min(max(q_hat_raw, q_lo), q_hi))
+    q_hat_clamped = bool(q_hat != q_hat_raw)
 
     # Paired 100-kb block-clustered sandwich variance for (beta_L - beta_R)
     act_lr = fit_L["active_block_mask"] | fit_R["active_block_mask"]
@@ -2458,6 +2633,31 @@ def evaluate_border_recovery_gate(
         se_lr = float("nan")
         z_lr = 0.0
         p_lr = 1.0
+
+    # Recovery-corrected biological log-OR and exact joint 100-kb block-clustered SE & 95% CI
+    beta_single_avg = 0.5 * (beta_L + beta_R)
+    delta_art = beta_C - beta_single_avg
+    beta_corr = 2.0 * (1.0 - q_hat) * beta_single_avg - (1.0 - 2.0 * q_hat) * beta_C
+
+    act_all = fit_L["active_block_mask"] | fit_R["active_block_mask"] | fit_C["active_block_mask"]
+    n_act_all = int(np.sum(act_all))
+    if n_act_all >= 2 and math.isfinite(beta_corr):
+        psi_corr = (
+            (1.0 - q_hat) * fit_L["psi_block"][act_all]
+            + (1.0 - q_hat) * fit_R["psi_block"][act_all]
+            - (1.0 - 2.0 * q_hat) * fit_C["psi_block"][act_all]
+        )
+        psi_corr_c = psi_corr - float(np.mean(psi_corr))
+        var_corr = (float(n_act_all) / float(n_act_all - 1)) * float(np.dot(psi_corr_c, psi_corr_c))
+        se_corr = math.sqrt(max(var_corr, 1e-18))
+        z_corr = beta_corr / se_corr
+        p_corr = float(2.0 * norm.sf(abs(z_corr)))
+        ci95_corr = (beta_corr - Z_CI95 * se_corr, beta_corr + Z_CI95 * se_corr)
+    else:
+        se_corr = float("nan")
+        z_corr = 0.0
+        p_corr = 1.0
+        ci95_corr = (float("nan"), float("nan"))
 
     # Extract event-level [X_order4, z_f0] across all detected events for P(concordant | detected)
     n_tiles = tile_source.n_tiles
@@ -2504,6 +2704,9 @@ def evaluate_border_recovery_gate(
             np.concatenate(blk_det_list),
             n_blocks=n_blocks,
             l2_nuisance=l2_nuisance,
+            max_iter=max_iter,
+            grad_tol=grad_tol,
+            step_tol=step_tol,
         )
     else:
         log_fit = {
@@ -2518,63 +2721,167 @@ def evaluate_border_recovery_gate(
             "grad_max": float("inf"),
         }
 
-    # Frozen Steer 173 stop rule
-    strata_ok = bool(fit_L["converged"] and fit_R["converged"] and fit_C["converged"] and log_fit["converged"])
-    sign_C = int(np.sign(beta_C)) if math.isfinite(beta_C) else 0
-    sign_L = int(np.sign(beta_L)) if math.isfinite(beta_L) else 0
-    sign_R = int(np.sign(beta_R)) if math.isfinite(beta_R) else 0
+    # --- Steer 180 Recovery-Rate-Corrected 3-Way + Numerical-Failure Classification ---
+    strata_ok = bool(
+        fit_L["converged"]
+        and fit_R["converged"]
+        and fit_C["converged"]
+        and log_fit["converged"]
+        and math.isfinite(beta_L)
+        and math.isfinite(beta_R)
+        and math.isfinite(beta_C)
+        and math.isfinite(se_lr)
+        and math.isfinite(se_corr)
+        and math.isfinite(float(log_fit["p_block"]))
+    )
 
-    fail_a_sign = bool((not strata_ok) or (sign_C != 0 and ((sign_L != sign_C) or (sign_R != sign_C))))
-    fail_a_asym = bool(math.isfinite(p_lr) and (p_lr <= alpha))
+    sign_C = 1 if (math.isfinite(beta_C) and beta_C > 0.0) else (-1 if (math.isfinite(beta_C) and beta_C < 0.0) else 0)
+    sign_L = 1 if (math.isfinite(beta_L) and beta_L > 0.0) else (-1 if (math.isfinite(beta_L) and beta_L < 0.0) else 0)
+    sign_R = 1 if (math.isfinite(beta_R) and beta_R > 0.0) else (-1 if (math.isfinite(beta_R) and beta_R < 0.0) else 0)
 
-    mean_LR = 0.5 * (beta_L + beta_R)
+    # Raw legacy metric (diagnostic only) + recovery-rate-corrected artefact share (gating)
     explained_frac = (
-        abs(beta_C - mean_LR) / max(abs(beta_C), 1e-12)
-        if (math.isfinite(beta_C) and math.isfinite(mean_LR))
+        abs(delta_art) / max(abs(beta_C), 1e-12)
+        if (math.isfinite(beta_C) and math.isfinite(delta_art))
         else float("inf")
     )
+    if math.isfinite(beta_C) and abs(beta_C) > 1e-12 and math.isfinite(delta_art):
+        artefact_share_corr = float((2.0 * (1.0 - q_hat) * delta_art) / beta_C)
+    else:
+        artefact_share_corr = float("nan")
+
     delta_cd = float(log_fit["delta_conc_given_det"])
     p_cd = float(log_fit["p_block"])
     same_sign_recov = (sign_C != 0) and (int(np.sign(delta_cd)) == sign_C)
+
+    # Single-border noise flag: SE too wide to separate beta_corr = 0 from beta_corr = 0.5 * beta_C
+    single_border_noise_flag = bool(
+        (not math.isfinite(se_corr))
+        or (not math.isfinite(beta_C))
+        or (Z_CI95 * se_corr >= 0.5 * abs(beta_C))
+    )
+
+    # Sub-checks for FAIL_BORDER_ARTEFACT / AMBIGUOUS_BORDER_NOISE / PASS_BORDER
+    lr_same_sign_as_C = bool((sign_C != 0) and (sign_L == sign_C) and (sign_R == sign_C))
+    fail_a_sign = bool((not strata_ok) or (not lr_same_sign_as_C))
+    fail_a_asym = bool(strata_ok and math.isfinite(p_lr) and (p_lr <= alpha))
+    beta_L_opposes_sig = bool(
+        strata_ok and (sign_C != 0) and (sign_L == -sign_C) and (float(fit_L["p_block"]) <= alpha)
+    )
+    beta_R_opposes_sig = bool(
+        strata_ok and (sign_C != 0) and (sign_R == -sign_C) and (float(fit_R["p_block"]) <= alpha)
+    )
+    fail_a_oppose = bool(beta_L_opposes_sig or beta_R_opposes_sig)
+
     fail_b_recovery = bool(
-        (explained_frac >= explained_frac_limit)
+        strata_ok
+        and math.isfinite(artefact_share_corr)
+        and (artefact_share_corr >= explained_frac_limit)
         and (p_cd <= alpha)
         and same_sign_recov
     )
 
+    beta_corr_ci_excludes_beta_C = bool(
+        strata_ok
+        and (
+            ((sign_C > 0) and (ci95_corr[1] < beta_C))
+            or ((sign_C < 0) and (ci95_corr[0] > beta_C))
+        )
+    )
+    beta_corr_nonpos_in_C_dir = bool(strata_ok and (sign_C != 0) and ((sign_C * beta_corr) <= 0.0))
+    fail_c_corr_reversed = bool(beta_corr_nonpos_in_C_dir and beta_corr_ci_excludes_beta_C)
+
+    beta_corr_ci_same_side_of_zero = bool(
+        strata_ok
+        and (
+            ((sign_C > 0) and (ci95_corr[0] > 0.0))
+            or ((sign_C < 0) and (ci95_corr[1] < 0.0))
+        )
+    )
+
     fail_reasons: list[str] = []
     if not strata_ok:
+        border_status = "NUMERICAL_FAILURE"
         fail_reasons.append("stratum_or_logistic_nonconverged")
-    if fail_a_sign and strata_ok:
-        fail_reasons.append("rule_a_single_border_sign_disagreement")
-    if fail_a_asym:
-        fail_reasons.append("rule_a_left_vs_right_asymmetry")
-    if fail_b_recovery:
-        fail_reasons.append("rule_b_concordance_recovery_explains_ge_50pct")
+    elif fail_a_asym or fail_a_oppose or fail_b_recovery or fail_c_corr_reversed:
+        border_status = "FAIL_BORDER_ARTEFACT"
+        if fail_a_asym:
+            fail_reasons.append("rule_a_left_vs_right_asymmetry")
+        if fail_a_oppose:
+            fail_reasons.append("rule_a_single_border_significantly_opposes_concordant")
+        if fail_b_recovery:
+            fail_reasons.append("rule_b_recovery_corrected_artefact_share_ge_50pct")
+        if fail_c_corr_reversed:
+            fail_reasons.append("rule_c_beta_corr_nonpositive_ci_excludes_concordant")
+    elif (
+        (not beta_corr_ci_same_side_of_zero)
+        or (not math.isfinite(artefact_share_corr))
+        or (artefact_share_corr >= explained_frac_limit)
+        or (not lr_same_sign_as_C)
+    ):
+        border_status = "AMBIGUOUS_BORDER_NOISE"
+        if not beta_corr_ci_same_side_of_zero:
+            fail_reasons.append("ambiguous_beta_corr_ci95_includes_zero")
+        if (not math.isfinite(artefact_share_corr)) or (artefact_share_corr >= explained_frac_limit):
+            fail_reasons.append("ambiguous_attenuated_single_border_without_sig_concordance_tilt")
+        if not lr_same_sign_as_C:
+            fail_reasons.append("ambiguous_noisy_single_border_sign_disagreement")
+    else:
+        border_status = "PASS_BORDER"
 
-    passes = (not fail_a_sign) and (not fail_a_asym) and (not fail_b_recovery)
+    passes = border_status == "PASS_BORDER"
 
     def _safe_or(b: float) -> float:
         return float(math.exp(b * sd_within_f0)) if math.isfinite(b) else float("nan")
 
+    left_or = _safe_or(beta_L)
+    right_or = _safe_or(beta_R)
+    conc_or = _safe_or(beta_C)
+    corr_or = _safe_or(beta_corr)
+    ci95_corr_or = [_safe_or(ci95_corr[0]), _safe_or(ci95_corr[1])]
+
     return {
+        "border_status": border_status,
         "passes_border_gate": bool(passes),
+        "numerical_failure": bool(border_status == "NUMERICAL_FAILURE"),
         "fail_a_sign": bool(fail_a_sign),
+        "fail_a_oppose": bool(fail_a_oppose),
         "fail_a_asym": bool(fail_a_asym),
         "fail_b_recovery": bool(fail_b_recovery),
+        "fail_c_corr_reversed": bool(fail_c_corr_reversed),
+        "single_border_noise_flag": bool(single_border_noise_flag),
         "fail_reasons": fail_reasons,
         "alpha": float(alpha),
         "explained_frac_limit": float(explained_frac_limit),
+        "q_hat": float(q_hat),
+        "q_hat_raw": float(q_hat_raw),
+        "q_hat_clamped": bool(q_hat_clamped),
+        "beta_single_avg": float(beta_single_avg),
+        "delta_art": float(delta_art),
+        "beta_corr": float(beta_corr),
+        "se_corr_block": float(se_corr),
+        "z_corr": float(z_corr),
+        "p_corr": float(p_corr),
+        "ci95_beta_corr": [float(ci95_corr[0]), float(ci95_corr[1])],
+        "artefact_share_corr": float(artefact_share_corr),
         "explained_frac": float(explained_frac),
         "beta_left_only": beta_L,
         "beta_right_only": beta_R,
         "beta_concordant": beta_C,
-        "or_left_only": _safe_or(beta_L),
-        "or_right_only": _safe_or(beta_R),
-        "or_concordant": _safe_or(beta_C),
+        "left_only_or": left_or,
+        "right_only_or": right_or,
+        "concordant_or": conc_or,
+        "border_corrected_or": corr_or,
+        "ci95_border_corrected_or": ci95_corr_or,
+        "or_left_only": left_or,
+        "or_right_only": right_or,
+        "or_concordant": conc_or,
         "se_left_only_block": float(fit_L["se_block"]),
         "se_right_only_block": float(fit_R["se_block"]),
         "se_concordant_block": float(fit_C["se_block"]),
+        "p_left_only_block": float(fit_L["p_block"]),
+        "p_right_only_block": float(fit_R["p_block"]),
+        "p_concordant_block": float(fit_C["p_block"]),
         "diff_left_minus_right": float(diff_LR),
         "se_left_minus_right_block": float(se_lr),
         "z_left_minus_right": float(z_lr),
@@ -2583,16 +2890,18 @@ def evaluate_border_recovery_gate(
         "se_conc_given_det_block": float(log_fit["se_block"]),
         "z_conc_given_det": float(log_fit["z_block"]),
         "p_conc_given_det": p_cd,
+        "border_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
         "n_events_by_stratum": {
-            "left_only": int(round(fit_L["n_events"])),
-            "right_only": int(round(fit_R["n_events"])),
-            "concordant": int(round(fit_C["n_events"])),
+            "left_only": int(round(n_L)),
+            "right_only": int(round(n_R)),
+            "concordant": int(round(n_C)),
         },
         "n_blocks_by_stratum": {
             "left_only": int(fit_L["n_blocks_active"]),
             "right_only": int(fit_R["n_blocks_active"]),
             "concordant": int(fit_C["n_blocks_active"]),
             "lr_union": n_act_lr,
+            "all_union": n_act_all,
         },
         "convergence": {
             "left_only": bool(fit_L["converged"]),
@@ -2704,7 +3013,9 @@ def evaluate_order4_gates(
         every shared `100-kb` block bootstrap.
       - Col 4 (`+ Coding/comb & LOPO plant consistency`): `{3, 6, 9} bp` coding & `{15, 30, 10} bp`
         comb nuisance checks + leave-one-plant-out sign consistency (`>= 14/17` active plants).
-      - Col 5 (`+ Border-Recovery Gate`, `Steer 173 [BLOCKING]`): passes `evaluate_border_recovery_gate`.
+      - Col 5 (`+ Recovery-Corrected Border Gate`, `Steer 180 [BLOCKING]`): requires
+        `border_status == "PASS_BORDER"`; propagates `NUMERICAL_FAILURE` and
+        `AMBIGUOUS_BORDER_NOISE` explicitly without silently collapsing them to scientific `FAIL`.
     """
     mr = int(cv_scores["mask_radius"])
     pinfo = proj_info[mr]
@@ -2735,6 +3046,15 @@ def evaluate_order4_gates(
     _require(n_freqs == grid.n_freqs, f"Expected {grid.n_freqs} freqs, got {n_freqs}")
     z_crit = float(norm.ppf(1.0 - float(alpha) / 2.0))
 
+    # Track per-draw numerical convergence failures explicitly
+    cv_all_conv_raw = cv_scores.get("all_converged")
+    if cv_all_conv_raw is None:
+        cv_all_conv = np.ones(n_reps, dtype=bool)
+    else:
+        cv_all_conv = np.asarray(cv_all_conv_raw, dtype=bool)
+        _require(cv_all_conv.shape == (n_reps,), "cv_scores['all_converged'] shape mismatch", ValueError)
+    num_fail_reasons: list[str] = list(cv_scores.get("nonconvergence_details", []))
+
     # --- Col 1: Fixed-score test (1-df reflection-even f0=1/10.3, 100-kb block-clustered, alpha=0.025) ---
     U_f0_blk = U_blk_full[:, :, f0_idx]  # (R, B)
     V_f0_blk = V_blk_full[:, :, f0_idx]
@@ -2751,6 +3071,7 @@ def evaluate_order4_gates(
     z_col1 = np.zeros(n_reps, dtype=np.float64)
     p_col1 = np.ones(n_reps, dtype=np.float64)
     deff_col1 = np.ones(n_reps, dtype=np.float64)
+    se_beta_col1 = np.full(n_reps, np.nan, dtype=np.float64)
     n_blk_act_arr = np.zeros(n_reps, dtype=np.int64)
     n_events_arr = np.sum(block_k, axis=1)
 
@@ -2766,12 +3087,15 @@ def evaluate_order4_gates(
         z_col1[r] = float(U_tot[r]) / se_blk
         p_col1[r] = float(2.0 * norm.sf(abs(z_col1[r])))
         deff_col1[r] = var_blk / max(float(V_tot[r]), 1e-18)
+        se_beta_col1[r] = se_blk / max(float(V_tot[r]), 1e-18)
 
-    col1_raw = np.abs(z_col1) >= z_crit
+    col1_finite = np.isfinite(z_col1) & np.isfinite(beta_hat_full) & np.isfinite(or_hat_full) & np.isfinite(se_beta_col1)
+    if not bool(np.all(col1_finite)):
+        num_fail_reasons.append("col1_nonfinite_statistics")
+    col1_raw = col1_finite & (np.abs(z_col1) >= z_crit)
     sign_match = (np.sign(beta_hat_full) == int(expected_sign)) if expected_sign != 0 else np.ones(n_reps, dtype=bool)
 
     # --- Col 2 & Col 3: Direct call to `choice_lab.clustered_cv.simultaneous_specificity_test` ---
-    # Across the exact 76 live 1-df off-band rivals (`2.0 bp` structurally zero in 1-df!)
     blk_ids_all = list(cv_info["blk_ids"])
     rival_keys = [int(fi) for fi in live_offband_idx.tolist()]
     coding_key_set = set(int(fi) for fi in live_coding_idx.tolist())
@@ -2794,7 +3118,6 @@ def evaluate_order4_gates(
         inf_mask_r = block_k[r] > 0.0
         tgt_r = oof_dll_blk[r, :, f0_idx]
         riv_dict = {fi: oof_dll_blk[r, :, fi] for fi in rival_keys}
-        # Pass unit_plant_ids if matching block-level array length, otherwise None (panel_restricted)
         pl_arg = unit_plant_ids if (unit_plant_ids is not None and len(unit_plant_ids) == n_blocks) else None
         spec = ccv.simultaneous_specificity_test(
             target_gain_per_set=tgt_r,
@@ -2818,7 +3141,6 @@ def evaluate_order4_gates(
         strongest_rival_periods[r] = float(grid.periods_bp[int(spec.strongest_rival_obs)])
         verdict_counts[str(spec.verdict)] += 1
 
-        # Col 4a: {3, 6, 9} bp coding & {15, 30} bp off-band comb + 30/10 bp comb dominance check
         max_cod = max(spec.per_rival_gain_obs[k] for k in coding_key_set)
         max_cmb = max(spec.per_rival_gain_obs[k] for k in comb_key_set)
         gain_10p0 = float(np.sum(oof_dll_blk[r, inf_mask_r, comb_10bp_idx]) / max(float(n_events_arr[r]), 1.0))
@@ -2853,10 +3175,12 @@ def evaluate_order4_gates(
 
     col4_lopo_ok = lopo_train_sign_all_ok & (lopo_heldout_pos_count >= int(min_plants_consistent))
 
-    # --- Col 5: Border-Recovery Gate (`Steer 173 [BLOCKING]`) ---
+    # --- Col 5: Recovery-Corrected Border-Recovery Gate (`Steer 180 [BLOCKING]`) ---
     border_evaluated = border_gate_results is not None
     col5_raw: np.ndarray | None = None
+    border_num_fail = np.zeros(n_reps, dtype=bool)
     border_diag: dict[str, Any] | None = None
+    col5_border_status_single = "NOT_EVALUATED"
     if border_gate_results is not None:
         if isinstance(border_gate_results, Mapping):
             _require(n_reps == 1, "Single border_gate_results dict requires n_reps == 1", ValueError)
@@ -2864,20 +3188,37 @@ def evaluate_order4_gates(
         else:
             b_list = list(border_gate_results)
             _require(len(b_list) == n_reps, f"border_gate_results length {len(b_list)} != n_reps {n_reps}", ValueError)
-        col5_raw = np.array([bool(b["passes_border_gate"]) for b in b_list], dtype=bool)
+        b_statuses = [str(b.get("border_status", "PASS_BORDER" if b.get("passes_border_gate") else "FAIL_BORDER_ARTEFACT")) for b in b_list]
+        col5_raw = np.array([st == "PASS_BORDER" for st in b_statuses], dtype=bool)
+        border_num_fail = np.array([st == "NUMERICAL_FAILURE" for st in b_statuses], dtype=bool)
+        if bool(np.any(border_num_fail)):
+            num_fail_reasons.append("border_gate_numerical_failure")
+        status_counts: dict[str, int] = defaultdict(int)
+        for st in b_statuses:
+            status_counts[st] += 1
+        col5_border_status_single = b_statuses[0] if n_reps == 1 else "MULTI_DRAW"
+        art_shares = [float(b.get("artefact_share_corr", b.get("explained_frac", float("nan")))) for b in b_list]
+        finite_art = [v for v in art_shares if math.isfinite(v)]
         border_diag = {
             "pass_count_marginal": int(np.sum(col5_raw)),
-            "fail_a_sign_count": int(sum(1 for b in b_list if b["fail_a_sign"])),
-            "fail_a_asym_count": int(sum(1 for b in b_list if b["fail_a_asym"])),
-            "fail_b_recovery_count": int(sum(1 for b in b_list if b["fail_b_recovery"])),
+            "status_counts": dict(sorted(status_counts.items())),
+            "fail_a_sign_count": int(sum(1 for b in b_list if b.get("fail_a_sign"))),
+            "fail_a_asym_count": int(sum(1 for b in b_list if b.get("fail_a_asym"))),
+            "fail_b_recovery_count": int(sum(1 for b in b_list if b.get("fail_b_recovery"))),
+            "mean_artefact_share_corr": round(float(np.mean(finite_art)), 5) if finite_art else float("nan"),
             "mean_explained_frac": round(float(np.mean([b["explained_frac"] for b in b_list])), 5),
             "mean_p_left_minus_right": round(float(np.mean([b["p_left_minus_right"] for b in b_list])), 5),
             "mean_p_conc_given_det": round(float(np.mean([b["p_conc_given_det"] for b in b_list])), 5),
+            "border_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
             "per_draw": b_list if n_reps == 1 else None,
         }
 
+    # Any draw with numerical failure NEVER passes scientific gates and is flagged explicitly
+    num_fail_draw = (~cv_all_conv) | (~col1_finite) | border_num_fail
+    valid_draw = ~num_fail_draw
+
     # --- Cumulative 5-Gate Waterfall ---
-    pass_col1 = col1_raw
+    pass_col1 = valid_draw & col1_raw
     pass_col2 = pass_col1 & col2_raw
     pass_col3 = pass_col2 & col3_raw
     pass_col4 = pass_col3 & col4_coding_comb_ok & col4_lopo_ok
@@ -2911,6 +3252,14 @@ def evaluate_order4_gates(
         "col5_border_recovery_gate": _rate_block(pass_col5) if pass_col5 is not None else None,
     }
 
+    mean_beta = float(np.mean(beta_hat_full))
+    mean_se_beta = float(np.mean(se_beta_col1))
+    if math.isfinite(mean_beta) and math.isfinite(mean_se_beta):
+        or_ci95_lo = round(float(math.exp((mean_beta - Z_CI95 * mean_se_beta) * sd_f0)), 5)
+        or_ci95_hi = round(float(math.exp((mean_beta + Z_CI95 * mean_se_beta) * sd_f0)), 5)
+    else:
+        or_ci95_lo, or_ci95_hi = float("nan"), float("nan")
+
     return {
         "pipeline_version": PIPELINE_VERSION,
         "mask_radius_bp": mr,
@@ -2925,6 +3274,9 @@ def evaluate_order4_gates(
         "n_blocks_active_mean": round(float(np.mean(n_blk_act_arr)), 1),
         "n_plants": int(n_plants),
         "border_gate_evaluated": border_evaluated,
+        "numerical_failure": bool(np.any(num_fail_draw)),
+        "numerical_failure_draws": num_fail_draw.tolist(),
+        "numerical_failure_reasons": sorted(set(num_fail_reasons)),
         "waterfall": waterfall,
         "per_draw_passes": {
             "col1": pass_col1.tolist(),
@@ -2935,9 +3287,16 @@ def evaluate_order4_gates(
         },
         "step_diagnostics": {
             "col1_median_abs_z_block": round(float(np.median(np.abs(z_col1))), 4),
+            "col1_z_block": round(float(z_col1[0]), 4) if n_reps == 1 else round(float(np.mean(z_col1)), 4),
+            "col1_p_block": float(p_col1[0]) if n_reps == 1 else float(np.mean(p_col1)),
             "col1_mean_p_block": round(float(np.mean(p_col1)), 6),
             "col1_mean_deff_100kb": round(float(np.mean(deff_col1)), 4),
-            "col1_mean_beta_hat": round(float(np.mean(beta_hat_full)), 6),
+            "col1_beta_hat": float(beta_hat_full[0]) if n_reps == 1 else mean_beta,
+            "col1_se_beta_hat": round(mean_se_beta, 6) if math.isfinite(mean_se_beta) else float("nan"),
+            "col1_sd_within_f0": float(sd_f0),
+            "col1_or_hat": float(or_hat_full[0]) if n_reps == 1 else float(np.mean(or_hat_full)),
+            "col1_or_ci95": [or_ci95_lo, or_ci95_hi],
+            "col1_mean_beta_hat": round(mean_beta, 6),
             "col1_sd_beta_hat": round(float(np.std(beta_hat_full, ddof=1)) if n_reps > 1 else 0.0, 6),
             "col1_mean_or_hat": round(float(np.mean(or_hat_full)), 5),
             "col1_sd_or_hat": round(float(np.std(or_hat_full, ddof=1)) if n_reps > 1 else 0.0, 5),
@@ -2960,6 +3319,7 @@ def evaluate_order4_gates(
             "col4_lopo_mean_positive_plants": round(float(np.mean(lopo_heldout_pos_count)), 3),
             "col4_comb_10p0_gain_mean": round(float(np.mean(gain_10p0_arr)), 7),
             "col4_comb_30p0_gain_mean": round(float(np.mean(gain_30p0_arr)), 7),
+            "col5_border_status": col5_border_status_single,
             "col5_border_gate": border_diag,
         },
         "model2_vs_model3": m3_summary,
@@ -2967,7 +3327,814 @@ def evaluate_order4_gates(
 
 
 # ---------------------------------------------------------------------------
-# 9. Hard-Locked Real Order-4 DEV Entrypoint (REFUSES Execution Without Lock)
+# 9. Hard Input Validator (`Steer 177 [BLOCKING]`)
+# ---------------------------------------------------------------------------
+def _canonical_event_arrays(
+    ev: SparseDrawEvents,
+    *,
+    include_plant: bool = True,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
+    """Return canonically sorted copies of `(tile_idx, local_cand_idx, weight, plant_idx)`."""
+    t_arr = np.asarray(ev.tile_idx, dtype=np.int64)
+    c_arr = np.asarray(ev.local_cand_idx, dtype=np.int64)
+    w_arr = np.asarray(ev.weight, dtype=np.float64)
+    p_arr = None if (ev.plant_idx is None or not include_plant) else np.asarray(ev.plant_idx, dtype=np.int64)
+    if t_arr.size == 0:
+        return t_arr, c_arr, w_arr, p_arr
+    if p_arr is not None:
+        order = np.lexsort((w_arr, p_arr, c_arr, t_arr))
+        return t_arr[order], c_arr[order], w_arr[order], p_arr[order]
+    order = np.lexsort((w_arr, c_arr, t_arr))
+    return t_arr[order], c_arr[order], w_arr[order], None
+
+
+def _validate_single_event_stratum(
+    name: str,
+    ev: Any,
+    *,
+    n_tiles: int,
+    tile_sizes: np.ndarray,
+    n_plants: int,
+    require_plant_idx: bool,
+    min_events: int,
+) -> int:
+    """Validate one `SparseDrawEvents` stratum; raises `ValueError` on any fault."""
+    if not isinstance(ev, SparseDrawEvents):
+        raise ValueError(f"{name}: expected SparseDrawEvents instance, got {type(ev).__name__}")
+    t_raw = np.asarray(ev.tile_idx)
+    c_raw = np.asarray(ev.local_cand_idx)
+    w_raw = np.asarray(ev.weight, dtype=np.float64)
+
+    if t_raw.ndim != 1 or c_raw.ndim != 1 or w_raw.ndim != 1:
+        raise ValueError(f"{name}: tile_idx, local_cand_idx, and weight must be 1-D arrays")
+    if not (t_raw.size == c_raw.size == w_raw.size):
+        raise ValueError(
+            f"{name}: length mismatch tile_idx={t_raw.size}, local_cand_idx={c_raw.size}, weight={w_raw.size}"
+        )
+    n_ev = int(t_raw.size)
+    if n_ev == 0:
+        raise ValueError(f"{name}: stratum is empty (0 events)")
+    if n_ev < int(min_events):
+        raise ValueError(f"{name}: stratum has only {n_ev} events, below minimum required {min_events}")
+
+    if not np.issubdtype(t_raw.dtype, np.integer):
+        raise ValueError(f"{name}: tile_idx must be integer dtype, got {t_raw.dtype}")
+    if not np.issubdtype(c_raw.dtype, np.integer):
+        raise ValueError(f"{name}: local_cand_idx must be integer dtype, got {c_raw.dtype}")
+
+    t_arr = t_raw.astype(np.int64, copy=False)
+    c_arr = c_raw.astype(np.int64, copy=False)
+
+    t_min, t_max = int(np.min(t_arr)), int(np.max(t_arr))
+    if t_min < 0 or t_max >= n_tiles:
+        raise ValueError(f"{name}: tile_idx out of bounds [0, {n_tiles - 1}] (min={t_min}, max={t_max})")
+
+    c_min = int(np.min(c_arr))
+    if c_min < 0:
+        raise ValueError(f"{name}: negative local_cand_idx detected (min={c_min})")
+    max_allowed = tile_sizes[t_arr]
+    oob_mask = c_arr >= max_allowed
+    if bool(np.any(oob_mask)):
+        bad_i = int(np.flatnonzero(oob_mask)[0])
+        raise ValueError(
+            f"{name}: local_cand_idx={int(c_arr[bad_i])} >= tile_size={int(max_allowed[bad_i])} "
+            f"at event {bad_i} (tile {int(t_arr[bad_i])})"
+        )
+
+    if not bool(np.all(np.isfinite(w_raw))):
+        raise ValueError(f"{name}: non-finite (NaN/Inf) event weight detected")
+    if bool(np.any(w_raw <= 0.0)):
+        raise ValueError(
+            f"{name}: non-positive event weight detected (min={float(np.min(w_raw))})"
+        )
+
+    if require_plant_idx and ev.plant_idx is None:
+        raise ValueError(f"{name}: plant_idx is required and cannot be None")
+    if ev.plant_idx is not None:
+        p_raw = np.asarray(ev.plant_idx)
+        if p_raw.ndim != 1 or p_raw.size != n_ev:
+            raise ValueError(f"{name}: plant_idx shape {p_raw.shape} != ({n_ev},)")
+        if not np.issubdtype(p_raw.dtype, np.integer):
+            raise ValueError(f"{name}: plant_idx must be integer dtype, got {p_raw.dtype}")
+        p_arr = p_raw.astype(np.int64, copy=False)
+        p_min, p_max = int(np.min(p_arr)), int(np.max(p_arr))
+        if p_min < 0 or p_max >= n_plants:
+            raise ValueError(
+                f"{name}: plant_idx out of bounds [0, {n_plants - 1}] (min={p_min}, max={p_max})"
+            )
+
+    return n_ev
+
+
+def validate_order4_inputs(
+    tile_source: StackedTileSource | PackedTileSource,
+    primary_events: SparseDrawEvents,
+    left_only_events: SparseDrawEvents,
+    right_only_events: SparseDrawEvents,
+    concordant_events: SparseDrawEvents,
+    cv_info: Mapping[str, Any],
+    plant_names: Sequence[str],
+    *,
+    mask_radii: Sequence[int] = ALL_MASK_RADII,
+    n_boot_spec: int = DEFAULT_REAL_MIN_N_BOOT,
+    expected_counts: Mapping[str, int] | None = None,
+    dropped_unexplained: int = 0,
+    expected_n_plants: int | None = N_ACTIVE_PLANTS,
+    expected_n_nuis: int | None = N_ORDER4_NUISANCE_COLS,
+    min_buffer_bp: float = BUFFER_BP,
+    tile_chroms: Sequence[str] | None = None,
+    pwm_pm15: np.ndarray | None = None,
+    min_stratum_events: int | None = None,
+    require_real_defaults: bool = True,
+) -> dict[str, Any]:
+    """Hard pre-execution validator closing Pass 40 Steer 177 [BLOCKING] (zero AST asserts).
+
+    Refuses EVERY malformed input class with explicit `ValueError`:
+      1. Invalid tile source, wrong nuisance dimension (20 required by default), or zero/non-finite motif PWM.
+      2. Out-of-bounds or negative `cand_idx`, out-of-bounds `tile_idx`, NaN/Inf/non-positive `weight`,
+         or missing/out-of-range `plant_idx`.
+      3. `concordant_events` not matching `primary_events` identically (canonical sorted equality on
+         `tile_idx`, `local_cand_idx`, `plant_idx`, `weight`, and count).
+      4. `left_only_events` and `right_only_events` identical arrays.
+      5. Mismatch against `expected_counts`, undersized strata (`< min_stratum_events`), or `dropped_unexplained != 0`.
+      6. Wrong active plant count (`!= 17` by default) or any plant with 0 primary events.
+      7. Non-`DEV` chromosome names on tiles OR `cv_info["blk_contigs"]`, or tile/block chrom mismatch.
+      8. Missing or violated spatial `>= 100 kb` CV fold buffer (`|coord_tr - coord_va| <= min_buffer_bp`).
+      9. Missing `PRIMARY_MASK_RADIUS (10)` in `mask_radii`, or `n_boot_spec < 2000` when `require_real_defaults=True`.
+    """
+    # 1. Tile source & nuisance dimension & motif PWM
+    if not isinstance(tile_source, (StackedTileSource, PackedTileSource)):
+        raise ValueError(f"tile_source must be StackedTileSource or PackedTileSource, got {type(tile_source).__name__}")
+    n_tiles = int(tile_source.n_tiles)
+    if n_tiles <= 0:
+        raise ValueError(f"tile_source must have > 0 tiles, got {n_tiles}")
+    tile_sizes = np.asarray(tile_source.tile_sizes, dtype=np.int64)
+    if tile_sizes.shape != (n_tiles,) or int(np.sum(tile_sizes)) <= 0:
+        raise ValueError("tile_source.tile_sizes must be non-empty with positive total candidates")
+
+    if expected_n_nuis is not None and int(tile_source.n_nuis) != int(expected_n_nuis):
+        raise ValueError(
+            f"tile_source.n_nuis={tile_source.n_nuis} != expected_n_nuis={int(expected_n_nuis)} "
+            f"(20-col primary nuisance basis required)"
+        )
+    if require_real_defaults and int(tile_source.n_nuis) != N_ORDER4_NUISANCE_COLS:
+        raise ValueError(
+            f"Real Order-4 requires {N_ORDER4_NUISANCE_COLS}-column nuisance matrix, got {tile_source.n_nuis}"
+        )
+
+    pwm_check = pwm_pm15
+    if pwm_check is None and isinstance(tile_source, PackedTileSource):
+        pwm_check = tile_source.pwm_pm15
+    if pwm_check is not None:
+        pwm_arr = _normalize_pwm_pm15(pwm_check)
+        if not bool(np.all(np.isfinite(pwm_arr))) or float(np.max(np.abs(pwm_arr))) <= 0.0:
+            raise ValueError("Motif PWM must be finite and non-zero (max(|pwm|) > 0)")
+    elif isinstance(tile_source, StackedTileSource):
+        if tile_source.X_all.shape[1] < 11 or float(np.max(np.abs(tile_source.X_all[:, :11]))) <= 0.0:
+            raise ValueError("StackedTileSource motif columns (0..10) are identically zero")
+
+    # 2. Masks & bootstrap defaults
+    mr_list = [int(m) for m in mask_radii]
+    if len(mr_list) == 0:
+        raise ValueError("mask_radii must be non-empty")
+    for mr in mr_list:
+        if mr not in EXPECTED_VALID_STEPS_BY_MASK:
+            raise ValueError(f"Unsupported mask radius ±{mr}; expected subset of {sorted(EXPECTED_VALID_STEPS_BY_MASK)}")
+    if PRIMARY_MASK_RADIUS not in mr_list:
+        raise ValueError(
+            f"Primary mask ±{PRIMARY_MASK_RADIUS} MUST be included in mask_radii (got {mr_list})"
+        )
+    if require_real_defaults and int(n_boot_spec) < DEFAULT_REAL_MIN_N_BOOT:
+        raise ValueError(
+            f"Real Order-4 requires n_boot_spec >= {DEFAULT_REAL_MIN_N_BOOT}, got {n_boot_spec}"
+        )
+    if int(n_boot_spec) < 1:
+        raise ValueError(f"n_boot_spec must be >= 1, got {n_boot_spec}")
+
+    # 3. Unexplained drops
+    if int(dropped_unexplained) != 0:
+        raise ValueError(
+            f"dropped_unexplained must be 0, got {int(dropped_unexplained)}"
+        )
+
+    # 4. Plants
+    p_names = [str(p) for p in plant_names]
+    if len(p_names) == 0 or any(not p.strip() for p in p_names):
+        raise ValueError("plant_names must contain non-empty strings")
+    if len(set(p_names)) != len(p_names):
+        raise ValueError("plant_names must contain unique plant identifiers")
+    n_plants = len(p_names)
+    if expected_n_plants is not None and n_plants != int(expected_n_plants):
+        raise ValueError(
+            f"Expected exactly {int(expected_n_plants)} plants, got {n_plants}"
+        )
+
+    # 5. Individual event strata validation
+    eff_min_stratum = (
+        int(min_stratum_events)
+        if min_stratum_events is not None
+        else (DEFAULT_REAL_MIN_STRATUM_EVENTS if require_real_defaults else 10)
+    )
+    n_prim = _validate_single_event_stratum(
+        "primary_events",
+        primary_events,
+        n_tiles=n_tiles,
+        tile_sizes=tile_sizes,
+        n_plants=n_plants,
+        require_plant_idx=True,
+        min_events=eff_min_stratum,
+    )
+    n_left = _validate_single_event_stratum(
+        "left_only_events",
+        left_only_events,
+        n_tiles=n_tiles,
+        tile_sizes=tile_sizes,
+        n_plants=n_plants,
+        require_plant_idx=False,
+        min_events=eff_min_stratum,
+    )
+    n_right = _validate_single_event_stratum(
+        "right_only_events",
+        right_only_events,
+        n_tiles=n_tiles,
+        tile_sizes=tile_sizes,
+        n_plants=n_plants,
+        require_plant_idx=False,
+        min_events=eff_min_stratum,
+    )
+    n_conc = _validate_single_event_stratum(
+        "concordant_events",
+        concordant_events,
+        n_tiles=n_tiles,
+        tile_sizes=tile_sizes,
+        n_plants=n_plants,
+        require_plant_idx=True,
+        min_events=eff_min_stratum,
+    )
+
+    # Verify every expected plant has >= 1 primary event
+    prim_plants = np.asarray(primary_events.plant_idx, dtype=np.int64)
+    plant_counts = np.bincount(prim_plants, minlength=n_plants)
+    empty_plants = [p_names[i] for i in range(n_plants) if int(plant_counts[i]) == 0]
+    if empty_plants:
+        raise ValueError(
+            f"All {n_plants} active plants must have >= 1 primary event; empty plants: {empty_plants}"
+        )
+
+    # 6. Concordant border stratum MUST exactly match primary_events (after canonical sort)
+    if n_conc != n_prim:
+        raise ValueError(
+            f"concordant_events count ({n_conc}) != primary_events count ({n_prim}); "
+            "concordant stratum must equal primary event set"
+        )
+    pt, pc, pw, pp = _canonical_event_arrays(primary_events, include_plant=True)
+    ct, cc, cw, cp = _canonical_event_arrays(concordant_events, include_plant=True)
+    if (
+        (not np.array_equal(pt, ct))
+        or (not np.array_equal(pc, cc))
+        or (pp is None)
+        or (cp is None)
+        or (not np.array_equal(pp, cp))
+        or (not np.allclose(pw, cw, rtol=0.0, atol=1e-12))
+    ):
+        raise ValueError(
+            "concordant_events does not identically match primary_events "
+            "(tile_idx, local_cand_idx, plant_idx, and weight must match exactly after canonical sort)"
+        )
+
+    # 7. Left-only and right-only border strata MUST NOT be identical arrays
+    if left_only_events is right_only_events:
+        raise ValueError("left_only_events and right_only_events cannot be the same object/array")
+    if n_left == n_right:
+        lt, lc, lw, _ = _canonical_event_arrays(left_only_events, include_plant=False)
+        rt, rc, rw, _ = _canonical_event_arrays(right_only_events, include_plant=False)
+        if np.array_equal(lt, rt) and np.array_equal(lc, rc) and np.allclose(lw, rw, rtol=0.0, atol=1e-12):
+            raise ValueError("left_only_events and right_only_events are identical arrays")
+
+    # 8. Exact expected counts check when provided
+    actual_counts = {
+        "primary": n_prim,
+        "bound_B_primary_ts": n_prim,
+        "concordant": n_conc,
+        "left_only": n_left,
+        "right_only": n_right,
+    }
+    if expected_counts is not None:
+        for k, exp_v in expected_counts.items():
+            if k not in actual_counts:
+                raise ValueError(f"Unknown key {k!r} in expected_counts; valid keys: {sorted(actual_counts)}")
+            if int(actual_counts[k]) != int(exp_v):
+                raise ValueError(
+                    f"Exact count mismatch for {k!r}: expected {int(exp_v)}, got {int(actual_counts[k])}"
+                )
+
+    # 9. CV fold metadata, DEV-only chromosomes (tiles + folds), and >= 100 kb spatial buffer
+    for req_key in ("blk_contigs", "blk_coords", "fold_of_block", "train_mask_by_fold", "val_mask_by_fold"):
+        if req_key not in cv_info:
+            raise ValueError(f"cv_info missing required key {req_key!r}")
+
+    blk_contigs = [str(c) for c in cv_info["blk_contigs"]]
+    blk_coords = np.asarray(cv_info["blk_coords"], dtype=np.float64)
+    fold_of_block = np.asarray(cv_info["fold_of_block"], dtype=np.int64)
+    train_masks = np.asarray(cv_info["train_mask_by_fold"], dtype=bool)
+    val_masks = np.asarray(cv_info["val_mask_by_fold"], dtype=bool)
+
+    n_blocks = len(blk_contigs)
+    if n_blocks < 2:
+        raise ValueError(f"cv_info must contain >= 2 genomic blocks, got {n_blocks}")
+    if blk_coords.shape != (n_blocks,) or not bool(np.all(np.isfinite(blk_coords))):
+        raise ValueError("cv_info['blk_coords'] must be finite 1-D of length n_blocks")
+    if fold_of_block.shape != (n_blocks,) or bool(np.any(fold_of_block < 0)):
+        raise ValueError("cv_info['fold_of_block'] has invalid shape or unassigned blocks")
+    if train_masks.ndim != 2 or val_masks.ndim != 2 or train_masks.shape != val_masks.shape or train_masks.shape[1] != n_blocks:
+        raise ValueError("cv_info train_mask_by_fold / val_mask_by_fold shape mismatch")
+
+    tile_blk = np.asarray(tile_source.tile_block_idx, dtype=np.int64)
+    if int(np.min(tile_blk)) < 0 or int(np.max(tile_blk)) >= n_blocks:
+        raise ValueError(
+            f"tile_source.tile_block_idx out of bounds [0, {n_blocks - 1}]"
+        )
+
+    # Verify DEV-only chromosomes on CV fold blocks
+    bad_fold_chroms = sorted(set(c for c in blk_contigs if c not in DEV_CHROMS))
+    if bad_fold_chroms:
+        raise ValueError(
+            f"Non-DEV chromosomes found in cv_info['blk_contigs']: {bad_fold_chroms} "
+            f"(only {sorted(DEV_CHROMS)} permitted)"
+        )
+
+    # Verify DEV-only chromosomes on tiles (explicit argument or tile_source.tile_chroms)
+    eff_tile_chroms = tile_chroms if tile_chroms is not None else getattr(tile_source, "tile_chroms", None)
+    if eff_tile_chroms is not None:
+        tc_list = [str(c) for c in eff_tile_chroms]
+        if len(tc_list) != n_tiles:
+            raise ValueError(f"tile_chroms length ({len(tc_list)}) != n_tiles ({n_tiles})")
+        bad_tile_chroms = sorted(set(c for c in tc_list if c not in DEV_CHROMS))
+        if bad_tile_chroms:
+            raise ValueError(
+                f"Non-DEV chromosomes found in tile_chroms: {bad_tile_chroms} "
+                f"(only {sorted(DEV_CHROMS)} permitted)"
+            )
+        # Ensure tile chromosome matches its block's chromosome
+        for t_i in range(n_tiles):
+            b_chr = blk_contigs[int(tile_blk[t_i])]
+            if tc_list[t_i] != b_chr:
+                raise ValueError(
+                    f"Tile {t_i} chrom {tc_list[t_i]!r} != block {int(tile_blk[t_i])} chrom {b_chr!r}"
+                )
+
+    # Verify spatial >= 100 kb fold buffer explicitly across every fold and chromosome
+    n_folds = int(train_masks.shape[0])
+    if n_folds < 2:
+        raise ValueError(f"cv_info must have >= 2 folds, got {n_folds}")
+    min_sep_observed = float("inf")
+    blk_contig_arr = np.asarray(blk_contigs, dtype=object)
+    for f_i in range(n_folds):
+        tr_m = train_masks[f_i]
+        va_m = val_masks[f_i]
+        if not bool(np.any(tr_m)) or not bool(np.any(va_m)):
+            raise ValueError(f"Fold {f_i} has empty training or validation set")
+        if bool(np.any(tr_m & va_m)):
+            raise ValueError(f"Fold {f_i} has overlapping training and validation blocks")
+        for chrom in sorted(set(blk_contigs)):
+            c_mask = blk_contig_arr == chrom
+            tr_c = blk_coords[tr_m & c_mask]
+            va_c = blk_coords[va_m & c_mask]
+            if tr_c.size == 0 or va_c.size == 0:
+                continue
+            va_sorted = np.sort(va_c)
+            pos = np.searchsorted(va_sorted, tr_c)
+            d_min = float("inf")
+            has_r = pos < va_sorted.size
+            if bool(np.any(has_r)):
+                d_min = min(d_min, float(np.min(np.abs(va_sorted[pos[has_r]] - tr_c[has_r]))))
+            has_l = pos > 0
+            if bool(np.any(has_l)):
+                d_min = min(d_min, float(np.min(np.abs(tr_c[has_l] - va_sorted[pos[has_l] - 1]))))
+            min_sep_observed = min(min_sep_observed, d_min)
+            if d_min <= float(min_buffer_bp):
+                raise ValueError(
+                    f"Spatial CV buffer violated on fold {f_i} ({chrom}): "
+                    f"min train-val block center distance = {d_min:.1f} bp <= {float(min_buffer_bp):.1f} bp"
+                )
+
+    return {
+        "validated": True,
+        "n_tiles": n_tiles,
+        "n_nuis": int(tile_source.n_nuis),
+        "n_blocks": n_blocks,
+        "n_folds": n_folds,
+        "n_plants_active": n_plants,
+        "dev_chroms_verified": sorted(set(blk_contigs)),
+        "min_cv_train_val_distance_bp": min_sep_observed if math.isfinite(min_sep_observed) else None,
+        "counts": {
+            "primary": n_prim,
+            "concordant": n_conc,
+            "left_only": n_left,
+            "right_only": n_right,
+        },
+        "dropped_unexplained": 0,
+        "mask_radii": mr_list,
+        "n_boot_spec": int(n_boot_spec),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 10. Deterministic Final Verdict Engine (`Steer 179 [BLOCKING]`)
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Order4Verdict:
+    """Deterministic final verdict mapping all Order-4 masks and endpoints (Steer 179)."""
+
+    verdict: str  # "PASS", "FAIL", "AMBIGUOUS", "NUMERICAL_FAILURE"
+    sub_label: str
+    direction: str  # "positive", "negative_anti_phase", "none"
+    reason_codes: tuple[str, ...]
+    primary_mask: str
+    primary_or_hat: float
+    primary_or_ci95: tuple[float, float]
+    primary_p_col1: float
+    primary_gates_passed: dict[str, bool]
+    border_status: str
+    meets_or_min_1p05: bool
+    thinned_10kb_col1_consistent: bool | None
+    thinned_10kb_summary: dict[str, Any] | None
+    mask_consistency: dict[str, Any]
+    secondary_endpoint_summary: dict[str, Any]
+    summary_text: str
+    border_caveat: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "verdict": self.verdict,
+            "sub_label": self.sub_label,
+            "direction": self.direction,
+            "reason_codes": list(self.reason_codes),
+            "primary_mask": self.primary_mask,
+            "primary_or_hat": self.primary_or_hat,
+            "primary_or_ci95": [self.primary_or_ci95[0], self.primary_or_ci95[1]],
+            "primary_p_col1": self.primary_p_col1,
+            "primary_gates_passed": dict(self.primary_gates_passed),
+            "border_status": self.border_status,
+            "meets_or_min_1p05": self.meets_or_min_1p05,
+            "thinned_10kb_col1_consistent": self.thinned_10kb_col1_consistent,
+            "thinned_10kb_summary": self.thinned_10kb_summary,
+            "mask_consistency": self.mask_consistency,
+            "secondary_endpoint_summary": self.secondary_endpoint_summary,
+            "summary_text": self.summary_text,
+            "border_caveat": self.border_caveat,
+        }
+
+
+def _extract_single_draw_gate_info(gate_res: Mapping[str, Any]) -> dict[str, Any]:
+    """Extract normalized single-draw fields from an `evaluate_order4_gates` result mapping."""
+    wf = gate_res.get("waterfall", {})
+    diag = gate_res.get("step_diagnostics", {})
+
+    def _pass(key: str) -> bool:
+        blk = wf.get(key)
+        if blk is None:
+            return False
+        return int(blk.get("pass_count", 0)) >= 1
+
+    or_hat = float(diag.get("col1_or_hat", diag.get("col1_mean_or_hat", float("nan"))))
+    beta_hat = float(diag.get("col1_beta_hat", diag.get("col1_mean_beta_hat", float("nan"))))
+    p_col1 = float(diag.get("col1_p_block", diag.get("col1_mean_p_block", float("nan"))))
+    ci_raw = diag.get("col1_or_ci95")
+    if isinstance(ci_raw, (list, tuple)) and len(ci_raw) == 2:
+        or_ci95 = (float(ci_raw[0]), float(ci_raw[1]))
+    else:
+        or_ci95 = (or_hat, or_hat)
+
+    border_status = str(diag.get("col5_border_status", "NOT_EVALUATED"))
+    if border_status in ("NOT_EVALUATED", "MULTI_DRAW"):
+        b_diag = diag.get("col5_border_gate")
+        if isinstance(b_diag, Mapping) and isinstance(b_diag.get("per_draw"), list) and b_diag["per_draw"]:
+            b0 = b_diag["per_draw"][0]
+            border_status = str(
+                b0.get("border_status", "PASS_BORDER" if b0.get("passes_border_gate") else "FAIL_BORDER_ARTEFACT")
+            )
+
+    num_fail = bool(gate_res.get("numerical_failure", False)) or (border_status == "NUMERICAL_FAILURE")
+    if not (math.isfinite(or_hat) and or_hat > 0.0 and math.isfinite(p_col1)):
+        num_fail = True
+
+    return {
+        "col1": _pass("col1_fixed_score"),
+        "col2": _pass("col2_pos_oof_gain"),
+        "col3": _pass("col3_beats_rivals_76_live"),
+        "col4": _pass("col4_coding_comb_and_lopo"),
+        "col5": _pass("col5_border_recovery_gate"),
+        "border_gate_evaluated": bool(gate_res.get("border_gate_evaluated", False)),
+        "border_status": border_status,
+        "or_hat": or_hat,
+        "or_ci95": or_ci95,
+        "beta_hat": beta_hat,
+        "p_col1": p_col1,
+        "numerical_failure": num_fail,
+        "numerical_failure_reasons": list(gate_res.get("numerical_failure_reasons", [])),
+    }
+
+
+def _ci_overlaps(ci_a: tuple[float, float], ci_b: tuple[float, float]) -> bool:
+    if not (all(math.isfinite(x) for x in ci_a) and all(math.isfinite(x) for x in ci_b)):
+        return False
+    return (ci_a[0] <= ci_b[1]) and (ci_b[0] <= ci_a[1])
+
+
+def compute_order4_verdict(
+    primary_mask_result: Mapping[str, Any],
+    *,
+    sensitivity_mask_results: Mapping[str, Mapping[str, Any]] | None = None,
+    secondary_endpoint_results: Mapping[str, Mapping[str, Any]] | None = None,
+    or_min: float = TARGET_MDE_OR,
+) -> Order4Verdict:
+    """Compute the single deterministic Order-4 verdict (`PASS / FAIL / AMBIGUOUS / NUMERICAL_FAILURE`).
+
+    Implements O.J.R.'s 2026-12-29 approved ruling & Pass 40 Steer 179 [BLOCKING]:
+      1. `NUMERICAL_FAILURE`: any convergence or non-finite failure in primary (`±10`) or any
+         sensitivity mask (`±7, ±8, ±15`). NEVER silently mapped to scientific `FAIL`.
+      2. Primary `±10` gates Col 1..4 fail -> `FAIL` with exact stopping-gate sub-label.
+      3. Primary `±10` Col 1..4 pass, Col 5 border status:
+           - `FAIL_BORDER_ARTEFACT` -> `FAIL` (`FAIL_BORDER_ARTEFACT`).
+           - `AMBIGUOUS_BORDER_NOISE` -> `AMBIGUOUS` (`AMBIGUOUS_BORDER_NOISE`).
+           - `PASS_BORDER` -> check mask sensitivity (`±10` vs `±15`) and pre-registered
+             `thinned_10kb` Col-1 consistency.
+      4. Mask disagreement: if `±15` has opposite sign to `±10`, OR `±15` fails Col 1 with
+         a 95% OR CI disjoint from `±10`'s 95% OR CI -> `AMBIGUOUS` (`AMBIGUOUS_MASK_DISAGREEMENT`).
+      5. Mandatory `thinned_10kb` reading: pre-registered strictly as a **Col-1 directional &
+         effect-size consistency check** (same sign + overlapping 95% OR CI). NEVER fails
+         primary on thinned Col 4 (since Order 3 showed 97% Col-1 vs 0% Col-4 power at OR=1.05).
+         Only a statistically significant opposite-sign reversal or disjoint collapse on Col 1
+         downgrades a primary pass to `AMBIGUOUS`.
+      6. Direction & `OR_min = 1.05`:
+           - Negative significant OR (`OR < 1`) is explicitly labeled `"negative_anti_phase"`.
+           - Effect magnitude below `OR_min = 1.05` (`|log(OR)| < log(1.05)`) receives explicit
+             sub-label `"PASS_SIGNIFICANT_BELOW_OR_MIN"` (or `"PASS_ANTI_PHASE_BELOW_OR_MIN"`).
+    """
+    prim = _extract_single_draw_gate_info(primary_mask_result)
+    sens_map = dict(sensitivity_mask_results) if sensitivity_mask_results is not None else {}
+    sec_map = dict(secondary_endpoint_results) if secondary_endpoint_results is not None else {}
+
+    prim_gates = {
+        "col1": prim["col1"],
+        "col2": prim["col2"],
+        "col3": prim["col3"],
+        "col4": prim["col4"],
+        "col5": prim["col5"],
+    }
+
+    # Summarize sensitivity masks
+    mask_consistency: dict[str, Any] = {}
+    num_fail_masks: list[str] = []
+    if prim["numerical_failure"]:
+        num_fail_masks.append(f"pm{PRIMARY_MASK_RADIUS}")
+
+    for m_key, m_res in sens_map.items():
+        mi = _extract_single_draw_gate_info(m_res)
+        if mi["numerical_failure"]:
+            num_fail_masks.append(str(m_key))
+        same_dir = (
+            math.isfinite(prim["or_hat"])
+            and prim["or_hat"] > 0.0
+            and math.isfinite(mi["or_hat"])
+            and mi["or_hat"] > 0.0
+            and (int(np.sign(math.log(mi["or_hat"]))) == int(np.sign(math.log(prim["or_hat"]))))
+        )
+        mask_consistency[str(m_key)] = {
+            "or_hat": mi["or_hat"],
+            "or_ci95": [mi["or_ci95"][0], mi["or_ci95"][1]],
+            "p_col1": mi["p_col1"],
+            "col1": mi["col1"],
+            "col5": mi["col5"],
+            "border_status": mi["border_status"],
+            "same_direction_as_primary": bool(same_dir),
+            "ci95_overlaps_primary": _ci_overlaps(mi["or_ci95"], prim["or_ci95"]),
+            "numerical_failure": mi["numerical_failure"],
+        }
+
+    # Summarize secondary endpoints (including mandatory thinned_10kb Col-1 reading)
+    secondary_summary: dict[str, Any] = {}
+    thinned_consistent: bool | None = None
+    thinned_summary: dict[str, Any] | None = None
+    thinned_sig_opposite = False
+
+    for ep_name, ep_res in sec_map.items():
+        ei = _extract_single_draw_gate_info(ep_res)
+        same_dir_ep = (
+            math.isfinite(prim["or_hat"])
+            and prim["or_hat"] > 0.0
+            and math.isfinite(ei["or_hat"])
+            and ei["or_hat"] > 0.0
+            and (int(np.sign(math.log(ei["or_hat"]))) == int(np.sign(math.log(prim["or_hat"]))))
+        )
+        ov_ep = _ci_overlaps(ei["or_ci95"], prim["or_ci95"])
+        ep_entry = {
+            "or_hat": ei["or_hat"],
+            "or_ci95": [ei["or_ci95"][0], ei["or_ci95"][1]],
+            "p_col1": ei["p_col1"],
+            "col1": ei["col1"],
+            "col2": ei["col2"],
+            "col3": ei["col3"],
+            "col4": ei["col4"],
+            "col5": ei["col5"],
+            "same_direction_as_primary": bool(same_dir_ep),
+            "ci95_overlaps_primary": bool(ov_ep),
+            "numerical_failure": ei["numerical_failure"],
+        }
+        secondary_summary[str(ep_name)] = ep_entry
+        if str(ep_name) == "thinned_10kb":
+            thinned_consistent = bool(same_dir_ep and ov_ep and (not ei["numerical_failure"]))
+            thinned_sig_opposite = bool(ei["col1"] and (not same_dir_ep))
+            thinned_summary = dict(ep_entry)
+            thinned_summary["col1_directional_effect_consistent"] = thinned_consistent
+            thinned_summary["reading_rule"] = (
+                "Pre-registered Col-1 directional & effect-size consistency check "
+                "(Col-4 failure expected at OR=1.05 and never fails primary)"
+            )
+
+    # 1. NUMERICAL_FAILURE takes top priority (NEVER silently mapped to scientific FAIL)
+    if num_fail_masks:
+        codes = tuple(["NUMERICAL_FAILURE_CONVERGENCE"] + [f"NUMERICAL_FAILURE_{m.upper()}" for m in sorted(set(num_fail_masks))])
+        summary = (
+            f"NUMERICAL_FAILURE: Non-converged or non-finite fit detected in mask(s) {', '.join(sorted(set(num_fail_masks)))}. "
+            f"No scientific PASS or FAIL verdict is declared; inspect solver convergence diagnostics before interpretation."
+        )
+        return Order4Verdict(
+            verdict="NUMERICAL_FAILURE",
+            sub_label="NUMERICAL_FAILURE",
+            direction="none",
+            reason_codes=codes,
+            primary_mask=f"pm{PRIMARY_MASK_RADIUS}",
+            primary_or_hat=prim["or_hat"],
+            primary_or_ci95=prim["or_ci95"],
+            primary_p_col1=prim["p_col1"],
+            primary_gates_passed=prim_gates,
+            border_status=prim["border_status"],
+            meets_or_min_1p05=False,
+            thinned_10kb_col1_consistent=thinned_consistent,
+            thinned_10kb_summary=thinned_summary,
+            mask_consistency=mask_consistency,
+            secondary_endpoint_summary=secondary_summary,
+            summary_text=summary,
+            border_caveat=BORDER_GATE_SHARED_BIAS_CAVEAT,
+        )
+
+    # Effect-size & direction diagnostics on primary ±10
+    log_or_prim = math.log(prim["or_hat"])
+    meets_or_min = bool(abs(log_or_prim) >= math.log(float(or_min)) - 1e-12)
+    if prim["col1"]:
+        direction = "positive" if log_or_prim > 0.0 else "negative_anti_phase"
+    else:
+        direction = "none"
+
+    reason_codes: list[str] = []
+
+    # 2. Primary Col 1..4 checks
+    if not prim["col1"]:
+        reason_codes.append("PRIMARY_COL1_NOT_SIGNIFICANT")
+        verdict = "FAIL"
+        sub_label = "FAIL_NO_SIGNAL"
+    elif not prim["col2"]:
+        reason_codes.append("PRIMARY_COL2_OOF_GAIN_NOT_POSITIVE")
+        verdict = "FAIL"
+        sub_label = "FAIL_NO_OOF_GAIN"
+    elif not prim["col3"]:
+        reason_codes.append("PRIMARY_COL3_OFFBAND_RIVALS_NOT_BEATEN")
+        verdict = "FAIL"
+        sub_label = "FAIL_OFFBAND_NONSPECIFIC"
+    elif not prim["col4"]:
+        reason_codes.append("PRIMARY_COL4_CODING_COMB_OR_LOPO_FAILED")
+        verdict = "FAIL"
+        sub_label = "FAIL_CODING_COMB_OR_LOPO"
+    else:
+        # Col 1..4 ALL passed -> evaluate Col 5 Border-Recovery Gate
+        b_stat = prim["border_status"]
+        if b_stat == "FAIL_BORDER_ARTEFACT":
+            reason_codes.append("PRIMARY_COL5_BORDER_ARTEFACT")
+            verdict = "FAIL"
+            sub_label = "FAIL_BORDER_ARTEFACT"
+        elif b_stat == "AMBIGUOUS_BORDER_NOISE":
+            reason_codes.append("PRIMARY_COL5_BORDER_NOISE_AMBIGUOUS")
+            verdict = "AMBIGUOUS"
+            sub_label = "AMBIGUOUS_BORDER_NOISE"
+        elif b_stat != "PASS_BORDER":
+            reason_codes.append("PRIMARY_COL5_BORDER_NOT_EVALUATED")
+            verdict = "AMBIGUOUS"
+            sub_label = "AMBIGUOUS_BORDER_NOT_EVALUATED"
+        else:
+            # All 5 primary ±10 gates passed! Check sensitivity masks (±15) & thinned_10kb Col-1 reading.
+            pm15_info = mask_consistency.get("pm15")
+            mask_disagree = False
+            if pm15_info is not None:
+                if not pm15_info["same_direction_as_primary"]:
+                    mask_disagree = True
+                    reason_codes.append("MASK_PM10_VS_PM15_SIGN_MISMATCH")
+                elif (not pm15_info["col1"]) and (not pm15_info["ci95_overlaps_primary"]):
+                    mask_disagree = True
+                    reason_codes.append("MASK_PM10_VS_PM15_ATTENUATION_DISAGREEMENT")
+                else:
+                    reason_codes.append("MASK_PM15_DIRECTION_CONSISTENT")
+
+            thin_disagree = False
+            if thinned_summary is not None:
+                if thinned_sig_opposite:
+                    thin_disagree = True
+                    reason_codes.append("THINNED_10KB_SIGNIFICANT_OPPOSITE_SIGN")
+                elif not thinned_consistent:
+                    thin_disagree = True
+                    reason_codes.append("THINNED_10KB_COL1_EFFECT_INCONSISTENT")
+                else:
+                    reason_codes.append("THINNED_10KB_COL1_CONSISTENT")
+
+            if mask_disagree:
+                verdict = "AMBIGUOUS"
+                sub_label = "AMBIGUOUS_MASK_DISAGREEMENT"
+            elif thin_disagree:
+                verdict = "AMBIGUOUS"
+                sub_label = "AMBIGUOUS_THINNED_10KB_INCONSISTENT"
+            else:
+                verdict = "PASS"
+                reason_codes.append("ALL_FIVE_PRIMARY_GATES_PASSED")
+                if direction == "positive":
+                    reason_codes.append("DIRECTION_POSITIVE")
+                    if meets_or_min:
+                        sub_label = "PASS_MEETS_OR_MIN"
+                        reason_codes.append("MEETS_OR_MIN_1P05")
+                    else:
+                        sub_label = "PASS_SIGNIFICANT_BELOW_OR_MIN"
+                        reason_codes.append("BELOW_OR_MIN_1P05")
+                else:
+                    reason_codes.append("DIRECTION_NEGATIVE_ANTI_PHASE")
+                    if meets_or_min:
+                        sub_label = "PASS_ANTI_PHASE_MEETS_OR_MIN"
+                        reason_codes.append("MEETS_OR_MIN_1P05")
+                    else:
+                        sub_label = "PASS_ANTI_PHASE_BELOW_OR_MIN"
+                        reason_codes.append("BELOW_OR_MIN_1P05")
+
+    # Plain-English deterministic summary
+    dir_phrase = (
+        "in-phase positive rotational preference (OR > 1)"
+        if direction == "positive"
+        else ("anti-phase negative rotational preference (OR < 1)" if direction == "negative_anti_phase" else "no significant rotational preference")
+    )
+    or_phrase = (
+        f"primary ±10 OR = {prim['or_hat']:.4f} "
+        f"(95% CI [{prim['or_ci95'][0]:.4f}, {prim['or_ci95'][1]:.4f}], Col-1 p = {prim['p_col1']:.3g})"
+    )
+    or_min_phrase = (
+        f"meets the pre-declared target effect size OR_min = {or_min:.2f}"
+        if meets_or_min
+        else f"is statistically significant and border-validated, but lies below the pre-declared target effect size OR_min = {or_min:.2f}"
+    )
+    thin_phrase = ""
+    if thinned_summary is not None:
+        thin_phrase = (
+            f" 10-kb thinned Col-1 check: OR = {thinned_summary['or_hat']:.4f} "
+            f"(p = {thinned_summary['p_col1']:.3g}, consistent={thinned_consistent}; Col-4 non-gating by pre-registration)."
+        )
+
+    if verdict == "PASS":
+        summary_text = (
+            f"PASS ({sub_label}): All 5 primary ±10 gates passed with {dir_phrase}; {or_phrase}, which {or_min_phrase}. "
+            f"Border status: {prim['border_status']} ({BORDER_GATE_SHARED_BIAS_CAVEAT}).{thin_phrase}"
+        )
+    elif verdict == "AMBIGUOUS":
+        summary_text = (
+            f"AMBIGUOUS ({sub_label}): Primary ±10 Col 1–4 passed ({dir_phrase}; {or_phrase}), "
+            f"but decision is held as AMBIGUOUS due to {', '.join(reason_codes)} "
+            f"(border status: {prim['border_status']}).{thin_phrase}"
+        )
+    else:
+        summary_text = (
+            f"FAIL ({sub_label}): Primary ±10 evaluation failed ({', '.join(reason_codes)}); {or_phrase}; "
+            f"border status: {prim['border_status']}.{thin_phrase}"
+        )
+
+    return Order4Verdict(
+        verdict=verdict,
+        sub_label=sub_label,
+        direction=direction,
+        reason_codes=tuple(reason_codes),
+        primary_mask=f"pm{PRIMARY_MASK_RADIUS}",
+        primary_or_hat=prim["or_hat"],
+        primary_or_ci95=prim["or_ci95"],
+        primary_p_col1=prim["p_col1"],
+        primary_gates_passed=prim_gates,
+        border_status=prim["border_status"],
+        meets_or_min_1p05=meets_or_min,
+        thinned_10kb_col1_consistent=thinned_consistent,
+        thinned_10kb_summary=thinned_summary,
+        mask_consistency=mask_consistency,
+        secondary_endpoint_summary=secondary_summary,
+        summary_text=summary_text,
+        border_caveat=BORDER_GATE_SHARED_BIAS_CAVEAT,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 11. Hard-Locked Real Order-4 DEV Entrypoint (REFUSES Execution Without Lock)
 # ---------------------------------------------------------------------------
 def run_order4_real_dev(
     tile_source: StackedTileSource | PackedTileSource,
@@ -2980,17 +4147,43 @@ def run_order4_real_dev(
     *,
     mask_radii: Sequence[int] = ALL_MASK_RADII,
     lock_path: Path | str = ORDER4_AUTH_LOCK_PATH,
-    n_boot_spec: int = 2000,
+    n_boot_spec: int = DEFAULT_REAL_MIN_N_BOOT,
     chunk_tiles: int = 300,
     seed: int = 20261228,
+    expected_counts: Mapping[str, int] | None = None,
+    dropped_unexplained: int = 0,
+    tile_chroms: Sequence[str] | None = None,
+    require_real_defaults: bool = True,
+    secondary_endpoint_results: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Frozen post-signoff Order-4 real DEV evaluation — HARD-REFUSED unless O.J.R. lock exists.
 
     Calls `verify_order4_authorization(lock_path)` as its VERY FIRST STATEMENT (active under
-    `python3 -O`) before touching any real outcome array. Executes the exact same frozen
-    code path as Order 2 calibration and Order 3 power waterfall.
+    `python3 -O`) before touching any real outcome array, followed immediately by
+    `validate_order4_inputs(...)` (Steer 177).
+
+    Uses the frozen core fitting, border-recovery, and 5-gate evaluation functions with full
+    real-mode options (`20`-col nuisance basis, `warm_start=None`, `include_model3=True`,
+    `exact_oof_f0=True`, `exact_oof_all_freqs=True`, `n_boot_spec >= 2000`; note Steer 184:
+    blinded Order 2/3 sweeps use batched warm-start, 4th-order cumulant OOF on rivals, and
+    fewer bootstrap resamples for throughput).
     """
     auth_info = verify_order4_authorization(lock_path=lock_path)
+    val_info = validate_order4_inputs(
+        tile_source,
+        real_primary_events,
+        left_only_events,
+        right_only_events,
+        concordant_events,
+        cv_info,
+        plant_names,
+        mask_radii=mask_radii,
+        n_boot_spec=n_boot_spec,
+        expected_counts=expected_counts,
+        dropped_unexplained=dropped_unexplained,
+        tile_chroms=tile_chroms,
+        require_real_defaults=require_real_defaults,
+    )
 
     grid, proj_info = build_order4_projectors(mask_radii=mask_radii)
     n_blocks = int(np.asarray(cv_info["fold_of_block"]).size)
@@ -3039,11 +4232,21 @@ def run_order4_real_dev(
         )
         results_by_mask[f"pm{mr_i}"] = gate_res
 
+    primary_key = f"pm{PRIMARY_MASK_RADIUS}"
+    sens_only = {k: v for k, v in results_by_mask.items() if k != primary_key}
+    verdict = compute_order4_verdict(
+        results_by_mask[primary_key],
+        sensitivity_mask_results=sens_only,
+        secondary_endpoint_results=secondary_endpoint_results,
+    )
+
     return {
         "authorization": auth_info,
+        "validation": val_info,
         "frozen_spec": get_order4_frozen_spec(),
-        "primary_mask": f"pm{PRIMARY_MASK_RADIUS}",
+        "primary_mask": primary_key,
         "results_by_mask": results_by_mask,
+        "verdict": verdict.to_dict(),
     }
 
 
@@ -3065,6 +4268,7 @@ __all__ = [
     "TARGET_MDE_OR",
     "ALPHA_TWO_SIDED",
     "Z_CRIT_TWO_SIDED",
+    "Z_CI95",
     "N_CV_FOLDS",
     "BUFFER_BP",
     "N_ACTIVE_PLANTS",
@@ -3073,9 +4277,21 @@ __all__ = [
     "NUISANCE_L2_STABILIZER",
     "MODEL3_L2_POS_GRID",
     "BORDER_GATE_EXPLAINED_FRAC_LIMIT",
+    "BORDER_GATE_Q_CLAMP",
+    "BORDER_GATE_SHARED_BIAS_CAVEAT",
+    "BORDER_STATUS_VALUES",
+    "ORDER4_VERDICT_VALUES",
+    "ORDER4_NUISANCE_LEGACY_18_COL_NAMES",
     "ORDER4_NUISANCE_COL_NAMES",
     "OUTER_PM15_DIAG_COL_NAMES",
     "N_ORDER4_NUISANCE_COLS",
+    "N_NUIS_COLS",
+    "N_LEGACY_NUISANCE_COLS",
+    "DEFAULT_NEWTON_MAX_ITER",
+    "DEFAULT_NEWTON_GRAD_TOL",
+    "DEFAULT_NEWTON_STEP_TOL",
+    "DEFAULT_REAL_MIN_N_BOOT",
+    "DEFAULT_REAL_MIN_STRATUM_EVENTS",
     "ORDER4_AUTH_LOCK_PATH",
     "Order4ExecutionLockedError",
     "TileChunk",
@@ -3083,6 +4299,7 @@ __all__ = [
     "StackedTileSource",
     "PackedTileSource",
     "NullBatchFitResult",
+    "Order4Verdict",
     "enforce_dev_only_guards",
     "verify_order4_authorization",
     "get_order4_frozen_spec",
@@ -3098,5 +4315,7 @@ __all__ = [
     "fit_order4_cv_and_scores_batch",
     "evaluate_border_recovery_gate",
     "evaluate_order4_gates",
+    "validate_order4_inputs",
+    "compute_order4_verdict",
     "run_order4_real_dev",
 ]

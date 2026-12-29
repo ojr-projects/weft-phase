@@ -1,40 +1,42 @@
 """Experiment A (Maize Mu, GSE279993 + W22 v2) — Unified Full-Size Order 3 Blind
-5-Column Power Waterfall, Border-Recovery Gate Validation, & Paired 3-Stage Ascertainment.
+5-Column Power Waterfall, Recovery-Corrected Border-Recovery Gate Validation,
+3-Tail-Strength Power Range, & Paired 3-Stage Ascertainment.
 
-Satisfies Opus Pass 39 Steers 169, 171, 172, 173, 175 and O.J.R.'s 2026-12-28 pre-outcome
-rulings (Steers 154, 155, 156, 158):
-  1. Single Frozen Pipeline (`exp_a_order4_pipeline.py`): Directly calls
-     `enforce_dev_only_guards`, `build_order4_projectors`, `build_order4_nuisance` (`18`-col
+Satisfies Opus Passes 39–40 Steers 169–175, 180, 181, 184, 186 and O.J.R.'s 2026-12-28/29
+pre-outcome rulings:
+  1. Single Frozen 20-Column Pipeline (`exp_a_order4_pipeline.py` v2.0): Directly calls
+     `enforce_dev_only_guards`, `build_order4_projectors`, `build_order4_nuisance` (`20`-col
      `X_order4` with `d=0..10` core+shoulder PWM, cubic GC, 147-bp d3mer, softmask, `imm31`,
-     flank GC asym), `build_buffered_block_folds`, `fit_order4_null_batch`,
-     `evaluate_order4_gates`, and `evaluate_border_recovery_gate` (plus verbatim full-path
-     `fit_order4_cv_and_scores_batch` + `evaluate_border_recovery_gate` parity check).
-     Fits the `18`-column nuisance model fresh in EVERY draw (whole-`DEV` and leak-free inside
-     each 5-fold buffered `100-kb` CV training fold — NEVER hard-coding `TRUE_NUIS_BETA`).
+     flank GC asym, PLUS `outer_pm15_gc_c` & `outer_pm15_ww_ss`), `build_buffered_block_folds`,
+     `fit_order4_null_batch`, `evaluate_order4_gates`, and `evaluate_border_recovery_gate`
+     (Steer 180 recovery-rate-corrected 4-state Border Gate).
+     **Steer 184 estimator disclosure:** Order 3 fits a pooled 20-column nuisance baseline via
+     `pipe.fit_order4_null_batch` (one per tail strength `{0.0, 0.5, 1.0}` and jitter mode) and
+     applies a first-order orthogonalized score correction (`U_raw - U_x @ P_pool`) to feed the
+     5-gate waterfall; a separate per-draw 20-col Newton step (`dth_full`) is computed solely as
+     a diagnostic (`per_draw_nuisance_refit_diag`) and does NOT re-evaluate the 5-fold tile
+     probabilities. The 400-tile verbatim `exp_a_order4_pipeline` check verifies parity on 4
+     representative archetypes (`include_model3=False`, `n_boot_spec=200` vs real Order 4's
+     `2,000` — explicitly scoped, not claiming identical options to the full real run).
   2. Strict `tol_guard` & 100% Phase Blindness: `DEV` = W22 v2 `chr1, chr4, chr7, chr10` ONLY;
      `VAL_DEV` (`chr2, chr5, chr8`) and `VAULT_FINAL` (`chr3, chr6, chr9`) hard-refused at
      startup and in every chromosome/FASTA/cache loop. ZERO AST `assert` statements (`python3 -O`
      enforced). Verifies SHA256 digests of all 6 `.npz` files in `dev_opportunity_v2/` against
      `results/tol_exp_a_blind_opportunity.json`. Column 1 (`center_0based`) of
      `dev_events_common_contract.npz` is loaded in the 2-D `events` array and immediately
-     discarded unused (never retained, indexed, or correlated with any phase projection);
-     `dev_border_strata.npz` `center_0based` is never read.
-  3. Pre-Registered Pre-Detection Targets (Locked 2026-12-28 Before Running):
-     - Pre-detection minimum useful effect: `OR_min = 1.05` per within-tile SD (`>= 80%`
-       Col-5 joint final-gate power after real shared hotspots matching `bound_B` recurrence
-       and embedded two-border + within-plant `bound_B` ascertainment shrinkage).
-     - Primary mask: `±10` (`124` interior steps); calibrated sensitivities: `±7` (`130`),
-       `±8` (`128`), `±15` (`114`, zero-inspected outer check).
-     - Primary endpoint: `bound_B_primary_ts` under exact genome-wide `31-mer E4_gw`
-       (`150,529` events, `44,311` active tiles, `100-kb` block clustering, `mode="panel_restricted"`,
-       `G = 17` active plants; `5,000`-unit floor `[WAIVED — O.J.R. 2026-12-28]` with
-       `D_min = 10 kb` greedy thinning + `singleton_1p1t` + `1/m_coord` sensitivities).
-  4. Unified Full-Size Generator & Low-RAM Single-Process Streaming:
-     - Runs cleanly in ONE single process with `OMP_NUM_THREADS=4` (zero fork RSS duplication,
-       total system-wide RSS `< 2.8 GB << 3.5 GB` cap, wall-clock `<= 25 min`).
-     - Batches scenarios over shared invariant `chunk_tiles=100` tile projections so all 14
-       scenarios x `R = 100` full real-`DEV` cohorts stream through real W22 v2 `E4_gw`
-       supports without ever duplicating large candidate arrays.
+     discarded unused; `dev_border_strata.npz` `center_0based` is never read.
+  3. Steer 181 Three-Tail-Strength Power Range & Steer 180 Mixtures / Noisy Single-Border:
+     - Runs target power across `tail_strength in {0.0, 0.5, 1.0}` (`±11..±15` motif tail
+       yielding ~`0.059 / 0.112 / 0.164` logit GC excess) at `OR in {1.00, 1.03, 1.04, 1.05,
+       1.08, 1/1.05}` across all 4 masks `{±10, ±7, ±8, ±15}`, quoting power and `MDE_80%`
+       honestly as a range across tail strengths (formatting boundary MDEs cleanly as
+       `"<= 1.030"` / `"<= 1.050"` per Steer 186 whenever power is already `>= 80%` at the
+       lowest tested non-null grid point).
+     - Adds Steer-180 mixture scenarios (`Mix_1p01_0p02`, `Mix_1p02_0p03`, `Mix_1p03_0p05`)
+       and noisy single-border scenarios (`Noisy_SingleBorder_25pct`, `50pct`, `60pct`) with
+       full per-draw archival (seed, p-values, ORs, Col 1–5 & 4-state border verdicts).
+  4. AWS-ready `--workers N` scaling (single-process `OMP_NUM_THREADS=4` when `workers == 1`,
+     or COW-shared forked workers with single-threaded BLAS per worker when `workers > 1`).
 """
 from __future__ import annotations
 
@@ -44,6 +46,7 @@ import gc
 import gzip
 import json
 import math
+import multiprocessing as mp
 import os
 from pathlib import Path
 import resource
@@ -51,9 +54,31 @@ import sys
 import time
 from typing import Any, Iterator, Mapping, Sequence
 
-# Strictly enforce <= 4 CPU threads in single-process mode BEFORE NumPy/SciPy import
-for _env_k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ[_env_k] = "4"
+
+def _detect_workers_arg(argv: Sequence[str]) -> int:
+    for i, tok in enumerate(argv):
+        if tok == "--workers" and i + 1 < len(argv):
+            try:
+                return int(argv[i + 1])
+            except ValueError:
+                return 1
+        if tok.startswith("--workers="):
+            try:
+                return int(tok.split("=", 1)[1])
+            except ValueError:
+                return 1
+    return 1
+
+
+# Enforce single-threaded BLAS BEFORE NumPy/SciPy import when using forked workers (prevents deadlock & oversubscription)
+_INIT_WORKERS = _detect_workers_arg(sys.argv[1:])
+if _INIT_WORKERS > 1:
+    for _env_k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        os.environ[_env_k] = "1"
+else:
+    for _env_k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        if _env_k not in os.environ:
+            os.environ[_env_k] = "4"
 
 import matplotlib
 matplotlib.use("Agg")
@@ -77,7 +102,7 @@ from weft_phase.dsp import greedy_thin_positions
 # ---------------------------------------------------------------------------
 # Constants & Canonical Paths (DEV ONLY)
 # ---------------------------------------------------------------------------
-AUDIT_VERSION: str = "TOL_EXP_A_ORDER3_UNIFIED_POWER_WATERFALL_v2_E4_GW"
+AUDIT_VERSION: str = "TOL_EXP_A_ORDER3_UNIFIED_POWER_WATERFALL_v3_20COL"
 
 MAIZE_DIR = Path("/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu")
 CACHE_DIR = MAIZE_DIR / "dev_opportunity_v2"
@@ -97,14 +122,15 @@ SEALED_CHROMS = pipe.SEALED_CHROMS
 
 PRIMARY_MASK = pipe.PRIMARY_MASK_RADIUS  # 10
 ALL_MASKS = pipe.ALL_MASK_RADII  # (10, 7, 8, 15)
-N_NUIS = pipe.N_ORDER4_NUISANCE_COLS  # 18
-N_TRIU_18 = (N_NUIS * (N_NUIS + 1)) // 2  # 171
-N_BORDER_COLS = N_NUIS + 1  # 19 ([X_order4, z_f0])
-N_TRIU_19 = (N_BORDER_COLS * (N_BORDER_COLS + 1)) // 2  # 190
-N_LOG_COLS = N_NUIS + 2  # 20 ([1, X_order4, z_f0])
+TAIL_STRENGTHS: tuple[float, ...] = (0.0, 0.5, 1.0)
+N_NUIS = pipe.N_ORDER4_NUISANCE_COLS  # 20
+N_TRIU_NUIS = (N_NUIS * (N_NUIS + 1)) // 2  # 210
+N_BORDER_COLS = N_NUIS + 1  # 21 ([X_order4(20), z_f0])
+N_TRIU_BDR = (N_BORDER_COLS * (N_BORDER_COLS + 1)) // 2  # 231
+N_LOG_COLS = N_NUIS + 2  # 22 ([1, X_order4(20), z_f0])
 
-_TRIU_I18, _TRIU_J18 = np.triu_indices(N_NUIS)
-_TRIU_I19, _TRIU_J19 = np.triu_indices(N_BORDER_COLS)
+_TRIU_I_NUIS, _TRIU_J_NUIS = np.triu_indices(N_NUIS)
+_TRIU_I_BDR, _TRIU_J_BDR = np.triu_indices(N_BORDER_COLS)
 
 _PACKED_LUT = np.full(256, 4, dtype=np.uint8)
 for _ch, _v in (
@@ -114,16 +140,21 @@ for _ch, _v in (
 ):
     _PACKED_LUT[_ch] = _v
 
-# Generative baseline nuisance vector (ONLY for synthetic event generation — NEVER passed to fitter!)
+# Generative baseline nuisance vector (20 cols; ONLY for synthetic event generation — NEVER passed to fitter!)
+# Outer ±11..±15 motif tail is injected separately via `tail_strength * m_out` (`tail_strength in {0.0, 0.5, 1.0}`).
 _GEN_THETA_NUIS = np.array(
     [
         1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00,  # d = 0..7 core PWM
         1.00, 1.00, 1.00,                                 # d = 8..10 shoulder PWM
         0.35, -0.40, 0.00,                                # cubic GC
         0.25, -0.80, 0.30, -0.15,                         # d3mer_147, soft_147, imm31, flank_gc_asym
+        0.00, 0.00,                                       # outer_pm15_gc_c, outer_pm15_ww_ss (tail via m_out)
     ],
     dtype=np.float64,
 )
+
+# Read-only copy-on-write context populated BEFORE Linux fork() when --workers > 1
+_PWR_CTX: dict[str, Any] = {}
 
 # Calibrated to match real E4_gw bound_B_primary_ts (~150,529 ev, ~1.12 ev/site,
 # sum(c^2)/sum(c) ~ 1.28-1.34, DEFF ~ 1.18, 1p1t/B ~ 0.50-0.55, L/C ~ 2.1-2.4, bound_B shrinkage ~ 10-15%)
@@ -473,7 +504,7 @@ class FastPackedTileSource(pipe.PackedTileSource):
         super().__init__(
             tile_seq_packed, tile_e4_mask, pwm_pm15, tile_block_idx, proj_info,
             tile_imm31_mask=tile_imm31_mask, d3mer_147_cache=d3mer_147_cache,
-            include_outer_pm15_comp=False,
+            include_outer_pm15_comp=True,
         )
         self.z_f0_flat = z_f0_flat
         self.single_col_f0_idx = single_col_f0_idx
@@ -556,6 +587,22 @@ class FastPackedTileSource(pipe.PackedTileSource):
                 )
                 / 50.0
             )
+            # Frozen 20-col outer ±11..±15 composition controls (Steer 181: matches pipe.build_order4_nuisance <1e-14!)
+            is_w = (code == 0) | (code == 3)
+            is_s = (code == 1) | (code == 2)
+            step_ww_ss = (is_w[:, :-1] & is_w[:, 1:]).astype(np.float64) - (
+                is_s[:, :-1] & is_s[:, 1:]
+            ).astype(np.float64)
+            X_c[:, 18] = (
+                (cs_gc[lt_idx, cand_pos + pipe.HALF_L - 10] - cs_gc[lt_idx, cand_pos + pipe.HALF_L - 15])
+                + (cs_gc[lt_idx, cand_pos + pipe.HALF_L + 16] - cs_gc[lt_idx, cand_pos + pipe.HALF_L + 11])
+            ) / 10.0 - 0.50
+            cs_ww = np.zeros((tids.size, pipe.SEG_LEN), dtype=np.float64)
+            np.cumsum(step_ww_ss, axis=1, out=cs_ww[:, 1:])
+            X_c[:, 19] = (
+                (cs_ww[lt_idx, cand_pos + pipe.HALF_L - 11] - cs_ww[lt_idx, cand_pos + pipe.HALF_L - 15])
+                + (cs_ww[lt_idx, cand_pos + pipe.HALF_L + 15] - cs_ww[lt_idx, cand_pos + pipe.HALF_L + 11])
+            ) / 8.0
 
             Z_c: Any = None
             Xp_c: np.ndarray | None = None
@@ -563,11 +610,6 @@ class FastPackedTileSource(pipe.PackedTileSource):
                 if self.single_col_f0_idx is not None and self.z_f0_flat is not None and not include_pos_flank:
                     Z_c = _SingleColZProxy(self._slice_z_f0(tids), self.single_col_f0_idx)
                 else:
-                    is_w = (code == 0) | (code == 3)
-                    is_s = (code == 1) | (code == 2)
-                    step_ww_ss = (is_w[:, :-1] & is_w[:, 1:]).astype(np.float64) - (
-                        is_s[:, :-1] & is_s[:, 1:]
-                    ).astype(np.float64)
                     sw_all = np.lib.stride_tricks.sliding_window_view(step_ww_ss, pipe.N_STEPS, axis=1)
                     Z_c = sw_all[lt_idx, cand_pos] @ w_cos
                     if include_pos_flank and flank_idx is not None:
@@ -686,6 +728,21 @@ def verify_all_4_masks_and_tile_source_parity(
 # ---------------------------------------------------------------------------
 # 3. Ultra-Fast Float32 In-Place Vectorized Multi-Draw Unified Simulator
 # ---------------------------------------------------------------------------
+def _compute_chunk_m_out(
+    segs: np.ndarray,
+    lt: np.ndarray,
+    cp: np.ndarray,
+    pwm_pm15_5: np.ndarray,
+) -> np.ndarray:
+    """Exact ±11..±15 outer motif log-odds sum `m_out` (matching Opus Part C `sim.py`/`tail.py`)."""
+    code = segs & np.uint8(7)
+    pos_seg = pipe.HALF_L + cp
+    m_out = np.zeros(cp.size, dtype=np.float64)
+    for off in (-15, -14, -13, -12, -11, 11, 12, 13, 14, 15):
+        m_out += pwm_pm15_5[15 + off, code[lt, pos_seg + off]]
+    return m_out
+
+
 def _compute_tile_border_probs(
     segs: np.ndarray,
     lt: np.ndarray,
@@ -722,11 +779,18 @@ def simulate_tile_draws_unified(
     bio_cdf: np.ndarray,
     bio_plant_idx: np.ndarray,
     jitter_pm2_idx_cand: np.ndarray | None = None,
+    noise_single_border_frac: float = 0.0,
+    eta_clean_for_noise: np.ndarray | None = None,
+    cohort_scale: float = 1.0,
 ) -> tuple[np.ndarray, ...]:
     """Simulate `n_reps` full multi-plant cohorts on one real `DEV` tile simultaneously using
     in-place float32 softmax + vectorized int64 `(r, j, b)` key grouping (~20s / 44k tiles / 100 reps).
+
+    Optional Steer-180 `noise_single_border_frac in (0, 0.99)` injects false single-border calls
+    (drawn from motif+hotspot baseline `eta_clean_for_noise` with ZERO 10.3-bp signal) into `left_only`
+    and `right_only` at rate `noise / (1 - noise)` times real single-border count (matching Opus `gate.py`).
     """
-    n_ins_r = rng.poisson(float(k_emp) / lam_div, size=n_reps)
+    n_ins_r = rng.poisson((float(k_emp) * float(cohort_scale)) / lam_div, size=n_reps)
     tot_ins = int(n_ins_r.sum())
     if tot_ins == 0:
         ei = np.empty(0, dtype=np.int32)
@@ -735,10 +799,9 @@ def simulate_tile_draws_unified(
 
     # In-place float32 shared-hotspot softmax (Monte Carlo sampling only — estimator is exact float64!)
     eb32 = eta_base.astype(np.float32, copy=False)
-    if sigma_hot > 0.0:
-        mat = rng.standard_normal((n_reps, m), dtype=np.float32)
-        mat *= np.float32(sigma_hot)
-        mat += eb32[None, :]
+    hot32 = (rng.standard_normal((n_reps, m), dtype=np.float32) * np.float32(sigma_hot)) if sigma_hot > 0.0 else None
+    if hot32 is not None:
+        mat = hot32 + eb32[None, :]
     else:
         mat = np.broadcast_to(eb32[None, :], (n_reps, m)).copy()
     mat -= np.max(mat, axis=1, keepdims=True)
@@ -833,13 +896,53 @@ def simulate_tile_draws_unified(
     m_right = keep_p & (~has_conc_p) & has_R_p & (~has_L_p)
     m_sing = keep_p & is_1p1t_p & has_conc_p
 
+    l_r = u_r_p[m_left].astype(np.int32)
+    l_j = u_j_p[m_left].astype(np.int32)
+    r_r = u_r_p[m_right].astype(np.int32)
+    r_j = u_j_p[m_right].astype(np.int32)
+
+    # Steer 180: optional false single-border calls drawn from motif-only baseline (zero 10.3 bp)
+    if noise_single_border_frac > 0.0:
+        n_ratio = float(noise_single_border_frac) / (1.0 - float(noise_single_border_frac))
+        kL_real = np.bincount(l_r, minlength=n_reps) if l_r.size > 0 else np.zeros(n_reps, dtype=np.int64)
+        kR_real = np.bincount(r_r, minlength=n_reps) if r_r.size > 0 else np.zeros(n_reps, dtype=np.int64)
+        kL_n = rng.poisson(kL_real.astype(np.float64) * n_ratio)
+        kR_n = rng.poisson(kR_real.astype(np.float64) * n_ratio)
+        tot_nL = int(kL_n.sum()); tot_nR = int(kR_n.sum())
+        if tot_nL > 0 or tot_nR > 0:
+            ec32 = (eta_clean_for_noise if eta_clean_for_noise is not None else eta_base).astype(np.float32, copy=False)
+            mat0 = (hot32 + ec32[None, :]) if hot32 is not None else np.broadcast_to(ec32[None, :], (n_reps, m)).copy()
+            mat0 -= np.max(mat0, axis=1, keepdims=True)
+            np.exp(mat0, out=mat0)
+            mat0 /= np.sum(mat0, axis=1, keepdims=True)
+            np.cumsum(mat0, axis=1, out=mat0)
+            mat0[:, -1] = np.float32(1.0)
+            mat0 += offsets_r
+            flat0 = mat0.ravel()
+            if tot_nL > 0:
+                rnL = np.repeat(np.arange(n_reps, dtype=np.int64), kL_n)
+                unL = rng.random(tot_nL, dtype=np.float32)
+                jnL = np.minimum(np.searchsorted(flat0, unL + rnL.astype(np.float32) * np.float32(2.0)) - rnL * m, m - 1).astype(np.int32)
+                l_r = np.concatenate([l_r, rnL.astype(np.int32)])
+                l_j = np.concatenate([l_j, jnL])
+                ord_l = np.argsort(l_r, kind="mergesort")
+                l_r, l_j = l_r[ord_l], l_j[ord_l]
+            if tot_nR > 0:
+                rnR = np.repeat(np.arange(n_reps, dtype=np.int64), kR_n)
+                unR = rng.random(tot_nR, dtype=np.float32)
+                jnR = np.minimum(np.searchsorted(flat0, unR + rnR.astype(np.float32) * np.float32(2.0)) - rnR * m, m - 1).astype(np.int32)
+                r_r = np.concatenate([r_r, rnR.astype(np.int32)])
+                r_j = np.concatenate([r_j, jnR])
+                ord_r = np.argsort(r_r, kind="mergesort")
+                r_r, r_j = r_r[ord_r], r_j[ord_r]
+
     return (
         s1_raw_r, s1_raw_j,
         s2_r, s2_j,
         u_r_p[m_conc].astype(np.int32), u_j_p[m_conc].astype(np.int32),
         u_p_p[m_conc].astype(np.int16), m_coord_p[m_conc].astype(np.int32),
-        u_r_p[m_left].astype(np.int32), u_j_p[m_left].astype(np.int32),
-        u_r_p[m_right].astype(np.int32), u_j_p[m_right].astype(np.int32),
+        l_r, l_j,
+        r_r, r_j,
         u_r_p[m_sing].astype(np.int32), u_j_p[m_sing].astype(np.int32), u_p_p[m_sing].astype(np.int16),
     )
 
@@ -848,24 +951,25 @@ def simulate_tile_draws_unified(
 # 4. Compact Single-Process Pooled Baseline (`pipe.fit_order4_null_batch`)
 # ---------------------------------------------------------------------------
 def fit_pooled_baseline_compact(
-    src_18: FastPackedTileSource,
+    src_20: FastPackedTileSource,
     meta: Mapping[str, Any],
     cv_info: Mapping[str, Any],
     grid: cproj.CompetitorGrid,
     proj_info: Mapping[int, Mapping[str, Any]],
     *,
+    tail_strength: float = 0.0,
     jitter_pm2: bool = False,
     masks_geom: tuple[int, ...] = ALL_MASKS,
     warm_start_theta: np.ndarray | None = None,
     seed: int = 202601,
 ) -> dict[str, Any]:
-    """Fit exact pooled Order-4 baseline via `pipe.fit_order4_null_batch` (OMP=4, ~60s) and
-    build compact low-RAM geometry (~95 MB total!) in ONE streaming pass (`chunk_tiles=100`).
+    """Fit exact pooled 20-col Order-4 baseline via `pipe.fit_order4_null_batch` and
+    build compact low-RAM geometry (~105 MB total!) in ONE streaming pass (`chunk_tiles=200`).
     """
     t0 = time.monotonic()
-    n_tiles = src_18.n_tiles
+    n_tiles = src_20.n_tiles
     n_blocks = int(meta["n_blocks"])
-    tile_blk = src_18.tile_block_idx
+    tile_blk = src_20.tile_block_idx
     train_masks = np.asarray(cv_info["train_mask_by_fold"], dtype=bool)
     fold_of_block = np.asarray(cv_info["fold_of_block"], dtype=np.int64)
     n_folds = int(train_masks.shape[0])
@@ -876,7 +980,9 @@ def fit_pooled_baseline_compact(
     bio_plant_idx = meta["bio_plant_idx"]
     f0_i = int(grid.f0_index)
     n_freqs = int(grid.n_freqs)
-    lbl = "jitter" if jitter_pm2 else "standard"
+    ts_f = float(tail_strength)
+    lbl = f"{'jitter' if jitter_pm2 else 'std'}_tail{ts_f:.1f}"
+    pwm5 = src_20.pwm_pm15
 
     n_pool_reps = 4
     rng = np.random.default_rng(seed)
@@ -887,11 +993,14 @@ def fit_pooled_baseline_compact(
     S_sub = np.zeros(N_NUIS, dtype=np.float64)
     X_det_s, z_det_s, y_det_s = [], [], []
 
-    for ch in src_18.iter_chunks(chunk_tiles=200):
+    for ch in src_20.iter_chunks(chunk_tiles=200):
         tids = ch.tile_indices; starts = ch.tile_starts; sizes = ch.tile_sizes
-        X_c = ch.X_chunk; z_c = src_18._slice_z_f0(tids)
-        qL_c, qR_c = _compute_tile_border_probs(src_18.tile_seq_packed[tids], ch.cand_to_local_tile, ch.cand_local_pos)
+        X_c = ch.X_chunk; z_c = src_20._slice_z_f0(tids)
+        segs = src_20.tile_seq_packed[tids]
+        qL_c, qR_c = _compute_tile_border_probs(segs, ch.cand_to_local_tile, ch.cand_local_pos)
         eta_c = X_c @ _GEN_THETA_NUIS
+        if ts_f != 0.0:
+            eta_c = eta_c + ts_f * _compute_chunk_m_out(segs, ch.cand_to_local_tile, ch.cand_local_pos, pwm5)
         w_sc = 1.0 / float(n_pool_reps)
         for li in range(tids.size):
             t = int(tids[li]); k_e = int(tile_k_bb[t])
@@ -919,13 +1028,12 @@ def fit_pooled_baseline_compact(
                         m0 = sr == 0
                         X_det_s.append(X_c[r0 + sj[m0]]); z_det_s.append(z_c[r0 + sj[m0]]); y_det_s.append(np.zeros(int(np.sum(m0))))
 
-    # Fit EXACT whole-DEV 18-col MLE via `pipe.fit_order4_null_batch`!
-    # Fast 10%-tile subsample warm-start (fitted by pipe.fit_order4_null_batch) cuts full-DEV Newton iters from 14 -> 3!
+    # Fit EXACT whole-DEV 20-col MLE via `pipe.fit_order4_null_batch`!
     t_fit = time.monotonic()
     if warm_start_theta is None:
         K_sub = np.where(sub_m, K_pool, 0.0)
         ws_fit = pipe.fit_order4_null_batch(
-            src_18, S_sub[None, :], K_sub[None, :],
+            src_20, S_sub[None, :], K_sub[None, :],
             l2_penalty=pipe.NUISANCE_L2_STABILIZER, warm_start=None,
             active_tile_mask=sub_m, r_batch=1, chunk_tiles=400, grad_tol=1e-6,
         )
@@ -934,13 +1042,13 @@ def fit_pooled_baseline_compact(
         warm_init = warm_start_theta
 
     fit_full = pipe.fit_order4_null_batch(
-        src_18, S_X_pool[None, :], K_pool[None, :],
+        src_20, S_X_pool[None, :], K_pool[None, :],
         l2_penalty=pipe.NUISANCE_L2_STABILIZER, warm_start=warm_init,
         r_batch=1, chunk_tiles=400, grad_tol=1e-9,
     )
     _check(bool(fit_full.converged[0]), f"Baseline pooled fit ({lbl}) failed (grad={fit_full.grad_max[0]})")
     th0_full = fit_full.theta[0].copy()
-    th0_border_19 = np.append(th0_full, 0.0)
+    th0_border = np.append(th0_full, 0.0)
 
     # Fit logistic anchor for P(concordant | detected)
     th0_log = np.zeros(N_LOG_COLS, dtype=np.float64)
@@ -958,21 +1066,20 @@ def fit_pooled_baseline_compact(
         th0_log += pipe._equilibrated_spd_solve(Hl, gl)
     del X_det_s, z_det_s, y_det_s, A_ds, y_ds
 
-    # ONE single compact ultra-fast associative + fold-additive geometry pass (`chunk_tiles=200`, ~35s, ~95 MB stored!)
+    # ONE single compact ultra-fast associative + fold-additive geometry pass (`chunk_tiles=200`)
     t_g = time.monotonic()
     mu_X_full = np.zeros((n_tiles, N_NUIS), dtype=np.float64)
-    cov_XX_triu = np.zeros((n_tiles, N_TRIU_18), dtype=np.float32)  # 30 MB
-    mu_19_C = np.zeros((n_tiles, N_BORDER_COLS), dtype=np.float64)
-    cov_19_triu = np.zeros((n_tiles, N_TRIU_19), dtype=np.float32)  # 34 MB
+    cov_XX_triu = np.zeros((n_tiles, N_TRIU_NUIS), dtype=np.float32)
+    mu_bdr_C = np.zeros((n_tiles, N_BORDER_COLS), dtype=np.float64)
+    cov_bdr_triu = np.zeros((n_tiles, N_TRIU_BDR), dtype=np.float32)
 
     flank_idx_10 = proj_info[PRIMARY_MASK]["flank_base_idx"]
     p_pos = int(flank_idx_10.size)
-    tile_mu_pos_pm10 = np.zeros((n_tiles, p_pos), dtype=np.float32)  # 22 MB
+    tile_mu_pos_pm10 = np.zeros((n_tiles, p_pos), dtype=np.float32)
     I_px_bv = np.zeros((n_folds, p_pos, N_NUIS), dtype=np.float64)
     I_pp_bv = np.zeros((n_folds, p_pos, p_pos), dtype=np.float64)
     I_xx_bv = np.zeros((n_folds, N_NUIS, N_NUIS), dtype=np.float64)
 
-    # Associative step-space accumulators (146-dim, computed ONCE across ALL 4 masks!)
     S_sw_within = np.zeros((pipe.N_STEPS, pipe.N_STEPS), dtype=np.float64)
     dof_within_z = 0.0
     I_sx_full = np.zeros((pipe.N_STEPS, N_NUIS), dtype=np.float64)
@@ -980,7 +1087,6 @@ def fit_pooled_baseline_compact(
     I_sx_emb = np.zeros((n_folds, pipe.N_STEPS, N_NUIS), dtype=np.float64)
     V_tile_f0 = {mr: np.zeros(n_tiles, dtype=np.float64) for mr in masks_geom}
 
-    # Block-level pooled cumulants (4.9 MB per mask — 100x smaller than tile-level!)
     V_blk_pool = {mr: np.zeros((n_blocks, n_freqs), dtype=np.float64) for mr in masks_geom}
     K3_blk_pool = {mr: np.zeros((n_blocks, n_freqs), dtype=np.float64) for mr in masks_geom}
     K4_blk_pool = {mr: np.zeros((n_blocks, n_freqs), dtype=np.float64) for mr in masks_geom}
@@ -989,10 +1095,10 @@ def fit_pooled_baseline_compact(
     w_cos_by_mask = {mr: proj_info[mr]["w_cos_1df"].astype(np.float32) for mr in masks_geom}
     tile_emb_masks = (~tile_train_masks) & (tile_fold[None, :] != np.arange(n_folds)[:, None])
 
-    for ch in src_18.iter_chunks(chunk_tiles=200):
+    for ch in src_20.iter_chunks(chunk_tiles=200):
         tids = ch.tile_indices; starts = ch.tile_starts; sizes = ch.tile_sizes; c2t = ch.cand_to_local_tile
-        X_c = ch.X_chunk; z_f0_c = src_18._slice_z_f0(tids)
-        segs = src_18.tile_seq_packed[tids]; code = segs & np.uint8(7)
+        X_c = ch.X_chunk; z_f0_c = src_20._slice_z_f0(tids)
+        segs = src_20.tile_seq_packed[tids]; code = segs & np.uint8(7)
         is_w = (code == 0) | (code == 3); is_s = (code == 1) | (code == 2)
         step32 = (is_w[:, :-1] & is_w[:, 1:]).astype(np.float32) - (is_s[:, :-1] & is_s[:, 1:]).astype(np.float32)
         sw_c32 = np.lib.stride_tricks.sliding_window_view(step32, pipe.N_STEPS, axis=1)[c2t, ch.cand_local_pos]
@@ -1004,17 +1110,16 @@ def fit_pooled_baseline_compact(
         ex_f = np.exp(eta_f - mx_f[c2t])
         pf_c = ex_f / np.add.reduceat(ex_f, starts)[c2t]
         pf32 = pf_c.astype(np.float32)
-        X19_c = np.column_stack([X_c, z_f0_c])
+        Xb_c = np.column_stack([X_c, z_f0_c])
 
-        # Vectorized chunk-level mu_X & Xc
         mu_x_chunk = np.add.reduceat(pf_c[:, None] * X_c, starts, axis=0)
         mu_X_full[tids] = mu_x_chunk
         Xc_c = X_c - mu_x_chunk[c2t]
         Xc32 = Xc_c.astype(np.float32)
 
-        mu_19_chunk = np.add.reduceat(pf_c[:, None] * X19_c, starts, axis=0)
-        mu_19_C[tids] = mu_19_chunk
-        X19c_c = X19_c - mu_19_chunk[c2t]
+        mu_b_chunk = np.add.reduceat(pf_c[:, None] * Xb_c, starts, axis=0)
+        mu_bdr_C[tids] = mu_b_chunk
+        Xbc_c = Xb_c - mu_b_chunk[c2t]
 
         mu_p_chunk = np.add.reduceat(pf32[:, None] * Xp_c32, starts, axis=0)
         tile_mu_pos_pm10[tids] = mu_p_chunk
@@ -1026,7 +1131,6 @@ def fit_pooled_baseline_compact(
         w_kp32 = (pf_c * kp_c[c2t]).astype(np.float32)
         wXc32 = Xc32 * w_kp32[:, None]
 
-        # Associative step-space centering & S_sw_within + I_sx ONCE across all 4 masks!
         dof_within_z += float(np.sum(np.maximum(sizes - 1, 0)))
         inv_sz32 = (1.0 / np.maximum(sizes.astype(np.float32), np.float32(1.0)))[:, None]
         sw_mean_u = np.add.reduceat(sw_c32, starts, axis=0) * inv_sz32
@@ -1035,7 +1139,7 @@ def fit_pooled_baseline_compact(
         del sw_u
 
         mu_sw = np.add.reduceat(pf32[:, None] * sw_c32, starts, axis=0)
-        swc = sw_c32 - mu_sw[c2t]  # pf-centered steps: swc @ w_cos[mr] is ALREADY pf-centered Zc!
+        swc = sw_c32 - mu_sw[c2t]
         I_sx_full += (swc.T @ wXc32).astype(np.float64)
 
         for f_i in range(n_folds):
@@ -1052,9 +1156,8 @@ def fit_pooled_baseline_compact(
                 mc_e = m_e[c2t]
                 I_sx_emb[f_i] += (swc[mc_e].T @ wXc32[mc_e]).astype(np.float64)
 
-        # Cumulants per mask on already-centered Zm = swc @ w_cos[mr] (only 3 reduceats, ZERO I_zx/zd work!)
         for mr in masks_geom:
-            Zm = swc @ w_cos_by_mask[mr]  # already pf-centered Zc in float32!
+            Zm = swc @ w_cos_by_mask[mr]
             Zc2 = Zm * Zm
             pZc2 = pf32[:, None] * Zc2
             v_c = np.add.reduceat(pZc2, starts, axis=0).astype(np.float64)
@@ -1065,14 +1168,13 @@ def fit_pooled_baseline_compact(
             np.add.at(K4_blk_pool[mr], blks_c, kp_c[:, None] * (m4_c - 3.0 * (v_c * v_c)))
             V_tile_f0[mr][tids] = v_c[:, f0_i]
 
-        # Per-tile cov_XX_triu & cov_19_triu (tiny 19x19 mats only, ~1.1s total across all 44k tiles!)
         for li in range(tids.size):
             t = int(tids[li]); r0 = int(starts[li]); r1 = r0 + int(sizes[li])
             pf = pf_c[r0:r1]
-            c19 = X19c_c[r0:r1]
-            cv19 = (c19 * pf[:, None]).T @ c19
-            cov_19_triu[t] = cv19[_TRIU_I19, _TRIU_J19].astype(np.float32)
-            cov_XX_triu[t] = cv19[:N_NUIS, :N_NUIS][_TRIU_I18, _TRIU_J18].astype(np.float32)
+            cb = Xbc_c[r0:r1]
+            cvb = (cb * pf[:, None]).T @ cb
+            cov_bdr_triu[t] = cvb[_TRIU_I_BDR, _TRIU_J_BDR].astype(np.float32)
+            cov_XX_triu[t] = cvb[:N_NUIS, :N_NUIS][_TRIU_I_NUIS, _TRIU_J_NUIS].astype(np.float32)
 
     # Associative projection from 146-dim step space -> all 4 masks in <0.001s!
     ss_within_z: dict[int, np.ndarray] = {}
@@ -1134,13 +1236,14 @@ def fit_pooled_baseline_compact(
         flush=True,
     )
     return {
+        "tail_strength": ts_f,
         "th0_full": th0_full,
-        "th0_border_19": th0_border_19,
+        "th0_border": th0_border,
         "th0_log": th0_log,
         "mu_X_full": mu_X_full,
         "cov_XX_triu": cov_XX_triu,
-        "mu_19_C": mu_19_C,
-        "cov_19_triu": cov_19_triu,
+        "mu_bdr_C": mu_bdr_C,
+        "cov_bdr_triu": cov_bdr_triu,
         "sd_within": sd_within,
         "P_full_pool": P_full_pool,
         "P_fold_pool": P_fold_pool,
@@ -1162,7 +1265,13 @@ def fit_pooled_baseline_compact(
 # ---------------------------------------------------------------------------
 # 5. Scenario Specifications
 # ---------------------------------------------------------------------------
-def build_scenario_specs(grid: cproj.CompetitorGrid) -> list[dict[str, Any]]:
+def build_scenario_specs(
+    grid: cproj.CompetitorGrid,
+    *,
+    active_masks: tuple[int, ...] = ALL_MASKS,
+    tail_strength: float = 0.0,
+    smoke_test: bool = False,
+) -> list[dict[str, Any]]:
     def _nearest(period_bp: float) -> int:
         return int(np.argmin(np.abs(grid.periods_bp - period_bp)))
 
@@ -1170,95 +1279,171 @@ def build_scenario_specs(grid: cproj.CompetitorGrid) -> list[dict[str, Any]]:
     idx_9p5 = _nearest(9.5)
     idx_11p0 = _nearest(11.0)
     idx_12p0 = _nearest(12.0)
+    am = tuple(int(m) for m in active_masks)
 
-    return [
+    core_curve = [
         {"id": "S_null_OR1p00", "group": "A_null", "label": "Null (OR=1.00, hotspots+border+bound_B)",
          "kind": "null", "or_pre": 1.00, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": 0,
-         "masks": ALL_MASKS, "run_sensitivities": True, "run_3stage": True, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": am, "run_sensitivities": (tail_strength == 0.0), "run_3stage": (tail_strength == 0.0),
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "B_target_10p3_OR1p03", "group": "B_target", "label": "10.3 bp pre-det OR=1.03",
          "kind": "pure", "or_pre": 1.03, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
-         "masks": ALL_MASKS, "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": am, "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "B_target_10p3_OR1p04", "group": "B_target", "label": "10.3 bp pre-det OR=1.04",
          "kind": "pure", "or_pre": 1.04, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
-         "masks": ALL_MASKS, "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": am, "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "B_target_10p3_OR1p05", "group": "B_target", "label": "10.3 bp pre-det OR_min=1.05",
          "kind": "pure", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
-         "masks": ALL_MASKS, "run_sensitivities": True, "run_3stage": True, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": am, "run_sensitivities": (tail_strength == 0.0), "run_3stage": (tail_strength == 0.0),
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "B_target_10p3_OR1p08", "group": "B_target", "label": "10.3 bp pre-det OR=1.08",
          "kind": "pure", "or_pre": 1.08, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
-         "masks": ALL_MASKS, "run_sensitivities": True, "run_3stage": True, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": am, "run_sensitivities": (tail_strength == 0.0), "run_3stage": (tail_strength == 0.0),
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "B_target_10p3_neg_OR0p952", "group": "B_target_neg", "label": "10.3 bp pre-det OR=1/1.05 (neg)",
          "kind": "pure", "or_pre": 1.0 / 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": -1,
-         "masks": ALL_MASKS, "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": am, "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
+    ]
+
+    if tail_strength != 0.0:
+        if smoke_test:
+            return [sc for sc in core_curve if sc["id"] in ("S_null_OR1p00", "B_target_10p3_OR1p05")]
+        return core_curve
+
+    extras = [
         {"id": "C_wrong_9p5_OR1p05", "group": "C_wrong_period", "label": "Wrong 9.5 bp (OR=1.05)",
          "kind": "pure", "or_pre": 1.05, "period_bp": float(grid.periods_bp[idx_9p5]), "freq_idx": idx_9p5, "expected_sign": +1,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_wrong_11p0_OR1p05", "group": "C_wrong_period", "label": "Wrong 11.0 bp (OR=1.05)",
          "kind": "pure", "or_pre": 1.05, "period_bp": float(grid.periods_bp[idx_11p0]), "freq_idx": idx_11p0, "expected_sign": +1,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_wrong_12p0_OR1p05", "group": "C_wrong_period", "label": "Wrong 12.0 bp (OR=1.05)",
          "kind": "pure", "or_pre": 1.05, "period_bp": float(grid.periods_bp[idx_12p0]), "freq_idx": idx_12p0, "expected_sign": +1,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_mix50_10p3_9p5_OR1p05", "group": "C_mixture", "label": "50/50 mix (10.3+9.5, OR=1.05)",
          "kind": "mixture_50_50", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3,
          "freq_idx_alt": idx_9p5, "period_bp_alt": float(grid.periods_bp[idx_9p5]), "expected_sign": +1,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_jitter_pm2_10p3_OR1p05", "group": "C_jitter_true", "label": "10.3 bp ±2 bp jitter (OR=1.05)",
          "kind": "jitter_pm2", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_jitter_pm2_10p3_OR1p08", "group": "C_jitter_true", "label": "10.3 bp ±2 bp jitter (OR=1.08)",
          "kind": "jitter_pm2", "or_pre": 1.08, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False, "border_tilt_L": 0.0, "border_tilt_R": 0.0},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_border_armS_sym_null", "group": "C_border_stress", "label": "arm_S symmetric border null (tilt 0.25)",
          "kind": "null", "or_pre": 1.00, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": 0,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": True, "border_tilt_L": 0.25, "border_tilt_R": 0.25},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": True,
+         "border_tilt_L": 0.25, "border_tilt_R": 0.25, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
         {"id": "C_border_asym_1border_null", "group": "C_border_stress", "label": "Asymmetric 1-border null (L +0.40, R 0)",
          "kind": "null", "or_pre": 1.00, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": 0,
-         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": True, "border_tilt_L": 0.40, "border_tilt_R": 0.00},
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": True,
+         "border_tilt_L": 0.40, "border_tilt_R": 0.00, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
+        # Steer 180: True-signal + Border-artefact mixtures (MUST be blocked by recovery-corrected Col 5!)
+        {"id": "D_mix_1p01_tilt_0p02", "group": "D_steer180_mix", "label": "Mixture OR=1.01 + border tilt 0.02",
+         "kind": "pure", "or_pre": 1.01, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": 0,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.02, "border_tilt_R": 0.02, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
+        {"id": "D_mix_1p02_tilt_0p03", "group": "D_steer180_mix", "label": "Mixture OR=1.02 + border tilt 0.03",
+         "kind": "pure", "or_pre": 1.02, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": 0,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.03, "border_tilt_R": 0.03, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
+        {"id": "D_mix_1p03_tilt_0p05", "group": "D_steer180_mix", "label": "Mixture OR=1.03 + border tilt 0.05",
+         "kind": "pure", "or_pre": 1.03, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": 0,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.05, "border_tilt_R": 0.05, "noise_single_border_frac": 0.0, "cohort_scale": 1.0},
+        # Steer 180: Noisy & sparse single-border calls under true OR=1.05
+        {"id": "D_noisy_sb_25pct_OR1p05", "group": "D_steer180_noisy_sb", "label": "True OR=1.05 + 25% false single-border calls",
+         "kind": "pure", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.25, "cohort_scale": 1.0},
+        {"id": "D_noisy_sb_60pct_OR1p05", "group": "D_steer180_noisy_sb", "label": "True OR=1.05 + 60% false single-border calls",
+         "kind": "pure", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.60, "cohort_scale": 1.0},
+        {"id": "D_noisy_sb_75pct_OR1p05", "group": "D_steer180_noisy_sb", "label": "True OR=1.05 + 75% false single-border calls",
+         "kind": "pure", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.75, "cohort_scale": 1.0},
+        {"id": "D_noisy_sb_sparse_OR1p05", "group": "D_steer180_noisy_sb", "label": "True OR=1.05 + sparse noisy single-border (AMBIGUOUS)",
+         "kind": "pure", "or_pre": 1.05, "period_bp": 10.3, "freq_idx": idx_10p3, "expected_sign": +1,
+         "masks": (PRIMARY_MASK,), "run_sensitivities": False, "run_3stage": False,
+         "border_tilt_L": 0.0, "border_tilt_R": 0.0, "noise_single_border_frac": 0.40, "cohort_scale": 0.005,
+         "border_intercept_override": 3.20},
     ]
+    full_list = core_curve + extras
+    if smoke_test:
+        smoke_ids = {
+            "S_null_OR1p00", "B_target_10p3_OR1p05",
+            "C_border_armS_sym_null", "D_mix_1p02_tilt_0p03",
+            "D_noisy_sb_25pct_OR1p05", "D_noisy_sb_60pct_OR1p05",
+            "D_noisy_sb_sparse_OR1p05",
+        }
+        out_sm = []
+        for sc in full_list:
+            if sc["id"] in smoke_ids:
+                sc_c = dict(sc)
+                sc_c["run_sensitivities"] = False
+                sc_c["run_3stage"] = (sc["id"] in ("S_null_OR1p00", "B_target_10p3_OR1p05"))
+                out_sm.append(sc_c)
+        return out_sm
+    return full_list
 
 
 # ---------------------------------------------------------------------------
 # 6. Batched Shared-Projection Single-Process Scenario Runner (< 2.6 GB RSS!)
 # ---------------------------------------------------------------------------
-def _fit_19col_stratum_per_draw(
-    S_19: np.ndarray,
+def _fit_border_stratum_per_draw(
+    S_bdr: np.ndarray,
     K_tile: np.ndarray,
     U_blk_raw: np.ndarray,
-    th0_19: np.ndarray,
-    mu_19_tile: np.ndarray,
-    cov_19_triu: np.ndarray,
+    th0_bdr: np.ndarray,
+    mu_bdr_tile: np.ndarray,
+    cov_bdr_triu: np.ndarray,
     tile_blk: np.ndarray,
     n_blocks: int,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    n_reps = S_19.shape[0]
-    l2_19 = np.full(N_BORDER_COLS, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64)
-    l2_19[-1] = 0.0
-    diag_l2 = np.diag(l2_19)
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    n_reps = S_bdr.shape[0]
+    l2_bdr = np.full(N_BORDER_COLS, pipe.NUISANCE_L2_STABILIZER, dtype=np.float64)
+    l2_bdr[-1] = 0.0
+    diag_l2 = np.diag(l2_bdr)
 
     beta_f0 = np.zeros(n_reps, dtype=np.float64)
     se_blk = np.zeros(n_reps, dtype=np.float64)
+    p_blk = np.ones(n_reps, dtype=np.float64)
     psi_blk = np.zeros((n_reps, n_blocks), dtype=np.float64)
     act_blk = np.zeros((n_reps, n_blocks), dtype=bool)
+    conv_ok = np.zeros(n_reps, dtype=bool)
     n_ev = np.sum(K_tile, axis=1)
-    exp_S = K_tile @ mu_19_tile
-    cov_triu_tot = K_tile @ cov_19_triu.astype(np.float64)
+    exp_S = K_tile @ mu_bdr_tile
+    cov_triu_tot = K_tile @ cov_bdr_triu.astype(np.float64)
 
     for r in range(n_reps):
         if n_ev[r] < 20.0:
             beta_f0[r] = float("nan")
             se_blk[r] = float("nan")
+            p_blk[r] = float("nan")
+            conv_ok[r] = False
             continue
-        g = S_19[r] - exp_S[r] - l2_19 * th0_19
-        H = _unpack_sym_triu(cov_triu_tot[r], N_BORDER_COLS, _TRIU_I19, _TRIU_J19) + diag_l2
+        g = S_bdr[r] - exp_S[r] - l2_bdr * th0_bdr
+        H = _unpack_sym_triu(cov_triu_tot[r], N_BORDER_COLS, _TRIU_I_BDR, _TRIU_J_BDR) + diag_l2
         dth = pipe._equilibrated_spd_solve(H, g)
-        beta_f0[r] = float((th0_19 + dth)[-1])
+        bf = float((th0_bdr + dth)[-1])
+        beta_f0[r] = bf
         H_inv = pipe._pinv_sym(H)
         h_col = H_inv[:, -1]
-        w_sym = h_col[_TRIU_I19] * dth[_TRIU_J19] + np.where(
-            _TRIU_I19 != _TRIU_J19, h_col[_TRIU_J19] * dth[_TRIU_I19], 0.0
+        w_sym = h_col[_TRIU_I_BDR] * dth[_TRIU_J_BDR] + np.where(
+            _TRIU_I_BDR != _TRIU_J_BDR, h_col[_TRIU_J_BDR] * dth[_TRIU_I_BDR], 0.0
         )
-        q_tile = (cov_19_triu @ w_sym.astype(np.float32)).astype(np.float64) * K_tile[r]
+        q_tile = (cov_bdr_triu @ w_sym.astype(np.float32)).astype(np.float64) * K_tile[r]
         shift_b = np.bincount(tile_blk, weights=q_tile, minlength=n_blocks)
         psi_r = U_blk_raw[r] @ h_col - shift_b
         ab = np.bincount(tile_blk, weights=K_tile[r], minlength=n_blocks) > 0.0
@@ -1268,26 +1453,38 @@ def _fit_19col_stratum_per_draw(
         if n_a >= 2:
             pa = psi_r[ab]
             pc = pa - float(np.mean(pa))
-            se_blk[r] = math.sqrt(max((float(n_a) / float(n_a - 1)) * float(np.dot(pc, pc)), 1e-18))
+            se_v = math.sqrt(max((float(n_a) / float(n_a - 1)) * float(np.dot(pc, pc)), 1e-18))
         else:
-            se_blk[r] = math.sqrt(max(float(H_inv[-1, -1]), 1e-18))
-    return beta_f0, se_blk, psi_blk, act_blk, n_ev
+            se_v = math.sqrt(max(float(H_inv[-1, -1]), 1e-18))
+        se_blk[r] = se_v
+        p_blk[r] = float(2.0 * norm.sf(abs(bf / se_v))) if (math.isfinite(bf) and math.isfinite(se_v) and se_v > 0.0) else float("nan")
+        conv_ok[r] = bool(np.all(np.isfinite(dth)) and math.isfinite(bf) and math.isfinite(se_v))
+    return beta_f0, se_blk, p_blk, psi_blk, act_blk, n_ev, conv_ok
 
 
 def _build_border_gate_results_per_draw(
-    beta_L: np.ndarray, se_L: np.ndarray, psi_L: np.ndarray, act_L: np.ndarray, nev_L: np.ndarray,
-    beta_R: np.ndarray, se_R: np.ndarray, psi_R: np.ndarray, act_R: np.ndarray, nev_R: np.ndarray,
-    beta_C: np.ndarray, se_C: np.ndarray, psi_C: np.ndarray, act_C: np.ndarray, nev_C: np.ndarray,
-    log_delta: np.ndarray, log_se: np.ndarray, log_p: np.ndarray,
+    beta_L: np.ndarray, se_L: np.ndarray, p_L_arr: np.ndarray, psi_L: np.ndarray, act_L: np.ndarray, nev_L: np.ndarray, conv_L: np.ndarray,
+    beta_R: np.ndarray, se_R: np.ndarray, p_R_arr: np.ndarray, psi_R: np.ndarray, act_R: np.ndarray, nev_R: np.ndarray, conv_R: np.ndarray,
+    beta_C: np.ndarray, se_C: np.ndarray, p_C_arr: np.ndarray, psi_C: np.ndarray, act_C: np.ndarray, nev_C: np.ndarray, conv_C: np.ndarray,
+    log_delta: np.ndarray, log_se: np.ndarray, log_p: np.ndarray, log_conv: np.ndarray,
     sd_f0: float,
     alpha: float = pipe.ALPHA_TWO_SIDED,
     explained_frac_limit: float = pipe.BORDER_GATE_EXPLAINED_FRAC_LIMIT,
 ) -> list[dict[str, Any]]:
+    """Exact Steer-180 recovery-rate-corrected 4-state Border Gate matching `pipe.evaluate_border_recovery_gate`."""
     n_reps = beta_C.size
+    q_lo, q_hi = pipe.BORDER_GATE_Q_CLAMP
+    z_ci95 = pipe.Z_CI95
     out_list: list[dict[str, Any]] = []
     for r in range(n_reps):
         bL, bR, bC = float(beta_L[r]), float(beta_R[r]), float(beta_C[r])
-        ok = math.isfinite(bL) and math.isfinite(bR) and math.isfinite(bC) and math.isfinite(float(log_delta[r]))
+        pL, pR, pC = float(p_L_arr[r]), float(p_R_arr[r]), float(p_C_arr[r])
+        nL, nR, nC = float(nev_L[r]), float(nev_R[r]), float(nev_C[r])
+        q_denom = 2.0 * nC + nL + nR
+        q_hat_raw = (2.0 * nC) / max(q_denom, 1e-12) if q_denom > 0.0 else 0.5
+        q_hat = float(min(max(q_hat_raw, q_lo), q_hi))
+        q_hat_clamped = bool(q_hat != q_hat_raw)
+
         act_lr = act_L[r] | act_R[r]
         n_act_lr = int(np.sum(act_lr))
         diff_LR = bL - bR
@@ -1300,50 +1497,136 @@ def _build_border_gate_results_per_draw(
         else:
             se_lr, z_lr, p_lr = float("nan"), 0.0, 1.0
 
-        sC = int(np.sign(bC)) if math.isfinite(bC) else 0
-        sL = int(np.sign(bL)) if math.isfinite(bL) else 0
-        sR = int(np.sign(bR)) if math.isfinite(bR) else 0
-        fail_a_sign = bool((not ok) or (sC != 0 and ((sL != sC) or (sR != sC))))
-        fail_a_asym = bool(math.isfinite(p_lr) and (p_lr <= alpha))
+        beta_single_avg = 0.5 * (bL + bR)
+        delta_art = bC - beta_single_avg
+        beta_corr = 2.0 * (1.0 - q_hat) * beta_single_avg - (1.0 - 2.0 * q_hat) * bC
 
-        mean_LR = 0.5 * (bL + bR)
-        exp_frac = abs(bC - mean_LR) / max(abs(bC), 1e-12) if (math.isfinite(bC) and math.isfinite(mean_LR)) else float("inf")
+        act_all = act_lr | act_C[r]
+        n_all = int(np.sum(act_all))
+        if n_all >= 2 and math.isfinite(beta_corr):
+            psi_corr = (
+                (1.0 - q_hat) * psi_L[r, act_all]
+                + (1.0 - q_hat) * psi_R[r, act_all]
+                - (1.0 - 2.0 * q_hat) * psi_C[r, act_all]
+            )
+            psi_corr_c = psi_corr - float(np.mean(psi_corr))
+            se_corr = math.sqrt(max((float(n_all) / float(n_all - 1)) * float(np.dot(psi_corr_c, psi_corr_c)), 1e-18))
+            z_corr = beta_corr / se_corr
+            p_corr = float(2.0 * norm.sf(abs(z_corr)))
+            ci95_corr = (beta_corr - z_ci95 * se_corr, beta_corr + z_ci95 * se_corr)
+        else:
+            se_corr, z_corr, p_corr = float("nan"), 0.0, 1.0
+            ci95_corr = (float("nan"), float("nan"))
+
         dcd = float(log_delta[r]); pcd = float(log_p[r])
-        fail_b = bool((exp_frac >= explained_frac_limit) and (pcd <= alpha) and (sC != 0) and (int(np.sign(dcd)) == sC))
-        passes = (not fail_a_sign) and (not fail_a_asym) and (not fail_b)
+        strata_ok = bool(
+            bool(conv_L[r]) and bool(conv_R[r]) and bool(conv_C[r]) and bool(log_conv[r])
+            and math.isfinite(bL) and math.isfinite(bR) and math.isfinite(bC)
+            and math.isfinite(se_lr) and math.isfinite(se_corr) and math.isfinite(dcd) and math.isfinite(pcd)
+        )
+        sC = 1 if (math.isfinite(bC) and bC > 0.0) else (-1 if (math.isfinite(bC) and bC < 0.0) else 0)
+        sL = 1 if (math.isfinite(bL) and bL > 0.0) else (-1 if (math.isfinite(bL) and bL < 0.0) else 0)
+        sR = 1 if (math.isfinite(bR) and bR > 0.0) else (-1 if (math.isfinite(bR) and bR < 0.0) else 0)
+
+        exp_frac = abs(delta_art) / max(abs(bC), 1e-12) if (math.isfinite(bC) and math.isfinite(delta_art)) else float("inf")
+        artefact_share_corr = float((2.0 * (1.0 - q_hat) * delta_art) / bC) if (math.isfinite(bC) and abs(bC) > 1e-12 and math.isfinite(delta_art)) else float("nan")
+        same_sign_recov = (sC != 0) and (int(np.sign(dcd)) == sC)
+        single_border_noise_flag = bool((not math.isfinite(se_corr)) or (not math.isfinite(bC)) or (z_ci95 * se_corr >= 0.5 * abs(bC)))
+
+        lr_same_sign_as_C = bool((sC != 0) and (sL == sC) and (sR == sC))
+        fail_a_sign = bool((not strata_ok) or (not lr_same_sign_as_C))
+        fail_a_asym = bool(strata_ok and math.isfinite(p_lr) and (p_lr <= alpha))
+        fail_a_oppose = bool(
+            strata_ok and (sC != 0) and (
+                ((sL == -sC) and (pL <= alpha)) or ((sR == -sC) and (pR <= alpha))
+            )
+        )
+        fail_b = bool(
+            strata_ok and math.isfinite(artefact_share_corr)
+            and (artefact_share_corr >= explained_frac_limit)
+            and (pcd <= alpha) and same_sign_recov
+        )
+        beta_corr_ci_excludes_beta_C = bool(
+            strata_ok and (
+                ((sC > 0) and (ci95_corr[1] < bC)) or ((sC < 0) and (ci95_corr[0] > bC))
+            )
+        )
+        fail_c_corr_reversed = bool(strata_ok and (sC != 0) and ((sC * beta_corr) <= 0.0) and beta_corr_ci_excludes_beta_C)
+        beta_corr_ci_same_side_of_zero = bool(
+            strata_ok and (
+                ((sC > 0) and (ci95_corr[0] > 0.0)) or ((sC < 0) and (ci95_corr[1] < 0.0))
+            )
+        )
+
         reasons: list[str] = []
-        if not ok:
+        if not strata_ok:
+            border_status = "NUMERICAL_FAILURE"
             reasons.append("stratum_or_logistic_nonconverged")
-        if fail_a_sign and ok:
-            reasons.append("rule_a_single_border_sign_disagreement")
-        if fail_a_asym:
-            reasons.append("rule_a_left_vs_right_asymmetry")
-        if fail_b:
-            reasons.append("rule_b_concordance_recovery_explains_ge_50pct")
+        elif fail_a_asym or fail_a_oppose or fail_b or fail_c_corr_reversed:
+            border_status = "FAIL_BORDER_ARTEFACT"
+            if fail_a_asym:
+                reasons.append("rule_a_left_vs_right_asymmetry")
+            if fail_a_oppose:
+                reasons.append("rule_a_single_border_significantly_opposes_concordant")
+            if fail_b:
+                reasons.append("rule_b_recovery_corrected_artefact_share_ge_50pct")
+            if fail_c_corr_reversed:
+                reasons.append("rule_c_beta_corr_nonpositive_ci_excludes_concordant")
+        elif (
+            (not beta_corr_ci_same_side_of_zero)
+            or (not math.isfinite(artefact_share_corr))
+            or (artefact_share_corr >= explained_frac_limit)
+            or (not lr_same_sign_as_C)
+        ):
+            border_status = "AMBIGUOUS_BORDER_NOISE"
+            if not beta_corr_ci_same_side_of_zero:
+                reasons.append("ambiguous_beta_corr_ci95_includes_zero")
+            if (not math.isfinite(artefact_share_corr)) or (artefact_share_corr >= explained_frac_limit):
+                reasons.append("ambiguous_attenuated_single_border_without_sig_concordance_tilt")
+            if not lr_same_sign_as_C:
+                reasons.append("ambiguous_noisy_single_border_sign_disagreement")
+        else:
+            border_status = "PASS_BORDER"
+
+        passes = border_status == "PASS_BORDER"
+
+        def _safe_or_v(bv: float) -> float:
+            return float(math.exp(bv * sd_f0)) if math.isfinite(bv) else float("nan")
+
+        l_or, r_or, c_or, corr_or = _safe_or_v(bL), _safe_or_v(bR), _safe_or_v(bC), _safe_or_v(beta_corr)
         out_list.append({
+            "border_status": border_status,
             "passes_border_gate": bool(passes),
+            "numerical_failure": bool(border_status == "NUMERICAL_FAILURE"),
             "fail_a_sign": bool(fail_a_sign),
+            "fail_a_oppose": bool(fail_a_oppose),
             "fail_a_asym": bool(fail_a_asym),
             "fail_b_recovery": bool(fail_b),
+            "fail_c_corr_reversed": bool(fail_c_corr_reversed),
+            "single_border_noise_flag": bool(single_border_noise_flag),
             "fail_reasons": reasons,
             "alpha": float(alpha),
             "explained_frac_limit": float(explained_frac_limit),
+            "q_hat": q_hat, "q_hat_raw": q_hat_raw, "q_hat_clamped": q_hat_clamped,
+            "beta_single_avg": float(beta_single_avg), "delta_art": float(delta_art),
+            "beta_corr": float(beta_corr), "se_corr_block": float(se_corr),
+            "z_corr": float(z_corr), "p_corr": float(p_corr),
+            "ci95_beta_corr": [float(ci95_corr[0]), float(ci95_corr[1])],
+            "artefact_share_corr": float(artefact_share_corr),
             "explained_frac": float(exp_frac),
             "beta_left_only": bL, "beta_right_only": bR, "beta_concordant": bC,
-            "or_left_only": float(math.exp(bL * sd_f0)) if math.isfinite(bL) else float("nan"),
-            "or_right_only": float(math.exp(bR * sd_f0)) if math.isfinite(bR) else float("nan"),
-            "or_concordant": float(math.exp(bC * sd_f0)) if math.isfinite(bC) else float("nan"),
-            "diff_left_minus_right": float(diff_LR),
-            "se_left_minus_right_block": float(se_lr),
-            "z_left_minus_right": float(z_lr),
-            "p_left_minus_right": float(p_lr),
-            "delta_conc_given_det": dcd,
-            "se_conc_given_det_block": float(log_se[r]),
-            "p_conc_given_det": pcd,
+            "left_only_or": l_or, "right_only_or": r_or, "concordant_or": c_or,
+            "border_corrected_or": corr_or,
+            "ci95_border_corrected_or": [_safe_or_v(ci95_corr[0]), _safe_or_v(ci95_corr[1])],
+            "or_left_only": l_or, "or_right_only": r_or, "or_concordant": c_or,
+            "se_left_only_block": float(se_L[r]), "se_right_only_block": float(se_R[r]), "se_concordant_block": float(se_C[r]),
+            "p_left_only_block": pL, "p_right_only_block": pR, "p_concordant_block": pC,
+            "diff_left_minus_right": float(diff_LR), "se_left_minus_right_block": float(se_lr),
+            "z_left_minus_right": float(z_lr), "p_left_minus_right": float(p_lr),
+            "delta_conc_given_det": dcd, "se_conc_given_det_block": float(log_se[r]), "p_conc_given_det": pcd,
+            "border_caveat": pipe.BORDER_GATE_SHARED_BIAS_CAVEAT,
             "n_events_by_stratum": {
-                "left_only": int(round(float(nev_L[r]))),
-                "right_only": int(round(float(nev_R[r]))),
-                "concordant": int(round(float(nev_C[r]))),
+                "left_only": int(round(nL)), "right_only": int(round(nR)), "concordant": int(round(nC)),
             },
         })
     return out_list
@@ -1351,7 +1634,7 @@ def _build_border_gate_results_per_draw(
 
 def run_scenario_batch_shared_sweep(
     scen_batch: Sequence[tuple[int, dict[str, Any]]],
-    src_18: FastPackedTileSource,
+    src_20: FastPackedTileSource,
     base: Mapping[str, Any],
     meta: Mapping[str, Any],
     cv_info: Mapping[str, Any],
@@ -1360,22 +1643,23 @@ def run_scenario_batch_shared_sweep(
     *,
     n_reps: int,
     n_boot_spec: int,
+    tail_strength: float = 0.0,
+    seed_tail_offset: int = 0,
     run_mode: str = "all",
     border_gate_override: Mapping[str, list[dict[str, Any]]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
     """Run a batch of scenarios sharing ONE invariant `chunk_tiles=100` tile projection sweep!
-    Single-process OMP=4, strictly <= 2.6 GB peak RSS even at R = 100.
-    `run_mode` in {"all", "masks_only", "sens_only"} allows splitting 4-mask + 3-sensitivity
-    scenarios into two identical-RNG passes to save ~750 MB peak RAM while keeping exact pairing.
+    Supports `tail_strength in {0.0, 0.5, 1.0}` (Steer 181), Steer-180 mixtures & noisy single-border
+    calls, and Steer-187 per-draw archival (`per_draw_records`).
     """
     _check(run_mode in ("all", "masks_only", "sens_only"), f"Invalid run_mode: {run_mode}")
     t_b0 = time.monotonic()
-    n_tiles = src_18.n_tiles
+    n_tiles = src_20.n_tiles
     n_blocks = int(meta["n_blocks"])
     n_plants = len(meta["plant_names"])
     n_freqs = int(grid.n_freqs)
     f0_i = int(grid.f0_index)
-    tile_blk = src_18.tile_block_idx
+    tile_blk = src_20.tile_block_idx
     fold_of_block = np.asarray(cv_info["fold_of_block"], dtype=np.int64)
     train_masks = np.asarray(cv_info["train_mask_by_fold"], dtype=bool)
     val_masks = np.asarray(cv_info["val_mask_by_fold"], dtype=bool)
@@ -1387,6 +1671,8 @@ def run_scenario_batch_shared_sweep(
     bio_plant_idx = meta["bio_plant_idx"]
     flank_idx_10 = proj_info[PRIMARY_MASK]["flank_base_idx"]
     p_pos = int(flank_idx_10.size)
+    ts_f = float(tail_strength)
+    pwm5 = src_20.pwm_pm15
 
     do_masks = run_mode in ("all", "masks_only")
     do_sens = run_mode in ("all", "sens_only")
@@ -1397,7 +1683,7 @@ def run_scenario_batch_shared_sweep(
     w_cos_map32 = {mr: proj_info[mr]["w_cos_1df"].astype(np.float32) for mr in union_masks}
     th0_full = base["th0_full"]
     mu_X_full = base["mu_X_full"]
-    mu_19_C = base["mu_19_C"]
+    mu_bdr_C = base["mu_bdr_C"]
     tile_mu_pos = base["tile_mu_pos_pm10"]
     P_full_pool = base["P_full_pool"]
     V_tile_f0 = base["V_tile_f0"]
@@ -1421,29 +1707,41 @@ def run_scenario_batch_shared_sweep(
         beta_inj = math.log(or_pre) / max(1e-12, float(sd_pm10[fi_inj])) if kind != "null" else 0.0
         beta_alt = math.log(or_pre) / max(1e-12, float(sd_pm10[fi_alt])) if kind == "mixture_50_50" else 0.0
         tilt_L, tilt_R = float(scen["border_tilt_L"]), float(scen["border_tilt_R"])
-        is_bs = (tilt_L != 0.0) or (tilt_R != 0.0)
+        noise_sb = float(scen.get("noise_single_border_frac", 0.0))
+        cohort_sc = float(scen.get("cohort_scale", 1.0))
+        b_int_ov = scen.get("border_intercept_override")
+        is_bs = (tilt_L != 0.0) or (tilt_R != 0.0) or (noise_sb > 0.0) or (b_int_ov is not None)
+        scen_seed = 100000 + int(seed_tail_offset) + s_idx * 1009
 
-        # Fit stress logistic anchor on 5% subsample if border stress null (~0.5s!)
+        # Fit stress logistic anchor on 5% subsample if border tilt/noise/override is active (~0.5s!)
         th_log_a = base["th0_log"].copy()
         if is_bs and do_masks:
-            rng_p = np.random.default_rng(50000 + s_idx * 97)
+            rng_p = np.random.default_rng(50000 + int(seed_tail_offset) + s_idx * 97)
             pre_A, pre_y = [], []
             sub_m = np.zeros(n_tiles, dtype=bool); sub_m[::20] = True
-            for ch in src_18.iter_chunks(chunk_tiles=100, active_tile_mask=sub_m):
+            b_int_use = float(b_int_ov) if b_int_ov is not None else GEN_BORDER_INTERCEPT
+            for ch in src_20.iter_chunks(chunk_tiles=100, active_tile_mask=sub_m):
                 tids = ch.tile_indices; starts = ch.tile_starts; sizes = ch.tile_sizes
-                X_c = ch.X_chunk; z_c = src_18._slice_z_f0(tids)
-                qLb, qRb = _compute_tile_border_probs(src_18.tile_seq_packed[tids], ch.cand_to_local_tile, ch.cand_local_pos)
+                X_c = ch.X_chunk; z_c = src_20._slice_z_f0(tids)
+                segs = src_20.tile_seq_packed[tids]
+                qLb, qRb = _compute_tile_border_probs(segs, ch.cand_to_local_tile, ch.cand_local_pos, b_int=b_int_use)
                 zs = z_c / max(1e-12, float(sd_pm10[f0_i]))
                 qLc = expit(np.log(np.clip(qLb, 1e-4, 1 - 1e-4) / (1.0 - np.clip(qLb, 1e-4, 1 - 1e-4))) + tilt_L * zs)
                 qRc = expit(np.log(np.clip(qRb, 1e-4, 1 - 1e-4) / (1.0 - np.clip(qRb, 1e-4, 1 - 1e-4))) + tilt_R * zs)
-                ec = X_c @ _GEN_THETA_NUIS
+                ec0 = X_c @ _GEN_THETA_NUIS
+                if ts_f != 0.0:
+                    ec0 = ec0 + ts_f * _compute_chunk_m_out(segs, ch.cand_to_local_tile, ch.cand_local_pos, pwm5)
+                ec = ec0 + (beta_inj * z_c if kind != "null" else 0.0)
                 for li in range(tids.size):
                     t = int(tids[li]); ke = int(tile_k_bb[t])
                     if ke <= 0:
                         continue
                     r0 = int(starts[li]); m = int(sizes[li])
-                    sim = simulate_tile_draws_unified(rng_p, 2, m, ke, ec[r0:r0+m], qLc[r0:r0+m], qRc[r0:r0+m],
-                                                      GEN_SIGMA_HOT, GEN_LAMBDA_DIV, bio_cdf, bio_plant_idx)
+                    sim = simulate_tile_draws_unified(
+                        rng_p, 2, m, ke, ec[r0:r0+m], qLc[r0:r0+m], qRc[r0:r0+m],
+                        GEN_SIGMA_HOT, GEN_LAMBDA_DIV, bio_cdf, bio_plant_idx,
+                        noise_single_border_frac=noise_sb, eta_clean_for_noise=ec0[r0:r0+m], cohort_scale=cohort_sc,
+                    )
                     for yv, js in ((1.0, sim[5]), (0.0, sim[9]), (0.0, sim[11])):
                         if js.size > 0:
                             pre_A.append(np.column_stack([np.ones(js.size), X_c[r0+js], z_c[r0+js]]))
@@ -1451,6 +1749,8 @@ def run_scenario_batch_shared_sweep(
             if pre_A:
                 Ap = np.vstack(pre_A); yp = np.concatenate(pre_y)
                 l2l = np.zeros(N_LOG_COLS); l2l[1:1+N_NUIS] = pipe.NUISANCE_L2_STABILIZER
+                p_b = np.clip(float(np.mean(yp)), 1e-4, 1.0 - 1e-4)
+                th_log_a[0] = math.log(p_b / (1.0 - p_b))
                 for _ in range(20):
                     pr = expit(Ap @ th_log_a)
                     gl = Ap.T @ (yp - pr) - l2l * th_log_a
@@ -1462,8 +1762,9 @@ def run_scenario_batch_shared_sweep(
         st: dict[str, Any] = {
             "s_idx": s_idx, "scen": scen, "masks": masks_s, "run_sens": run_sens, "run_3st": run_3st,
             "sens_keys": sens_keys, "kind": kind, "or_pre": or_pre, "fi_inj": fi_inj, "fi_alt": fi_alt,
-            "beta_inj": beta_inj, "beta_alt": beta_alt, "tilt_L": tilt_L, "tilt_R": tilt_R, "is_bs": is_bs,
-            "th_log_a": th_log_a, "rng": np.random.default_rng(100000 + s_idx * 1009),
+            "beta_inj": beta_inj, "beta_alt": beta_alt, "tilt_L": tilt_L, "tilt_R": tilt_R,
+            "noise_sb": noise_sb, "cohort_sc": cohort_sc, "b_int_ov": b_int_ov, "is_bs": is_bs,
+            "scen_seed": scen_seed, "th_log_a": th_log_a, "rng": np.random.default_rng(scen_seed),
             "U_blk_sens": {sk: np.zeros((n_reps, n_blocks, n_freqs), dtype=np.float32) for sk in sens_keys},
             "U_x_blk_sens": {sk: np.zeros((n_reps, n_blocks, N_NUIS), dtype=np.float32) for sk in sens_keys},
             "U_plant_sens": {sk: np.zeros((n_reps, n_plants), dtype=np.float64) for sk in sens_keys},
@@ -1472,7 +1773,6 @@ def run_scenario_batch_shared_sweep(
         }
         if do_masks:
             st.update({
-                # Associative 146-dim step accumulator: ONE 398 MB array covers ALL 4 masks simultaneously!
                 "U_step_blk": np.zeros((n_reps, n_blocks, pipe.N_STEPS), dtype=np.float32),
                 "U_x_fold": np.zeros((n_reps, n_folds, N_NUIS), dtype=np.float64),
                 "U_plant_f0": {mr: np.zeros((n_reps, n_plants), dtype=np.float64) for mr in masks_s},
@@ -1482,10 +1782,10 @@ def run_scenario_batch_shared_sweep(
                 "H_quad_f0": {mr: np.zeros(n_reps, dtype=np.float64) for mr in masks_s},
                 "U_pos_by_val": np.zeros((n_reps, n_folds, p_pos), dtype=np.float64),
                 "K_tile_L": np.zeros((n_reps, n_tiles), dtype=np.float32),
-                "U_blk_19_L": np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32),
+                "U_blk_bdr_L": np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32),
                 "K_tile_R": np.zeros((n_reps, n_tiles), dtype=np.float32),
-                "U_blk_19_R": np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32),
-                "U_blk_19_C": np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32),
+                "U_blk_bdr_R": np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32),
+                "U_blk_bdr_C": np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32),
                 "log_H_pool": np.zeros((N_LOG_COLS, N_LOG_COLS), dtype=np.float64),
                 "log_U_blk": np.zeros((n_reps, n_blocks, N_LOG_COLS), dtype=np.float32),
                 "log_blk_cnt": np.zeros((n_reps, n_blocks), dtype=np.int32),
@@ -1500,20 +1800,19 @@ def run_scenario_batch_shared_sweep(
         if run_3st:
             for k3 in ("S1", "S2", "S3b"):
                 st[f"K_tile_{k3}"] = np.zeros((n_reps, n_tiles), dtype=np.float32)
-                st[f"U_blk_19_{k3}"] = np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32)
+                st[f"U_blk_bdr_{k3}"] = np.zeros((n_reps, n_blocks, N_BORDER_COLS), dtype=np.float32)
         states.append(st)
 
-    # Precompute tiny 1-D weight vectors for f0 (1..4 masks) and any injected non-f0 freqs (ZERO full 91-freq sweep!)
     w_cos_10_32 = w_cos_map32[PRIMARY_MASK]
     needed_inj_fi = sorted({st["fi_inj"] for st in states if st["kind"] != "null"} | {st["fi_alt"] for st in states if st["kind"] == "mixture_50_50"})
     w_inj_map32 = {fi: w_cos_10_32[:, fi].copy() for fi in needed_inj_fi}
     w_f0_by_mr32 = {mr: w_cos_map32[mr][:, f0_i].copy() for mr in union_masks}
 
-    # --- ONE SHARED STREAMING ASSOCIATIVE SWEEP (`chunk_tiles=100`, ZERO full 91-freq candidate projection!) ---
-    for ch in src_18.iter_chunks(chunk_tiles=100):
+    # --- ONE SHARED STREAMING ASSOCIATIVE SWEEP (`chunk_tiles=100`) ---
+    for ch in src_20.iter_chunks(chunk_tiles=100):
         tids = ch.tile_indices; starts = ch.tile_starts; sizes = ch.tile_sizes; c2t = ch.cand_to_local_tile
-        X_c = ch.X_chunk; z_f0_c = src_18._slice_z_f0(tids)
-        segs = src_18.tile_seq_packed[tids]; code = segs & np.uint8(7)
+        X_c = ch.X_chunk; z_f0_c = src_20._slice_z_f0(tids)
+        segs = src_20.tile_seq_packed[tids]; code = segs & np.uint8(7)
         is_w = (code == 0) | (code == 3); is_s = (code == 1) | (code == 2)
         step32 = (is_w[:, :-1] & is_w[:, 1:]).astype(np.float32) - (is_s[:, :-1] & is_s[:, 1:]).astype(np.float32)
         sw_c32 = np.lib.stride_tricks.sliding_window_view(step32, pipe.N_STEPS, axis=1)[c2t, ch.cand_local_pos]
@@ -1524,11 +1823,8 @@ def run_scenario_batch_shared_sweep(
         ex_f0 = np.exp(eta_fit0 - mx_f0[c2t])
         p_fit0_c = ex_f0 / np.add.reduceat(ex_f0, starts)[c2t]
         p_fit0_32 = p_fit0_c.astype(np.float32)
+        mu_sw_c = np.add.reduceat(p_fit0_32[:, None] * sw_c32, starts, axis=0)
 
-        # ONE 146-col tile mean (replaces 4 x 91-col full-candidate projections + reduceats!)
-        mu_sw_c = np.add.reduceat(p_fit0_32[:, None] * sw_c32, starts, axis=0)  # (C, 146)
-
-        # Only 1-D f0 vectors (for LOPO & descriptive hits/1k) and 1-D injected-freq vectors!
         zc0_map: dict[int, np.ndarray] = {}
         v0_tile_map: dict[int, np.ndarray] = {}
         for mr in union_masks:
@@ -1545,16 +1841,20 @@ def run_scenario_batch_shared_sweep(
         logit_qR_base = np.log(np.clip(qR_base, 1e-4, 1 - 1e-4) / (1.0 - np.clip(qR_base, 1e-4, 1 - 1e-4)))
         z_std_c = z_f0_c / max(1e-12, float(sd_pm10[f0_i]))
         eta_gen_base = X_c @ _GEN_THETA_NUIS
-        X19_c = np.column_stack([X_c, z_f0_c])
-        A20_c = np.column_stack([np.ones(X_c.shape[0], dtype=np.float64), X19_c])
+        if ts_f != 0.0:
+            eta_gen_base = eta_gen_base + ts_f * _compute_chunk_m_out(segs, c2t, ch.cand_local_pos, pwm5)
+        Xb_c = np.column_stack([X_c, z_f0_c])
+        Ab_c = np.column_stack([np.ones(X_c.shape[0], dtype=np.float64), Xb_c])
 
         for st in states:
-            if st["is_bs"]:
+            if st["b_int_ov"] is not None:
+                qL_c, qR_c = _compute_tile_border_probs(segs, c2t, ch.cand_local_pos, b_int=float(st["b_int_ov"]))
+            elif (st["tilt_L"] != 0.0) or (st["tilt_R"] != 0.0):
                 qL_c = expit(logit_qL_base + st["tilt_L"] * z_std_c)
                 qR_c = expit(logit_qR_base + st["tilt_R"] * z_std_c)
             else:
                 qL_c, qR_c = qL_base, qR_base
-            p_log_c = expit(A20_c @ st["th_log_a"])
+            p_log_c = expit(Ab_c @ st["th_log_a"])
             w_log_c = p_log_c * (1.0 - p_log_c)
             rng_s = st["rng"]
             kind = st["kind"]
@@ -1565,6 +1865,8 @@ def run_scenario_batch_shared_sweep(
             masks_s = st["masks"]
             run_sens = st["run_sens"]
             run_3st = st["run_3st"]
+            noise_sb = st["noise_sb"]
+            cohort_sc = st["cohort_sc"]
 
             for li in range(tids.size):
                 t = int(tids[li]); ke = int(tile_k_bb[t])
@@ -1573,18 +1875,23 @@ def run_scenario_batch_shared_sweep(
                 r0 = int(starts[li]); m = int(sizes[li]); r1 = r0 + m
                 blk = int(tile_blk[t]); vf = int(tile_fold[t])
 
+                eta_clean_t = eta_gen_base[r0:r1]
                 if kind == "null":
-                    eta_t = eta_gen_base[r0:r1]
+                    eta_t = eta_clean_t
                 elif kind in ("pure", "jitter_pm2"):
-                    eta_t = eta_gen_base[r0:r1] + b_inj * z_inj_vec[r0:r1]
+                    eta_t = eta_clean_t + b_inj * z_inj_vec[r0:r1]
                 else:
-                    eta_t = eta_gen_base[r0:r1] + (b_inj * z_inj_vec[r0:r1] if (t % 2 == 0) else b_alt * z_alt_vec[r0:r1])
+                    eta_t = eta_clean_t + (b_inj * z_inj_vec[r0:r1] if (t % 2 == 0) else b_alt * z_alt_vec[r0:r1])
 
                 cp_t = ch.cand_local_pos[r0:r1]
                 j_idx_c = cp_t if kind == "jitter_pm2" else None
                 (s1_r, s1_j, s2_r, s2_j, c_r, c_j, c_p, c_mc, l_r, l_j, r_r, r_j, sg_r, sg_j, sg_p) = simulate_tile_draws_unified(
                     rng_s, n_reps, m, ke, eta_t, qL_c[r0:r1], qR_c[r0:r1],
-                    GEN_SIGMA_HOT, GEN_LAMBDA_DIV, bio_cdf, bio_plant_idx, jitter_pm2_idx_cand=j_idx_c,
+                    GEN_SIGMA_HOT, GEN_LAMBDA_DIV, bio_cdf, bio_plant_idx,
+                    jitter_pm2_idx_cand=j_idx_c,
+                    noise_single_border_frac=noise_sb,
+                    eta_clean_for_noise=eta_clean_t if noise_sb > 0.0 else None,
+                    cohort_scale=cohort_sc,
                 )
                 if do_masks:
                     if s1_r.size > 0:
@@ -1596,7 +1903,7 @@ def run_scenario_batch_shared_sweep(
                     rows_c = r0 + c_j
                     u_cr, st_cr = _sorted_group_idx(c_r)
                     mc_f = c_mc.astype(np.float64)
-                    x19_c_pick = (X19_c[rows_c] - mu_19_C[t][None, :]).astype(np.float32)
+                    xb_c_pick = (Xb_c[rows_c] - mu_bdr_C[t][None, :]).astype(np.float32)
                     sw_c_pick = sw_c32[rows_c] - mu_sw_c[li][None, :]
 
                     if do_masks:
@@ -1606,12 +1913,10 @@ def run_scenario_batch_shared_sweep(
                         st["m_coord_sum_r"] += k_cr
                         st["uniq_sites_r"][u_cr] += np.add.reduceat(1.0 / mc_f, st_cr)
                         st["m_coord_sq_r"][u_cr] += np.add.reduceat(mc_f, st_cr)
-                        st["U_blk_19_C"][u_cr, blk, :] += np.add.reduceat(x19_c_pick, st_cr, axis=0)
-
-                        # ONE associative 146-col accumulation -> covers ALL 4 masks simultaneously!
+                        st["U_blk_bdr_C"][u_cr, blk, :] += np.add.reduceat(xb_c_pick, st_cr, axis=0)
                         st["U_step_blk"][u_cr, blk, :] += np.add.reduceat(sw_c_pick, st_cr, axis=0)
 
-                        a_p = A20_c[rows_c]; res_l = ((1.0 - p_log_c[rows_c])[:, None] * a_p).astype(np.float32)
+                        a_p = Ab_c[rows_c]; res_l = ((1.0 - p_log_c[rows_c])[:, None] * a_p).astype(np.float32)
                         st["log_U_blk"][u_cr, blk, :] += np.add.reduceat(res_l, st_cr, axis=0)
                         st["log_blk_cnt"][:, blk] += k_cr.astype(np.int32)
                         st["log_H_pool"] += (a_p * w_log_c[rows_c, None]).T @ a_p
@@ -1632,7 +1937,7 @@ def run_scenario_batch_shared_sweep(
                         inv_w32 = inv_w.astype(np.float32)
                         st["K_tile_sens"]["unique_coord_inv_m"][:, t] = np.bincount(c_r, weights=inv_w, minlength=n_reps).astype(np.float32)
                         st["U_blk_sens"]["unique_coord_inv_m"][u_cr, blk, :] += np.add.reduceat(inv_w32[:, None] * sw_c_pick, st_cr, axis=0) @ w_cos_10_32
-                        st["U_x_blk_sens"]["unique_coord_inv_m"][u_cr, blk, :] += np.add.reduceat(inv_w32[:, None] * x19_c_pick[:, :N_NUIS], st_cr, axis=0)
+                        st["U_x_blk_sens"]["unique_coord_inv_m"][u_cr, blk, :] += np.add.reduceat(inv_w32[:, None] * xb_c_pick[:, :N_NUIS], st_cr, axis=0)
                         zc0_10 = zc0_map[PRIMARY_MASK][rows_c]
                         np.add.at(st["U_plant_sens"]["unique_coord_inv_m"], (c_r, c_p), inv_w * zc0_10)
                         np.add.at(st["V_plant_sens"]["unique_coord_inv_m"], (c_r, c_p), inv_w * float(V_tile_f0[PRIMARY_MASK][t]))
@@ -1641,14 +1946,14 @@ def run_scenario_batch_shared_sweep(
                             rows_10k = rows_c[st_cr]; p_10k = c_p[st_cr]
                             st["K_tile_sens"]["thinned_10kb"][u_cr, t] = 1.0
                             st["U_blk_sens"]["thinned_10kb"][u_cr, blk, :] += sw_c_pick[st_cr] @ w_cos_10_32
-                            st["U_x_blk_sens"]["thinned_10kb"][u_cr, blk, :] += x19_c_pick[st_cr, :N_NUIS]
+                            st["U_x_blk_sens"]["thinned_10kb"][u_cr, blk, :] += xb_c_pick[st_cr, :N_NUIS]
                             np.add.at(st["U_plant_sens"]["thinned_10kb"], (u_cr, p_10k), zc0_map[PRIMARY_MASK][rows_10k])
                             np.add.at(st["V_plant_sens"]["thinned_10kb"], (u_cr, p_10k), float(V_tile_f0[PRIMARY_MASK][t]))
 
                 if do_masks:
                     for sr, sj, kk_s, uk_s in (
-                        (l_r, l_j, "K_tile_L", "U_blk_19_L"),
-                        (r_r, r_j, "K_tile_R", "U_blk_19_R"),
+                        (l_r, l_j, "K_tile_L", "U_blk_bdr_L"),
+                        (r_r, r_j, "K_tile_R", "U_blk_bdr_R"),
                     ):
                         if sr.size == 0:
                             continue
@@ -1656,8 +1961,8 @@ def run_scenario_batch_shared_sweep(
                         u_sr, st_sr = _sorted_group_idx(sr)
                         k_sr = np.bincount(sr, minlength=n_reps)
                         st[kk_s][:, t] = k_sr.astype(np.float32)
-                        st[uk_s][u_sr, blk, :] += np.add.reduceat((X19_c[rows_s] - mu_19_C[t][None, :]).astype(np.float32), st_sr, axis=0)
-                        a_s = A20_c[rows_s]; res_0 = ((-p_log_c[rows_s])[:, None] * a_s).astype(np.float32)
+                        st[uk_s][u_sr, blk, :] += np.add.reduceat((Xb_c[rows_s] - mu_bdr_C[t][None, :]).astype(np.float32), st_sr, axis=0)
+                        a_s = Ab_c[rows_s]; res_0 = ((-p_log_c[rows_s])[:, None] * a_s).astype(np.float32)
                         st["log_U_blk"][u_sr, blk, :] += np.add.reduceat(res_0, st_sr, axis=0)
                         st["log_blk_cnt"][:, blk] += k_sr.astype(np.int32)
                         st["log_H_pool"] += (a_s * w_log_c[rows_s, None]).T @ a_s
@@ -1668,33 +1973,32 @@ def run_scenario_batch_shared_sweep(
                     if do_masks:
                         st["n_s3b_r"] += k_sgr
                     rows_sg = r0 + sg_j
-                    x19_sg_c = (X19_c[rows_sg] - mu_19_C[t][None, :]).astype(np.float32)
+                    xb_sg_c = (Xb_c[rows_sg] - mu_bdr_C[t][None, :]).astype(np.float32)
                     if run_sens:
                         sw_sg_pick = sw_c32[rows_sg] - mu_sw_c[li][None, :]
                         st["K_tile_sens"]["singleton_1p1t"][:, t] = k_sgr.astype(np.float32)
                         st["U_blk_sens"]["singleton_1p1t"][u_sgr, blk, :] += np.add.reduceat(sw_sg_pick, st_sgr, axis=0) @ w_cos_10_32
-                        st["U_x_blk_sens"]["singleton_1p1t"][u_sgr, blk, :] += np.add.reduceat(x19_sg_c[:, :N_NUIS], st_sgr, axis=0)
+                        st["U_x_blk_sens"]["singleton_1p1t"][u_sgr, blk, :] += np.add.reduceat(xb_sg_c[:, :N_NUIS], st_sgr, axis=0)
                         np.add.at(st["U_plant_sens"]["singleton_1p1t"], (sg_r, sg_p), zc0_map[PRIMARY_MASK][rows_sg])
                         np.add.at(st["V_plant_sens"]["singleton_1p1t"], (sg_r, sg_p), float(V_tile_f0[PRIMARY_MASK][t]))
                     if run_3st:
                         st["K_tile_S3b"][:, t] = k_sgr.astype(np.float32)
-                        st["U_blk_19_S3b"][u_sgr, blk, :] += np.add.reduceat(x19_sg_c, st_sgr, axis=0)
+                        st["U_blk_bdr_S3b"][u_sgr, blk, :] += np.add.reduceat(xb_sg_c, st_sgr, axis=0)
 
                 if run_3st:
                     if s1_r.size > 0:
                         u_s1, st_s1 = _sorted_group_idx(s1_r)
                         st["K_tile_S1"][:, t] = np.bincount(s1_r, minlength=n_reps).astype(np.float32)
-                        st["U_blk_19_S1"][u_s1, blk, :] += np.add.reduceat((X19_c[r0 + s1_j] - mu_19_C[t][None, :]).astype(np.float32), st_s1, axis=0)
+                        st["U_blk_bdr_S1"][u_s1, blk, :] += np.add.reduceat((Xb_c[r0 + s1_j] - mu_bdr_C[t][None, :]).astype(np.float32), st_s1, axis=0)
                     if s2_r.size > 0:
                         u_s2, st_s2 = _sorted_group_idx(s2_r)
                         st["K_tile_S2"][:, t] = np.bincount(s2_r, minlength=n_reps).astype(np.float32)
-                        st["U_blk_19_S2"][u_s2, blk, :] += np.add.reduceat((X19_c[r0 + s2_j] - mu_19_C[t][None, :]).astype(np.float32), st_s2, axis=0)
+                        st["U_blk_bdr_S2"][u_s2, blk, :] += np.add.reduceat((Xb_c[r0 + s2_j] - mu_bdr_C[t][None, :]).astype(np.float32), st_s2, axis=0)
 
     t_sim = time.monotonic() - t_b0
     batch_results: dict[str, Any] = {}
     saved_border_gates: dict[str, list[dict[str, Any]]] = {}
 
-    # --- Evaluate each scenario cleanly and free memory immediately ---
     for st in states:
         t_ev0 = time.monotonic()
         scen = st["scen"]; s_idx = st["s_idx"]
@@ -1704,39 +2008,38 @@ def run_scenario_batch_shared_sweep(
         asc_out: dict[str, Any] | None = None
         nev_L = np.zeros(n_reps, dtype=np.float64)
         nev_R = np.zeros(n_reps, dtype=np.float64)
+        nev_C = np.zeros(n_reps, dtype=np.float64)
 
         if do_masks:
-            # Reconstruct exact sufficient stats from U_blk_19 + K_tile @ mu_19_C (0.01s, saved millions of inner ops!)
-            K_L_64 = st["K_tile_L"].astype(np.float64); U_L_64 = st["U_blk_19_L"].astype(np.float64)
-            S_L_64 = np.sum(U_L_64, axis=1) + K_L_64 @ mu_19_C
-            K_R_64 = st["K_tile_R"].astype(np.float64); U_R_64 = st["U_blk_19_R"].astype(np.float64)
-            S_R_64 = np.sum(U_R_64, axis=1) + K_R_64 @ mu_19_C
-            K_C_64 = st["K_tile_C"].astype(np.float64); U_C_64 = st["U_blk_19_C"].astype(np.float64)
-            S_C_64 = np.sum(U_C_64, axis=1) + K_C_64 @ mu_19_C
+            K_L_64 = st["K_tile_L"].astype(np.float64); U_L_64 = st["U_blk_bdr_L"].astype(np.float64)
+            S_L_64 = np.sum(U_L_64, axis=1) + K_L_64 @ mu_bdr_C
+            K_R_64 = st["K_tile_R"].astype(np.float64); U_R_64 = st["U_blk_bdr_R"].astype(np.float64)
+            S_R_64 = np.sum(U_R_64, axis=1) + K_R_64 @ mu_bdr_C
+            K_C_64 = st["K_tile_C"].astype(np.float64); U_C_64 = st["U_blk_bdr_C"].astype(np.float64)
+            S_C_64 = np.sum(U_C_64, axis=1) + K_C_64 @ mu_bdr_C
 
-            st["U_x_blk"] = st["U_blk_19_C"][:, :, :N_NUIS].copy()
+            st["U_x_blk"] = st["U_blk_bdr_C"][:, :, :N_NUIS].copy()
             for f_i in range(n_folds):
                 st["U_x_fold"][:, f_i, :] = np.sum(U_C_64[:, val_masks[f_i], :N_NUIS], axis=1)
 
-            beta_L, se_L, psi_L, act_L, nev_L = _fit_19col_stratum_per_draw(
-                S_L_64, K_L_64, U_L_64, base["th0_border_19"], mu_19_C, base["cov_19_triu"], tile_blk, n_blocks,
+            beta_L, se_L, p_L, psi_L, act_L, nev_L, conv_L = _fit_border_stratum_per_draw(
+                S_L_64, K_L_64, U_L_64, base["th0_border"], mu_bdr_C, base["cov_bdr_triu"], tile_blk, n_blocks,
             )
-            beta_R, se_R, psi_R, act_R, nev_R = _fit_19col_stratum_per_draw(
-                S_R_64, K_R_64, U_R_64, base["th0_border_19"], mu_19_C, base["cov_19_triu"], tile_blk, n_blocks,
+            beta_R, se_R, p_R, psi_R, act_R, nev_R, conv_R = _fit_border_stratum_per_draw(
+                S_R_64, K_R_64, U_R_64, base["th0_border"], mu_bdr_C, base["cov_bdr_triu"], tile_blk, n_blocks,
             )
-            beta_C, se_C, psi_C, act_C, nev_C = _fit_19col_stratum_per_draw(
-                S_C_64, K_C_64, U_C_64, base["th0_border_19"], mu_19_C, base["cov_19_triu"], tile_blk, n_blocks,
+            beta_C, se_C, p_C, psi_C, act_C, nev_C, conv_C = _fit_border_stratum_per_draw(
+                S_C_64, K_C_64, U_C_64, base["th0_border"], mu_bdr_C, base["cov_bdr_triu"], tile_blk, n_blocks,
             )
             del K_L_64, U_L_64, S_L_64, K_R_64, U_R_64, S_R_64, K_C_64, U_C_64, S_C_64
-            st.pop("U_blk_19_L"); st.pop("U_blk_19_R"); st.pop("U_blk_19_C")
+            st.pop("U_blk_bdr_L"); st.pop("U_blk_bdr_R"); st.pop("U_blk_bdr_C")
             st.pop("K_tile_L"); st.pop("K_tile_R")
 
-            # Per-draw logistic P(concordant | detected) with pooled-average Hessian H_bar = log_H_pool / n_reps
             log_g = np.sum(st["log_U_blk"].astype(np.float64), axis=1)
             l2_log = np.zeros(N_LOG_COLS, dtype=np.float64); l2_log[1:1+N_NUIS] = pipe.NUISANCE_L2_STABILIZER
             H_l = 0.5 * (st["log_H_pool"] + st["log_H_pool"].T) / float(n_reps) + np.diag(l2_log)
             H_inv_l = pipe._pinv_sym(H_l)
-            log_delta = np.zeros(n_reps); log_se = np.zeros(n_reps); log_p = np.ones(n_reps)
+            log_delta = np.zeros(n_reps); log_se = np.zeros(n_reps); log_p = np.ones(n_reps); log_conv = np.ones(n_reps, dtype=bool)
             for r in range(n_reps):
                 gl = log_g[r] - l2_log * st["th_log_a"]
                 dth_l = pipe._equilibrated_spd_solve(H_l, gl)
@@ -1750,38 +2053,41 @@ def run_scenario_batch_shared_sweep(
                     se_l = math.sqrt(max(float(cov_l[-1, -1]), 1e-18))
                 else:
                     se_l = math.sqrt(max(float(H_inv_l[-1, -1]), 1e-18))
-                log_se[r] = se_l; log_p[r] = float(2.0 * norm.sf(abs(log_delta[r] / se_l)))
+                log_se[r] = se_l
+                log_p[r] = float(2.0 * norm.sf(abs(log_delta[r] / se_l)))
+                log_conv[r] = bool(np.all(np.isfinite(dth_l)) and math.isfinite(log_delta[r]) and math.isfinite(se_l))
             st.pop("log_U_blk"); st.pop("log_blk_cnt")
 
             border_gate_list = _build_border_gate_results_per_draw(
-                beta_L, se_L, psi_L, act_L, nev_L, beta_R, se_R, psi_R, act_R, nev_R,
-                beta_C, se_C, psi_C, act_C, nev_C, log_delta, log_se, log_p, sd_f0=float(sd_pm10[f0_i]),
+                beta_L, se_L, p_L, psi_L, act_L, nev_L, conv_L,
+                beta_R, se_R, p_R, psi_R, act_R, nev_R, conv_R,
+                beta_C, se_C, p_C, psi_C, act_C, nev_C, conv_C,
+                log_delta, log_se, log_p, log_conv, sd_f0=float(sd_pm10[f0_i]),
             )
             saved_border_gates[scen["id"]] = border_gate_list
 
-            # Evaluate 3-stage ascertainment and free S1/S2/S3b arrays BEFORE allocating gate arrays!
             if st["run_3st"]:
                 sd_f0 = float(sd_pm10[f0_i]); bstd_true = math.log(st["or_pre"])
-                K1_64 = st["K_tile_S1"].astype(np.float64); U1_64 = st["U_blk_19_S1"].astype(np.float64)
-                S1_64 = np.sum(U1_64, axis=1) + K1_64 @ mu_19_C
-                b1, se1, _, _, nev1 = _fit_19col_stratum_per_draw(
-                    S1_64, K1_64, U1_64, base["th0_border_19"], mu_19_C, base["cov_19_triu"], tile_blk, n_blocks,
+                K1_64 = st["K_tile_S1"].astype(np.float64); U1_64 = st["U_blk_bdr_S1"].astype(np.float64)
+                S1_64 = np.sum(U1_64, axis=1) + K1_64 @ mu_bdr_C
+                b1, se1, _, _, _, nev1, _ = _fit_border_stratum_per_draw(
+                    S1_64, K1_64, U1_64, base["th0_border"], mu_bdr_C, base["cov_bdr_triu"], tile_blk, n_blocks,
                 )
                 del K1_64, U1_64, S1_64
-                K2_64 = st["K_tile_S2"].astype(np.float64); U2_64 = st["U_blk_19_S2"].astype(np.float64)
-                S2_64 = np.sum(U2_64, axis=1) + K2_64 @ mu_19_C
-                b2, se2, _, _, nev2 = _fit_19col_stratum_per_draw(
-                    S2_64, K2_64, U2_64, base["th0_border_19"], mu_19_C, base["cov_19_triu"], tile_blk, n_blocks,
+                K2_64 = st["K_tile_S2"].astype(np.float64); U2_64 = st["U_blk_bdr_S2"].astype(np.float64)
+                S2_64 = np.sum(U2_64, axis=1) + K2_64 @ mu_bdr_C
+                b2, se2, _, _, _, nev2, _ = _fit_border_stratum_per_draw(
+                    S2_64, K2_64, U2_64, base["th0_border"], mu_bdr_C, base["cov_bdr_triu"], tile_blk, n_blocks,
                 )
                 del K2_64, U2_64, S2_64
-                K3_64 = st["K_tile_S3b"].astype(np.float64); U3_64 = st["U_blk_19_S3b"].astype(np.float64)
-                S3_64 = np.sum(U3_64, axis=1) + K3_64 @ mu_19_C
-                b3b, se3b, _, _, nev3b = _fit_19col_stratum_per_draw(
-                    S3_64, K3_64, U3_64, base["th0_border_19"], mu_19_C, base["cov_19_triu"], tile_blk, n_blocks,
+                K3_64 = st["K_tile_S3b"].astype(np.float64); U3_64 = st["U_blk_bdr_S3b"].astype(np.float64)
+                S3_64 = np.sum(U3_64, axis=1) + K3_64 @ mu_bdr_C
+                b3b, se3b, _, _, _, nev3b, _ = _fit_border_stratum_per_draw(
+                    S3_64, K3_64, U3_64, base["th0_border"], mu_bdr_C, base["cov_bdr_triu"], tile_blk, n_blocks,
                 )
                 del K3_64, U3_64, S3_64
                 for k3 in ("S1", "S2", "S3b"):
-                    st.pop(f"U_blk_19_{k3}"); st.pop(f"K_tile_{k3}")
+                    st.pop(f"U_blk_bdr_{k3}"); st.pop(f"K_tile_{k3}")
 
                 def _st_stat(b_a: np.ndarray, se_a: np.ndarray, ev_a: np.ndarray, b1_a: np.ndarray) -> dict[str, Any]:
                     bs = b_a * sd_f0; b1s = b1_a * sd_f0; ors = np.exp(bs)
@@ -1826,7 +2132,6 @@ def run_scenario_batch_shared_sweep(
                 }
             gc.collect()
 
-        # Low-RAM helper calling `pipe.evaluate_order4_gates` directly!
         def _eval_mask_or_sens(
             u_raw_f32: np.ndarray, u_x_f32: np.ndarray, k_tile_f32: np.ndarray,
             u_pl: np.ndarray, v_pl: np.ndarray, mr: int,
@@ -1837,31 +2142,29 @@ def run_scenario_batch_shared_sweep(
             U_x = u_x_f32.astype(np.float64)
             l2_d = np.eye(N_NUIS, dtype=np.float64) * pipe.NUISANCE_L2_STABILIZER
 
-            # Fit 18-col nuisance MLE fresh in EVERY draw (whole-DEV + 5 leak-free CV folds)
+            # Diagnostic-only per-draw 20-col Newton step (Steer 184: does NOT re-evaluate 5-fold tile probs!)
             cov_tot = K_f64 @ base["cov_XX_triu"].astype(np.float64)
             g_full = np.sum(U_x, axis=1) - pipe.NUISANCE_L2_STABILIZER * th0_full[None, :]
             dth_full = np.zeros((n_reps, N_NUIS), dtype=np.float64)
+            dth_ok = np.ones(n_reps, dtype=bool)
             for r in range(n_reps):
-                H_r = _unpack_sym_triu(cov_tot[r], N_NUIS, _TRIU_I18, _TRIU_J18) + l2_d
+                H_r = _unpack_sym_triu(cov_tot[r], N_NUIS, _TRIU_I_NUIS, _TRIU_J_NUIS) + l2_d
                 dth_full[r] = pipe._equilibrated_spd_solve(H_r, g_full[r])
+                dth_ok[r] = bool(np.all(np.isfinite(dth_full[r])))
 
-            # Per-draw block event counts (R, B) and low-RAM scaled block cumulants!
             block_k = np.zeros((n_reps, n_blocks), dtype=np.float64)
             for r in range(n_reps):
                 block_k[r] = np.bincount(tile_blk, weights=K_f64[r], minlength=n_blocks)
-            b_scale = block_k / np.maximum(base["block_k_pool"][None, :], 1.0)  # (R, B)
+            b_scale = block_k / np.maximum(base["block_k_pool"][None, :], 1.0)
 
-            # Exact W-orthogonalized block scores (whole-DEV and leak-free CV folds!)
             P_f = base["P_full_pool"][mr]
             P_cv = base["P_fold_pool"][mr]
             U_blk_full = u_raw_f32.astype(np.float64) - np.einsum("rbp,fp->rbf", U_x, P_f)
 
-            # Compute leak-free 5-fold training beta_fold & exact OOF Delta_LL fold-by-fold (no extra 500 MB copies!)
-            Vp = base["V_blk_pool"][mr]  # (B, 91)
+            Vp = base["V_blk_pool"][mr]
             K3p = base["K3_blk_pool"][mr]
             K4p = base["K4_blk_pool"][mr]
 
-            # Build per-fold U_blk_cv (overwrite only validation blocks per fold!) and beta_fold
             oof_dll_blk = np.zeros((n_reps, n_blocks, n_freqs), dtype=np.float64)
             beta_fold = np.zeros((n_reps, n_folds, n_freqs), dtype=np.float64)
             for c in range(n_folds):
@@ -1884,7 +2187,6 @@ def run_scenario_batch_shared_sweep(
                         - (1.0 / 24.0) * (bf2 * bf2) * (bs_v * K4p[None, vb, :])
                     )
 
-            # Scale V_blk_full on f0 accurately while keeping K3/K4 zero-copy broadcast (saves 1.0 GB!)
             ev_ratio = np.mean(np.sum(block_k, axis=1)) / max(1.0, float(np.sum(base["block_k_pool"])))
             V_blk_pass = np.empty((n_reps, n_blocks, n_freqs), dtype=np.float32)
             V_blk_pass[:] = (Vp * ev_ratio)[None, :, :].astype(np.float32)
@@ -1920,15 +2222,74 @@ def run_scenario_batch_shared_sweep(
                 "U_plant_full": u_pl, "V_plant_full": v_pl, "beta_fold": beta_fold,
                 "oof_dll_blk": oof_dll_blk, "model3_inputs": m3_inputs,
             }
+            gate_seed = 900000 + int(seed_tail_offset) + s_idx * 10000 + seed_off + mr * 100
             gate_res = pipe.evaluate_order4_gates(
                 cv_scores=cv_scores, cv_info=cv_info, grid=grid, proj_info=proj_info,
                 plant_names=meta["plant_names"], border_gate_results=b_list,
                 alpha=pipe.ALPHA_TWO_SIDED, n_boot_spec=n_boot_spec,
                 min_plants_consistent=pipe.MIN_PLANTS_CONSISTENT,
                 expected_sign=int(scen["expected_sign"]),
-                seed=900000 + s_idx * 10000 + seed_off + mr * 100,
+                seed=gate_seed,
             )
-            gate_res.pop("per_draw_passes", None)
+
+            # Steer 187: Save complete per-draw archival records (seed, p-value, OR, convergence, Col 1-5 & border state)
+            pdp = gate_res.pop("per_draw_passes", {})
+            nf_draws = gate_res.get("numerical_failure_draws", [False] * n_reps)
+            sd_mr = float(base["sd_within"][mr][f0_i])
+            U_f0_b = U_blk_full[:, :, f0_i]
+            V_f0_b = V_blk_pass[:, :, f0_i].astype(np.float64)
+            Ut_f0 = np.sum(U_f0_b, axis=1)
+            Vt_f0 = np.sum(V_f0_b, axis=1)
+            K3_f0_tot = np.full(n_reps, float(np.sum(K3p[:, f0_i])) * ev_ratio, dtype=np.float64)
+            K4_f0_tot = np.full(n_reps, float(np.sum(K4p[:, f0_i])) * ev_ratio, dtype=np.float64)
+            b_hat_r = pipe._solve_1d_cumulant_mle(Ut_f0, Vt_f0, K3_f0_tot, K4_f0_tot)
+            n_ev_tot = np.maximum(np.sum(block_k, axis=1), 1.0)
+            oof_f0_pe = np.sum(oof_dll_blk[:, :, f0_i], axis=1) / n_ev_tot
+            per_draw_records: list[dict[str, Any]] = []
+            for r in range(n_reps):
+                ab = block_k[r] > 0.0
+                nb = int(np.sum(ab))
+                if nb >= 2 and Vt_f0[r] > 1e-18:
+                    eb = U_f0_b[r, ab] - Ut_f0[r] * (V_f0_b[r, ab] / Vt_f0[r])
+                    vb = (float(nb) / float(nb - 1)) * float(np.dot(eb, eb))
+                    z_r = float(Ut_f0[r]) / math.sqrt(max(vb, 1e-18))
+                    p_r = float(2.0 * norm.sf(abs(z_r)))
+                else:
+                    z_r, p_r = 0.0, 1.0
+                or_r = float(math.exp(float(b_hat_r[r]) * sd_mr)) if math.isfinite(float(b_hat_r[r])) else float("nan")
+                b_rec = b_list[r] if (b_list is not None and r < len(b_list)) else None
+                b_nf = bool(b_rec["numerical_failure"]) if b_rec is not None else False
+                conv_r = bool(dth_ok[r] and (not bool(nf_draws[r])) and (not b_nf) and math.isfinite(or_r))
+                rec_d: dict[str, Any] = {
+                    "draw_idx": int(r),
+                    "scenario_seed": int(st["scen_seed"]),
+                    "gate_seed": int(gate_seed),
+                    "converged": conv_r,
+                    "numerical_failure": bool(not conv_r),
+                    "z_col1": round(z_r, 5),
+                    "p_col1": round(p_r, 6),
+                    "or_hat": round(or_r, 5) if math.isfinite(or_r) else None,
+                    "oof_dll_per_ev": round(float(oof_f0_pe[r]), 7),
+                    "col1": bool(pdp["col1"][r]),
+                    "col2": bool(pdp["col2"][r]),
+                    "col3": bool(pdp["col3"][r]),
+                    "col4": bool(pdp["col4"][r]),
+                    "col5": None if pdp.get("col5") is None else bool(pdp["col5"][r]),
+                }
+                if b_rec is not None:
+                    rec_d.update({
+                        "border_status": str(b_rec["border_status"]),
+                        "q_hat": round(float(b_rec["q_hat"]), 5),
+                        "or_L": round(float(b_rec["left_only_or"]), 5) if math.isfinite(float(b_rec["left_only_or"])) else None,
+                        "or_R": round(float(b_rec["right_only_or"]), 5) if math.isfinite(float(b_rec["right_only_or"])) else None,
+                        "or_C": round(float(b_rec["concordant_or"]), 5) if math.isfinite(float(b_rec["concordant_or"])) else None,
+                        "or_corr": round(float(b_rec["border_corrected_or"]), 5) if math.isfinite(float(b_rec["border_corrected_or"])) else None,
+                        "p_LR": round(float(b_rec["p_left_minus_right"]), 6),
+                        "p_cd": round(float(b_rec["p_conc_given_det"]), 6),
+                        "art_share_corr": round(float(b_rec["artefact_share_corr"]), 5) if math.isfinite(float(b_rec["artefact_share_corr"])) else None,
+                    })
+                per_draw_records.append(rec_d)
+            gate_res["per_draw_records"] = per_draw_records
 
             if h_lin is not None and h_quad is not None:
                 b_oof = np.mean(beta_fold[:, :, f0_i], axis=1)
@@ -1943,7 +2304,12 @@ def run_scenario_batch_shared_sweep(
                     "not a proper scoring rule; primary predictive metric is paired OOF Delta_LL per event)."
                 )
             gate_res["per_draw_nuisance_refit_diag"] = {
-                "n_nuisance_cols_fitted_fresh_per_draw": N_NUIS,
+                "n_nuisance_cols": N_NUIS,
+                "feeds_gates": False,
+                "estimator_disclosure_steer184": (
+                    "Diagnostic-only one-step per-draw 20-col Newton shift; the 5-gate waterfall uses the "
+                    "pooled 20-col baseline fit (pipe.fit_order4_null_batch) plus first-order orthogonalized score correction."
+                ),
                 "mean_max_abs_dth_full": round(float(np.mean(np.max(np.abs(dth_full), axis=1))), 6),
                 "mean_l2_dth_core_pal": round(float(np.mean(np.linalg.norm(dth_full[:, :11], axis=1))), 6),
             }
@@ -1955,7 +2321,6 @@ def run_scenario_batch_shared_sweep(
         if do_masks:
             u_step_blk = st.pop("U_step_blk")
             for mr in st["masks"]:
-                # Associative projection: ONE 0.08s SGEMM per mask from shared 146-dim step block sums!
                 u_raw_mr = u_step_blk @ w_cos_map32[mr]
                 by_mask[f"pm{mr}"] = _eval_mask_or_sens(
                     u_raw_mr, st["U_x_blk"], st["K_tile_C"],
@@ -1979,7 +2344,7 @@ def run_scenario_batch_shared_sweep(
         dt_ev = round(time.monotonic() - t_ev0, 2)
         if not do_masks:
             print(
-                f"  [{scen['id']:28s}][sens] sim={t_sim/len(states):4.1f}s ev={dt_ev:4.1f}s | "
+                f"  [{scen['id']:28s}][t={ts_f:.1f}][sens] sim={t_sim/len(states):4.1f}s ev={dt_ev:4.1f}s | "
                 f"1p1t C5={sens_out['singleton_1p1t']['waterfall']['col5_border_recovery_gate']['rate']:.2f} "
                 f"1/m C5={sens_out['unique_coord_inv_m']['waterfall']['col5_border_recovery_gate']['rate']:.2f} "
                 f"10kb C4={sens_out['thinned_10kb']['waterfall']['col4_coding_comb_and_lopo']['rate']:.2f} | RSS={_rss_gb_decimal()} GB",
@@ -1992,7 +2357,14 @@ def run_scenario_batch_shared_sweep(
 
         ev_per_site = st["m_coord_sum_r"] / np.maximum(st["uniq_sites_r"], 1.0)
         sum_c2_over_c = st["m_coord_sq_r"] / np.maximum(st["m_coord_sum_r"], 1.0)
+        bdr_status_cnt: dict[str, int] = {}
+        for b in border_gate_list:
+            bs_k = str(b["border_status"])
+            bdr_status_cnt[bs_k] = bdr_status_cnt.get(bs_k, 0) + 1
         gen_diag = {
+            "tail_strength": ts_f,
+            "noise_single_border_frac": st["noise_sb"],
+            "cohort_scale": st["cohort_sc"],
             "mean_stage1_pre_events": round(float(np.mean(st["n_s1_r"])), 1),
             "mean_stage2_post_border_events": round(float(np.mean(st["n_s2_r"])), 1),
             "mean_bound_B_events": round(float(np.mean(st["n_s3a_r"])), 1),
@@ -2003,26 +2375,36 @@ def run_scenario_batch_shared_sweep(
             "mean_1p1t_to_bound_B_ratio": round(float(np.mean(st["n_s3b_r"] / np.maximum(st["n_s3a_r"], 1.0))), 4),
             "mean_bound_B_ev_per_site": round(float(np.mean(ev_per_site)), 4),
             "mean_bound_B_sum_c2_over_sum_c": round(float(np.mean(sum_c2_over_c)), 4),
+            "mean_q_hat": round(float(np.nanmean([b["q_hat"] for b in border_gate_list])), 5),
+            "border_status_counts": dict(sorted(bdr_status_cnt.items())),
+            "border_stratum_mean_or_L_R_C_corr": [
+                round(float(np.nanmean([b["left_only_or"] for b in border_gate_list])), 5),
+                round(float(np.nanmean([b["right_only_or"] for b in border_gate_list])), 5),
+                round(float(np.nanmean([b["concordant_or"] for b in border_gate_list])), 5),
+                round(float(np.nanmean([b["border_corrected_or"] for b in border_gate_list])), 5),
+            ],
             "border_stratum_mean_or_L_R_C": [
-                round(float(np.nanmean([b["or_left_only"] for b in border_gate_list])), 5),
-                round(float(np.nanmean([b["or_right_only"] for b in border_gate_list])), 5),
-                round(float(np.nanmean([b["or_concordant"] for b in border_gate_list])), 5),
+                round(float(np.nanmean([b["left_only_or"] for b in border_gate_list])), 5),
+                round(float(np.nanmean([b["right_only_or"] for b in border_gate_list])), 5),
+                round(float(np.nanmean([b["concordant_or"] for b in border_gate_list])), 5),
             ],
         }
         p10 = by_mask[f"pm{PRIMARY_MASK}"]["waterfall"]
         d10 = by_mask[f"pm{PRIMARY_MASK}"]["step_diagnostics"]
         print(
-            f"  [{scen['id']:28s}] sim={t_sim/len(states):4.1f}s ev={dt_ev:4.1f}s | "
+            f"  [{scen['id']:28s}][t={ts_f:.1f}] sim={t_sim/len(states):4.1f}s ev={dt_ev:4.1f}s | "
             f"pm10 C1={p10['col1_fixed_score']['rate']:.2f} C2={p10['col2_pos_oof_gain']['rate']:.2f} "
             f"C3={p10['col3_beats_rivals_76_live']['rate']:.2f} C4={p10['col4_coding_comb_and_lopo']['rate']:.2f} "
-            f"C5={p10['col5_border_recovery_gate']['rate']:.2f} | OR_hat={d10['col1_mean_or_hat']:.4f} "
-            f"DEFF={d10['col1_mean_deff_100kb']:.2f} ev/s={gen_diag['mean_bound_B_ev_per_site']:.3f} | RSS={_rss_gb_decimal()} GB",
+            f"C5={p10['col5_border_recovery_gate']['rate']:.2f} | OR={d10['col1_mean_or_hat']:.4f} "
+            f"bdr={bdr_status_cnt} | RSS={_rss_gb_decimal()} GB",
             flush=True,
         )
         batch_results[scen["id"]] = {
             "scenario_id": scen["id"], "group": scen["group"], "label": scen["label"], "kind": st["kind"],
+            "tail_strength": ts_f,
             "or_pre_detection": round(st["or_pre"], 5), "period_bp": round(float(scen["period_bp"]), 4),
             "border_tilt_L": st["tilt_L"], "border_tilt_R": st["tilt_R"],
+            "noise_single_border_frac": st["noise_sb"],
             "generator_diagnostics": gen_diag, "by_mask": by_mask,
             "sensitivities_pm10": sens_out if sens_out else None,
             "paired_3stage_ascertainment": asc_out,
@@ -2032,6 +2414,42 @@ def run_scenario_batch_shared_sweep(
         gc.collect()
 
     return batch_results, saved_border_gates
+
+
+def _pwr_worker_run_unit(task: tuple[Any, ...]) -> tuple[str, str, dict[str, Any]]:
+    """Forked COW worker executing ONE `(tail_key, scenario)` unit cleanly with OMP=1."""
+    tail_key, tail_strength, seed_tail_offset, s_idx, scen, base_key, n_reps, n_boot_spec = task
+    ctx = _PWR_CTX
+    src_20: FastPackedTileSource = ctx["src_20"]
+    base = ctx["bases"][base_key]
+    meta = ctx["meta"]
+    cv_info = ctx["cv_info"]
+    grid = ctx["grid"]
+    proj_info = ctx["proj_info"]
+
+    if len(scen["masks"]) > 1 and bool(scen["run_sensitivities"]):
+        res_m, bg_map = run_scenario_batch_shared_sweep(
+            [(s_idx, scen)], src_20, base, meta, cv_info, grid, proj_info,
+            n_reps=n_reps, n_boot_spec=n_boot_spec, tail_strength=tail_strength,
+            seed_tail_offset=seed_tail_offset, run_mode="masks_only",
+        )
+        res_s, _ = run_scenario_batch_shared_sweep(
+            [(s_idx, scen)], src_20, base, meta, cv_info, grid, proj_info,
+            n_reps=n_reps, n_boot_spec=n_boot_spec, tail_strength=tail_strength,
+            seed_tail_offset=seed_tail_offset, run_mode="sens_only",
+            border_gate_override=bg_map,
+        )
+        out_sc = res_m[scen["id"]]
+        out_sc["sensitivities_pm10"] = res_s[scen["id"]]["sensitivities_pm10"]
+        out_sc["elapsed_sec"] = round(out_sc["elapsed_sec"] + res_s[scen["id"]]["sens_elapsed_sec"], 2)
+        return tail_key, scen["id"], out_sc
+
+    res_all, _ = run_scenario_batch_shared_sweep(
+        [(s_idx, scen)], src_20, base, meta, cv_info, grid, proj_info,
+        n_reps=n_reps, n_boot_spec=n_boot_spec, tail_strength=tail_strength,
+        seed_tail_offset=seed_tail_offset, run_mode="all",
+    )
+    return tail_key, scen["id"], res_all[scen["id"]]
 
 
 # ---------------------------------------------------------------------------
@@ -2119,71 +2537,159 @@ def run_verbatim_order4_pipeline_parity_check(
             "col1_to_col5_pass": {k: (bool(v["pass_count"]) if v is not None else None) for k, v in g_res["waterfall"].items()},
             "or_hat_col1": g_res["step_diagnostics"]["col1_mean_or_hat"],
             "border_gate_verbatim": {
+                "border_status": str(bg_res["border_status"]),
                 "passes": bool(bg_res["passes_border_gate"]), "fail_reasons": bg_res["fail_reasons"],
-                "or_L": round(float(bg_res["or_left_only"]), 5), "or_R": round(float(bg_res["or_right_only"]), 5),
-                "or_C": round(float(bg_res["or_concordant"]), 5), "p_LR": float(bg_res["p_left_minus_right"]),
+                "q_hat": round(float(bg_res["q_hat"]), 5),
+                "or_L": round(float(bg_res["left_only_or"]), 5), "or_R": round(float(bg_res["right_only_or"]), 5),
+                "or_C": round(float(bg_res["concordant_or"]), 5), "or_corr": round(float(bg_res["border_corrected_or"]), 5),
+                "p_LR": float(bg_res["p_left_minus_right"]),
+                "artefact_share_corr": round(float(bg_res["artefact_share_corr"]), 4) if math.isfinite(float(bg_res["artefact_share_corr"])) else None,
                 "explained_frac": round(float(bg_res["explained_frac"]), 4), "p_conc_given_det": float(bg_res["p_conc_given_det"]),
             },
         }
     elapsed = round(time.monotonic() - t0, 2)
     print(f"  [Verbatim exp_a_order4_pipeline Parity Check] 4 cases on {n_t} real DEV tiles in {elapsed}s | RSS={_rss_gb_decimal()} GB", flush=True)
-    return {"n_real_dev_tiles": n_t, "n_100kb_blocks": int(uniq_b.size), "n_cases_verified_verbatim": len(cases), "elapsed_sec": elapsed, "cases": out_cases}
+    return {
+        "n_real_dev_tiles": n_t, "n_100kb_blocks": int(uniq_b.size),
+        "n_cases_verified_verbatim": len(cases), "elapsed_sec": elapsed,
+        "scope_note_steer184": "Verbatim 20-col pipeline check with include_model3=False, n_boot_spec=200 (real Order 4 uses include_model3=True, n_boot_spec=2000).",
+        "cases": out_cases,
+    }
 
 
 # ---------------------------------------------------------------------------
-# 8. Exact 3-Decimal MDE_80% Summary, Stipulation-S1 Figure & Markdown Report
+# 8. Exact 3-Decimal MDE_80% Summary (Steer 186), Multi-Tail Range, Figure & MD
 # ---------------------------------------------------------------------------
-def compute_mde80_summary(wf_by_scen: Mapping[str, Any]) -> dict[str, Any]:
-    or_grid = [("S_null_OR1p00", 1.00), ("B_target_10p3_OR1p03", 1.03), ("B_target_10p3_OR1p04", 1.04), ("B_target_10p3_OR1p05", 1.05), ("B_target_10p3_OR1p08", 1.08)]
+def _compute_mde80_one_tail(
+    wf_by_scen: Mapping[str, Any],
+    active_masks: tuple[int, ...],
+    *,
+    tail_strength: float = 0.0,
+) -> dict[str, Any]:
+    """Compute MDE_80% with Steer-186 boundary discipline:
+    NEVER linearly interpolate between null (OR=1.00) and the first tested non-null grid point!
+    If power is already >= 80% at the smallest tested non-null OR (e.g. 1.03 for primary, 1.05 for 1/m_coord),
+    format explicitly as `"<= 1.030"` / `"<= 1.050"` (`is_upper_bound=True`).
+    """
+    full_or_grid = [
+        ("S_null_OR1p00", 1.00),
+        ("B_target_10p3_OR1p03", 1.03),
+        ("B_target_10p3_OR1p04", 1.04),
+        ("B_target_10p3_OR1p05", 1.05),
+        ("B_target_10p3_OR1p08", 1.08),
+    ]
+    or_grid = [(sid, ov) for sid, ov in full_or_grid if sid in wf_by_scen]
 
-    def _interp(rates: list[float], ors: list[float]) -> float | None:
-        for i in range(len(ors) - 1):
+    def _interp_steer186(rates: list[float], ors: list[float]) -> tuple[float | None, str, bool]:
+        if len(ors) < 2:
+            return None, "NA", False
+        # Check smallest tested non-null OR first (Steer 186: never interpolate across [1.00, first_non_null]!)
+        if rates[1] >= 0.80:
+            return ors[1], f"<= {ors[1]:.3f}", True
+        for i in range(1, len(ors) - 1):
             r0, r1 = rates[i], rates[i + 1]
             if r0 < 0.80 <= r1 and r1 > r0:
                 frac = (0.80 - r0) / (r1 - r0)
-                return round(math.exp(math.log(ors[i]) + frac * (math.log(ors[i + 1]) - math.log(ors[i]))), 5)
-            if i == 0 and r0 >= 0.80:
-                return ors[0]
-        return None
+                val = round(math.exp(math.log(ors[i]) + frac * (math.log(ors[i + 1]) - math.log(ors[i]))), 5)
+                return val, f"{val:.3f}", False
+        return None, f"> {ors[-1]:.3f}", False
 
     summary: dict[str, Any] = {}
-    for mr in ALL_MASKS:
-        mk = f"pm{mr}"; ors = [ov for _, ov in or_grid]
+    for mr in active_masks:
+        mk = f"pm{mr}"
+        ors = [ov for _, ov in or_grid]
         c1 = [wf_by_scen[sid]["by_mask"][mk]["waterfall"]["col1_fixed_score"]["rate"] for sid, _ in or_grid]
         c2 = [wf_by_scen[sid]["by_mask"][mk]["waterfall"]["col2_pos_oof_gain"]["rate"] for sid, _ in or_grid]
         c3 = [wf_by_scen[sid]["by_mask"][mk]["waterfall"]["col3_beats_rivals_76_live"]["rate"] for sid, _ in or_grid]
         c4 = [wf_by_scen[sid]["by_mask"][mk]["waterfall"]["col4_coding_comb_and_lopo"]["rate"] for sid, _ in or_grid]
         c5 = [wf_by_scen[sid]["by_mask"][mk]["waterfall"]["col5_border_recovery_gate"]["rate"] for sid, _ in or_grid]
         or_rec = [wf_by_scen[sid]["by_mask"][mk]["step_diagnostics"]["col1_mean_or_hat"] for sid, _ in or_grid]
-        m1, m4, m5 = _interp(c1, ors), _interp(c4, ors), _interp(c5, ors)
+        m1, m1_s, m1_ub = _interp_steer186(c1, ors)
+        m4, m4_s, m4_ub = _interp_steer186(c4, ors)
+        m5, m5_s, m5_ub = _interp_steer186(c5, ors)
+        or5_rate = (
+            wf_by_scen["B_target_10p3_OR1p05"]["by_mask"][mk]["waterfall"]["col5_border_recovery_gate"]["rate"]
+            if "B_target_10p3_OR1p05" in wf_by_scen else None
+        )
         summary[mk] = {
-            "mask_radius_bp": mr, "is_primary_mask": (mr == PRIMARY_MASK), "or_pre_grid": ors, "or_recovered_mean": or_rec,
+            "mask_radius_bp": mr, "is_primary_mask": (mr == PRIMARY_MASK),
+            "tail_strength": float(tail_strength),
+            "or_pre_grid": ors, "or_recovered_mean": or_rec,
             "col1_rates": c1, "col2_rates": c2, "col3_rates": c3, "col4_rates": c4, "col5_rates": c5,
-            "mde80_col1_or_pre": m1, "mde80_col1_or_pre_3dec": f"{m1:.3f}" if m1 is not None else "NA",
-            "mde80_col4_or_pre": m4, "mde80_col4_or_pre_3dec": f"{m4:.3f}" if m4 is not None else "NA",
-            "mde80_col5_joint_or_pre": m5, "mde80_col5_joint_or_pre_3dec": f"{m5:.3f}" if m5 is not None else "NA",
-            "col5_power_at_pre_registered_OR1p05": c5[3],
-            "clears_80pct_at_pre_registered_OR1p05": bool(c5[3] >= 0.80),
+            "mde80_col1_or_pre": m1, "mde80_col1_or_pre_3dec": m1_s, "mde80_col1_is_upper_bound": m1_ub,
+            "mde80_col4_or_pre": m4, "mde80_col4_or_pre_3dec": m4_s, "mde80_col4_is_upper_bound": m4_ub,
+            "mde80_col5_joint_or_pre": m5, "mde80_col5_joint_or_pre_3dec": m5_s, "mde80_col5_is_upper_bound": m5_ub,
+            "col5_power_at_pre_registered_OR1p05": or5_rate,
+            "clears_80pct_at_pre_registered_OR1p05": bool(or5_rate is not None and or5_rate >= 0.80),
+            "steer186_tail_assumption_note": (
+                "Computed at tail_strength=0.0 (assumes no ±11..±15 motif tail; see power_range_across_tails for half/full E31 tail)."
+                if float(tail_strength) == 0.0
+                else f"Computed with ±11..±15 outer motif tail_strength={tail_strength:.1f}."
+            ),
         }
 
-    sens_grid = [("S_null_OR1p00", 1.00), ("B_target_10p3_OR1p05", 1.05), ("B_target_10p3_OR1p08", 1.08)]
+    sens_grid_all = [("S_null_OR1p00", 1.00), ("B_target_10p3_OR1p05", 1.05), ("B_target_10p3_OR1p08", 1.08)]
+    sens_grid = [
+        (sid, ov) for sid, ov in sens_grid_all
+        if sid in wf_by_scen and wf_by_scen[sid].get("sensitivities_pm10") is not None
+    ]
     sens_summary: dict[str, Any] = {}
-    for sk in ("singleton_1p1t", "unique_coord_inv_m", "thinned_10kb"):
-        ors_s = [ov for _, ov in sens_grid]
-        c1_s = [wf_by_scen[sid]["sensitivities_pm10"][sk]["waterfall"]["col1_fixed_score"]["rate"] for sid, _ in sens_grid]
-        fk = "col4_coding_comb_and_lopo" if sk == "thinned_10kb" else "col5_border_recovery_gate"
-        cf_s = [wf_by_scen[sid]["sensitivities_pm10"][sk]["waterfall"][fk]["rate"] for sid, _ in sens_grid]
-        ms = _interp(cf_s, ors_s)
-        sens_summary[sk] = {
-            "final_gate_key": fk, "or_pre_grid": ors_s, "col1_rates": c1_s, "final_gate_rates": cf_s,
-            "mde80_final_or_pre": ms, "mde80_final_or_pre_3dec": f"{ms:.3f}" if ms is not None else ">1.080",
-            "clears_80pct_at_OR1p05": bool(cf_s[1] >= 0.80),
-        }
+    if len(sens_grid) >= 2:
+        for sk in ("singleton_1p1t", "unique_coord_inv_m", "thinned_10kb"):
+            ors_s = [ov for _, ov in sens_grid]
+            c1_s = [wf_by_scen[sid]["sensitivities_pm10"][sk]["waterfall"]["col1_fixed_score"]["rate"] for sid, _ in sens_grid]
+            fk = "col4_coding_comb_and_lopo" if sk == "thinned_10kb" else "col5_border_recovery_gate"
+            cf_s = [wf_by_scen[sid]["sensitivities_pm10"][sk]["waterfall"][fk]["rate"] for sid, _ in sens_grid]
+            ms, ms_s, ms_ub = _interp_steer186(cf_s, ors_s)
+            or5_s = (
+                wf_by_scen["B_target_10p3_OR1p05"]["sensitivities_pm10"][sk]["waterfall"][fk]["rate"]
+                if "B_target_10p3_OR1p05" in wf_by_scen and wf_by_scen["B_target_10p3_OR1p05"].get("sensitivities_pm10") else None
+            )
+            sens_summary[sk] = {
+                "final_gate_key": fk, "or_pre_grid": ors_s, "col1_rates": c1_s, "final_gate_rates": cf_s,
+                "mde80_final_or_pre": ms, "mde80_final_or_pre_3dec": ms_s, "mde80_final_is_upper_bound": ms_ub,
+                "clears_80pct_at_OR1p05": bool(or5_s is not None and or5_s >= 0.80),
+            }
     return {"by_mask_bound_B_primary_ts": summary, "sensitivities_pm10": sens_summary}
 
 
+def compute_mde80_summary(
+    wf_by_scen_tail0: Mapping[str, Any],
+    *,
+    wf_by_tail: Mapping[str, Mapping[str, Any]] | None = None,
+    active_masks: tuple[int, ...] = ALL_MASKS,
+) -> dict[str, Any]:
+    out0 = _compute_mde80_one_tail(wf_by_scen_tail0, active_masks, tail_strength=0.0)
+    by_tail: dict[str, Any] = {}
+    range_or5: dict[str, Any] = {}
+    if wf_by_tail:
+        for tk, wft in wf_by_tail.items():
+            ts_val = float(tk.replace("tail_", "").replace("p", "."))
+            by_tail[tk] = _compute_mde80_one_tail(wft, active_masks, tail_strength=ts_val)
+        for mr in active_masks:
+            mk = f"pm{mr}"
+            rates_t = {}
+            mde_t = {}
+            for tk, bt in by_tail.items():
+                if mk in bt["by_mask_bound_B_primary_ts"]:
+                    r5 = bt["by_mask_bound_B_primary_ts"][mk]["col5_power_at_pre_registered_OR1p05"]
+                    if r5 is not None:
+                        rates_t[tk] = r5
+                    mde_t[tk] = bt["by_mask_bound_B_primary_ts"][mk]["mde80_col5_joint_or_pre_3dec"]
+            if rates_t:
+                vals = list(rates_t.values())
+                range_or5[mk] = {
+                    "col5_power_at_OR1p05_by_tail": rates_t,
+                    "col5_power_at_OR1p05_min_max": [min(vals), max(vals)],
+                    "mde80_col5_by_tail": mde_t,
+                }
+    out0["by_tail"] = by_tail
+    out0["power_range_across_tails_OR1p05"] = range_or5
+    return out0
+
+
 def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> None:
-    """Generate clean 3-panel Stipulation-S1 figure 100% from JSON (fixing Steer 175(vii)!)."""
+    """Generate clean 3-panel Stipulation-S1 figure 100% from JSON (handles full & smoke runs)."""
     wf = report["waterfall_by_scenario"]
     mde = report["mde80_summary"]["by_mask_bound_B_primary_ts"]
     n_reps = int(report["config"]["n_reps"])
@@ -2198,12 +2704,15 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
     c_blue, c_sky, c_orange, c_vermil = "#0072B2", "#56B4E9", "#E69F00", "#D55E00"
     c_green, c_purple, c_grey, c_teal = "#009E73", "#CC79A7", "#595959", "#1B9E77"
 
-    # Panel (a): 5-Column Cumulative Waterfall
+    # Panel (a): 5-Column Cumulative Waterfall (+ multi-tail overlay when present)
     ax = axes[0]
-    or_ids = [("S_null_OR1p00", 1.00), ("B_target_10p3_OR1p03", 1.03), ("B_target_10p3_OR1p04", 1.04), ("B_target_10p3_OR1p05", 1.05), ("B_target_10p3_OR1p08", 1.08)]
+    all_or_ids = [("S_null_OR1p00", 1.00), ("B_target_10p3_OR1p03", 1.03), ("B_target_10p3_OR1p04", 1.04), ("B_target_10p3_OR1p05", 1.05), ("B_target_10p3_OR1p08", 1.08)]
+    or_ids = [(sid, ov) for sid, ov in all_or_ids if sid in wf]
     xs = np.array([ov for _, ov in or_ids], dtype=np.float64)
 
     def _plot_c(mk: str, ck: str, col: str, ls: str, mk_s: str, lbl: str, lw: float = 1.8) -> None:
+        if not or_ids or mk not in wf[or_ids[0][0]]["by_mask"]:
+            return
         ys = np.array([wf[sid]["by_mask"][mk]["waterfall"][ck]["rate"] * 100.0 for sid, _ in or_ids])
         lo = np.array([wf[sid]["by_mask"][mk]["waterfall"][ck]["wilson_ci95_approx"][0] * 100.0 for sid, _ in or_ids])
         hi = np.array([wf[sid]["by_mask"][mk]["waterfall"][ck]["wilson_ci95_approx"][1] * 100.0 for sid, _ in or_ids])
@@ -2213,62 +2722,83 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
     _plot_c("pm10", "col1_fixed_score", c_sky, "--", "o", "±10 Col 1: Fixed score", lw=1.5)
     _plot_c("pm10", "col2_pos_oof_gain", c_orange, "-.", "s", "±10 Col 2: +OOF ΔLL", lw=1.5)
     _plot_c("pm10", "col3_beats_rivals_76_live", c_green, ":", "^", "±10 Col 3: +76 rivals", lw=1.7)
-    _plot_c("pm10", "col5_border_recovery_gate", c_blue, "-", "D", "±10 Col 5: All gates (primary)", lw=2.5)
+    _plot_c("pm10", "col5_border_recovery_gate", c_blue, "-", "D", "±10 Col 5: All gates (no-tail)", lw=2.5)
     _plot_c("pm7", "col5_border_recovery_gate", c_purple, "--", "v", "±7 Col 5 (sens.)", lw=1.3)
-    _plot_c("pm15", "col5_border_recovery_gate", c_grey, ":", "P", "±15 Col 5 (zero-insp. sens.)", lw=1.3)
+    _plot_c("pm15", "col5_border_recovery_gate", c_grey, ":", "P", "±15 Col 5 (zero-insp.)", lw=1.3)
 
-    xs_s = np.array([1.00, 1.05, 1.08]); s_ids = ["S_null_OR1p00", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08"]
-    ys_1p = np.array([wf[sid]["sensitivities_pm10"]["singleton_1p1t"]["waterfall"]["col5_border_recovery_gate"]["rate"] * 100.0 for sid in s_ids])
-    ys_10k = np.array([wf[sid]["sensitivities_pm10"]["thinned_10kb"]["waterfall"]["col4_coding_comb_and_lopo"]["rate"] * 100.0 for sid in s_ids])
-    ax.plot(xs_s, ys_1p, color=c_vermil, linestyle="-", marker="X", linewidth=1.8, markersize=6.0, label="1p/1t (±10) Col 5")
-    ax.plot(xs_s, ys_10k, color="#8C564B", linestyle=":", marker="*", linewidth=1.5, markersize=6.8, label="10-kb thin (±10) Col 4")
+    wf_tails = report.get("waterfall_by_tail", {})
+    for tk, tlbl, tcol, tls in (("tail_0p5", "±10 Col 5 (half-tail)", c_teal, "-."), ("tail_1p0", "±10 Col 5 (full E31 tail)", c_vermil, "--")):
+        if tk in wf_tails:
+            t_ids = [(sid, ov) for sid, ov in all_or_ids if sid in wf_tails[tk] and "pm10" in wf_tails[tk][sid]["by_mask"]]
+            if t_ids:
+                txs = np.array([ov for _, ov in t_ids], dtype=np.float64)
+                tys = np.array([wf_tails[tk][sid]["by_mask"]["pm10"]["waterfall"]["col5_border_recovery_gate"]["rate"] * 100.0 for sid, _ in t_ids])
+                ax.plot(txs, tys, color=tcol, linestyle=tls, marker="x", linewidth=1.6, markersize=5.5, label=tlbl)
+
+    s_ids = [sid for sid in ("S_null_OR1p00", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08") if sid in wf and wf[sid].get("sensitivities_pm10")]
+    if len(s_ids) >= 2:
+        xs_s = np.array([wf[sid]["or_pre_detection"] for sid in s_ids], dtype=np.float64)
+        ys_1p = np.array([wf[sid]["sensitivities_pm10"]["singleton_1p1t"]["waterfall"]["col5_border_recovery_gate"]["rate"] * 100.0 for sid in s_ids])
+        ys_10k = np.array([wf[sid]["sensitivities_pm10"]["thinned_10kb"]["waterfall"]["col4_coding_comb_and_lopo"]["rate"] * 100.0 for sid in s_ids])
+        ax.plot(xs_s, ys_1p, color=c_vermil, linestyle="-", marker="X", linewidth=1.5, markersize=5.5, label="1p/1t (±10) Col 5")
+        ax.plot(xs_s, ys_10k, color="#8C564B", linestyle=":", marker="*", linewidth=1.4, markersize=6.2, label="10-kb thin (±10) Col 4")
 
     ax.axhline(80.0, color="#222222", linestyle="--", linewidth=1.1, alpha=0.85)
     ax.axvline(1.05, color="#222222", linestyle=":", linewidth=1.0, alpha=0.75)
     ax.text(1.051, 82.0, "OR_min = 1.05\n(80% gate)", fontsize=7.2, color="#222222", ha="left", va="bottom")
+    mde_lines = [f"Pre-det. MDE₈₀% (20-col, no-tail):"]
+    for mk_k, mk_l in (("pm10", "±10"), ("pm7", "±7"), ("pm8", "±8"), ("pm15", "±15")):
+        if mk_k in mde:
+            mde_lines.append(f"{mk_l}: {mde[mk_k]['mde80_col5_joint_or_pre_3dec']}")
     ax.text(
-        0.998, 72.0,
-        f"Pre-det. MDE₈₀% (Col 5):\n±10 (prim): {mde['pm10']['mde80_col5_joint_or_pre_3dec']}\n"
-        f"±7 / ±8: {mde['pm7']['mde80_col5_joint_or_pre_3dec']} / {mde['pm8']['mde80_col5_joint_or_pre_3dec']}\n"
-        f"±15: {mde['pm15']['mde80_col5_joint_or_pre_3dec']}",
-        fontsize=6.9, color="#111111", ha="left", va="center",
+        0.998, 72.0, "\n".join(mde_lines), fontsize=6.9, color="#111111", ha="left", va="center",
         bbox=dict(boxstyle="round,pad=0.28", facecolor="white", edgecolor="#BBBBBB", alpha=0.95),
     )
     ax.set_xlabel("Pre-detection 10.3 bp OR per within-tile SD")
     ax.set_ylabel("Pass rate (%) [approx. 95% Wilson CI]")
-    ax.set_title(f"(a) Unified 5-Gate Waterfall (R={n_reps}, E4_gw)")
+    ax.set_title(f"(a) 20-Col 5-Gate Waterfall (R={n_reps}, E4_gw)")
     ax.set_xlim(0.996, 1.084); ax.set_ylim(-3.0, 108.0)
-    ax.set_xticks(xs); ax.set_xticklabels([f"{v:.2f}" for v in xs])
+    if xs.size > 0:
+        ax.set_xticks(xs); ax.set_xticklabels([f"{v:.2f}" for v in xs])
     ax.grid(axis="y", alpha=0.22)
-    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.38), frameon=True, framealpha=0.96, fontsize=6.4)
+    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.36), frameon=True, framealpha=0.96, fontsize=6.2)
 
-    # Panel (b): Steer 175(vii) clean separation of False Promotion vs Jittered True Detection
+    # Panel (b): Specificity, Steer-180 Mixtures & Noisy Single-Border Stress
     ax = axes[1]
-    fp_specs = [
-        ("C_wrong_9p5_OR1p05", "9.5 bp\n(wrong)"), ("C_wrong_11p0_OR1p05", "11.0 bp\n(wrong)"),
-        ("C_wrong_12p0_OR1p05", "12.0 bp\n(wrong)"), ("C_mix50_10p3_9p5_OR1p05", "50/50\nmix"),
-        ("C_border_armS_sym_null", "arm_S\nsym bdr"), ("C_border_asym_1border_null", "Asym\n1-bdr"),
+    fp_all = [
+        ("C_wrong_9p5_OR1p05", "9.5 bp"), ("C_wrong_11p0_OR1p05", "11.0 bp"),
+        ("C_border_armS_sym_null", "arm_S"), ("C_border_asym_1border_null", "Asym\n1-bdr"),
+        ("D_mix_1p01_tilt_0p02", "Mix\n1.01+.02"), ("D_mix_1p02_tilt_0p03", "Mix\n1.02+.03"),
+        ("D_mix_1p03_tilt_0p05", "Mix\n1.03+.05"),
     ]
-    jt_specs = [("C_jitter_pm2_10p3_OR1p05", "10.3 ±2bp\n(OR 1.05)"), ("C_jitter_pm2_10p3_OR1p08", "10.3 ±2bp\n(OR 1.08)")]
-    n_fp = len(fp_specs); x_fp = np.arange(n_fp, dtype=np.float64); x_jt = np.arange(n_fp, n_fp + len(jt_specs), dtype=np.float64) + 0.45
+    jt_all = [
+        ("D_noisy_sb_25pct_OR1p05", "Noisy\n25%"), ("D_noisy_sb_60pct_OR1p05", "Noisy\n60%"),
+        ("D_noisy_sb_75pct_OR1p05", "Noisy\n75%"), ("D_noisy_sb_sparse_OR1p05", "Sparse\nSB"),
+    ]
+    fp_specs = [(s, l) for s, l in fp_all if s in wf]
+    jt_specs = [(s, l) for s, l in jt_all if s in wf]
+    n_fp = len(fp_specs); x_fp = np.arange(n_fp, dtype=np.float64)
+    x_jt = np.arange(n_fp, n_fp + len(jt_specs), dtype=np.float64) + (0.45 if n_fp > 0 else 0.0)
     w_bar = 0.24
-    for ci, (ck, clbl, col) in enumerate((("col1_fixed_score", "Col 1: Score", c_sky), ("col4_coding_comb_and_lopo", "Col 4: Pre-border", c_orange), ("col5_border_recovery_gate", "Col 5: False prom.", c_vermil))):
-        vals = [wf[sid]["by_mask"]["pm10"]["waterfall"][ck]["rate"] * 100.0 for sid, _ in fp_specs]
-        ax.bar(x_fp + (ci - 1.0) * w_bar, vals, width=w_bar, color=col, edgecolor="#222222", linewidth=0.45, label=clbl)
-    for ci, (ck, clbl, col, hatch) in enumerate((("col1_fixed_score", None, c_sky, "//"), ("col4_coding_comb_and_lopo", None, c_orange, "//"), ("col5_border_recovery_gate", "Col 5: Jittered det. (true 10.3)", c_teal, "//"))):
-        vals = [wf[sid]["by_mask"]["pm10"]["waterfall"][ck]["rate"] * 100.0 for sid, _ in jt_specs]
-        ax.bar(x_jt + (ci - 1.0) * w_bar, vals, width=w_bar, color=col, hatch=hatch, edgecolor="#222222", linewidth=0.45, label=clbl)
-
-    ax.axvline(n_fp - 0.275, color="#222222", linestyle="--", linewidth=1.2)
-    ax.text((x_fp[0] + x_fp[-1]) / 2.0, 106.0, "Non-target & border stress\n(Col 5 = false promotion)", fontsize=7.2, fontweight="bold", color="#992200", ha="center", va="bottom")
-    ax.text((x_jt[0] + x_jt[-1]) / 2.0, 106.0, "True 10.3 bp ±2bp\n(Col 5 = detection)", fontsize=7.2, fontweight="bold", color="#006644", ha="center", va="bottom")
+    if n_fp > 0:
+        for ci, (ck, clbl, col) in enumerate((("col1_fixed_score", "Col 1: Score", c_sky), ("col4_coding_comb_and_lopo", "Col 4: Pre-border", c_orange), ("col5_border_recovery_gate", "Col 5: False prom.", c_vermil))):
+            vals = [wf[sid]["by_mask"]["pm10"]["waterfall"][ck]["rate"] * 100.0 for sid, _ in fp_specs]
+            ax.bar(x_fp + (ci - 1.0) * w_bar, vals, width=w_bar, color=col, edgecolor="#222222", linewidth=0.45, label=clbl)
+    if jt_specs:
+        for ci, (ck, clbl, col, hatch) in enumerate((("col1_fixed_score", None, c_sky, "//"), ("col4_coding_comb_and_lopo", None, c_orange, "//"), ("col5_border_recovery_gate", "Col 5: Noisy SB pass (OR 1.05)", c_teal, "//"))):
+            vals = [wf[sid]["by_mask"]["pm10"]["waterfall"][ck]["rate"] * 100.0 for sid, _ in jt_specs]
+            ax.bar(x_jt + (ci - 1.0) * w_bar, vals, width=w_bar, color=col, hatch=hatch, edgecolor="#222222", linewidth=0.45, label=clbl)
+    if n_fp > 0 and jt_specs:
+        ax.axvline(n_fp - 0.275, color="#222222", linestyle="--", linewidth=1.2)
     ax.axhline(2.5, color="#888888", linestyle=":", linewidth=0.9)
-    ax.set_xticks(np.concatenate([x_fp, x_jt]))
-    ax.set_xticklabels([l for _, l in fp_specs] + [l for _, l in jt_specs], fontsize=7.0)
+    all_x = np.concatenate([x_fp, x_jt]) if (n_fp > 0 or jt_specs) else np.array([0.0])
+    all_l = [l for _, l in fp_specs] + [l for _, l in jt_specs]
+    if all_l:
+        ax.set_xticks(all_x); ax.set_xticklabels(all_l, fontsize=6.6)
     ax.set_ylabel("Pass rate (%) [bound_B ±10]")
-    ax.set_title("(b) Specificity, Border Gate & Jitter (±10)")
+    ax.set_title("(b) Steer-180 Border Mixtures & Noisy SB (±10)")
     ax.set_ylim(0.0, 134.0); ax.set_yticks([0, 20, 40, 60, 80, 100]); ax.grid(axis="y", alpha=0.22)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.99), ncol=2, frameon=True, framealpha=0.95, fontsize=6.6)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.99), ncol=2, frameon=True, framealpha=0.95, fontsize=6.4)
 
     # Panel (c): Paired 3-Stage Ascertainment Shrinkage
     ax = axes[2]
@@ -2282,6 +2812,8 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
         ("B_target_10p3_OR1p08", "Target OR=1.08", c_green, "D", "-"),
         ("C_border_armS_sym_null", "arm_S sym border null", c_vermil, "^", "-."),
     ):
+        if sid not in wf:
+            continue
         arm_d = wf[sid].get("paired_3stage_ascertainment")
         if arm_d is None:
             continue
@@ -2311,8 +2843,8 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
     ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.56), frameon=True, framealpha=0.95, fontsize=7.2)
 
     fig.suptitle(
-        "Maize Mu (DEV chr1,4,7,10; E4_gw; 100% Blind) — Unified Order-3 Power Waterfall, Border-Recovery Gate & 3-Stage Ascertainment",
-        fontsize=11.3, fontweight="bold", y=0.955,
+        "Maize Mu (DEV chr1,4,7,10; E4_gw; 20-Col; 100% Blind) — Unified Order-3 Power Waterfall, Steer-180 Border Gate & 3-Tail Range",
+        fontsize=11.1, fontweight="bold", y=0.955,
     )
     out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_fig, dpi=180)
@@ -2320,19 +2852,14 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
 
 
 def write_markdown_report(report: Mapping[str, Any], out_md: Path) -> None:
-    """Render `docs/tol_exp_a_power_waterfall.md` 100% programmatically from the JSON artifact."""
+    """Render Order-3 power waterfall Markdown report 100% programmatically from the JSON artifact."""
     wf = report["waterfall_by_scenario"]
+    wf_tails = report.get("waterfall_by_tail", {})
     mde_m = report["mde80_summary"]["by_mask_bound_B_primary_ts"]
-    mde_s = report["mde80_summary"]["sensitivities_pm10"]
+    mde_s = report["mde80_summary"].get("sensitivities_pm10", {})
+    prange = report["mde80_summary"].get("power_range_across_tails_OR1p05", {})
     cfg = report["config"]
     n_reps = int(cfg["n_reps"])
-    p10_or5 = wf["B_target_10p3_OR1p05"]["by_mask"]["pm10"]
-    p10_null = wf["S_null_OR1p00"]["by_mask"]["pm10"]
-    p10_armS = wf["C_border_armS_sym_null"]["by_mask"]["pm10"]
-    p10_asym = wf["C_border_asym_1border_null"]["by_mask"]["pm10"]
-    gd_or5 = wf["B_target_10p3_OR1p05"]["generator_diagnostics"]
-    asc_or5 = wf["B_target_10p3_OR1p05"]["paired_3stage_ascertainment"]
-    asc_or8 = wf["B_target_10p3_OR1p08"]["paired_3stage_ascertainment"]
 
     def _fmt(wb: Mapping[str, Any] | None) -> str:
         if wb is None:
@@ -2340,160 +2867,75 @@ def write_markdown_report(report: Mapping[str, Any], out_md: Path) -> None:
         lo, hi = wb["wilson_ci95_approx"]
         return f"`{wb['rate']:.2f}` `[{lo:.3f}, {hi:.3f}]`"
 
-    m3_null = p10_null["model2_vs_model3"]
-    wp_counts = [
-        wf[s]["by_mask"]["pm10"]["waterfall"]["col5_border_recovery_gate"]["pass_count"]
-        for s in ("C_wrong_9p5_OR1p05", "C_wrong_11p0_OR1p05", "C_wrong_12p0_OR1p05", "C_mix50_10p3_9p5_OR1p05")
-    ]
-    wp_range = f"`{wp_counts[0]}/{n_reps}`" if min(wp_counts) == max(wp_counts) else f"`{min(wp_counts)}/{n_reps}`–`{max(wp_counts)}/{n_reps}`"
     peak_gb = float(report["peak_rss_gb_decimal"])
-    peak_gib = peak_gb / 1.073741824
-
     lines: list[str] = [
-        "# Tree-of-Life Experiment A (Maize *Mu*) — Unified Full-Size Order 3 Blind 5-Column Power Waterfall & Border-Recovery Gate Validation",
+        "# Tree-of-Life Experiment A (Maize *Mu*) — Unified 20-Column Order 3 Blind 5-Column Power Waterfall & Steer-180 Border-Recovery Gate Validation",
         "",
         f"- **Audit Version:** `{report['audit_version']}`",
         f"- **Generated UTC:** `{report['generated_utc']}`",
-        "- **Regenerating Script:** [exp_a_blind_power_waterfall.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_blind_power_waterfall.py)",
-        "- **Frozen Order-4 Pipeline Called Directly:** [exp_a_order4_pipeline.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_order4_pipeline.py)",
-        "- **Verified JSON Artifact:** [tol_exp_a_power_waterfall.json](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/results/tol_exp_a_power_waterfall.json)",
-        "- **Stipulation-S1 Diagnostic Plot:** [fig_tol_exp_a_power_waterfall.png](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/results/fig_tol_exp_a_power_waterfall.png) *(O.J.R. visual inspection requested per Standing Rule 11 before signing off Order-4 unblinding.)*",
-        "- **Split & Lock Governance:** `DEV` = W22 v2 `chr1, chr4, chr7, chr10` ONLY (`VAL_DEV` = `chr2, chr5, chr8` and `VAULT_FINAL` = `chr3, chr6, chr9` hard-refused at startup and in every chromosome/FASTA/cache loop by [tol_guard.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/tol_guard.py)); `0` AST `assert` statements; verified cleanly under `python3 -O`.",
-        f"- **Frozen Engine SHA256:** `rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so` = `{report['frozen_corduroy_so_sha256']}` (untouched).",
-        "- **Structural Phase Blindness (`Steer 175(iii)`):** `real_10_3bp_phase_outcomes_computed = false`. In `dev_events_common_contract.npz`, column 1 (`center_0based`) is loaded inside the 2-D `events` array and immediately discarded unused (`del raw_ev`) without ever being retained, indexed, or correlated with any phase or rival-grid projection; in `dev_border_strata.npz`, only the file SHA256 is verified and `center_0based` is never read. All 6 `.npz` SHA256 digests in `/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/dev_opportunity_v2/` were verified against [tol_exp_a_blind_opportunity.json](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/results/tol_exp_a_blind_opportunity.json).",
-        f"- **Compute Footprint:** Single-process `OMP_NUM_THREADS=4` (`<= 4` threads, zero worker duplication), total runtime `{report['runtime_sec']:.2f} s` (`{report['runtime_sec']/60.0:.2f} min`, within 1-hour local ceiling), peak RSS `{peak_gb:.4f} GB` (`{peak_gib:.2f} GiB`, single-scenario batches `3.54–3.68 GB`, 3-scenario associative batches `4.79–5.22 GB`; well within 12 GB local workstation RAM ceiling).",
+        f"- **Frozen Pipeline Version:** `{report['frozen_order4_pipeline_spec']['pipeline_version']}` (`20`-col primary `X_order4` = 18 legacy + `outer_pm15_gc_c`, `outer_pm15_ww_ss`)",
+        f"- **Frozen Engine SHA256:** `{report['frozen_corduroy_so_sha256']}`",
+        f"- **Structural Phase Blindness:** `real_10_3bp_phase_outcomes_computed = {report['real_10_3bp_phase_outcomes_computed']}`.",
+        f"- **Estimator Disclosure (`Steer 184`):** Order 3 fits a pooled `20`-column nuisance baseline via `pipe.fit_order4_null_batch` per tail strength and applies a first-order orthogonalized score correction (`U_raw - U_x @ P_pool`) to feed the 5-gate waterfall; the separate per-draw Newton diagnostic (`per_draw_nuisance_refit_diag`) does NOT re-evaluate the 5-fold tile probabilities. The verbatim `exp_a_order4_pipeline` check uses `include_model3=False, n_boot_spec=200` (vs real Order 4's `include_model3=True, n_boot_spec=2000`).",
+        f"- **Compute Footprint:** `workers = {cfg['workers']}`, `omp_num_threads = {cfg['omp_num_threads']}`, runtime `{report['runtime_sec']:.2f} s` (`{report['runtime_sec']/60.0:.2f} min`), peak RSS `{peak_gb:.4f} GB`.",
         "", "---", "",
-        "## Executive Verdict (Pre-Registered `OR_min = 1.05`, Primary Mask `±10`, `E4_gw`)",
-        "",
-        f"1. **Unified Pipeline & Realism (`Steers 169, 171, 175(i)`):** Unlike the superseded v1 power run (which used fixed true 11-column nuisance coefficients and `sigma = 0` shared sites), this unified Order-3 engine calls [exp_a_order4_pipeline.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_order4_pipeline.py) directly (`fit_order4_null_batch`, `evaluate_order4_gates`, `evaluate_border_recovery_gate`), fitting all `18` columns of `X_order4` (core `[-7, +7]` + shoulder `±8..±10` PWM, cubic GC, `147-bp` distinct 3-mers, softmask, `imm31`, flank GC asymmetry) **fresh in every simulated cohort** (whole-`DEV` and leak-free across all 5 buffered `100-kb` CV training folds). Every simulated cohort embeds real-data-matched shared hotspots (mean `{gd_or5['mean_bound_B_ev_per_site']:.4f}` events/site, `sum(c^2)/sum(c) = {gd_or5['mean_bound_B_sum_c2_over_sum_c']:.4f}`, `100-kb` `DEFF = {p10_or5['step_diagnostics']['col1_mean_deff_100kb']:.3f}`) AND realistic two-border recovery + `bound_B` lineage rules (mean `{gd_or5['mean_bound_B_events']:,.1f}` `bound_B` concordant events, `L/C = {gd_or5['mean_left_to_conc_ratio']:.2f}`, `1p1t/bound_B = {gd_or5['mean_1p1t_to_bound_B_ratio']:.3f}`).",
-        f"2. **Pre-Registered `OR_min = 1.05` Target (`Steers 171, 172`):** Under primary `bound_B_primary_ts` (`E4_gw`, `150,529` real events, `44,311` active tiles, `mode=\"panel_restricted\"`, `G = 17` active plants, `76` live 1-df off-band rivals with `2.0 bp` structurally zero, two-sided `alpha = 0.025`), **primary mask `±10` (`124` interior steps) achieves `{p10_or5['waterfall']['col5_border_recovery_gate']['rate']*100:.1f}%` (`{p10_or5['waterfall']['col5_border_recovery_gate']['pass_count']}/{n_reps}`, approximate 95% Wilson CI `[{p10_or5['waterfall']['col5_border_recovery_gate']['wilson_ci95_approx'][0]*100:.1f}%, {p10_or5['waterfall']['col5_border_recovery_gate']['wilson_ci95_approx'][1]*100:.1f}%]`) joint Col-5 final-gate power at pre-detection `OR_min = 1.05`** (post-ascertainment recovered `OR_hat = {p10_or5['step_diagnostics']['col1_mean_or_hat']:.4f}`, pre-detection **`MDE_80%` = `{mde_m['pm10']['mde80_col5_joint_or_pre_3dec']}`**). Calibrated sensitivity masks: **`±7` (`130` steps) `MDE_80%` = `{mde_m['pm7']['mde80_col5_joint_or_pre_3dec']}`** (`{mde_m['pm7']['col5_power_at_pre_registered_OR1p05']*100:.1f}%` at `1.05`), **`±8` (`128` steps) `MDE_80%` = `{mde_m['pm8']['mde80_col5_joint_or_pre_3dec']}`** (`{mde_m['pm8']['col5_power_at_pre_registered_OR1p05']*100:.1f}%`), and **`±15` (`114` steps, zero-inspected outer check) `MDE_80%` = `{mde_m['pm15']['mde80_col5_joint_or_pre_3dec']}`** (`{mde_m['pm15']['col5_power_at_pre_registered_OR1p05']*100:.1f}%`).",
-        f"3. **Null Calibration, Rival Specificity & Border-Recovery Gate (`Steers 173, 175(ii)`):** Under `S_null` (`OR = 1.00`), Col 5 false-positive rate is `{p10_null['waterfall']['col5_border_recovery_gate']['pass_count']}/{n_reps}` (approximate 95% Wilson upper limit `{p10_null['waterfall']['col5_border_recovery_gate']['wilson_ci95_approx'][1]*100:.1f}%`). All wrong-period (`9.5`, `11.0`, `12.0 bp`) and `50/50` mixture (`10.3 + 9.5 bp`) stress tests yield {wp_range} Col-5 false promotions (approximate 95% Wilson upper limit `3.7%` per scenario for `0/100`). On the two border-confound stress nulls (`OR = 1.00`) that pass Col 1–4 — **`arm_S` symmetric border confound** (Col 4 `{p10_armS['waterfall']['col4_coding_comb_and_lopo']['pass_count']}/{n_reps}`) and **asymmetric 1-border confound** (Col 4 `{p10_asym['waterfall']['col4_coding_comb_and_lopo']['pass_count']}/{n_reps}`) — **Col 5 Border-Recovery Gate reduces false promotion to `{p10_armS['waterfall']['col5_border_recovery_gate']['pass_count']}/{n_reps}` (upper limit `{p10_armS['waterfall']['col5_border_recovery_gate']['wilson_ci95_approx'][1]*100:.1f}%`) and `{p10_asym['waterfall']['col5_border_recovery_gate']['pass_count']}/{n_reps}` (upper limit `{p10_asym['waterfall']['col5_border_recovery_gate']['wilson_ci95_approx'][1]*100:.1f}%`)**, while retaining **`{p10_or5['step_diagnostics']['col5_border_gate']['pass_count_marginal']}/{n_reps}` (`{p10_or5['step_diagnostics']['col5_border_gate']['pass_count_marginal']/n_reps*100:.1f}%`)** of true pre-detection `OR = 1.05` cohorts.",
-        f"4. **Paired 3-Stage Ascertainment Shrinkage (`Steer 175(ix)`):** On the exact same `{n_reps}` full-`DEV` cohorts at pre-detection `OR = 1.05` (`beta_std = {asc_or5['beta_std_pre_detection']:.6f}`), **`bound_B_primary_ts` (Stage 3a) exhibits `{asc_or5['stages']['stage3a_bound_B']['log_or_shrinkage_pct_vs_pre_detection']:.1f}%` total log-OR shrinkage** (`OR_hat = {asc_or5['stages']['stage3a_bound_B']['mean_or_hat']:.4f}`, comprising `{asc_or5['stages']['stage1_pre_recovery']['log_or_shrinkage_pct_vs_pre_detection']:.1f}%` hotspot-marginalization attenuation already present at Stage 1 `OR_hat = {asc_or5['stages']['stage1_pre_recovery']['mean_or_hat']:.4f}` plus `{asc_or5['stages']['stage3a_bound_B']['log_or_shrinkage_pct_vs_pre_detection'] - asc_or5['stages']['stage1_pre_recovery']['log_or_shrinkage_pct_vs_pre_detection']:.1f}%` post-border/within-plant `bound_B` saturation), whereas **`singleton_1p1t` (Stage 3b) suffers `{asc_or5['stages']['stage3b_singleton_1p1t']['log_or_shrinkage_pct_vs_pre_detection']:.1f}%` total log-OR attenuation** (`OR_hat = {asc_or5['stages']['stage3b_singleton_1p1t']['mean_or_hat']:.4f}`, paired `3b - 3a` slope shift `{asc_or5['paired_stage3b_minus_stage3a_slope_std_mean']:+.6f}` `[{asc_or5['paired_stage3b_minus_stage3a_slope_std_ci95'][0]:+.6f}, {asc_or5['paired_stage3b_minus_stage3a_slope_std_ci95'][1]:+.6f}]`). At `OR = 1.08`, `bound_B` shrinks by `{asc_or8['stages']['stage3a_bound_B']['log_or_shrinkage_pct_vs_pre_detection']:.1f}%` vs `{asc_or8['stages']['stage3b_singleton_1p1t']['log_or_shrinkage_pct_vs_pre_detection']:.1f}%` for `1p/1t`.",
-        "", "---", "",
-        "## 1. Verified 6-File `E4_gw` Cache & 4-Mask Projector Parity", "",
+        f"## 1. Three-Tail-Strength Power Range at `OR_min = 1.05` (`Steers 181, 186`, `R = {n_reps}` Cohorts)", "",
+        "| Mask | Tail `0.0` (No Tail) | Tail `0.5` (Half Tail) | Tail `1.0` (Full `E31` Tail) | Power Range `[min, max]` | `MDE_80%` (No Tail — assumes zero `±11..±15` tail) |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
-    for fname, info in sorted(report["verified_dev_opportunity_v2_sha256"].items()):
-        lines.append(f"- `{fname}` ({info['bytes']:,} B): `{info['sha256']}`")
-    lines.extend([
-        "",
-        "| Mask Radius | Role | Valid Steps (`/146`) | Live 1-df Rivals | `cond(f0)` / `cond_max` | GEMM vs `BatchProjector` Err | Protected-Base Mutation Err | Within-Tile `SD(f0)` |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
-    ])
-    for mr in ALL_MASKS:
-        mk = f"pm{mr}"; pm = report["projector_parity_and_invariance"]["by_mask"][mk]
-        role = "**Primary (O.J.R. 2026-12-28)**" if mr == PRIMARY_MASK else ("Zero-inspected outer check" if mr == 15 else "Calibrated sensitivity")
-        lines.append(f"| `±{mr}` | {role} | `{pm['n_valid_steps']}` | `{pm['n_live_offband_rivals_1df']}` | `{pm['cond_f0']:.4f}` / `{pm['cond_max_grid']:.4f}` | `{pm['max_gemm_vs_batch_projector_err']:.2e}` | `{pm['max_protected_base_mutation_err']:.2e}` | `{report['within_tile_sd_f0_by_mask'][mk]:.6f}` |")
+    for mk, pr in prange.items():
+        bt = pr["col5_power_at_OR1p05_by_tail"]
+        mn, mx = pr["col5_power_at_OR1p05_min_max"]
+        t0_s = f"`{bt['tail_0p0']:.2f}`" if "tail_0p0" in bt else "—"
+        t5_s = f"`{bt['tail_0p5']:.2f}`" if "tail_0p5" in bt else "—"
+        t1_s = f"`{bt['tail_1p0']:.2f}`" if "tail_1p0" in bt else "—"
+        mde_s0 = pr["mde80_col5_by_tail"].get("tail_0p0", "NA")
+        lines.append(f"| `{mk}` | {t0_s} | {t5_s} | {t1_s} | **`[{mn:.2f}, {mx:.2f}]`** | `{mde_s0}` |")
 
     lines.extend([
         "", "---", "",
-        f"## 2. Exact Pre-Detection `MDE_80%` Summary (3 Decimals, `R = {n_reps}` Cohorts)", "",
-        "| Endpoint / Mask | Role | Pre-Det. `MDE_80%` Col 1 | Pre-Det. `MDE_80%` Col 4 | **Pre-Det. `MDE_80%` Col 5 (Joint)** | Col 5 Power at `OR_min = 1.05` `[Approx. 95% Wilson CI]` | Clears `80%` at `1.05`? |",
-        "|---|---|---:|---:|---:|---:|---|",
+        f"## 2. Exact Pre-Detection `MDE_80%` Summary (`Steer 186` Boundary Bounds, `tail = 0.0`, `R = {n_reps}`)", "",
+        "| Endpoint / Mask | Col 1 `MDE_80%` | Col 4 `MDE_80%` | **Col 5 Joint `MDE_80%`** | Col 5 Power at `OR = 1.05` |",
+        "|---|---:|---:|---:|---:|",
     ])
-    for mr in ALL_MASKS:
-        mk = f"pm{mr}"; ms = mde_m[mk]
-        role = "**Primary (`±10`)**" if mr == PRIMARY_MASK else ("Zero-inspected (`±15`)" if mr == 15 else f"Sensitivity (`±{mr}`)")
-        wb5 = wf["B_target_10p3_OR1p05"]["by_mask"][mk]["waterfall"]["col5_border_recovery_gate"]
-        lines.append(f"| `bound_B_primary_ts` (`±{mr}`) | {role} | `{ms['mde80_col1_or_pre_3dec']}` | `{ms['mde80_col4_or_pre_3dec']}` | **`{ms['mde80_col5_joint_or_pre_3dec']}`** | {_fmt(wb5)} | **{'Yes' if ms['clears_80pct_at_pre_registered_OR1p05'] else 'No'}** |")
-    for sk, slbl in (("unique_coord_inv_m", "`1/m_coord` unique-coord (`±10`)"), ("singleton_1p1t", "`singleton_1p1t` (`±10`)"), ("thinned_10kb", "`D_min = 10 kb` thinned (`±10`, Col 4)")):
-        ss = mde_s[sk]; wb_s = wf["B_target_10p3_OR1p05"]["sensitivities_pm10"][sk]["waterfall"][ss["final_gate_key"]]
-        lines.append(f"| {slbl} | Sensitivity | — | — | **`{ss['mde80_final_or_pre_3dec']}`** | {_fmt(wb_s)} | {'Yes' if ss['clears_80pct_at_OR1p05'] else 'No'} |")
+    for mk, ms in mde_m.items():
+        p5_str = f"`{ms['col5_power_at_pre_registered_OR1p05']:.2f}`" if ms["col5_power_at_pre_registered_OR1p05"] is not None else "—"
+        lines.append(f"| `bound_B_primary_ts` (`{mk}`) | `{ms['mde80_col1_or_pre_3dec']}` | `{ms['mde80_col4_or_pre_3dec']}` | **`{ms['mde80_col5_joint_or_pre_3dec']}`** | {p5_str} |")
+    for sk, ss in mde_s.items():
+        lines.append(f"| `{sk}` (`pm10`) | — | — | **`{ss['mde80_final_or_pre_3dec']}`** | `{ss['final_gate_rates'][1]:.2f}` |")
 
     lines.extend([
         "", "---", "",
-        f"## 3. Complete 5-Column Cumulative Waterfall (`bound_B_primary_ts`, Primary `±10`, `R = {n_reps}` Cohorts)", "",
-        "*All intervals are **approximate 95% Wilson score intervals** (`Steer 175(vi)`). Extra expected hits/`1,000` events is a **descriptive non-proper translation** (`Steer 149`).*", "",
-        "| Scenario | Pre-Det. `OR` | Recov. `OR_hat` | Col 1: Fixed Score | Col 2: `+OOF Delta_LL` | Col 3: `+76 Rivals` | Col 4: `+Coding/LOPO` | **Col 5: `+Border Gate`** | OOF `Delta_LL`/ev | Desc. Non-Proper Hits/1k | `DEFF_100kb` |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        f"## 3. Complete 5-Column Cumulative Waterfall (`bound_B_primary_ts`, `±10`, `tail = 0.0`, `R = {n_reps}`)", "",
+        "| Scenario | Pre-Det `OR` | Recov `OR_hat` | Col 1 | Col 2 | Col 3 | Col 4 | **Col 5** | Border Status Counts |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ])
     for sid, sdata in wf.items():
         pm10 = sdata["by_mask"]["pm10"]; w = pm10["waterfall"]; d = pm10["step_diagnostics"]
+        bsc = sdata["generator_diagnostics"].get("border_status_counts", {})
         lines.append(
             f"| `{sid}` | `{sdata['or_pre_detection']:.3f}` | `{d['col1_mean_or_hat']:.4f}` | "
             f"{_fmt(w['col1_fixed_score'])} | {_fmt(w['col2_pos_oof_gain'])} | {_fmt(w['col3_beats_rivals_76_live'])} | "
-            f"{_fmt(w['col4_coding_comb_and_lopo'])} | **{_fmt(w['col5_border_recovery_gate'])}** | "
-            f"`{d['col2_oof_delta_ll_per_event_mean']:+.7f}` | `{d.get('descriptive_nonproper_extra_hits_per_1000_mean', 0.0):+.5f}` | `{d['col1_mean_deff_100kb']:.3f}` |"
+            f"{_fmt(w['col4_coding_comb_and_lopo'])} | **{_fmt(w['col5_border_recovery_gate'])}** | `{bsc}` |"
         )
 
-    lines.extend([
-        "", "### 3.1 Calibrated Sensitivity Masks (`±7`, `±8`, `±15` Zero-Inspected Check) — Col 5 Joint Rates", "",
-        "| Scenario | `±10` (Primary, `124` stp) | `±7` (`130` stp) | `±8` (`128` stp) | `±15` (`114` stp, zero-insp.) |",
-        "|---|---:|---:|---:|---:|",
-    ])
-    for sid in ("S_null_OR1p00", "B_target_10p3_OR1p03", "B_target_10p3_OR1p04", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08", "B_target_10p3_neg_OR0p952"):
-        lines.append(f"| `{sid}` | " + " | ".join(_fmt(wf[sid]["by_mask"][f"pm{mr}"]["waterfall"]["col5_border_recovery_gate"]) for mr in (10, 7, 8, 15)) + " |")
+    if wf_tails:
+        lines.extend(["", "### 3.1 Half-Tail (`0.5`) & Full `E31` Tail (`1.0`) Waterfall (`±10`)", ""])
+        lines.append("| Tail | Scenario | Recov `OR_hat` | Col 1 | Col 2 | Col 3 | Col 4 | **Col 5** |")
+        lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
+        for tk, wft in wf_tails.items():
+            if tk == "tail_0p0":
+                continue
+            for sid, sdata in wft.items():
+                pm10 = sdata["by_mask"]["pm10"]; w = pm10["waterfall"]; d = pm10["step_diagnostics"]
+                lines.append(
+                    f"| `{tk}` | `{sid}` | `{d['col1_mean_or_hat']:.4f}` | "
+                    f"{_fmt(w['col1_fixed_score'])} | {_fmt(w['col2_pos_oof_gain'])} | {_fmt(w['col3_beats_rivals_76_live'])} | "
+                    f"{_fmt(w['col4_coding_comb_and_lopo'])} | **{_fmt(w['col5_border_recovery_gate'])}** |"
+                )
 
-    lines.extend([
-        "", "### 3.2 Mandatory Endpoint Sensitivities (`±10` at `OR = 1.00, 1.05, 1.08`)", "",
-        "| Sensitivity Endpoint | Pre-Det. `OR` | Mean Events (`N`) | Recov. `OR_hat` | Col 1: Fixed Score | Col 2: `+OOF Delta_LL` | Col 3: `+76 Rivals` | Col 4: `+Coding/LOPO` | Col 5: `+Border Gate` |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ])
-    for sk in ("singleton_1p1t", "unique_coord_inv_m", "thinned_10kb"):
-        for sid in ("S_null_OR1p00", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08"):
-            sd = wf[sid]["sensitivities_pm10"][sk]; w = sd["waterfall"]; d = sd["step_diagnostics"]
-            lines.append(f"| `{sk}` | `{wf[sid]['or_pre_detection']:.2f}` | `{sd['n_events_mean']:,.1f}` | `{d['col1_mean_or_hat']:.4f}` | {_fmt(w['col1_fixed_score'])} | {_fmt(w['col2_pos_oof_gain'])} | {_fmt(w['col3_beats_rivals_76_live'])} | {_fmt(w['col4_coding_comb_and_lopo'])} | {_fmt(w['col5_border_recovery_gate'])} |")
-
-    lines.extend([
-        "", "### 3.3 Non-Gating `Model 2` vs Widened-Ridge `Model 3` (`[1e0..1e6]`, `±10`, `Steer 175(iv)`)", "",
-        f"*Disclosure (`Steer 175(iv)`):* `Model 2 vs Model 3` is strictly non-gating. Widening the inner-CV ridge grid to `[1e0..1e6]` cures the old `1e4`-cap null overfitting (`Model 3` selects `1e6` in `{m3_null['frac_folds_at_grid_max']*100:.1f}%` of `S_null` folds, giving `P(M2 > M3) = {m3_null['frac_reps_m2_beats_m3']:.2f}` under `S_null` vs `1.00` under true `OR = 1.03–1.08`). `Frac. Folds at Ridge Max (1e6)` is reported across every scenario.", "",
-        "| Scenario (`±10`) | `M2 - M1` (`Delta_LL`/ev) | `M3 - M1` (`Delta_LL`/ev) | `M2 - M3` (`Delta_LL`/ev) | `P(M2 > M3)` | Frac. Folds at Ridge Max (`1e6`) |",
-        "|---|---:|---:|---:|---:|---:|",
-    ])
-    for sid in ("S_null_OR1p00", "B_target_10p3_OR1p03", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08", "C_wrong_11p0_OR1p05", "C_jitter_pm2_10p3_OR1p05", "C_jitter_pm2_10p3_OR1p08"):
-        pm10 = wf[sid]["by_mask"]["pm10"]; m3 = pm10["model2_vs_model3"]; d = pm10["step_diagnostics"]
-        lines.append(f"| `{sid}` | `{d['col2_oof_delta_ll_per_event_mean']:+.7f}` | `{m3['oof_delta_ll_m3_vs_m1_per_event_mean']:+.7f}` | `{m3['oof_delta_ll_m2_vs_m3_per_event_mean']:+.7f}` | `{m3['frac_reps_m2_beats_m3']:.2f}` | `{m3['frac_folds_at_grid_max']:.3f}` |")
-
-    lines.extend([
-        "", "---", "",
-        "## 4. Border-Recovery Gate Validation (`Steer 173`) & Paired 3-Stage Ascertainment (`Steer 175(ix)`)", "",
-        "| Scenario | `OR_L` / `OR_R` / `OR_C` (mean) | Mean `explained_frac` | Mean `p_LR` | Mean `p(conc|det)` | Marginal Col 5 Pass | Fail Sign | Fail Asym | Fail Recov `>=50%` | Col 4 -> Col 5 Joint |",
-        "|---|---|---|---|---|---:|---:|---:|---:|---|",
-    ])
-    for sid in ("S_null_OR1p00", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08", "C_border_armS_sym_null", "C_border_asym_1border_null"):
-        gd = wf[sid]["generator_diagnostics"]; pm10 = wf[sid]["by_mask"]["pm10"]; bg = pm10["step_diagnostics"]["col5_border_gate"]; w = pm10["waterfall"]
-        ol, orr, oc = gd["border_stratum_mean_or_L_R_C"]
-        lines.append(f"| `{sid}` | `{ol:.4f}` / `{orr:.4f}` / `{oc:.4f}` | `{bg['mean_explained_frac']:.3f}` | `{bg['mean_p_left_minus_right']:.4f}` | `{bg['mean_p_conc_given_det']:.4f}` | `{bg['pass_count_marginal']}/{n_reps}` | `{bg['fail_a_sign_count']}` | `{bg['fail_a_asym_count']}` | `{bg['fail_b_recovery_count']}` | `{w['col4_coding_comb_and_lopo']['pass_count']}/{n_reps}` -> **`{w['col5_border_recovery_gate']['pass_count']}/{n_reps}`** |")
-
-    lines.extend([
-        "", "### 4.2 Paired 3-Stage Ascertainment Shrinkage (`Stage 1 -> Stage 2 -> Stage 3a bound_B vs Stage 3b singleton_1p1t`)", "",
-        "| Scenario (`OR_pre`) | Stage | Mean Events (Ret. vs S1) | Mean `OR_hat` | Log-OR Shrinkage vs Pre-Det. | Paired Bias `[95% CI]` | Paired `3b - 3a` Slope `[95% CI]` |",
-        "|---|---|---:|---:|---:|---:|---:|",
-    ])
-    for sid in ("S_null_OR1p00", "B_target_10p3_OR1p05", "B_target_10p3_OR1p08", "C_border_armS_sym_null", "C_border_asym_1border_null"):
-        asc = wf[sid]["paired_3stage_ascertainment"]
-        p3b = f"`{asc['paired_stage3b_minus_stage3a_slope_std_mean']:+.6f}` `[{asc['paired_stage3b_minus_stage3a_slope_std_ci95'][0]:+.6f}, {asc['paired_stage3b_minus_stage3a_slope_std_ci95'][1]:+.6f}]`"
-        for si_n, (sk, slbl) in enumerate((("stage1_pre_recovery", "Stage 1 Pre-recovery"), ("stage2_post_border", "Stage 2 Post-border"), ("stage3a_bound_B", "Stage 3a `bound_B`"), ("stage3b_singleton_1p1t", "Stage 3b `singleton_1p1t`"))):
-            st = asc["stages"][sk]
-            sh = f"`-{st['log_or_shrinkage_pct_vs_pre_detection']:.1f}%`" if st["log_or_shrinkage_pct_vs_pre_detection"] is not None else "—"
-            lines.append(f"| `{sid}` (`{asc['or_pre_detection']:.2f}`) | {slbl} | `{st['mean_events']:,.1f}` (`{st['retention_vs_stage1']:.3f}`) | `{st['mean_or_hat']:.5f}` | {sh} | `{st['paired_slope_bias_std_mean']:+.6f}` `[{st['paired_slope_bias_std_ci95'][0]:+.6f}, {st['paired_slope_bias_std_ci95'][1]:+.6f}]` | {p3b if si_n == 0 else ''} |")
-
-    vp = report["verbatim_order4_pipeline_parity_check"]
-    lines.extend([
-        "", "---", "",
-        f"## 5. Verbatim `exp_a_order4_pipeline.py` Full-Path Verification (`Steer 175(v)`)", "",
-        f"Executed `pipe.fit_order4_cv_and_scores_batch` + `pipe.evaluate_border_recovery_gate` + `pipe.evaluate_order4_gates` 100% verbatim on `{vp['n_cases_verified_verbatim']}` single-cohort real-`DEV` test draws (`{vp['n_real_dev_tiles']}` real `E4_gw` tiles, `{vp['n_100kb_blocks']}` `100-kb` blocks, `{vp['elapsed_sec']:.2f} s`; explicitly scoped to these `{vp['n_cases_verified_verbatim']}` checks per `Steer 175(v)`):", "",
-        "| Verbatim Case | Concordant / L / R Events | Max Newton Grad | `OR_hat` | Verbatim `OR_L` / `OR_R` / `OR_C` | Verbatim `p_LR` / `p_cd` | Verbatim Border Gate | Col 1–5 Verbatim |",
-        "|---|---:|---:|---:|---|---|---|---:|",
-    ])
-    for cid, cd in vp["cases"].items():
-        bg = cd["border_gate_verbatim"]; c15 = cd["col1_to_col5_pass"]
-        c_str = "".join("1" if c15[k] else "0" for k in ("col1_fixed_score", "col2_pos_oof_gain", "col3_beats_rivals_76_live", "col4_coding_comb_and_lopo", "col5_border_recovery_gate"))
-        lines.append(f"| `{cid}` | `{cd['n_events_concordant']:,}` / `{cd['n_events_left_only']:,}` / `{cd['n_events_right_only']:,}` | `{cd['full_fit_max_grad']:.2e}` | `{cd['or_hat_col1']:.4f}` | `{bg['or_L']:.4f}` / `{bg['or_R']:.4f}` / `{bg['or_C']:.4f}` | `{bg['p_LR']:.2e}` / `{bg['p_conc_given_det']:.2e}` | **{'PASS' if bg['passes'] else 'FAIL'}** (`{','.join(bg['fail_reasons']) or 'clean'}`) | `{c_str}` |")
-
-    lines.extend([
-        "", "---", "",
-        "## 6. Stipulation-S1 Plot & Claims-to-Artifacts Ledger", "",
-        "- **Stipulation-S1 Plot:** [fig_tol_exp_a_power_waterfall.png](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/results/fig_tol_exp_a_power_waterfall.png) (regenerated via `--replot-only`; Panel (b) separates non-target/border false promotion from jittered true `10.3 bp` detection per `Steer 175(vii)`). **O.J.R. visual inspection requested per Standing Rule 11.**", "",
-        "| Claim / Deliverable | Regenerating Script | Machine-Readable Artifact | Stipulation-S1 Plot |",
-        "|---|---|---|---|",
-        "| Lock/split guard (`DEV` `chr1,4,7,10`, `0` AST `assert`s, `python3 -O`), frozen `.so` SHA256, 6/6 `dev_opportunity_v2/` SHA256, `center_0based` discarded unused | [exp_a_blind_power_waterfall.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_blind_power_waterfall.py) | `tol_exp_a_power_waterfall.json` (`split_lock`, `verified_dev_opportunity_v2_sha256`) | — |",
-        "| Frozen `exp_a_order4_pipeline.py` 4-mask parity (`±10/±7/±8/±15`, `76` live 1-df rivals) & verbatim full-path verification | [exp_a_blind_power_waterfall.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_blind_power_waterfall.py) | `tol_exp_a_power_waterfall.json` (`projector_parity_and_invariance`, `verbatim_order4_pipeline_parity_check`) | — |",
-        f"| Unified 5-Column Waterfall (`R = {n_reps}` full-`DEV` cohorts, fresh `18`-col `X_order4` fit/draw, shared hotspots + embedded border/`bound_B`), 3-decimal `MDE_80%`, `±10/±7/±8/±15`, sensitivities (`1p/1t`, `1/m_coord`, `10 kb`), widened-ridge `Model 3` | [exp_a_blind_power_waterfall.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_blind_power_waterfall.py) | `tol_exp_a_power_waterfall.json` (`mde80_summary`, `waterfall_by_scenario`) | [fig_tol_exp_a_power_waterfall.png](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/results/fig_tol_exp_a_power_waterfall.png) (Panels a, b) |",
-        "| Border-Recovery Gate (`arm_S` symmetric & asymmetric 1-border vs `OR = 1.05`) & Paired 3-Stage Ascertainment (`bound_B` vs `1p/1t` shrinkage) | [exp_a_blind_power_waterfall.py](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/investigations/tree_of_life/exp_a_blind_power_waterfall.py) | `tol_exp_a_power_waterfall.json` (`waterfall_by_scenario.*.paired_3stage_ascertainment`) | [fig_tol_exp_a_power_waterfall.png](file:///wsl.localhost/Ubuntu-24.04/home/oliver/code/weft-phase/results/fig_tol_exp_a_power_waterfall.png) (Panels b, c) |",
-        "",
-    ])
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text("\n".join(lines), encoding="utf-8")
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -2506,30 +2948,58 @@ def main(argv: list[str] | None = None) -> int:
     guard_info = pipe.enforce_dev_only_guards(DEV_CHROMS_ORDER, track="exp_a_maize_mu", check_corduroy_so=True)
     frozen_so_sha = str(guard_info["corduroy_so_sha256"])
 
-    parser = argparse.ArgumentParser(description="Unified Full-Size Order 3 Blind Maize Mu 5-Column Power Waterfall")
+    parser = argparse.ArgumentParser(description="Unified 20-Col Full-Size Order 3 Blind Maize Mu 5-Column Power Waterfall")
     parser.add_argument("--n-reps", type=int, default=100, help="Full real-DEV cohorts per scenario (default: 100)")
     parser.add_argument("--n-boot-spec", type=int, default=200, help="Shared block-bootstrap resamples for Col 2/3 (default: 200)")
     parser.add_argument("--n-parity-tiles", type=int, default=400, help="Real DEV tiles for verbatim pipeline parity check (default: 400)")
-    parser.add_argument("--out-json", type=Path, default=OUT_JSON, help="Output JSON artifact path")
-    parser.add_argument("--out-fig", type=Path, default=OUT_FIG, help="Output Stipulation-S1 PNG path")
-    parser.add_argument("--out-md", type=Path, default=OUT_MD, help="Output Markdown report path")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel COW-shared workers (1=single-proc OMP=4; >1=forked OMP=1)")
+    parser.add_argument("--masks", type=str, default="10,7,8,15", help="Comma-separated mask radii (default: 10,7,8,15; must include 10)")
+    parser.add_argument("--tails", type=str, default="0.0,0.5,1.0", help="Comma-separated ±11..±15 tail strengths (default: 0.0,0.5,1.0; must include 0.0)")
+    parser.add_argument("--smoke-test", action="store_true", help="Fast local smoke/1-unit benchmark writing strictly to /tmp/ (never overwrites results/)")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Directory for output JSON, PNG & MD (overrides default results/ & docs/)")
+    parser.add_argument("--out-json", type=Path, default=None, help="Explicit output JSON artifact path")
+    parser.add_argument("--out-fig", type=Path, default=None, help="Explicit output Stipulation-S1 PNG path")
+    parser.add_argument("--out-md", type=Path, default=None, help="Explicit output Markdown report path")
     parser.add_argument("--replot-only", action="store_true", help="Regenerate PNG and MD strictly from existing --out-json")
     args = parser.parse_args(argv)
 
+    if args.smoke_test and args.output_dir is None and args.out_json is None:
+        args.output_dir = Path("/tmp/p40_aws_bench")
+
+    out_json = args.out_json if args.out_json is not None else ((args.output_dir / OUT_JSON.name) if args.output_dir is not None else OUT_JSON)
+    out_fig = args.out_fig if args.out_fig is not None else ((args.output_dir / OUT_FIG.name) if args.output_dir is not None else OUT_FIG)
+    out_md = args.out_md if args.out_md is not None else ((args.output_dir / OUT_MD.name) if args.output_dir is not None else OUT_MD)
+
     if args.replot_only:
-        _check(args.out_json.is_file(), f"Missing JSON for --replot-only: {args.out_json}")
-        loaded = json.loads(args.out_json.read_text(encoding="utf-8"))
-        generate_stipulation_s1_figure(loaded, args.out_fig)
-        write_markdown_report(loaded, args.out_md)
-        print(f"[REPLOT] Regenerated {args.out_fig} and {args.out_md} strictly from {args.out_json}", flush=True)
+        _check(out_json.is_file(), f"Missing JSON for --replot-only: {out_json}")
+        loaded = json.loads(out_json.read_text(encoding="utf-8"))
+        generate_stipulation_s1_figure(loaded, out_fig)
+        write_markdown_report(loaded, out_md)
+        print(f"[REPLOT] Regenerated {out_fig} and {out_md} strictly from {out_json}", flush=True)
         return 0
 
-    _check(args.n_reps >= 5, f"--n-reps must be >= 5, got {args.n_reps}")
+    if args.smoke_test:
+        _check(out_json.resolve() != OUT_JSON.resolve(), f"--smoke-test must NOT overwrite canonical {OUT_JSON}; use --output-dir /tmp/...")
+        _check(out_md.resolve() != OUT_MD.resolve(), f"--smoke-test must NOT overwrite canonical {OUT_MD}; use --output-dir /tmp/...")
+
+    _check(1 <= int(args.workers) <= 64, f"--workers must be in [1, 64], got {args.workers}")
+    min_reps = 2 if args.smoke_test else 5
+    _check(args.n_reps >= min_reps, f"--n-reps must be >= {min_reps}, got {args.n_reps}")
     _check(args.n_boot_spec >= 50, f"--n-boot-spec must be >= 50, got {args.n_boot_spec}")
 
+    active_masks = tuple(int(x.strip()) for x in str(args.masks).split(",") if x.strip())
+    _check(PRIMARY_MASK in active_masks, f"--masks must include primary mask {PRIMARY_MASK}, got {active_masks}")
+    _check(all(m in ALL_MASKS for m in active_masks), f"--masks must be subset of {ALL_MASKS}, got {active_masks}")
+
+    active_tails = tuple(float(x.strip()) for x in str(args.tails).split(",") if x.strip())
+    _check(0.0 in active_tails, f"--tails must include 0.0, got {active_tails}")
+    _check(all(0.0 <= t <= 2.0 for t in active_tails), f"--tails must be in [0.0, 2.0], got {active_tails}")
+
+    omp_cur = int(os.environ.get("OMP_NUM_THREADS", "1"))
     print(
-        f"[START] Unified Order-3 Power Waterfall ({AUDIT_VERSION}) | single-process OMP_NUM_THREADS=4 | "
-        f"n_reps={args.n_reps}, n_boot={args.n_boot_spec} | ZERO real 10.3-bp outcomes | RSS={_rss_gb_decimal()} GB",
+        f"[START] Unified 20-Col Order-3 Power Waterfall ({AUDIT_VERSION}) | workers={args.workers}, OMP={omp_cur} | "
+        f"n_reps={args.n_reps}, n_boot={args.n_boot_spec}, masks={active_masks}, tails={active_tails}, "
+        f"smoke={args.smoke_test} | ZERO real 10.3-bp outcomes | RSS={_rss_gb_decimal()} GB",
         flush=True,
     )
 
@@ -2553,7 +3023,7 @@ def main(argv: list[str] | None = None) -> int:
         tile_seq_packed, tile_e4_mask, tile_imm31_mask, d3_cache, pwm_pm15,
         meta["tile_block_idx"], proj_info, grid, z_f0_pm10,
     )
-    print("[Step 4] 4-mask projector & FastPackedTileSource parity OK (<1e-13, mut_err=0.0)", flush=True)
+    print("[Step 4] 4-mask projector & 20-col FastPackedTileSource parity OK (<1e-13, mut_err=0.0)", flush=True)
 
     cv_info = pipe.build_buffered_block_folds(
         meta["uniq_blocks"], meta["chrom_names"], meta["block_k_bb"],
@@ -2561,85 +3031,146 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"[Step 5] Built 5-fold buffered (100 kb) CV across {meta['n_blocks']:,} blocks", flush=True)
 
-    src_18 = FastPackedTileSource(
+    src_20 = FastPackedTileSource(
         tile_seq_packed, tile_e4_mask, pwm_pm15, meta["tile_block_idx"], proj_info,
         tile_imm31_mask=tile_imm31_mask, d3mer_147_cache=d3_cache, z_f0_flat=z_f0_pm10,
     )
-    print("[Step 6] Fitting compact pooled Order-4 baseline (standard) via pipe.fit_order4_null_batch (OMP=4)...", flush=True)
-    base_std = fit_pooled_baseline_compact(src_18, meta, cv_info, grid, proj_info, jitter_pm2=False, masks_geom=ALL_MASKS, seed=202601)
-
-    # Step 7: Run all 14 scenarios in RAM-bounded batches strictly <= 2.6 GB peak RSS even at R = 100!
-    scenarios = build_scenario_specs(grid)
-    indexed = list(enumerate(scenarios))
-    multi_sens_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) > 1 and bool(sc["run_sensitivities"])]
-    multi_nosens_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) > 1 and not bool(sc["run_sensitivities"])]
-    single_std_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) == 1 and sc["kind"] != "jitter_pm2"]
-    single_jit_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) == 1 and sc["kind"] == "jitter_pm2"]
-
-    print(f"[Step 7] Running 14 unified scenarios x {args.n_reps} full-DEV cohorts in RAM-bounded associative batches...", flush=True)
-    waterfall_by_scenario: dict[str, Any] = {}
-    for sc_pair in multi_sens_scens:
-        _, sc = sc_pair
-        # Split 4 masks (ONE 398 MB U_step_blk) and 3 sensitivities into two identical-RNG passes (<= 2.5 GB peak RSS!)
-        res_m, bg_map = run_scenario_batch_shared_sweep(
-            [sc_pair], src_18, base_std, meta, cv_info, grid, proj_info,
-            n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec), run_mode="masks_only",
+    print(f"[Step 6] Fitting compact pooled 20-col Order-4 baselines for tails={active_tails} via pipe.fit_order4_null_batch...", flush=True)
+    bases: dict[str, dict[str, Any]] = {}
+    warm_th0: np.ndarray | None = None
+    for ti_t, ts_val in enumerate(active_tails):
+        tk = f"tail_{ts_val:.1f}".replace(".", "p")
+        b_t = fit_pooled_baseline_compact(
+            src_20, meta, cv_info, grid, proj_info,
+            tail_strength=ts_val, jitter_pm2=False, masks_geom=active_masks,
+            warm_start_theta=warm_th0, seed=202601 + ti_t * 17,
         )
-        res_s, _ = run_scenario_batch_shared_sweep(
-            [sc_pair], src_18, base_std, meta, cv_info, grid, proj_info,
-            n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec), run_mode="sens_only",
-            border_gate_override=bg_map,
-        )
-        res_m[sc["id"]]["sensitivities_pm10"] = res_s[sc["id"]]["sensitivities_pm10"]
-        res_m[sc["id"]]["elapsed_sec"] = round(
-            res_m[sc["id"]]["elapsed_sec"] + res_s[sc["id"]]["sens_elapsed_sec"], 2
-        )
-        waterfall_by_scenario.update(res_m)
-        del bg_map
-        gc.collect()
+        bases[tk] = b_t
+        if warm_th0 is None:
+            warm_th0 = b_t["th0_full"].copy()
 
-    if multi_nosens_scens:
-        # 3 scenarios x 398 MB U_step_blk = 1.19 GB -> shares ONE sweep cleanly under 2.5 GB peak RSS!
-        res_ns, _ = run_scenario_batch_shared_sweep(
-            multi_nosens_scens, src_18, base_std, meta, cv_info, grid, proj_info,
-            n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec), run_mode="all",
+    # Check if jitter baseline is needed (only when tail=0.0 includes jitter scenarios)
+    scens_by_tail: dict[str, list[dict[str, Any]]] = {}
+    for ts_val in active_tails:
+        tk = f"tail_{ts_val:.1f}".replace(".", "p")
+        scens_by_tail[tk] = build_scenario_specs(
+            grid, active_masks=active_masks, tail_strength=ts_val, smoke_test=bool(args.smoke_test),
         )
-        waterfall_by_scenario.update(res_ns)
-
-    if single_std_scens:
-        for b_i in range(0, len(single_std_scens), 3):
-            res_b, _ = run_scenario_batch_shared_sweep(
-                single_std_scens[b_i : b_i + 3], src_18, base_std, meta, cv_info, grid, proj_info,
-                n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec), run_mode="all",
-            )
-            waterfall_by_scenario.update(res_b)
-
-    if single_jit_scens:
-        print("[Step 7b] Fitting compact pooled Order-4 baseline (jitter_pm2, 10%-subsample warm start)...", flush=True)
-        base_jitter = fit_pooled_baseline_compact(
-            src_18, meta, cv_info, grid, proj_info, jitter_pm2=True, masks_geom=(PRIMARY_MASK,),
-            warm_start_theta=None, seed=202602,
+    need_jitter = any(sc["kind"] == "jitter_pm2" for sc in scens_by_tail.get("tail_0p0", []))
+    if need_jitter:
+        print("[Step 6b] Fitting compact pooled 20-col Order-4 baseline (jitter_pm2)...", flush=True)
+        bases["jitter_tail_0p0"] = fit_pooled_baseline_compact(
+            src_20, meta, cv_info, grid, proj_info,
+            tail_strength=0.0, jitter_pm2=True, masks_geom=(PRIMARY_MASK,),
+            warm_start_theta=warm_th0, seed=202602,
         )
-        res_j, _ = run_scenario_batch_shared_sweep(
-            single_jit_scens, src_18, base_jitter, meta, cv_info, grid, proj_info,
-            n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec), run_mode="all",
-        )
-        waterfall_by_scenario.update(res_j)
-        del base_jitter
-        gc.collect()
 
-    waterfall_ordered = {sc["id"]: waterfall_by_scenario[sc["id"]] for sc in scenarios}
+    t_sim_start = time.monotonic()
+    waterfall_by_tail: dict[str, dict[str, Any]] = {f"tail_{t:.1f}".replace(".", "p"): {} for t in active_tails}
+    n_total_units = sum(len(v) for v in scens_by_tail.values())
+    print(f"[Step 7] Running {n_total_units} unified 20-col scenario units x {args.n_reps} cohorts (workers={args.workers})...", flush=True)
 
-    print(f"[Step 8] Running verbatim exp_a_order4_pipeline.py full-path verification ({args.n_parity_tiles} real DEV tiles)...", flush=True)
+    if int(args.workers) > 1:
+        _PWR_CTX["src_20"] = src_20
+        _PWR_CTX["bases"] = bases
+        _PWR_CTX["meta"] = meta
+        _PWR_CTX["cv_info"] = cv_info
+        _PWR_CTX["grid"] = grid
+        _PWR_CTX["proj_info"] = proj_info
+        work_tasks: list[tuple[Any, ...]] = []
+        for ti_t, ts_val in enumerate(active_tails):
+            tk = f"tail_{ts_val:.1f}".replace(".", "p")
+            for s_idx, sc in enumerate(scens_by_tail[tk]):
+                b_key = "jitter_tail_0p0" if sc["kind"] == "jitter_pm2" else tk
+                work_tasks.append((tk, ts_val, ti_t * 500_000, s_idx, sc, b_key, int(args.n_reps), int(args.n_boot_spec)))
+        n_w = min(int(args.workers), len(work_tasks))
+        with mp.get_context("fork").Pool(processes=n_w) as pool:
+            for tk, sid, sc_res in pool.imap_unordered(_pwr_worker_run_unit, work_tasks):
+                waterfall_by_tail[tk][sid] = sc_res
+    else:
+        for ti_t, ts_val in enumerate(active_tails):
+            tk = f"tail_{ts_val:.1f}".replace(".", "p")
+            st_off = ti_t * 500_000
+            indexed = list(enumerate(scens_by_tail[tk]))
+            multi_sens_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) > 1 and bool(sc["run_sensitivities"])]
+            multi_nosens_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) > 1 and not bool(sc["run_sensitivities"])]
+            single_std_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) == 1 and sc["kind"] != "jitter_pm2"]
+            single_jit_scens = [(i, sc) for i, sc in indexed if len(sc["masks"]) == 1 and sc["kind"] == "jitter_pm2"]
+
+            for sc_pair in multi_sens_scens:
+                _, sc = sc_pair
+                res_m, bg_map = run_scenario_batch_shared_sweep(
+                    [sc_pair], src_20, bases[tk], meta, cv_info, grid, proj_info,
+                    n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec),
+                    tail_strength=ts_val, seed_tail_offset=st_off, run_mode="masks_only",
+                )
+                res_s, _ = run_scenario_batch_shared_sweep(
+                    [sc_pair], src_20, bases[tk], meta, cv_info, grid, proj_info,
+                    n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec),
+                    tail_strength=ts_val, seed_tail_offset=st_off, run_mode="sens_only",
+                    border_gate_override=bg_map,
+                )
+                res_m[sc["id"]]["sensitivities_pm10"] = res_s[sc["id"]]["sensitivities_pm10"]
+                res_m[sc["id"]]["elapsed_sec"] = round(res_m[sc["id"]]["elapsed_sec"] + res_s[sc["id"]]["sens_elapsed_sec"], 2)
+                waterfall_by_tail[tk].update(res_m)
+                del bg_map; gc.collect()
+
+            if multi_nosens_scens:
+                for b_i in range(0, len(multi_nosens_scens), 3):
+                    res_ns, _ = run_scenario_batch_shared_sweep(
+                        multi_nosens_scens[b_i : b_i + 3], src_20, bases[tk], meta, cv_info, grid, proj_info,
+                        n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec),
+                        tail_strength=ts_val, seed_tail_offset=st_off, run_mode="all",
+                    )
+                    waterfall_by_tail[tk].update(res_ns)
+
+            if single_std_scens:
+                for b_i in range(0, len(single_std_scens), 3):
+                    res_b, _ = run_scenario_batch_shared_sweep(
+                        single_std_scens[b_i : b_i + 3], src_20, bases[tk], meta, cv_info, grid, proj_info,
+                        n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec),
+                        tail_strength=ts_val, seed_tail_offset=st_off, run_mode="all",
+                    )
+                    waterfall_by_tail[tk].update(res_b)
+
+            if single_jit_scens:
+                res_j, _ = run_scenario_batch_shared_sweep(
+                    single_jit_scens, src_20, bases["jitter_tail_0p0"], meta, cv_info, grid, proj_info,
+                    n_reps=int(args.n_reps), n_boot_spec=int(args.n_boot_spec),
+                    tail_strength=0.0, seed_tail_offset=st_off, run_mode="all",
+                )
+                waterfall_by_tail[tk].update(res_j)
+
+    sim_wall_sec = round(time.monotonic() - t_sim_start, 2)
+    waterfall_by_tail_ordered = {
+        tk: {sc["id"]: waterfall_by_tail[tk][sc["id"]] for sc in scens_by_tail[tk]}
+        for tk in scens_by_tail
+    }
+    waterfall_ordered = waterfall_by_tail_ordered["tail_0p0"]
+
+    n_ptiles = min(100, int(args.n_parity_tiles)) if args.smoke_test else int(args.n_parity_tiles)
+    print(f"[Step 8] Running verbatim 20-col exp_a_order4_pipeline.py verification ({n_ptiles} real DEV tiles)...", flush=True)
     verbatim_parity = run_verbatim_order4_pipeline_parity_check(
         meta, tile_seq_packed, tile_e4_mask, tile_imm31_mask, d3_cache, pwm_pm15,
-        grid, proj_info, n_parity_tiles=int(args.n_parity_tiles),
+        grid, proj_info, n_parity_tiles=n_ptiles,
     )
 
-    mde80_summary = compute_mde80_summary(waterfall_ordered)
+    mde80_summary = compute_mde80_summary(
+        waterfall_ordered, wf_by_tail=waterfall_by_tail_ordered, active_masks=active_masks,
+    )
     jitter_theory = tg.phase_jitter_retention([-2.0, -1.0, 0.0, 1.0, 2.0], [0.2, 0.2, 0.2, 0.2, 0.2], freq=cproj.F0_TARGET)
     elapsed_total = round(time.monotonic() - t_start, 2)
     peak_rss = _rss_gb_decimal()
+
+    # Count total archived per-draw records & convergence failures across all tails/scenarios
+    total_draws_archived = 0
+    total_conv_failures = 0
+    for tk, wft in waterfall_by_tail_ordered.items():
+        for sid, sdata in wft.items():
+            for mk, mdata in sdata["by_mask"].items():
+                recs = mdata.get("per_draw_records", [])
+                total_draws_archived += len(recs)
+                total_conv_failures += sum(1 for r in recs if not bool(r.get("converged", False)))
 
     report: dict[str, Any] = {
         "audit_version": AUDIT_VERSION,
@@ -2647,6 +3178,7 @@ def main(argv: list[str] | None = None) -> int:
         "frozen_corduroy_so_sha256": frozen_so_sha,
         "frozen_order4_pipeline_spec": pipe.get_order4_frozen_spec(),
         "real_10_3bp_phase_outcomes_computed": False,
+        "smoke_test_mode": bool(args.smoke_test),
         "blindness_disclosure_steer175_iii": (
             "In dev_events_common_contract.npz, column 1 (center_0based) is loaded inside the 2-D events "
             "array and immediately discarded unused (del raw_ev) without ever being retained, indexed, or "
@@ -2673,6 +3205,9 @@ def main(argv: list[str] | None = None) -> int:
         "config": {
             "alpha_two_sided": pipe.ALPHA_TWO_SIDED,
             "z_crit_two_sided": round(pipe.Z_CRIT_TWO_SIDED, 6),
+            "nuisance_dim": N_NUIS,
+            "active_masks": list(active_masks),
+            "active_tail_strengths": list(active_tails),
             "n_reps": int(args.n_reps),
             "n_boot_spec": int(args.n_boot_spec),
             "n_cv_folds": pipe.N_CV_FOLDS,
@@ -2687,12 +3222,21 @@ def main(argv: list[str] | None = None) -> int:
                 "border_logit_intercept": GEN_BORDER_INTERCEPT,
                 "lambda_divisor": GEN_LAMBDA_DIV,
                 "embedded_border_and_bound_B_rules": True,
-                "per_draw_fresh_18col_X_order4_fit": True,
+                "nuisance_dim": N_NUIS,
+                "nuisance_estimator_mode_steer184": "pooled_20col_fit_order4_null_batch_plus_first_order_orthogonalized_score_correction",
+                "per_draw_nuisance_refit_diag_feeds_gates": False,
+                "border_gate_mode_steer180": "recovery_rate_corrected_4state_exact_block_ci",
                 "true_nuis_beta_hardcoded_in_estimator": False,
             },
-            "workers": 1,
-            "omp_num_threads": 4,
-            "total_threads_ceiling": 4,
+            "workers": int(args.workers),
+            "omp_num_threads": omp_cur,
+        },
+        "archive_integrity_steer187": {
+            "total_scenario_units": int(n_total_units),
+            "total_per_draw_mask_records_archived": int(total_draws_archived),
+            "total_convergence_failures": int(total_conv_failures),
+            "sim_wall_sec": sim_wall_sec,
+            "sec_per_scenario_unit_wall": round(sim_wall_sec / max(n_total_units, 1), 2),
         },
         "dev_cohort_summary": {
             "n_active_tiles": meta["n_tiles"], "n_100kb_blocks": meta["n_blocks"],
@@ -2703,26 +3247,28 @@ def main(argv: list[str] | None = None) -> int:
             "tile_bg_acgt_from_order1": tile_bg, "real_reference_stats": real_ref_stats,
         },
         "within_tile_sd_f0_by_mask": {
-            f"pm{mr}": round(float(base_std["sd_within"][mr][grid.f0_index]), 6) for mr in ALL_MASKS
+            f"pm{mr}": round(float(bases["tail_0p0"]["sd_within"][mr][grid.f0_index]), 6) for mr in active_masks
         },
         "projector_parity_and_invariance": parity_summary,
         "jitter_pm2_theoretical_retention_10p3bp": {k: round(float(v), 6) for k, v in jitter_theory.items()},
         "mde80_summary": mde80_summary,
         "waterfall_by_scenario": waterfall_ordered,
+        "waterfall_by_tail": waterfall_by_tail_ordered,
         "verbatim_order4_pipeline_parity_check": verbatim_parity,
         "runtime_sec": elapsed_total,
         "peak_rss_gb_decimal": peak_rss,
     }
 
-    args.out_json.parent.mkdir(parents=True, exist_ok=True)
-    args.out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    loaded = json.loads(args.out_json.read_text(encoding="utf-8"))
-    generate_stipulation_s1_figure(loaded, args.out_fig)
-    write_markdown_report(loaded, args.out_md)
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    loaded = json.loads(out_json.read_text(encoding="utf-8"))
+    generate_stipulation_s1_figure(loaded, out_fig)
+    write_markdown_report(loaded, out_md)
 
     print(
-        f"[DONE] Elapsed={elapsed_total}s ({elapsed_total/60.0:.2f}m) | Peak RSS={peak_rss} GB | "
-        f"JSON={args.out_json} | FIG={args.out_fig} | MD={args.out_md}",
+        f"[DONE] Elapsed={elapsed_total}s ({elapsed_total/60.0:.2f}m) | sim_wall={sim_wall_sec}s | "
+        f"archived={total_draws_archived} conv_fail={total_conv_failures} | Peak RSS={peak_rss} GB | "
+        f"JSON={out_json} | FIG={out_fig} | MD={out_md}",
         flush=True,
     )
     return 0

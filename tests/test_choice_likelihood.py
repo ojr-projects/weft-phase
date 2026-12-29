@@ -21,6 +21,7 @@ from investigations.tree_of_life.choice_lab.clustered_cv import (
     InFoldStandardizer,
     assign_buffered_block_folds,
     assign_leave_one_plant_out_folds,
+    compute_kish_effective_count,
     compute_multisite_hit_counts,
     enforce_group_count_policy,
     independent_block_bootstrap,
@@ -1201,10 +1202,10 @@ class TestThreeModelBufferedCVAndTwoWayInference(unittest.TestCase):
         )
         self.assertGreaterEqual(r_id_mc.p_value, r_id_mc.p_value_floor)
 
-        # Scale invariance across 1, 1e-6, 1e-10, 1e-12 (no p=0 collapse at tiny scale!)
+        # Scale invariance across 1, 1e-6, 1e-10, 1e-12, 1e-15, 1e-150 (kills `scale_norm_off`!)
         base_v = rng.normal(0.3, 1.0, size=10)
         r_ref = independent_cluster_sign_flip_test(base_v, cids_10, exact_max_clusters=12)
-        for scale in (1e-6, 1e-10, 1e-12):
+        for scale in (1e-6, 1e-10, 1e-12, 1e-15, 1e-150):
             r_sc = independent_cluster_sign_flip_test(base_v * scale, cids_10, exact_max_clusters=12)
             self.assertGreaterEqual(r_sc.p_value, r_sc.p_value_floor)
             self.assertAlmostEqual(r_sc.p_value, r_ref.p_value, places=15)
@@ -1308,6 +1309,46 @@ class TestThreeModelBufferedCVAndTwoWayInference(unittest.TestCase):
         )
         self.assertTrue(all(cv_fb.inner_cv_unbuffered_fallback_per_fold))
 
+        # One-sided spatial embargo checks: right-neighbor-only violation (t_c < v_c) and
+        # left-neighbor-only violation (t_c > v_c) must BOTH be caught independently!
+        mini_m = 6
+        mini_y = np.zeros(3 * mini_m, dtype=np.int64)
+        for s_i in range(3):
+            mini_y[s_i * mini_m] = 1
+        mini_ds = build_choice_dataset(mini_y, [mini_m] * 3)
+        mini_X = rng.normal(size=(3 * mini_m, 1))
+        mini_Z = rng.normal(size=(3 * mini_m, 1))
+        mini_Xp = rng.normal(size=(3 * mini_m, 2))
+        mini_contigs = ["chr1", "chr1", "chr1"]
+        mini_coords = np.array([0.0, 1_000.0, 500_000.0], dtype=np.float64)
+        mini_blocks = ["B0", "B1", "B2"]
+
+        # Right-only leak: fold 0 has val={1} (1,000), train={0} (0) -> t_c < v_c ONLY
+        right_leak_folds = [
+            CVFold(0, "f0", np.array([0], dtype=np.int64), np.array([1], dtype=np.int64), 0),
+            CVFold(1, "f1", np.array([2], dtype=np.int64), np.array([0], dtype=np.int64), 1),
+            CVFold(2, "f2", np.array([0, 1], dtype=np.int64), np.array([2], dtype=np.int64), 0),
+        ]
+        with self.assertRaises(ValueError):
+            run_three_model_cv(
+                mini_ds, mini_X, mini_Z, mini_Xp, right_leak_folds,
+                contigs=mini_contigs, coords=mini_coords, block_ids=mini_blocks,
+                buffer_bp=100_000.0, l2_nuisance_grid=(0.1,), l2_pos_grid=(5.0,),
+            )
+
+        # Left-only leak: fold 0 has val={0} (0), train={1} (1,000) -> t_c > v_c ONLY
+        left_leak_folds = [
+            CVFold(0, "f0", np.array([1], dtype=np.int64), np.array([0], dtype=np.int64), 0),
+            CVFold(1, "f1", np.array([2], dtype=np.int64), np.array([1], dtype=np.int64), 1),
+            CVFold(2, "f2", np.array([0, 1], dtype=np.int64), np.array([2], dtype=np.int64), 0),
+        ]
+        with self.assertRaises(ValueError):
+            run_three_model_cv(
+                mini_ds, mini_X, mini_Z, mini_Xp, left_leak_folds,
+                contigs=mini_contigs, coords=mini_coords, block_ids=mini_blocks,
+                buffer_bp=100_000.0, l2_nuisance_grid=(0.1,), l2_pos_grid=(5.0,),
+            )
+
     # -----------------------------------------------------------------------
     # Steer 147: Non-tautological mutation-killing tests (all 9 survivors)
     # -----------------------------------------------------------------------
@@ -1356,6 +1397,22 @@ class TestThreeModelBufferedCVAndTwoWayInference(unittest.TestCase):
         self.assertEqual(r1.selected_l2_pos_per_fold[0], r2.selected_l2_pos_per_fold[0])
         # Non-vacuity: other folds (whose training splits were scrambled) MUST change
         self.assertFalse(np.array_equal(r1.fold_beta_target_m2[1:], r2.fold_beta_target_m2[1:]))
+
+        # With positive l2_target > 0, Z_target standardization must ALSO stay strictly in-fold
+        # (kills `standardise_target_all` in mut2.py).
+        kw_pen = dict(
+            contigs=contigs,
+            coords=coords,
+            block_ids=block_ids,
+            linkage_ids=linkage_ids,
+            buffer_bp=buffer_bp,
+            l2_nuisance_grid=(0.5,),
+            l2_target=2.0,
+            l2_pos_grid=(10.0,),
+        )
+        rp1 = run_three_model_cv(ds, X_nuis, Z_tgt, X_pos, folds, **kw_pen)
+        rp2 = run_three_model_cv(ds2, X2, Z2, Xp2, folds, **kw_pen)
+        self.assertTrue(np.array_equal(rp1.fold_beta_target_m2[0], rp2.fold_beta_target_m2[0]))
 
     def test_mutation_kill_studentized_wrong_tail_and_no_simultaneity(self) -> None:
         # Kills BOTH `studentized_wrong_tail` AND `no_simultaneity` in mut.py.
@@ -1501,6 +1558,342 @@ class TestThreeModelBufferedCVAndTwoWayInference(unittest.TestCase):
         ref_lam = float(eigh(res2.residual_info, res2.raw_info, eigvals_only=True)[0])
         self.assertLess(abs(res2.least_retained_info_fraction - ref_lam), 1e-12)
         self.assertLess(res2.least_retained_info_fraction, 0.02)
+
+    # -----------------------------------------------------------------------
+    # Pass 40 Steers 182, 190, 191: Kish effective plants, uneven-plant null,
+    # LOPO empty-plant exclusion, and mut2.py mutation-killing tests
+    # -----------------------------------------------------------------------
+
+    def test_kish_effective_plants_and_imbalance_warning(self) -> None:
+        # Steer 182: verify Kish effective count (sum w_g)^2 / sum(w_g^2) & imbalance warnings
+        self.assertAlmostEqual(compute_kish_effective_count([10.0] * 24), 24.0, places=12)
+        self.assertAlmostEqual(compute_kish_effective_count([100.0, 0.0, 0.0]), 1.0, places=12)
+
+        # Balanced 24 plants -> no warning; backward-compatible 2-tuple unpacking preserved
+        p_bal = [f"P{i % 24:02d}" for i in range(240)]
+        pol_bal = enforce_group_count_policy(p_bal, mode="population")
+        n_bal, w_bal = pol_bal
+        self.assertEqual(n_bal, 24)
+        self.assertEqual(pol_bal.n_plants, 24)
+        self.assertAlmostEqual(pol_bal.n_plants_eff, 24.0, places=12)
+        self.assertIsNone(w_bal)
+        self.assertIsNone(pol_bal.plant_imbalance_warning)
+
+        # Opus lopo.py uneven case: 6 plants with 100 events + 14 plants with 1 event each
+        p_unb = np.r_[np.repeat(np.arange(6), 100), np.arange(6, 20)]
+        expected_kish = (614.0 ** 2) / (6.0 * (100.0 ** 2) + 14.0 * (1.0 ** 2))
+        pol_unb = enforce_group_count_policy(p_unb, mode="population")
+        self.assertEqual(pol_unb.n_plants, 20)
+        self.assertAlmostEqual(pol_unb.n_plants_eff, expected_kish, places=10)
+        self.assertIsNotNone(pol_unb.plant_imbalance_warning)
+        self.assertIsNotNone(pol_unb.warning)
+
+        # Ratio trigger (< 0.5 * n_plants even when n_plants_eff >= 15.0):
+        # 40 plants where 10 plants have 100 events and 30 have 1 event -> n_eff ~= 10.6;
+        # use 40 plants where 16 plants have 100 events and 24 have 1 event -> n_eff ~= 16.48 < 20.0
+        p_ratio = np.r_[np.repeat(np.arange(16), 100), np.arange(16, 40)]
+        pol_ratio = enforce_group_count_policy(p_ratio, mode="population")
+        self.assertEqual(pol_ratio.n_plants, 40)
+        self.assertGreater(pol_ratio.n_plants_eff, 15.0)
+        self.assertLess(pol_ratio.n_plants_eff, 20.0)
+        self.assertIsNotNone(pol_ratio.plant_imbalance_warning)
+
+        # Weighted by informative events k_per_set in paired_oof_two_way_inference & specificity
+        rng = np.random.default_rng(2801)
+        n_sets = p_unb.size
+        k_wt = np.where(p_unb < 6, 2.0, 1.0)
+        expected_kish_w = ((6.0 * 200.0 + 14.0) ** 2) / (6.0 * (200.0 ** 2) + 14.0)
+        vals = rng.normal(0.1, 0.3, size=n_sets)
+        blocks = np.arange(n_sets) // 2
+        oof = paired_oof_two_way_inference(
+            vals, k_wt, p_unb, blocks, mode="population", n_resamples=200, seed=19
+        )
+        self.assertEqual(oof.n_plants, 20)
+        self.assertAlmostEqual(oof.n_plants_eff, expected_kish_w, places=10)
+        self.assertAlmostEqual(oof.sandwich.n_plants_eff, expected_kish_w, places=10)
+        self.assertIsNotNone(oof.plant_imbalance_warning)
+
+        spec = simultaneous_specificity_test(
+            vals, {"r0": np.zeros(n_sets)}, k_wt, blocks, plant_ids=p_unb, mode="population", n_boot=200, seed=19
+        )
+        self.assertEqual(spec.n_plants, 20)
+        self.assertAlmostEqual(spec.n_plants_eff or 0.0, expected_kish_w, places=10)
+        self.assertIsNotNone(spec.plant_imbalance_warning)
+
+    def test_paired_oof_uneven_plant_null_direction_calibration(self) -> None:
+        # Steer 182: under severe plant-size imbalance (1/rank^2 weights, G=24, true mean 0),
+        # two-way CGM alone falsely assigns a positive direction ~21.6% of the time (nominal 2.5%).
+        # Requiring independent plant sign-flip agreement in mode="population" must keep the
+        # false-positive direction rate calibrated and flag direction_blocked_by_plant_flip!
+        rng = np.random.default_rng(2802)
+        G, S, B, R = 24, 600, 120, 200
+        w = (np.arange(G) + 1.0) ** -2.0
+        w /= np.sum(w)
+        blocks = np.arange(S) % B
+        k_ones = np.ones(S, dtype=np.float64)
+
+        fp_pos_dir = 0
+        blocked_count = 0
+        for rep in range(R):
+            p = rng.choice(G, size=S, p=w)
+            p[:G] = np.arange(G)
+            x = rng.normal(0.0, 0.5, size=G)[p] + rng.normal(0.0, 1.0, size=S)
+            res = paired_oof_two_way_inference(
+                x, k_ones, p, blocks, mode="population", alpha=0.05, n_resamples=200, seed=rep
+            )
+            self.assertLess(res.n_plants_eff, 10.0)
+            self.assertIsNotNone(res.plant_imbalance_warning)
+            if res.direction_blocked_by_plant_flip:
+                blocked_count += 1
+                self.assertIsNone(res.signed_region_2way.direction)
+            if res.signed_region_2way.direction == 1.0:
+                fp_pos_dir += 1
+                self.assertLessEqual(res.plant_sign_flip.p_value, 0.05)
+                self.assertEqual(res.plant_sign_flip.observed_sign, 1)
+
+        # Unblocked CGM produces ~43/200 (~21.6%) false positive directions; gated rate must stay calibrated!
+        self.assertGreater(blocked_count, 10)
+        self.assertLessEqual(fp_pos_dir / float(R), 0.06)
+
+        # Positive control: consistent positive effect across all 24 plants MUST still assign direction == +1.0
+        p_pos = np.arange(S) % G
+        x_pos = 0.6 + rng.normal(0.0, 0.15, size=G)[p_pos] + rng.normal(0.0, 0.2, size=S)
+        res_pos = paired_oof_two_way_inference(
+            x_pos, k_ones, p_pos, blocks, mode="population", alpha=0.05, n_resamples=400, seed=7
+        )
+        self.assertFalse(res_pos.direction_blocked_by_plant_flip)
+        self.assertEqual(res_pos.signed_region_2way.direction, 1.0)
+
+        # Negative control: consistent negative effect assigns direction == -1.0
+        res_neg = paired_oof_two_way_inference(
+            -x_pos, k_ones, p_pos, blocks, mode="population", alpha=0.05, n_resamples=400, seed=7
+        )
+        self.assertFalse(res_neg.direction_blocked_by_plant_flip)
+        self.assertEqual(res_neg.signed_region_2way.direction, -1.0)
+
+    def test_lopo_excludes_empty_plants_from_summaries(self) -> None:
+        # Steer 191: replicate Opus's lopo.py case (6 informative positive plants out of 24;
+        # 18 plants have only uninformative k == m sets). Empty plants MUST be excluded from
+        # fraction_plants_positive, min, median, and max summaries!
+        rng = np.random.default_rng(3)
+        S, m = 360, 8
+        z = rng.normal(size=S * m)
+        eta = 1.0 * z
+        y = np.zeros(S * m, dtype=np.int64)
+        p = np.arange(S) % 24
+        for s in range(S):
+            if p[s] < 6:
+                y[s * m + int(np.argmax(eta[s * m : (s + 1) * m] + rng.gumbel(size=m)))] = 1
+            else:
+                y[s * m : (s + 1) * m] = 1  # k == m: uninformative
+        ds = build_choice_dataset(y, [m] * S)
+        r = run_leave_one_plant_out_stability(
+            ds, rng.normal(size=(S * m, 1)), z[:, None], [f"P{i:02d}" for i in p]
+        )
+        self.assertEqual(r.n_plants_total, 24)
+        self.assertEqual(r.n_plants_informative, 6)
+        self.assertEqual(r.n_plants_empty, 18)
+        self.assertEqual(r.n_plants, 6)
+        self.assertAlmostEqual(r.n_plants_eff, 6.0, places=12)
+        self.assertIsNotNone(r.plant_imbalance_warning)
+        self.assertEqual(int(np.sum(r.per_plant_informative)), 6)
+
+        active_dll = r.per_plant_delta_ll_per_event[r.per_plant_events > 0]
+        self.assertAlmostEqual(r.fraction_plants_positive, 1.0, places=12)
+        self.assertGreater(r.min_plant_delta_ll_per_event, 0.0)
+        self.assertGreater(r.median_plant_delta_ll_per_event, 0.1)
+        self.assertAlmostEqual(r.min_plant_delta_ll_per_event, float(np.min(active_dll)), places=15)
+        self.assertAlmostEqual(r.median_plant_delta_ll_per_event, float(np.median(active_dll)), places=15)
+        self.assertAlmostEqual(r.max_plant_delta_ll_per_event, float(np.max(active_dll)), places=15)
+
+    def test_mutation_kill_specificity_population_each_gate_independently(self) -> None:
+        # Steer 190: kills `drop_plant_bootstrap` alone AND `drop_cgm_bounds` alone in mut2.py.
+        # 1) Single dominant plant P0 drives apparent margin (+0.30 across 400 sets) while
+        #    plants P01..P23 (2 sets each) have negative margin (-0.05).
+        #    Both block bootstrap AND two-way CGM pass, while plant bootstrap FAILS (~37% of
+        #    plant resamples omit P0)! Kills `drop_plant_bootstrap`.
+        rng = np.random.default_rng(2901)
+        p_dom = np.r_[np.zeros(400, dtype=np.int64), np.repeat(np.arange(1, 24, dtype=np.int64), 2)]
+        n1 = p_dom.size
+        b_dom = np.arange(n1) % 200
+        k1 = np.ones(n1, dtype=np.float64)
+        riv1 = np.where(p_dom == 0, 0.20, 0.50) + rng.normal(0.0, 0.005, size=n1)
+        tgt1 = np.where(p_dom == 0, 0.50, 0.45) + rng.normal(0.0, 0.005, size=n1)
+        spec_dom = simultaneous_specificity_test(
+            tgt1, {"r0": riv1}, k1, b_dom, plant_ids=p_dom, mode="population", n_boot=600, seed=42
+        )
+        self.assertGreater(spec_dom.lower_bound_percentile_block, 0.0)
+        self.assertGreater(spec_dom.lower_bound_studentized_block, 0.0)
+        self.assertGreater(spec_dom.lower_bound_cgm_margin or -1.0, 0.0)
+        self.assertGreater(spec_dom.lower_bound_cgm_target_two_sided or -1.0, 0.0)
+        self.assertLessEqual(spec_dom.lower_bound_percentile_plant or 1.0, 0.0)
+        self.assertFalse(spec_dom.passes_specificity)
+
+        # 2) Balanced 20 x 20 plant-by-block table with additive variance delta_{g,b} = mu + u_g + v_b
+        #    where 1-way block bootstrap passes AND 1-way plant bootstrap passes, but two-way CGM
+        #    captures BOTH variances simultaneously (V_2way ~= V_p + V_b ~= 2 * V_p) so CGM fails!
+        #    Kills `drop_cgm_bounds`.
+        G, B = 20, 20
+        u = np.array([1.0 if g < G // 2 else -1.0 for g in range(G)], dtype=np.float64)
+        v = np.array([1.0 if b < B // 2 else -1.0 for b in range(B)], dtype=np.float64)
+        # SE_p = SE_b = 1 / sqrt(19) ~= 0.2294; SE_2way ~= sqrt(2/19) ~= 0.3244.
+        # Choose mu = 0.52 -> mu/SE_p ~= 2.27 (passes 1-way bootstraps), mu/SE_2way ~= 1.60 < t_{19,0.95}=1.729!
+        mu = 0.52
+        p2, b2, delta2 = [], [], []
+        for g in range(G):
+            for b in range(B):
+                p2.append(f"P{g:02d}")
+                b2.append(f"B{b:02d}")
+                delta2.append(mu + u[g] + v[b])
+        delta2_arr = np.array(delta2, dtype=np.float64)
+        # Keep target gain itself strongly positive with low variance so only margin CGM fails
+        tgt2 = np.full(G * B, 5.0, dtype=np.float64)
+        riv2 = tgt2 - delta2_arr
+        spec_cgm = simultaneous_specificity_test(
+            tgt2, {"r0": riv2}, np.ones(G * B), b2, plant_ids=p2, mode="population", n_boot=1200, seed=17
+        )
+        self.assertGreater(spec_cgm.lower_bound_percentile_block, 0.0)
+        self.assertGreater(spec_cgm.lower_bound_studentized_block, 0.0)
+        self.assertGreater(spec_cgm.lower_bound_percentile_plant or -1.0, 0.0)
+        self.assertGreater(spec_cgm.lower_bound_studentized_plant or -1.0, 0.0)
+        self.assertGreater(spec_cgm.lower_bound_cgm_target_two_sided or -1.0, 0.0)
+        self.assertLessEqual(spec_cgm.lower_bound_cgm_margin or 1.0, 0.0)
+        self.assertFalse(spec_cgm.passes_specificity)
+
+    def test_mutation_kill_cgm_specificity_rivals_df_and_neg_var(self) -> None:
+        # Steer 190: kills `cgm_spec_first_rival_only`, `cgm_spec_df_max`, and `cgm_spec_neg_var_passes`.
+        # 1) Two rivals: r0 weak (+0.50 margin), r1 stronger than target (-0.20 margin).
+        #    CGM margin lower bound must take min across ALL rivals, not lb_rivals[0]!
+        rng = np.random.default_rng(2902)
+        G, B = 20, 200
+        n_sets = B
+        p_ids = [f"P{i % G:02d}" for i in range(n_sets)]
+        b_ids = [f"B{i:03d}" for i in range(n_sets)]
+        k_ones = np.ones(n_sets, dtype=np.float64)
+        tgt = np.full(n_sets, 0.50) + rng.normal(0.0, 0.02, size=n_sets)
+        rivals_2 = {
+            "r0_weak": np.full(n_sets, 0.00) + rng.normal(0.0, 0.02, size=n_sets),
+            "r1_strong": np.full(n_sets, 0.70) + rng.normal(0.0, 0.02, size=n_sets),
+        }
+        spec_2 = simultaneous_specificity_test(
+            tgt, rivals_2, k_ones, b_ids, plant_ids=p_ids, mode="population", n_boot=300, seed=5
+        )
+        self.assertLess(spec_2.lower_bound_cgm_margin or 0.0, -0.10)
+        self.assertFalse(spec_2.passes_specificity)
+
+        # 2) Asymmetric n_p=20 << n_b=200: df_eff MUST be min(20, 200)-1 = 19, NOT max-1 = 199!
+        #    Construct exact plant-level margin with CGM t-stat == 1.69, strictly between
+        #    t_{199, 0.95} ~= 1.6525 and t_{19, 0.95} ~= 1.7291!
+        u_p = np.array([1.0 if g < G // 2 else -1.0 for g in range(G)], dtype=np.float64)
+        # 10 blocks per plant; each cell has 1 set -> v_b == v_c -> v_2way == v_p == 1 / 19!
+        se_exact = float(np.sqrt(1.0 / float(G - 1)))
+        mu_boundary = 1.69 * se_exact
+        delta_df = np.array([mu_boundary + u_p[i % G] for i in range(n_sets)], dtype=np.float64)
+        tgt_df = np.full(n_sets, 5.0)
+        riv_df = tgt_df - delta_df
+        spec_df = simultaneous_specificity_test(
+            tgt_df, {"r0": riv_df}, k_ones, b_ids, plant_ids=p_ids, mode="population", n_boot=300, seed=6
+        )
+        expected_lb_19 = mu_boundary - float(t_dist.ppf(0.95, df=19)) * se_exact
+        self.assertAlmostEqual(spec_df.lower_bound_cgm_margin or 0.0, expected_lb_19, places=12)
+        self.assertLess(spec_df.lower_bound_cgm_margin or 1.0, 0.0)
+        self.assertFalse(spec_df.passes_specificity)
+
+        # 3) Negative two-way CGM variance (checkerboard G=20 x B=20 with positive observed margin):
+        #    V_plant == 0, V_block == 0, V_cell > 0 => V_2way < 0 => lb_rivals MUST be -inf, NEVER delta_obs!
+        p_cb, b_cb, delta_cb = [], [], []
+        for g in range(20):
+            for b in range(20):
+                p_cb.append(f"P{g:02d}")
+                b_cb.append(f"B{b:02d}")
+                delta_cb.append(0.15 + (1.0 if ((g + b) % 2 == 0) else -1.0))
+        tgt_cb = np.full(400, 1.0)
+        riv_cb = tgt_cb - np.array(delta_cb, dtype=np.float64)
+        spec_cb = simultaneous_specificity_test(
+            tgt_cb, {"r0": riv_cb}, np.ones(400), b_cb, plant_ids=p_cb, mode="population", n_boot=300, seed=7
+        )
+        self.assertTrue(
+            spec_cb.lower_bound_cgm_margin is not None
+            and math.isinf(spec_cb.lower_bound_cgm_margin)
+            and spec_cb.lower_bound_cgm_margin < 0.0
+        )
+        self.assertFalse(spec_cb.passes_specificity)
+
+    def test_mutation_kill_percentile_bound_reselects_rival_in_panel_mode(self) -> None:
+        # Steer 190: kills `block_ids_boot_no_reselect_plant` (frozen rival in percentile bound)
+        # explicitly in mode="panel_restricted"!
+        rng = np.random.default_rng(2903)
+        n_blocks = 60
+        block_ids = [f"B{i:03d}" for i in range(n_blocks)]
+        k_ones = np.ones(n_blocks, dtype=np.float64)
+        tgt = np.full(n_blocks, 0.10, dtype=np.float64)
+        # 10 independent rivals each centered at exactly 0.056 (observed margin +0.044 vs every rival)
+        rivals = {}
+        r_cols = []
+        for j in range(10):
+            noise = rng.normal(0.0, 0.15, size=n_blocks)
+            noise = noise - np.mean(noise)
+            col = 0.056 + noise
+            rivals[f"r{j:02d}"] = col
+            r_cols.append(col)
+        r_mat = np.column_stack(r_cols)
+
+        alpha = 0.05
+        n_boot = 2000
+        seed = 2904
+        spec = simultaneous_specificity_test(
+            tgt, rivals, k_ones, block_ids, mode="panel_restricted", alpha=alpha, n_boot=n_boot, seed=seed
+        )
+
+        # Recompute exact shared bootstrap draws to contrast fixed-rival vs true in-resample max
+        rng_ref = np.random.default_rng(seed)
+        w_boot = rng_ref.multinomial(n_blocks, np.full(n_blocks, 1.0 / n_blocks), size=n_boot).astype(np.float64)
+        den_boot = w_boot @ k_ones
+        tgt_boot = (w_boot @ tgt) / den_boot
+        riv_boot = (w_boot @ r_mat) / den_boot[:, None]
+        best_idx = int(np.argmax(np.mean(r_mat, axis=0)))
+
+        fixed_rival_lo_pct = float(np.quantile(tgt_boot - riv_boot[:, best_idx], alpha))
+        true_simult_lo_pct = float(np.quantile(tgt_boot - np.max(riv_boot, axis=1), alpha))
+
+        # Fixed-rival bound would WRONGLY pass (> 0), whereas true in-resample rival re-selection fails (< 0)!
+        self.assertGreater(fixed_rival_lo_pct, 0.002)
+        self.assertLess(true_simult_lo_pct, -0.002)
+        self.assertAlmostEqual(spec.lower_bound_percentile_block, true_simult_lo_pct, places=12)
+        self.assertAlmostEqual(spec.lower_bound_percentile, true_simult_lo_pct, places=12)
+        self.assertFalse(spec.passes_specificity)
+        self.assertEqual(spec.verdict, "panel_period_unresolved")
+
+    def test_mutation_kill_oof_cgm_residual_centering(self) -> None:
+        # Steer 190: kills `oof_cgm_center_mean` in mut2.py.
+        # Large constant gain (2.0) + tiny noise (0.02): centered linearization residuals
+        # (d - theta_hat * k) / tot_k yield tiny SE (< 0.02), whereas uncentered d / tot_k
+        # inflates CGM SE by >25x (> 0.50)!
+        rng = np.random.default_rng(2905)
+        G, B = 24, 24
+        p_ids, b_ids = [], []
+        for g in range(G):
+            for b in range(B):
+                p_ids.append(f"P{g:02d}")
+                b_ids.append(f"B{b:02d}")
+        n_sets = G * B
+        d_vals = 2.0 + rng.normal(0.0, 0.02, size=n_sets)
+        k_ones = np.ones(n_sets, dtype=np.float64)
+
+        inf = paired_oof_two_way_inference(
+            d_vals, k_ones, p_ids, b_ids, mode="population", n_resamples=300, seed=13
+        )
+        # Exact reference centered CGM variance
+        tot_k = float(np.sum(k_ones))
+        theta_hat = float(np.sum(d_vals) / tot_k)
+        infl_ref = (d_vals - theta_hat * k_ones) / tot_k
+        sw_ref = two_way_sandwich_covariance(infl_ref, p_ids, b_ids, center=False)
+        se_ref = float(np.sqrt(float(sw_ref.V_2way_raw[0, 0])))
+
+        self.assertIsNotNone(inf.se_2way_raw)
+        self.assertAlmostEqual(inf.se_2way_raw or 0.0, se_ref, places=12)
+        self.assertLess(inf.se_2way_raw or 1.0, 0.02)
+        self.assertEqual(inf.signed_region_2way.direction, 1.0)
 
     def _make_synthetic_dataset_simple(self, seed: int, n_sets: int):
         rng = np.random.default_rng(seed)
