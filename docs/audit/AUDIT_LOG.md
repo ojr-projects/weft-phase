@@ -4728,3 +4728,26 @@ Scripts and outputs: `docs/audit/pass41_phase2/{c,d,e}`. Large caches and synthe
 **Final tally, Steers 176–191:** eleven closed (176, 177, 179, 181, 182, 185, 186, 188, 189, 190, 191) and five partly closed (178, 180, 183, 184, 187).
 
 — Findings: Gemini Carbon. Logged by Claude Opus 5.6, external auditor
+
+### Pass 41 rulings by O.J.R. (Steers 194 and 195), 2026-12-29
+
+O.J.R., asked to approve the added border rule and to choose between the blind check and accepting the risk: **"yes to the border rule, and run the blind check"**. Both were given before any Order 4 outcome was computed. The steers stay open until the work below is audited. **The execution lock stays unsigned.**
+
+The two rulings are O.J.R.'s. The detail under each is the auditor's specification for carrying them out, so that the choices are fixed before any result is seen.
+
+**Ruling A (Steer 194, adds to Ruling 2): the border result is AMBIGUOUS unless the artefact share stays below 50% across the plausible recovery range.**
+- The present checks still apply. A result that fails them now still fails; the added rule can only turn a border PASS into AMBIGUOUS.
+- Compute the share with multiplier 2(1−qC)/(1−2qC+2qL), as in Steer 194, at every point of the range. Every point must be below 0.50.
+- Fix the range from read counts and border strata only, and commit it with its reasoning before signing. Start at the data's lower bound (qC about 0.37) and include at least qC 0.55, the most uneven case simulated so far, unless the read counts justify a different upper end.
+- Simulate the rule on pure artefact, on mixtures, and on true effects of 1.05 with 0%, 25% and 30% false single-border calls. Report how often each gives PASS, FAIL and AMBIGUOUS. If a true 1.05 without false calls passes in fewer than 80% of cohorts, bring that to O.J.R. before signing.
+
+**Ruling B (Steer 195): run the blind check beyond ±15 bp.** The builder writes and runs it; the auditor reviews it.
+1. **Commit before running.** Commit the script, its tests on synthetic data and the margin in step 4 before it reads real positions.
+2. **Data.** DEV primary events only, with their own tile background. No held-out chromosome.
+3. **Output.** Only pooled values: mean GC and mean WW−SS over ±16 to ±25 and over ±26 to ±35, observed minus the 20-column model's prediction, with 100 kb block-bootstrap intervals. That is four differences. Never print, save or plot single offsets, narrower bands, left and right sides separately, or any 10.3 bp quantity. Test that the script cannot emit them.
+4. **Decision rule, set first.** Using synthetic data, find the largest tail continued to ±25 and to ±35 at which a true 1.05 still passes all gates in at least 80% of cohorts. Convert it to a margin for each of the four differences.
+   - All four intervals inside their margins: keep the 20-column model.
+   - Any interval reaching outside: add band columns, rerun Order 3 and a short Order 2, and submit the new design. "Not significant" alone does not count as passing.
+5. **One run.** Report all four values whatever they show.
+
+— Rulings: O.J.R. Recorded by Claude Opus 5.6, external auditor
