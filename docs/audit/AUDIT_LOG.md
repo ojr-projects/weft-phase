@@ -4751,3 +4751,64 @@ The two rulings are O.J.R.'s. The detail under each is the auditor's specificati
 5. **One run.** Report all four values whatever they show.
 
 — Rulings: O.J.R. Recorded by Claude Opus 5.6, external auditor
+
+## Pass 42: clearance check for Order 4 (commits `d39ff29`, `2c2bc99`; handoff 41), 2026-12-29
+
+**Auditor:** Claude Opus 5.6, read-only. Two agents checked the rulings (part b) and the runner and pipeline (part d). The coordinating session checked hashes, seals, the maize plots, the runbook and the decision brief.
+
+**Verdict: `exp_a_order4_runner.py` (`ddaee1ee…`) and `exp_a_order4_pipeline.py` (`88515233…`) are CLEARED. O.J.R. may sign `splits/EXP_A_ORDER4_EXECUTION_LOCK.json` for the single real DEV run.** No blocking finding remains for Order 4. O.J.R. should read "Before signing" first. Clearance applies to these two hashes and the present locked inputs only.
+
+**Scope.** O.J.R. questioned how much checking was justified before the run. The pass was narrowed to what cannot be put right afterwards: whether the changed code gives the same answers, whether the run works and saves its evidence, and whether the decision rules are sound. The rest is deferred and listed below.
+
+### Before signing
+
+**A real effect of the target size may well come back AMBIGUOUS.** Ruling A asked for this to be brought to O.J.R. if a true 1.05 with no false single-border calls passed in fewer than 80% of cohorts.
+- At real size and the real ratio of 2.94 single-border to concordant events, with no false calls, it passed all five gates and Ruling A in **48/60 cohorts (80%, 95% CI 68–88%)**. 11 were AMBIGUOUS and 1 FAILED. That is on the trigger, not clearly above it.
+- The quoted 94–98% covers the border gate alone in a simplified simulation.
+- In that simplified simulation, false single-border calls lower it quickly: 56/60 pass at 5% false calls, 33/60 at 10%, 13/60 at 15%. At 25%, archived full-gate cohorts fall from 87/100 to 0/100. The real rate is unknown.
+- AMBIGUOUS therefore means "cannot be told apart from a recovery artefact". It is not evidence against an effect. Signing with this known accepts the risk. Changing the rule is only legitimate before the run.
+
+### Evidence
+
+- **Hashes and seals.** Every hash checked matches the handoff. `rust/`, `weft_phase/`, `splits/`, the stage-0 lock, `tol_guard.py`, the other `choice_lab` files and the two frozen result files are unchanged. No lock, receipt or Order 4 result exists in the tree or git history.
+- **Same answers.** Old (`aa91bbe`) and new code, each with its own `clustered_cv.py`, ran through the full runner on six synthetic data sets, one seed each. All gate numbers are identical, about 2,000 shared values per run. The verdict differences are Ruling A and Steer 197, which now judges "meets 1.05" on the corrected OR.
+- **The run works.** Create-lock, commit, validate-only, run and plot succeeded in a scratch clone with synthetic data. A second run was refused, as was a run from a fresh clone holding the receipt. The documented local Python has the pinned NumPy and SciPy.
+- **Evidence is saved.** Independent code recomputed all five gates from the `.npz` files: 0 mismatches in 558 checks.
+- **Real inputs** load and validate with exact counts. No fit was run and no lock was made.
+- **Ruling A** is coded correctly. In 20,000 random fits it only ever changed PASS to AMBIGUOUS, and flipping the sign of the effect changed nothing.
+- **Ruling B: KEEP_20COL is safe for the shapes tested.** The values at ±26 to ±35 bp differ clearly from zero, at about half their margin, and no builder sweep had that pattern. Synthetic tails matching all four values, and two far corners, gave 59–60 passes of 60 at a true 1.05 and 0/60 under the null. A third corner, with all four upper limits together, gave 4/60 under the null. It needs GC and WW−SS to rise together, though they are about −0.98 correlated.
+
+### Status of Steers 192–210
+
+| Steers | Status |
+|---|---|
+| 192, 194, 195, 197, 198, 199 | **CLOSED** |
+| 193 | **CLOSED** by reading; nothing was run on AWS |
+| 201, 203, 204, 205 | **CLOSED** by reading and plot inspection; the 52% and 17% figures were not recounted |
+| 196 | **PARTLY**, see Steer 211 |
+| 200 | **PARTLY**, see Steer 214 |
+| 202 | **NOT VERIFIED**: the deliberate-break tests were not rerun |
+| 210 | **Order 4 effect: none found**, from the old-versus-new comparison. The rest is deferred |
+| 206–209 (Hermes) | **DEFERRED, still open.** Not audited; they do not affect Order 4 |
+
+### New steers, all [WORDING]
+
+None needs a code change before the run. Changing either cleared file would cancel this clearance.
+
+- **211:** State the 80% figure and its conditions in the border document and decision brief. `docs/tol_exp_a_power_waterfall.md` and panel (b) of the power plot still show 0.87 at 25% false calls (and 0.53 at 30% in the document). Those are rates before Ruling A; at 25% the rate is now 0.
+- **212:** Do not read the gate 1 p-value alone. An outer tail of the observed size made gate 1 significant in 50–57 of 60 null cohorts and moved the OR by about +0.01; the later gates stopped it. **Set now, before any outcome:** after a PASS, repeat the primary fit with outer-band GC and WW−SS columns for ±16 to ±25 and ±26 to ±35. Label it a sensitivity check that does not change the verdict, and report it whatever it shows.
+- **213:** "Tests prove single offsets cannot be emitted" is too strong. Versions altered to print or save extra values failed only the file-hash test. The script that ran has no such output. Also disclose that `exp_a_order4_pipeline.py` had uncommitted changes during the blind check; the functions it uses are the same in both commits.
+- **214:** A numerical failure in the thinned set is listed as not altering the verdict, but it turns PASS into AMBIGUOUS. The verdict is right; the note is wrong.
+- **215:** Runbook and evidence notes. The run log is git-ignored but listed in the hash manifest, so a fresh clone reports one missing file. `--validate-only` needs the signed lock. A closed terminal or a hard kill leaves only a "started" receipt, so use `tmux` locally too. Cross-validation scores are saved only after that mask's border check. The detection fit is saved as a summary only.
+
+### Deferred until after the run
+
+Steers 206–209 and the rest of 210; the Hermes plot; the deliberate-break tests; replaying the blind-check margins; interval coverage of the blind-check script; outer tails that slope within a band; full-size timing and power with false calls; wording review.
+
+**Tests.** Pipeline 26, plotter 5 and outer-band 11 pass with and without `-O`. The runner suite passed 10/10 without `-O`; the `-O` run was stopped after 8 passes. The `choice_lab` suites were not run.
+
+**Read:** handoff 41, both ruling documents, the runbook, the blind-check script and results, the border simulation, relevant parts of the runner, pipeline and decision brief, and both maize plots. **Not read:** the Hermes files and plot, `LAB_NOTEBOOK.md`, and the runner and pipeline in full.
+
+Scripts and outputs: `docs/audit/pass42_phase2/{b,d}`.
+
+— Claude Opus 5.6, external auditor

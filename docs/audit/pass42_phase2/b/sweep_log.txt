@@ -1,0 +1,25 @@
+  [FASTA->Cache] chr1: len=310,925,244, active_tiles=17,679, E4_gw_cands=7,786,716 | RSS=1.4469 GB
+  [FASTA->Cache] chr4: len=254,269,898, active_tiles=11,226, E4_gw_cands=4,890,098 | RSS=1.4469 GB
+  [FASTA->Cache] chr7: len=181,422,836, active_tiles=8,405, E4_gw_cands=3,703,876 | RSS=1.4469 GB
+  [FASTA->Cache] chr10: len=149,450,367, active_tiles=7,001, E4_gw_cands=3,048,621 | RSS=1.4469 GB
+ctx
+  [Baseline (std_tail1.0)] sim=29.6s fit=190.3s (it=3, grad=6.30e-11) geom=363.0s tot=582.86s | RSS=1.2028 GB
+  [Baseline (std_tail1.0)] sim=29.2s fit=189.7s (it=3, grad=2.15e-10) geom=371.7s tot=590.6s | RSS=1.1766 GB
+  [Baseline (std_tail1.0)] sim=28.7s fit=196.3s (it=3, grad=3.99e-11) geom=370.3s tot=595.24s | RSS=1.1891 GB
+  [Baseline (std_tail1.0)] sim=30.4s fit=199.9s (it=3, grad=2.30e-10) geom=381.9s tot=612.15s | RSS=1.1918 GB
+  [B_target_10p3_OR1p05        ][t=1.0] sim=291.5s ev=20.5s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=1.00 | OR=1.0849 bdr={'PASS_BORDER': 60} | RSS=2.2604 GB
+RES farC_flat B_target_10p3_OR1p05 {'cols': [60, 60, 60, 60, 60], 'ruleA': 60, 'bdr': {'PASS_BORDER': 60}, 'or_': 1.0849, 'rival': 9.908} 852
+  [B_target_10p3_OR1p05        ][t=1.0] sim=294.2s ev=22.4s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=1.00 | OR=1.0547 bdr={'PASS_BORDER': 60} | RSS=2.2587 GB
+RES obs_flat B_target_10p3_OR1p05 {'cols': [60, 60, 60, 60, 60], 'ruleA': 60, 'bdr': {'PASS_BORDER': 60}, 'or_': 1.0547, 'rival': 10.67} 862
+  [B_target_10p3_OR1p05        ][t=1.0] sim=293.6s ev=21.4s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.98 | OR=1.0552 bdr={'PASS_BORDER': 59, 'FAIL_BORDER_ARTEFACT': 1} | RSS=2.2559 GB
+RES farA_flat B_target_10p3_OR1p05 {'cols': [60, 60, 60, 60, 59], 'ruleA': 59, 'bdr': {'PASS_BORDER': 59, 'FAIL_BORDER_ARTEFACT': 1}, 'or_': 1.0552, 'rival': 10.67} 865
+  [B_target_10p3_OR1p05        ][t=1.0] sim=284.2s ev=19.9s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.98 | OR=1.0556 bdr={'PASS_BORDER': 59, 'FAIL_BORDER_ARTEFACT': 1} | RSS=2.2572 GB
+RES farB_flat B_target_10p3_OR1p05 {'cols': [60, 60, 60, 60, 59], 'ruleA': 59, 'bdr': {'PASS_BORDER': 59, 'FAIL_BORDER_ARTEFACT': 1}, 'or_': 1.0556, 'rival': 10.67} 871
+  [S_null_OR1p00               ][t=1.0] sim=153.0s ev= 9.7s | pm10 C1=1.00 C2=1.00 C3=0.07 C4=0.07 C5=0.07 | OR=1.0396 bdr={'PASS_BORDER': 59, 'FAIL_BORDER_ARTEFACT': 1} | RSS=2.3421 GB
+RES farC_flat S_null_OR1p00 {'cols': [60, 60, 4, 4, 4], 'ruleA': 4, 'bdr': {'PASS_BORDER': 59, 'FAIL_BORDER_ARTEFACT': 1}, 'or_': 1.0396, 'rival': 9.908} 1006
+  [S_null_OR1p00               ][t=1.0] sim=146.4s ev=10.1s | pm10 C1=0.92 C2=0.07 C3=0.00 C4=0.00 C5=0.00 | OR=1.0094 bdr={'FAIL_BORDER_ARTEFACT': 5, 'PASS_BORDER': 51, 'AMBIGUOUS_BORDER_NOISE': 4} | RSS=2.2593 GB
+RES obs_flat S_null_OR1p00 {'cols': [55, 4, 0, 0, 0], 'ruleA': 0, 'bdr': {'FAIL_BORDER_ARTEFACT': 5, 'PASS_BORDER': 51, 'AMBIGUOUS_BORDER_NOISE': 4}, 'or_': 1.0094, 'rival': 10.67} 1011
+  [S_null_OR1p00               ][t=1.0] sim=145.5s ev= 9.9s | pm10 C1=0.83 C2=0.15 C3=0.00 C4=0.00 C5=0.00 | OR=1.0097 bdr={'PASS_BORDER': 54, 'AMBIGUOUS_BORDER_NOISE': 4, 'FAIL_BORDER_ARTEFACT': 2} | RSS=2.2914 GB
+RES farA_flat S_null_OR1p00 {'cols': [50, 9, 0, 0, 0], 'ruleA': 0, 'bdr': {'PASS_BORDER': 54, 'AMBIGUOUS_BORDER_NOISE': 4, 'FAIL_BORDER_ARTEFACT': 2}, 'or_': 1.0097, 'rival': 30.0} 1013
+  [S_null_OR1p00               ][t=1.0] sim=140.2s ev= 9.6s | pm10 C1=0.95 C2=0.25 C3=0.00 C4=0.00 C5=0.00 | OR=1.0110 bdr={'PASS_BORDER': 49, 'FAIL_BORDER_ARTEFACT': 4, 'AMBIGUOUS_BORDER_NOISE': 7} | RSS=2.2628 GB
+RES farB_flat S_null_OR1p00 {'cols': [57, 15, 0, 0, 0], 'ruleA': 0, 'bdr': {'PASS_BORDER': 49, 'FAIL_BORDER_ARTEFACT': 4, 'AMBIGUOUS_BORDER_NOISE': 7}, 'or_': 1.011, 'rival': 12.761} 1013

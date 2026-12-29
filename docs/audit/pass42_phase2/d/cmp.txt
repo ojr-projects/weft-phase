@@ -1,0 +1,231 @@
+== mix OLD FAIL FAIL_BORDER_ARTEFACT NEW FAIL FAIL_BORDER_ARTEFACT leaves 1963 diffs 5 missing []
+   text: /border_breakdowns_pm10/steer183_interpretation_caveat
+    /verdict/reason_codes[0] PRIMARY_COL5_BORDER_ARTEFACT -> PRIMARY_COL5_BORDER_ARTEFACT_OR_NOISY_SINGLE_BORDER
+    /verdict/meets_or_min_1p05 True -> False
+   text: /verdict/thinned_10kb_summary/reading_rule
+   text: /verdict/summary_text
+    conflicts: [('pm15', 'border_non_pass'), ('singleton_1p1t', 'border_non_pass'), ('bound_B_strict', 'border_non_pass'), ('bound_C_ts', 'border_non_pass'), ('bound_C_all', 'border_non_pass'), ('clean_bound_B_ts', 'border_non_pass')]
+     FAIL (FAIL_BORDER_ARTEFACT): Primary ±10 evaluation failed (PRIMARY_COL5_BORDER_ARTEFACT_OR_NOISY_SINGLE_BORDER); primary ±10 observed post-detection OR = 1.1025 (95% CI [1.0894, 1.1159], Col-1 p = 5.79e-57); recovery-corrected OR = 1.0243 (95% CI [1.0140, 1.0348]); border status: FAIL_BORDER_ARTEFACT (artefact or noisy single-border calls (cannot be told apart from a border artefact or noisy single-border calls)). 10-kb thinned Col-1 check: OR = 1.0586 (p = 0.248, consistent=True; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): pm15 border check status=FAIL_BORDER_ARTEFACT; singleton_1p1t border check status=FAIL_BORDER_ARTEFACT; bound_B_strict border check status=FAIL_BORDER_ARTEFACT; bound_C_ts border check status=FAIL_BORDER_ARTEFACT; bound_C_all border check status=FAIL_BORDER_ARTEFACT; clean_bound_B_ts border check status=FAIL_BORDER_ARTEFACT.
+== mixA OLD PASS PASS_MEETS_OR_MIN NEW AMBIGUOUS AMBIGUOUS_BORDER_UNEVEN_RECOVERY leaves 1952 diffs 94 missing ['/primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER']
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /primary_results_by_mask/pm10/per_draw_passes/col5[0] True -> False
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /primary_results_by_mask/pm15/per_draw_passes/col5[0] True -> False
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /border_breakdowns_pm10/by_tissue/Endosperm/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_tissue/Endosperm/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_tissue/Endosperm/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /border_breakdowns_pm10/by_tissue/Primary_Leaf/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_tissue/Primary_Leaf/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_tissue/Primary_Leaf/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /border_breakdowns_pm10/by_tissue/Pollen/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_tissue/Pollen/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_tissue/Pollen/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+   text: /border_breakdowns_pm10/steer183_interpretation_caveat
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/singleton_1p1t/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/bound_B_strict/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/bound_C_ts/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/bound_C_all/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/clean_bound_B_ts/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /verdict/verdict PASS -> AMBIGUOUS
+    /verdict/sub_label PASS_MEETS_OR_MIN -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /verdict/reason_codes ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE' -> ['PRIMARY_COL5_BORDER_UNEVEN_RECOVERY_AMBIGUOUS']
+    /verdict/primary_gates_passed/col5 True -> False
+    /verdict/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+   text: /verdict/thinned_10kb_summary/reading_rule
+    /verdict/mask_consistency/pm15/col5 True -> False
+    /verdict/mask_consistency/pm15/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /verdict/secondary_endpoint_summary/singleton_1p1t/col5 True -> False
+    /verdict/secondary_endpoint_summary/bound_B_strict/col5 True -> False
+    /verdict/secondary_endpoint_summary/bound_C_ts/col5 True -> False
+    /verdict/secondary_endpoint_summary/bound_C_all/col5 True -> False
+    /verdict/secondary_endpoint_summary/clean_bound_B_ts/col5 True -> False
+   text: /verdict/summary_text
+    conflicts: [('pm15', 'border_non_pass'), ('singleton_1p1t', 'border_non_pass'), ('bound_B_strict', 'border_non_pass'), ('bound_C_ts', 'border_non_pass'), ('bound_C_all', 'border_non_pass'), ('clean_bound_B_ts', 'border_non_pass')]
+     AMBIGUOUS (AMBIGUOUS_BORDER_UNEVEN_RECOVERY): Primary ±10 Col 1–4 passed (in-phase positive rotational preference (OR > 1); primary ±10 observed post-detection OR = 1.0951 (95% CI [1.0817, 1.1086], Col-1 p = 2.59e-47); recovery-corrected OR = 1.0750 (95% CI [1.0654, 1.0846])), but decision is held as AMBIGUOUS due to PRIMARY_COL5_BORDER_UNEVEN_RECOVERY_AMBIGUOUS (border status: AMBIGUOUS_BORDER_UNEVEN_RECOVERY — passes equal-recovery checks, but artefact share reaches >= 50% at one or more points of the committed uneven-recovery range (Pass 41 Ruling A / Steer 194)). 10-kb thinned Col-1 check: OR = 1.1616 (p = 0.00937, consistent=True; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): pm15 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; singleton_1p1t border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; bound_B_strict border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; bound_C_ts border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; bound_C_all border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; clean_bound_B_ts border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY.
+== neg OLD PASS PASS_ANTI_PHASE_MEETS_OR_MIN NEW PASS PASS_ANTI_PHASE_MEETS_OR_MIN leaves 1954 diffs 28 missing ['/secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER']
+    /border_breakdowns_pm10/by_tissue/Root/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_tissue/Root/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_tissue/Root/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+   text: /border_breakdowns_pm10/steer183_interpretation_caveat
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/singleton_1p1t/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/singleton_1p1t/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/clean_bound_B_ts/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/clean_bound_B_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+   text: /verdict/thinned_10kb_summary/reading_rule
+    /verdict/secondary_endpoint_summary/singleton_1p1t/col5 True -> False
+    /verdict/secondary_endpoint_summary/clean_bound_B_ts/col5 True -> False
+   text: /verdict/summary_text
+    conflicts: [('singleton_1p1t', 'border_non_pass'), ('clean_bound_B_ts', 'border_non_pass')]
+     PASS (PASS_ANTI_PHASE_MEETS_OR_MIN): All 5 primary ±10 gates passed with anti-phase negative rotational preference (OR < 1); primary ±10 observed post-detection OR = 0.9256 (95% CI [0.9125, 0.9388], Col-1 p = 1.34e-26); recovery-corrected OR = 0.9285 (95% CI [0.9189, 0.9383]), which meets the pre-detection target effect size OR_min = 1.05 (OR_min = 1.05 is a pre-detection target; observed primary OR is post-detection (~1.046 expected at true pre-detection OR = 1.05), while recovery-corrected OR estimates the pre-detection effect under equal recovery.). Border status: PASS_BORDER (consistent single-border and concordant effects with artefact share < 50% across equal and committed uneven-recovery range; Border pass cannot rule out recovery bias shared identically by both borders). 10-kb thinned Col-1 check: OR = 0.8801 (p = 0.0331, consistent=True; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): singleton_1p1t border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; clean_bound_B_ts border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY.
+== null OLD FAIL FAIL_NO_OOF_GAIN NEW FAIL FAIL_NO_OOF_GAIN leaves 1974 diffs 3 missing []
+   text: /border_breakdowns_pm10/steer183_interpretation_caveat
+   text: /verdict/thinned_10kb_summary/reading_rule
+   text: /verdict/summary_text
+    conflicts: [('pm15', 'border_non_pass'), ('singleton_1p1t', 'border_non_pass'), ('bound_B_strict', 'border_non_pass'), ('bound_C_ts', 'border_non_pass'), ('bound_C_all', 'border_non_pass'), ('clean_bound_B_ts', 'border_non_pass')]
+     FAIL (FAIL_NO_OOF_GAIN): Primary ±10 evaluation failed (PRIMARY_COL2_OOF_GAIN_NOT_POSITIVE); primary ±10 observed post-detection OR = 1.0166 (95% CI [1.0040, 1.0294], Col-1 p = 0.00993); recovery-corrected OR = 0.9918 (95% CI [0.9822, 1.0015]); border status: FAIL_BORDER_ARTEFACT (artefact or noisy single-border calls (cannot be told apart from a border artefact or noisy single-border calls)). 10-kb thinned Col-1 check: OR = 0.9978 (p = 0.969, consistent=False; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): pm15 border check status=FAIL_BORDER_ARTEFACT; singleton_1p1t border check status=FAIL_BORDER_ARTEFACT; bound_B_strict border check status=FAIL_BORDER_ARTEFACT; bound_C_ts border check status=FAIL_BORDER_ARTEFACT; bound_C_all border check status=FAIL_BORDER_ARTEFACT; clean_bound_B_ts border check status=FAIL_BORDER_ARTEFACT.
+== pos OLD PASS PASS_MEETS_OR_MIN NEW AMBIGUOUS AMBIGUOUS_BORDER_UNEVEN_RECOVERY leaves 2301 diffs 77 missing ['/primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER', '/secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/status_counts/PASS_BORDER']
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /primary_results_by_mask/pm10/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /primary_results_by_mask/pm10/per_draw_passes/col5[0] True -> False
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /primary_results_by_mask/pm10/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /primary_results_by_mask/pm15/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /primary_results_by_mask/pm15/per_draw_passes/col5[0] True -> False
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /primary_results_by_mask/pm15/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /border_breakdowns_pm10/by_read_depth/reads_2_3/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_read_depth/reads_2_3/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_read_depth/reads_2_3/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /border_breakdowns_pm10/by_tissue/Primary_Leaf/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_tissue/Primary_Leaf/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_tissue/Primary_Leaf/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /border_breakdowns_pm10/by_tissue/Root/border_gate/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /border_breakdowns_pm10/by_tissue/Root/border_gate/passes_border_gate True -> False
+    /border_breakdowns_pm10/by_tissue/Root/border_gate/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+   text: /border_breakdowns_pm10/steer183_interpretation_caveat
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/singleton_1p1t/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/bound_B_strict/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/bound_B_strict/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/bound_B_strict/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/bound_C_ts/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/bound_C_ts/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/bound_C_ts/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/pass_count 1 -> 0
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/rate 1.0 -> 0.0
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[0] 0.20655 -> 0.0
+    /secondary_endpoints/bound_C_all/gate_results/waterfall/col5_border_recovery_gate/wilson_ci95_approx[1] 1.0 -> 0.79345
+    /secondary_endpoints/bound_C_all/gate_results/per_draw_passes/col5[0] True -> False
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/pass_count_marginal 1 -> 0
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/passes_border_gate True -> False
+    /secondary_endpoints/bound_C_all/gate_results/step_diagnostics/col5_border_gate/per_draw[0]/fail_reasons [] -> ['ruling_a_uneven_recovery_artefact_share_ge_50pct']
+    /verdict/verdict PASS -> AMBIGUOUS
+    /verdict/sub_label PASS_MEETS_OR_MIN -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /verdict/reason_codes ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE' -> ['PRIMARY_COL5_BORDER_UNEVEN_RECOVERY_AMBIGUOUS']
+    /verdict/primary_gates_passed/col5 True -> False
+    /verdict/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+   text: /verdict/thinned_10kb_summary/reading_rule
+    /verdict/mask_consistency/pm15/col5 True -> False
+    /verdict/mask_consistency/pm15/border_status PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+    /verdict/secondary_endpoint_summary/bound_B_strict/col5 True -> False
+    /verdict/secondary_endpoint_summary/bound_C_ts/col5 True -> False
+    /verdict/secondary_endpoint_summary/bound_C_all/col5 True -> False
+   text: /verdict/summary_text
+    conflicts: [('pm15', 'border_non_pass'), ('singleton_1p1t', 'border_non_pass'), ('bound_B_strict', 'border_non_pass'), ('bound_C_ts', 'border_non_pass'), ('bound_C_all', 'border_non_pass')]
+     AMBIGUOUS (AMBIGUOUS_BORDER_UNEVEN_RECOVERY): Primary ±10 Col 1–4 passed (in-phase positive rotational preference (OR > 1); primary ±10 observed post-detection OR = 1.0872 (95% CI [1.0732, 1.1013], Col-1 p = 6.79e-37); recovery-corrected OR = 1.0746 (95% CI [1.0624, 1.0869])), but decision is held as AMBIGUOUS due to PRIMARY_COL5_BORDER_UNEVEN_RECOVERY_AMBIGUOUS (border status: AMBIGUOUS_BORDER_UNEVEN_RECOVERY — passes equal-recovery checks, but artefact share reaches >= 50% at one or more points of the committed uneven-recovery range (Pass 41 Ruling A / Steer 194)). 10-kb thinned Col-1 check: OR = 1.1636 (p = 0.00246, consistent=True; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): pm15 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; singleton_1p1t border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; bound_B_strict border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; bound_C_ts border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; bound_C_all border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY.
+== sym OLD FAIL FAIL_BORDER_ARTEFACT NEW FAIL FAIL_BORDER_ARTEFACT leaves 1974 diffs 5 missing []
+   text: /border_breakdowns_pm10/steer183_interpretation_caveat
+    /verdict/reason_codes[0] PRIMARY_COL5_BORDER_ARTEFACT -> PRIMARY_COL5_BORDER_ARTEFACT_OR_NOISY_SINGLE_BORDER
+    /verdict/meets_or_min_1p05 True -> False
+   text: /verdict/thinned_10kb_summary/reading_rule
+   text: /verdict/summary_text
+    conflicts: [('pm15', 'border_non_pass'), ('bound_B_inv_m_coord', 'disjoint_ci95'), ('singleton_1p1t', 'border_non_pass'), ('bound_B_strict', 'border_non_pass'), ('bound_C_ts', 'border_non_pass'), ('bound_C_all', 'border_non_pass'), ('clean_bound_B_ts', 'border_non_pass')]
+     FAIL (FAIL_BORDER_ARTEFACT): Primary ±10 evaluation failed (PRIMARY_COL5_BORDER_ARTEFACT_OR_NOISY_SINGLE_BORDER); primary ±10 observed post-detection OR = 1.1916 (95% CI [1.1758, 1.2075], Col-1 p = 1.3e-146); recovery-corrected OR = 0.9847 (95% CI [0.9760, 0.9935]); border status: FAIL_BORDER_ARTEFACT (artefact or noisy single-border calls (cannot be told apart from a border artefact or noisy single-border calls)). 10-kb thinned Col-1 check: OR = 1.0552 (p = 0.339, consistent=True; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): pm15 border check status=FAIL_BORDER_ARTEFACT; bound_B_inv_m_coord 95% OR CI [1.1361, 1.1597] does not overlap primary ±10 CI [1.1758, 1.2075]; singleton_1p1t border check status=FAIL_BORDER_ARTEFACT; bound_B_strict border check status=FAIL_BORDER_ARTEFACT; bound_C_ts border check status=FAIL_BORDER_ARTEFACT; bound_C_all border check status=FAIL_BORDER_ARTEFACT; clean_bound_B_ts border check status=FAIL_BORDER_ARTEFACT.
+['border_fail_meaning', 'border_status', 'border_status_meaning', 'col5_max_artefact_share_uneven', 'col5_or_corrected', 'col5_or_corrected_ci95', 'col5_or_corrected_ci95_high', 'col5_or_corrected_ci95_low', 'evidence_archive', 'evidence_files', 'evidence_npz_path', 'evidence_npz_sha256', 'fail_artefact_meaning', 'max_artefact_share_uneven', 'mean_max_artefact_share_uneven', 'meets_or_min_1p05_corrected', 'meets_or_min_1p05_uncorrected', 'non_gating_conflicts', 'or_corr_uneven_at_max_share', 'or_corrected', 'or_corrected_ci95', 'or_corrected_ci95_high', 'or_corrected_ci95_low', 'or_corrected_scale', 'or_min_scale_note', 'ruling_a_ambiguous_count', 'ruling_a_downgraded_to_ambiguous', 'ruling_a_uneven_recovery_qc_grid', 'runtime_environment', 'sd_within_f0', 'uncorrected_only_meets_or_min', 'uneven_recovery_all_below_limit', 'uneven_recovery_grid', 'uneven_recovery_qc_grid']

@@ -1,0 +1,8 @@
+gate raised RuntimeError AUDIT_BOOM
+   receipt started files [('ck/crash_log.json', 1504), ('evidence/mask_pm10.npz', 3615402), ('r.json', 3542)] crashlog evidence dict_keys(['mask_pm10.npz'])
+border raised RuntimeError AUDIT_BOOM
+   receipt started files [('ck/crash_log.json', 1447), ('r.json', 3548)] crashlog evidence dict_keys([])
+enospc raised OSError [Errno 28] No space left on device
+   receipt started files [('ck/crash_log.json', 1963), ('r.json', 3548)] crashlog evidence dict_keys([])
+stale raised RuntimeError AUDIT_BOOM
+   receipt started files [('ck/crash_log.json', 1505), ('ck/mask_pm15.json', 11), ('evidence/mask_pm10.npz', 3615402), ('evidence/mask_pm99.npz', 3), ('out.json', 2), ('r.json', 3545)] crashlog evidence dict_keys(['mask_pm10.npz'])

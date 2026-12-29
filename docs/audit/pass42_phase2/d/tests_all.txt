@@ -1,0 +1,8 @@
+test_plot_exp_a_order4_stipulation_s1  exit 0
+test_exp_a_blind_outer_band_check  exit 0
+test_exp_a_order4_pipeline  exit 0
+test_plot_exp_a_order4_stipulation_s1 -O exit 0
+test_exp_a_blind_outer_band_check -O exit 0
+test_exp_a_order4_pipeline -O exit 0
+test_exp_a_order4_runner  exit 0
+test_exp_a_order4_runner -O exit 143

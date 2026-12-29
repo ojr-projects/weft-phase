@@ -1,0 +1,19 @@
+new neg exit 0
+old pos exit 0
+new pos exit 0
+old neg exit 0
+old null exit 0
+new null exit 0
+new sym exit 0
+old sym exit 0
+new mix exit 0
+old mix exit 0
+old mixA exit 0
+new mixA exit 0
+new pos2 exit 0
+Terminated
+Terminated
+old pos2 exit 143
+new neg2 exit 143
+Terminated
+old neg2 exit 143

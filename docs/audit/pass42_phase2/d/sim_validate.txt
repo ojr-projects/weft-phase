@@ -1,0 +1,193 @@
+  [Loader] chr10: len=2,010,000, union_tiles=202, E4_gw_cands=42,283 | RSS=0.1577 GB
+  [Loader] chr7: len=2,010,000, union_tiles=202, E4_gw_cands=42,211 | RSS=0.1577 GB
+  [Loader] chr4: len=2,010,000, union_tiles=202, E4_gw_cands=42,221 | RSS=0.1577 GB
+  [Loader] chr1: len=2,010,000, union_tiles=202, E4_gw_cands=42,473 | RSS=0.1577 GB
+{
+  "runner_version": "order4_real_runner_v2.0_frozen",
+  "status": "validated_only",
+  "mode": "real_dev",
+  "real_10_3bp_phase_outcomes_computed": false,
+  "receipt_created": false,
+  "receipt_already_exists": false,
+  "elapsed_sec": 1.114,
+  "peak_rss_gb_decimal": 0.1848,
+  "runtime_environment": {
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "python_optimize_flag": 1,
+    "git_head": "f5c11a647d2ab2675a135e2ca1bd5c987e1fded1"
+  },
+  "authorization": {
+    "lock_path": "/tmp/claude-1000/s/540458332330/scratchpad/audit42d/realsim/splits/EXP_A_ORDER4_EXECUTION_LOCK.json",
+    "lock_sha256": "035848753b0d75292163a5faca26df3e40793de5c4c57c08e825dbf16c9de3ab",
+    "authorized_by": "O.J.R.",
+    "pre_registration_pass": "PASS42_OJR_CLEARED",
+    "canonical_masks": [
+      10,
+      7,
+      8,
+      15
+    ],
+    "canonical_n_boot": 2000,
+    "canonical_seed": 20261229,
+    "canonical_nuis_dim": 20,
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "code_hashes": {
+      "exp_a_order4_runner.py": "49a285249b9c790b039aa3def0b2010d3110c9bb1375bd098df651fb68dffc92",
+      "exp_a_order4_pipeline.py": "885152338ae86c15a8e51d2d289937902be8e0401e62044d28c56297cbf99b22",
+      "choice_lab/__init__.py": "c8551b4182587f8672ae24cceb30e1d76a75752e149eefe8ada5a13e884f7ae6",
+      "choice_lab/projector.py": "9c2dc892972540275c1f92d597f4d13f1b65ad8546ea68ce3fb6f5438373e239",
+      "choice_lab/likelihood.py": "5579f5ef754f92820046be0b5fb4d1e98c0e757ec5102aa18e0f1ed8db5c899f",
+      "choice_lab/clustered_cv.py": "875cd1575611cb7f91004fc41490125f017ecc02f0a1dde6e519b669f1bc4d65",
+      "tol_guard.py": "a796e8034ed57c831bbe8851b62206e8a21f45c148151984c524a537cd4b9ae6",
+      "TOL_STAGE0_LOCK.json": "e31a54e296e971d7a0b4b087e7ef7a0471776a8086b510a770649d80ff44d48d",
+      "weft_phase/__init__.py": "fd81e94fa497f6cb61fa0b4f3cee2cd50bf7ea4fc78723adfc3ab5cc188ca473",
+      "weft_phase/dsp.py": "59d610dfd6d0648b5ab46df080f6c6cfbcadb861b48cb1acecbd070ecc56de4e",
+      "weft_phase/analysis.py": "3b93bbb40daaa9c10ac25211f6d8baad65f622c00d70bc0c46ce341f16099d07"
+    },
+    "input_hashes": {
+      "dev_border_strata.npz": "1f3121bc17ea2239e6fa588e918307ba5864dbd21529eebd352390df6ac52b8f",
+      "dev_eligibility_chr1.npz": "4901b76f43cfa79c5699eb157cb0d57d1357ea77c5661d8411ec850becfca209",
+      "dev_eligibility_chr10.npz": "8ecb3bcf7a18830f8a6ff0d07777cbbdbb9957ce0066d467749ce292022bc840",
+      "dev_eligibility_chr4.npz": "f08a0d8859f7632c431ebe26064baa9119b8fac392a79ec01434e77a92e2536d",
+      "dev_eligibility_chr7.npz": "317a7dd002356459cc763bdc0094c1dce90d6375de2c7c967472a89e225218e6",
+      "dev_events_common_contract.npz": "c545a9a378487f377a1b1cf10bf57d3de8a3962115ee5267b892d366ded8a33f",
+      "tol_exp_a_blind_opportunity.json": "724986b397dab23da2024d2b28a20b38157bc253ce8cdc2e4828a67fc9d455d0",
+      "w22_assembly_report": "5728a2d3ee69fa5de54b9776f2f99a090caa67f57c438c5592690efe181a9196",
+      "w22_fasta": "6d28ca99b743b377d813cfdf6d401920770026c462ca35dbfecd4ec63d2db05b"
+    },
+    "corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1"
+  },
+  "loader_diagnostics": {
+    "dropped_unexplained": 0,
+    "dev_chroms_loaded": [
+      "chr10",
+      "chr7",
+      "chr4",
+      "chr1"
+    ],
+    "chr_lengths_bp": {
+      "chr10": 2010000,
+      "chr7": 2010000,
+      "chr4": 2010000,
+      "chr1": 2010000
+    },
+    "n_active_plants": 17,
+    "plant_event_counts_primary": {
+      "ND58-00": 1530,
+      "ND58-01": 1514,
+      "ND58-02": 1569,
+      "ND58-03": 1546,
+      "ND58-04": 1603,
+      "ND58-05": 1544,
+      "ND58-06": 1550,
+      "ND58-07": 1505,
+      "ND58-08": 1595,
+      "ND58-09": 1546,
+      "ND58-10": 1524,
+      "ND58-11": 1592,
+      "ND58-12": 1523,
+      "ND58-13": 1550,
+      "ND58-14": 1524,
+      "ND58-15": 1561,
+      "ND58-16": 1547
+    },
+    "n_union_tiles_total": 808,
+    "n_union_tiles_m_e4_ge2": 808,
+    "n_union_tiles_m_e4_eq1": 0,
+    "n_primary_concordant_tiles": 320,
+    "n_left_only_tiles": 560,
+    "n_right_only_tiles": 560,
+    "left_only_outer_tile_frac": 0.42857,
+    "right_only_outer_tile_frac": 0.42857,
+    "left_only_events_union": 104949,
+    "left_only_events_in_concordant_tiles": 69933,
+    "left_only_outer_event_frac": 0.33365,
+    "right_only_events_union": 103633,
+    "right_only_events_in_concordant_tiles": 69019,
+    "right_only_outer_event_frac": 0.33401,
+    "border_tile_resolution_policy": "Full union tile set (concordant U left_only U right_only) used for primary Col 5 Border-Recovery Gate so 100% of E4_gw-eligible single-border events are retained (zero silent dropping); concordant-tile-restricted border gate co-reported as sensitivity.",
+    "n_primary_blocks_100kb": 80,
+    "n_union_blocks_100kb": 80,
+    "primary_cv_embargoed_blocks_per_fold": [
+      1,
+      2,
+      2,
+      2,
+      1
+    ],
+    "observed_counts": {
+      "bound_B_primary_ts": 26323,
+      "left_only": 104949,
+      "right_only": 103633,
+      "concordant": 26323,
+      "singleton_1p1t": 12897,
+      "bound_B_strict": 22656,
+      "bound_C_ts": 29140,
+      "bound_C_all": 31503,
+      "clean_bound_B_ts": 22056
+    }
+  },
+  "input_validation": {
+    "primary_tile_universe": {
+      "validated": true,
+      "n_tiles": 320,
+      "n_nuis": 20,
+      "n_blocks": 80,
+      "n_folds": 5,
+      "n_plants_active": 17,
+      "dev_chroms_verified": [
+        "chr1",
+        "chr10",
+        "chr4",
+        "chr7"
+      ],
+      "min_cv_train_val_distance_bp": 200000.0,
+      "counts": {
+        "primary": 26323,
+        "concordant": 26323,
+        "left_only": 69933,
+        "right_only": 69019
+      },
+      "dropped_unexplained": 0,
+      "mask_radii": [
+        10,
+        7,
+        8,
+        15
+      ],
+      "n_boot_spec": 2000
+    },
+    "union_tile_universe": {
+      "validated": true,
+      "n_tiles": 808,
+      "n_nuis": 20,
+      "n_blocks": 80,
+      "n_folds": 5,
+      "n_plants_active": 17,
+      "dev_chroms_verified": [
+        "chr1",
+        "chr10",
+        "chr4",
+        "chr7"
+      ],
+      "min_cv_train_val_distance_bp": 200000.0,
+      "counts": {
+        "primary": 26323,
+        "concordant": 26323,
+        "left_only": 104949,
+        "right_only": 103633
+      },
+      "dropped_unexplained": 0,
+      "mask_radii": [
+        10,
+        7,
+        8,
+        15
+      ],
+      "n_boot_spec": 2000
+    }
+  }
+}
