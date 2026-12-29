@@ -1,0 +1,50 @@
+{
+  "lock_schema_version": "EXP_A_ORDER4_EXECUTION_LOCK_v3",
+  "authorized_by": "O.J.R.",
+  "signer": "O.J.R.",
+  "allow_real_dev_order4": true,
+  "allow_real_order4_execution": true,
+  "track": "exp_a_maize_mu",
+  "val_dev_sealed": true,
+  "vault_final_sealed": true,
+  "pre_registration_pass": "Pass 42 (8bb2ae6)",
+  "canonical_masks": [
+    10,
+    7,
+    8,
+    15
+  ],
+  "canonical_n_boot": 2000,
+  "canonical_seed": 20261229,
+  "canonical_nuis_dim": 20,
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "frozen_runner_sha256": "ddaee1ee383723c5346c0b531f0e55b126e7550eb5349c09a37e90e2e184d9f1",
+  "frozen_pipeline_sha256": "885152338ae86c15a8e51d2d289937902be8e0401e62044d28c56297cbf99b22",
+  "frozen_corduroy_so_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+  "code_hashes": {
+    "exp_a_order4_runner.py": "ddaee1ee383723c5346c0b531f0e55b126e7550eb5349c09a37e90e2e184d9f1",
+    "exp_a_order4_pipeline.py": "885152338ae86c15a8e51d2d289937902be8e0401e62044d28c56297cbf99b22",
+    "choice_lab/__init__.py": "c8551b4182587f8672ae24cceb30e1d76a75752e149eefe8ada5a13e884f7ae6",
+    "choice_lab/projector.py": "9c2dc892972540275c1f92d597f4d13f1b65ad8546ea68ce3fb6f5438373e239",
+    "choice_lab/likelihood.py": "5579f5ef754f92820046be0b5fb4d1e98c0e757ec5102aa18e0f1ed8db5c899f",
+    "choice_lab/clustered_cv.py": "875cd1575611cb7f91004fc41490125f017ecc02f0a1dde6e519b669f1bc4d65",
+    "tol_guard.py": "a796e8034ed57c831bbe8851b62206e8a21f45c148151984c524a537cd4b9ae6",
+    "TOL_STAGE0_LOCK.json": "e31a54e296e971d7a0b4b087e7ef7a0471776a8086b510a770649d80ff44d48d",
+    "weft_phase/__init__.py": "fd81e94fa497f6cb61fa0b4f3cee2cd50bf7ea4fc78723adfc3ab5cc188ca473",
+    "weft_phase/dsp.py": "59d610dfd6d0648b5ab46df080f6c6cfbcadb861b48cb1acecbd070ecc56de4e",
+    "weft_phase/analysis.py": "3b93bbb40daaa9c10ac25211f6d8baad65f622c00d70bc0c46ce341f16099d07"
+  },
+  "input_hashes": {
+    "dev_border_strata.npz": "3ad7c3c33b7b454a2b832167391c428bb32b6b1598bdc843baad5133911db9a4",
+    "dev_eligibility_chr1.npz": "4d80362bed0d39775a169435f77268d2bbe35f85c306d769fa149853bffe8833",
+    "dev_eligibility_chr10.npz": "992e0d5feec3646141a1937e30c627130387fa9e1f978748d82a055a4c54b6a5",
+    "dev_eligibility_chr4.npz": "f2f8a370754e61768dbdced9911b6507d39a207247b38cdea0f9e9f6f04271f2",
+    "dev_eligibility_chr7.npz": "fc8ee188b9c8aba0aeccbd26fe9bfd9ca34b92c3efd2b16347b400d5a911d1d1",
+    "dev_events_common_contract.npz": "fe421c1f3c484e8407a6e234e62a5d7487e832f24cc7d170f58b1f48ac06c736",
+    "tol_exp_a_blind_opportunity.json": "7876105bd41460508a168a71489ff284f790c821f365607d4590f86ffa251d4c",
+    "w22_assembly_report": "645aa6b432c262c0a7a035af0efb8fb9905c0f374e295ccb8d20b98161b09d78",
+    "w22_fasta": "ee7c5bd95103c9d77a423eff0bf877a1b23dc6fb631626924cbfff8d322a5a71"
+  },
+  "crash_rule": "CRASH RULE (Steer 178): Once tol_exp_a_order4_run_receipt.json is atomically created with status='started' via O_CREAT|O_EXCL before computing any real outcome, any repeat or resumed invocation is hard-refused (Order4RepeatRunError). Completed masks and secondary endpoints are checkpointed atomically under results/tol_exp_a_order4_checkpoints/. A crashed run with an existing receipt requires a dated O.J.R. written re-authorization naming the crash log, partial checkpoint SHA256 digests, and disposition of the prior receipt."
+}

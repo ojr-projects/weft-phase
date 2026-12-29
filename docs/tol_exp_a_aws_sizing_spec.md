@@ -123,7 +123,13 @@ git push origin main
 > **Security Rule:** Keep `.pem` keys and instance IPs strictly in local environment variables (`AWS_KEY`, `AWS_HOST`, `INSTANCE_ID`, `VOL_ID`) — NEVER commit them to the repo.
 > **Two Approved Execution Paths for Single-Shot Order 4:**
 > - **Option A (AWS On-Demand `c7i.4xlarge` or `c7i.8xlarge`, Persistent EBS `DeleteOnTermination=false`):** Follow Steps 5.1–5.7 below. **NEVER use Spot (`--instance-market-options`) for Phase 3!**
-> - **Option B (Local Workstation, `$0.00`, zero network transfer):** Skip Steps 5.1–5.2 and run Steps 5.3 (`--validate-only`), 5.5 (`exp_a_order4_runner.py` with `OMP_NUM_THREADS=4`), and 5.7 (commit & push receipt + outputs) directly on local disk!
+> - **Option B (Local Workstation — AUTHORIZED BY O.J.R. `2026-12-29 23:15Z`, `$0.00`, zero network transfer):** Skip Steps 5.1–5.2 and run Steps 5.3 (`--validate-only`, after lock is signed), 5.5 (`exp_a_order4_runner.py` inside **`tmux`** — mandatory locally too! — with `OMP_NUM_THREADS=12` / `OPENBLAS_NUM_THREADS=12` / `MKL_NUM_THREADS=12` / `NUMEXPR_NUM_THREADS=12` as authorized by O.J.R.), and 5.7 (commit & push receipt + outputs) directly on local disk!
+>
+> **Pass-42 Runbook & Evidence Notes (`Steer 215`, Commit `8bb2ae6`):**
+> 1. **Use `tmux` locally too (mandatory):** A closed terminal or hard kill after the receipt is created leaves only a `"started"` receipt (permanently blocking re-execution), so always run `exp_a_order4_runner.py` inside `tmux` on the local workstation just as on AWS.
+> 2. **`--validate-only` requires the signed lock:** `exp_a_order4_runner.py --validate-only` verifies all hashes against `splits/EXP_A_ORDER4_EXECUTION_LOCK.json` and therefore requires the signed lock to exist before running (it exits with ZERO receipt written).
+> 3. **Run log is git-ignored (`*.log` in `.gitignore`):** `results/tol_exp_a_order4_checkpoints/order4_real_dev.log` is matched by `*.log` in `.gitignore` while Step 5.5's `find` includes it in `results/tol_exp_a_order4_manifest.sha256`; as a result, a fresh git clone checking `tol_exp_a_order4_manifest.sha256` will report one missing file unless the log is force-staged (`git add -f`) or excluded from the committed manifest.
+> 4. **Checkpoint & evidence archival timing/scope:** Cross-validation scores for each mask are saved to `.npz` evidence only **after** that mask's border check completes; and the detection fit is saved as a **summary** only (not full per-candidate arrays).
 
 ### Step 5.1 — Launch **On-Demand** Instance with Persistent EBS (`DeleteOnTermination=false`) (Local Workstation)
 ```bash
@@ -189,9 +195,10 @@ python3 -c "import numpy, scipy, matplotlib; print('numpy:', numpy.__version__, 
 python3 -O -m unittest tests/test_choice_projector.py tests/test_choice_likelihood.py tests/test_exp_a_order4_pipeline.py tests/test_exp_a_order4_runner.py tests/test_plot_exp_a_order4_stipulation_s1.py
 ```
 
-### Step 5.3 — Pre-Flight `--validate-only` Check (Zero Receipt Consumed, Zero Outcomes — Steer 198)
+### Step 5.3 — Pre-Flight `--validate-only` Check (Requires Signed Lock; Zero Receipt Consumed, Zero Outcomes — Steers 198, 215)
 ```bash
-# Run on AWS (inside venv_order4) OR locally BEFORE launching the single-shot run.
+# Run on AWS (inside venv_order4) OR locally AFTER signing splits/EXP_A_ORDER4_EXECUTION_LOCK.json
+# and BEFORE launching the single-shot run (`--validate-only` requires the signed lock).
 # Verifies: lock signature, all 11 code hashes, all 9 input hashes, exact NumPy/SciPy versions,
 # zero unexplained drops, exact counts, 17 plants, 200-kb CV separation, and writes ZERO receipt!
 cd /home/oliver/code/weft-phase

@@ -134,10 +134,16 @@ Simulated on 100% synthetic W22-like 20-column tiles (`120` 100-kb blocks, `240`
 
 *(Zero `NUMERICAL_FAILURE` draws across all 1,600 simulated cohorts.)*
 
-### Key Takeaways & Mandatory Ruling-A Escalation Check
+### Key Takeaways, Mandatory Ruling-A Escalation Check & Pass-42 Full-Gate Note (`Steer 211`)
 
-1. **Clean true `OR = 1.05` (`0%` false single-border calls) — CLEARS the 80% Ruling-A threshold (`below_80pct_requires_ojr_escalation = false`):**
-   - Passes Ruling A in **98%** (equal recovery), **97%** (uneven `qC = 0.50`), and **94%** (uneven `qC = 0.55`) of cohorts (vs. `96%–99%` pre-Ruling-A; only `1%–2%` converted to `AMBIGUOUS_BORDER_UNEVEN_RECOVERY` by sampling noise in `delta_art`).
+> **Pass-42 Full-Gate + Ruling-A Power & O.J.R. Pre-Outcome Acceptance (`Steer 211`, `8bb2ae6`, `2026-12-29 23:15Z`):**
+> - The **`94%–98%`** pass rates in the table above evaluate the **border gate alone** in a simplified synthetic simulation (`120` blocks, `240` tiles).
+> - Across **all five gates + Ruling A** at real `DEV` size and the real `2.94` single-border-to-concordant ratio with **`0%` false single-border calls**, a true `OR = 1.05` passed in **`48/60` cohorts (`80%`, 95% CI `68–88%`; `11 AMBIGUOUS`, `1 FAIL`)** — sitting on the `80%` trigger rather than clearly above it (Claude Opus 5.6 Pass 42).
+> - In the simplified simulation, false single-border calls lower the pass rate quickly (`56/60` at `5%`, `33/60` at `10%`, `13/60` at `15%`). On archived full-gate cohorts at **`25%` false single-border calls**, the PASS rate drops from **pre-Ruling-A `87/100` (`0.87`)** to **`0/100` (`0.00`)** under Ruling A (the `0.53` rate at `30%` false calls quoted in `docs/tol_exp_a_power_waterfall.md` is likewise a pre-Ruling-A rate).
+> - `AMBIGUOUS` (`AMBIGUOUS_BORDER_UNEVEN_RECOVERY`) therefore means **"cannot be told apart from a recovery artefact"**, not evidence against an effect. On `2026-12-29 23:15Z`, **O.J.R. explicitly accepted this `AMBIGUOUS` risk prior to signing `splits/EXP_A_ORDER4_EXECUTION_LOCK.json`**.
+
+1. **Clean true `OR = 1.05` (`0%` false single-border calls) — Simplified Border-Gate-Alone (`94–98%`) vs. Full-Gate + Ruling-A (`48/60 = 80%`):**
+   - In the simplified border-gate-alone simulation (`R = 100` above), clean `OR = 1.05` (`0%` false single-border calls) passes Ruling A in **98%** (equal recovery), **97%** (uneven `qC = 0.50`), and **94%** (uneven `qC = 0.55`) of cohorts (vs. `96%–99%` pre-Ruling-A; only `1%–2%` converted to `AMBIGUOUS_BORDER_UNEVEN_RECOVERY` by sampling noise in `delta_art`). As noted above (`Steer 211`), the full 5-gate + Ruling-A rate at real size and `2.94` SB/C ratio is **`48/60 = 80%` (95% CI `68–88%`)**.
    - Non-gating upper sensitivity check confirms why `qC_max = 0.55` is the right upper boundary: extending to `qC = 0.58` reduces clean `OR = 1.05` (`0%` false calls) pass rates to `87%–89%`, and extending to `qC = 0.60` drops them to **`67%–76%`** (below 80%) due to noise amplification near the `0.6269` singularity.
 2. **Uneven-recovery artefacts & mixtures — CLOSED:**
    - Pure artefacts at `qC = 0.50` (`43%` old PASS) and `qC = 0.55` (`98%` old PASS) drop to **`0%`** and **`3%`** PASS (`43%` and `95%` `AMBIGUOUS_BORDER_UNEVEN_RECOVERY`).

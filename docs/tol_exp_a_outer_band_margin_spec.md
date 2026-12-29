@@ -38,3 +38,10 @@
 | `gc_to35_on_gc26_35` | `0.15` (`0.940`, `0.001948`) | `0.27` (`0.360`, `0.003815`) | `0.17897` | `0.002399` |
 | `gc_to35_on_ww26_35` | `0.15` (`0.940`, `0.003918`) | `0.27` (`0.360`, `0.007538`) | `0.17897` | `0.004792` |
 | `ww_to35_on_ww26_35` | `0.02` (`0.900`, `0.011290`) | `0.045` (`0.000`, `0.024359`) | `0.02278` | `0.012742` |
+
+---
+
+## 4. Pass-42 Disclosures (`Steer 213`, Commit `8bb2ae6`)
+
+- **Anti-Leakage Test Scope (`tests/test_exp_a_blind_outer_band_check.py`):** Do not overstate the unit tests as proving that modified code cannot emit single offsets or extra values: in Pass 42, versions altered to print or save extra values failed only the file-hash integrity test. The committed script that actually executed (`investigations/tree_of_life/exp_a_blind_outer_band_check.py`, SHA256 `ff8073d0ae0c30fdf04e4216767c19d5d9d485c4a276c9db476f4ab486fb485b`) contains no single-offset, asymmetric-side, or `10.3 bp` output.
+- **Uncommitted `exp_a_order4_pipeline.py` During Blind Real-`DEV` Run:** During the single-shot blind outer-band real-`DEV` check (`results/tol_exp_a_blind_outer_band_real_dev.json`, `f2b250ee...`), `investigations/tree_of_life/exp_a_order4_pipeline.py` had uncommitted edits in the working tree; the pipeline functions actually invoked by `exp_a_blind_outer_band_check.py` are identical in both commits (`d39ff29` and `2c2bc99`).
