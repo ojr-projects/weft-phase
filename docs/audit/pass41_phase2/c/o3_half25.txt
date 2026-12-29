@@ -1,0 +1,10 @@
+  [FASTA->Cache] chr1: len=310,925,244, active_tiles=17,679, E4_gw_cands=7,786,716 | RSS=1.4476 GB
+  [FASTA->Cache] chr4: len=254,269,898, active_tiles=11,226, E4_gw_cands=4,890,098 | RSS=1.4476 GB
+  [FASTA->Cache] chr7: len=181,422,836, active_tiles=8,405, E4_gw_cands=3,703,876 | RSS=1.4476 GB
+  [FASTA->Cache] chr10: len=149,450,367, active_tiles=7,001, E4_gw_cands=3,048,621 | RSS=1.4476 GB
+ctx 24
+  [Baseline (std_tail1.0)] sim=27.8s fit=151.7s (it=3, grad=7.14e-11) geom=167.8s tot=347.25s | RSS=1.4476 GB
+  [S_null_OR1p00               ][t=1.0] sim=133.1s ev=12.7s | pm10 C1=0.16 C2=0.00 C3=0.00 C4=0.00 C5=0.00 | OR=0.9960 bdr={'PASS_BORDER': 34, 'FAIL_BORDER_ARTEFACT': 3, 'AMBIGUOUS_BORDER_NOISE': 13} | RSS=1.9959 GB
+half25 S_null_OR1p00 {'pm10': ([8, 0, 0, 0, 0], 0.996, 13.5)} 497
+  [B_target_10p3_OR1p05        ][t=1.0] sim=133.7s ev=12.4s | pm10 C1=1.00 C2=1.00 C3=0.44 C4=0.38 C5=0.38 | OR=1.0400 bdr={'PASS_BORDER': 49, 'FAIL_BORDER_ARTEFACT': 1} | RSS=1.9959 GB
+half25 B_target_10p3_OR1p05 {'pm10': ([50, 50, 22, 19, 19], 1.04, 10.67)} 497

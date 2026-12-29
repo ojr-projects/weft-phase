@@ -1,0 +1,50 @@
+baseline                                                               ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+no sensitivity masks, no secondaries                                   ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+no thinned_10kb                                                        ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm7 significant opposite sign                                          ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm8 significant opposite sign                                          ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm15 significant opposite sign                                         ('AMBIGUOUS', 'AMBIGUOUS_MASK_DISAGREEMENT', 'positive', ['MASK_PM10_VS_PM15_SIGN_MISMATCH', 'THINNED_10KB_COL1_CONSISTENT'])
+pm7 null, CI disjoint                                                  ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm8 null, CI disjoint                                                  ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm15 null, CI disjoint                                                 ('AMBIGUOUS', 'AMBIGUOUS_MASK_DISAGREEMENT', 'positive', ['MASK_PM10_VS_PM15_SIGN_MISMATCH', 'THINNED_10KB_COL1_CONSISTENT'])
+pm15 null OR1.03 CI(.99,1.07) overlapping                              ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm15 FAIL_BORDER_ARTEFACT                                              ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm15 fails col3 (offband rival)                                        ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+pm15 significant, CI disjoint, much smaller                            ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+bound_B_inv_m_coord significant opposite sign                          ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+singleton_1p1t significant opposite sign                               ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+bound_B_strict significant opposite sign                               ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+bound_C_ts significant opposite sign                                   ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+bound_C_all significant opposite sign                                  ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+clean_bound_B_ts significant opposite sign                             ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+ALL six other secondaries opposite sign                                ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+clean endpoint numerical failure                                       ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+thinned numerical failure                                              ('AMBIGUOUS', 'AMBIGUOUS_THINNED_10KB_INCONSISTENT', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_EFFECT_INCONSISTENT'])
+thinned NaN                                                            ('AMBIGUOUS', 'AMBIGUOUS_THINNED_10KB_INCONSISTENT', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_EFFECT_INCONSISTENT'])
+thinned opposite, n.s., CI overlaps                                    ('AMBIGUOUS', 'AMBIGUOUS_THINNED_10KB_INCONSISTENT', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_EFFECT_INCONSISTENT'])
+thinned same sign, CI disjoint below                                   ('AMBIGUOUS', 'AMBIGUOUS_THINNED_10KB_INCONSISTENT', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_EFFECT_INCONSISTENT'])
+primary clear null, pm7 numerical failure                              ('NUMERICAL_FAILURE', 'NUMERICAL_FAILURE', 'none', ['NUMERICAL_FAILURE_CONVERGENCE', 'NUMERICAL_FAILURE_PM7'])
+primary null, primary border NUMERICAL_FAILURE                         ('NUMERICAL_FAILURE', 'NUMERICAL_FAILURE', 'none', ['NUMERICAL_FAILURE_CONVERGENCE', 'NUMERICAL_FAILURE_PM10'])
+OR 1.03                                                                ('PASS', 'PASS_SIGNIFICANT_BELOW_OR_MIN', 'positive', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'BELOW_OR_MIN_1P05'])
+negative                                                               ('PASS', 'PASS_ANTI_PHASE_MEETS_OR_MIN', 'negative_anti_phase', ['MASK_PM15_DIRECTION_CONSISTENT', 'THINNED_10KB_COL1_CONSISTENT', 'ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_NEGATIVE_ANTI_PHASE', 'MEETS_OR_MIN_1P05'])
+primary OR=nan                                                         ('NUMERICAL_FAILURE', 'NUMERICAL_FAILURE', 'none', ['NUMERICAL_FAILURE_CONVERGENCE', 'NUMERICAL_FAILURE_PM10'])
+primary OR=inf                                                         ('NUMERICAL_FAILURE', 'NUMERICAL_FAILURE', 'none', ['NUMERICAL_FAILURE_CONVERGENCE', 'NUMERICAL_FAILURE_PM10'])
+primary OR=0.0                                                         ('NUMERICAL_FAILURE', 'NUMERICAL_FAILURE', 'none', ['NUMERICAL_FAILURE_CONVERGENCE', 'NUMERICAL_FAILURE_PM10'])
+primary OR=-1.0                                                        ('NUMERICAL_FAILURE', 'NUMERICAL_FAILURE', 'none', ['NUMERICAL_FAILURE_CONVERGENCE', 'NUMERICAL_FAILURE_PM10'])
+col5 pass_count 0 but status PASS_BORDER                               ('PASS', 'PASS_MEETS_OR_MIN', 'positive', ['ALL_FIVE_PRIMARY_GATES_PASSED', 'DIRECTION_POSITIVE', 'MEETS_OR_MIN_1P05'])
+status NOT_EVALUATED                                                   ('AMBIGUOUS', 'AMBIGUOUS_BORDER_NOT_EVALUATED', 'positive', ['PRIMARY_COL5_BORDER_NOT_EVALUATED'])
+<lambda> PASS (PASS_MEETS_OR_MIN): All 5 primary ±10 gates passed with in-phase positive rotational preference (OR > 1); primary ±10 OR = 1.0800 (95% CI [1.0600, 1.1000], Col-1 p = 1e-09), which meets the pre-declared target effect size OR_min = 1.05. Border status: PASS_BORDER (Border pass cannot rule out recovery bias shared identically by both borders). 10-kb thinned Col-1 check: OR = 1.0700 (p = 1e-09, consistent=True; Col-4 non-gating by pre-registration).
+(4, 'AMBIGUOUS_BORDER_NOISE', 0, 'AMBIGUOUS', 'AMBIGUOUS_BORDER_NOISE') 9
+(4, 'FAIL_BORDER_ARTEFACT', 0, 'FAIL', 'FAIL_BORDER_ARTEFACT') 9
+(4, 'NOT_EVALUATED', 0, 'AMBIGUOUS', 'AMBIGUOUS_BORDER_NOT_EVALUATED') 9
+(4, 'NUMERICAL_FAILURE', 0, 'NUMERICAL_FAILURE', 'NUMERICAL_FAILURE') 9
+(4, 'PASS_BORDER', 0, 'AMBIGUOUS', 'AMBIGUOUS_MASK_DISAGREEMENT') 6
+(4, 'PASS_BORDER', 0, 'AMBIGUOUS', 'AMBIGUOUS_THINNED_10KB_INCONSISTENT') 1
+(4, 'PASS_BORDER', 0, 'PASS', 'PASS_MEETS_OR_MIN') 2
+(5, 'AMBIGUOUS_BORDER_NOISE', 0, 'AMBIGUOUS', 'AMBIGUOUS_BORDER_NOISE') 9
+(5, 'FAIL_BORDER_ARTEFACT', 0, 'FAIL', 'FAIL_BORDER_ARTEFACT') 9
+(5, 'NOT_EVALUATED', 0, 'AMBIGUOUS', 'AMBIGUOUS_BORDER_NOT_EVALUATED') 9
+(5, 'NUMERICAL_FAILURE', 0, 'NUMERICAL_FAILURE', 'NUMERICAL_FAILURE') 9
+(5, 'PASS_BORDER', 0, 'AMBIGUOUS', 'AMBIGUOUS_MASK_DISAGREEMENT') 6
+(5, 'PASS_BORDER', 0, 'AMBIGUOUS', 'AMBIGUOUS_THINNED_10KB_INCONSISTENT') 1
+(5, 'PASS_BORDER', 0, 'PASS', 'PASS_MEETS_OR_MIN') 2

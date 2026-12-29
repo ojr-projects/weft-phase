@@ -1,0 +1,36 @@
+corr(w_cos,cos)= 0.94136026250162 even err 4.336808689942018e-18
+RC invariance err 3.3306690738754696e-16 corr(z_pipe,z_indep) 0.9366745233940916
+baseline                                             counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+index past end of tile                               counts given: ValueError: primary_events: local_cand_idx=198 >= tile_size=193 at event 0 (tile 0   | no counts: ValueError: primary_events: local_cand_idx=198 >= tile_size=193 at event 0 (tile 0
+index -3                                             counts given: ValueError: primary_events: negative local_cand_idx detected (min=-3)                | no counts: ValueError: primary_events: negative local_cand_idx detected (min=-3)
+half primary missing                                 counts given: ValueError: concordant_events count (24957) != primary_events count (12479); conco   | no counts: ValueError: concordant_events count (24957) != primary_events count (12479); conco
+half missing from primary AND concordant             counts given: ValueError: concordant_events does not identically match primary_events (tile_idx,   | no counts: ValueError: concordant_events does not identically match primary_events (tile_idx,
+all border strata from opposite-sign file            counts given: ValueError: concordant_events does not identically match primary_events (tile_idx,   | no counts: ValueError: concordant_events does not identically match primary_events (tile_idx,
+only left/right from opposite-sign file              counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+left==right                                          counts given: ValueError: left_only_events and right_only_events cannot be the same object/array   | no counts: ValueError: left_only_events and right_only_events cannot be the same object/array
+left empty                                           counts given: ValueError: left_only_events: stratum is empty (0 events)                            | no counts: ValueError: left_only_events: stratum is empty (0 events)
+left/right 300 each                                  counts given: ValueError: left_only_events: stratum has only 300 events, below minimum required    | no counts: ValueError: left_only_events: stratum has only 300 events, below minimum required 
+NaN weight                                           counts given: ValueError: primary_events: non-finite (NaN/Inf) event weight detected               | no counts: ValueError: primary_events: non-finite (NaN/Inf) event weight detected
+negative weights 5%                                  counts given: ValueError: primary_events: non-positive event weight detected (min=-1.0)            | no counts: ValueError: primary_events: non-positive event weight detected (min=-1.0)
+plant_idx None                                       counts given: ValueError: primary_events: plant_idx is required and cannot be None                 | no counts: ValueError: primary_events: plant_idx is required and cannot be None
+plant 16 -> -1                                       counts given: ValueError: primary_events: plant_idx out of bounds [0, 16] (min=-1, max=15)         | no counts: ValueError: primary_events: plant_idx out of bounds [0, 16] (min=-1, max=15)
+20 plant names                                       counts given: ValueError: Expected exactly 17 plants, got 20                                       | no counts: ValueError: Expected exactly 17 plants, got 20
+only +-7                                             counts given: ValueError: Primary mask ±10 MUST be included in mask_radii (got [7])                | no counts: ValueError: Primary mask ±10 MUST be included in mask_radii (got [7])
+n_boot 5                                             counts given: ValueError: Real Order-4 requires n_boot_spec >= 2000, got 5                         | no counts: ValueError: Real Order-4 requires n_boot_spec >= 2000, got 5
+zero motif                                           counts given: ValueError: Motif PWM must be finite and non-zero (max(|pwm|) > 0)                   | no counts: ValueError: Motif PWM must be finite and non-zero (max(|pwm|) > 0)
+folds no buffer                                      counts given: ValueError: Spatial CV buffer violated on fold 0 (chr1): min train-val block cente   | no counts: ValueError: Spatial CV buffer violated on fold 0 (chr1): min train-val block cente
+fold labels chr2/3/5/6                               counts given: ValueError: Non-DEV chromosomes found in cv_info['blk_contigs']: ['chr2', 'chr3',    | no counts: ValueError: Non-DEV chromosomes found in cv_info['blk_contigs']: ['chr2', 'chr3', 
+loader mistake shift=1 chrom_order=False             counts given: ValueError: Exact count mismatch for 'primary': expected 24957, got 9900             | no counts: ACCEPTED
+loader mistake shift=5 chrom_order=False             counts given: ValueError: Exact count mismatch for 'primary': expected 24957, got 9797             | no counts: ACCEPTED
+loader mistake shift=0 chrom_order=True              counts given: ValueError: Exact count mismatch for 'primary': expected 24957, got 6478             | no counts: ACCEPTED
+--- new faults
+masks only (10,) in real mode                        counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+18-col nuisance                                      counts given: ValueError: tile_source.n_nuis=18 != expected_n_nuis=20 (20-col primary nuisance b   | no counts: ValueError: tile_source.n_nuis=18 != expected_n_nuis=20 (20-col primary nuisance b
+motif matrix reversed strand order (random other PWM) counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+tile sequences shuffled between tiles                counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+every primary+concordant event duplicated            counts given: ValueError: Exact count mismatch for 'primary': expected 24957, got 49914            | no counts: ACCEPTED
+all weights 5 (primary+concordant)                   counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+concordant events also in left stratum               counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+right = left except 1 row                            counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+fold 0 validates 1 block only                        counts given: ACCEPTED                                                                             | no counts: ACCEPTED
+fold_of_block inconsistent with masks                counts given: ACCEPTED                                                                             | no counts: ACCEPTED

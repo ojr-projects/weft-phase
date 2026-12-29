@@ -1,0 +1,5 @@
+one full pass over union (X, 91 Z) + sampling s 69.1
+
+real	14m23.365s
+user	40m30.089s
+sys	3m28.335s

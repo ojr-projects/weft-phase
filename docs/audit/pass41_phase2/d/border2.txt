@@ -1,0 +1,12 @@
+A (np.float64(0.27393700787401576), np.float64(1.0330094854843346), np.float64(0.6102548530528142), np.float64(0.5942762339968951))
+D (np.float64(0.2508379888268157), np.float64(1.198663697104677), np.float64(0.5986577181208054), np.float64(0.7500046710636944))
+D lo .10 hi .5 | null tilt .03           PASS  0/40 rawOR 1.0369 corrOR 1.0092 share 0.74 q_hat 0.251
+D lo .10 hi .5 | null tilt .06           PASS  0/40 rawOR 1.0740 corrOR 1.0182 share 0.74 q_hat 0.251
+D lo .10 hi .5 | true 1.01+tilt .03      PASS  4/40 rawOR 1.0470 corrOR 1.0187 share 0.60 q_hat 0.251
+D lo .10 hi .5 | true 1.02+tilt .03      PASS 29/40 rawOR 1.0572 corrOR 1.0296 share 0.48 q_hat 0.251
+D lo .10 hi .5 | true 1.05               PASS 38/40 rawOR 1.0498 corrOR 1.0499 share 0.00 q_hat 0.251
+A lo .02 hi .5 | null tilt .03           PASS  9/40 rawOR 1.0322 corrOR 1.0128 share 0.61 q_hat 0.274
+A lo .02 hi .5 | null tilt .06           PASS  1/40 rawOR 1.0639 corrOR 1.0260 share 0.58 q_hat 0.274
+A lo .02 hi .5 | true 1.01+tilt .03      PASS 29/40 rawOR 1.0424 corrOR 1.0228 share 0.45 q_hat 0.274
+A lo .02 hi .5 | true 1.02+tilt .03      PASS 39/40 rawOR 1.0517 corrOR 1.0329 share 0.36 q_hat 0.274
+A lo .02 hi .5 | true 1.05               PASS 39/40 rawOR 1.0501 corrOR 1.0499 share -0.00 q_hat 0.274

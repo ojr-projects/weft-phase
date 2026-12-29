@@ -1,0 +1,29 @@
+test_01_zero_ast_asserts (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_01_zero_ast_asserts)
+Runner and its test file must contain ZERO bare AST `assert` statements (`python3 -O` safe). ... ok
+test_02_vectorized_tile_source_exact_parity_20col (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_02_vectorized_tile_source_exact_parity_20col)
+VectorizedPackedTileSource matches pipe.PackedTileSource to < 1e-14 on all 20 cols & Z_chunk. ... ok
+test_03_real_mode_refuses_overrides_and_missing_lock_and_synthetic_isolation (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_03_real_mode_refuses_overrides_and_missing_lock_and_synthetic_isolation)
+Real mode forbids overrides & missing lock; synthetic mode strictly refuses real paths. ... ok
+test_04_tamper_proof_lock_rejects_choice_lab_and_input_tamper (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_04_tamper_proof_lock_rejects_choice_lab_and_input_tamper)
+1-byte tamper in choice_lab/clustered_cv.py OR any input .npz immediately raises Order4LockTamperError. ... ok
+test_05_single_shot_receipt_and_crash_preserves_receipt (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_05_single_shot_receipt_and_crash_preserves_receipt)
+Existing receipt hard-refuses repeat runs (Order4RepeatRunError); crash leaves receipt intact. ... ok
+test_06_malformed_inputs_refused_end_to_end (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_06_malformed_inputs_refused_end_to_end)
+Loader refuses shifted centers, mismatched concordant stratum, identical L/R, sealed chr2, zero PWM. ... ok
+test_07_e2e_positive_or_1p10_pass_all_7_endpoints_and_outer_tiles (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_07_e2e_positive_or_1p10_pass_all_7_endpoints_and_outer_tiles)
+Planted OR~1.10 -> PASS, ~43% outer border tiles retained, all 7 endpoints & checkpoints written. ... ok
+test_08_e2e_negative_or_0p91_passes_anti_phase (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_08_e2e_negative_or_0p91_passes_anti_phase)
+Planted negative OR~0.91 -> signed PASS with direction='negative_anti_phase'. ... ok
+test_09_e2e_no_signal_fails (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_09_e2e_no_signal_fails)
+Planted a_bio=0.0 -> FAIL. ... ok
+test_10_e2e_symmetric_border_artefact_fails (tests.test_exp_a_order4_runner.TestExpAOrder4Runner.test_10_e2e_symmetric_border_artefact_fails)
+Planted symmetric border artefact (a=0, gL=gR=+0.24) -> Col 1-4 pass but Col 5 rejects -> FAIL. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 788.884s
+
+OK
+
+real	12m38.901s
+user	20m58.068s
+sys	1m57.710s

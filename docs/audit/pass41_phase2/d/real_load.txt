@@ -1,0 +1,73 @@
+  [Loader] chr1: len=310,925,244, union_tiles=41,263, E4_gw_cands=17,660,753 | RSS=1.6084 GB
+  [Loader] chr4: len=254,269,898, union_tiles=26,879, E4_gw_cands=11,372,696 | RSS=1.6084 GB
+  [Loader] chr7: len=181,422,836, union_tiles=20,207, E4_gw_cands=8,670,199 | RSS=1.6084 GB
+  [Loader] chr10: len=149,450,367, union_tiles=17,056, E4_gw_cands=7,208,456 | RSS=1.6084 GB
+load_s 24.52640724182129
+{
+ "dropped_unexplained": 0,
+ "dev_chroms_loaded": [
+  "chr10",
+  "chr7",
+  "chr4",
+  "chr1"
+ ],
+ "chr_lengths_bp": {
+  "chr1": 310925244,
+  "chr4": 254269898,
+  "chr7": 181422836,
+  "chr10": 149450367
+ },
+ "n_active_plants": 17,
+ "n_union_tiles_total": 105405,
+ "n_union_tiles_m_e4_ge2": 105404,
+ "n_union_tiles_m_e4_eq1": 1,
+ "n_primary_concordant_tiles": 44311,
+ "n_left_only_tiles": 77422,
+ "n_right_only_tiles": 77704,
+ "left_only_outer_tile_frac": 0.52224,
+ "right_only_outer_tile_frac": 0.52274,
+ "left_only_events_union": 442375,
+ "left_only_events_in_concordant_tiles": 367274,
+ "left_only_outer_event_frac": 0.16977,
+ "right_only_events_union": 442786,
+ "right_only_events_in_concordant_tiles": 367715,
+ "right_only_outer_event_frac": 0.16954,
+ "border_tile_resolution_policy": "Full union tile set (concordant U left_only U right_only) used for primary Col 5 Border-Recovery Gate so 100% of E4_gw-eligible single-border events are retained (zero silent dropping); concordant-tile-restricted border gate co-reported as sensitivity.",
+ "n_primary_blocks_100kb": 6823,
+ "n_union_blocks_100kb": 7959,
+ "primary_cv_embargoed_blocks_per_fold": [
+  1,
+  2,
+  2,
+  2,
+  1
+ ],
+ "observed_counts": {
+  "bound_B_primary_ts": 150529,
+  "left_only": 442375,
+  "right_only": 442786,
+  "concordant": 150529,
+  "singleton_1p1t": 74209,
+  "bound_B_strict": 136074,
+  "bound_C_ts": 189901,
+  "bound_C_all": 217999,
+  "clean_bound_B_ts": 129955
+ }
+}
+plants>0 17
+{'bound_B_primary_ts': (150529, 44311, 150529.0), 'thinned_10kb': (12545, 12545, 12545.0), 'bound_B_inv_m_coord': (150529, 44311, 134066.0), 'singleton_1p1t': (74209, 38831, 74209.0), 'bound_B_strict': (136074, 44118, 136074.0), 'bound_C_ts': (189901, 44607, 189901.0), 'bound_C_all': (217999, 44770, 217999.0), 'clean_bound_B_ts': (129955, 41505, 129955.0)}
+bio idx -1 42 (43,) ('Endosperm', 'Pollen', 'Primary_Leaf', 'Root')
+VALIDATED {"primary_tile_universe": {"validated": true, "n_tiles": 44311, "n_nuis": 20, "n_blocks": 6823, "n_folds": 5, "n_plants_active": 17, "dev_chroms_verified": ["chr1", "chr10", "chr4", "chr7"], "min_cv_train_val_distance_bp": 200000.0, "counts": {"primary": 150529, "concordant": 150529, "left_only": 367274, "right_only": 367715}, "dropped_unexplained": 0, "mask_radii": [10, 7, 8, 15], "n_boot_spec": 2000}, "union_tile_universe": {"validated": true, "n_tiles": 105405, "n_nuis": 20, "n_blocks": 7959, "n_folds": 5, "n_plants_active": 17, "dev_chroms_verified": ["chr1", "chr10", "chr4", "chr7"], "min_cv_train_val_distance_bp": 200000.0, "counts": {"primary": 150529, "concordant": 150529, "left_only": 442375, "right_only": 442786}, "dropped_unexplained": 0, "mask_radii": [10, 7, 8, 15], "n_boot_spec": 2000}}
+reads_1 [344405, 344440, 0]
+reads_2_3 [84693, 85011, 74658]
+reads_ge4 [13277, 13335, 75871]
+Endosperm [224963, 225652, 75690]
+Pollen [57651, 57527, 33521]
+Primary_Leaf [146063, 145891, 35396]
+Root [13698, 13716, 5922]
+bb rows no tissue 0
+cands union 44912104 prim 19429311 maxrss GB 1.570704
+
+real	0m26.450s
+user	0m23.523s
+sys	0m1.736s

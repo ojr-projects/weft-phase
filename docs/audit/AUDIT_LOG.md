@@ -4381,3 +4381,316 @@ Scripts and outputs: `synth.py`, `e2e.py`, `e2e.txt`, `malformed.py`, `malformed
 Scripts and outputs: `docs/audit/pass40_resubmission/` (`a` to `d`).
 
 — Claude Opus 5.6, external auditor
+
+---
+
+## Pass 41: Order 4 runner, 20-column calibration and power (commits `94440f0`, `f5f3fb5`, `aa91bbe`; handoff 40), 2026-12-29
+
+**Auditor:** Claude Opus 5.6, read-only. One agent audited the runner and lock (part D), one the calibration and power results (part C). The coordinating session checked hashes, seals, the maize plots, the Order 4 plotter and the W22 document (part E), and re-checked the evidence behind the blocking steers.
+
+**Verdict: `exp_a_order4_runner.py` (`41de7178…`) and `exp_a_order4_pipeline.py` (`f3a64c12…`) are NOT CLEARED. Do not sign `splits/EXP_A_ORDER4_EXECUTION_LOCK.json`.** The work is close. The real inputs load correctly, wrong inputs are refused, the calibration and power results are genuine, and every number we recomputed is right. Four blocking steers remain. All can be settled without seeing an outcome, and none needs a long recalibration unless Steer 195 finds a tail.
+
+**Not audited: Steers 182, 189, 190, 191 and the *S. pombe* Hermes benchmark.** The agent for that part was stopped by the model's safety filter (category `[bio]`) and its work was not redone here. O.J.R. has passed it to a Gemini model. Its results will be logged separately and attributed. The builder is also a Gemini model, so that part is not a fully cross-model check. One item there matters for Order 4: whether the `clustered_cv.py` changes altered `panel_restricted` results relative to `1721ae8`. **Clearance also waits on that answer.**
+
+### Status of Steers 176–191
+
+| Steers | Status |
+|---|---|
+| 176, 177, 179 (runner, input checks, secondaries and verdict) | **CLOSED** |
+| 181 (motif tail to ±15) | **CLOSED** as written; the same question beyond ±15 is Steer 195 |
+| 185, 186, 188 | **CLOSED** |
+| 178 (lock and single run) | **PARTLY**, see Steers 192, 193, 198, 199 |
+| 180 (border rule) | **PARTLY**: correct if every insertion is equally recoverable, see Steer 194 |
+| 183 (meaning of a border pass) | **PARTLY**, see Steer 194 |
+| 184 (same-code claims, run time) | **PARTLY**: wording fixed, run time underestimated, see Steer 193 |
+| 187 (calibration bars) | **PARTLY**, see Steer 203 |
+| 182, 189, 190, 191 | **NOT AUDITED** in this pass |
+
+### Steers
+
+**Before Order 4**
+
+**Steer 192 [BLOCKING]: Save the numbers behind the gates.** The runner writes only summaries (`exp_a_order4_runner.py:2352`, `:2406`, `:2431`). In a test output the longest saved list has 20 entries, and it is a list of column names. Per-block, per-plant and per-frequency results are discarded.
+- After the run nobody could recheck a p-value, the bootstrap or a rival-period failure, and the lock forbids a second run. The 91-frequency panel in the runner's own figure specification (`:1983`) cannot be drawn.
+- For each mask and endpoint, save a hashed `.npz` before the gates are evaluated: block scores and information, held-out gains per frequency, fold slopes, nuisance fits, plant scores, and border fits with block influences.
+- Test that every gate can be recomputed from the file, and that gate results are unchanged from the present code.
+
+**Steer 193 [BLOCKING]: Rewrite the AWS steps for Order 4.** In `docs/tol_exp_a_aws_sizing_spec.md` §4, Step 4 runs Order 4. Step 5 then copies back only Order 2 and 3 files and terminates a one-time Spot instance whose disk is deleted. The result, checkpoints and receipt would be lost.
+- Use an On-Demand instance or the local machine, a disk that survives termination, and hash-checked copies before termination. Copy checkpoints and the receipt as they are written. Commit the receipt, because a fresh clone would otherwise allow another run.
+- Budget roughly 5–10 h, not 1.0–1.5 h. This is an uncertain extrapolation from a tenth of the tiles. The document's own local estimate is 3.05 h.
+
+**Steer 194 [BLOCKING]: Settle the border rule for uneven recovery.** Both agents found this independently. The correction uses one recovery rate, `q_hat` = 0.254. In the real strata, the chance of also seeing the other border rises from 0.17 at one read to 0.95 or more above 50. Concordant events are therefore recovered more easily than average, and the correction understates the artefact.
+- On synthetic events with **no real signal**, the frozen gate returned `PASS_BORDER` in 3 of 4 draws when concordant events averaged 0.50–0.55 recovery. At 0.37, the lower bound the data support, it still blocked (one draw). The true value is unknown.
+- False single-border calls could produce part of the same pattern, and push the other way (Steer 196). The counts alone do not separate the two.
+- Write the rule before signing: recompute the artefact share for uneven recovery with multiplier 2(1−qC)/(1−2qC+2qL), where qC and qL are the mean recovery rates of concordant and single-border events. Fix those rates, or a range, now from read counts. If the share is not below 0.50 across that range, the result is AMBIGUOUS. Simulate how often a true 1.05 survives the rule.
+- This adds to O.J.R.'s Ruling 2, so it needs O.J.R.'s approval.
+- Remove "rules out … recovery artefacts" (`exp_a_order4_runner.py:1881`). The rule allows up to 50% artefact by design.
+
+**Steer 195 [BLOCKING]: Check, or explicitly accept, sequence preference beyond ±15 bp.** The published GC excess is still flat at ±15, and every simulation stops there. With the builder's own Order 3 code, the half-strength tail and a true OR of 1.05, all gates passed in 48/50 cohorts when the tail ended at ±15, 0/50 at ±20 and 19/50 at ±25. The losses are at the rival-period gate.
+- The risk is a **false FAIL**. None of these tails gave a false promotion under the null. Whether the real tail continues is unknown.
+- Preferred: a blind check of mean GC and WW−SS at DEV sites against tile background, pooled over ±16 to ±25 and over ±26 to ±35, compared with what the 20-column model predicts. Report only those pooled values, never single offsets, which could reveal the periodicity. Commit the script before running it.
+- If the model explains the values, no change is needed. If not, add band columns, rerun Order 3 and a short Order 2.
+- Alternatively O.J.R. can accept the risk in writing. A failure at the rival-period gate would then be uninformative.
+
+**Wording and reporting, settle before signing**
+
+**Steer 196 [WORDING]: Say what a border FAIL means, and qualify the power.** Simulated power cohorts have 2.07 left-only events per concordant event; the real data have 2.94. If false single-border calls explain the gap, a true 1.05 passes in 32/60 cohorts, not 97%. If lower recovery explains it, power stays high. Label the state "artefact or noisy single-border calls", and quote both figures.
+
+**Steer 197 [WORDING]: Correct "meets OR 1.05".** The 1.05 target is an effect before detection, but the verdict compares it with the uncorrected estimate after detection (`exp_a_order4_pipeline.py:3985`). At a true 1.05, 275 of 300 cohorts would be labelled below target. In the other direction, a true 1.035 plus artefact was labelled as meeting it in 37/40 runs. State the scale, and put the corrected OR and its interval in the verdict and summary.
+
+**Steer 198 [WORDING]: Validate before using up the run.** The receipt is written before loading and validation (`exp_a_order4_runner.py:2220-2281`). The present files pass, so the risk is small. Add a validate-only mode, move the receipt to just before the first fit, and record interruptions such as SIGTERM.
+
+**Steer 199 [WORDING]: Finish the lock.** Hash `weft_phase/dsp.py`, `analysis.py` and `__init__.py`; `dsp.py` chooses the thinned set. Pin and record NumPy and SciPy versions. Refuse overrides of `expected_n_plants` and `chunk_tiles`. Retire the old entry point `run_order4_real_dev`, which accepts the new lock without a receipt. Correct the lock name in the saved specification. Document the command that creates the lock, and make signer and permission explicit, not defaults.
+
+**Steer 200 [WORDING]: List conflicts that cannot change the verdict.** Only ±15 and the thinned set can turn a PASS into AMBIGUOUS. A PASS stands even if ±7, ±8 or the other secondaries point significantly the other way. This matches the ruling, so it is not reopened, but the summary must name any such conflict or numerical failure. Correct the docstring: any thinned reversal downgrades, not only a significant one.
+
+**Other wording**
+
+**Steer 201 [WORDING]: Correct the outer-tile figure.** 52% of single-border tiles, holding 17% of their events, lie outside the primary tiles, not "~43%", which was a lower bound. State whether Orders 2 and 3 simulated these tiles; a search found no sign of it.
+
+**Steer 202 [WORDING]: Strengthen the runner and pipeline tests.** 11 of 18 deliberate breaks survived, two of them nearly harmless. Start with the runner's call to the validator, the 0.50 artefact limit, the left–right rule, and the lock's seed and signer checks.
+
+**Steer 203 [WORDING, completes 187]: Disclose the changed bars.** The Col 1 bar moved from "upper limit ≤ 0.060" to "binomial p ≥ 0.01"; only 3 of 12 cells meet the old bar. The change is sound and was committed before the new results, but the calibration document does not mention it. The Oracle 3 bar also changed. Remove "Pre-Registered Bar" from `docs/tol_exp_a_null_calibration.md:17`.
+
+**Steer 204 [WORDING]: Record provenance.** Put the generating script's hash and the commit in each result JSON, and archive the Order 2 bootstrap seeds and the Oracle 1 and 2 draws.
+
+**Steer 205 [WORDING]: Tidy the plots and W22 document.** Details are in part E.
+
+### Decisions for O.J.R.
+
+- Hold the lock until Steers 192–195 are closed and the `panel_restricted` comparison is reported.
+- Steer 194: approve the added border rule and the recovery range it uses.
+- Steer 195: approve the blind check, or accept the risk of a false FAIL in writing.
+
+### What does not need repeating
+
+The 3.6 h calibration stands. Steers 192 and 193 do not touch the statistics; show this with unchanged gate results on a few archived draws. Only a tail found under Steer 195 would require new runs.
+
+
+### Part C: calibration and power
+
+*Agent draft. Its labels map to the binding steers above: C1 = 195, C2 = 194, C3 = 196, C4 = 197, C5 = 203, C6 = 204. Where a tag differs, the steer above binds.*
+
+**Verdict: the two result files are genuine, and every number I checked is right. I would hold the signature for two blind checks (C1, C2).** C1 needs a look at base composition beyond ±15 bp. C2 needs a written rule for the border result. Neither needs another long calibration run unless C1 finds a tail.
+
+#### Status
+
+| Steer | Status | Basis |
+|---|---|---|
+| 180, calibration side | **PARTLY CLOSED** | Mixtures and noisy single-border calls are calibrated and blocked as reported. The correction assumes one recovery rate for all events. The real rate varies widely (C2). |
+| 181 | **CLOSED as written; the same problem reopens beyond ±15 (C1)** | The ±11..±15 tail is in the generator, at the published strength, and power holds. |
+| 184 | **CLOSED** | The pooled fit and the reduced options are disclosed in the document and JSON. |
+| 185 | **CLOSED** | All 38 natural draws carry the right labels and match their stored p-values. |
+| 186 | **CLOSED** | Bounds are written as asked. |
+| 187 | **PARTLY CLOSED** | Bars are called script-level in the note, but a table header still says "Pre-Registered Bar", and the bar change is not disclosed (C5). |
+| 188 | **CLOSED** (text only; I read a search of the file, not all of it) | 6.3% at a nominal 5% is stated, as is that dependence beyond 100 kb and within plants was not simulated |
+
+#### New steers
+
+**C1 [BLOCKING]: Check base composition beyond ±15 bp before signing.**
+- The published GC-over-AT excess does not fade by the edge of the window: 0.123, 0.125, 0.091, 0.114 and 0.134 logits at ±11 to ±15. Every simulation stops the tail at ±15.
+- I ran the builder's own Order 3 code and changed only the tail. R = 50, mask ±10, true OR 1.05, 20 columns:
+
+| Tail | Col 1 / 2 / 3 / 4 / 5 |
+|---|---|
+| Control: published profile at half strength, ±11..±15 | 50 / 50 / 50 / 50 / 48 |
+| Same half strength, carried on to ±20 | 50 / 50 / **0 / 0 / 0** |
+| Same half strength, carried on to ±25 | 50 / 50 / **22 / 19 / 19** |
+| Full strength, carried on to ±25 | 50 / 50 / **0 / 0 / 0** |
+
+- A true effect would then be reported as FAIL at the rival-period gate. With no real effect, none of these tails gave a false promotion (0/50 each), so the risk is a lost run, not a false claim. At full strength to ±25, Col 1 alone rejects 46/50 nulls.
+- Half strength is the fair case: Pass 40 found it matches the published excess best.
+- **What I do not know:** whether the real tail goes past ±15. A regional GC preference, which the model already absorbs, could also give a flat profile.
+- **Fix:** report mean GC and WW−SS at the observed sites, against tile background, in bands one full period wide or wider (for example ±16..±25 and ±26..±35), beside what the fitted 20-column model predicts. Whole-period bands reveal almost nothing about 10.3 bp phase. If the model explains the excess, sign. If not, add band columns, then rerun Order 3 and a short Order 2.
+
+**C2 [BLOCKING, document rule only]: The border correction assumes every event has the same recovery rate.**
+- `q_hat` is one number, 0.254 (`exp_a_order4_pipeline.py:2520-2855`). In the real strata the chance of also seeing the other border rises with read count: 0.17 at 1 read, 0.31 at 2, 0.45 at 3, 0.61 at 4–5, 0.89 at 10–19, 0.95 or more above 50. I used read counts and strata only.
+- Concordant events therefore come from well-recovered insertions. Their mean rate is at least 0.37, not 0.254, and the correction understates the artefact.
+- **The frozen gate itself then passes pure artefacts.** I ran `evaluate_border_recovery_gate` on synthetic events with **no real signal** (2,491 real DEV tiles, about 158,000 concordant and 465,000 events per single border):
+
+| Recovery | Concordant OR | Estimated artefact share (truth 1.00) | Corrected OR | Result |
+|---|---|---|---|---|
+| Same for all events | 1.051 | 0.95 | 1.002 | FAIL |
+| Varied, at the lower bound from the data (concordant mean 0.37) | 1.057 | 0.79 | 1.012 | FAIL |
+| Varied more (concordant mean 0.50), three seeds | 1.053–1.057 | 0.37, 0.49, 0.53 | 1.026–1.033 | **PASS, PASS**, FAIL |
+| Varied more still (0.55), one seed | 1.055 | 0.34 | 1.036 | **PASS** |
+
+- The real data lie at the second row or beyond. How far beyond is unknown. The bound assumes the two borders are recovered independently once an event's own rate is fixed.
+- **Fix, before signing and without touching code:** write down that a border PASS also needs the artefact share, recomputed for varied recovery, to be below 0.50. The multiplier is 2(1−qC)/(1−2qC+2qL) in place of 2(1−q). It is 1.83 at the lower bound (qC 0.37, qL 0.21) and about 3 at qC 0.50. The rates can be fixed now from read counts, and the three ORs are already in the runner's output.
+
+**C3 [WORDING, settle before signing]: A border FAIL does not show an artefact, and headline power assumes no false single-border calls.**
+- The power cohorts have 2.07 left-only events per concordant one. The real data have 2.94.
+- One way to get 2.94 is false single-border calls. At 30% false calls the ratio is 2.96 and a true 1.05 passes only **32/60 (53%)**, against 0.97 quoted. At 35% it is 12/60. The builder's 25% case (0.87) has ratio 2.76, so it is the closest published case to the real ratio.
+- The other way is lower recovery, which would leave power high. The data here cannot tell them apart.
+- These failures are labelled `FAIL_BORDER_ARTEFACT`. Say in the brief that this verdict means "cannot be told apart from a border artefact", and quote power as 0.97–0.99 without false calls, about 0.5 if they explain the ratio.
+
+**C4 [WORDING, settle before signing]: "Meets OR_min" compares two different scales.**
+- 1.05 is an effect before detection. The verdict compares it with the estimate after detection (`exp_a_order4_pipeline.py:3985`), which averages 1.046 when the truth is 1.05.
+- In the archived ±10 cohorts with a true 1.05, 275 of 300 would be labelled below 1.05.
+- It also uses the uncorrected OR. With a true 1.04 plus a 0.01 tilt, 34/60 passed and read 1.05 or more. With a true 1.03 plus 0.0135, 46/60 passed at a mean of 1.047.
+- State both facts beside the label and quote the corrected OR with it.
+
+**C5 [WORDING]: Disclose the changed bars.** The Col 1 bar was "upper limit ≤ 0.060" and is now "binomial p ≥ 0.01". Only 3 of the 12 cells would meet the old bar. The change is sound, was prompted by Pass 40, and was committed (`94440f0`, 11:29) before the new results (12:09 and 15:46). The Oracle 3 bar also changed, from 15%. The calibration document mentions neither. Remove "Pre-Registered Bar" from `docs/tol_exp_a_null_calibration.md:17`.
+
+**C6 [WORDING]: Provenance.** The JSONs embed the pipeline's hash but not the hash of the script that wrote them, or the commit. Order 2 bootstrap seeds depend on how draws were batched and are not archived; they can be rebuilt from the worker settings.
+
+#### Evidence
+
+**Recomputation.** 7,628 comparisons from the per-draw records, 0 mismatches.
+- Order 2: 4,480 records, 0 non-converged. All 28 cells 0/160 at Col 5. Border, mixture and 60% noisy scenarios 160/160 `FAIL_BORDER_ARTEFACT` on every mask. Col 1 counts and binomial p-values as printed.
+- Order 3: 8,700 records, 33 units, 0 non-converged. Power at 1.05 by tail (0, half, full): ±10, ±7 and ±15 give 0.97/0.99/0.99; ±8 gives 0.97/0.98/0.99. No-tail MDE 1.034, 1.034, 1.035, 1.036 for ±10, ±7, ±8, ±15. With a tail it reaches 1.037 (±7, half). Mixtures 0/100. 25% noisy calls 0.87.
+- Refit table: 57 points, 38 natural, largest replay difference 6.1e-8, agreement 56/57 and 57/57.
+- **Flags.** The overall pass flag is computed from data and I reproduce it. `steer185_exact_replay_verified` is written as a literal `True`, but a hard stop at 1e-6 precedes it. `real_10_3bp_phase_outcomes_computed` is a literal `False`.
+- **Limit.** Oracle 1 and 2 counts have no archived draws, so I could not recompute them.
+
+**Replay from archived seeds** (random draws, seed 20261241; the code in the repository is unchanged since `94440f0`).
+- Order 2: 29 draws × 4 masks = 116 records, 1,688 fields. 24 non-border draws match on every field. The 4 mixture and noisy draws differ only in the left–right p-value, by up to 0.0007. No gate or status differs. Step A: 402 fields, 0 differences.
+- Bound: with 24 of 24 informative draws matching, at most 11.7% of draws could differ (95%, exact).
+- Order 3: three units picked at random (seed 4141) plus the full-tail 1.05 unit, 1,300 records. **No gate result differs.** 305 of 29,900 fields differ by up to 0.0011. In the unit I examined these are mostly border p-values, plus one draw whose score moved by 0.001; float32 arithmetic on a different processor is the likely cause.
+- So the results came from the committed code.
+
+**Frozen pipeline against the batched shortcut (Pass 40's gap).** Done on a subset. On 2,491 real DEV tiles (events per tile multiplied by 8) I drew five synthetic cohorts with the calibration code and scored the same events with the frozen pipeline functions, 2,000 bootstraps, 20 columns, ±10.
+- Col 1 p-values agree within 0.00004, ORs to 5 decimals. All gates agree, and so does the border result (`PASS_BORDER`, share 0.397 both ways) in the one cohort that has borders.
+- The same comparison at full size (three draws) hit its 25-minute limit with no output, as in Pass 40.
+
+**The tail (Steer 181).** The generator adds a position-by-position score from the published profile, not the two new columns. The two columns explain 83% of its within-tile variance. Power therefore does not hold by construction. It is fragile to patterns they cannot represent: an alternating GC pattern of ±0.1 logit gave Col 3 in 0/50. The published profile varies by only about ±0.02 between positions, so that case is a stress test, not a prediction.
+
+**Border mixtures** (builder's generator, R = 60, ±10):
+
+| True OR + tilt | Mean share | Pass Col 5 | Mean reported OR | Corrected OR |
+|---|---|---|---|---|
+| 1.01 + 0.020 | 0.76 | 0/60 | 1.037 | 1.009 |
+| 1.02 + 0.015 | 0.56 | 9/60 | 1.040 | 1.017 |
+| 1.03 + 0.0135 | 0.44 | 46/60 | 1.047 | 1.026 |
+| 1.04 + 0.010 | 0.30 | 60/60 | 1.051 | 1.035 |
+
+The builder's own mixtures all sit at a share of 0.70 or more, so none tests the limit. The rule moves smoothly from block to pass around 0.50, as designed when recovery is uniform.
+
+**Clean true signals wrongly blocked.** 32 of 1,407 archived cohorts that passed Col 4 (2.3%), all by the left–right test at its nominal 2.5%.
+
+#### Scope
+
+**Read:** both result JSONs; both result documents; the AWS sizing document; handoff 40; main paths of the calibration and power scripts; the border gate and verdict functions of the pipeline; Pass 40 in the audit log.
+**Searched only:** the Stage-2 brief and the governance document.
+**Not read or run:** the runner, `choice_lab`, tests, figures, the oracle runs, the 57 refits by rerun, any held-out event.
+**Data handling:** I did not open `center_0based` in the strata file. The builder's Order 3 loader reads the event array, coordinates included, and discards them; I ran it unchanged. All outcomes are synthetic. Nothing was written to the repository.
+**Compute:** about 95 minutes of wall time against the 40 asked, at times above 6 cores and 4 GB.
+
+### Part D: runner and pipeline
+
+*Agent draft. Its labels map to the binding steers above: D1 = 192, D2 = 193, D3 = 194 and 197, D4 = 198, D5 = 199, D6 = 200, D7 = 201, D8 = 202. Where a tag differs, the steer above binds.*
+
+**Verdict: NOT CLEARED yet. Do not sign the lock.** The analysis itself is sound: the real files load and validate, planted signals of both signs are recovered, and nulls and border artefacts are rejected. Two problems could waste the single run. The runner does not save the numbers needed to audit or plot the result, and the AWS runbook deletes the result before copying it. Both can be fixed without an outcome, a new calibration or a change to any gate.
+
+#### Status
+
+| Steer | Status | Basis |
+|---|---|---|
+| 176 real-data runner | **CLOSED** | Real inputs load in 25 s with no drops and exact counts. All 1,219,603 border rows decode to their stored centre; 2,000 chr10 tiles match my own FASTA read. |
+| 177 refuse wrong inputs | **CLOSED** | Every Pass 40 fault is refused with the exact counts the real run uses. |
+| 178 lock and single run | **PARTLY** | Lock, receipt and repeat refusal work. See D1, D2, D4, D5. |
+| 179 secondaries and verdict | **CLOSED** | All seven run, and the code matches the written ruling. See D6. |
+| 180 border rule | **CLOSED for independent, equal recovery** | The formula is correct there. It is too lenient if recovery varies between insertions, which the real counts show (D3). |
+| 181 (pipeline half) 20 columns, +-10 primary | **CLOSED** | Enforced by the runner; 18 columns refused. |
+| 183 meaning of a border pass | **PARTLY** | Breakdowns are present. One output sentence claims too much (D3). |
+| 184 (pipeline half) same-code claim, run time | **PARTLY** | Wording fixed. The run time is badly underestimated (D2). |
+
+#### New steers
+
+**D1 [BLOCKING]: Save the numbers behind the gates.** `fit_order4_cv_and_scores_batch` returns block-by-frequency scores, held-out gains, fold slopes, nuisance fits and plant scores (`exp_a_order4_pipeline.py:2144-2178`). `evaluate_order4_gates` reduces them to summaries, and the runner writes only those (`exp_a_order4_runner.py:2352`, `:2406`, `:2431`).
+- In my command-line run, no saved list held per-frequency, per-block or per-plant results. Only the strongest rival's period and the margin survive.
+- The runner's own figure specification requires a 91-frequency spectrum (`:1983`). It cannot be drawn from the output.
+- After the run, nobody could recheck a p-value, the bootstrap, the plant test or a gate 3 failure without the second run that the lock forbids.
+- *Fix:* for each mask and endpoint, write a hashed `.npz` before the gates are evaluated: block IDs and counts, U/V/K3/K4, held-out gains, fold slopes, nuisance fits, plant scores, and the border fits with their block influences. Save per-rival gains too. Test that the gates can be recomputed from the file.
+
+**D2 [BLOCKING]: Rewrite the AWS steps for Order 4.** In `docs/tol_exp_a_aws_sizing_spec.md`:
+- Step 4 runs the runner, which writes to `results/` in the AWS clone. Step 5 copies only Order 2 and 3 files, then terminates the instance. The disk is set to delete on termination, so the result, checkpoints and receipt would be lost.
+- It uses one-time Spot instances that terminate on interruption. That would also erase the evidence that a run had started.
+- The run is longer than the stated 1.0-1.5 h. On a tenth of the real tiles with synthetic events and 4 threads, one border check took 136 s and one mask's cross-validation 127 s. Scaled up, that is about 22 and 21 min each. With about 16 border checks and 11 cross-validations that gives up to about 10 h; the smaller depth and tissue subsets should cost less, so expect **roughly 5-10 h**. This is an uncertain extrapolation from a shared machine. The document's own local estimate is 3.05 h.
+- *Fix:* use an On-Demand instance or the local machine, a disk that survives termination, and continuous copying of checkpoints and receipt. Copy and verify hashes before terminating. Commit the receipt, since a fresh clone would allow another run.
+
+**D3 [WORDING]: Limit what a border pass and "meets OR 1.05" mean.** Fix with D1, because these strings go into the output.
+- `:1881` says a pass "rules out" single-border and independent two-border artefacts. It does not: the rule allows up to 50% artefact, and more if recovery varies between insertions.
+- Recovery does vary. If it were equal and independent, at most 39.5% of concordant events could have 4 or more reads, given the single-border read depths. The real figure is 50.4% (75,871 of 150,529).
+- With 11% of insertions recovered at 50% and the rest at 10%, the recovery estimate is 0.251, as in the real data. The Pass 40 mixture (true 1.02 plus tilt 0.03) then passes 29/40. Pure artefacts still fail 40/40 there, but in a more extreme case a pure tilt of 0.03 passes 9/40. The real spread is unknown.
+- `PASS_MEETS_OR_MIN` uses the uncorrected OR (`exp_a_order4_pipeline.py:3985`). A true 1.035 plus tilt 0.015 gave OR 1.059, corrected 1.035, and was labelled as meeting 1.05 in 37/40 runs.
+- *Fix:* save the primary corrected OR and its interval (only the artefact share is kept now) and put them in the verdict and summary, and say when only the uncorrected OR reaches 1.05. Replace "rules out". State the equal-recovery assumption.
+
+**D4 [WORDING]: Validate before using up the single run.** The receipt is written before loading and validation (`:2220-2281`), so a harmless input error uses it. I checked that the present files pass, so the risk is now small. Add a validate-only mode, and move the receipt to just before the first fit. Also catch interruption: SIGTERM left a "started" receipt and one checkpoint but no crash log.
+
+**D5 [WORDING]: Finish the lock.**
+- `weft_phase/dsp.py`, `analysis.py` and `__init__.py` are executed but not hashed. `dsp.py` picks the thinned set, which can turn PASS into AMBIGUOUS.
+- NumPy and SciPy versions are neither pinned nor recorded, and the runbook installs the latest.
+- `expected_n_plants` and `chunk_tiles` are missing from the refused overrides. Neither can produce a false pass.
+- The old entry point `run_order4_real_dev` accepts the new lock and has no receipt. Remove it or make it refuse real use. The saved specification also names the wrong lock file (`EXP_A_ORDER4_DEV_AUTHORIZED.json`).
+- No document gives the command that creates the lock. The helper fills in "O.J.R." and `allow = True` by default; make both explicit.
+
+**D6 [WORDING]: State what cannot change the verdict.** Only +-15 and the thinned set can turn a PASS into AMBIGUOUS. A PASS stands even if +-7, +-8 or all six other secondaries are significant in the opposite direction, or if +-15 fails its border check. Numerical failure in a secondary is not flagged in the verdict, and in the thinned set it is labelled "inconsistent". This matches the ruling, so I do not reopen it, but the summary should list any such conflict. The docstring also says only a *significant* thinned reversal counts; the code downgrades any reversal.
+
+**D7 [WORDING]: Correct the outer-tile figure.** 52% of single-border tiles and 17% of their events lie outside the primary tiles, not "~43%", which was a lower bound. I found no sign in the Order 2 and 3 scripts that these outer tiles were simulated for the border check.
+
+**D8 [WORDING]: Strengthen the tests.** Of 18 deliberate breaks, 7 were caught. Two survivors change little by construction (concordant match, recovery estimate from one side). The others: the +-15 interval rule, the thinned interval rule, a sensitivity-mask numerical failure, the 0.50 limit raised to 0.60, the left/right asymmetry rule, the lock's seed and signer checks, the runner's call to the validator, and a changed expected count. For the runner breaks I ran tests 03-06 only.
+
+#### Evidence
+
+**Real inputs (counts and validation only, no fit).** 105,405 union tiles with 44.9 M candidates; 44,311 primary tiles with 19.4 M. All nine expected counts match, all 17 plants are present, and folds are at least 200 kb apart. Peak memory was 1.6 GB. The union tiles do not alter the primary fit, which uses the same 44,311 tiles as Orders 2 and 3; they affect only the border fits.
+
+**Command-line runs on synthetic files** (masks +-10 and +-15, 2,000 bootstraps)
+
+| Planted | Verdict | OR | Corrected OR (my calculation from the saved artefact share) |
+|---|---|---:|---:|
+| Positive | AMBIGUOUS (thinned set) | 1.073 | 1.075 |
+| Negative | PASS, anti-phase | 0.940 | 0.916 |
+| None | FAIL, no signal | 1.002 | 0.999 |
+| Border artefact | FAIL, border | 1.180 | 0.988 |
+| Weak signal plus artefact | FAIL, border | 1.106 | 1.025 |
+
+The positive case passed all five primary gates. The thinned set in this small genome is very small and came out at 0.929, so the rule worked as written. The builder's larger positive test gives PASS. A second run was refused, and so was a changed seed.
+
+**Border rule** (my generator, 40 runs per row)
+
+| Truth | Pass | Observed OR | Corrected OR |
+|---|---:|---:|---:|
+| 1.05 | 40 | 1.050 | 1.049 |
+| 1.05, borders recovered at 15% and 40% | 37 | 1.050 | 1.050 |
+| No signal, tilt 0.02 both / 0.04 left / 0.06 and 0.02 | 0 / 0 / 0 | 1.030 / 1.030 / 1.062 | 1.000 |
+| 1.03 plus tilt 0.02 | 18 | 1.062 | 1.030 |
+| 1.05, 25% / 40% of single-border calls are noise | 31 / 1 | 1.050 | 1.029 / 1.016 |
+
+The last row shows the opposite risk: if 40% of single-border calls are noise, a true 1.05 is reported as `FAIL_BORDER_ARTEFACT`. The label should say "artefact or noisy single-border calls".
+
+**Verdict states.** PASS needs all five gates, +-15 agreement and thinned agreement when supplied. NaN, zero, negative and infinite ORs give NUMERICAL_FAILURE. The function itself accepts missing masks or secondaries, but the runner always supplies them.
+
+**Validator.** Still accepted when called directly: another motif matrix, shuffled tile sequences, uniform weights of 5, and folds with most validation blocks missing. The runner builds these from hashed inputs, so they do not affect the locked run.
+
+**Tests.** 24/24 pipeline and 10/10 runner tests pass with and without `-O`.
+
+**Memory.** The largest partial run used 2.0 GB, so running out of memory looks unlikely locally or on 32 GB.
+
+#### Scope
+
+**Read:** runner in full; pipeline gates, border, validator, verdict, lock, cross-validation and entry point; the decision brief; runner tests; parts of the pipeline tests, sizing spec, handoff, Pass 40 log and Order 1 flag code.
+
+**Not read:** `choice_lab` internals; the pipeline's projector, nuisance and null-fit code; the Order 2 and 3 scripts beyond a search; most of the plotter.
+
+**Not verified:** a full-size border check, which hit my 15-minute limit before finishing, so convergence was seen only on a tenth of the tiles; the full run time; anything on AWS; the real spread of recovery rates.
+
+**Data:** I read real positions only to load, validate and check the mapping. No periodicity, spectral or event-distance result was computed, no lock was made for the real inputs, and the repo is unchanged.
+
+Scripts and outputs are in this directory: `real_load.py`, `maproundtrip.py`, `malformed2.py`, `verdict.py`, `border.py`, `border2.py`, `het.py`, `het2.py`, `realsize.py`, `sub.py`, `mut.py`, `cli_make.py`, `cli_run.sh`.
+
+### Part E: hashes, seals, plots, plotter and W22 document (coordinating session)
+
+- **Hashes and seals.** Runner, pipeline, both result files, all three plots, the engine (`68a1a948…`), `tol_guard.py` and `TOL_STAGE0_LOCK.json` match the handoff. `rust/`, `weft_phase/` and `splits/` are unchanged since Pass 40. No execution lock, receipt or Order 4 result exists in the working tree or in git history.
+- **Blocking evidence re-checked.** I confirmed Steers 192 and 193 in the code, a test output and the runbook, and read the logs behind Steers 194–196.
+- **Calibration plot.** The figures agree with the text. In panel B, "Noisy SB 60% — AMBIG 0/160" hides that all 160 were FAIL; label the FAIL count. Oracle 3 fails only narrowly (6/100, lower limit just above 0.025), so do not call it a strong failure.
+- **Power plot.** Panel (b): the three mixture labels overlap, and zero-height gate 5 bars are invisible, so print "0". Panel (a): the MDE box covers part of the curves.
+- **Order 4 plotter.** 4/4 tests pass with and without `-O`. The tests use only a hand-made payload, so I also ran it on five real runner outputs from synthetic data; all rendered. Add one real runner output to the tests. The validator accepts a PASS verdict beside failed gates, and a payload with no loader record; refuse both. The legend covers the first label in panel C. Panel D2 shows one rival, not the full spectrum, until Steer 192 is done.
+- **W22 document.** Six accessions checked against the live archive. Read counts and cultivar for the four DNS-seq and two leaf ATAC-seq runs match, `PRJNA412120` is *Burkholderia*, and `PRJNA1119563` is B73. The fragment-density arithmetic is right. Add that the archive lists both Heavy runs under strategy "WGS" and only the Light runs as "MNase-Seq"; the run titles confirm Heavy DNS-seq. The conclusion that no single-site dyad map exists for W22 rests on the builder's search, which I did not repeat.
+- **Hermes plot.** I opened the image, but log no findings because that part was not audited.
+
+**Read:** handoff 40 (main sections), the decision brief, the W22 document, the plotter and its tests, the AWS steps, and the runner and pipeline lines cited above. **Not read:** `choice_lab`, the Hermes files, the rest of the runner, pipeline and calibration scripts (see parts C and D), `LAB_NOTEBOOK.md`, `DEV_INSIGHTS.md`.
+
+Scripts and outputs: `docs/audit/pass41_phase2/{c,d,e}`. Large caches and synthetic genomes are not committed.
+
+— Claude Opus 5.6, external auditor

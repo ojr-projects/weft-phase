@@ -1,0 +1,36 @@
+test_exact_logsumexp_vs_cumulant_oof_parity_and_fractional_weights (tests.test_exp_a_order4_pipeline.TestBatchedNewtonParityAndZeroCVLeakage.test_exact_logsumexp_vs_cumulant_oof_parity_and_fractional_weights) ... ok
+test_five_fold_buffered_cv_zero_leakage_bit_identical (tests.test_exp_a_order4_pipeline.TestBatchedNewtonParityAndZeroCVLeakage.test_five_fold_buffered_cv_zero_leakage_bit_identical)
+Scrambling held-out validation + embargoed buffer blocks leaves trained theta bit-identical. ... ok
+test_model3_widened_ridge_grid_interior_selection (tests.test_exp_a_order4_pipeline.TestBatchedNewtonParityAndZeroCVLeakage.test_model3_widened_ridge_grid_interior_selection) ... ok
+test_warm_started_batched_newton_parity_vs_cold_and_choice_lab (tests.test_exp_a_order4_pipeline.TestBatchedNewtonParityAndZeroCVLeakage.test_warm_started_batched_newton_parity_vs_cold_and_choice_lab) ... ok
+test_border_gate_catches_asymmetric_one_border_artifact (tests.test_exp_a_order4_pipeline.TestBorderRecoveryGateAndFiveGateStack.test_border_gate_catches_asymmetric_one_border_artifact) ... ok
+test_border_gate_catches_symmetric_arm_s_artifact (tests.test_exp_a_order4_pipeline.TestBorderRecoveryGateAndFiveGateStack.test_border_gate_catches_symmetric_arm_s_artifact) ... ok
+test_border_gate_passes_clean_true_or_1p05_signal (tests.test_exp_a_order4_pipeline.TestBorderRecoveryGateAndFiveGateStack.test_border_gate_passes_clean_true_or_1p05_signal) ... ok
+test_end_to_end_five_gates_clean_pass_vs_arm_s_and_wrong_period (tests.test_exp_a_order4_pipeline.TestBorderRecoveryGateAndFiveGateStack.test_end_to_end_five_gates_clean_pass_vs_arm_s_and_wrong_period) ... ok
+test_run_order4_real_dev_enforces_validator_and_returns_verdict (tests.test_exp_a_order4_pipeline.TestComputeOrder4VerdictAndRealEntrypoint.test_run_order4_real_dev_enforces_validator_and_returns_verdict) ... ok
+test_verdict_all_deterministic_branches (tests.test_exp_a_order4_pipeline.TestComputeOrder4VerdictAndRealEntrypoint.test_verdict_all_deterministic_branches) ... ok
+test_nonconvergence_triggers_numerical_failure_not_scientific_fail (tests.test_exp_a_order4_pipeline.TestConvergenceHardeningAndNumericalFailure.test_nonconvergence_triggers_numerical_failure_not_scientific_fail) ... ok
+test_zero_convergence_failures_at_2x_real_stratum_sizes (tests.test_exp_a_order4_pipeline.TestConvergenceHardeningAndNumericalFailure.test_zero_convergence_failures_at_2x_real_stratum_sizes)
+Matches Opus Part D conv2.py at 2.4x scale (20 draws x 3 strata = 60 fits): 0 failures. ... ok
+test_frozen_spec_matches_ojr_rulings (tests.test_exp_a_order4_pipeline.TestOrder4GovernanceAndLocks.test_frozen_spec_matches_ojr_rulings) ... ok
+test_order4_execution_lock_refuses_without_ojr_authorization (tests.test_exp_a_order4_pipeline.TestOrder4GovernanceAndLocks.test_order4_execution_lock_refuses_without_ojr_authorization) ... ok
+test_tol_guard_refuses_val_dev_and_vault_final (tests.test_exp_a_order4_pipeline.TestOrder4GovernanceAndLocks.test_tol_guard_refuses_val_dev_and_vault_final) ... ok
+test_zero_ast_asserts_in_pipeline (tests.test_exp_a_order4_pipeline.TestOrder4GovernanceAndLocks.test_zero_ast_asserts_in_pipeline) ... ok
+test_four_mask_projectors_76_live_rivals_and_mutation_invariance (tests.test_exp_a_order4_pipeline.TestProjectorsAndNuisanceDesign.test_four_mask_projectors_76_live_rivals_and_mutation_invariance) ... ok
+test_nuisance_18col_and_20col_exact_packed_vs_window_parity (tests.test_exp_a_order4_pipeline.TestProjectorsAndNuisanceDesign.test_nuisance_18col_and_20col_exact_packed_vs_window_parity) ... ok
+test_noisy_single_border_calls_and_ambiguous_noise_status (tests.test_exp_a_order4_pipeline.TestRecoveryCorrectedBorderGateCalibration.test_noisy_single_border_calls_and_ambiguous_noise_status) ... ok
+test_opus_part_d_artefact_mixtures_blocked (tests.test_exp_a_order4_pipeline.TestRecoveryCorrectedBorderGateCalibration.test_opus_part_d_artefact_mixtures_blocked)
+Opus Part D mixtures (1.01+0.02, 1.02+0.03, 1.03+0.05) must have <= 5% PASS_BORDER. ... ok
+test_pure_symmetric_and_asymmetric_artefacts_blocked (tests.test_exp_a_order4_pipeline.TestRecoveryCorrectedBorderGateCalibration.test_pure_symmetric_and_asymmetric_artefacts_blocked) ... ok
+test_pure_true_positive_and_antiphase_signals_pass (tests.test_exp_a_order4_pipeline.TestRecoveryCorrectedBorderGateCalibration.test_pure_true_positive_and_antiphase_signals_pass) ... ok
+test_all_malformed_faults_refused_with_value_error (tests.test_exp_a_order4_pipeline.TestValidateOrder4Inputs.test_all_malformed_faults_refused_with_value_error) ... ok
+test_valid_baseline_passes (tests.test_exp_a_order4_pipeline.TestValidateOrder4Inputs.test_valid_baseline_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 62.225s
+
+OK
+
+real	1m0.766s
+user	1m57.115s
+sys	0m2.844s

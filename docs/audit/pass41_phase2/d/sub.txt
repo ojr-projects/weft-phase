@@ -1,0 +1,9 @@
+one full pass over union (X, 91 Z) + sampling s 4.3
+UNION BORDER GATE s 136.0 PASS_BORDER {'left_only': True, 'right_only': True, 'concordant': True, 'logistic_conc_given_det': True} [1.1266, 1.1215, 1.1212, 1.1255, 0.2526, -0.0336] []
+maxrss GB 1.038024
+exit 0
+one full pass over union (X, 91 Z) + sampling s 3.4
+CV + model3, one mask s 126.8 converged [ True]
+gates s 0.1 {'col1_fixed_score': 1, 'col2_pos_oof_gain': 1, 'col3_beats_rivals_76_live': 1, 'col4_coding_comb_and_lopo': 1, 'col5_border_recovery_gate': None} 1.1149974564044633 1.035
+maxrss GB 2.020896
+exit 0

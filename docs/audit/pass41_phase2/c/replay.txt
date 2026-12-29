@@ -1,0 +1,16 @@
+Null_S1 [7, 13, 69, 100, 108, 144, 152, 155]
+Null_S2 [43, 103, 104, 110, 121, 126, 130, 150]
+Null_E31 [66, 91, 93, 105, 109, 149, 151, 152]
+Mix_1p02_0p03 [47, 148]
+Noisy_SingleBorder_60pct [143, 145]
+Null_Border_Asym [79]
+Null_S1 [108, 144, 152, 155] 207 records 16 fields 208 differ 0 max 0 212
+Null_S1 [7, 13, 69, 100] 207 records 32 fields 416 differ 0 max 0 212
+Null_S2 [43, 103, 104, 110] 226 records 48 fields 624 differ 0 max 0 232
+Null_E31 [66, 91, 93, 105] 177 records 64 fields 832 differ 0 max 0 389
+Null_S2 [121, 126, 130, 150] 206 records 80 fields 1040 differ 0 max 0 418
+Null_E31 [109, 149, 151, 152] 200 records 96 fields 1248 differ 0 max 0 431
+Null_Border_Asym [79] 522 records 100 fields 1336 differ 0 max 0 954
+Mix_1p02_0p03 [47, 148] 696 records 108 fields 1512 differ 8 max 0.0007079999999999864 1086
+Noisy_SingleBorder_60pct [143, 145] 734 records 116 fields 1688 differ 16 max 0.0007079999999999864 1153
+DONE [('Mix_1p02_0p03', 47, 'pm10', 'p_LR', 0.458863, 0.458778), ('Mix_1p02_0p03', 148, 'pm10', 'p_LR', 0.237555, 0.238195), ('Mix_1p02_0p03', 47, 'pm7', 'p_LR', 0.503704, 0.503632), ('Mix_1p02_0p03', 148, 'pm7', 'p_LR', 0.265625, 0.266284), ('Mix_1p02_0p03', 47, 'pm8', 'p_LR', 0.488126, 0.488051), ('Mix_1p02_0p03', 148, 'pm8', 'p_LR', 0.238674, 0.239321), ('Mix_1p02_0p03', 47, 'pm15', 'p_LR', 0.136121, 0.136096), ('Mix_1p02_0p03', 148, 'pm15', 'p_LR', 0.280353, 0.281061), ('Noisy_SingleBorder_60pct', 143, 'pm10', 'p_LR', 0.59753, 0.597329), ('Noisy_SingleBorder_60pct', 145, 'pm10', 'p_LR', 0.221679, 0.221457), ('Noisy_SingleBorder_60pct', 143, 'pm7', 'p_LR', 0.403029, 0.402762), ('Noisy_SingleBorder_60pct', 145, 'pm7', 'p_LR', 0.344258, 0.344005), ('Noisy_SingleBorder_60pct', 143, 'pm8', 'p_LR', 0.451249, 0.450984), ('Noisy_SingleBorder_60pct', 145, 'pm8', 'p_LR', 0.319553, 0.319295), ('Noisy_SingleBorder_60pct', 143, 'pm15', 'p_LR', 0.620421, 0.620203), ('Noisy_SingleBorder_60pct', 145, 'pm15', 'p_LR', 0.216463, 0.216275)]

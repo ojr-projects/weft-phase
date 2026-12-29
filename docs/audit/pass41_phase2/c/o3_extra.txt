@@ -1,0 +1,18 @@
+  [FASTA->Cache] chr1: len=310,925,244, active_tiles=17,679, E4_gw_cands=7,786,716 | RSS=1.4471 GB
+  [FASTA->Cache] chr4: len=254,269,898, active_tiles=11,226, E4_gw_cands=4,890,098 | RSS=1.4471 GB
+  [FASTA->Cache] chr7: len=181,422,836, active_tiles=8,405, E4_gw_cands=3,703,876 | RSS=1.4471 GB
+  [FASTA->Cache] chr10: len=149,450,367, active_tiles=7,001, E4_gw_cands=3,048,621 | RSS=1.4471 GB
+ctx 20
+  [Baseline (std_tail0.0)] sim=25.1s fit=191.0s (it=3, grad=1.81e-10) geom=164.6s tot=380.71s | RSS=1.4471 GB
+  [OR1.03_tilt0.0135_noise0    ][t=0.0] sim=110.9s ev=12.5s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.77 | OR=1.0467 bdr={'FAIL_BORDER_ARTEFACT': 14, 'PASS_BORDER': 46} | RSS=2.294 GB
+OR1.03_tilt0.0135_noise0 [60, 60, 60, 60, 46] {'FAIL_BORDER_ARTEFACT': 14, 'PASS_BORDER': 46} OR_C 1.0466 L 1.0311 corr 1.0257 share 0.441 sd 0.068 q 0.326 ratio 2.071 n>=1.05 0 504
+  [OR1.04_tilt0.01_noise0      ][t=0.0] sim=114.3s ev=12.1s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=1.00 | OR=1.0506 bdr={'PASS_BORDER': 60} | RSS=2.2936 GB
+OR1.04_tilt0.01_noise0 [60, 60, 60, 60, 60] {'PASS_BORDER': 60} OR_C 1.0505 L 1.0388 corr 1.0348 share 0.302 sd 0.069 q 0.325 ratio 2.072 n>=1.05 34 507
+  [OR1.05_tilt0_noise0.3       ][t=0.0] sim=136.4s ev=11.5s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.53 | OR=1.0463 bdr={'FAIL_BORDER_ARTEFACT': 28, 'PASS_BORDER': 32} | RSS=2.302 GB
+OR1.05_tilt0_noise0.3 [60, 60, 60, 60, 32] {'FAIL_BORDER_ARTEFACT': 28, 'PASS_BORDER': 32} OR_C 1.0463 L 1.0305 corr 1.0229 share 0.498 sd 0.069 q 0.253 ratio 2.961 n>=1.05 2 527
+  [OR1.02_tilt0.015_noise0     ][t=0.0] sim=104.6s ev=10.4s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.15 | OR=1.0402 bdr={'PASS_BORDER': 9, 'FAIL_BORDER_ARTEFACT': 51} | RSS=2.294 GB
+OR1.02_tilt0.015_noise0 [60, 60, 60, 60, 9] {'PASS_BORDER': 9, 'FAIL_BORDER_ARTEFACT': 51} OR_C 1.0401 L 1.0231 corr 1.0173 share 0.561 sd 0.067 q 0.325 ratio 2.072 n>=1.05 0 614
+  [OR1.01_tilt0.02_noise0.0    ][t=0.0] sim=105.0s ev=10.1s | pm10 C1=1.00 C2=1.00 C3=0.98 C4=0.97 C5=0.00 | OR=1.0365 bdr={'FAIL_BORDER_ARTEFACT': 60} | RSS=2.2988 GB
+OR1.01_tilt0.02_noise0.0 [60, 60, 59, 58, 0] {'FAIL_BORDER_ARTEFACT': 60} OR_C 1.0365 L 1.0160 corr 1.0085 share 0.761 sd 0.076 q 0.326 ratio 2.071 n>=1.05 0 617
+  [OR1.05_tilt0_noise0.35      ][t=0.0] sim=114.4s ev= 8.9s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.20 | OR=1.0461 bdr={'PASS_BORDER': 12, 'FAIL_BORDER_ARTEFACT': 48} | RSS=2.3124 GB
+OR1.05_tilt0_noise0.35 [60, 60, 60, 60, 12] {'PASS_BORDER': 12, 'FAIL_BORDER_ARTEFACT': 48} OR_C 1.0461 L 1.0283 corr 1.0189 share 0.580 sd 0.086 q 0.239 ratio 3.191 n>=1.05 0 647

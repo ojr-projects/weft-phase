@@ -1,0 +1,3 @@
+s=open("o3.py").read()
+s=s.replace("for i,ts in enumerate((0.,.5,1.)):","for i,ts in enumerate((0.,)):").replace('pick=[U[i] for i in rng.choice(len(U),3,False)]','pick=[("tail_0p0","B_target_10p3_OR1p04")]').replace('if ("tail_1p0","B_target_10p3_OR1p05") not in pick:','if 0:').replace("n+=1;d=a[q]!=b[q];b_+=d","n+=1;d=a[q]!=b[q];b_+=d;D[m,q].append(abs(a[q]-b[q])) if d else None;Z[m,q].append((b[q],a[q])) if d and isinstance(b[q],bool) else None").replace("n=b_=0;u=0","n=b_=0;u=0;from collections import defaultdict;D=defaultdict(list);Z=defaultdict(list)").replace('print(t,s,"records"','print({k:(len(v),float(max(v))) for k,v in D.items()},"BOOL",dict(Z));print(t,s,"records"')
+open("o3dd.py","w").write(s)

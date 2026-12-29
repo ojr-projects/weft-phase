@@ -1,0 +1,18 @@
+  [FASTA->Cache] chr1: len=310,925,244, active_tiles=17,679, E4_gw_cands=7,786,716 | RSS=1.4472 GB
+  [FASTA->Cache] chr4: len=254,269,898, active_tiles=11,226, E4_gw_cands=4,890,098 | RSS=1.4472 GB
+  [FASTA->Cache] chr7: len=181,422,836, active_tiles=8,405, E4_gw_cands=3,703,876 | RSS=1.4472 GB
+  [FASTA->Cache] chr10: len=149,450,367, active_tiles=7,001, E4_gw_cands=3,048,621 | RSS=1.4472 GB
+ctx 22
+units [('tail_0p0', 'B_target_10p3_OR1p04'), ('tail_0p0', 'C_wrong_12p0_OR1p05'), ('tail_0p5', 'B_target_10p3_OR1p05'), ('tail_1p0', 'B_target_10p3_OR1p05')]
+  [Baseline (std_tail0.0)] sim=22.2s fit=130.4s (it=3, grad=1.81e-10) geom=360.2s tot=512.86s | RSS=1.4472 GB
+  [Baseline (std_tail0.5)] sim=29.9s fit=204.5s (it=4, grad=8.95e-11) geom=265.7s tot=500.16s | RSS=1.4895 GB
+  [Baseline (std_tail1.0)] sim=17.3s fit=107.2s (it=4, grad=4.54e-10) geom=169.9s tot=294.42s | RSS=1.6707 GB
+bases 1276
+  [C_wrong_12p0_OR1p05         ][t=0.0] sim=154.0s ev=15.0s | pm10 C1=0.98 C2=0.54 C3=0.00 C4=0.00 C5=0.00 | OR=0.9862 bdr={'PASS_BORDER': 95, 'FAIL_BORDER_ARTEFACT': 5} | RSS=3.8867 GB
+tail_0p0 C_wrong_12p0_OR1p05 records 100 fields 2300 differ 0 max abs 0 1439
+  [B_target_10p3_OR1p04        ][t=0.0] sim=159.2s ev=51.4s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.99 | OR=1.0371 bdr={'PASS_BORDER': 99, 'FAIL_BORDER_ARTEFACT': 1} | RSS=3.8419 GB
+tail_0p0 B_target_10p3_OR1p04 records 400 fields 9200 differ 173 max abs 0.0011299999999998533 1478
+  [B_target_10p3_OR1p05        ][t=0.5] sim=225.8s ev=64.3s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.99 | OR=1.0460 bdr={'PASS_BORDER': 99, 'FAIL_BORDER_ARTEFACT': 1} | RSS=3.8867 GB
+tail_0p5 B_target_10p3_OR1p05 records 400 fields 9200 differ 128 max abs 0.0007059999999999844 1718
+  [B_target_10p3_OR1p05        ][t=1.0] sim=232.1s ev=59.0s | pm10 C1=1.00 C2=1.00 C3=1.00 C4=1.00 C5=0.99 | OR=1.0464 bdr={'PASS_BORDER': 99, 'FAIL_BORDER_ARTEFACT': 1} | RSS=3.8419 GB
+tail_1p0 B_target_10p3_OR1p05 records 400 fields 9200 differ 4 max abs 9.999999999621423e-06 1758

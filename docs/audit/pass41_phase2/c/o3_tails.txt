@@ -1,0 +1,15 @@
+  [FASTA->Cache] chr1: len=310,925,244, active_tiles=17,679, E4_gw_cands=7,786,716 | RSS=1.4474 GB
+  [FASTA->Cache] chr4: len=254,269,898, active_tiles=11,226, E4_gw_cands=4,890,098 | RSS=1.4474 GB
+  [FASTA->Cache] chr7: len=181,422,836, active_tiles=8,405, E4_gw_cands=3,703,876 | RSS=1.4474 GB
+  [FASTA->Cache] chr10: len=149,450,367, active_tiles=7,001, E4_gw_cands=3,048,621 | RSS=1.4474 GB
+ctx 18
+  [Baseline (std_tail1.0)] sim=15.7s fit=69.7s (it=3, grad=4.78e-11) geom=101.1s tot=186.44s | RSS=1.4474 GB
+  [S_null_OR1p00               ][t=1.0] sim=115.8s ev=12.2s | pm10 C1=0.14 C2=0.00 C3=0.00 C4=0.00 C5=0.00 | OR=0.9969 bdr={'AMBIGUOUS_BORDER_NOISE': 29, 'PASS_BORDER': 15, 'FAIL_BORDER_ARTEFACT': 6} | RSS=1.9985 GB
+altGC S_null_OR1p00 {'pm10': ([7, 0, 0, 0, 0], 0.9969, 3.0)} 319
+  [B_target_10p3_OR1p05        ][t=1.0] sim=116.3s ev=11.8s | pm10 C1=1.00 C2=1.00 C3=0.00 C4=0.00 C5=0.00 | OR=1.0402 bdr={'PASS_BORDER': 50} | RSS=1.992 GB
+altGC B_target_10p3_OR1p05 {'pm10': ([50, 50, 0, 0, 0], 1.0402, 3.0)} 320
+  [Baseline (std_tail1.0)] sim=24.6s fit=121.1s (it=3, grad=1.89e-10) geom=130.4s tot=276.08s | RSS=1.4474 GB
+  [S_null_OR1p00               ][t=1.0] sim=156.6s ev=12.0s | pm10 C1=0.92 C2=0.02 C3=0.00 C4=0.00 C5=0.00 | OR=0.9907 bdr={'AMBIGUOUS_BORDER_NOISE': 1, 'PASS_BORDER': 48, 'FAIL_BORDER_ARTEFACT': 1} | RSS=2.0347 GB
+broad25 S_null_OR1p00 {'pm10': ([46, 1, 0, 0, 0], 0.9907, 13.5)} 746
+  [B_target_10p3_OR1p05        ][t=1.0] sim=162.8s ev=11.7s | pm10 C1=1.00 C2=1.00 C3=0.00 C4=0.00 C5=0.00 | OR=1.0347 bdr={'PASS_BORDER': 48, 'FAIL_BORDER_ARTEFACT': 2} | RSS=2.0341 GB
+broad25 B_target_10p3_OR1p05 {'pm10': ([50, 50, 0, 0, 0], 1.0347, 15.0)} 752

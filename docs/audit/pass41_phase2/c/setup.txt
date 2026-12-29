@@ -1,0 +1,7 @@
+structure 150529 44311 6823 19429311 0
+    [Step A] Pass 1 (5w) done in 5.3s
+    [Step A] fit18 (5w) done in 109.4s (iters=[4, 1, 9, 4], gmax=1.81e-10)
+    [Step A] fit20 (5w) done in 119.4s (iters=[2, 0, 2, 4], gmax=3.91e-08)
+    [Step A] Pass 3 + legacy X11 (5w) done in 104.5s
+stepA 327
+pools 712

@@ -1,0 +1,2 @@
+cd /tmp/claude-1000/s/540458332330/scratchpad/audit41d; . ./env.sh; s=$1; d=$PWD/cli/$s; shift
+$PY -O $R/investigations/tree_of_life/exp_a_order4_runner.py --synthetic-test-mode --lock-path $d/synthetic_execution_lock.json --receipt-path $d/receipt.json --checkpoint-dir $d/ck --out-json $d/out.json --cache-dir $d/cache --fasta $PWD/cli/synthetic_w22.fna.gz --opp-json $PWD/cli/synthetic_opp.json --masks 10 15 --n-boot 2000 "$@"
