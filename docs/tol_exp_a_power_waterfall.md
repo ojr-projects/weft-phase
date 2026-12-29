@@ -6,6 +6,9 @@
 - **Frozen Engine SHA256:** `68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1`
 - **Structural Phase Blindness:** `real_10_3bp_phase_outcomes_computed = False`.
 - **Estimator Disclosure (`Steer 184`):** Order 3 fits a pooled `20`-column nuisance baseline via `pipe.fit_order4_null_batch` per tail strength and applies a first-order orthogonalized score correction (`U_raw - U_x @ P_pool`) to feed the 5-gate waterfall; the separate per-draw Newton diagnostic (`per_draw_nuisance_refit_diag`) does NOT re-evaluate the 5-fold tile probabilities. The verbatim `exp_a_order4_pipeline` check uses `include_model3=False, n_boot_spec=200` (vs real Order 4's `include_model3=True, n_boot_spec=2000`).
+- **Border-Ratio Power Qualification & `FAIL_BORDER_ARTEFACT` Interpretation (`Steer 196`):** Simulated Order-3 power cohorts generate `2.07` left-only events per concordant event (mean `2.074` at `OR = 1.05`, no false single-border calls) versus **`2.94`** in real `DEV` data (`442,375 / 150,529`). Without false single-border calls (if lower border recovery explains the `2.94` vs `2.07` ratio), Col 5 power at `OR_min = 1.05` is **`0.97–0.99`** across tail strengths `{0.0, 0.5, 1.0}`. Conversely, if false single-border calls explain the ratio (`25%` false single-border calls yields ratio `2.76` and Col 5 power `0.87`; `30%` false calls yields ratio `2.96` and Col 5 power **`~0.53` (`32/60`)**, Pass 41 Part C), a genuine `OR = 1.05` signal frequently fails the border gate. Accordingly, a **`FAIL_BORDER_ARTEFACT`** state means **`artefact or noisy single-border calls`** — i.e., *cannot be told apart from a border artefact or noisy single-border calls* from single-border vs concordant counts alone.
+- **Outer Single-Border Tiles Scope (`Steer 201`):** In the real `DEV` `E4_gw` union, **`52%` of single-border tiles, holding `17%` of their single-border events**, lie outside the `44,311` primary `bound_B_primary_ts` tiles (not `~43%`, which was a lower bound). **Orders 2 and 3 did NOT simulate these outer single-border tiles**; both simulated single-border strata strictly on the `44,311` primary tiles.
+- **Stipulation-S1 Visual Inspection Callout (O.J.R. & Opus 5.6):** Please inspect [`results/fig_tol_exp_a_power_waterfall.png`](../results/fig_tol_exp_a_power_waterfall.png) (regenerated strictly from [`results/tol_exp_a_power_waterfall.json`](../results/tol_exp_a_power_waterfall.json)). Numeric tables alone do not close the Order-3 power claim without visual confirmation of Panel (a) (5-gate waterfall & 3-tail power range), Panel (b) (Steer-180 border mixtures & noisy single-border stress), and Panel (c) (paired 3-stage ascertainment).
 - **Compute Footprint:** `workers = 32`, `omp_num_threads = 1`, runtime `1590.38 s` (`26.51 min`), peak RSS `1.9428 GB`.
 
 ---
@@ -18,6 +21,8 @@
 | `pm7` | `0.97` | `0.99` | `0.99` | **`[0.97, 0.99]`** | `1.034` |
 | `pm8` | `0.97` | `0.98` | `0.99` | **`[0.97, 0.99]`** | `1.035` |
 | `pm15` | `0.97` | `0.99` | `0.99` | **`[0.97, 0.99]`** | `1.036` |
+
+*Note (`Steer 196`):* Headline power `0.97–0.99` above assumes `0%` false single-border calls (`2.07` left-only per concordant event vs `2.94` in real `DEV`). If false single-border calls explain the `2.94` ratio, Col 5 power at `OR = 1.05` drops to **`~0.53` (`32/60` at `30%` false calls)** (and `0.87` at `25%` false calls, ratio `2.76`). In the border-status column of §3, `FAIL_BORDER_ARTEFACT` denotes **artefact or noisy single-border calls** (cannot be told apart from a border artefact or noisy single-border calls).
 
 ---
 

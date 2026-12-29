@@ -1895,6 +1895,116 @@ class TestThreeModelBufferedCVAndTwoWayInference(unittest.TestCase):
         self.assertLess(inf.se_2way_raw or 1.0, 0.02)
         self.assertEqual(inf.signed_region_2way.direction, 1.0)
 
+    # -----------------------------------------------------------------------
+    # Pass 41 Steer 210 (Carbon N5): Zero-weight P_mat consistency & remaining
+    # 2 Pass-40 mutation-killing tests
+    # -----------------------------------------------------------------------
+
+    def test_two_way_sandwich_drops_zero_weight_plants_consistently(self) -> None:
+        # Steer 210: direct two_way_sandwich_covariance call with a zero-weight plant
+        # (via event_weights OR non-negative center_weights) without informative_mask
+        # MUST drop zero-weight rows from P_mat/B_mat/C_mat as well as n_plants!
+        rng = np.random.default_rng(3001)
+        n_pos = 120
+        p_pos = [f"P{i % 20:02d}" for i in range(n_pos)]
+        b_pos = [f"B{i % 30:02d}" for i in range(n_pos)]
+        vals_pos = rng.normal(0.0, 0.5, size=(n_pos, 2))
+        ew_pos = rng.uniform(1.0, 3.0, size=n_pos)
+
+        # Append 6 rows for a 21st plant P20 with weight == 0.0 and huge adversarial residuals
+        p_all = p_pos + ["P20_ZERO"] * 6
+        b_all = b_pos + [f"B_ZERO_{j}" for j in range(6)]
+        vals_all = np.vstack([vals_pos, np.full((6, 2), 100.0, dtype=np.float64)])
+        ew_all = np.concatenate([ew_pos, np.zeros(6, dtype=np.float64)])
+
+        ref = two_way_sandwich_covariance(
+            vals_pos, p_pos, b_pos, mode="population", center=True, center_weights=ew_pos, event_weights=ew_pos
+        )
+        got_ew = two_way_sandwich_covariance(
+            vals_all, p_all, b_all, mode="population", center=True, center_weights=ew_all, event_weights=ew_all
+        )
+        got_cw = two_way_sandwich_covariance(
+            vals_all, p_all, b_all, mode="population", center=True, center_weights=ew_all
+        )
+        for got in (got_ew, got_cw):
+            self.assertEqual(got.n_sets, ref.n_sets)
+            self.assertEqual(got.n_plants, 20)
+            self.assertEqual(got.n_blocks, ref.n_blocks)
+            self.assertEqual(got.n_cells, ref.n_cells)
+            self.assertAlmostEqual(got.n_plants_eff, ref.n_plants_eff, places=14)
+            self.assertTrue(np.array_equal(got.V_plant, ref.V_plant))
+            self.assertTrue(np.array_equal(got.V_block, ref.V_block))
+            self.assertTrue(np.array_equal(got.V_cell, ref.V_cell))
+            self.assertTrue(np.array_equal(got.V_2way_raw, ref.V_2way_raw))
+
+        # 19 positive-weight plants + 1 zero-weight plant MUST be refused in population mode
+        p_19 = [f"P{i % 19:02d}" for i in range(95)] + ["P19_ZERO"] * 5
+        b_19 = [f"B{i % 25:02d}" for i in range(100)]
+        v_19 = rng.normal(0.0, 0.5, size=(100, 1))
+        w_19 = np.concatenate([np.ones(95, dtype=np.float64), np.zeros(5, dtype=np.float64)])
+        with self.assertRaises(ValueError):
+            two_way_sandwich_covariance(v_19, p_19, b_19, mode="population", event_weights=w_19)
+
+    def test_mutation_kill_oof_plant_flip_gate_not_applied_in_panel_mode(self) -> None:
+        # Steer 210: kills Carbon mutant `new_oof_gate_applies_to_panel_mode_too`.
+        # With G = 4 plants in mode="panel_restricted", the exact plant Rademacher floor is
+        # 2^(-(4-1)) = 0.125 > alpha = 0.05, so plant_sign_flip.p_value can NEVER be <= 0.05.
+        # In panel_restricted mode, the population-only plant-flip direction gate must NOT
+        # withhold a clear positive two-way signed direction!
+        rng = np.random.default_rng(3002)
+        G, B = 4, 40
+        p_ids, b_ids = [], []
+        for g in range(G):
+            for b in range(B):
+                p_ids.append(f"P{g:02d}")
+                b_ids.append(f"B{b:02d}")
+        n_sets = G * B
+        d_vals = 1.0 + rng.normal(0.0, 0.05, size=n_sets)
+        k_ones = np.ones(n_sets, dtype=np.float64)
+
+        res = paired_oof_two_way_inference(
+            d_vals, k_ones, p_ids, b_ids, mode="panel_restricted", alpha=0.05, n_resamples=300, seed=11
+        )
+        self.assertEqual(res.n_plants, 4)
+        self.assertGreater(res.plant_sign_flip.p_value, 0.05)
+        self.assertFalse(res.direction_blocked_by_plant_flip)
+        self.assertFalse(res.signed_region_2way.contains_zero)
+        self.assertEqual(res.signed_region_2way.direction, 1.0)
+
+    def test_mutation_kill_lopo_max_excludes_empty_plants_when_all_active_negative(self) -> None:
+        # Steer 210: kills Carbon mutant `new_lopo_max_includes_empty`.
+        # Construct 6 active plants split 3 (+Z) vs 3 (-Z) alongside 18 empty (k == m) plants:
+        # leaving out any +Z plant leaves 2 (+Z) vs 3 (-Z) in training (negative slope -> negative
+        # OOF delta_ll on the held-out +Z plant), and symmetrically for any -Z plant!
+        # Every active plant therefore has strictly negative delta_ll < 0 while all 18 empty
+        # plants store 0.0; max_plant_delta_ll_per_event MUST be strictly < 0.0 (not 0.0)!
+        rng = np.random.default_rng(3003)
+        S, m = 480, 8
+        z = rng.normal(size=S * m)
+        x_nuis = rng.normal(size=(S * m, 1))
+        y = np.zeros(S * m, dtype=np.int64)
+        p = np.arange(S) % 24
+        for s in range(S):
+            sl = slice(s * m, (s + 1) * m)
+            if p[s] < 6:
+                sgn = 1.0 if p[s] < 3 else -1.0
+                eta = sgn * 2.0 * z[sl]
+                y[s * m + int(np.argmax(eta + rng.gumbel(size=m)))] = 1
+            else:
+                y[sl] = 1  # k == m: uninformative empty plant
+        ds = build_choice_dataset(y, [m] * S)
+        r = run_leave_one_plant_out_stability(
+            ds, x_nuis, z[:, None], [f"P{i:02d}" for i in p]
+        )
+        self.assertEqual(r.n_plants_total, 24)
+        self.assertEqual(r.n_plants_informative, 6)
+        self.assertEqual(r.n_plants_empty, 18)
+        active_dll = r.per_plant_delta_ll_per_event[r.per_plant_informative]
+        self.assertTrue(np.all(active_dll < 0.0))
+        self.assertAlmostEqual(r.fraction_plants_positive, 0.0, places=12)
+        self.assertLess(r.max_plant_delta_ll_per_event, 0.0)
+        self.assertAlmostEqual(r.max_plant_delta_ll_per_event, float(np.max(active_dll)), places=15)
+
     def _make_synthetic_dataset_simple(self, seed: int, n_sets: int):
         rng = np.random.default_rng(seed)
         sizes = rng.integers(8, 14, size=n_sets)

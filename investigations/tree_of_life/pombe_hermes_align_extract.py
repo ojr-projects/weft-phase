@@ -1,10 +1,11 @@
-"""Exact Pass-38 Steer-167 alignment & insertion extraction for S. pombe Hermes (Guo 2013).
+"""Exact Pass-38/41 Steer-167/208 alignment & insertion extraction for S. pombe Hermes (Guo 2013).
 
 Processes raw Guo et al. 2013 (SRP007662 / PMC3781984) cellular (`SRR327340`, 50 nt GAII)
 and naked-DNA (`SRR836165`, 100 nt HiSeq 2500) reads directly onto ASM294v2 (`GCF_000002945.1`),
-bypassing Sanger Feb-2011 build drift and enforcing identical 5' TIR trimming, matched 40-nt
-genomic cap, identical 3' linker (`GTCCCTTAAGCGGAG...`) trimming, and shared minimum post-linker
-insert length (>= 25 nt; also tracking >= 31 nt) before unique end-to-end bowtie2 alignment.
+bypassing Sanger Feb-2011 build drift and enforcing identical 5' TIR trimming, full post-TIR
+3' linker (`GTCCCTTAAGCGGAG...`) trimming BEFORE the matched 40-nt genomic cap (Steer 208),
+and shared minimum post-linker insert length (>= 25 nt; also tracking >= 31 nt) before
+unique end-to-end bowtie2 alignment.
 
 Zero AST `assert` statements (`python3 -O` safe).
 """
@@ -103,6 +104,7 @@ def _extract_and_align_one(
     n_total = 0
     n_tir_ok = 0
     n_linker = 0
+    n_linker_within_40nt = 0
     n_short_or_n = 0
     n_kept_reads = 0
     distinct_counts: dict[str, int] = {}
@@ -117,18 +119,24 @@ def _extract_and_align_one(
         if len(seq_b) < tir_end_offset or seq_b[tir_start:tir_end_offset] != tir_bytes:
             continue
         n_tir_ok += 1
-        # Matched 40-nt genomic cap BEFORE 3' linker check (Pass 38 Steer 167 parity)
-        g = seq_b[tir_end_offset : tir_end_offset + max_insert_len]
+        # Steer 208 (completes Pass 38 Steer 167): trim 3' linker on full post-TIR read BEFORE 40-nt cap
+        g = seq_b[tir_end_offset:]
         l_idx = g.find(linker_bytes)
         if l_idx != -1:
             n_linker += 1
+            if l_idx < max_insert_len:
+                n_linker_within_40nt += 1
             g = g[:l_idx]
         else:
             for tb in tail_bytes:
                 if g.endswith(tb):
                     n_linker += 1
                     g = g[: -len(tb)]
+                    if len(g) < max_insert_len:
+                        n_linker_within_40nt += 1
                     break
+        if len(g) > max_insert_len:
+            g = g[:max_insert_len]
         if len(g) < min_insert_len or (b"N" in g):
             n_short_or_n += 1
             continue
@@ -140,7 +148,7 @@ def _extract_and_align_one(
     stderr_txt = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
     rc = proc.wait()
     if rc != 0:
-        raise RuntimeError(f"fasterq-dump failed for {sra_path} (rc={rc}): {stderr_txt[:400]}")
+        raise RuntimeError(f"vdb-dump failed for {sra_path} (rc={rc}): {stderr_txt[:400]}")
 
     t_dump = time.perf_counter() - t0
     print(
@@ -296,11 +304,14 @@ def _extract_and_align_one(
         "tir_end_offset_nt": tir_end_offset,
         "min_insert_len_nt": min_insert_len,
         "max_insert_len_nt": max_insert_len,
+        "trim_order": "trim_3p_linker_before_40nt_cap_steer208",
         "n_raw_reads": n_total,
         "n_tir_matched": n_tir_ok,
         "frac_tir_matched": round(n_tir_ok / max(1, n_total), 5),
         "n_3p_linker_trimmed": n_linker,
         "frac_3p_linker_among_tir": round(n_linker / max(1, n_tir_ok), 5),
+        "n_3p_linker_within_40nt": n_linker_within_40nt,
+        "frac_3p_linker_within_40nt_among_tir": round(n_linker_within_40nt / max(1, n_tir_ok), 5),
         "n_short_or_N_dropped": n_short_or_n,
         "n_reads_passed_trim": n_kept_reads,
         "n_distinct_trimmed_seqs": len(seq_list),
@@ -317,7 +328,7 @@ def _extract_and_align_one(
 
 
 def _extract_gse46975_dyads(max_pairs: int = 300_000) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Sample paired-end H4S47C chemical cleavage fragment midpoints from local GSM1142337."""
+    """Sample paired-end 125-175 bp GSE46975 fragment midpoints (broad occupancy envelope, non-rotational)."""
     chroms: list[int] = []
     centers: list[int] = []
     frag_lens: list[int] = []
@@ -334,7 +345,9 @@ def _extract_gse46975_dyads(max_pairs: int = 300_000) -> tuple[np.ndarray, np.nd
             p2 = l2.split()
             if len(p1) < 5 or len(p2) < 5:
                 continue
-            if p1[1] != p2[1]:
+            if p1[0].split("_F")[0] != p2[0].split("_F")[0]:
+                continue
+            if p1[1] != p2[1] or p1[2] == p2[2]:
                 continue
             c_idx = GSM_TO_IDX.get(p1[1])
             if c_idx is None:
@@ -353,6 +366,7 @@ def _extract_gse46975_dyads(max_pairs: int = 300_000) -> tuple[np.ndarray, np.nd
     meta = {
         "source_file": str(GSM_ALIGN),
         "sha256": sha256_file(GSM_ALIGN),
+        "profile_type": "broad_125_175bp_fragment_midpoint_envelope_non_rotational",
         "n_dyads_sampled": int(x_arr.size),
         "median_frag_len_bp": float(np.median(frag_lens)) if frag_lens else 0.0,
     }
@@ -377,9 +391,13 @@ def _pack_sites(sites: dict[tuple[int, int, int], list[int]]) -> tuple[np.ndarra
 
 def build_or_load_cache(force: bool = False, threads: int = 8) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
     if (not force) and CACHE_NPZ.is_file() and CACHE_META.is_file():
-        data = dict(np.load(CACHE_NPZ))
         meta = json.loads(CACHE_META.read_text(encoding="utf-8"))
-        return data, meta
+        if (
+            meta.get("cache_schema") == "steer208_trim_before_cap_v2"
+            and meta.get("naked", {}).get("trim_order") == "trim_3p_linker_before_40nt_cap_steer208"
+        ):
+            data = dict(np.load(CACHE_NPZ))
+            return data, meta
 
     ensure_bt2_index()
     cell_sites, cell_stats = _extract_and_align_one(
@@ -411,6 +429,7 @@ def build_or_load_cache(force: bool = False, threads: int = 8) -> tuple[dict[str
     }
     np.savez_compressed(CACHE_NPZ, **arrays)
     meta = {
+        "cache_schema": "steer208_trim_before_cap_v2",
         "asm294v2_fasta": str(ASM_FASTA),
         "asm294v2_sha256": sha256_file(ASM_FASTA),
         "cache_npz": str(CACHE_NPZ),

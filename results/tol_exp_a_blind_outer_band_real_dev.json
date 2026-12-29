@@ -1,0 +1,67 @@
+{
+  "schema_version": "TOL_EXP_A_BLIND_OUTER_BAND_CHECK_v1",
+  "mode": "real-dev-once",
+  "generated_utc": "2026-12-29T20:06:46.154069+00:00",
+  "script_path": "investigations/tree_of_life/exp_a_blind_outer_band_check.py",
+  "script_sha256": "ff8073d0ae0c30fdf04e4216767c19d5d9d485c4a276c9db476f4ab486fb485b",
+  "git_head": "d39ff2983f3cf16a7ff40c5bf4ed677cb6669141",
+  "margins_file_sha256": "5bbb9a145deb088e384da0cd898e36ff4659e4347ff0dc4d68ed21040a5d0979",
+  "real_dev_events_read": true,
+  "dev_chroms": [
+    "chr10",
+    "chr7",
+    "chr4",
+    "chr1"
+  ],
+  "val_dev_sealed": true,
+  "vault_final_sealed": true,
+  "phase_blind_nuisance_only": true,
+  "pooled_whole_period_only": true,
+  "symmetric_bands_only": true,
+  "nuisance_dim": 20,
+  "n_events": 150529,
+  "n_tiles": 44311,
+  "n_blocks_100kb": 6823,
+  "n_boot": 2000,
+  "seed": 20261229,
+  "nuisance_fit_diagnostics": {
+    "converged": true,
+    "n_iter": 16,
+    "grad_max": 7.875659023905246e-11
+  },
+  "bands": {
+    "mean_gc_pm16_25": {
+      "obs_minus_pred": 0.0004519,
+      "ci95_low": -0.0001447,
+      "ci95_high": 0.0010483,
+      "se_block_boot": 0.000301,
+      "margin_abs": 0.007737,
+      "within_margin": true
+    },
+    "mean_ww_ss_pm16_25": {
+      "obs_minus_pred": -0.0001236,
+      "ci95_low": -0.0012945,
+      "ci95_high": 0.0011251,
+      "se_block_boot": 0.000611,
+      "margin_abs": 0.012498,
+      "within_margin": true
+    },
+    "mean_gc_pm26_35": {
+      "obs_minus_pred": -0.0012115,
+      "ci95_low": -0.001734,
+      "ci95_high": -0.0006605,
+      "se_block_boot": 0.0002774,
+      "margin_abs": 0.002399,
+      "within_margin": true
+    },
+    "mean_ww_ss_pm26_35": {
+      "obs_minus_pred": 0.0027312,
+      "ci95_low": 0.0016398,
+      "ci95_high": 0.0038106,
+      "se_block_boot": 0.000568,
+      "margin_abs": 0.004792,
+      "within_margin": true
+    }
+  },
+  "decision": "KEEP_20COL"
+}

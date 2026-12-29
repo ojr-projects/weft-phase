@@ -478,7 +478,25 @@ class TestOrder4StipulationS1Plot(unittest.TestCase):
         with self.assertRaises(s1plot.Order4PlotSchemaError):
             s1plot.validate_order4_payload(p_sealed)
 
-        # 7. CLI non-zero exit on missing input file
+        # 7. Steer 205: refuse PASS verdict beside failed primary gates (contradictory payload)
+        p_contra = _make_synthetic_order4_payload("FAIL")
+        p_contra["verdict"] = copy.deepcopy(base["verdict"])
+        with self.assertRaises(s1plot.Order4PlotSchemaError):
+            s1plot.validate_order4_payload(p_contra)
+
+        # 8. Steer 205: refuse payload missing loader_diagnostics
+        p_no_ld = copy.deepcopy(base)
+        del p_no_ld["loader_diagnostics"]
+        with self.assertRaises(s1plot.Order4PlotSchemaError):
+            s1plot.validate_order4_payload(p_no_ld)
+
+        # 9. Steer 205: refuse empty dev_chroms_loaded in loader_diagnostics
+        p_empty_ld = copy.deepcopy(base)
+        p_empty_ld["loader_diagnostics"]["dev_chroms_loaded"] = []
+        with self.assertRaises(s1plot.Order4PlotSchemaError):
+            s1plot.validate_order4_payload(p_empty_ld)
+
+        # 10. CLI non-zero exit on missing input file
         proc = subprocess.run(
             [sys.executable, "-O", str(PLOT_SCRIPT), "--order4-json", str(self.tmp_dir / "missing.json"), "--out-png", str(out_png)],
             capture_output=True,
@@ -487,6 +505,54 @@ class TestOrder4StipulationS1Plot(unittest.TestCase):
         )
         self.assertNotEqual(proc.returncode, 0)
         self.assertFalse(out_png.exists())
+
+    def test_05_real_runner_synthetic_output_with_91freq_npz_and_sha_check(self) -> None:
+        """Steer 205: render a real `exp_a_order4_runner.py` synthetic-mode output + 91-freq `.npz` evidence."""
+        from investigations.tree_of_life import exp_a_order4_runner as runner
+        from tests import test_exp_a_order4_runner as trun
+
+        run_dir = self.tmp_dir / "real_runner_synth"
+        genome = trun._build_synthetic_genome_fixture(
+            run_dir, n_blocks_per_chr=8, conc_tpb=2, outer_tpb=1, p_e4=0.35, seed=2026421
+        )
+        sc = trun._write_scenario_events(
+            genome,
+            run_dir / "scen",
+            a_bio=0.12,
+            g_left=0.0,
+            g_right=0.0,
+            per_tile_raw=700,
+            seed=4201,
+            masks=(10, 15),
+            n_boot=60,
+        )
+        runner.execute_order4_run(
+            synthetic_test_mode=True,
+            lock_path=sc["lock_path"],
+            receipt_path=sc["receipt_path"],
+            checkpoint_dir=sc["checkpoint_dir"],
+            evidence_dir=sc["evidence_dir"],
+            out_json_path=sc["out_json_path"],
+            fig_stub_path=sc["fig_stub_path"],
+            cache_dir=sc["cache_dir"],
+            fasta_path=genome["fasta_path"],
+            opp_json_path=genome["opp_json_path"],
+            masks=sc["masks"],
+            n_boot=sc["n_boot"],
+            verbose=False,
+        )
+        out_png = self.tmp_dir / "real_runner_synth.png"
+        summary = s1plot.load_and_render(sc["out_json_path"], out_png, dpi=140)
+        self.assertTrue(summary["used_full_91freq_spectrum"], "Plotter must use full 91-freq .npz spectrum!")
+        self.assertIn(summary["verdict"], s1plot.VALID_VERDICTS)
+        w, h, _ = _verify_png_file(out_png)
+        self.assertGreater(w, h)
+
+        # Verify tampering the Steer-192 .npz SHA256 is refused by plotter
+        tampered = json.loads(sc["out_json_path"].read_text(encoding="utf-8"))
+        tampered["primary_results_by_mask"]["pm10"]["evidence_npz_sha256"] = "0" * 64
+        with self.assertRaises(s1plot.Order4PlotSchemaError):
+            s1plot.render_order4_stipulation_s1_plot(tampered, self.tmp_dir / "bad_sha.png", dpi=100)
 
 
 if __name__ == "__main__":

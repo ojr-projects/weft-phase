@@ -10,27 +10,38 @@ Satisfies Claude Opus 5.6 Pass 40 Steers 176, 178, 179, 183, and 184 [BLOCKING /
        (empirical `[-15, +15]` motif PWM).
      - Exact `center_0based -> (tile_idx, local_cand_idx)` mapping against packed
        `elig_e4_packed` with HARD zero unexplained drops (`dropped_unexplained == 0`).
-     - **Explicit Full-Union Border-Stratum Resolution (Opus `~43%` outer-tile finding):**
-       Builds the **full union tile set** across all 3 border strata (`concordant` `44,311`
-       U `left_only` `77,422` U `right_only` `77,703` U secondary endpoints) so **100% of
-       `E4_gw`-eligible `left_only` (`442,375`), `right_only` (`442,786`), and `concordant`
-       (`150,529`) `bound_B_primary_ts` events** enter the primary Col 5 Border-Recovery Gate
-       with ZERO silent dropping. ALSO runs the concordant-tile-restricted (`44,311` tiles)
-       border-gate sensitivity AND **read-depth (`1`, `2-3`, `>=4` total reads) + tissue
-       (`Endosperm`, `Primary_Leaf`, `Pollen`, `Root`) border-stratum breakdowns** (`Steer 183`).
-  2. **Steer 178 [BLOCKING] — Tamper-Proof Single-Shot Lock & Crash-Safe Checkpointing:**
+     - **Explicit Full-Union Border-Stratum Resolution (Steer 201 exact outer-tile figure):**
+       `52%` of single-border tiles (`52.22%` left-only, `52.27%` right-only) holding `17%` of
+       their events (`16.98%` left-only, `16.95%` right-only) lie strictly outside the `44,311`
+       primary concordant tiles (Orders 2 and 3 simulated primary tiles only, NOT outer tiles).
+       This runner builds the **full union tile set** (`105,405` tiles: `concordant` U
+       `left_only` U `right_only` U secondary endpoints) so **100% of `E4_gw`-eligible
+       `left_only` (`442,375`), `right_only` (`442,786`), and `concordant` (`150,529`)
+       `bound_B_primary_ts` events** enter the primary Col 5 Border-Recovery Gate with ZERO
+       silent dropping. ALSO runs the concordant-tile-restricted (`44,311` tiles) border-gate
+       sensitivity AND **read-depth (`1`, `2-3`, `>=4` total reads) + tissue (`Endosperm`,
+       `Primary_Leaf`, `Pollen`, `Root`) border-stratum breakdowns** (`Steer 183`).
+  2. **Steer 178 / 192 / 198 / 199 [BLOCKING / WORDING] — Tamper-Proof Lock, Pre-Gate `.npz` Evidence,
+     Validate-Before-Receipt, & SIGTERM Crash-Safe Checkpointing:**
      - Hard-codes canonical real-mode constants inside this module (NEVER overridable by CLI
-       arguments in real mode!): `CANONICAL_LOCK_PATH`, `CANONICAL_RECEIPT_PATH`,
+       arguments in real mode, including `expected_n_plants`, `chunk_tiles`, and `evidence_dir`!):
+       `CANONICAL_LOCK_PATH`, `CANONICAL_RECEIPT_PATH`, `CANONICAL_EVIDENCE_DIR`,
        `CANONICAL_MASKS = (10, 7, 8, 15)`, `CANONICAL_N_BOOT = 2000`, `CANONICAL_SEED = 20261229`,
        `CANONICAL_NUIS_DIM = 20`.
      - Verifies SHA256 hashes of EVERY code module (`exp_a_order4_runner.py`,
        `exp_a_order4_pipeline.py`, `choice_lab/__init__.py`, `projector.py`, `likelihood.py`,
-       `clustered_cv.py`, `tol_guard.py`, `TOL_STAGE0_LOCK.json`, frozen Corduroy `.so`) AND
-       EVERY input file (`tol_exp_a_blind_opportunity.json`, W22 v2 FASTA, assembly report,
-       and all 6 `.npz` caches). Any 1-byte tamper raises `Order4LockTamperError`.
+       `clustered_cv.py`, `tol_guard.py`, `TOL_STAGE0_LOCK.json`, `weft_phase/__init__.py`,
+       `weft_phase/dsp.py`, `weft_phase/analysis.py`, frozen Corduroy `.so`), exact pinned
+       `numpy` & `scipy` versions, AND EVERY input file. Any mismatch raises `Order4LockTamperError`.
+     - Supports `--validate-only` (loads, maps, and validates all real inputs & lock hashes with
+       ZERO receipt created and ZERO outcomes computed) and `--create-lock` (explicit `--signer`
+       and `--allow-real-order4-execution`, zero defaults).
      - Atomically creates `CANONICAL_RECEIPT_PATH` with `os.open(..., O_CREAT | O_EXCL | O_WRONLY)`
-       with `status="started"` BEFORE computing a single real outcome; if the receipt already
-       exists, hard-refuses with `Order4RepeatRunError`.
+       with `status="started"` strictly AFTER full input loading & validation succeed and
+       immediately BEFORE the first statistical fit; installs `SIGTERM`/`SIGINT` handlers so
+       interruption cleanly writes `crash_log.json` before exiting.
+     - Saves a SHA256-hashed `.npz` evidence file under `results/order4_evidence/` BEFORE gates
+       are evaluated for EVERY mask, EVERY endpoint, and EVERY read-depth/tissue breakdown.
      - **EXPLICIT CRASH RULE:** If a real DEV run crashes mid-execution after creating
        `results/tol_exp_a_order4_run_receipt.json`, completed masks and secondary endpoints
        remain preserved atomically in `results/tol_exp_a_order4_checkpoints/` and the
@@ -64,6 +75,7 @@ import os
 from pathlib import Path
 import platform
 import resource
+import signal
 import socket
 import subprocess
 import sys
@@ -73,6 +85,7 @@ import traceback
 from typing import Any, Iterator, Mapping, Sequence
 
 import numpy as np
+import scipy
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -89,11 +102,12 @@ from weft_phase.dsp import greedy_thin_positions
 # ---------------------------------------------------------------------------
 # 1. Hard-Coded Canonical Real-Mode Constants (NEVER Overridable in Real Mode)
 # ---------------------------------------------------------------------------
-RUNNER_VERSION: str = "order4_real_runner_v1.0_frozen"
+RUNNER_VERSION: str = "order4_real_runner_v2.0_frozen"
 
 CANONICAL_LOCK_PATH: Path = REPO_ROOT / "splits" / "EXP_A_ORDER4_EXECUTION_LOCK.json"
 CANONICAL_RECEIPT_PATH: Path = REPO_ROOT / "results" / "tol_exp_a_order4_run_receipt.json"
 CANONICAL_CHECKPOINT_DIR: Path = REPO_ROOT / "results" / "tol_exp_a_order4_checkpoints"
+CANONICAL_EVIDENCE_DIR: Path = REPO_ROOT / "results" / "order4_evidence"
 CANONICAL_OUT_JSON: Path = REPO_ROOT / "results" / "tol_exp_a_order4_real_dev.json"
 CANONICAL_FIG_STUB_PATH: Path = REPO_ROOT / "results" / "tol_exp_a_order4_stipulation_s1_spec.json"
 
@@ -145,8 +159,8 @@ CANONICAL_REAL_EXPECTED_COUNTS: dict[str, int] = {
     "clean_bound_B_ts": 129_955,
 }
 
-# Exact list of code files bound by the tamper-proof execution lock (relative to REPO_ROOT)
-CODE_FILES_TO_HASH: tuple[tuple[str, str], ...] = (
+# Exact list of code files bound by the tamper-proof execution lock (relative to REPO_ROOT, Steer 199)
+CANONICAL_CODE_FILES: tuple[tuple[str, str], ...] = (
     ("exp_a_order4_runner.py", "investigations/tree_of_life/exp_a_order4_runner.py"),
     ("exp_a_order4_pipeline.py", "investigations/tree_of_life/exp_a_order4_pipeline.py"),
     ("choice_lab/__init__.py", "investigations/tree_of_life/choice_lab/__init__.py"),
@@ -155,7 +169,11 @@ CODE_FILES_TO_HASH: tuple[tuple[str, str], ...] = (
     ("choice_lab/clustered_cv.py", "investigations/tree_of_life/choice_lab/clustered_cv.py"),
     ("tol_guard.py", "investigations/tree_of_life/tol_guard.py"),
     ("TOL_STAGE0_LOCK.json", "investigations/tree_of_life/TOL_STAGE0_LOCK.json"),
+    ("weft_phase/__init__.py", "weft_phase/__init__.py"),
+    ("weft_phase/dsp.py", "weft_phase/dsp.py"),
+    ("weft_phase/analysis.py", "weft_phase/analysis.py"),
 )
+CODE_FILES_TO_HASH: tuple[tuple[str, str], ...] = CANONICAL_CODE_FILES
 
 CRASH_RULE_TEXT: str = (
     "CRASH RULE (Steer 178): Once tol_exp_a_order4_run_receipt.json is atomically created "
@@ -195,6 +213,14 @@ class Order4InputError(ValueError):
     """Raised when Order-4 inputs fail schema, drop, coordinate, tile, or synthetic-isolation checks."""
 
 
+class Order4InterruptedError(RuntimeError):
+    """Raised by SIGTERM/SIGINT handlers so crash_log.json is flushed cleanly before exiting."""
+
+    def __init__(self, message: str, *, signum: int) -> None:
+        super().__init__(message)
+        self.signum = int(signum)
+
+
 def _require(cond: bool, msg: str, exc_type: type[Exception] = RuntimeError) -> None:
     """Explicit runtime guard active under `python3 -O` (ZERO AST `assert` statements)."""
     if not cond:
@@ -215,6 +241,23 @@ def _atomic_write_json(path: Path, payload: Mapping[str, Any]) -> str:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(str(tmp_path), str(path))
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return tg.sha256_file(path)
+
+
+def _atomic_save_npz(path: Path, arrays: Mapping[str, Any]) -> str:
+    """Atomically write compressed `.npz` via temp file + fsync + os.replace and return SHA256."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            np.savez_compressed(fh, **arrays)
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(str(tmp_path), str(path))
@@ -293,9 +336,9 @@ def compute_code_and_input_hashes(
 
 def build_execution_lock_manifest(
     *,
-    authorized_by: str = "O.J.R.",
-    allow_real_dev_order4: bool = True,
-    pre_registration_pass: str = "PASS41_PENDING_OJR_SIGNOFF",
+    signer: str,
+    allow_real_order4_execution: bool,
+    pre_registration_pass: str,
     cache_dir: Path = CANONICAL_CACHE_DIR,
     fasta_path: Path = CANONICAL_W22_FNA,
     opp_json_path: Path = CANONICAL_OPP_JSON,
@@ -304,10 +347,31 @@ def build_execution_lock_manifest(
     n_boot: int = CANONICAL_N_BOOT,
     seed: int = CANONICAL_SEED,
     nuis_dim: int = CANONICAL_NUIS_DIM,
+    numpy_version: str | None = None,
+    scipy_version: str | None = None,
     repo_root: Path = REPO_ROOT,
     code_overrides: Mapping[str, Path] | None = None,
 ) -> dict[str, Any]:
-    """Build a complete tamper-proof lock manifest dict hashing all code modules and inputs."""
+    """Build a complete tamper-proof lock manifest dict hashing all code modules, inputs, and NumPy/SciPy versions.
+
+    Steer 199: `signer`, `allow_real_order4_execution`, and `pre_registration_pass` have NO default
+    values and MUST be supplied explicitly by the caller.
+    """
+    _require(
+        isinstance(signer, str) and bool(signer.strip()),
+        "Lock creation requires an explicit non-empty signer string.",
+        ValueError,
+    )
+    _require(
+        isinstance(allow_real_order4_execution, bool),
+        "Lock creation requires an explicit boolean allow_real_order4_execution flag.",
+        ValueError,
+    )
+    _require(
+        isinstance(pre_registration_pass, str) and bool(pre_registration_pass.strip()),
+        "Lock creation requires an explicit non-empty pre_registration_pass string.",
+        ValueError,
+    )
     code_hashes, input_hashes = compute_code_and_input_hashes(
         cache_dir=cache_dir,
         fasta_path=fasta_path,
@@ -317,10 +381,14 @@ def build_execution_lock_manifest(
         code_overrides=code_overrides,
     )
     so_sha = tg.check_frozen_corduroy_so(repo_root=repo_root)
+    eff_np_ver = str(np.__version__ if numpy_version is None else numpy_version)
+    eff_sp_ver = str(scipy.__version__ if scipy_version is None else scipy_version)
     return {
-        "lock_schema_version": "EXP_A_ORDER4_EXECUTION_LOCK_v2",
-        "authorized_by": authorized_by,
-        "allow_real_dev_order4": bool(allow_real_dev_order4),
+        "lock_schema_version": "EXP_A_ORDER4_EXECUTION_LOCK_v3",
+        "authorized_by": signer,
+        "signer": signer,
+        "allow_real_dev_order4": bool(allow_real_order4_execution),
+        "allow_real_order4_execution": bool(allow_real_order4_execution),
         "track": "exp_a_maize_mu",
         "val_dev_sealed": True,
         "vault_final_sealed": True,
@@ -329,6 +397,8 @@ def build_execution_lock_manifest(
         "canonical_n_boot": int(n_boot),
         "canonical_seed": int(seed),
         "canonical_nuis_dim": int(nuis_dim),
+        "numpy_version": eff_np_ver,
+        "scipy_version": eff_sp_ver,
         "frozen_runner_sha256": code_hashes["exp_a_order4_runner.py"],
         "frozen_pipeline_sha256": code_hashes["exp_a_order4_pipeline.py"],
         "frozen_corduroy_so_sha256": so_sha,
@@ -352,7 +422,7 @@ def verify_tamper_proof_lock(
     repo_root: Path = REPO_ROOT,
     code_overrides: Mapping[str, Path] | None = None,
 ) -> dict[str, Any]:
-    """Verify O.J.R. authorization AND exact SHA256 hashes of EVERY code module & input file."""
+    """Verify O.J.R. authorization, exact NumPy/SciPy versions, AND SHA256 hashes of EVERY code & input file."""
     # First-line governance & DEV-only barrier (active under python3 -O)
     guard_info = pipe.enforce_dev_only_guards(DEV_CHROMS_ORDER, track="exp_a_maize_mu", check_corduroy_so=True)
 
@@ -372,11 +442,23 @@ def verify_tamper_proof_lock(
         f"Lock authorized_by must be 'O.J.R.', got {payload.get('authorized_by')!r}",
         Order4LockTamperError,
     )
+    if "signer" in payload:
+        _require(
+            payload.get("signer") == "O.J.R.",
+            f"Lock signer must be 'O.J.R.', got {payload.get('signer')!r}",
+            Order4LockTamperError,
+        )
     _require(
         payload.get("allow_real_dev_order4") is True,
         f"Lock allow_real_dev_order4 must be True, got {payload.get('allow_real_dev_order4')!r}",
         Order4LockTamperError,
     )
+    if "allow_real_order4_execution" in payload:
+        _require(
+            payload.get("allow_real_order4_execution") is True,
+            f"Lock allow_real_order4_execution must be True, got {payload.get('allow_real_order4_execution')!r}",
+            Order4LockTamperError,
+        )
     _require(
         payload.get("track") == "exp_a_maize_mu",
         f"Lock track must be 'exp_a_maize_mu', got {payload.get('track')!r}",
@@ -391,6 +473,22 @@ def verify_tamper_proof_lock(
     _require(
         isinstance(pr_pass, str) and bool(pr_pass.strip()),
         "Lock requires non-empty pre_registration_pass.",
+        Order4LockTamperError,
+    )
+
+    # Verify exact pinned NumPy & SciPy versions (Steer 199)
+    lock_np_ver = payload.get("numpy_version")
+    lock_sp_ver = payload.get("scipy_version")
+    live_np_ver = str(np.__version__)
+    live_sp_ver = str(scipy.__version__)
+    _require(
+        isinstance(lock_np_ver, str) and lock_np_ver == live_np_ver,
+        f"Lock numpy_version mismatch: lock={lock_np_ver!r} != live={live_np_ver!r}",
+        Order4LockTamperError,
+    )
+    _require(
+        isinstance(lock_sp_ver, str) and lock_sp_ver == live_sp_ver,
+        f"Lock scipy_version mismatch: lock={lock_sp_ver!r} != live={live_sp_ver!r}",
         Order4LockTamperError,
     )
 
@@ -469,6 +567,8 @@ def verify_tamper_proof_lock(
         "canonical_n_boot": int(expected_n_boot),
         "canonical_seed": int(expected_seed),
         "canonical_nuis_dim": int(expected_nuis_dim),
+        "numpy_version": live_np_ver,
+        "scipy_version": live_sp_ver,
         "code_hashes": live_code_hashes,
         "input_hashes": live_input_hashes,
         "corduroy_so_sha256": guard_info["corduroy_so_sha256"],
@@ -482,8 +582,9 @@ def create_atomic_started_receipt(
     checkpoint_dir: Path,
     out_json_path: Path,
     mode_label: str,
+    evidence_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Atomically create single-shot `status='started'` receipt via `O_CREAT | O_EXCL` BEFORE any outcome."""
+    """Atomically create single-shot `status='started'` receipt via `O_CREAT | O_EXCL` BEFORE first fit."""
     rp = Path(receipt_path)
     rp.parent.mkdir(parents=True, exist_ok=True)
     receipt_payload: dict[str, Any] = {
@@ -496,6 +597,8 @@ def create_atomic_started_receipt(
         "pid": os.getpid(),
         "hostname": socket.gethostname(),
         "python_version": platform.python_version(),
+        "numpy_version": str(np.__version__),
+        "scipy_version": str(scipy.__version__),
         "python_optimize_flag": int(sys.flags.optimize),
         "lock_path": lock_info["lock_path"],
         "lock_sha256": lock_info["lock_sha256"],
@@ -510,6 +613,7 @@ def create_atomic_started_receipt(
         "code_hashes": dict(lock_info["code_hashes"]),
         "input_hashes": dict(lock_info["input_hashes"]),
         "checkpoint_dir": str(Path(checkpoint_dir).resolve()),
+        "evidence_dir": None if evidence_dir is None else str(Path(evidence_dir).resolve()),
         "out_json_path": str(Path(out_json_path).resolve()),
         "crash_rule": CRASH_RULE_TEXT,
     }
@@ -542,6 +646,7 @@ def finalize_receipt(
     out_json_sha256: str,
     checkpoint_hashes: Mapping[str, str],
     elapsed_sec: float,
+    evidence_hashes: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Atomically transition an existing started receipt to `status='completed'`."""
     updated = dict(started_payload)
@@ -550,13 +655,15 @@ def finalize_receipt(
     updated["final_verdict"] = str(final_verdict)
     updated["output_json_sha256"] = str(out_json_sha256)
     updated["checkpoint_files_sha256"] = dict(checkpoint_hashes)
+    if evidence_hashes is not None:
+        updated["evidence_files_sha256"] = dict(evidence_hashes)
     updated["elapsed_sec"] = round(float(elapsed_sec), 3)
     _atomic_write_json(Path(receipt_path), updated)
     return updated
 
 
 def _enforce_synthetic_path_isolation(paths_to_check: Sequence[Path | None]) -> None:
-    """Strictly refuse any real data/lock/receipt/results path when running in synthetic test mode."""
+    """Strictly refuse any real data/lock/receipt/results/evidence path when running in synthetic test mode."""
     forbidden_roots = (
         CANONICAL_MAIZE_DIR.resolve(),
         CANONICAL_CACHE_DIR.resolve(),
@@ -564,6 +671,7 @@ def _enforce_synthetic_path_isolation(paths_to_check: Sequence[Path | None]) -> 
         CANONICAL_RECEIPT_PATH.resolve(),
         CANONICAL_OUT_JSON.resolve(),
         CANONICAL_CHECKPOINT_DIR.resolve(),
+        CANONICAL_EVIDENCE_DIR.resolve(),
         CANONICAL_OPP_JSON.resolve(),
         CANONICAL_FIG_STUB_PATH.resolve(),
     )
@@ -1037,7 +1145,9 @@ def load_order4_dataset(
       - Exact `center_0based -> (tile_idx, local_cand_idx)` mapping against packed `elig_e4_packed`
         with HARD zero unexplained drops (`dropped_unexplained == 0`).
       - Full union tile set across `concordant U left_only U right_only U bound_C_all` so 100%
-        of `E4_gw`-eligible single-border events (~43% outer tiles!) enter Col 5 without dropping.
+        of `E4_gw`-eligible single-border events (`52%` of single-border tiles holding `17%` of
+        their events lie outside primary tiles; Orders 2 & 3 did not simulate outer tiles) enter
+        Col 5 without dropping.
       - Exact 1:1 parity between `dev_border_strata.npz` concordant rows and
         `dev_events_common_contract.npz` `bound_B_primary_ts` rows.
       - Exact expected counts (when `expected_counts` is provided) and 17 active plants.
@@ -1713,6 +1823,74 @@ def _extract_border_strata_for_mask(
     return out[0], out[1], out[2]
 
 
+def _strip_border_evidence_arrays(border_res: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a JSON-serializable shallow copy of a border-gate dict without NumPy `evidence_arrays`."""
+    return {k: v for k, v in border_res.items() if k != "evidence_arrays"}
+
+
+def _save_gate_evidence_npz(
+    evidence_dir: Path,
+    filename: str,
+    cv_scores: Mapping[str, Any],
+    cv_info: Mapping[str, Any],
+    grid: Any,
+    proj_info: Mapping[int, Mapping[str, Any]],
+    plant_names: Sequence[str],
+    *,
+    border_gate_result: Mapping[str, Any] | None,
+    border_block_ids: Sequence[Any] | None,
+    alpha: float,
+    n_boot_spec: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Save a Steer-192 SHA256-hashed `.npz` evidence archive BEFORE evaluating gates."""
+    arrays = pipe.extract_order4_evidence_arrays(
+        cv_scores,
+        cv_info,
+        grid,
+        proj_info,
+        plant_names,
+        border_gate_result=border_gate_result,
+        border_block_ids=border_block_ids,
+        alpha=alpha,
+        n_boot_spec=n_boot_spec,
+        seed=seed,
+    )
+    mr = int(cv_scores["mask_radius"])
+    pinfo = proj_info[mr]
+    arrays["live_coding_indices"] = np.asarray(pinfo["live_coding_1df_indices"], dtype=np.int64)
+    arrays["offband_comb_indices"] = np.asarray(pinfo["offband_comb_1df_indices"], dtype=np.int64)
+    arrays["comb_10bp_index"] = np.array(int(pinfo["comb_10bp_index"]), dtype=np.int64)
+    arrays["target_band_mask"] = np.asarray(grid.target_band_mask, dtype=bool)
+    out_path = Path(evidence_dir) / filename
+    sha = _atomic_save_npz(out_path, arrays)
+    return {
+        "filename": filename,
+        "path": str(out_path.resolve()),
+        "sha256": sha,
+        "bytes": int(out_path.stat().st_size),
+    }
+
+
+def _save_border_breakdown_evidence_npz(
+    evidence_dir: Path,
+    filename: str,
+    border_gate_result: Mapping[str, Any],
+    *,
+    block_ids: Sequence[Any],
+) -> dict[str, Any]:
+    """Save a Steer-192 SHA256-hashed `.npz` evidence archive for a border-only breakdown."""
+    arrays = pipe.extract_border_evidence_arrays(border_gate_result, block_ids=block_ids)
+    out_path = Path(evidence_dir) / filename
+    sha = _atomic_save_npz(out_path, arrays)
+    return {
+        "filename": filename,
+        "path": str(out_path.resolve()),
+        "sha256": sha,
+        "bytes": int(out_path.stat().st_size),
+    }
+
+
 def _run_single_stratum_or_summary(
     tile_source: VectorizedPackedTileSource,
     ev: pipe.SparseDrawEvents,
@@ -1722,10 +1900,12 @@ def _run_single_stratum_or_summary(
     mask_radius: int,
     f0_idx: int,
     chunk_tiles: int,
-) -> dict[str, Any]:
+    return_fit: bool = False,
+) -> dict[str, Any] | tuple[dict[str, Any], dict[str, Any] | None]:
     """Fit `[X_order4, z_f0]` on one border stratum (used e.g. for `reads_1` where concordant=0)."""
     if ev.tile_idx.size == 0:
-        return {"n_events": 0, "status": "empty_stratum", "or_hat": None, "beta_f0": None, "se_block": None}
+        summary = {"n_events": 0, "status": "empty_stratum", "or_hat": None, "beta_f0": None, "se_block": None}
+        return (summary, None) if return_fit else summary
     fit = pipe._fit_multinomial_with_block_influence(
         tile_source,
         ev,
@@ -1740,7 +1920,7 @@ def _run_single_stratum_or_summary(
     se = float(fit["se_block"])
     or_hat = float(math.exp(beta * sd_within_f0)) if math.isfinite(beta) else float("nan")
     z_val = beta / se if (math.isfinite(beta) and math.isfinite(se) and se > 0.0) else float("nan")
-    return {
+    summary = {
         "n_events": int(round(fit["n_events"])),
         "n_blocks_active": int(fit["n_blocks_active"]),
         "converged": bool(fit["converged"]),
@@ -1749,6 +1929,7 @@ def _run_single_stratum_or_summary(
         "z_block": round(z_val, 4) if math.isfinite(z_val) else None,
         "or_hat": round(or_hat, 5) if math.isfinite(or_hat) else None,
     }
+    return (summary, fit) if return_fit else summary
 
 
 def compute_border_stratum_breakdowns(
@@ -1760,17 +1941,21 @@ def compute_border_stratum_breakdowns(
     mask_radius: int,
     f0_idx: int,
     chunk_tiles: int,
+    evidence_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Compute Steer 176 & Steer 183 border-stratum sensitivities:
+    """Compute Steer 176, 183, 192 & 194 border-stratum sensitivities with hashed `.npz` archives:
       1. Concordant-tile-restricted (`44,311` tiles) Border-Recovery Gate sensitivity;
       2. Read-depth (`1`, `2-3`, `>=4` total reads) border-stratum breakdown;
       3. Tissue (`Endosperm`, `Primary_Leaf`, `Pollen`, `Root`) border-stratum breakdown.
     """
     n_union_blocks = int(ds.union_uniq_blocks.size)
     n_prim_blocks = int(ds.primary_uniq_blocks.size)
+    union_blk_ids = [str(b) for b in ds.union_uniq_blocks.tolist()]
+    prim_blk_ids = [str(b) for b in ds.primary_uniq_blocks.tolist()]
+    breakdown_evidence: dict[str, dict[str, Any]] = {}
 
     # 1. Concordant-tile-restricted border-gate sensitivity
-    concordant_tile_restricted = pipe.evaluate_border_recovery_gate(
+    concordant_tile_restricted_raw = pipe.evaluate_border_recovery_gate(
         primary_source,
         ds.left_only_on_primary_tiles,
         ds.right_only_on_primary_tiles,
@@ -1782,7 +1967,19 @@ def compute_border_stratum_breakdowns(
         alpha=pipe.ALPHA_TWO_SIDED,
         l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
         chunk_tiles=chunk_tiles,
+        return_evidence_arrays=True,
     )
+    concordant_tile_restricted = _strip_border_evidence_arrays(concordant_tile_restricted_raw)
+    if evidence_dir is not None:
+        ev_rec = _save_border_breakdown_evidence_npz(
+            evidence_dir,
+            f"border_pm{int(mask_radius)}_concordant_tile_restricted.npz",
+            concordant_tile_restricted_raw,
+            block_ids=prim_blk_ids,
+        )
+        concordant_tile_restricted["evidence_npz_path"] = ev_rec["path"]
+        concordant_tile_restricted["evidence_npz_sha256"] = ev_rec["sha256"]
+        breakdown_evidence["concordant_tile_restricted"] = ev_rec
 
     # 2. Read-depth breakdown (1, 2-3, >=4 total reads) on bound_B_primary_ts border strata
     bb_ts_bs = ((ds.border_flags_bitmask & np.uint16(32)) == 0) & ((ds.border_flags_bitmask & np.uint16(128)) != 0)
@@ -1795,26 +1992,75 @@ def compute_border_stratum_breakdowns(
         ev_L, ev_R, ev_C = _extract_border_strata_for_mask(ds, rm)
         n_L, n_R, n_C = int(ev_L.tile_idx.size), int(ev_R.tile_idx.size), int(ev_C.tile_idx.size)
         if n_L >= 20 and n_R >= 20 and n_C >= 20:
+            bg_raw = pipe.evaluate_border_recovery_gate(
+                union_source,
+                ev_L,
+                ev_R,
+                ev_C,
+                n_blocks=n_union_blocks,
+                sd_within_f0=sd_within_f0,
+                mask_radius=mask_radius,
+                f0_idx=f0_idx,
+                alpha=pipe.ALPHA_TWO_SIDED,
+                l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
+                chunk_tiles=chunk_tiles,
+                return_evidence_arrays=True,
+            )
+            bg_json = _strip_border_evidence_arrays(bg_raw)
+            ev_rec = None
+            if evidence_dir is not None:
+                ev_rec = _save_border_breakdown_evidence_npz(
+                    evidence_dir,
+                    f"border_pm{int(mask_radius)}_read_depth_{bin_name}.npz",
+                    bg_raw,
+                    block_ids=union_blk_ids,
+                )
+                bg_json["evidence_npz_path"] = ev_rec["path"]
+                bg_json["evidence_npz_sha256"] = ev_rec["sha256"]
+                breakdown_evidence[f"read_depth_{bin_name}"] = ev_rec
             by_read_depth[bin_name] = {
                 "read_range": [r_lo, r_hi],
                 "mode": "full_border_gate",
                 "n_events_by_stratum": {"left_only": n_L, "right_only": n_R, "concordant": n_C},
-                "border_gate": pipe.evaluate_border_recovery_gate(
-                    union_source,
-                    ev_L,
-                    ev_R,
-                    ev_C,
-                    n_blocks=n_union_blocks,
-                    sd_within_f0=sd_within_f0,
-                    mask_radius=mask_radius,
-                    f0_idx=f0_idx,
-                    alpha=pipe.ALPHA_TWO_SIDED,
-                    l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
-                    chunk_tiles=chunk_tiles,
-                ),
+                "border_gate": bg_json,
+                "evidence_npz_path": None if ev_rec is None else ev_rec["path"],
+                "evidence_npz_sha256": None if ev_rec is None else ev_rec["sha256"],
             }
         else:
-            # e.g. reads_1 has left_only & right_only (1 read total), whereas concordant requires >=2 reads (>=1 L + >=1 R)
+            # e.g. reads_1 has left_only & right_only (1 read total), whereas concordant requires >=2 reads
+            s_L, f_L = _run_single_stratum_or_summary(
+                union_source, ev_L, n_blocks=n_union_blocks, sd_within_f0=sd_within_f0,
+                mask_radius=mask_radius, f0_idx=f0_idx, chunk_tiles=chunk_tiles, return_fit=True,
+            )
+            s_R, f_R = _run_single_stratum_or_summary(
+                union_source, ev_R, n_blocks=n_union_blocks, sd_within_f0=sd_within_f0,
+                mask_radius=mask_radius, f0_idx=f0_idx, chunk_tiles=chunk_tiles, return_fit=True,
+            )
+            s_C, f_C = _run_single_stratum_or_summary(
+                union_source, ev_C, n_blocks=n_union_blocks, sd_within_f0=sd_within_f0,
+                mask_radius=mask_radius, f0_idx=f0_idx, chunk_tiles=chunk_tiles, return_fit=True,
+            )
+            ev_rec = None
+            if evidence_dir is not None:
+                arr_map: dict[str, Any] = {
+                    "has_border": np.array(False, dtype=bool),
+                    "mode": np.array("per_stratum_only", dtype=str),
+                    "border_block_ids": np.asarray(union_blk_ids, dtype=str),
+                    "sd_within_f0": np.array(float(sd_within_f0), dtype=np.float64),
+                }
+                for tag, f_obj in (("left", f_L), ("right", f_R), ("conc", f_C)):
+                    if f_obj is not None:
+                        arr_map[f"beta_{tag}"] = np.array(float(f_obj["beta_f0"]), dtype=np.float64)
+                        arr_map[f"se_{tag}"] = np.array(float(f_obj["se_block"]), dtype=np.float64)
+                        arr_map[f"psi_{tag}"] = np.asarray(f_obj["psi_block"], dtype=np.float64)
+                        arr_map[f"active_{tag}"] = np.asarray(f_obj["active_block_mask"], dtype=bool)
+                        arr_map[f"n_events_{tag}"] = np.array(float(f_obj["n_events"]), dtype=np.float64)
+                        arr_map[f"converged_{tag}"] = np.array(bool(f_obj["converged"]), dtype=bool)
+                fn = f"border_pm{int(mask_radius)}_read_depth_{bin_name}.npz"
+                out_p = Path(evidence_dir) / fn
+                sha_s = _atomic_save_npz(out_p, arr_map)
+                ev_rec = {"filename": fn, "path": str(out_p.resolve()), "sha256": sha_s, "bytes": int(out_p.stat().st_size)}
+                breakdown_evidence[f"read_depth_{bin_name}"] = ev_rec
             by_read_depth[bin_name] = {
                 "read_range": [r_lo, r_hi],
                 "mode": "per_stratum_only",
@@ -1825,18 +2071,11 @@ def compute_border_stratum_breakdowns(
                 if n_C == 0
                 else "Insufficient events in at least one stratum for full 3-stratum gate.",
                 "n_events_by_stratum": {"left_only": n_L, "right_only": n_R, "concordant": n_C},
-                "left_only": _run_single_stratum_or_summary(
-                    union_source, ev_L, n_blocks=n_union_blocks, sd_within_f0=sd_within_f0,
-                    mask_radius=mask_radius, f0_idx=f0_idx, chunk_tiles=chunk_tiles,
-                ),
-                "right_only": _run_single_stratum_or_summary(
-                    union_source, ev_R, n_blocks=n_union_blocks, sd_within_f0=sd_within_f0,
-                    mask_radius=mask_radius, f0_idx=f0_idx, chunk_tiles=chunk_tiles,
-                ),
-                "concordant": _run_single_stratum_or_summary(
-                    union_source, ev_C, n_blocks=n_union_blocks, sd_within_f0=sd_within_f0,
-                    mask_radius=mask_radius, f0_idx=f0_idx, chunk_tiles=chunk_tiles,
-                ),
+                "left_only": s_L,
+                "right_only": s_R,
+                "concordant": s_C,
+                "evidence_npz_path": None if ev_rec is None else ev_rec["path"],
+                "evidence_npz_sha256": None if ev_rec is None else ev_rec["sha256"],
             }
 
     # 3. Tissue breakdown (Endosperm, Primary_Leaf, Pollen, Root) on bound_B_primary_ts border strata
@@ -1849,22 +2088,38 @@ def compute_border_stratum_breakdowns(
         ev_L, ev_R, ev_C = _extract_border_strata_for_mask(ds, tm)
         n_L, n_R, n_C = int(ev_L.tile_idx.size), int(ev_R.tile_idx.size), int(ev_C.tile_idx.size)
         if n_L >= 20 and n_R >= 20 and n_C >= 20:
+            bg_raw = pipe.evaluate_border_recovery_gate(
+                union_source,
+                ev_L,
+                ev_R,
+                ev_C,
+                n_blocks=n_union_blocks,
+                sd_within_f0=sd_within_f0,
+                mask_radius=mask_radius,
+                f0_idx=f0_idx,
+                alpha=pipe.ALPHA_TWO_SIDED,
+                l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
+                chunk_tiles=chunk_tiles,
+                return_evidence_arrays=True,
+            )
+            bg_json = _strip_border_evidence_arrays(bg_raw)
+            ev_rec = None
+            if evidence_dir is not None:
+                ev_rec = _save_border_breakdown_evidence_npz(
+                    evidence_dir,
+                    f"border_pm{int(mask_radius)}_tissue_{t_name}.npz",
+                    bg_raw,
+                    block_ids=union_blk_ids,
+                )
+                bg_json["evidence_npz_path"] = ev_rec["path"]
+                bg_json["evidence_npz_sha256"] = ev_rec["sha256"]
+                breakdown_evidence[f"tissue_{t_name}"] = ev_rec
             by_tissue[t_name] = {
                 "mode": "full_border_gate",
                 "n_events_by_stratum": {"left_only": n_L, "right_only": n_R, "concordant": n_C},
-                "border_gate": pipe.evaluate_border_recovery_gate(
-                    union_source,
-                    ev_L,
-                    ev_R,
-                    ev_C,
-                    n_blocks=n_union_blocks,
-                    sd_within_f0=sd_within_f0,
-                    mask_radius=mask_radius,
-                    f0_idx=f0_idx,
-                    alpha=pipe.ALPHA_TWO_SIDED,
-                    l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
-                    chunk_tiles=chunk_tiles,
-                ),
+                "border_gate": bg_json,
+                "evidence_npz_path": None if ev_rec is None else ev_rec["path"],
+                "evidence_npz_sha256": None if ev_rec is None else ev_rec["sha256"],
             }
         else:
             by_tissue[t_name] = {
@@ -1877,9 +2132,15 @@ def compute_border_stratum_breakdowns(
         "concordant_tile_restricted_sensitivity": concordant_tile_restricted,
         "by_read_depth": by_read_depth,
         "by_tissue": by_tissue,
+        "evidence_files": breakdown_evidence,
+        "ruling_a_uneven_recovery_qc_grid": [float(q) for q in pipe.BORDER_GATE_UNEVEN_QC_GRID],
+        "border_fail_meaning": pipe.BORDER_GATE_FAIL_ARTEFACT_MEANING,
         "steer183_interpretation_caveat": (
-            "A border-recovery pass rules out single-border and independent two-border recovery "
-            "artefacts, but cannot rule out a recovery bias shared identically by both borders."
+            "A border-recovery FAIL means artefact or noisy single-border calls (cannot be told "
+            "apart from counts alone; Steer 196). A border-recovery PASS requires the recovery-corrected "
+            "artefact share to remain < 50% across the entire Ruling-A uneven-recovery (qC, qL) range "
+            "(Steer 194), allows up to 50% artefact by design, and cannot rule out a recovery bias "
+            "shared identically by both borders."
         ),
     }
 
@@ -1897,8 +2158,9 @@ def _run_secondary_endpoint(
     seed: int,
     include_outer_pm15_comp: bool = True,
     border_row_mask: np.ndarray | None = None,
+    evidence_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Run one mandatory secondary endpoint at the primary `±10` mask with leak-free 5-fold CV."""
+    """Run one mandatory secondary endpoint at the primary `±10` mask with Steer-192 `.npz` evidence."""
     ev_u = ds.endpoints_on_union[endpoint_name]
     active_u = np.unique(ev_u.tile_idx)
     sub_src, sub_ublk, sub_tblk, _ = _make_tile_source_for_subset(
@@ -1944,7 +2206,27 @@ def _run_secondary_endpoint(
                 alpha=pipe.ALPHA_TWO_SIDED,
                 l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
                 chunk_tiles=chunk_tiles,
+                return_evidence_arrays=True,
             )
+
+    # Steer 192 [BLOCKING]: save SHA256-hashed `.npz` evidence BEFORE evaluating gates!
+    ev_rec = None
+    if evidence_dir is not None:
+        union_blk_ids = [str(b) for b in ds.union_uniq_blocks.tolist()]
+        ev_rec = _save_gate_evidence_npz(
+            evidence_dir,
+            f"endpoint_{endpoint_name}_pm{int(mask_radius)}.npz",
+            cv_scores,
+            cv_sub,
+            grid,
+            proj_info,
+            ds.plant_names,
+            border_gate_result=border_res,
+            border_block_ids=union_blk_ids if border_res is not None else None,
+            alpha=pipe.ALPHA_TWO_SIDED,
+            n_boot_spec=n_boot_spec,
+            seed=seed,
+        )
 
     gate_res = pipe.evaluate_order4_gates(
         cv_scores,
@@ -1957,11 +2239,17 @@ def _run_secondary_endpoint(
         n_boot_spec=n_boot_spec,
         seed=seed,
     )
+    if ev_rec is not None:
+        gate_res["evidence_npz_path"] = ev_rec["path"]
+        gate_res["evidence_npz_sha256"] = ev_rec["sha256"]
     return {
         "endpoint": endpoint_name,
         "metadata": ds.endpoint_metadata[endpoint_name],
         "gate_results": gate_res,
         "sd_within_f0": sd_f0,
+        "evidence_npz_path": None if ev_rec is None else ev_rec["path"],
+        "evidence_npz_sha256": None if ev_rec is None else ev_rec["sha256"],
+        "evidence_record": ev_rec,
     }
 
 
@@ -1973,23 +2261,35 @@ def write_stipulation_s1_figure_stub(
     """Write deterministic Stipulation-S1 phasing figure generator spec stub (Standing Rule 11)."""
     prim_pm10 = final_payload["primary_results_by_mask"].get(f"pm{pipe.PRIMARY_MASK_RADIUS}", {})
     diag = prim_pm10.get("step_diagnostics", {})
+    verdict = final_payload.get("verdict", {})
     stub = {
-        "stipulation_s1_stub_version": "tol_exp_a_order4_stipulation_s1_v1",
+        "stipulation_s1_stub_version": "tol_exp_a_order4_stipulation_s1_v2",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_result_json": str(Path(out_json_path).resolve()),
-        "final_verdict": final_payload.get("verdict"),
+        "execution_lock_path": str(CANONICAL_LOCK_PATH),
+        "primary_pm10_evidence_npz_path": prim_pm10.get("evidence_npz_path"),
+        "primary_pm10_evidence_npz_sha256": prim_pm10.get("evidence_npz_sha256"),
+        "final_verdict": verdict,
         "required_panels": [
             "Panel A: Primary (±10) and sensitivity (±7, ±8, ±15) 1-df OR_hat with 95% 100-kb block CIs and OR_min=1.05 bar",
-            "Panel B: 91-frequency competitor OOF Delta_LL spectrum highlighting f0=1/10.3 bp vs 76 live off-band rivals & coding/comb harmonics",
-            "Panel C: Steer 180/183 Border-Recovery Gate comparison — left_only, right_only, concordant, and recovery-corrected ORs across union tiles, concordant-restricted tiles, read-depth bins (1, 2-3, >=4), and tissues (Endosperm, Primary_Leaf, Pollen, Root)",
-            "Panel D: All 7 pre-registered endpoints (bound_B_primary_ts, thinned_10kb [Col-1 check], bound_B_inv_m_coord, singleton_1p1t, bound_B_strict, bound_C_ts, bound_C_all, clean_bound_B_ts) + 17-plant LOPO consistency",
+            "Panel B: All 7 pre-registered endpoints (bound_B_primary_ts, thinned_10kb [Col-1 check], bound_B_inv_m_coord, singleton_1p1t, bound_B_strict, bound_C_ts, bound_C_all, clean_bound_B_ts)",
+            "Panel C: Steer 180/183/194 Border-Recovery Gate comparison — left_only, right_only, concordant, and recovery-corrected ORs across union tiles (52% outer single-border tiles holding 17% of events retained) vs. concordant-restricted tiles + Ruling-A uneven-recovery range",
+            "Panel D: Read-depth & tissue subgroup breakdowns + full 91-frequency rival OOF Delta_LL spectrum loaded from the Steer-192 hashed `.npz` evidence file",
         ],
         "primary_pm10_headline": {
-            "or_hat": diag.get("col1_mean_or_hat"),
+            "or_hat_uncorrected": diag.get("col1_mean_or_hat"),
+            "or_corrected": verdict.get("or_corrected", diag.get("col5_or_corrected")),
+            "or_corrected_ci95": [
+                verdict.get("or_corrected_ci95_low", diag.get("col5_or_corrected_ci95_low")),
+                verdict.get("or_corrected_ci95_high", diag.get("col5_or_corrected_ci95_high")),
+            ],
+            "max_artefact_share_uneven": diag.get("col5_max_artefact_share_uneven"),
+            "uncorrected_only_meets_or_min": verdict.get("uncorrected_only_meets_or_min"),
+            "non_gating_conflicts": verdict.get("non_gating_conflicts", []),
             "abs_z_block": diag.get("col1_median_abs_z_block"),
             "p_block": diag.get("col1_mean_p_block"),
         },
-        "note": "To be rendered deterministically into results/fig_tol_exp_a_order4_real_dev.png by Opus/plotting script after O.J.R. real DEV execution.",
+        "note": "Render deterministically via investigations/tree_of_life/plot_exp_a_order4_stipulation_s1.py.",
     }
     return _atomic_write_json(Path(stub_path), stub)
 
@@ -2095,9 +2395,11 @@ def _compute_verdict_via_pipeline(
 def execute_order4_run(
     *,
     synthetic_test_mode: bool = False,
+    validate_only: bool = False,
     lock_path: Path | None = None,
     receipt_path: Path | None = None,
     checkpoint_dir: Path | None = None,
+    evidence_dir: Path | None = None,
     out_json_path: Path | None = None,
     fig_stub_path: Path | None = None,
     cache_dir: Path | None = None,
@@ -2109,16 +2411,26 @@ def execute_order4_run(
     seed: int | None = None,
     nuis_dim: int | None = None,
     expected_counts: Mapping[str, int] | None = None,
-    expected_n_plants: int = CANONICAL_N_PLANTS,
-    chunk_tiles: int = CANONICAL_CHUNK_TILES,
+    expected_n_plants: int | None = None,
+    chunk_tiles: int | None = None,
     code_overrides: Mapping[str, Path] | None = None,
     verbose: bool = True,
 ) -> dict[str, Any]:
     """Execute the complete tamper-proof, single-shot, checkpointed Order-4 pipeline.
 
     In REAL mode (`synthetic_test_mode=False`), ALL paths, masks, bootstrap count, seed,
-    nuisance dimension, and expected counts are HARD-LOCKED to canonical module constants
-    and ANY caller override raises `ValueError`.
+    nuisance dimension, `expected_n_plants`, `chunk_tiles`, `evidence_dir`, and expected
+    counts are HARD-LOCKED to canonical module constants and ANY caller override raises
+    `Order4InputError` (Steer 199).
+
+    Steer 198:
+      - If `validate_only=True`, verifies the lock, loads & maps all inputs, runs
+        `validate_order4_inputs(...)`, prints a validation summary, and exits with ZERO
+        receipt created and ZERO outcomes computed.
+      - Otherwise, atomically creates the `O_CREAT | O_EXCL` single-shot receipt strictly
+        AFTER input loading & validation succeed and immediately BEFORE the first statistical fit.
+      - Installs `SIGTERM`/`SIGINT` signal handlers so interruption writes `crash_log.json`
+        cleanly before exiting.
     """
     t0 = time.monotonic()
 
@@ -2126,11 +2438,12 @@ def execute_order4_run(
     pipe.enforce_dev_only_guards(DEV_CHROMS_ORDER, track="exp_a_maize_mu", check_corduroy_so=True)
 
     if not synthetic_test_mode:
-        # Real mode: FORBID every override of canonical locked parameters!
+        # Real mode: FORBID every override of canonical locked parameters (Steer 199 includes expected_n_plants & chunk_tiles)!
         forbidden_overrides = {
             "lock_path": lock_path,
             "receipt_path": receipt_path,
             "checkpoint_dir": checkpoint_dir,
+            "evidence_dir": evidence_dir,
             "out_json_path": out_json_path,
             "fig_stub_path": fig_stub_path,
             "cache_dir": cache_dir,
@@ -2142,6 +2455,8 @@ def execute_order4_run(
             "seed": seed,
             "nuis_dim": nuis_dim,
             "expected_counts": expected_counts,
+            "expected_n_plants": expected_n_plants,
+            "chunk_tiles": chunk_tiles,
             "code_overrides": code_overrides,
         }
         bad = [k for k, v in forbidden_overrides.items() if v is not None]
@@ -2153,6 +2468,7 @@ def execute_order4_run(
         eff_lock = CANONICAL_LOCK_PATH
         eff_receipt = CANONICAL_RECEIPT_PATH
         eff_ckpt_dir = CANONICAL_CHECKPOINT_DIR
+        eff_evidence_dir = CANONICAL_EVIDENCE_DIR
         eff_out_json = CANONICAL_OUT_JSON
         eff_fig_stub = CANONICAL_FIG_STUB_PATH
         eff_cache_dir = CANONICAL_CACHE_DIR
@@ -2164,6 +2480,8 @@ def execute_order4_run(
         eff_seed = CANONICAL_SEED
         eff_nuis_dim = CANONICAL_NUIS_DIM
         eff_expected_counts: Mapping[str, int] | None = CANONICAL_REAL_EXPECTED_COUNTS
+        eff_expected_n_plants = CANONICAL_N_PLANTS
+        eff_chunk_tiles = CANONICAL_CHUNK_TILES
         eff_require_real_defaults = True
         mode_label = "real_dev"
     else:
@@ -2182,6 +2500,7 @@ def execute_order4_run(
         eff_receipt = Path(receipt_path)
         eff_ckpt_dir = Path(checkpoint_dir)
         eff_out_json = Path(out_json_path)
+        eff_evidence_dir = Path(evidence_dir) if evidence_dir is not None else (eff_out_json.parent / "evidence")
         eff_fig_stub = Path(fig_stub_path) if fig_stub_path is not None else eff_out_json.with_name("stipulation_s1_spec.json")
         eff_cache_dir = Path(cache_dir)
         eff_fasta = Path(fasta_path)
@@ -2192,18 +2511,31 @@ def execute_order4_run(
         eff_seed = int(CANONICAL_SEED if seed is None else seed)
         eff_nuis_dim = int(CANONICAL_NUIS_DIM if nuis_dim is None else nuis_dim)
         eff_expected_counts = expected_counts
+        eff_expected_n_plants = int(CANONICAL_N_PLANTS if expected_n_plants is None else expected_n_plants)
+        eff_chunk_tiles = int(CANONICAL_CHUNK_TILES if chunk_tiles is None else chunk_tiles)
         eff_require_real_defaults = False
         mode_label = "synthetic_test"
 
         # Strictly refuse any real paths inside synthetic test mode!
         _enforce_synthetic_path_isolation(
-            [eff_lock, eff_receipt, eff_ckpt_dir, eff_out_json, eff_fig_stub, eff_cache_dir, eff_fasta, eff_opp_json, eff_w22_report]
+            [
+                eff_lock, eff_receipt, eff_ckpt_dir, eff_evidence_dir, eff_out_json,
+                eff_fig_stub, eff_cache_dir, eff_fasta, eff_opp_json, eff_w22_report,
+            ]
         )
 
     _require(eff_nuis_dim == CANONICAL_NUIS_DIM, f"Order-4 requires {CANONICAL_NUIS_DIM} nuisance cols, got {eff_nuis_dim}", Order4InputError)
     _require(pipe.PRIMARY_MASK_RADIUS in eff_masks, f"Primary mask ±{pipe.PRIMARY_MASK_RADIUS} MUST be included in masks={eff_masks}", Order4InputError)
 
-    # Step 1: Verify tamper-proof lock (all code modules + all input files) BEFORE anything else
+    runtime_env = {
+        "python_version": platform.python_version(),
+        "numpy_version": str(np.__version__),
+        "scipy_version": str(scipy.__version__),
+        "python_optimize_flag": int(sys.flags.optimize),
+        "git_head": _git_head_sha(),
+    }
+
+    # Step 1: Verify tamper-proof lock (all 11 code modules + all input files + NumPy/SciPy versions)
     lock_info = verify_tamper_proof_lock(
         eff_lock,
         cache_dir=eff_cache_dir,
@@ -2217,83 +2549,131 @@ def execute_order4_run(
         code_overrides=code_overrides,
     )
 
-    # Step 2: Atomically create single-shot "started" receipt BEFORE computing a single outcome!
-    started_receipt = create_atomic_started_receipt(
-        eff_receipt,
-        lock_info,
-        checkpoint_dir=eff_ckpt_dir,
-        out_json_path=eff_out_json,
-        mode_label=mode_label,
+    # Refuse repeat run immediately BEFORE wasting time loading if a receipt already exists (when not --validate-only)
+    if (not validate_only) and eff_receipt.exists():
+        raise Order4RepeatRunError(
+            f"SINGLE-SHOT ORDER-4 RECEIPT ALREADY EXISTS at {eff_receipt}. Repeat or crashed re-runs "
+            f"are hard-refused. {CRASH_RULE_TEXT}"
+        )
+
+    # Step 2 (Steer 198): Load & validate ALL inputs BEFORE consuming the single-shot receipt!
+    ds = load_order4_dataset(
+        cache_dir=eff_cache_dir,
+        fasta_path=eff_fasta,
+        opp_json_path=eff_opp_json,
+        w22_report_path=eff_w22_report,
+        expected_counts=eff_expected_counts,
+        expected_n_plants=eff_expected_n_plants,
+        seed=eff_seed,
+        verbose=verbose,
     )
+
+    # Step 3: Build projectors & 20-col vectorized TileSources (primary + full union)
+    grid, proj_info = pipe.build_order4_projectors(mask_radii=eff_masks)
+    union_tile_chroms = [ds.chrom_names[int(ci)] for ci in ds.union_tile_chrom_idx.tolist()]
+    primary_tile_chroms = [union_tile_chroms[int(i)] for i in ds.primary_tile_indices_in_union.tolist()]
+    union_source = VectorizedPackedTileSource(
+        ds.union_tile_seq_packed,
+        ds.union_tile_e4_mask,
+        ds.pwm_pm15,
+        ds.union_tile_block_idx,
+        proj_info,
+        tile_imm31_mask=ds.union_tile_imm31_mask,
+        d3mer_147_cache=ds.union_tile_d3mer_cache,
+        include_outer_pm15_comp=True,
+        tile_chroms=union_tile_chroms,
+    )
+    primary_source = VectorizedPackedTileSource(
+        ds.union_tile_seq_packed[ds.primary_tile_indices_in_union],
+        ds.union_tile_e4_mask[ds.primary_tile_indices_in_union],
+        ds.pwm_pm15,
+        ds.primary_tile_block_idx,
+        proj_info,
+        tile_imm31_mask=ds.union_tile_imm31_mask[ds.primary_tile_indices_in_union],
+        d3mer_147_cache=ds.union_tile_d3mer_cache[ds.primary_tile_indices_in_union],
+        include_outer_pm15_comp=True,
+        tile_chroms=primary_tile_chroms,
+    )
+
+    # Step 4: Hard input validation (Steer 177) on primary inputs AND full-union border strata
+    val_info = _validate_inputs_via_pipeline(
+        primary_source,
+        union_source,
+        ds,
+        masks=eff_masks,
+        n_boot=eff_n_boot,
+        expected_counts=eff_expected_counts,
+        expected_n_plants=eff_expected_n_plants,
+        require_real_defaults=eff_require_real_defaults,
+    )
+    _require(
+        not (
+            np.array_equal(ds.left_only_union.tile_idx, ds.right_only_union.tile_idx)
+            and np.array_equal(ds.left_only_union.local_cand_idx, ds.right_only_union.local_cand_idx)
+            and np.array_equal(ds.left_only_union.plant_idx, ds.right_only_union.plant_idx)
+        ),
+        "Full-union left_only and right_only border strata are identical arrays.",
+        Order4InputError,
+    )
+
+    # Steer 198: --validate-only returns clean summary without creating receipt or computing any outcomes!
+    if validate_only:
+        val_summary = {
+            "runner_version": RUNNER_VERSION,
+            "status": "validated_only",
+            "mode": mode_label,
+            "real_10_3bp_phase_outcomes_computed": False,
+            "receipt_created": False,
+            "receipt_already_exists": eff_receipt.exists(),
+            "elapsed_sec": round(time.monotonic() - t0, 3),
+            "peak_rss_gb_decimal": _rss_gb_decimal(),
+            "runtime_environment": runtime_env,
+            "authorization": lock_info,
+            "loader_diagnostics": ds.loader_diagnostics,
+            "input_validation": val_info,
+        }
+        if verbose:
+            print(json.dumps(val_summary, indent=2), flush=True)
+        return val_summary
+
+    # Step 5 (Steer 198): Install SIGTERM/SIGINT handlers BEFORE creating the atomic receipt
+    # so there is ZERO race window where a started receipt exists without crash_log protection!
     eff_ckpt_dir.mkdir(parents=True, exist_ok=True)
+    eff_evidence_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_hashes: dict[str, str] = {}
+    evidence_hashes: dict[str, str] = {}
+    evidence_archive_masks: dict[str, dict[str, Any]] = {}
+    evidence_archive_endpoints: dict[str, dict[str, Any]] = {}
+    evidence_archive_breakdowns: dict[str, dict[str, Any]] = {}
+
+    prev_sigterm = signal.getsignal(signal.SIGTERM)
+    prev_sigint = signal.getsignal(signal.SIGINT)
+
+    def _signal_handler(signum: int, _frame: Any) -> None:
+        sig_name = signal.Signals(signum).name
+        raise Order4InterruptedError(f"Order-4 runner interrupted by {sig_name} ({signum})", signum=signum)
+
+    signal.signal(signal.SIGTERM, _signal_handler)
+    signal.signal(signal.SIGINT, _signal_handler)
+    receipt_created = False
 
     try:
-        # Step 3: Load all 6 .npz caches + FASTA + motif PWM with zero unexplained drops
-        ds = load_order4_dataset(
-            cache_dir=eff_cache_dir,
-            fasta_path=eff_fasta,
-            opp_json_path=eff_opp_json,
-            w22_report_path=eff_w22_report,
-            expected_counts=eff_expected_counts,
-            expected_n_plants=expected_n_plants,
-            seed=eff_seed,
-            verbose=verbose,
+        # Atomically create single-shot "started" receipt IMMEDIATELY BEFORE the first statistical fit!
+        started_receipt = create_atomic_started_receipt(
+            eff_receipt,
+            lock_info,
+            checkpoint_dir=eff_ckpt_dir,
+            out_json_path=eff_out_json,
+            mode_label=mode_label,
+            evidence_dir=eff_evidence_dir,
         )
+        receipt_created = True
 
-        # Step 4: Build projectors & 20-col vectorized TileSources (primary + full union)
-        grid, proj_info = pipe.build_order4_projectors(mask_radii=eff_masks)
-        union_tile_chroms = [ds.chrom_names[int(ci)] for ci in ds.union_tile_chrom_idx.tolist()]
-        primary_tile_chroms = [union_tile_chroms[int(i)] for i in ds.primary_tile_indices_in_union.tolist()]
-        union_source = VectorizedPackedTileSource(
-            ds.union_tile_seq_packed,
-            ds.union_tile_e4_mask,
-            ds.pwm_pm15,
-            ds.union_tile_block_idx,
-            proj_info,
-            tile_imm31_mask=ds.union_tile_imm31_mask,
-            d3mer_147_cache=ds.union_tile_d3mer_cache,
-            include_outer_pm15_comp=True,
-            tile_chroms=union_tile_chroms,
-        )
-        primary_source = VectorizedPackedTileSource(
-            ds.union_tile_seq_packed[ds.primary_tile_indices_in_union],
-            ds.union_tile_e4_mask[ds.primary_tile_indices_in_union],
-            ds.pwm_pm15,
-            ds.primary_tile_block_idx,
-            proj_info,
-            tile_imm31_mask=ds.union_tile_imm31_mask[ds.primary_tile_indices_in_union],
-            d3mer_147_cache=ds.union_tile_d3mer_cache[ds.primary_tile_indices_in_union],
-            include_outer_pm15_comp=True,
-            tile_chroms=primary_tile_chroms,
-        )
-
-        # Step 5: Hard input validation (Steer 177) on primary inputs AND full-union border strata
-        val_info = _validate_inputs_via_pipeline(
-            primary_source,
-            union_source,
-            ds,
-            masks=eff_masks,
-            n_boot=eff_n_boot,
-            expected_counts=eff_expected_counts,
-            expected_n_plants=expected_n_plants,
-            require_real_defaults=eff_require_real_defaults,
-        )
-        # Also validate left_only != right_only on full union border strata
-        _require(
-            not (
-                np.array_equal(ds.left_only_union.tile_idx, ds.right_only_union.tile_idx)
-                and np.array_equal(ds.left_only_union.local_cand_idx, ds.right_only_union.local_cand_idx)
-                and np.array_equal(ds.left_only_union.plant_idx, ds.right_only_union.plant_idx)
-            ),
-            "Full-union left_only and right_only border strata are identical arrays.",
-            Order4InputError,
-        )
-
-        # Step 6: Run primary endpoint bound_B_primary_ts across all masks with incremental checkpointing
+        # Step 6: Run primary endpoint bound_B_primary_ts across all masks with Steer-192 pre-gate `.npz` & checkpoints
         primary_results_by_mask: dict[str, Any] = {}
         border_breakdowns_pm10: dict[str, Any] | None = None
         n_union_blocks = int(ds.union_uniq_blocks.size)
+        union_blk_ids = [str(b) for b in ds.union_uniq_blocks.tolist()]
 
         for mr in eff_masks:
             mr_i = int(mr)
@@ -2308,7 +2688,7 @@ def execute_order4_run(
                 l2_penalty=pipe.NUISANCE_L2_STABILIZER,
                 warm_start=None,
                 r_batch=1,
-                chunk_tiles=chunk_tiles,
+                chunk_tiles=eff_chunk_tiles,
                 include_model3=True,
                 exact_oof_f0=True,
                 exact_oof_all_freqs=True,
@@ -2327,8 +2707,30 @@ def execute_order4_run(
                 f0_idx=int(grid.f0_index),
                 alpha=pipe.ALPHA_TWO_SIDED,
                 l2_nuisance=pipe.NUISANCE_L2_STABILIZER,
-                chunk_tiles=chunk_tiles,
+                chunk_tiles=eff_chunk_tiles,
+                return_evidence_arrays=True,
             )
+
+            m_key = f"pm{mr_i}"
+            gate_seed = eff_seed + mr_i * 100
+
+            # Steer 192 [BLOCKING]: save full hashed `.npz` evidence archive BEFORE evaluating gates!
+            ev_rec = _save_gate_evidence_npz(
+                eff_evidence_dir,
+                f"mask_{m_key}.npz",
+                cv_scores,
+                ds.primary_cv_info,
+                grid,
+                proj_info,
+                ds.plant_names,
+                border_gate_result=border_res_union,
+                border_block_ids=union_blk_ids,
+                alpha=pipe.ALPHA_TWO_SIDED,
+                n_boot_spec=eff_n_boot,
+                seed=gate_seed,
+            )
+            evidence_hashes[ev_rec["filename"]] = ev_rec["sha256"]
+            evidence_archive_masks[m_key] = ev_rec
 
             gate_res = pipe.evaluate_order4_gates(
                 cv_scores,
@@ -2339,19 +2741,20 @@ def execute_order4_run(
                 border_gate_results=border_res_union,
                 alpha=pipe.ALPHA_TWO_SIDED,
                 n_boot_spec=eff_n_boot,
-                seed=eff_seed + mr_i * 100,
+                seed=gate_seed,
             )
             gate_res["border_gate_tile_universe"] = "full_union_all_3_strata_zero_drop"
+            gate_res["evidence_npz_path"] = ev_rec["path"]
+            gate_res["evidence_npz_sha256"] = ev_rec["sha256"]
             gate_res["elapsed_sec"] = round(time.monotonic() - t_m0, 3)
 
-            m_key = f"pm{mr_i}"
             primary_results_by_mask[m_key] = gate_res
 
             # Atomic per-mask checkpoint save (Steer 178)
             ckpt_mask_path = eff_ckpt_dir / f"mask_{m_key}.json"
             checkpoint_hashes[ckpt_mask_path.name] = _atomic_write_json(ckpt_mask_path, gate_res)
 
-            # At primary mask ±10, also compute & checkpoint Steer 176/183 border breakdowns
+            # At primary mask ±10, also compute & checkpoint Steer 176/183/192 border breakdowns
             if mr_i == pipe.PRIMARY_MASK_RADIUS:
                 border_breakdowns_pm10 = compute_border_stratum_breakdowns(
                     ds,
@@ -2360,20 +2763,25 @@ def execute_order4_run(
                     sd_within_f0=sd_f0,
                     mask_radius=mr_i,
                     f0_idx=int(grid.f0_index),
-                    chunk_tiles=chunk_tiles,
+                    chunk_tiles=eff_chunk_tiles,
+                    evidence_dir=eff_evidence_dir,
                 )
+                for b_key, b_ev in border_breakdowns_pm10.get("evidence_files", {}).items():
+                    evidence_hashes[b_ev["filename"]] = b_ev["sha256"]
+                    evidence_archive_breakdowns[b_key] = b_ev
                 ckpt_bd_path = eff_ckpt_dir / "border_breakdowns_pm10.json"
                 checkpoint_hashes[ckpt_bd_path.name] = _atomic_write_json(ckpt_bd_path, border_breakdowns_pm10)
 
             if verbose:
                 diag = gate_res["step_diagnostics"]
                 print(
-                    f"  [Mask ±{mr_i}] OR={diag['col1_mean_or_hat']} | |z|={diag['col1_median_abs_z_block']} "
-                    f"| p={diag['col1_mean_p_block']} | {gate_res['elapsed_sec']}s | RSS={_rss_gb_decimal()} GB",
+                    f"  [Mask ±{mr_i}] OR={diag['col1_mean_or_hat']} | corr_OR={diag.get('col5_or_corrected')} "
+                    f"| |z|={diag['col1_median_abs_z_block']} | p={diag['col1_mean_p_block']} "
+                    f"| {gate_res['elapsed_sec']}s | RSS={_rss_gb_decimal()} GB",
                     flush=True,
                 )
 
-        # Step 7: Run ALL mandatory secondary endpoints at primary ±10 with incremental checkpointing (Steer 179)
+        # Step 7: Run ALL mandatory secondary endpoints at primary ±10 with Steer-192 `.npz` & checkpoints (Steer 179)
         bs_flags = ds.border_flags_bitmask
         secondary_plan: tuple[tuple[str, np.ndarray | None], ...] = (
             ("thinned_10kb", None),
@@ -2395,18 +2803,26 @@ def execute_order4_run(
                 proj_info,
                 mask_radius=pipe.PRIMARY_MASK_RADIUS,
                 n_boot_spec=eff_n_boot,
-                chunk_tiles=chunk_tiles,
+                chunk_tiles=eff_chunk_tiles,
                 seed=eff_seed + 10_000 + ep_idx * 100,
                 include_outer_pm15_comp=True,
                 border_row_mask=bs_mask,
+                evidence_dir=eff_evidence_dir,
             )
+            ev_ep = ep_res.pop("evidence_record", None)
+            if ev_ep is not None:
+                evidence_hashes[ev_ep["filename"]] = ev_ep["sha256"]
+                evidence_archive_endpoints[ep_name] = ev_ep
             ep_res["elapsed_sec"] = round(time.monotonic() - t_e0, 3)
             secondary_results[ep_name] = ep_res
             ckpt_ep_path = eff_ckpt_dir / f"endpoint_{ep_name}.json"
             checkpoint_hashes[ckpt_ep_path.name] = _atomic_write_json(ckpt_ep_path, ep_res)
 
-        # Step 8: Deterministic final verdict (Steer 179)
+        # Step 8: Deterministic final verdict (Steers 179, 194, 196, 197, 200)
         verdict_dict = _compute_verdict_via_pipeline(primary_results_by_mask, secondary_results)
+
+        frozen_spec = dict(pipe.get_order4_frozen_spec())
+        frozen_spec["order4_auth_lock_path"] = str(CANONICAL_LOCK_PATH)
 
         elapsed_total = round(time.monotonic() - t0, 3)
         final_payload: dict[str, Any] = {
@@ -2415,15 +2831,24 @@ def execute_order4_run(
             "generated_utc": datetime.now(timezone.utc).isoformat(),
             "elapsed_sec": elapsed_total,
             "peak_rss_gb_decimal": _rss_gb_decimal(),
+            "runtime_environment": runtime_env,
             "authorization": lock_info,
             "input_validation": val_info,
             "loader_diagnostics": ds.loader_diagnostics,
-            "frozen_spec": pipe.get_order4_frozen_spec(),
+            "frozen_spec": frozen_spec,
             "primary_mask": f"pm{pipe.PRIMARY_MASK_RADIUS}",
             "primary_results_by_mask": primary_results_by_mask,
             "border_breakdowns_pm10": border_breakdowns_pm10,
             "secondary_endpoints": secondary_results,
             "verdict": verdict_dict,
+            "non_gating_conflicts": verdict_dict.get("non_gating_conflicts", []),
+            "evidence_archive": {
+                "evidence_dir": str(eff_evidence_dir.resolve()),
+                "masks": evidence_archive_masks,
+                "secondary_endpoints": evidence_archive_endpoints,
+                "border_breakdowns_pm10": evidence_archive_breakdowns,
+                "files_sha256": evidence_hashes,
+            },
             "checkpoint_files_sha256": checkpoint_hashes,
             "crash_rule": CRASH_RULE_TEXT,
         }
@@ -2441,25 +2866,41 @@ def execute_order4_run(
             out_json_sha256=out_sha,
             checkpoint_hashes=checkpoint_hashes,
             elapsed_sec=elapsed_total,
+            evidence_hashes=evidence_hashes,
         )
         return final_payload
 
-    except Exception as exc:
-        # Leave the "started" receipt intact (NEVER delete on crash!) and record crash log
-        crash_payload = {
-            "crashed_utc": datetime.now(timezone.utc).isoformat(),
-            "exception_type": type(exc).__name__,
-            "exception_message": str(exc),
-            "traceback": traceback.format_exc(),
-            "completed_checkpoints_before_crash": checkpoint_hashes,
-            "receipt_path": str(eff_receipt.resolve()),
-            "crash_rule": CRASH_RULE_TEXT,
-        }
-        try:
-            _atomic_write_json(eff_ckpt_dir / "crash_log.json", crash_payload)
-        except Exception:
-            pass
+    except BaseException as exc:
+        # Leave the "started" receipt intact (NEVER delete on crash/SIGTERM!) and record crash_log.json
+        if receipt_created:
+            crash_payload = {
+                "crashed_utc": datetime.now(timezone.utc).isoformat(),
+                "exception_type": type(exc).__name__,
+                "exception_message": str(exc),
+                "interrupted_by_signal": getattr(exc, "signum", None),
+                "traceback": traceback.format_exc(),
+                "completed_checkpoints_before_crash": checkpoint_hashes,
+                "completed_evidence_before_crash": evidence_hashes,
+                "receipt_path": str(eff_receipt.resolve()),
+                "crash_rule": CRASH_RULE_TEXT,
+            }
+            try:
+                _atomic_write_json(eff_ckpt_dir / "crash_log.json", crash_payload)
+            except Exception:
+                pass
         raise
+    finally:
+        signal.signal(signal.SIGTERM, prev_sigterm)
+        signal.signal(signal.SIGINT, prev_sigint)
+
+
+def _parse_explicit_bool(val: str) -> bool:
+    low = str(val).strip().lower()
+    if low == "true":
+        return True
+    if low == "false":
+        return False
+    raise argparse.ArgumentTypeError(f"Expected explicit 'true' or 'false', got {val!r}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -2468,10 +2909,41 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(
         description=(
-            "Order-4 Real DEV Maize Mu Runner (Steers 176/178/179/183). "
-            "Real mode uses hard-coded canonical lock/receipt/masks/n_boot/seed/nuis_dim "
-            "and forbids CLI overrides. Pass --synthetic-test-mode ONLY on synthetic fixtures."
+            "Order-4 Real DEV Maize Mu Runner (Steers 176/178/179/183/192/198/199). "
+            "Real mode uses hard-coded canonical lock/receipt/evidence/masks/n_boot/seed/nuis_dim "
+            "and forbids CLI overrides. Supports --validate-only and --create-lock."
         )
+    )
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        default=False,
+        help="Verify lock hashes, load & validate all inputs, print summary, and exit with ZERO receipt/outcomes (Steer 198).",
+    )
+    parser.add_argument(
+        "--create-lock",
+        action="store_true",
+        default=False,
+        help="Create tamper-proof execution lock JSON (requires explicit --signer, --allow-real-order4-execution, --pre-registration-pass; Steer 199).",
+    )
+    parser.add_argument("--signer", type=str, default=None, help="Explicit signer string for --create-lock (NO default).")
+    parser.add_argument(
+        "--allow-real-order4-execution",
+        type=_parse_explicit_bool,
+        default=None,
+        help="Explicit 'true' or 'false' flag for --create-lock (NO default).",
+    )
+    parser.add_argument(
+        "--pre-registration-pass",
+        type=str,
+        default=None,
+        help="Explicit pre-registration clearance pass tag for --create-lock (NO default).",
+    )
+    parser.add_argument(
+        "--lock-out",
+        type=Path,
+        default=None,
+        help="Destination path for --create-lock (defaults to canonical splits/EXP_A_ORDER4_EXECUTION_LOCK.json).",
     )
     parser.add_argument(
         "--synthetic-test-mode",
@@ -2479,11 +2951,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=False,
         help="Run ONLY on isolated synthetic test fixtures (hard-refuses real paths).",
     )
-    parser.add_argument("--chunk-tiles", type=int, default=CANONICAL_CHUNK_TILES)
-    # Synthetic-only options (hard-refused unless --synthetic-test-mode is set!)
+    # All override options default to None so real mode detects & refuses ANY caller override (Steer 199)!
+    parser.add_argument("--chunk-tiles", type=int, default=None)
+    parser.add_argument("--expected-n-plants", type=int, default=None)
     parser.add_argument("--lock-path", type=Path, default=None)
     parser.add_argument("--receipt-path", type=Path, default=None)
     parser.add_argument("--checkpoint-dir", type=Path, default=None)
+    parser.add_argument("--evidence-dir", type=Path, default=None)
     parser.add_argument("--out-json", type=Path, default=None)
     parser.add_argument("--fig-stub", type=Path, default=None)
     parser.add_argument("--cache-dir", type=Path, default=None)
@@ -2497,24 +2971,58 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    execute_order4_run(
-        synthetic_test_mode=bool(args.synthetic_test_mode),
-        lock_path=args.lock_path,
-        receipt_path=args.receipt_path,
-        checkpoint_dir=args.checkpoint_dir,
-        out_json_path=args.out_json,
-        fig_stub_path=args.fig_stub,
-        cache_dir=args.cache_dir,
-        fasta_path=args.fasta,
-        opp_json_path=args.opp_json,
-        w22_report_path=args.w22_report,
-        masks=args.masks,
-        n_boot=args.n_boot,
-        seed=args.seed,
-        nuis_dim=args.nuis_dim,
-        chunk_tiles=int(args.chunk_tiles),
-        verbose=True,
-    )
+    if args.create_lock:
+        _require(
+            args.signer is not None
+            and args.allow_real_order4_execution is not None
+            and args.pre_registration_pass is not None,
+            "--create-lock requires explicit --signer, --allow-real-order4-execution {true,false}, and --pre-registration-pass.",
+            Order4InputError,
+        )
+        dst_lock = CANONICAL_LOCK_PATH if args.lock_out is None else Path(args.lock_out)
+        if dst_lock.exists():
+            raise Order4InputError(f"Refusing to overwrite existing lock file at {dst_lock}")
+        manifest = build_execution_lock_manifest(
+            signer=str(args.signer),
+            allow_real_order4_execution=bool(args.allow_real_order4_execution),
+            pre_registration_pass=str(args.pre_registration_pass),
+            cache_dir=CANONICAL_CACHE_DIR if args.cache_dir is None else Path(args.cache_dir),
+            fasta_path=CANONICAL_W22_FNA if args.fasta is None else Path(args.fasta),
+            opp_json_path=CANONICAL_OPP_JSON if args.opp_json is None else Path(args.opp_json),
+            w22_report_path=CANONICAL_W22_REPORT if args.w22_report is None else Path(args.w22_report),
+            masks=CANONICAL_MASKS if args.masks is None else tuple(int(m) for m in args.masks),
+            n_boot=CANONICAL_N_BOOT if args.n_boot is None else int(args.n_boot),
+            seed=CANONICAL_SEED if args.seed is None else int(args.seed),
+            nuis_dim=CANONICAL_NUIS_DIM if args.nuis_dim is None else int(args.nuis_dim),
+        )
+        sha = _atomic_write_json(dst_lock, manifest)
+        print(f"[Create-Lock] Wrote {dst_lock.resolve()} (SHA256={sha})", flush=True)
+        return 0
+
+    try:
+        execute_order4_run(
+            synthetic_test_mode=bool(args.synthetic_test_mode),
+            validate_only=bool(args.validate_only),
+            lock_path=args.lock_path,
+            receipt_path=args.receipt_path,
+            checkpoint_dir=args.checkpoint_dir,
+            evidence_dir=args.evidence_dir,
+            out_json_path=args.out_json,
+            fig_stub_path=args.fig_stub,
+            cache_dir=args.cache_dir,
+            fasta_path=args.fasta,
+            opp_json_path=args.opp_json,
+            w22_report_path=args.w22_report,
+            masks=args.masks,
+            n_boot=args.n_boot,
+            seed=args.seed,
+            nuis_dim=args.nuis_dim,
+            expected_n_plants=args.expected_n_plants,
+            chunk_tiles=args.chunk_tiles,
+            verbose=True,
+        )
+    except Order4InterruptedError as exc:
+        return 128 + int(exc.signum)
     return 0
 
 
@@ -2523,6 +3031,7 @@ __all__ = [
     "CANONICAL_LOCK_PATH",
     "CANONICAL_RECEIPT_PATH",
     "CANONICAL_CHECKPOINT_DIR",
+    "CANONICAL_EVIDENCE_DIR",
     "CANONICAL_OUT_JSON",
     "CANONICAL_FIG_STUB_PATH",
     "CANONICAL_MASKS",
@@ -2531,11 +3040,13 @@ __all__ = [
     "CANONICAL_NUIS_DIM",
     "CANONICAL_N_PLANTS",
     "CANONICAL_REAL_EXPECTED_COUNTS",
+    "CANONICAL_CODE_FILES",
     "CODE_FILES_TO_HASH",
     "CRASH_RULE_TEXT",
     "Order4LockTamperError",
     "Order4RepeatRunError",
     "Order4InputError",
+    "Order4InterruptedError",
     "VectorizedPackedTileSource",
     "LoadedOrder4Dataset",
     "compute_code_and_input_hashes",

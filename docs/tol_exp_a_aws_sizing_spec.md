@@ -1,23 +1,26 @@
-# Experiment A (Maize *Mu*) — Pass-40 AWS EC2 Spot Sizing & Execution Spec
+# Experiment A (Maize *Mu*) — AWS EC2 Sizing & Execution Spec (Pass-41 Steer-193/199/201 Revision)
 
-> **Scope & Blindness Certification:** All benchmarks below were measured strictly on `DEV` (`chr1, chr4, chr7, chr10`, `E4_gw`, `44,311` active tiles) with **ZERO real `10.3 bp` outcomes computed** (`real_10_3bp_phase_outcomes_computed = false`). Local smoke benchmarks wrote strictly to `/tmp/p40_aws_bench/` (zero canonical `results/tol_exp_a_*.json` files modified).
-> **Pricing Qualification:** All AWS USD figures below are **modelled `eu-west-2` (London) Spot estimates** (`~0.35×` published Linux On-Demand base; `~0.70×` conservative `2×` ceiling) consistent with `docs/aws_plan/` conventions. Capture a live timestamped `aws ec2 describe-spot-price-history` quote prior to launching.
-> **Governance Gate:** Run **Phase 2 (Order 2 + Order 3)** first on AWS Spot (100% blind — zero real outcomes), confirm all Pass-40 calibration/power/border gates, and ONLY run **Phase 3 (Real Order 4)** after O.J.R. signs the tamper-proof `splits/EXP_A_ORDER4_EXECUTION_LOCK.json`.
+> **Scope & Blindness Certification:** All benchmarks below were measured strictly on `DEV` (`chr1, chr4, chr7, chr10`, `E4_gw`, `44,311` primary active tiles; `105,405` full-union tiles across concordant $\cup$ left-only $\cup$ right-only $\cup$ secondary endpoints) with **ZERO real `10.3 bp` outcomes computed** (`real_10_3bp_phase_outcomes_computed = false`). Local smoke benchmarks wrote strictly to `/tmp/p40_aws_bench/` (zero canonical `results/tol_exp_a_*.json` or `results/tol_exp_a_order4*` files created).
+> **Pricing Qualification:** All AWS USD figures below are **modelled `eu-west-2` (London) estimates** (Spot `~0.35×` published Linux On-Demand base / `~0.70×` conservative `2×` ceiling for blind Phase 2; **strictly 100% On-Demand pricing for single-shot Phase 3 Order 4**). Capture live pricing via `aws ec2 describe-spot-price-history` (Phase 2) or AWS On-Demand pricing before launching.
+> **Governance Gate (Steer 193 [BLOCKING]):**
+> - **Phase 2 (Order 2 + Order 3, 100% blind — ALREADY COMPLETED at commit `aa91bbe`):** Spot instances were safe because blind calibration/power sweeps are repeatable.
+> - **Phase 3 (Single-Shot Real Order 4 — LOCKED & UNRUN):** **NEVER use one-time Spot instances** and **NEVER use `DeleteOnTermination=true`**! Run Phase 3 ONLY after O.J.R. signs `splits/EXP_A_ORDER4_EXECUTION_LOCK.json`, strictly on either an **On-Demand EC2 instance** (`c7i.4xlarge` or `c7i.8xlarge`) with a **persistent EBS volume (`DeleteOnTermination=false`)**, continuous background `rsync` of checkpoints/evidence/receipt, and **SHA256-verified local download BEFORE termination** — OR directly on the local workstation (`~5–10 h`, peak RAM `~2.0–3.5 GB`).
 
 ---
 
-## 1. Executive Recommendation — AWS EC2 Spot Box (`eu-west-2`)
+## 1. Executive Recommendation — Phase 2 (Spot, Complete) vs. Phase 3 (On-Demand / Local ONLY)
 
-| Role | Recommended Instance | vCPU / Phys. Cores | RAM | AVX-512 / BLAS | Safe `--workers` (`OMP=1`) | EBS `gp3` | Est. Spot Rate (`eu-west-2`, base / `2×`) | Phase 2 Wall Time (`Order 2 + 3`) | **Phase 2 Total Cost (base / `2×`)** |
-|---|---|---:|---:|---|---:|---:|---:|---:|---:|
-| **Primary Recommendation (Fastest / Best Value)** | **`c7a.16xlarge`** *(AMD EPYC 9R14 Genoa, 1:1 physical cores — NO SMT)* | `64` / **`64`** | `128 GiB` | AVX-512 (full 512-bit Zen4) | `48` (Order 2, `~88 GB` peak) / `33` (Order 3, `~50 GB`) | `50 GB` (`DeleteOnTermination=true`) | `$1.15` / `$2.30` /hr | **`~1.6–2.2 h`** (`1.4–2.0 h` O2 + `0.22 h` O3) | **`$1.90–$2.60`** / **`$3.80–$5.20`** |
-| **Intel Primary Alternative (Recommended if `c7a` Spot tight)** | **`c7i.16xlarge`** *(Intel Xeon Sapphire Rapids)* | `64` / `32` | `128 GiB` | AVX-512 + AMX | `32` (Order 2, `~60 GB` peak) / `32` (Order 3, `~48 GB`) | `50 GB` | `$1.08` / `$2.16` /hr | **`~2.1–2.9 h`** (`1.9–2.7 h` O2 + `0.22 h` O3) | **`$2.30–$3.20`** / **`$4.60–$6.30`** |
-| **Budget / Mid-Size Option** | **`c7i.8xlarge`** | `32` / `16` | `64 GiB` | AVX-512 + AMX | `16` (Order 2, `~32 GB` peak) / `16` (Order 3, `~25 GB`) | `50 GB` | `$0.54` / `$1.08` /hr | `~4.0–5.5 h` (`3.8–5.3 h` O2 + `0.25 h` O3) | `$2.20–$3.00` / `$4.40–$6.00` |
-| **Phase 3 Dedicated Box (Post-Lock Real Order 4 ONLY)** | **`c7i.4xlarge`** *(or reuse `c7i.8xlarge`)* | `16` / `8` | `32 GiB` | AVX-512 + AMX | Single-proc `OMP_NUM_THREADS=8` (`~3.5 GB` peak) | `50 GB` | `$0.27` / `$0.54` /hr | **`~1.0–1.5 h`** (Phase 3 ONLY) | **`$0.30–$0.45`** / **`$0.60–$0.85`** |
+| Role | Recommended Instance & Purchasing Model | vCPU / Phys. Cores | RAM | AVX-512 / BLAS | Safe Concurrency | EBS `gp3` | Est. Rate (`eu-west-2`) | Wall Time Budget | **Total Est. Cost** |
+|---|---|---:|---:|---|---|---|---:|---:|---:|
+| **Phase 2 Primary (Blind O2+O3, Complete)** | **`c7a.16xlarge` Spot** *(AMD EPYC 9R14 Genoa, 1:1 phys cores)* | `64` / **`64`** | `128 GiB` | AVX-512 (Zen4) | `--workers 48` (O2) / `33` (O3), `OMP=1` | `50 GB` (`DeleteOnTermination=true`) | `$1.15` / `$2.30` /hr Spot | `~1.6–2.2 h` | `$1.90–$2.60` (`$3.80–$5.20` `2×`) |
+| **Phase 2 Intel Fallback (Used at `aa91bbe`)** | **`c7i.16xlarge` Spot** *(Intel Xeon Sapphire Rapids)* | `64` / `32` | `128 GiB` | AVX-512 + AMX | `--workers 32`, `OMP=1` | `50 GB` (`DeleteOnTermination=true`) | `$1.08` / `$2.16` /hr Spot | `~4.05 h` measured (`216.7m` O2 + `26.5m` O3) | `~$4.40` Spot |
+| **Phase 3 Single-Shot Order 4 — Option A (AWS On-Demand, Recommended)** | **`c7i.8xlarge` On-Demand** *(or **`c7i.4xlarge` On-Demand** — **NEVER Spot!**)* | `32` / `16` *(or `16` / `8`)* | `64 GiB` *(or `32 GiB`)* | AVX-512 + AMX | Single-proc `OMP_NUM_THREADS=8` (`~2.0–3.5 GB` peak RSS) | **`50 GB` Persistent (`DeleteOnTermination=false`)** | `~$1.61/hr` (`c7i.8xl`) / `~$0.80/hr` (`c7i.4xl`) **On-Demand** | **`~5–10 h` honest budget** *(see §2.3)* | **`~$8–$16`** (`c7i.8xl`) / **`~$4–$8`** (`c7i.4xl`) |
+| **Phase 3 Single-Shot Order 4 — Option B (Local Workstation)** | Local WSL2 Ryzen 9 7900X *(zero cloud risk, zero transfer)* | `12` phys / `24` thr | `15 GiB` WSL2 | AVX-512 (Zen4) | Single-proc `OMP_NUM_THREADS=4` (`~2.0–3.5 GB` peak RSS) | Local NVMe (persistent) | `$0.00` | **`~5–10 h` honest budget** *(local 1-unit est. `3.05 h`, Opus Part D extrap. `5–10 h`)* | **`$0.00`** |
 
-- **Why `c7a.16xlarge` (or `c7i.16xlarge`) wins for Phase 2:** Order 2 (`7` scenarios × `N=160` across all 4 masks + 3 Oracles + `60` boundary refits) is embarrassingly parallel across draws with **~61–85 CPU-hours** of total work (~15–21 h locally on 4 workers, far above our 1-h workstation cap). Because `c7a.16xlarge` provides **`64` physical Zen4 cores (zero SMT contention)** with `128 GiB` RAM, running `--workers 48 --max-draws-per-worker 4` completes **BOTH Order 2 AND Order 3 in `~1.6–2.2 hours` for `~$2–$3` Spot** (`< $6` even under a `2×` Spot surge!).
-- **Why `c7i.16xlarge` is the seamless fallback:** If `c7a.16xlarge` Spot capacity in `eu-west-2` is elevated, `c7i.16xlarge` (`32` physical Sapphire Rapids cores, `128 GiB` RAM, `--workers 32`) completes Phase 2 in `~2.1–2.9 hours` for `~$2.30–$3.20` Spot.
-- **Total Data Upload Footprint:** **`658.0 MB` (`627.5 MiB`)** — uploads in `< 1 minute`; `50 GB` `gp3` root EBS (`~$0.006/hr`) is more than enough.
+- **Why Phase 3 MUST NEVER use Spot (Steer 193 [BLOCKING]):** Real Order 4 is a **single-shot, receipt-locked confirmatory run**. A one-time Spot interruption with `DeleteOnTermination=true` would simultaneously destroy the partial results, the `.npz` evidence archive, the checkpoints, and the `"started"` receipt. Using **On-Demand** (`c7i.4xlarge` or `c7i.8xlarge`) with a **persistent EBS volume (`DeleteOnTermination=false`)** and continuous background `rsync` eliminates single-shot data loss for `$4–$16` total (or `$0` locally).
+- **Exact Outer-Tile Note (Steer 201):** On real `DEV`, **`52%` of single-border tiles (`52.22%` left-only, `52.27%` right-only) holding `17%` of their events (`16.98%` left-only, `16.95%` right-only)** lie outside the `44,311` primary concordant tiles (total full union = `105,405` tiles, `44.91 M` `E4_gw` candidates). Blinded Orders 2 and 3 simulated strictly on the `44,311` primary tiles and did **not** simulate these outer tiles; `exp_a_order4_runner.py` explicitly constructs and fits the full `105,405`-tile union universe for primary Col-5 border gates (`0` unexplained drops) and co-reports the `44,311`-tile concordant-restricted sensitivity.
+- **Exact Software Pinning (Steer 199):** The Order-4 execution lock pins and verifies the exact `numpy` and `scipy` versions (`numpy==2.5.5`, `scipy==1.18.1` matching the local Python `3.12.16` `chimera`/`analysis` environment; plus `matplotlib==3.11.2` for Stipulation-S1 rendering). Any version mismatch is **hard-refused** at startup in real mode (`Order4LockTamperError`).
+- **Total Data Upload Footprint:** **`658.0 MB` (`627.5 MiB`)** — uploads in `< 1 minute`; `50 GB` `gp3` persistent EBS (`~$0.006/hr`) holds the genome, caches, checkpoints, and all Steer-192 `.npz` evidence files with wide headroom.
 
 ---
 
@@ -25,9 +28,9 @@
 
 All local timings were measured on **AMD Ryzen 9 7900X (`12` physical cores / `24` threads, `15 GiB` WSL2 RAM)** under `python3 -O` (`0` AST `assert` statements, `0` convergence failures).
 
-### 2.1 Order 2 — `exp_a_blind_null_calibration.py` (20-Col, 4 Masks, Full `44,311` `DEV` Tiles)
+### 2.1 Order 2 — `exp_a_blind_null_calibration.py` (20-Col, 4 Masks, Full `44,311` `DEV` Tiles — Phase 2 Complete)
 
-Measured command (writing strictly to `/tmp/p40_aws_bench/`):
+Measured local smoke command (writing strictly to `/tmp/p40_aws_bench/`):
 ```bash
 python3 -O investigations/tree_of_life/exp_a_blind_null_calibration.py \
   --smoke-test --n-reps 4 --workers 4 --output-dir /tmp/p40_aws_bench
@@ -44,40 +47,24 @@ python3 -O investigations/tree_of_life/exp_a_blind_null_calibration.py \
 | `Benchmark_Noisy_SingleBorder_60pct` (`N=4`, 4 masks, Steer-180 border gate) | `357.21 s` (`89.30 s/draw`) | **`357.2 s/draw`** | `1.4409 GB` | Col 1–4 `4/4` (`OR=1.0467`), **Col 5 `0/4`** (`4/4 FAIL_BORDER_ARTEFACT`, `art_share=1.040`) |
 | Steer-185 Exact Seed Replay (2 full-scale draws) | `~14 s` | `~7 s/draw` | `1.4409 GB` | **`max_steer185_replay_diff = 3.9e-08`** (`< 1e-6` verified!) |
 
-- **Production Order-2 Total Work (`N = 160` per scenario, all 4 masks):**
-  - `3` non-border nulls (`Null_S1`, `Null_S2`, `Null_E31`): `480` draws × `75–98 CPU-s` (batched `4–5` draws/worker amortizes tile streaming `~25%`) = **`10.0–13.1 CPU-h`**.
-  - `4` border-gate scenarios (`Null_Border_Sym`, `Null_Border_Asym`, `Mix_1p02_0p03`, `Noisy_SingleBorder_60pct`): `640` draws × `245–348 CPU-s` = **`43.6–61.9 CPU-h`**.
-  - `3` Broken Oracles (`N=100` each) + `60` Steer-185 boundary refits + Step A/5 setup: **`~7.2–9.7 CPU-h`**.
-  - **Total Order-2 CPU-hours:** **`~61–85 CPU-h`** (`~1.4–2.0 h` wall-clock on `c7a.16xlarge` `--workers 48`, or `~1.9–2.7 h` on `c7i.16xlarge` `--workers 32`).
-- **Memory Scaling:** Parent holds `~1.44 GB` read-only COW-shared cache (`tile_seq_packed`, `Z_f0_4`); each forked worker adds `~1.0–1.5 GB` private RSS at `--max-draws-per-worker 4–5` (conservative budget **`1.8 GB/worker`** -> `48 × 1.8 + 1.5 = ~88 GB < 128 GiB`!).
+- **Actual AWS Production Run (`c7i.16xlarge`, `--workers 32`, commit `aa91bbe`):** Completed in `216.68 min` (`3.61 h`), `4,480` archived records, `0` convergence failures.
 
-### 2.2 Order 3 — `exp_a_blind_power_waterfall.py` (20-Col, 3 Tails `{0.0, 0.5, 1.0}`, Full `44,311` `DEV` Tiles)
+### 2.2 Order 3 — `exp_a_blind_power_waterfall.py` (20-Col, 3 Tails `{0.0, 0.5, 1.0}`, Full `44,311` `DEV` Tiles — Phase 2 Complete)
 
-Measured command (writing strictly to `/tmp/p40_aws_bench/`):
+Measured local smoke command (writing strictly to `/tmp/p40_aws_bench/`):
 ```bash
 python3 -O investigations/tree_of_life/exp_a_blind_power_waterfall.py \
   --smoke-test --n-reps 4 --masks 10 --tails 0.0,0.5,1.0 --workers 4 --output-dir /tmp/p40_aws_bench
 ```
 
-| Stage / Benchmark Unit | Measured Wall Time (`4` workers, `OMP=1`) | Peak RSS | Verified Quality Metric |
-|---|---:|---:|---|
-| FASTA cache + FFT `z_f0` + 4-mask / 20-col parity | `14.9 s` | `1.459 GB` | `< 1e-13` parity, `mut_err = 0.0`, `6/6` `.npz` SHA256 OK |
-| Pooled 20-col baselines (`tail = 0.0`, `0.5`, `1.0` via `pipe.fit_order4_null_batch`) | `124.97 s` / `127.88 s` / `127.72 s` (`~2.1 min` each) | `1.5727 GB` | Converged in `3–4` iters (`grad <= 4.54e-10`) |
-| Step 7 (`11` smoke scenario units × `4` cohorts across `4` workers) | **`90.88 s` wall** (`26.7–32.1 s` per unit, `ev = 0.5–0.8 s`) | `1.1045 GB` / worker | **`44/44` archived, `0` conv fails**; `OR=1.05` passes `4/4` Col 1–5 across **ALL 3 tails (`0.0`, `0.5`, `1.0`)**; `arm_S`, `Mix_1p02_0p03`, `Noisy_SB_60pct` blocked `0/4` (`FAIL_BORDER_ARTEFACT`); `Noisy_SB_25pct` passes `4/4`! |
-| Step 8 Verbatim 20-col `exp_a_order4_pipeline.py` check (`100` tiles) | `5.78 s` | `1.5727 GB` | `4/4` archetypes verified verbatim |
+- **Actual AWS Production Run (`c7i.16xlarge`, `--workers 32`, commit `aa91bbe`):** Completed in `26.51 min` (`0.44 h`), `8,700` `by_mask` archived records (`+900` sensitivity), `0` convergence failures.
 
-- **Production Order-3 Total Work (`R = 100`, all `4` masks `{10,7,8,15}`, all `3` tails `{0.0,0.5,1.0}`):**
-  - `4` pooled 20-col baselines (`tail=0.0`, `0.5`, `1.0`, plus `jitter_pm2`): `~8.5 min` single-process (`OMP=1` when `--workers > 1`; `~5–6 min` on Sapphire Rapids/Genoa).
-  - `33` independent scenario units (`21` at `tail=0.0` incl. all Steer-180 mixtures `1.01+0.02 / 1.02+0.03 / 1.03+0.05` & noisy single-border `25%/60%/75%/sparse` + `6` at `tail=0.5` + `6` at `tail=1.0`): at `R=100`, each unit takes `~70–140 s` on 1 worker (`~1.2–1.5 GB` private RSS per worker).
-  - Across `--workers 32` (`c7i.16xlarge`) or `--workers 33` (`c7a.16xlarge`), all `33` units execute in **1–2 parallel waves (`~2.5–4.5 min` wall-clock)** -> **Total Order-3 wall time `~12–14 min` (`~0.22 h`), peak RAM `~48–52 GB < 128 GiB`!**
+### 2.3 Phase 3 — Real Order 4 (`exp_a_order4_runner.py`, Honest **`~5–10 h`** Runtime Budget — Steer 193 [BLOCKING])
 
-### 2.3 Phase 3 — Real Order 4 (`exp_a_order4_runner.py`, Measured by `@build-order4-runner` in `#224`)
-
-Measured on `959` concordant tiles (`420,447` cands) / `2,603` union tiles (`1,140,114` cands), `OMP_NUM_THREADS=4`, `n_boot=2000`:
-- `cv_m3_1mask = 18.68 s`, `union_border_1mask = 12.26 s`, `gates_2000boot = 0.04 s`, `1_sec_ep = 10.19 s`, `bench_peak_rss = 1.814 GB`.
-- **Projected full real `DEV` (`44,311` concordant / `~100k` union tiles):**
-  - Local 4 threads: `89.0 min` (4 primary masks) + `91.0 min` (7 secondary endpoints + Steer-183 depth/tissue breakdowns) + `3.1 min` (W22 FASTA load) = **`~183.1 min` (`~3.05 h`, peak RAM `~2.5–3.5 GB`)**.
-  - AWS `c7i.4xlarge` / `c7i.8xlarge` (`OMP_NUM_THREADS=8` or `16`, AVX-512 Xeon): **`~1.0–1.5 h` (`~$0.30–$0.85` Spot)**.
+Two independent blind benchmarks inform the Phase-3 runtime budget (peak RSS `~1.6–3.5 GB` in both — well below local `15 GiB` and `c7i.4xlarge` `32 GiB` / `c7i.8xlarge` `64 GiB`):
+1. **Builder 1-unit synthetic benchmark (`tests/test_exp_a_order4_runner.py --benchmark`):** Measured on `959` concordant tiles (`420,447` cands) / `2,603` union tiles (`1,140,114` cands), `OMP_NUM_THREADS=4`, `n_boot=2000`: `cv_m3_1mask = 18.68 s`, `union_border_1mask = 12.26 s`, `gates_2000boot = 0.04 s`, `1_sec_ep = 10.19 s`, `peak_rss = 1.814 GB`. Naive linear scaling to `44,311` concordant / `105,405` union tiles projected **`~3.05 h` (`183.1 min`)** locally.
+2. **Claude Opus 5.6 Pass-41 Part D 1/10-real-tile benchmark (binding conservative envelope):** Measured on `1/10` of the real `DEV` tiles with synthetic events and 4 threads: one full border check took `136 s` (`~22 min` scaled to full union) and one mask's 5-fold cross-validation took `127 s` (`~21 min` scaled). Across the complete Order-4 suite (**`11` full CVs** = `4` primary masks `±10, ±7, ±8, ±15` + `7` mandatory secondary endpoints, plus **`~16` border fits** = `4` primary union border gates + `1` concordant-restricted sensitivity + `3` read-depth bins + `4` tissues + `5` secondary endpoint border gates, where smaller depth/tissue subsets cost less than full union), Opus extrapolated **`~5–10 h`** (with uncertainty because it scales from `1/10` tiles on a shared host).
+3. **Budgeted Wall Time (Replaces Stale `1.0–1.5 h` Estimate):** Budget **`~5–10 hours`** for the complete single-shot Phase-3 Order-4 run (both on AWS On-Demand `c7i.4xlarge` / `c7i.8xlarge` and on the local workstation). Full real input loading & validation (`--validate-only`) takes only **`~25–30 s`** (`peak RSS ~1.6 GB`).
 
 ---
 
@@ -102,30 +89,75 @@ Measured directly on the local workstation (`du -sb`):
 
 ---
 
-## 4. Reproducible AWS EC2 Spot Execution Runbook (Copy-Paste Ready)
+## 4. Exact Lock-Creation CLI Command (O.J.R. Sign-Off — Steer 199)
 
-> **Security Rule:** Keep `.pem` keys and instance IPs strictly in local environment variables (`AWS_KEY`, `AWS_HOST`) — NEVER commit them to the repo. Launch one-shot Spot requests (`Type=one-time`, `InstanceInitiatedShutdownBehavior=terminate`, `InstanceInterruptionBehavior=terminate`, root `50 GB` `gp3` `DeleteOnTermination=true`).
+> **DO NOT RUN THIS COMMAND** until Claude Opus 5.6 clears Pass 42 and O.J.R. explicitly authorizes single-shot real `DEV` Order-4 execution!
+> There are **NO default values** for `--signer` or `--allow-real-order4-execution` — both MUST be passed explicitly. The lock binds exact SHA256 digests of all 11 locked code files (including `weft_phase/dsp.py`, `weft_phase/analysis.py`, `weft_phase/__init__.py`), all 9 input data files, the frozen Corduroy `.so`, AND the exact installed `numpy` and `scipy` versions (`numpy==2.5.5`, `scipy==1.18.1` in the canonical local Python `3.12` env).
 
-### Step 0 — Live Spot Price Quote (Local Workstation)
 ```bash
-aws ec2 describe-spot-price-history \
-  --region eu-west-2 \
-  --instance-types c7a.16xlarge c7i.16xlarge c7i.8xlarge c7i.4xlarge \
-  --product-descriptions "Linux/UNIX" \
-  --start-time "$(date -u -d '2 hours ago' +%Y-%m-%dT%H:%M:%SZ)" \
-  --query 'SpotPriceHistory[*].[InstanceType,AvailabilityZone,SpotPrice,Timestamp]' \
-  --output table
+# Run locally in the exact Python 3.12 environment (e.g. /home/oliver/micromamba/envs/chimera/bin/python3)
+# ONLY after Opus Pass-42 clearance and explicit O.J.R. approval:
+cd /home/oliver/code/weft-phase
+PY=/home/oliver/micromamba/envs/chimera/bin/python3
+
+# Verify exact local NumPy/SciPy versions first (must match AWS venv pin in §5.2!)
+"$PY" -c "import numpy, scipy; print('numpy==' + numpy.__version__, 'scipy==' + scipy.__version__)"
+
+# Create tamper-proof lock at splits/EXP_A_ORDER4_EXECUTION_LOCK.json (NO defaults for signer or permission!)
+"$PY" -O investigations/tree_of_life/exp_a_order4_runner.py \
+  --create-lock \
+  --signer "O.J.R." \
+  --allow-real-order4-execution true \
+  --pre-registration-pass "PASS42_OJR_CLEARED"
+
+# Commit & push the signed lock BEFORE launching Order 4 so local & AWS share the identical git HEAD
+git add -- splits/EXP_A_ORDER4_EXECUTION_LOCK.json
+git commit -m "O.J.R. sign-off: create tamper-proof Order-4 real DEV execution lock"
+git push origin main
 ```
 
-### Step 1 — Upload Data & Frozen Extension (`0.66 GB`, Local Workstation)
-```bash
-export AWS_KEY=~/.ssh/your-aws-key.pem
-export AWS_HOST=ubuntu@<EC2_PUBLIC_IP>
+---
 
-# Create identical canonical path layout on EC2 (or symlink /home/oliver/data -> /home/ubuntu/data)
+## 5. Phase-3 Single-Shot Real Order-4 Execution Runbook (Steer 193 [BLOCKING] & Steer 198/199)
+
+> **Security Rule:** Keep `.pem` keys and instance IPs strictly in local environment variables (`AWS_KEY`, `AWS_HOST`, `INSTANCE_ID`, `VOL_ID`) — NEVER commit them to the repo.
+> **Two Approved Execution Paths for Single-Shot Order 4:**
+> - **Option A (AWS On-Demand `c7i.4xlarge` or `c7i.8xlarge`, Persistent EBS `DeleteOnTermination=false`):** Follow Steps 5.1–5.7 below. **NEVER use Spot (`--instance-market-options`) for Phase 3!**
+> - **Option B (Local Workstation, `$0.00`, zero network transfer):** Skip Steps 5.1–5.2 and run Steps 5.3 (`--validate-only`), 5.5 (`exp_a_order4_runner.py` with `OMP_NUM_THREADS=4`), and 5.7 (commit & push receipt + outputs) directly on local disk!
+
+### Step 5.1 — Launch **On-Demand** Instance with Persistent EBS (`DeleteOnTermination=false`) (Local Workstation)
+```bash
+# Replace AMI_ID, KEY_NAME, SG_ID, SUBNET_ID with your eu-west-2 Ubuntu 24.04 LTS defaults.
+# CRITICAL: NO Spot market options! Root volume uses DeleteOnTermination=false so NO crash
+# or accidental termination can ever erase results, .npz evidence, checkpoints, or the receipt!
+export AWS_REGION=eu-west-2
+export INSTANCE_TYPE=c7i.8xlarge   # or c7i.4xlarge (On-Demand ONLY — NEVER Spot!)
+
+INSTANCE_ID=$(aws ec2 run-instances \
+  --region "$AWS_REGION" \
+  --image-id "$AMI_ID" \
+  --instance-type "$INSTANCE_TYPE" \
+  --key-name "$KEY_NAME" \
+  --security-group-ids "$SG_ID" \
+  --subnet-id "$SUBNET_ID" \
+  --instance-initiated-shutdown-behavior stop \
+  --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":50,"VolumeType":"gp3","DeleteOnTermination":false}}]' \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=weft-phase-order4-ondemand}]' 'ResourceType=volume,Tags=[{Key=Name,Value=weft-phase-order4-persistent-ebs}]' \
+  --query 'Instances[0].InstanceId' --output text)
+
+aws ec2 wait instance-running --region "$AWS_REGION" --instance-ids "$INSTANCE_ID"
+VOL_ID=$(aws ec2 describe-instances --region "$AWS_REGION" --instance-ids "$INSTANCE_ID" \
+  --query 'Reservations[0].Instances[0].BlockDeviceMappings[0].Ebs.VolumeId' --output text)
+EC2_IP=$(aws ec2 describe-instances --region "$AWS_REGION" --instance-ids "$INSTANCE_ID" \
+  --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)
+echo "INSTANCE_ID=$INSTANCE_ID  VOL_ID=$VOL_ID  EC2_IP=$EC2_IP"
+
+export AWS_KEY=~/.ssh/your-aws-key.pem
+export AWS_HOST="ubuntu@${EC2_IP}"
+
+# Create canonical path layout and upload data (627.5 MiB) + frozen Corduroy .so
 ssh -i "$AWS_KEY" "$AWS_HOST" 'sudo mkdir -p /home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/dev_opportunity_v2 /home/oliver/code && sudo chown -R $USER:$USER /home/oliver'
 
-# Upload W22 v2 FASTA + assembly report + 6 .npz caches (627.5 MiB total)
 rsync -avP -e "ssh -i $AWS_KEY" \
   /home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_genomic.fna.gz \
   /home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/GCA_001644905.2_Zm-W22-REFERENCE-NRGENE-2.0_assembly_report.txt \
@@ -136,87 +168,169 @@ rsync -avP -e "ssh -i $AWS_KEY" \
   "$AWS_HOST:/home/oliver/data/weft_phase_ext/tol_stage0/maize_mu/dev_opportunity_v2/"
 ```
 
-### Step 2 — Clone Repo & Environment Setup (On AWS EC2 Box)
+### Step 5.2 — Clone Repo & Pin **Exact** `numpy` / `scipy` Versions Matching the Lock (On AWS EC2 Box)
 ```bash
 cd /home/oliver/code
 git clone https://github.com/OliverJRimington/weft-phase.git && cd weft-phase
 git pull origin main
 
-# Sync the exact frozen Corduroy .so (from local workstation in a second terminal):
+# From local workstation (second terminal), upload the exact frozen Corduroy .so:
 # rsync -avP -e "ssh -i $AWS_KEY" \
 #   /home/oliver/code/weft-phase/rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so \
 #   "$AWS_HOST:/home/oliver/code/weft-phase/rust/corduroy-py/python/corduroy/"
 
-# Install Python 3.12 + scientific stack (Ubuntu 24.04 AMI ships Python 3.12 natively!)
-python3 -m venv ~/venv_p40 && source ~/venv_p40/bin/activate
-pip install --upgrade pip numpy scipy matplotlib
-python3 -O -m unittest tests/test_choice_projector.py tests/test_choice_likelihood.py tests/test_exp_a_order4_pipeline.py
+# Create Python 3.12 venv and PIN exact versions matching splits/EXP_A_ORDER4_EXECUTION_LOCK.json!
+python3 -m venv ~/venv_order4 && source ~/venv_order4/bin/activate
+pip install --upgrade pip
+pip install "numpy==2.5.5" "scipy==1.18.1" "matplotlib==3.11.2"
+
+# Confirm pinned versions & unit tests pass cleanly under python3 -O
+python3 -c "import numpy, scipy, matplotlib; print('numpy:', numpy.__version__, 'scipy:', scipy.__version__, 'matplotlib:', matplotlib.__version__)"
+python3 -O -m unittest tests/test_choice_projector.py tests/test_choice_likelihood.py tests/test_exp_a_order4_pipeline.py tests/test_exp_a_order4_runner.py tests/test_plot_exp_a_order4_stipulation_s1.py
 ```
 
-### Step 3 — Run Phase 2: Full Production Order 2 + Order 3 (100% Blind, On AWS EC2 Box)
-
-> **CRITICAL BLAS PINNING:** When `--workers > 1`, ALWAYS pin `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1` (also enforced automatically inside both scripts before `import numpy`) to eliminate BLAS oversubscription and `fork()` deadlocks!
-
+### Step 5.3 — Pre-Flight `--validate-only` Check (Zero Receipt Consumed, Zero Outcomes — Steer 198)
 ```bash
-source ~/venv_p40/bin/activate
+# Run on AWS (inside venv_order4) OR locally BEFORE launching the single-shot run.
+# Verifies: lock signature, all 11 code hashes, all 9 input hashes, exact NumPy/SciPy versions,
+# zero unexplained drops, exact counts, 17 plants, 200-kb CV separation, and writes ZERO receipt!
 cd /home/oliver/code/weft-phase
-mkdir -p /home/oliver/aws_out_phase2
-
-# Choose workers for your box:
-#   c7a.16xlarge (64 phys cores, 128 GiB): CAL_W=48, CAL_BATCH=4, PWR_W=33
-#   c7i.16xlarge (32 phys cores, 128 GiB): CAL_W=32, CAL_BATCH=5, PWR_W=32
-#   c7i.8xlarge  (16 phys cores,  64 GiB): CAL_W=16, CAL_BATCH=5, PWR_W=16
-export CAL_W=48 CAL_BATCH=4 PWR_W=33
-
-# 3a. Full Production Order 2 (20-col, 7 scenarios x N=160, all 4 masks, 3 Oracles N=100, 60 Steer-185 refits)
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
-  /usr/bin/time -v python3 -O investigations/tree_of_life/exp_a_blind_null_calibration.py \
-    --n-draws 160 \
-    --n-oracle-draws 100 \
-    --n-refit-target 60 \
-    --workers "$CAL_W" \
-    --max-draws-per-worker "$CAL_BATCH" \
-    --masks 10,7,8,15 \
-    --output-dir /home/oliver/aws_out_phase2 \
-  2>&1 | tee /home/oliver/aws_out_phase2/order2_calibration.log
-
-# 3b. Full Production Order 3 (20-col, R=100, 3 tails 0.0/0.5/1.0, all 4 masks, all Steer-180 mixtures & noisy SB)
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
-  /usr/bin/time -v python3 -O investigations/tree_of_life/exp_a_blind_power_waterfall.py \
-    --n-reps 100 \
-    --n-boot-spec 200 \
-    --workers "$PWR_W" \
-    --masks 10,7,8,15 \
-    --tails 0.0,0.5,1.0 \
-    --output-dir /home/oliver/aws_out_phase2 \
-  2>&1 | tee /home/oliver/aws_out_phase2/order3_power_waterfall.log
+python3 -O investigations/tree_of_life/exp_a_order4_runner.py --validate-only
 ```
 
-### Step 4 — Optional Phase 3: Real Order 4 (ONLY After O.J.R. Signs `splits/EXP_A_ORDER4_EXECUTION_LOCK.json`)
+### Step 5.4 — Start Continuous Background `rsync` Backup Loop (Local Workstation — Steer 193)
 ```bash
-# DO NOT RUN until Phase 2 clears Fable Pass 41 and O.J.R. commits splits/EXP_A_ORDER4_EXECUTION_LOCK.json!
-# Single-process BLAS-parallelized run (~1.0-1.5 h on c7i.4xlarge/c7i.8xlarge, peak RAM ~2.5-3.5 GB):
+# Run in a dedicated local terminal BEFORE starting Step 5.5!
+# Continuously mirrors the single-shot receipt, atomic checkpoints, Steer-192 .npz evidence
+# files, logs, and final JSONs to local disk every 60 seconds as they are written.
+export LOCAL_BACKUP_DIR=/home/oliver/code/weft-phase/results/order4_aws_mirror
+mkdir -p "$LOCAL_BACKUP_DIR"
+
+while true; do
+  date -u +"%Y-%m-%dT%H:%M:%SZ [rsync mirror]"
+  rsync -avz --partial -e "ssh -i $AWS_KEY" \
+    --include='tol_exp_a_order4*' \
+    --include='tol_exp_a_order4_checkpoints/***' \
+    --include='order4_evidence/***' \
+    --exclude='*' \
+    "$AWS_HOST:/home/oliver/code/weft-phase/results/" \
+    "$LOCAL_BACKUP_DIR/" || true
+  sleep 60
+done
+```
+
+### Step 5.5 — Execute Single-Shot Real Order 4 Inside `tmux` (Honest Budget: `~5–10 h`, On AWS EC2 Box)
+```bash
+# Start a detached-safe tmux session so SSH drops CANNOT kill the run (SIGTERM/SIGINT also
+# cleanly writes results/tol_exp_a_order4_checkpoints/crash_log.json before exiting).
+tmux new -s order4_real
+
+source ~/venv_order4/bin/activate
+cd /home/oliver/code/weft-phase
+mkdir -p results/tol_exp_a_order4_checkpoints results/order4_evidence
+
+# Single-process BLAS-parallelized run (~5-10 h full suite across 11 CVs + 16 border fits,
+# peak RAM ~2.0-3.5 GB). Atomic O_CREAT|O_EXCL receipt is written strictly AFTER full input
+# loading & validation succeed and immediately BEFORE the first statistical fit.
 OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 \
   /usr/bin/time -v python3 -O investigations/tree_of_life/exp_a_order4_runner.py \
-  2>&1 | tee /home/oliver/aws_out_phase2/order4_real_dev.log
+  2>&1 | tee results/tol_exp_a_order4_checkpoints/order4_real_dev.log
+
+# Render the O.J.R. Stipulation-S1 diagnostic PNG immediately on completion:
+python3 -O investigations/tree_of_life/plot_exp_a_order4_stipulation_s1.py \
+  --order4-json results/tol_exp_a_order4_real_dev.json \
+  --out-png results/fig_tol_exp_a_order4_real_dev.png
+
+# Generate complete remote SHA256 manifest of EVERY Order-4 output, receipt, checkpoint, & .npz evidence file:
+(cd /home/oliver/code/weft-phase && \
+  find results/tol_exp_a_order4_real_dev.json \
+       results/tol_exp_a_order4_stipulation_s1_spec.json \
+       results/tol_exp_a_order4_run_receipt.json \
+       results/fig_tol_exp_a_order4_real_dev.png \
+       results/tol_exp_a_order4_checkpoints \
+       results/order4_evidence \
+       -type f | sort | xargs sha256sum) > results/tol_exp_a_order4_manifest.sha256
+cat results/tol_exp_a_order4_manifest.sha256
 ```
 
-### Step 5 — Pull Artifacts Back & Verify Clean Termination (Local Workstation)
+### Step 5.6 — Hash-Verified Local Copy BEFORE Instance Termination & Volume Cleanup (Local Workstation — Steer 193)
 ```bash
-# Download Phase 2 artifacts to local results/ and docs/
+# 1. Stop the Step 5.4 background rsync loop once Step 5.5 finishes.
+# 2. Perform final authoritative rsync of ALL Order-4 outputs, receipt, checkpoints,
+#    Steer-192 .npz evidence files, PNG, and SHA256 manifest into local results/:
 rsync -avP -e "ssh -i $AWS_KEY" \
-  "$AWS_HOST:/home/oliver/aws_out_phase2/tol_exp_a_null_calibration.json" \
-  "$AWS_HOST:/home/oliver/aws_out_phase2/fig_tol_exp_a_blind_null_calibration.png" \
-  "$AWS_HOST:/home/oliver/aws_out_phase2/tol_exp_a_power_waterfall.json" \
-  "$AWS_HOST:/home/oliver/aws_out_phase2/fig_tol_exp_a_power_waterfall.png" \
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/tol_exp_a_order4_real_dev.json" \
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/tol_exp_a_order4_stipulation_s1_spec.json" \
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/tol_exp_a_order4_run_receipt.json" \
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/fig_tol_exp_a_order4_real_dev.png" \
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/tol_exp_a_order4_manifest.sha256" \
   /home/oliver/code/weft-phase/results/
 
 rsync -avP -e "ssh -i $AWS_KEY" \
-  "$AWS_HOST:/home/oliver/aws_out_phase2/tol_exp_a_power_waterfall.md" \
-  /home/oliver/code/weft-phase/docs/
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/tol_exp_a_order4_checkpoints/" \
+  /home/oliver/code/weft-phase/results/tol_exp_a_order4_checkpoints/
 
-# Terminate instance & verify ZERO lingering instances or orphaned EBS volumes
-aws ec2 terminate-instances --region eu-west-2 --instance-ids "$INSTANCE_ID"
-aws ec2 describe-instances --region eu-west-2 --instance-ids "$INSTANCE_ID" --query 'Reservations[*].Instances[*].[InstanceId,State.Name]' --output table
-aws ec2 describe-volumes --region eu-west-2 --filters Name=status,Values=available --query 'Volumes[*].[VolumeId,Size,State]' --output table
+rsync -avP -e "ssh -i $AWS_KEY" \
+  "$AWS_HOST:/home/oliver/code/weft-phase/results/order4_evidence/" \
+  /home/oliver/code/weft-phase/results/order4_evidence/
+
+# 3. MANDATORY SHA256 VERIFICATION BEFORE TERMINATING ANYTHING!
+#    Every single file must report ": OK" (exit status 0). DO NOT terminate if ANY file fails!
+cd /home/oliver/code/weft-phase
+sha256sum -c results/tol_exp_a_order4_manifest.sha256
+
+# 4. ONLY AFTER sha256sum -c exits 0 (100% OK), terminate the On-Demand instance AND delete the
+#    now-detached persistent EBS volume so no orphaned volume charges accrue:
+aws ec2 terminate-instances --region "$AWS_REGION" --instance-ids "$INSTANCE_ID"
+aws ec2 wait instance-terminated --region "$AWS_REGION" --instance-ids "$INSTANCE_ID"
+aws ec2 delete-volume --region "$AWS_REGION" --volume-id "$VOL_ID"
+
+# Verify ZERO lingering instances or orphaned EBS volumes:
+aws ec2 describe-instances --region "$AWS_REGION" --instance-ids "$INSTANCE_ID" \
+  --query 'Reservations[*].Instances[*].[InstanceId,State.Name]' --output table
+aws ec2 describe-volumes --region "$AWS_REGION" --filters Name=status,Values=available \
+  --query 'Volumes[*].[VolumeId,Size,State]' --output table
+```
+
+### Step 5.7 — Commit & Push the Single-Shot Receipt & Outputs Immediately (Local Workstation — Steer 193)
+```bash
+# CRITICAL (Steer 193): Commit and push the single-shot receipt IMMEDIATELY so a fresh git
+# clone CANNOT re-run Order 4! Verify no staged blob exceeds 50 MB before pushing.
+cd /home/oliver/code/weft-phase
+find results/tol_exp_a_order4* results/order4_evidence results/fig_tol_exp_a_order4_real_dev.png \
+  -type f -size +50M -ls
+
+git add -- \
+  results/tol_exp_a_order4_run_receipt.json \
+  results/tol_exp_a_order4_real_dev.json \
+  results/tol_exp_a_order4_stipulation_s1_spec.json \
+  results/tol_exp_a_order4_manifest.sha256 \
+  results/fig_tol_exp_a_order4_real_dev.png \
+  results/tol_exp_a_order4_checkpoints \
+  results/order4_evidence
+git commit -m "Order 4 real DEV single-shot execution receipt, results, & hashed .npz evidence archive"
+git push origin main
+```
+
+---
+
+## 6. Historical Phase-2 Blind Calibration & Power Runbook (Completed at `aa91bbe` — Reference Only)
+
+> **Reference Only:** Phase 2 (`Order 2` + `Order 3`, 100% blind) was already completed on `c7i.16xlarge` Spot and committed at `aa91bbe` (`results/tol_exp_a_null_calibration.json` `2abfd7b6...`, `results/tol_exp_a_power_waterfall.json` `ebfed388...`). Opus Pass 41 confirmed the 3.6 h calibration stands and does NOT need repeating unless Ruling B (Steer 195) detects an outer tail requiring additional band columns.
+
+```bash
+# Historical Phase 2 commands (Spot acceptable ONLY for blind repeatable sweeps, OMP=1 pinned):
+#   c7a.16xlarge (64 phys cores, 128 GiB): CAL_W=48, CAL_BATCH=4, PWR_W=33
+#   c7i.16xlarge (32 phys cores, 128 GiB): CAL_W=32, CAL_BATCH=5, PWR_W=32
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+  /usr/bin/time -v python3 -O investigations/tree_of_life/exp_a_blind_null_calibration.py \
+    --n-draws 160 --n-oracle-draws 100 --n-refit-target 60 \
+    --workers 32 --max-draws-per-worker 5 --masks 10,7,8,15 \
+    --output-dir /home/oliver/aws_out_phase2
+
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+  /usr/bin/time -v python3 -O investigations/tree_of_life/exp_a_blind_power_waterfall.py \
+    --n-reps 100 --n-boot-spec 200 \
+    --workers 32 --masks 10,7,8,15 --tails 0.0,0.5,1.0 \
+    --output-dir /home/oliver/aws_out_phase2
 ```

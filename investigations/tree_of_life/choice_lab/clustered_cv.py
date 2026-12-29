@@ -1422,10 +1422,13 @@ def two_way_sandwich_covariance(
 ) -> TwoWaySandwichResult:
     """Compute two-way CGM sandwich `V_2way = V_plant + V_block - V_cell` on per-set vectors.
 
-    When `informative_mask` is supplied, uninformative rows are filtered out BEFORE
-    counting `n_plants`, `n_blocks`, and `n_cells` and BEFORE computing the finite-sample
-    factors `G/(G-1)`, `B/(B-1)`, `C/(C-1)`. Reports raw eigenvalues of `V_2way_raw`
-    honestly without silent PSD clipping (`core_method_synthesis.md` §3).
+    When `informative_mask` and/or `event_weights` (or non-negative `center_weights`
+    when `event_weights` is None) are supplied, uninformative and zero-weight rows
+    (`informative_mask == False` or `ew_arr <= 0`) are filtered out consistently
+    BEFORE counting `n_plants`, `n_blocks`, and `n_cells`, BEFORE computing the
+    finite-sample factors `G/(G-1)`, `B/(B-1)`, `C/(C-1)`, and BEFORE building
+    `P_mat`, `B_mat`, and `C_mat`. Reports raw eigenvalues of `V_2way_raw` honestly
+    without silent PSD clipping (`core_method_synthesis.md` §3).
 
     Note: distinct `block_ids` (including paralogs linked only via CV `linkage_ids`) are
     treated as separate blocks unless the caller merges `block_ids` beforehand.
@@ -1458,21 +1461,30 @@ def two_way_sandwich_covariance(
     elif cw_arr is not None and np.all(cw_arr >= 0.0):
         ew_arr = cw_arr
 
+    keep_mask: Optional[np.ndarray] = None
     if informative_mask is not None:
         inf_m = np.asarray(informative_mask, dtype=bool)
         if inf_m.ndim != 1 or inf_m.shape[0] != n_sets:
             raise ValueError("informative_mask must be 1-D bool matching per_set_values")
-        active_idx = np.flatnonzero(inf_m)
+        keep_mask = inf_m
+
+    if ew_arr is not None:
+        pos_w = ew_arr > 0.0
+        keep_mask = pos_w if keep_mask is None else (keep_mask & pos_w)
+
+    if keep_mask is not None:
+        active_idx = np.flatnonzero(keep_mask)
         if active_idx.size == 0:
-            raise ValueError("No informative observations remain after applying informative_mask")
-        vals = vals[active_idx]
-        p_list = [p_list[int(i)] for i in active_idx]
-        b_list = [b_list[int(i)] for i in active_idx]
-        if cw_arr is not None:
-            cw_arr = cw_arr[active_idx]
-        if ew_arr is not None:
-            ew_arr = ew_arr[active_idx]
-        n_sets = vals.shape[0]
+            raise ValueError("No informative observations remain after applying informative_mask/weights")
+        if active_idx.size < n_sets:
+            vals = vals[active_idx]
+            p_list = [p_list[int(i)] for i in active_idx]
+            b_list = [b_list[int(i)] for i in active_idx]
+            if cw_arr is not None:
+                cw_arr = cw_arr[active_idx]
+            if ew_arr is not None:
+                ew_arr = ew_arr[active_idx]
+            n_sets = vals.shape[0]
 
     policy = enforce_group_count_policy(
         p_list, mode=mode, min_groups=min_groups, weights=ew_arr

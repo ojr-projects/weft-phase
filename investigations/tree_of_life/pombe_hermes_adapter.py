@@ -19,6 +19,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from investigations.tree_of_life.choice_lab import clustered_cv as ccv
+from investigations.tree_of_life.choice_lab import likelihood as lik
 from investigations.tree_of_life.choice_lab import projector as proj
 
 NUC_CHROMS: tuple[str, ...] = ("NC_003424.3", "NC_003423.3", "NC_003421.2")
@@ -161,17 +163,19 @@ def parse_annotations(seqs: dict[str, str]) -> dict[str, dict[str, np.ndarray]]:
 
 
 def msei_nearest_distances(seq: str) -> tuple[np.ndarray, np.ndarray]:
-    """Distance to nearest upstream and downstream MseI (TTAA) site along a chromosome."""
+    """Reverse-complement-symmetric distance from TSD midpoint (tsd_start+3.5) to nearest MseI TTAA midpoint (ttaa_start+1.5)."""
     L = len(seq)
     b = np.frombuffer(seq.encode("ascii"), dtype=np.uint8)
     is_ttaa = (b[:-3] == ord("T")) & (b[1:-2] == ord("T")) & (b[2:-1] == ord("A")) & (b[3:] == ord("A"))
-    pos = np.flatnonzero(is_ttaa).astype(np.int32)
-    coords = np.arange(L, dtype=np.int32)
+    pos = np.flatnonzero(is_ttaa).astype(np.float64)
     if pos.size == 0:
         return np.full(L, 1000.0, dtype=np.float32), np.full(L, 1000.0, dtype=np.float32)
-    idx = np.searchsorted(pos, coords)
-    d_up = np.where(idx > 0, coords - pos[np.clip(idx - 1, 0, pos.size - 1)], 1000)
-    d_dn = np.where(idx < pos.size, pos[np.clip(idx, 0, pos.size - 1)] - coords, 1000)
+    ttaa_mid = pos + 1.5
+    tsd_mid = np.arange(L, dtype=np.float64) + 3.5
+    idx_dn = np.searchsorted(ttaa_mid, tsd_mid, side="left")
+    idx_up = np.searchsorted(ttaa_mid, tsd_mid, side="right") - 1
+    d_up = np.where(idx_up >= 0, tsd_mid - ttaa_mid[np.clip(idx_up, 0, pos.size - 1)], 1000.0)
+    d_dn = np.where(idx_dn < pos.size, ttaa_mid[np.clip(idx_dn, 0, pos.size - 1)] - tsd_mid, 1000.0)
     return d_up.astype(np.float32), d_dn.astype(np.float32)
 
 
@@ -388,82 +392,133 @@ def render_stipulation_s1_plot(
     res_inter: dict[str, Any],
     res_unm_cell: dict[str, Any],
     res_unm_naked: dict[str, Any],
+    res_m10_cell: dict[str, Any],
+    res_m10_naked: dict[str, Any],
     forest_items: list[tuple[str, float, list[float], str]],
     prof_cell: np.ndarray,
     prof_naked: np.ndarray,
     prof_dyad: np.ndarray,
 ) -> None:
-    """Render mandatory O.J.R. Stipulation-S1 4-panel phasing & calibration plot."""
-    plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False})
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 9.2), dpi=220)
+    """Render mandatory O.J.R. Stipulation-S1 6-panel phasing, 77-rival specificity & calibration plot."""
+    plt.rcParams.update({"font.size": 9.0, "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(2, 3, figsize=(17.0, 9.8), dpi=220)
     c_cell, c_nak, c_int, c_dyad = "#0072B2", "#D55E00", "#009E73", "#6A3D9A"
 
+    # Panel A: Masked +-7.5 bp spectral scan + Cell - Naked interaction
     ax = axes[0, 0]
     p_a = [r["period_bp"] for r in res_cell["scan_6_to_16bp"]]
     z_c = [r["signed_z"] for r in res_cell["scan_6_to_16bp"]]
     z_n = [r["signed_z"] for r in res_naked["scan_6_to_16bp"]]
     p_i = [r["period_bp"] for r in res_inter["interaction_scan_per_freq_main_refit"]]
     z_i = [r["signed_z"] for r in res_inter["interaction_scan_per_freq_main_refit"]]
-    ax.axvspan(10.0, 10.6, color="#E69F00", alpha=0.18, label="10.0-10.6 bp target band")
+    ax.axvspan(10.0, 10.6, color="#E69F00", alpha=0.18, label="10.0-10.6 bp band")
     ax.axhline(0.0, color="#555555", lw=0.8, ls="--")
-    ax.plot(p_a, z_c, "-o", ms=3.5, lw=1.8, color=c_cell, label="Cellular (in vivo, masked)")
-    ax.plot(p_a, z_n, "-s", ms=3.5, lw=1.8, color=c_nak, label="Naked DNA (in vitro, masked)")
-    ax.plot(p_i, z_i, "-^", ms=4.5, lw=1.8, color=c_int, label="Cell - Naked interaction")
+    ax.plot(p_a, z_c, "-o", ms=3.2, lw=1.7, color=c_cell, label="Cellular (in vivo, ±7.5)")
+    ax.plot(p_a, z_n, "-s", ms=3.2, lw=1.7, color=c_nak, label="Naked DNA (in vitro, ±7.5)")
+    ax.plot(p_i, z_i, "-^", ms=4.0, lw=1.7, color=c_int, label="Cell - Naked interaction")
     ax.set_xlabel("Period (bp)")
     ax.set_ylabel("Signed conditional score Z")
-    ax.set_title("A. Masked choice_lab Spectral Scan (6-16 bp, DEV chrI+II)")
-    ax.legend(frameon=False, fontsize=8.0, loc="best")
+    ax.set_title("A. Masked Spectral Scan (±7.5 bp, DEV chrI+II)")
+    ax.legend(frameon=False, fontsize=7.5, loc="best")
 
-    ax = axes[0, 1]
+    # Helper to plot full 77-rival build_competitor_grid() OOF Delta_LL/ev specificity spectrum
+    def _plot_oof_spec(ax_s: Any, arm_c: dict[str, Any], arm_n: dict[str, Any], title: str) -> None:
+        cv_c = arm_c["buffered_cv"]
+        cv_n = arm_n["buffered_cv"]
+        sp_c = cv_c["simultaneous_specificity_panel_restricted"]
+        sp_n = cv_n["simultaneous_specificity_panel_restricted"]
+        spec_c = cv_c["oof_rival_spectrum_77"]
+        spec_n = cv_n["oof_rival_spectrum_77"]
+        pc = [r["period_bp"] for r in spec_c if 6.0 <= r["period_bp"] <= 16.0]
+        gc_v = [r["oof_delta_ll_per_event"] * 1e3 for r in spec_c if 6.0 <= r["period_bp"] <= 16.0]
+        pn = [r["period_bp"] for r in spec_n if 6.0 <= r["period_bp"] <= 16.0]
+        gn_v = [r["oof_delta_ll_per_event"] * 1e3 for r in spec_n if 6.0 <= r["period_bp"] <= 16.0]
+        ax_s.axvspan(10.0, 10.6, color="#E69F00", alpha=0.18, label="10.0-10.6 bp band")
+        ax_s.axhline(0.0, color="#555555", lw=0.8, ls="--")
+        ax_s.plot(pc, gc_v, "-o", ms=2.4, lw=1.6, color=c_cell, label="Cellular (77 rivals + 10.3)")
+        ax_s.plot(pn, gn_v, "-s", ms=2.4, lw=1.5, color=c_nak, label="Naked DNA (77 rivals + 10.3)")
+        ax_s.scatter([10.3], [sp_c["target_gain_obs"] * 1e3], s=42, color=c_cell, zorder=5, edgecolor="black", lw=0.6)
+        ax_s.scatter([sp_c["strongest_rival_bp"]], [sp_c["strongest_rival_gain_obs"] * 1e3], s=46, marker="D", color="#CC0000", zorder=6, label=f"Cell max ({sp_c['strongest_rival_bp']:.2f} bp)")
+        if 6.0 <= sp_n["strongest_rival_bp"] <= 16.0:
+            ax_s.scatter([sp_n["strongest_rival_bp"]], [sp_n["strongest_rival_gain_obs"] * 1e3], s=42, marker="X", color="#994F00", zorder=6, label=f"Naked max ({sp_n['strongest_rival_bp']:.2f} bp)")
+        else:
+            best_n_in = max((r for r in spec_n if (not r["is_target"]) and 6.0 <= r["period_bp"] <= 16.0), key=lambda r: r["oof_delta_ll_per_event"])
+            ax_s.scatter([best_n_in["period_bp"]], [best_n_in["oof_delta_ll_per_event"] * 1e3], s=42, marker="X", color="#994F00", zorder=6, label=f"Naked {best_n_in['period_bp']:.2f} bp (max {sp_n['strongest_rival_bp']:.1f})")
+        y_hi = max(max(gc_v), max(gn_v))
+        y_lo = min(min(gc_v), min(gn_v), 0.0)
+        ax_s.set_xlim(6.0, 16.0)
+        ax_s.set_ylim(y_lo - 0.10 * (y_hi - y_lo), y_hi * 1.32)
+        ax_s.set_xlabel("Period (bp; full 77-rival grid spans 2-30 bp)")
+        ax_s.set_ylabel("Buffered OOF ΔLL / event (×10⁻³)")
+        ax_s.set_title(title)
+        note = (
+            f"Cell: {sp_c['verdict']} (stud LB={sp_c['lower_bound_studentized_block']:+.6f})\n"
+            f"Naked: {sp_n['verdict']} (stud LB={sp_n['lower_bound_studentized_block']:+.6f})"
+        )
+        ax_s.text(0.02, 0.98, note, transform=ax_s.transAxes, va="top", fontsize=6.8,
+                  bbox=dict(boxstyle="round,pad=0.24", fc="white", ec="#CCCCCC", alpha=0.94))
+        ax_s.legend(frameon=True, facecolor="white", edgecolor="#DDDDDD", framealpha=0.92, fontsize=6.6, loc="upper right", bbox_to_anchor=(0.99, 0.78))
+
+    # Panel B: Full 77-rival OOF specificity spectrum at primary +-7.5 bp mask
+    _plot_oof_spec(axes[0, 1], res_cell, res_naked, "B. Full 77-Rival OOF Specificity (±7.5 bp Primary)")
+
+    # Panel C: Full 77-rival OOF specificity spectrum at post-hoc +-10.5 bp mask
+    _plot_oof_spec(axes[0, 2], res_m10_cell, res_m10_naked, "C. Full 77-Rival OOF Specificity (±10.5 bp Post-Hoc)")
+
+    # Panel D: Broken-Oracle Audit: Unmasked Motif Leakage vs Masked Control
+    ax = axes[1, 0]
     z_un = [r["signed_z"] for r in res_unm_naked["scan_6_to_16bp"]]
     z_uc = [r["signed_z"] for r in res_unm_cell["scan_6_to_16bp"]]
     ax.axvspan(10.0, 10.6, color="#E69F00", alpha=0.18)
     ax.axhline(0.0, color="#555555", lw=0.8, ls="--")
-    ax.plot(p_a, z_un, "--s", ms=3.5, lw=1.6, color="#CC79A7", label="Unmasked Naked DNA (broken oracle)")
-    ax.plot(p_a, z_n, "-s", ms=3.5, lw=1.8, color=c_nak, label="Masked [-7.5,+7.5] Naked DNA")
-    ax.plot(p_a, z_uc, "--o", ms=3.0, lw=1.4, color="#56B4E9", label="Unmasked Cellular")
-    ax.plot(p_a, z_c, "-o", ms=3.5, lw=1.8, color=c_cell, label="Masked [-7.5,+7.5] Cellular")
+    ax.plot(p_a, z_un, "--s", ms=3.0, lw=1.5, color="#CC79A7", label="Unmasked Naked (broken oracle)")
+    ax.plot(p_a, z_n, "-s", ms=3.0, lw=1.7, color=c_nak, label="Masked ±7.5 bp Naked")
+    ax.plot(p_a, z_uc, "--o", ms=2.8, lw=1.4, color="#56B4E9", label="Unmasked Cellular")
+    ax.plot(p_a, z_c, "-o", ms=3.0, lw=1.7, color=c_cell, label="Masked ±7.5 bp Cellular")
     ax.set_xlabel("Period (bp)")
     ax.set_ylabel("Signed conditional score Z")
-    ax.set_title("B. Broken-Oracle Audit: Unmasked Motif Leakage vs Masked Control")
-    ax.legend(frameon=False, fontsize=8.0, loc="best")
+    ax.set_title("D. Broken-Oracle Audit: Unmasked Motif Leakage vs Masked")
+    ax.legend(frameon=False, fontsize=7.4, loc="best")
 
-    ax = axes[1, 0]
+    # Panel E: Within-Tile 10.3 bp Choice Effects Forest Plot
+    ax = axes[1, 1]
     ys = np.arange(len(forest_items))[::-1]
     ax.axvline(1.0, color="#555555", lw=0.9, ls="--")
     for y_pos, (lbl, or_v, ci, note) in zip(ys, forest_items):
         col = "#CC79A7" if "Oracle" in lbl else (c_int if "Interaction" in lbl else (c_nak if "Naked" in lbl else c_cell))
-        ax.errorbar(or_v, y_pos, xerr=[[or_v - ci[0]], [ci[1] - or_v]], fmt="o", color=col, capsize=3.5, lw=1.6)
-        ax.text(max(ci[1], or_v) + 0.004, y_pos, f"{or_v:.4f} {note}", va="center", fontsize=7.8)
+        ax.errorbar(or_v, y_pos, xerr=[[or_v - ci[0]], [ci[1] - or_v]], fmt="o", ms=4.5, color=col, capsize=3.0, lw=1.5)
+        ax.text(max(ci[1], or_v) + 0.003, y_pos, f"{or_v:.4f} {note}", va="center", fontsize=6.9)
     ax.set_yticks(ys)
-    ax.set_yticklabels([x[0] for x in forest_items], fontsize=8.2)
+    ax.set_yticklabels([x[0] for x in forest_items], fontsize=7.4)
     ax.set_xlabel("Conditional OR per within-set SD (95% CI)")
-    ax.set_title("C. Within-Tile 10.3 bp Choice Effects & Buffered-CV OOF Gain")
+    ax.set_title("E. Within-Tile 10.3 bp Effects (n=1 vs n=1, df_lib=0)")
     xmin, xmax = ax.get_xlim()
-    ax.set_xlim(xmin - 0.01, xmax + 0.085)
+    ax.set_xlim(xmin - 0.008, xmax + 0.105)
 
-    ax = axes[1, 1]
+    # Panel F: Stipulation-S1 Physical WW-SS Profile Around TSD (with honest non-rotational GSE46975 label)
+    ax = axes[1, 2]
     t_steps = proj.step_coordinates(is_half=True, win_bases=WIN_BASES)
-    outer = np.abs(t_steps) > 8.0
-    pc = prof_cell - prof_cell[outer].mean()
-    pn = prof_naked - prof_naked[outer].mean()
-    pd = prof_dyad - prof_dyad[outer].mean()
-    ax.axvspan(-8.0, 8.0, color="#CCCCCC", alpha=0.35, label="Masked core (±7.5 bp)")
-    ax.plot(t_steps, pd, lw=1.5, color=c_dyad, alpha=0.85, label="GSE46975 H4S47C dyads")
-    ax.plot(t_steps, pc, lw=1.6, color=c_cell, label="Cellular Hermes")
-    ax.plot(t_steps, pn, lw=1.4, color=c_nak, ls="--", label="Naked Hermes")
+    outer = np.abs(t_steps) > 10.5
+    pc_p = prof_cell - prof_cell[outer].mean()
+    pn_p = prof_naked - prof_naked[outer].mean()
+    pd_p = prof_dyad - prof_dyad[outer].mean()
+    ax.axvspan(-10.5, 10.5, color="#E0E0E0", alpha=0.40, label="Post-hoc mask (±10.5 bp)")
+    ax.axvspan(-7.5, 7.5, color="#BDBDBD", alpha=0.45, label="Primary mask (±7.5 bp)")
+    ax.plot(t_steps, pd_p, lw=1.4, color=c_dyad, alpha=0.85, label="GSE46975 125-175 bp midpoints (broad occupancy, non-rotational)")
+    ax.plot(t_steps, pc_p, lw=1.5, color=c_cell, label="Cellular Hermes WW-SS")
+    ax.plot(t_steps, pn_p, lw=1.3, color=c_nak, ls="--", label="Naked Hermes WW-SS (±9 bp flank spike)")
     ax.set_xlim(-65, 65)
     ax.set_ylim(-0.08, 0.135)
-    ax.set_xlabel("Dinucleotide step offset from TSD midpoint / dyad (bp)")
+    ax.set_xlabel("Dinucleotide step offset from TSD / fragment midpoint (bp)")
     ax.set_ylabel("Mean centered WW-SS step value")
-    ax.set_title("D. Stipulation-S1 Physical Phasing Overlay vs GSE46975 Dyads")
-    ax.legend(frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95, fontsize=7.6, loc="upper right")
+    ax.set_title("F. Stipulation-S1 WW-SS Profile (Non-Rotational Ref)")
+    ax.legend(frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.94, fontsize=6.6, loc="upper right")
 
     fig.suptitle(
-        "S. pombe Hermes (Guo 2013, ASM294v2) — choice_lab Cellular vs Naked-DNA Calibration Benchmark [CALIBRATION_BENCHMARK_ONLY]",
-        fontsize=10.8, fontweight="bold", y=0.99,
+        "S. pombe Hermes (Guo 2013, ASM294v2) — choice_lab Calibration Benchmark (Full 77-Rival Specificity; CALIBRATION_BENCHMARK_ONLY)",
+        fontsize=10.5, fontweight="bold", y=0.992,
     )
-    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.96])
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.965])
     out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_fig, dpi=220)
     plt.close(fig)
@@ -507,3 +562,124 @@ def shifted_tsd_oracle(
         "empirical_ratio_uncentered_over_centered": round(m_u / (m_c if abs(m_c) > 1e-9 else 1e-9), 4),
         "theoretical_cos_2pi_3p5_over_10p3": round(math.cos(2.0 * math.pi * 3.5 / 10.3), 4),
     }
+
+
+def _block_index(block_ids: list[str]) -> tuple[np.ndarray, int]:
+    uniq, inv = np.unique(np.asarray(block_ids, dtype=object), return_inverse=True)
+    return inv.astype(np.int32), int(uniq.size)
+
+
+def compute_block_clustered_score_z(
+    per_set_scores: np.ndarray, i_res: np.ndarray, block_ids: list[str], n_tiles: int, seed: int = SEED,
+) -> dict[str, Any]:
+    """Compute paired-tile and 50-kb block-clustered interaction Z + DEFF (Steer 207)."""
+    u_tile = per_set_scores[:n_tiles, 0] + per_set_scores[n_tiles:, 0]
+    u_tot, ir = float(np.sum(u_tile)), max(1e-18, float(i_res[0, 0]))
+    v_tile = (n_tiles / max(1, n_tiles - 1)) * float(np.sum((u_tile - float(np.mean(u_tile))) ** 2))
+    b_idx, n_blk = _block_index(block_ids)
+    u_blk = np.bincount(b_idx, weights=u_tile, minlength=n_blk)
+    v_blk = (n_blk / max(1, n_blk - 1)) * float(np.sum((u_blk - float(np.mean(u_blk))) ** 2))
+    bf = ccv.independent_cluster_sign_flip_test(u_tile, block_ids, axis_name="block", n_flips=2000, seed=seed)
+    return {
+        "z_model_unclustered": round(u_tot / math.sqrt(ir), 4),
+        "z_tile_paired": round(u_tot / math.sqrt(max(1e-18, v_tile)), 4), "deff_tile": round(v_tile / ir, 4),
+        "z_blk50k": round(u_tot / math.sqrt(max(1e-18, v_blk)), 4), "deff_blk50k": round(v_blk / ir, 4),
+        "n_blocks_50kb": int(n_blk), "p_blk50k_sign_flip": round(float(bf.p_value), 6),
+        "n_libraries_cellular": 1, "n_libraries_naked": 1, "df_library": 0,
+    }
+
+
+def paired_event_weighted_oof_diff(
+    d_cell: np.ndarray, k_cell: np.ndarray, d_naked: np.ndarray, k_naked: np.ndarray,
+    block_ids: list[str], seed: int = SEED, n_boot: int = 2000,
+) -> dict[str, Any]:
+    """Primary event-weighted paired OOF dLL/ev diff + secondary equal-tile mean (Steer 207)."""
+    b_idx, nb = _block_index(block_ids)
+    dc, kc = np.bincount(b_idx, weights=d_cell, minlength=nb), np.bincount(b_idx, weights=k_cell, minlength=nb)
+    dn, kn = np.bincount(b_idx, weights=d_naked, minlength=nb), np.bincount(b_idx, weights=k_naked, minlength=nb)
+    kc_tot, kn_tot = max(1.0, float(kc.sum())), max(1.0, float(kn.sum()))
+    est_ew = float(dc.sum() / kc_tot - dn.sum() / kn_tot)
+    draw = np.random.default_rng(seed).integers(0, nb, size=(n_boot, nb))
+    boots = dc[draw].sum(axis=1) / np.maximum(1.0, kc[draw].sum(axis=1)) - dn[draw].sum(axis=1) / np.maximum(1.0, kn[draw].sum(axis=1))
+    ef = ccv.independent_cluster_sign_flip_test(dc / kc_tot - dn / kn_tot, [f"b{i}" for i in range(nb)], axis_name="block", n_flips=n_boot, seed=seed)
+    pdll_eq = (d_cell / np.maximum(1.0, k_cell)) - (d_naked / np.maximum(1.0, k_naked))
+    eq_b = ccv.independent_block_bootstrap(pdll_eq, np.ones_like(pdll_eq), block_ids, alpha=0.05, n_boot=n_boot, seed=seed + 7)
+    eq_f = ccv.independent_cluster_sign_flip_test(pdll_eq, block_ids, axis_name="block", n_flips=n_boot, seed=seed + 7)
+    return {
+        "primary_event_weighted_diff_cell_minus_naked": round(est_ew, 6),
+        "primary_event_weighted_block_boot_se": round(float(np.std(boots, ddof=1)), 6),
+        "primary_event_weighted_block_boot_ci95": [round(float(np.quantile(boots, 0.025)), 6), round(float(np.quantile(boots, 0.975)), 6)],
+        "primary_event_weighted_block_sign_flip_p": round(float(ef.p_value), 6),
+        "equal_tile_unweighted_mean_diff_secondary": round(eq_b.estimate, 6),
+        "equal_tile_unweighted_block_boot_ci95": [round(eq_b.ci_two_sided[0], 6), round(eq_b.ci_two_sided[1], 6)],
+        "equal_tile_unweighted_block_sign_flip_p": round(float(eq_f.p_value), 6),
+        "n_blocks_50kb": int(nb), "df_library": 0,
+    }
+
+
+def eval_fold_77_rivals(
+    tr_ds: lik.ChoiceDataset, va_ds: lik.ChoiceDataset,
+    Xn_tr: np.ndarray, Xn_va: np.ndarray,
+    fit1: lik.ConditionalChoiceFit, scanner: lik.FitNullOnceScanner, u_x: np.ndarray,
+    ll1: np.ndarray, va_states: tuple[lik.ConditionalSetState, ...],
+    bcos_full: np.ndarray, tr_rows: np.ndarray, va_rows: np.ndarray,
+    f0_idx: int, off_idx: np.ndarray, need_exp: bool = False,
+) -> tuple[np.ndarray, np.ndarray | None, float, np.ndarray, int]:
+    """Batch 1-step Schur on all 77 rivals + vectorized 2nd-order val LL + exact LL on target & top-5 train rivals."""
+    all_idx = np.concatenate([[f0_idx], off_idx])
+    Zt_raw = bcos_full[tr_rows][:, all_idx]
+    sz = ccv.InFoldStandardizer().fit(tr_ds, Zt_raw, family="bernoulli")
+    Zt = sz.transform(Zt_raw)
+    del Zt_raw
+    p_n, nf = Xn_tr.shape[1], int(all_idx.size)
+    U_z, I_xz, I_zz = np.zeros(nf), np.zeros((p_n, nf)), np.zeros(nf)
+    for s, st in enumerate(fit1.set_states):
+        if not st.informative:
+            continue
+        sl = tr_ds.set_slice(s)
+        ws, zs = float(tr_ds.weights[s]), Zt[sl]
+        U_z += ws * (st.residual @ zs)
+        I_xz += ws * (scanner._wx0_by_set[s].T @ zs)
+        I_zz += ws * np.sum(zs * st.w_matvec(zs), axis=0)
+    proj_c = scanner.info_xx_pinv @ I_xz
+    u_perp = U_z - proj_c.T @ u_x
+    i_res_d = np.maximum(1e-12, I_zz - np.sum(I_xz * proj_c, axis=0))
+    beta_1s = u_perp / i_res_d
+    # Top-5 strongest training-fold rivals (zero validation peeking) get exact val Bernoulli LL; #1 gets exact Newton
+    top5_r = np.argsort((u_perp[1:] ** 2) / i_res_d[1:])[-5:].tolist()
+    best_r = int(top5_r[-1])
+    jb = best_r + 1
+
+    pen2 = np.concatenate([np.full(p_n, 1.0), np.array([0.0])])
+    init0 = np.concatenate([fit1.coef - proj_c[:, 0] * beta_1s[0], [beta_1s[0]]])
+    fit2 = lik.fit_conditional_choice(tr_ds, np.hstack([Xn_tr, Zt[:, :1]]), family="bernoulli", l2_penalty=pen2, init_coef=init0, tol=1e-6)
+    init_r = np.concatenate([fit1.coef - proj_c[:, jb] * beta_1s[jb], [beta_1s[jb]]])
+    fit_rb = lik.fit_conditional_choice(tr_ds, np.hstack([Xn_tr, Zt[:, jb : jb + 1]]), family="bernoulli", l2_penalty=pen2, init_coef=init_r, tol=1e-6)
+    del Zt
+
+    Zv = sz.transform(bcos_full[va_rows][:, all_idx])
+    eta2 = va_ds.offsets + np.hstack([Xn_va, Zv[:, :1]]) @ fit2.coef
+    _, ll2, _, _ = lik.evaluate_dataset_likelihood(va_ds, eta2, family="bernoulli")
+    exp2 = ccv.compute_multisite_hit_counts(va_ds, eta2, family="bernoulli")[0] if need_exp else None
+    fold_or = math.exp(float(fit2.coef[-1]))
+
+    n_riv = int(off_idx.size)
+    ll_riv = np.repeat(ll1[:, None], n_riv, axis=1)
+    pc_riv, b_riv = proj_c[:, 1:], beta_1s[1:]
+    for s, st in enumerate(va_states):
+        if not st.informative:
+            continue
+        sl = va_ds.set_slice(s)
+        d_eta = (Zv[sl, 1:] - Xn_va[sl] @ pc_riv) * b_riv[None, :]
+        ll_riv[s] += (st.residual @ d_eta) - 0.5 * np.sum(d_eta * st.w_matvec(d_eta), axis=0)
+
+    for r in top5_r:
+        j = r + 1
+        if r == best_r:
+            eta_r = va_ds.offsets + np.hstack([Xn_va, Zv[:, jb : jb + 1]]) @ fit_rb.coef
+        else:
+            bz = float(beta_1s[j])
+            eta_r = va_ds.offsets + Xn_va @ (fit1.coef - proj_c[:, j] * bz) + Zv[:, j] * bz
+        _, ll_riv[:, r], _, _ = lik.evaluate_dataset_likelihood(va_ds, eta_r, family="bernoulli")
+    del Zv
+    return ll2, exp2, fold_or, ll_riv, best_r

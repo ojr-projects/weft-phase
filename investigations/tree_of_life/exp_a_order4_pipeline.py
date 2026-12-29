@@ -130,13 +130,24 @@ NUISANCE_L2_STABILIZER: float = 1e-6
 MODEL3_L2_POS_GRID: tuple[float, ...] = (1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6)
 BORDER_GATE_EXPLAINED_FRAC_LIMIT: float = 0.50
 BORDER_GATE_Q_CLAMP: tuple[float, float] = (0.01, 0.99)
+BORDER_GATE_UNEVEN_QC_GRID: tuple[float, ...] = (0.37, 0.40, 0.45, 0.50, 0.55)
 BORDER_GATE_SHARED_BIAS_CAVEAT: str = (
     "Border pass cannot rule out recovery bias shared identically by both borders"
+)
+BORDER_GATE_FAIL_ARTEFACT_MEANING: str = (
+    "artefact or noisy single-border calls "
+    "(cannot be told apart from a border artefact or noisy single-border calls)"
+)
+OR_MIN_SCALE_NOTE: str = (
+    "OR_min = 1.05 is a pre-detection target; observed primary OR is post-detection "
+    "(~1.046 expected at true pre-detection OR = 1.05), while recovery-corrected OR "
+    "estimates the pre-detection effect under equal recovery."
 )
 BORDER_STATUS_VALUES: frozenset[str] = frozenset({
     "PASS_BORDER",
     "FAIL_BORDER_ARTEFACT",
     "AMBIGUOUS_BORDER_NOISE",
+    "AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
     "NUMERICAL_FAILURE",
 })
 ORDER4_VERDICT_VALUES: frozenset[str] = frozenset({
@@ -183,7 +194,7 @@ DEFAULT_NEWTON_STEP_TOL: float = 1e-10
 DEFAULT_REAL_MIN_N_BOOT: int = 2000
 DEFAULT_REAL_MIN_STRATUM_EVENTS: int = 1000
 
-ORDER4_AUTH_LOCK_PATH: Path = REPO_ROOT / "splits" / "EXP_A_ORDER4_DEV_AUTHORIZED.json"
+ORDER4_AUTH_LOCK_PATH: Path = REPO_ROOT / "splits" / "EXP_A_ORDER4_EXECUTION_LOCK.json"
 
 # 16-bit popcount lookup table for exact fast 64-bit bitmask distinct-3mer counting
 _POP16: np.ndarray = np.array([bin(i).count("1") for i in range(65536)], dtype=np.uint8)
@@ -321,7 +332,11 @@ def get_order4_frozen_spec() -> dict[str, Any]:
         "model3_l2_pos_grid": list(MODEL3_L2_POS_GRID),
         "border_gate_explained_frac_limit": BORDER_GATE_EXPLAINED_FRAC_LIMIT,
         "border_gate_mode": "recovery_rate_corrected_3way",
+        "border_gate_ruling_a_enabled": True,
+        "border_gate_uneven_qc_grid": list(BORDER_GATE_UNEVEN_QC_GRID),
+        "border_gate_fail_meaning": BORDER_GATE_FAIL_ARTEFACT_MEANING,
         "border_gate_shared_bias_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
+        "or_min_scale_note": OR_MIN_SCALE_NOTE,
         "thinned_10kb_reading": "col1_directional_and_effect_size_consistency_check",
         "order4_auth_lock_path": str(ORDER4_AUTH_LOCK_PATH),
     }
@@ -2517,6 +2532,455 @@ def _fit_within_detected_concordance_logistic(
     }
 
 
+def evaluate_border_uneven_recovery_grid(
+    *,
+    beta_single_avg: float,
+    beta_C: float,
+    q_hat: float,
+    sd_within_f0: float,
+    qc_grid: Sequence[float] = BORDER_GATE_UNEVEN_QC_GRID,
+    explained_frac_limit: float = BORDER_GATE_EXPLAINED_FRAC_LIMIT,
+) -> dict[str, Any]:
+    """Evaluate Pass 41 Ruling A (Steer 194) uneven-recovery artefact share across a committed `qC` grid.
+
+    Under exact empirical stratum conservation `q_hat = 2*N_C / (2*N_C + N_L + N_R)`:
+      - `qL(qC) = q_hat * (1 - qC) / (1 - q_hat)` for `qC >= q_hat`
+      - `multiplier = 2 * (1 - qC) / (1 - 2*qC + 2*qL)`
+      - `artefact_share_uneven = multiplier * (beta_C - beta_single_avg) / beta_C`
+      - `beta_corr_uneven = beta_C - multiplier * (beta_C - beta_single_avg)`
+      - `or_corr_uneven = exp(beta_corr_uneven * sd_within_f0)`
+    """
+    delta_art = float(beta_C) - float(beta_single_avg)
+    grid_rows: list[dict[str, Any]] = []
+    max_share = -float("inf")
+    any_nan = False
+    worst_or_corr = float("nan")
+
+    for q_c_raw in qc_grid:
+        q_c_req = float(q_c_raw)
+        if not (0.0 < q_c_req < 1.0):
+            raise ValueError(f"uneven_qc_grid values must lie strictly in (0, 1), got {q_c_req}")
+        clamped = bool(q_c_req < q_hat)
+        q_c_eff = float(max(q_c_req, q_hat))
+        q_l = float(q_hat * (1.0 - q_c_eff) / max(1.0 - q_hat, 1e-12))
+        denom = float(1.0 - 2.0 * q_c_eff + 2.0 * q_l)
+        if denom <= 1e-9:
+            identifiable = False
+            mult = float("inf")
+            share = float("inf")
+            beta_corr_u = float("nan")
+            or_corr_u = float("nan")
+            passes_lim = False
+        else:
+            identifiable = True
+            mult = float((2.0 * (1.0 - q_c_eff)) / denom)
+            if math.isfinite(beta_C) and abs(beta_C) > 1e-12 and math.isfinite(delta_art):
+                share = float((mult * delta_art) / beta_C)
+                beta_corr_u = float(beta_C - mult * delta_art)
+                or_corr_u = float(math.exp(beta_corr_u * sd_within_f0)) if math.isfinite(beta_corr_u) else float("nan")
+                passes_lim = bool(math.isfinite(share) and (share < explained_frac_limit))
+            else:
+                share = float("nan")
+                beta_corr_u = float("nan")
+                or_corr_u = float("nan")
+                passes_lim = False
+
+        if math.isnan(share):
+            any_nan = True
+        elif share > max_share:
+            max_share = share
+            worst_or_corr = or_corr_u
+
+        grid_rows.append({
+            "qC": q_c_req,
+            "qC_effective": q_c_eff,
+            "clamped_to_q_hat": clamped,
+            "qL": q_l,
+            "denom": denom,
+            "identifiable": identifiable,
+            "multiplier": mult,
+            "artefact_share_uneven": share,
+            "beta_corr_uneven": beta_corr_u,
+            "or_corr_uneven": or_corr_u,
+            "passes_limit": passes_lim,
+        })
+
+    if not grid_rows:
+        return {
+            "qc_grid": [],
+            "uneven_recovery_grid": [],
+            "max_artefact_share_uneven": float("nan"),
+            "or_corr_uneven_at_max_share": float("nan"),
+            "uneven_recovery_all_below_limit": True,
+        }
+    return {
+        "qc_grid": [float(v) for v in qc_grid],
+        "uneven_recovery_grid": grid_rows,
+        "max_artefact_share_uneven": float("nan") if any_nan else float(max_share),
+        "or_corr_uneven_at_max_share": float("nan") if any_nan else float(worst_or_corr),
+        "uneven_recovery_all_below_limit": bool(all(r["passes_limit"] for r in grid_rows)),
+    }
+
+
+def _border_status_meaning(border_status: str) -> str:
+    """Human-readable status description (Steers 194 & 196)."""
+    if border_status == "PASS_BORDER":
+        return (
+            "consistent single-border and concordant effects with artefact share < 50% "
+            "across equal and committed uneven-recovery range; "
+            + BORDER_GATE_SHARED_BIAS_CAVEAT
+        )
+    if border_status == "FAIL_BORDER_ARTEFACT":
+        return BORDER_GATE_FAIL_ARTEFACT_MEANING
+    if border_status == "AMBIGUOUS_BORDER_UNEVEN_RECOVERY":
+        return (
+            "passes equal-recovery checks, but artefact share reaches >= 50% at one or more "
+            "points of the committed uneven-recovery range (Pass 41 Ruling A / Steer 194)"
+        )
+    if border_status == "AMBIGUOUS_BORDER_NOISE":
+        return (
+            "single-border estimates are too noisy or attenuated without a significant "
+            "concordance tilt to separate signal from artefact"
+        )
+    return "non-converged or non-finite border stratum fit (NUMERICAL_FAILURE)"
+
+
+def classify_border_recovery_from_fits(
+    *,
+    beta_L: float,
+    se_L: float,
+    p_L: float,
+    n_L: float,
+    n_blocks_L: int,
+    conv_L: bool,
+    psi_L: np.ndarray,
+    active_L: np.ndarray,
+    beta_R: float,
+    se_R: float,
+    p_R: float,
+    n_R: float,
+    n_blocks_R: int,
+    conv_R: bool,
+    psi_R: np.ndarray,
+    active_R: np.ndarray,
+    beta_C: float,
+    se_C: float,
+    p_C: float,
+    n_C: float,
+    n_blocks_C: int,
+    conv_C: bool,
+    psi_C: np.ndarray,
+    active_C: np.ndarray,
+    log_delta: float,
+    log_se: float,
+    log_z: float,
+    log_p: float,
+    log_conv: bool,
+    sd_within_f0: float,
+    alpha: float = ALPHA_TWO_SIDED,
+    explained_frac_limit: float = BORDER_GATE_EXPLAINED_FRAC_LIMIT,
+    uneven_qc_grid: Sequence[float] | None = BORDER_GATE_UNEVEN_QC_GRID,
+    theta_L: np.ndarray | None = None,
+    theta_R: np.ndarray | None = None,
+    theta_C: np.ndarray | None = None,
+    log_n_detected: int = 0,
+    log_n_concordant: int = 0,
+    log_n_blocks_active: int = 0,
+    return_evidence_arrays: bool = False,
+) -> dict[str, Any]:
+    """Pure border-gate classification & Ruling-A uneven-recovery evaluation from fitted stratum outputs.
+
+    Used identically by live `evaluate_border_recovery_gate` AND `recompute_border_gate_from_evidence_npz`
+    so `.npz`-recomputed border gates are bit-identical to live runs (Steer 192).
+    """
+    psi_L_arr = np.asarray(psi_L, dtype=np.float64)
+    psi_R_arr = np.asarray(psi_R, dtype=np.float64)
+    psi_C_arr = np.asarray(psi_C, dtype=np.float64)
+    act_L_arr = np.asarray(active_L, dtype=bool)
+    act_R_arr = np.asarray(active_R, dtype=bool)
+    act_C_arr = np.asarray(active_C, dtype=bool)
+
+    q_denom = 2.0 * n_C + n_L + n_R
+    q_hat_raw = (2.0 * n_C) / max(q_denom, 1e-12) if q_denom > 0.0 else 0.5
+    q_lo, q_hi = BORDER_GATE_Q_CLAMP
+    q_hat = float(min(max(q_hat_raw, q_lo), q_hi))
+    q_hat_clamped = bool(q_hat != q_hat_raw)
+
+    # Paired 100-kb block-clustered sandwich variance for (beta_L - beta_R)
+    act_lr = act_L_arr | act_R_arr
+    n_act_lr = int(np.sum(act_lr))
+    diff_LR = beta_L - beta_R
+    if n_act_lr >= 2 and math.isfinite(diff_LR):
+        psi_diff = psi_L_arr[act_lr] - psi_R_arr[act_lr]
+        psi_diff_c = psi_diff - float(np.mean(psi_diff))
+        var_lr = (float(n_act_lr) / float(n_act_lr - 1)) * float(np.dot(psi_diff_c, psi_diff_c))
+        se_lr = math.sqrt(max(var_lr, 1e-18))
+        z_lr = diff_LR / se_lr
+        p_lr = float(2.0 * norm.sf(abs(z_lr)))
+    else:
+        se_lr = float("nan")
+        z_lr = 0.0
+        p_lr = 1.0
+
+    # Recovery-corrected biological log-OR and exact joint 100-kb block-clustered SE & 95% CI
+    beta_single_avg = 0.5 * (beta_L + beta_R)
+    delta_art = beta_C - beta_single_avg
+    beta_corr = 2.0 * (1.0 - q_hat) * beta_single_avg - (1.0 - 2.0 * q_hat) * beta_C
+
+    act_all = act_L_arr | act_R_arr | act_C_arr
+    n_act_all = int(np.sum(act_all))
+    if n_act_all >= 2 and math.isfinite(beta_corr):
+        psi_corr = (
+            (1.0 - q_hat) * psi_L_arr[act_all]
+            + (1.0 - q_hat) * psi_R_arr[act_all]
+            - (1.0 - 2.0 * q_hat) * psi_C_arr[act_all]
+        )
+        psi_corr_c = psi_corr - float(np.mean(psi_corr))
+        var_corr = (float(n_act_all) / float(n_act_all - 1)) * float(np.dot(psi_corr_c, psi_corr_c))
+        se_corr = math.sqrt(max(var_corr, 1e-18))
+        z_corr = beta_corr / se_corr
+        p_corr = float(2.0 * norm.sf(abs(z_corr)))
+        ci95_corr = (beta_corr - Z_CI95 * se_corr, beta_corr + Z_CI95 * se_corr)
+    else:
+        se_corr = float("nan")
+        z_corr = 0.0
+        p_corr = 1.0
+        ci95_corr = (float("nan"), float("nan"))
+
+    # --- Steer 180 + Pass 41 Ruling A (Steer 194) 5-State Classification ---
+    strata_ok = bool(
+        conv_L
+        and conv_R
+        and conv_C
+        and log_conv
+        and math.isfinite(beta_L)
+        and math.isfinite(beta_R)
+        and math.isfinite(beta_C)
+        and math.isfinite(se_lr)
+        and math.isfinite(se_corr)
+        and math.isfinite(float(log_p))
+    )
+
+    sign_C = 1 if (math.isfinite(beta_C) and beta_C > 0.0) else (-1 if (math.isfinite(beta_C) and beta_C < 0.0) else 0)
+    sign_L = 1 if (math.isfinite(beta_L) and beta_L > 0.0) else (-1 if (math.isfinite(beta_L) and beta_L < 0.0) else 0)
+    sign_R = 1 if (math.isfinite(beta_R) and beta_R > 0.0) else (-1 if (math.isfinite(beta_R) and beta_R < 0.0) else 0)
+
+    explained_frac = (
+        abs(delta_art) / max(abs(beta_C), 1e-12)
+        if (math.isfinite(beta_C) and math.isfinite(delta_art))
+        else float("inf")
+    )
+    if math.isfinite(beta_C) and abs(beta_C) > 1e-12 and math.isfinite(delta_art):
+        artefact_share_corr = float((2.0 * (1.0 - q_hat) * delta_art) / beta_C)
+    else:
+        artefact_share_corr = float("nan")
+
+    delta_cd = float(log_delta)
+    p_cd = float(log_p)
+    same_sign_recov = (sign_C != 0) and (int(np.sign(delta_cd)) == sign_C)
+
+    single_border_noise_flag = bool(
+        (not math.isfinite(se_corr))
+        or (not math.isfinite(beta_C))
+        or (Z_CI95 * se_corr >= 0.5 * abs(beta_C))
+    )
+
+    lr_same_sign_as_C = bool((sign_C != 0) and (sign_L == sign_C) and (sign_R == sign_C))
+    fail_a_sign = bool((not strata_ok) or (not lr_same_sign_as_C))
+    fail_a_asym = bool(strata_ok and math.isfinite(p_lr) and (p_lr <= alpha))
+    beta_L_opposes_sig = bool(
+        strata_ok and (sign_C != 0) and (sign_L == -sign_C) and (float(p_L) <= alpha)
+    )
+    beta_R_opposes_sig = bool(
+        strata_ok and (sign_C != 0) and (sign_R == -sign_C) and (float(p_R) <= alpha)
+    )
+    fail_a_oppose = bool(beta_L_opposes_sig or beta_R_opposes_sig)
+
+    fail_b_recovery = bool(
+        strata_ok
+        and math.isfinite(artefact_share_corr)
+        and (artefact_share_corr >= explained_frac_limit)
+        and (p_cd <= alpha)
+        and same_sign_recov
+    )
+
+    beta_corr_ci_excludes_beta_C = bool(
+        strata_ok
+        and (
+            ((sign_C > 0) and (ci95_corr[1] < beta_C))
+            or ((sign_C < 0) and (ci95_corr[0] > beta_C))
+        )
+    )
+    beta_corr_nonpos_in_C_dir = bool(strata_ok and (sign_C != 0) and ((sign_C * beta_corr) <= 0.0))
+    fail_c_corr_reversed = bool(beta_corr_nonpos_in_C_dir and beta_corr_ci_excludes_beta_C)
+
+    beta_corr_ci_same_side_of_zero = bool(
+        strata_ok
+        and (
+            ((sign_C > 0) and (ci95_corr[0] > 0.0))
+            or ((sign_C < 0) and (ci95_corr[1] < 0.0))
+        )
+    )
+
+    # Ruling A (Steer 194): uneven-recovery artefact share across committed qC grid
+    eff_qc_grid = tuple(float(v) for v in uneven_qc_grid) if uneven_qc_grid is not None else ()
+    uneven_info = evaluate_border_uneven_recovery_grid(
+        beta_single_avg=beta_single_avg,
+        beta_C=beta_C,
+        q_hat=q_hat,
+        sd_within_f0=sd_within_f0,
+        qc_grid=eff_qc_grid,
+        explained_frac_limit=explained_frac_limit,
+    )
+
+    fail_reasons: list[str] = []
+    if not strata_ok:
+        border_status = "NUMERICAL_FAILURE"
+        fail_reasons.append("stratum_or_logistic_nonconverged")
+    elif fail_a_asym or fail_a_oppose or fail_b_recovery or fail_c_corr_reversed:
+        border_status = "FAIL_BORDER_ARTEFACT"
+        if fail_a_asym:
+            fail_reasons.append("rule_a_left_vs_right_asymmetry")
+        if fail_a_oppose:
+            fail_reasons.append("rule_a_single_border_significantly_opposes_concordant")
+        if fail_b_recovery:
+            fail_reasons.append("rule_b_recovery_corrected_artefact_share_ge_50pct")
+        if fail_c_corr_reversed:
+            fail_reasons.append("rule_c_beta_corr_nonpositive_ci_excludes_concordant")
+    elif (
+        (not beta_corr_ci_same_side_of_zero)
+        or (not math.isfinite(artefact_share_corr))
+        or (artefact_share_corr >= explained_frac_limit)
+        or (not lr_same_sign_as_C)
+    ):
+        border_status = "AMBIGUOUS_BORDER_NOISE"
+        if not beta_corr_ci_same_side_of_zero:
+            fail_reasons.append("ambiguous_beta_corr_ci95_includes_zero")
+        if (not math.isfinite(artefact_share_corr)) or (artefact_share_corr >= explained_frac_limit):
+            fail_reasons.append("ambiguous_attenuated_single_border_without_sig_concordance_tilt")
+        if not lr_same_sign_as_C:
+            fail_reasons.append("ambiguous_noisy_single_border_sign_disagreement")
+    elif eff_qc_grid and (not uneven_info["uneven_recovery_all_below_limit"]):
+        # Pass 41 Ruling A (Steer 194): existing checks passed, but uneven-recovery share >= 0.50!
+        # Can ONLY downgrade PASS_BORDER -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY (never changes FAIL).
+        border_status = "AMBIGUOUS_BORDER_UNEVEN_RECOVERY"
+        fail_reasons.append("ruling_a_uneven_recovery_artefact_share_ge_50pct")
+    else:
+        border_status = "PASS_BORDER"
+
+    passes = border_status == "PASS_BORDER"
+
+    def _safe_or(b: float) -> float:
+        return float(math.exp(b * sd_within_f0)) if math.isfinite(b) else float("nan")
+
+    left_or = _safe_or(beta_L)
+    right_or = _safe_or(beta_R)
+    conc_or = _safe_or(beta_C)
+    corr_or = _safe_or(beta_corr)
+    ci95_corr_or = [_safe_or(ci95_corr[0]), _safe_or(ci95_corr[1])]
+
+    out: dict[str, Any] = {
+        "border_status": border_status,
+        "border_status_meaning": _border_status_meaning(border_status),
+        "fail_artefact_meaning": BORDER_GATE_FAIL_ARTEFACT_MEANING,
+        "passes_border_gate": bool(passes),
+        "numerical_failure": bool(border_status == "NUMERICAL_FAILURE"),
+        "fail_a_sign": bool(fail_a_sign),
+        "fail_a_oppose": bool(fail_a_oppose),
+        "fail_a_asym": bool(fail_a_asym),
+        "fail_b_recovery": bool(fail_b_recovery),
+        "fail_c_corr_reversed": bool(fail_c_corr_reversed),
+        "ruling_a_downgraded_to_ambiguous": bool(border_status == "AMBIGUOUS_BORDER_UNEVEN_RECOVERY"),
+        "single_border_noise_flag": bool(single_border_noise_flag),
+        "fail_reasons": fail_reasons,
+        "alpha": float(alpha),
+        "explained_frac_limit": float(explained_frac_limit),
+        "sd_within_f0": float(sd_within_f0),
+        "q_hat": float(q_hat),
+        "q_hat_raw": float(q_hat_raw),
+        "q_hat_clamped": bool(q_hat_clamped),
+        "beta_single_avg": float(beta_single_avg),
+        "delta_art": float(delta_art),
+        "beta_corr": float(beta_corr),
+        "se_corr_block": float(se_corr),
+        "z_corr": float(z_corr),
+        "p_corr": float(p_corr),
+        "ci95_beta_corr": [float(ci95_corr[0]), float(ci95_corr[1])],
+        "artefact_share_corr": float(artefact_share_corr),
+        "explained_frac": float(explained_frac),
+        "uneven_recovery_qc_grid": list(eff_qc_grid),
+        "uneven_recovery_grid": uneven_info["uneven_recovery_grid"],
+        "max_artefact_share_uneven": float(uneven_info["max_artefact_share_uneven"]),
+        "or_corr_uneven_at_max_share": float(uneven_info["or_corr_uneven_at_max_share"]),
+        "uneven_recovery_all_below_limit": bool(uneven_info["uneven_recovery_all_below_limit"]),
+        "beta_left_only": float(beta_L),
+        "beta_right_only": float(beta_R),
+        "beta_concordant": float(beta_C),
+        "left_only_or": left_or,
+        "right_only_or": right_or,
+        "concordant_or": conc_or,
+        "border_corrected_or": corr_or,
+        "ci95_border_corrected_or": ci95_corr_or,
+        "or_corrected": corr_or,
+        "or_corrected_ci95_low": float(ci95_corr_or[0]),
+        "or_corrected_ci95_high": float(ci95_corr_or[1]),
+        "or_corrected_ci95": list(ci95_corr_or),
+        "or_corrected_scale": "recovery_corrected_equal_q_pre_detection_estimate",
+        "or_left_only": left_or,
+        "or_right_only": right_or,
+        "or_concordant": conc_or,
+        "se_left_only_block": float(se_L),
+        "se_right_only_block": float(se_R),
+        "se_concordant_block": float(se_C),
+        "p_left_only_block": float(p_L),
+        "p_right_only_block": float(p_R),
+        "p_concordant_block": float(p_C),
+        "diff_left_minus_right": float(diff_LR),
+        "se_left_minus_right_block": float(se_lr),
+        "z_left_minus_right": float(z_lr),
+        "p_left_minus_right": float(p_lr),
+        "delta_conc_given_det": delta_cd,
+        "se_conc_given_det_block": float(log_se),
+        "z_conc_given_det": float(log_z),
+        "p_conc_given_det": p_cd,
+        "border_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
+        "n_events_by_stratum": {
+            "left_only": int(round(n_L)),
+            "right_only": int(round(n_R)),
+            "concordant": int(round(n_C)),
+        },
+        "n_blocks_by_stratum": {
+            "left_only": int(n_blocks_L),
+            "right_only": int(n_blocks_R),
+            "concordant": int(n_blocks_C),
+            "lr_union": n_act_lr,
+            "all_union": n_act_all,
+        },
+        "convergence": {
+            "left_only": bool(conv_L),
+            "right_only": bool(conv_R),
+            "concordant": bool(conv_C),
+            "logistic_conc_given_det": bool(log_conv),
+        },
+    }
+    if return_evidence_arrays:
+        out["evidence_arrays"] = {
+            "psi_left": psi_L_arr.copy(),
+            "psi_right": psi_R_arr.copy(),
+            "psi_conc": psi_C_arr.copy(),
+            "active_blocks_left": act_L_arr.copy(),
+            "active_blocks_right": act_R_arr.copy(),
+            "active_blocks_conc": act_C_arr.copy(),
+            "theta_left": np.asarray(theta_L, dtype=np.float64).copy() if theta_L is not None else np.zeros(0, dtype=np.float64),
+            "theta_right": np.asarray(theta_R, dtype=np.float64).copy() if theta_R is not None else np.zeros(0, dtype=np.float64),
+            "theta_conc": np.asarray(theta_C, dtype=np.float64).copy() if theta_C is not None else np.zeros(0, dtype=np.float64),
+            "log_n_detected": int(log_n_detected),
+            "log_n_concordant": int(log_n_concordant),
+            "log_n_blocks_active": int(log_n_blocks_active),
+        }
+    return out
+
+
 def evaluate_border_recovery_gate(
     tile_source: StackedTileSource | PackedTileSource,
     left_only_events: SparseDrawEvents,
@@ -2529,13 +2993,15 @@ def evaluate_border_recovery_gate(
     f0_idx: int = 44,
     alpha: float = ALPHA_TWO_SIDED,
     explained_frac_limit: float = BORDER_GATE_EXPLAINED_FRAC_LIMIT,
+    uneven_qc_grid: Sequence[float] | None = BORDER_GATE_UNEVEN_QC_GRID,
     l2_nuisance: float = NUISANCE_L2_STABILIZER,
     chunk_tiles: int = 300,
     max_iter: int = DEFAULT_NEWTON_MAX_ITER,
     grad_tol: float = DEFAULT_NEWTON_GRAD_TOL,
     step_tol: float = DEFAULT_NEWTON_STEP_TOL,
+    return_evidence_arrays: bool = False,
 ) -> dict[str, Any]:
-    """Evaluate Steer 180 [BLOCKING] & Steer 183 [WORDING] Recovery-Rate-Corrected Border Gate (Col 5).
+    """Evaluate Steers 180, 183, 194 (Ruling A), 196 & 197 Recovery-Rate-Corrected Border Gate (Col 5).
 
     Fits the identical `[X_order4, z_f0]` conditional-multinomial choice model on
     `left_only` (`beta_L`), `right_only` (`beta_R`), and `concordant` (`beta_C`) strata
@@ -2546,12 +3012,21 @@ def evaluate_border_recovery_gate(
       - `beta_single_avg = 0.5 * (beta_L + beta_R)`
       - `delta_art = beta_C - beta_single_avg`
       - `beta_corr = 2 * (1 - q_hat) * beta_single_avg - (1 - 2 * q_hat) * beta_C`
-        (exact `100-kb` block-clustered `se_corr` & 95% CI from joint influence functions)
+        (exact `100-kb` block-clustered `se_corr` & 95% CI from joint influence functions;
+        reported as `or_corrected`, `or_corrected_ci95_low`, `or_corrected_ci95_high`)
       - `artefact_share_corr = 2 * (1 - q_hat) * delta_art / beta_C` (signed relative to `beta_C`)
 
-    4-state outcome (`border_status`):
+    Pass 41 Ruling A (Steer 194) uneven-recovery check across committed `uneven_qc_grid`:
+      - At every `qC` in `uneven_qc_grid`, computes coupled `qL = q_hat * (1 - qC) / (1 - q_hat)`
+        and multiplier `M(qC, qL) = 2*(1 - qC) / (1 - 2*qC + 2*qL)`.
+      - Existing `FAIL_BORDER_ARTEFACT` / `AMBIGUOUS_BORDER_NOISE` / `NUMERICAL_FAILURE` states
+        are unchanged; Ruling A can ONLY downgrade `PASS_BORDER` -> `AMBIGUOUS_BORDER_UNEVEN_RECOVERY`
+        when `artefact_share_uneven >= explained_frac_limit` at any grid point.
+
+    5-state outcome (`border_status`):
       - `NUMERICAL_FAILURE`: any stratum or logistic fit fails convergence or yields non-finite estimates.
-      - `FAIL_BORDER_ARTEFACT`:
+      - `FAIL_BORDER_ARTEFACT`: artefact or noisy single-border calls (cannot be told apart from a
+          border artefact or noisy single-border calls):
           (a) significant L-vs-R asymmetry (`p_LR <= alpha`) OR either `beta_L`/`beta_R`
               significantly opposes `beta_C` (`p <= alpha`), OR
           (b) `p_cd <= alpha` in the same direction as `beta_C` AND `artefact_share_corr >= 0.50`, OR
@@ -2559,10 +3034,15 @@ def evaluate_border_recovery_gate(
       - `AMBIGUOUS_BORDER_NOISE`: not `NUMERICAL_FAILURE` and not `FAIL_BORDER_ARTEFACT`,
           but `beta_corr` 95% CI includes `0`, OR single-border attenuation (`artefact_share_corr >= 0.50`)
           occurs without a significant `P(concordant | detected)` tilt, OR single-border sign is noisy.
+      - `AMBIGUOUS_BORDER_UNEVEN_RECOVERY`: passes equal-recovery checks, but Ruling A uneven-recovery
+          artefact share reaches `>= 0.50` at one or more points of `uneven_qc_grid`.
       - `PASS_BORDER`: consistent L/R (`p_LR > alpha`, both `beta_L` and `beta_R` same sign as `beta_C`),
-          `artefact_share_corr < 0.50`, AND `beta_corr` 95% CI lies strictly on the same side of `0` as `beta_C`.
+          `artefact_share_corr < 0.50`, `beta_corr` 95% CI strictly on the same side of `0` as `beta_C`,
+          AND `artefact_share_uneven < 0.50` at EVERY point of `uneven_qc_grid`.
 
     Steer 183 caveat: Border pass cannot rule out recovery bias shared identically by both borders.
+    Pass `return_evidence_arrays=True` (Steer 192) to include raw block influence vectors (`psi_left`,
+    `psi_right`, `psi_conc`), active block masks, and stratum coefficient vectors for `.npz` archival.
     """
     fit_L = _fit_multinomial_with_block_influence(
         tile_source,
@@ -2603,61 +3083,6 @@ def evaluate_border_recovery_gate(
         grad_tol=grad_tol,
         step_tol=step_tol,
     )
-
-    beta_L = float(fit_L["beta_f0"])
-    beta_R = float(fit_R["beta_f0"])
-    beta_C = float(fit_C["beta_f0"])
-
-    # Empirical single-border recovery probability q_hat clamped strictly inside (0.01, 0.99)
-    n_L = float(fit_L["n_events"])
-    n_R = float(fit_R["n_events"])
-    n_C = float(fit_C["n_events"])
-    q_denom = 2.0 * n_C + n_L + n_R
-    q_hat_raw = (2.0 * n_C) / max(q_denom, 1e-12) if q_denom > 0.0 else 0.5
-    q_lo, q_hi = BORDER_GATE_Q_CLAMP
-    q_hat = float(min(max(q_hat_raw, q_lo), q_hi))
-    q_hat_clamped = bool(q_hat != q_hat_raw)
-
-    # Paired 100-kb block-clustered sandwich variance for (beta_L - beta_R)
-    act_lr = fit_L["active_block_mask"] | fit_R["active_block_mask"]
-    n_act_lr = int(np.sum(act_lr))
-    diff_LR = beta_L - beta_R
-    if n_act_lr >= 2 and math.isfinite(diff_LR):
-        psi_diff = fit_L["psi_block"][act_lr] - fit_R["psi_block"][act_lr]
-        psi_diff_c = psi_diff - float(np.mean(psi_diff))
-        var_lr = (float(n_act_lr) / float(n_act_lr - 1)) * float(np.dot(psi_diff_c, psi_diff_c))
-        se_lr = math.sqrt(max(var_lr, 1e-18))
-        z_lr = diff_LR / se_lr
-        p_lr = float(2.0 * norm.sf(abs(z_lr)))
-    else:
-        se_lr = float("nan")
-        z_lr = 0.0
-        p_lr = 1.0
-
-    # Recovery-corrected biological log-OR and exact joint 100-kb block-clustered SE & 95% CI
-    beta_single_avg = 0.5 * (beta_L + beta_R)
-    delta_art = beta_C - beta_single_avg
-    beta_corr = 2.0 * (1.0 - q_hat) * beta_single_avg - (1.0 - 2.0 * q_hat) * beta_C
-
-    act_all = fit_L["active_block_mask"] | fit_R["active_block_mask"] | fit_C["active_block_mask"]
-    n_act_all = int(np.sum(act_all))
-    if n_act_all >= 2 and math.isfinite(beta_corr):
-        psi_corr = (
-            (1.0 - q_hat) * fit_L["psi_block"][act_all]
-            + (1.0 - q_hat) * fit_R["psi_block"][act_all]
-            - (1.0 - 2.0 * q_hat) * fit_C["psi_block"][act_all]
-        )
-        psi_corr_c = psi_corr - float(np.mean(psi_corr))
-        var_corr = (float(n_act_all) / float(n_act_all - 1)) * float(np.dot(psi_corr_c, psi_corr_c))
-        se_corr = math.sqrt(max(var_corr, 1e-18))
-        z_corr = beta_corr / se_corr
-        p_corr = float(2.0 * norm.sf(abs(z_corr)))
-        ci95_corr = (beta_corr - Z_CI95 * se_corr, beta_corr + Z_CI95 * se_corr)
-    else:
-        se_corr = float("nan")
-        z_corr = 0.0
-        p_corr = 1.0
-        ci95_corr = (float("nan"), float("nan"))
 
     # Extract event-level [X_order4, z_f0] across all detected events for P(concordant | detected)
     n_tiles = tile_source.n_tiles
@@ -2721,195 +3146,48 @@ def evaluate_border_recovery_gate(
             "grad_max": float("inf"),
         }
 
-    # --- Steer 180 Recovery-Rate-Corrected 3-Way + Numerical-Failure Classification ---
-    strata_ok = bool(
-        fit_L["converged"]
-        and fit_R["converged"]
-        and fit_C["converged"]
-        and log_fit["converged"]
-        and math.isfinite(beta_L)
-        and math.isfinite(beta_R)
-        and math.isfinite(beta_C)
-        and math.isfinite(se_lr)
-        and math.isfinite(se_corr)
-        and math.isfinite(float(log_fit["p_block"]))
+    return classify_border_recovery_from_fits(
+        beta_L=float(fit_L["beta_f0"]),
+        se_L=float(fit_L["se_block"]),
+        p_L=float(fit_L["p_block"]),
+        n_L=float(fit_L["n_events"]),
+        n_blocks_L=int(fit_L["n_blocks_active"]),
+        conv_L=bool(fit_L["converged"]),
+        psi_L=fit_L["psi_block"],
+        active_L=fit_L["active_block_mask"],
+        beta_R=float(fit_R["beta_f0"]),
+        se_R=float(fit_R["se_block"]),
+        p_R=float(fit_R["p_block"]),
+        n_R=float(fit_R["n_events"]),
+        n_blocks_R=int(fit_R["n_blocks_active"]),
+        conv_R=bool(fit_R["converged"]),
+        psi_R=fit_R["psi_block"],
+        active_R=fit_R["active_block_mask"],
+        beta_C=float(fit_C["beta_f0"]),
+        se_C=float(fit_C["se_block"]),
+        p_C=float(fit_C["p_block"]),
+        n_C=float(fit_C["n_events"]),
+        n_blocks_C=int(fit_C["n_blocks_active"]),
+        conv_C=bool(fit_C["converged"]),
+        psi_C=fit_C["psi_block"],
+        active_C=fit_C["active_block_mask"],
+        log_delta=float(log_fit["delta_conc_given_det"]),
+        log_se=float(log_fit["se_block"]),
+        log_z=float(log_fit["z_block"]),
+        log_p=float(log_fit["p_block"]),
+        log_conv=bool(log_fit["converged"]),
+        sd_within_f0=float(sd_within_f0),
+        alpha=float(alpha),
+        explained_frac_limit=float(explained_frac_limit),
+        uneven_qc_grid=uneven_qc_grid,
+        theta_L=fit_L.get("theta_full"),
+        theta_R=fit_R.get("theta_full"),
+        theta_C=fit_C.get("theta_full"),
+        log_n_detected=int(log_fit.get("n_detected", 0)),
+        log_n_concordant=int(log_fit.get("n_concordant", 0)),
+        log_n_blocks_active=int(log_fit.get("n_blocks_active", 0)),
+        return_evidence_arrays=return_evidence_arrays,
     )
-
-    sign_C = 1 if (math.isfinite(beta_C) and beta_C > 0.0) else (-1 if (math.isfinite(beta_C) and beta_C < 0.0) else 0)
-    sign_L = 1 if (math.isfinite(beta_L) and beta_L > 0.0) else (-1 if (math.isfinite(beta_L) and beta_L < 0.0) else 0)
-    sign_R = 1 if (math.isfinite(beta_R) and beta_R > 0.0) else (-1 if (math.isfinite(beta_R) and beta_R < 0.0) else 0)
-
-    # Raw legacy metric (diagnostic only) + recovery-rate-corrected artefact share (gating)
-    explained_frac = (
-        abs(delta_art) / max(abs(beta_C), 1e-12)
-        if (math.isfinite(beta_C) and math.isfinite(delta_art))
-        else float("inf")
-    )
-    if math.isfinite(beta_C) and abs(beta_C) > 1e-12 and math.isfinite(delta_art):
-        artefact_share_corr = float((2.0 * (1.0 - q_hat) * delta_art) / beta_C)
-    else:
-        artefact_share_corr = float("nan")
-
-    delta_cd = float(log_fit["delta_conc_given_det"])
-    p_cd = float(log_fit["p_block"])
-    same_sign_recov = (sign_C != 0) and (int(np.sign(delta_cd)) == sign_C)
-
-    # Single-border noise flag: SE too wide to separate beta_corr = 0 from beta_corr = 0.5 * beta_C
-    single_border_noise_flag = bool(
-        (not math.isfinite(se_corr))
-        or (not math.isfinite(beta_C))
-        or (Z_CI95 * se_corr >= 0.5 * abs(beta_C))
-    )
-
-    # Sub-checks for FAIL_BORDER_ARTEFACT / AMBIGUOUS_BORDER_NOISE / PASS_BORDER
-    lr_same_sign_as_C = bool((sign_C != 0) and (sign_L == sign_C) and (sign_R == sign_C))
-    fail_a_sign = bool((not strata_ok) or (not lr_same_sign_as_C))
-    fail_a_asym = bool(strata_ok and math.isfinite(p_lr) and (p_lr <= alpha))
-    beta_L_opposes_sig = bool(
-        strata_ok and (sign_C != 0) and (sign_L == -sign_C) and (float(fit_L["p_block"]) <= alpha)
-    )
-    beta_R_opposes_sig = bool(
-        strata_ok and (sign_C != 0) and (sign_R == -sign_C) and (float(fit_R["p_block"]) <= alpha)
-    )
-    fail_a_oppose = bool(beta_L_opposes_sig or beta_R_opposes_sig)
-
-    fail_b_recovery = bool(
-        strata_ok
-        and math.isfinite(artefact_share_corr)
-        and (artefact_share_corr >= explained_frac_limit)
-        and (p_cd <= alpha)
-        and same_sign_recov
-    )
-
-    beta_corr_ci_excludes_beta_C = bool(
-        strata_ok
-        and (
-            ((sign_C > 0) and (ci95_corr[1] < beta_C))
-            or ((sign_C < 0) and (ci95_corr[0] > beta_C))
-        )
-    )
-    beta_corr_nonpos_in_C_dir = bool(strata_ok and (sign_C != 0) and ((sign_C * beta_corr) <= 0.0))
-    fail_c_corr_reversed = bool(beta_corr_nonpos_in_C_dir and beta_corr_ci_excludes_beta_C)
-
-    beta_corr_ci_same_side_of_zero = bool(
-        strata_ok
-        and (
-            ((sign_C > 0) and (ci95_corr[0] > 0.0))
-            or ((sign_C < 0) and (ci95_corr[1] < 0.0))
-        )
-    )
-
-    fail_reasons: list[str] = []
-    if not strata_ok:
-        border_status = "NUMERICAL_FAILURE"
-        fail_reasons.append("stratum_or_logistic_nonconverged")
-    elif fail_a_asym or fail_a_oppose or fail_b_recovery or fail_c_corr_reversed:
-        border_status = "FAIL_BORDER_ARTEFACT"
-        if fail_a_asym:
-            fail_reasons.append("rule_a_left_vs_right_asymmetry")
-        if fail_a_oppose:
-            fail_reasons.append("rule_a_single_border_significantly_opposes_concordant")
-        if fail_b_recovery:
-            fail_reasons.append("rule_b_recovery_corrected_artefact_share_ge_50pct")
-        if fail_c_corr_reversed:
-            fail_reasons.append("rule_c_beta_corr_nonpositive_ci_excludes_concordant")
-    elif (
-        (not beta_corr_ci_same_side_of_zero)
-        or (not math.isfinite(artefact_share_corr))
-        or (artefact_share_corr >= explained_frac_limit)
-        or (not lr_same_sign_as_C)
-    ):
-        border_status = "AMBIGUOUS_BORDER_NOISE"
-        if not beta_corr_ci_same_side_of_zero:
-            fail_reasons.append("ambiguous_beta_corr_ci95_includes_zero")
-        if (not math.isfinite(artefact_share_corr)) or (artefact_share_corr >= explained_frac_limit):
-            fail_reasons.append("ambiguous_attenuated_single_border_without_sig_concordance_tilt")
-        if not lr_same_sign_as_C:
-            fail_reasons.append("ambiguous_noisy_single_border_sign_disagreement")
-    else:
-        border_status = "PASS_BORDER"
-
-    passes = border_status == "PASS_BORDER"
-
-    def _safe_or(b: float) -> float:
-        return float(math.exp(b * sd_within_f0)) if math.isfinite(b) else float("nan")
-
-    left_or = _safe_or(beta_L)
-    right_or = _safe_or(beta_R)
-    conc_or = _safe_or(beta_C)
-    corr_or = _safe_or(beta_corr)
-    ci95_corr_or = [_safe_or(ci95_corr[0]), _safe_or(ci95_corr[1])]
-
-    return {
-        "border_status": border_status,
-        "passes_border_gate": bool(passes),
-        "numerical_failure": bool(border_status == "NUMERICAL_FAILURE"),
-        "fail_a_sign": bool(fail_a_sign),
-        "fail_a_oppose": bool(fail_a_oppose),
-        "fail_a_asym": bool(fail_a_asym),
-        "fail_b_recovery": bool(fail_b_recovery),
-        "fail_c_corr_reversed": bool(fail_c_corr_reversed),
-        "single_border_noise_flag": bool(single_border_noise_flag),
-        "fail_reasons": fail_reasons,
-        "alpha": float(alpha),
-        "explained_frac_limit": float(explained_frac_limit),
-        "q_hat": float(q_hat),
-        "q_hat_raw": float(q_hat_raw),
-        "q_hat_clamped": bool(q_hat_clamped),
-        "beta_single_avg": float(beta_single_avg),
-        "delta_art": float(delta_art),
-        "beta_corr": float(beta_corr),
-        "se_corr_block": float(se_corr),
-        "z_corr": float(z_corr),
-        "p_corr": float(p_corr),
-        "ci95_beta_corr": [float(ci95_corr[0]), float(ci95_corr[1])],
-        "artefact_share_corr": float(artefact_share_corr),
-        "explained_frac": float(explained_frac),
-        "beta_left_only": beta_L,
-        "beta_right_only": beta_R,
-        "beta_concordant": beta_C,
-        "left_only_or": left_or,
-        "right_only_or": right_or,
-        "concordant_or": conc_or,
-        "border_corrected_or": corr_or,
-        "ci95_border_corrected_or": ci95_corr_or,
-        "or_left_only": left_or,
-        "or_right_only": right_or,
-        "or_concordant": conc_or,
-        "se_left_only_block": float(fit_L["se_block"]),
-        "se_right_only_block": float(fit_R["se_block"]),
-        "se_concordant_block": float(fit_C["se_block"]),
-        "p_left_only_block": float(fit_L["p_block"]),
-        "p_right_only_block": float(fit_R["p_block"]),
-        "p_concordant_block": float(fit_C["p_block"]),
-        "diff_left_minus_right": float(diff_LR),
-        "se_left_minus_right_block": float(se_lr),
-        "z_left_minus_right": float(z_lr),
-        "p_left_minus_right": float(p_lr),
-        "delta_conc_given_det": delta_cd,
-        "se_conc_given_det_block": float(log_fit["se_block"]),
-        "z_conc_given_det": float(log_fit["z_block"]),
-        "p_conc_given_det": p_cd,
-        "border_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
-        "n_events_by_stratum": {
-            "left_only": int(round(n_L)),
-            "right_only": int(round(n_R)),
-            "concordant": int(round(n_C)),
-        },
-        "n_blocks_by_stratum": {
-            "left_only": int(fit_L["n_blocks_active"]),
-            "right_only": int(fit_R["n_blocks_active"]),
-            "concordant": int(fit_C["n_blocks_active"]),
-            "lr_union": n_act_lr,
-            "all_union": n_act_all,
-        },
-        "convergence": {
-            "left_only": bool(fit_L["converged"]),
-            "right_only": bool(fit_R["converged"]),
-            "concordant": bool(fit_C["converged"]),
-            "logistic_conc_given_det": bool(log_fit["converged"]),
-        },
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -3175,19 +3453,27 @@ def evaluate_order4_gates(
 
     col4_lopo_ok = lopo_train_sign_all_ok & (lopo_heldout_pos_count >= int(min_plants_consistent))
 
-    # --- Col 5: Recovery-Corrected Border-Recovery Gate (`Steer 180 [BLOCKING]`) ---
+    # --- Col 5: Recovery-Corrected Border-Recovery Gate (`Steers 180, 194, 196, 197`) ---
     border_evaluated = border_gate_results is not None
     col5_raw: np.ndarray | None = None
     border_num_fail = np.zeros(n_reps, dtype=bool)
     border_diag: dict[str, Any] | None = None
     col5_border_status_single = "NOT_EVALUATED"
+    col5_or_corr_single: float | None = None
+    col5_or_corr_ci95_single: list[float] | None = None
+    col5_max_art_uneven_single: float | None = None
     if border_gate_results is not None:
         if isinstance(border_gate_results, Mapping):
             _require(n_reps == 1, "Single border_gate_results dict requires n_reps == 1", ValueError)
-            b_list = [border_gate_results]
+            b_list_raw = [border_gate_results]
         else:
-            b_list = list(border_gate_results)
-            _require(len(b_list) == n_reps, f"border_gate_results length {len(b_list)} != n_reps {n_reps}", ValueError)
+            b_list_raw = list(border_gate_results)
+            _require(len(b_list_raw) == n_reps, f"border_gate_results length {len(b_list_raw)} != n_reps {n_reps}", ValueError)
+        # Keep JSON-safe copies in per_draw (strip raw numpy evidence_arrays if present)
+        b_list = [
+            {k: v for k, v in b.items() if k != "evidence_arrays"}
+            for b in b_list_raw
+        ]
         b_statuses = [str(b.get("border_status", "PASS_BORDER" if b.get("passes_border_gate") else "FAIL_BORDER_ARTEFACT")) for b in b_list]
         col5_raw = np.array([st == "PASS_BORDER" for st in b_statuses], dtype=bool)
         border_num_fail = np.array([st == "NUMERICAL_FAILURE" for st in b_statuses], dtype=bool)
@@ -3197,18 +3483,34 @@ def evaluate_order4_gates(
         for st in b_statuses:
             status_counts[st] += 1
         col5_border_status_single = b_statuses[0] if n_reps == 1 else "MULTI_DRAW"
+        if n_reps == 1:
+            b0 = b_list[0]
+            c_or = b0.get("or_corrected", b0.get("border_corrected_or"))
+            if c_or is not None:
+                col5_or_corr_single = float(c_or)
+            c_ci = b0.get("or_corrected_ci95", b0.get("ci95_border_corrected_or"))
+            if isinstance(c_ci, (list, tuple)) and len(c_ci) == 2:
+                col5_or_corr_ci95_single = [float(c_ci[0]), float(c_ci[1])]
+            m_un = b0.get("max_artefact_share_uneven")
+            if m_un is not None:
+                col5_max_art_uneven_single = float(m_un)
         art_shares = [float(b.get("artefact_share_corr", b.get("explained_frac", float("nan")))) for b in b_list]
         finite_art = [v for v in art_shares if math.isfinite(v)]
+        uneven_shares = [float(b.get("max_artefact_share_uneven", float("nan"))) for b in b_list]
+        finite_uneven = [v for v in uneven_shares if math.isfinite(v)]
         border_diag = {
             "pass_count_marginal": int(np.sum(col5_raw)),
             "status_counts": dict(sorted(status_counts.items())),
             "fail_a_sign_count": int(sum(1 for b in b_list if b.get("fail_a_sign"))),
             "fail_a_asym_count": int(sum(1 for b in b_list if b.get("fail_a_asym"))),
             "fail_b_recovery_count": int(sum(1 for b in b_list if b.get("fail_b_recovery"))),
+            "ruling_a_ambiguous_count": int(sum(1 for st in b_statuses if st == "AMBIGUOUS_BORDER_UNEVEN_RECOVERY")),
             "mean_artefact_share_corr": round(float(np.mean(finite_art)), 5) if finite_art else float("nan"),
+            "mean_max_artefact_share_uneven": round(float(np.mean(finite_uneven)), 5) if finite_uneven else float("nan"),
             "mean_explained_frac": round(float(np.mean([b["explained_frac"] for b in b_list])), 5),
             "mean_p_left_minus_right": round(float(np.mean([b["p_left_minus_right"] for b in b_list])), 5),
             "mean_p_conc_given_det": round(float(np.mean([b["p_conc_given_det"] for b in b_list])), 5),
+            "fail_artefact_meaning": BORDER_GATE_FAIL_ARTEFACT_MEANING,
             "border_caveat": BORDER_GATE_SHARED_BIAS_CAVEAT,
             "per_draw": b_list if n_reps == 1 else None,
         }
@@ -3320,10 +3622,311 @@ def evaluate_order4_gates(
             "col4_comb_10p0_gain_mean": round(float(np.mean(gain_10p0_arr)), 7),
             "col4_comb_30p0_gain_mean": round(float(np.mean(gain_30p0_arr)), 7),
             "col5_border_status": col5_border_status_single,
+            "col5_or_corrected": col5_or_corr_single,
+            "col5_or_corrected_ci95": col5_or_corr_ci95_single,
+            "col5_or_corrected_ci95_low": None if col5_or_corr_ci95_single is None else col5_or_corr_ci95_single[0],
+            "col5_or_corrected_ci95_high": None if col5_or_corr_ci95_single is None else col5_or_corr_ci95_single[1],
+            "col5_max_artefact_share_uneven": col5_max_art_uneven_single,
             "col5_border_gate": border_diag,
         },
         "model2_vs_model3": m3_summary,
     }
+
+
+# ---------------------------------------------------------------------------
+# 8b. Steer 192 Evidence Extraction & Exact Bit-Identical `.npz` Gate Recomputation
+# ---------------------------------------------------------------------------
+def extract_border_evidence_arrays(
+    border_gate_result: Mapping[str, Any],
+    *,
+    block_ids: Sequence[Any] | None = None,
+) -> dict[str, np.ndarray]:
+    """Extract all raw stratum fit & block-influence arrays from a border gate result for `.npz` archival."""
+    ev_arrs = border_gate_result.get("evidence_arrays")
+    _require(
+        isinstance(ev_arrs, Mapping),
+        "border_gate_result missing 'evidence_arrays'; call evaluate_border_recovery_gate(..., return_evidence_arrays=True)",
+        ValueError,
+    )
+    n_ev = border_gate_result["n_events_by_stratum"]
+    n_blk = border_gate_result["n_blocks_by_stratum"]
+    conv = border_gate_result["convergence"]
+    out: dict[str, np.ndarray] = {
+        "has_border": np.array(True, dtype=bool),
+        "border_psi_left": np.asarray(ev_arrs["psi_left"], dtype=np.float64),
+        "border_psi_right": np.asarray(ev_arrs["psi_right"], dtype=np.float64),
+        "border_psi_conc": np.asarray(ev_arrs["psi_conc"], dtype=np.float64),
+        "border_active_left": np.asarray(ev_arrs["active_blocks_left"], dtype=bool),
+        "border_active_right": np.asarray(ev_arrs["active_blocks_right"], dtype=bool),
+        "border_active_conc": np.asarray(ev_arrs["active_blocks_conc"], dtype=bool),
+        "border_theta_left": np.asarray(ev_arrs["theta_left"], dtype=np.float64),
+        "border_theta_right": np.asarray(ev_arrs["theta_right"], dtype=np.float64),
+        "border_theta_conc": np.asarray(ev_arrs["theta_conc"], dtype=np.float64),
+        "border_beta_L": np.array(float(border_gate_result["beta_left_only"]), dtype=np.float64),
+        "border_beta_R": np.array(float(border_gate_result["beta_right_only"]), dtype=np.float64),
+        "border_beta_C": np.array(float(border_gate_result["beta_concordant"]), dtype=np.float64),
+        "border_se_L": np.array(float(border_gate_result["se_left_only_block"]), dtype=np.float64),
+        "border_se_R": np.array(float(border_gate_result["se_right_only_block"]), dtype=np.float64),
+        "border_se_C": np.array(float(border_gate_result["se_concordant_block"]), dtype=np.float64),
+        "border_p_L": np.array(float(border_gate_result["p_left_only_block"]), dtype=np.float64),
+        "border_p_R": np.array(float(border_gate_result["p_right_only_block"]), dtype=np.float64),
+        "border_p_C": np.array(float(border_gate_result["p_concordant_block"]), dtype=np.float64),
+        "border_n_L": np.array(float(n_ev["left_only"]), dtype=np.float64),
+        "border_n_R": np.array(float(n_ev["right_only"]), dtype=np.float64),
+        "border_n_C": np.array(float(n_ev["concordant"]), dtype=np.float64),
+        "border_n_blocks_L": np.array(int(n_blk["left_only"]), dtype=np.int64),
+        "border_n_blocks_R": np.array(int(n_blk["right_only"]), dtype=np.int64),
+        "border_n_blocks_C": np.array(int(n_blk["concordant"]), dtype=np.int64),
+        "border_conv_L": np.array(bool(conv["left_only"]), dtype=bool),
+        "border_conv_R": np.array(bool(conv["right_only"]), dtype=bool),
+        "border_conv_C": np.array(bool(conv["concordant"]), dtype=bool),
+        "border_log_delta": np.array(float(border_gate_result["delta_conc_given_det"]), dtype=np.float64),
+        "border_log_se": np.array(float(border_gate_result["se_conc_given_det_block"]), dtype=np.float64),
+        "border_log_z": np.array(float(border_gate_result["z_conc_given_det"]), dtype=np.float64),
+        "border_log_p": np.array(float(border_gate_result["p_conc_given_det"]), dtype=np.float64),
+        "border_log_conv": np.array(bool(conv["logistic_conc_given_det"]), dtype=bool),
+        "border_log_n_detected": np.array(int(ev_arrs.get("log_n_detected", 0)), dtype=np.int64),
+        "border_log_n_concordant": np.array(int(ev_arrs.get("log_n_concordant", 0)), dtype=np.int64),
+        "border_log_n_blocks_active": np.array(int(ev_arrs.get("log_n_blocks_active", 0)), dtype=np.int64),
+        "border_sd_within_f0": np.array(float(border_gate_result["sd_within_f0"]), dtype=np.float64),
+        "border_alpha": np.array(float(border_gate_result["alpha"]), dtype=np.float64),
+        "border_explained_frac_limit": np.array(float(border_gate_result["explained_frac_limit"]), dtype=np.float64),
+        "border_uneven_qc_grid": np.asarray(border_gate_result["uneven_recovery_qc_grid"], dtype=np.float64),
+    }
+    if block_ids is not None:
+        out["border_block_ids"] = np.asarray([str(b) for b in block_ids], dtype=str)
+    return out
+
+
+def recompute_border_gate_from_evidence_npz(
+    npz_or_mapping: Path | str | Mapping[str, Any],
+    *,
+    return_evidence_arrays: bool = False,
+) -> dict[str, Any]:
+    """Recompute the exact Col-5 Border-Recovery Gate bit-identically from saved `.npz` arrays (Steer 192)."""
+    if isinstance(npz_or_mapping, (Path, str)):
+        with np.load(Path(npz_or_mapping), allow_pickle=False) as z:
+            data = {k: z[k] for k in z.files}
+    else:
+        data = dict(npz_or_mapping)
+
+    _require(bool(np.asarray(data.get("has_border", False)).item()), "Evidence archive does not contain border arrays", ValueError)
+    qc_grid_arr = np.asarray(data["border_uneven_qc_grid"], dtype=np.float64)
+    return classify_border_recovery_from_fits(
+        beta_L=float(np.asarray(data["border_beta_L"]).item()),
+        se_L=float(np.asarray(data["border_se_L"]).item()),
+        p_L=float(np.asarray(data["border_p_L"]).item()),
+        n_L=float(np.asarray(data["border_n_L"]).item()),
+        n_blocks_L=int(np.asarray(data["border_n_blocks_L"]).item()),
+        conv_L=bool(np.asarray(data["border_conv_L"]).item()),
+        psi_L=np.asarray(data["border_psi_left"], dtype=np.float64),
+        active_L=np.asarray(data["border_active_left"], dtype=bool),
+        beta_R=float(np.asarray(data["border_beta_R"]).item()),
+        se_R=float(np.asarray(data["border_se_R"]).item()),
+        p_R=float(np.asarray(data["border_p_R"]).item()),
+        n_R=float(np.asarray(data["border_n_R"]).item()),
+        n_blocks_R=int(np.asarray(data["border_n_blocks_R"]).item()),
+        conv_R=bool(np.asarray(data["border_conv_R"]).item()),
+        psi_R=np.asarray(data["border_psi_right"], dtype=np.float64),
+        active_R=np.asarray(data["border_active_right"], dtype=bool),
+        beta_C=float(np.asarray(data["border_beta_C"]).item()),
+        se_C=float(np.asarray(data["border_se_C"]).item()),
+        p_C=float(np.asarray(data["border_p_C"]).item()),
+        n_C=float(np.asarray(data["border_n_C"]).item()),
+        n_blocks_C=int(np.asarray(data["border_n_blocks_C"]).item()),
+        conv_C=bool(np.asarray(data["border_conv_C"]).item()),
+        psi_C=np.asarray(data["border_psi_conc"], dtype=np.float64),
+        active_C=np.asarray(data["border_active_conc"], dtype=bool),
+        log_delta=float(np.asarray(data["border_log_delta"]).item()),
+        log_se=float(np.asarray(data["border_log_se"]).item()),
+        log_z=float(np.asarray(data["border_log_z"]).item()),
+        log_p=float(np.asarray(data["border_log_p"]).item()),
+        log_conv=bool(np.asarray(data["border_log_conv"]).item()),
+        sd_within_f0=float(np.asarray(data["border_sd_within_f0"]).item()),
+        alpha=float(np.asarray(data["border_alpha"]).item()),
+        explained_frac_limit=float(np.asarray(data["border_explained_frac_limit"]).item()),
+        uneven_qc_grid=tuple(float(v) for v in qc_grid_arr.tolist()),
+        theta_L=np.asarray(data["border_theta_left"], dtype=np.float64) if "border_theta_left" in data else None,
+        theta_R=np.asarray(data["border_theta_right"], dtype=np.float64) if "border_theta_right" in data else None,
+        theta_C=np.asarray(data["border_theta_conc"], dtype=np.float64) if "border_theta_conc" in data else None,
+        log_n_detected=int(np.asarray(data.get("border_log_n_detected", 0)).item()),
+        log_n_concordant=int(np.asarray(data.get("border_log_n_concordant", 0)).item()),
+        log_n_blocks_active=int(np.asarray(data.get("border_log_n_blocks_active", 0)).item()),
+        return_evidence_arrays=return_evidence_arrays,
+    )
+
+
+def extract_order4_evidence_arrays(
+    cv_scores: Mapping[str, Any],
+    cv_info: Mapping[str, Any],
+    grid: cproj.CompetitorGrid,
+    proj_info: Mapping[int, Mapping[str, Any]],
+    plant_names: Sequence[str],
+    *,
+    border_gate_result: Mapping[str, Any] | None = None,
+    border_block_ids: Sequence[Any] | None = None,
+    alpha: float = ALPHA_TWO_SIDED,
+    n_boot_spec: int = DEFAULT_REAL_MIN_N_BOOT,
+    min_plants_consistent: int = MIN_PLANTS_CONSISTENT,
+    expected_sign: int = 0,
+    seed: int = 20261228,
+) -> dict[str, np.ndarray]:
+    """Package ALL raw arrays required by Pass 41 Steer 192 into a flat `np.savez_compressed`-ready dict.
+
+    Contains block IDs & counts, U/V/K3/K4, held-out gains across ALL 91 frequencies
+    (`freqs_bp`, `oof_dll_blk`, `oof_dll_per_freq`, `per_rival_gains`), fold slopes (`beta_fold`),
+    nuisance fits (`beta_nuis` / `theta_full`, `theta_fold`, `fisher_xx_full`, `P_full`, `P_fold`),
+    plant scores (`U_plant_full`, `V_plant_full`), optional Model 3 inputs, and optional border fits
+    with block influences (`border_psi_left`, `border_psi_right`, `border_psi_conc`).
+    """
+    mr = int(cv_scores["mask_radius"])
+    pinfo = proj_info[mr]
+    live_offband_idx = np.asarray(pinfo["live_offband_1df_indices"], dtype=np.int64)
+    block_k = np.asarray(cv_scores["block_k"], dtype=np.float64)
+    oof_dll_blk = np.asarray(cv_scores["oof_dll_blk"], dtype=np.float64)
+    n_ev_per_draw = np.maximum(np.sum(block_k, axis=1), 1.0)  # (R,)
+    oof_dll_per_freq = np.sum(oof_dll_blk, axis=1) / n_ev_per_draw[:, None]  # (R, 91)
+    per_rival_gains = oof_dll_per_freq[:, live_offband_idx]  # (R, 76)
+
+    full_fit = cv_scores["full_fit"]
+    theta_full = np.asarray(full_fit.theta, dtype=np.float64)
+    fisher_xx_full = np.asarray(full_fit.fisher_xx, dtype=np.float64)
+
+    out: dict[str, np.ndarray] = {
+        "evidence_schema_version": np.array("order4_steer192_v1", dtype=str),
+        "mask_radius": np.array(mr, dtype=np.int64),
+        "f0_idx": np.array(int(grid.f0_index), dtype=np.int64),
+        "freqs": np.asarray(grid.freqs, dtype=np.float64),
+        "freqs_bp": np.asarray(grid.periods_bp, dtype=np.float64),
+        "periods_bp": np.asarray(grid.periods_bp, dtype=np.float64),
+        "live_offband_1df_indices": live_offband_idx,
+        "alpha": np.array(float(alpha), dtype=np.float64),
+        "n_boot_spec": np.array(int(n_boot_spec), dtype=np.int64),
+        "min_plants_consistent": np.array(int(min_plants_consistent), dtype=np.int64),
+        "expected_sign": np.array(int(expected_sign), dtype=np.int64),
+        "seed": np.array(int(seed), dtype=np.int64),
+        "plant_names": np.asarray([str(p) for p in plant_names], dtype=str),
+        "blk_ids": np.asarray([str(b) for b in cv_info["blk_ids"]], dtype=str),
+        "blk_contigs": np.asarray([str(c) for c in cv_info["blk_contigs"]], dtype=str),
+        "blk_coords": np.asarray(cv_info["blk_coords"], dtype=np.float64),
+        "fold_of_block": np.asarray(cv_info["fold_of_block"], dtype=np.int64),
+        "train_mask_by_fold": np.asarray(cv_info["train_mask_by_fold"], dtype=bool),
+        "val_mask_by_fold": np.asarray(cv_info["val_mask_by_fold"], dtype=bool),
+        "block_k": block_k,
+        "sd_within": np.asarray(cv_scores["sd_within"], dtype=np.float64),
+        "U_blk_full": np.asarray(cv_scores["U_blk_full"], dtype=np.float64),
+        "V_blk_full": np.asarray(cv_scores["V_blk_full"], dtype=np.float64),
+        "K3_blk_full": np.asarray(cv_scores["K3_blk_full"], dtype=np.float64),
+        "K4_blk_full": np.asarray(cv_scores["K4_blk_full"], dtype=np.float64),
+        "U_plant_full": np.asarray(cv_scores["U_plant_full"], dtype=np.float64),
+        "V_plant_full": np.asarray(cv_scores["V_plant_full"], dtype=np.float64),
+        "oof_dll_blk": oof_dll_blk,
+        "oof_dll_per_freq": oof_dll_per_freq,
+        "per_rival_gains": per_rival_gains,
+        "beta_fold": np.asarray(cv_scores["beta_fold"], dtype=np.float64),
+        "beta_nuis": theta_full,
+        "theta_full": theta_full,
+        "fisher_xx_full": fisher_xx_full,
+        "theta_fold": np.asarray(cv_scores["theta_fold"], dtype=np.float64),
+        "P_full": np.asarray(cv_scores["P_full"], dtype=np.float64),
+        "P_fold": np.asarray(cv_scores["P_fold"], dtype=np.float64),
+        "converged_full": np.asarray(cv_scores["converged_full"], dtype=bool),
+        "converged_folds": np.asarray(cv_scores["converged_folds"], dtype=bool),
+        "all_converged": np.asarray(cv_scores["all_converged"], dtype=bool),
+        "nonconvergence_details": np.asarray([str(x) for x in cv_scores.get("nonconvergence_details", [])], dtype=str),
+    }
+
+    m3 = cv_scores.get("model3_inputs")
+    if m3 is not None:
+        out["has_model3"] = np.array(True, dtype=bool)
+        out["m3_p_pos"] = np.array(int(m3["p_pos"]), dtype=np.int64)
+        out["m3_U_pos_tr_fold"] = np.asarray(m3["U_pos_tr_fold"], dtype=np.float64)
+        out["m3_U_pos_va_fold"] = np.asarray(m3["U_pos_va_fold"], dtype=np.float64)
+        out["m3_I_pos_res_tr_fold"] = np.asarray(m3["I_pos_res_tr_fold"], dtype=np.float64)
+        out["m3_I_pos_res_va_fold"] = np.asarray(m3["I_pos_res_va_fold"], dtype=np.float64)
+        out["m3_U_pos_by_val_fold"] = np.asarray(m3["U_pos_by_val_fold"], dtype=np.float64)
+        out["m3_I_pos_by_val_fold"] = np.asarray(m3["I_pos_by_val_fold"], dtype=np.float64)
+    else:
+        out["has_model3"] = np.array(False, dtype=bool)
+
+    if border_gate_result is not None:
+        out.update(extract_border_evidence_arrays(border_gate_result, block_ids=border_block_ids))
+    else:
+        out["has_border"] = np.array(False, dtype=bool)
+    return out
+
+
+def recompute_gates_from_evidence_npz(
+    npz_or_mapping: Path | str | Mapping[str, Any],
+    *,
+    grid: cproj.CompetitorGrid | None = None,
+    proj_info: Mapping[int, Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Recompute ALL 5 Order-4 gates bit-identically from a Steer-192 `.npz` evidence archive."""
+    if isinstance(npz_or_mapping, (Path, str)):
+        with np.load(Path(npz_or_mapping), allow_pickle=False) as z:
+            data = {k: z[k] for k in z.files}
+    else:
+        data = dict(npz_or_mapping)
+
+    mr = int(np.asarray(data["mask_radius"]).item())
+    if grid is None or proj_info is None or mr not in proj_info:
+        grid, proj_info = build_order4_projectors(mask_radii=(mr,))
+
+    model3_inputs = None
+    if bool(np.asarray(data.get("has_model3", False)).item()):
+        model3_inputs = {
+            "p_pos": int(np.asarray(data["m3_p_pos"]).item()),
+            "U_pos_tr_fold": np.asarray(data["m3_U_pos_tr_fold"], dtype=np.float64),
+            "U_pos_va_fold": np.asarray(data["m3_U_pos_va_fold"], dtype=np.float64),
+            "I_pos_res_tr_fold": np.asarray(data["m3_I_pos_res_tr_fold"], dtype=np.float64),
+            "I_pos_res_va_fold": np.asarray(data["m3_I_pos_res_va_fold"], dtype=np.float64),
+            "U_pos_by_val_fold": np.asarray(data["m3_U_pos_by_val_fold"], dtype=np.float64),
+            "I_pos_by_val_fold": np.asarray(data["m3_I_pos_by_val_fold"], dtype=np.float64),
+        }
+
+    cv_scores_rec: dict[str, Any] = {
+        "mask_radius": mr,
+        "sd_within": np.asarray(data["sd_within"], dtype=np.float64),
+        "block_k": np.asarray(data["block_k"], dtype=np.float64),
+        "U_blk_full": np.asarray(data["U_blk_full"], dtype=np.float64),
+        "V_blk_full": np.asarray(data["V_blk_full"], dtype=np.float64),
+        "K3_blk_full": np.asarray(data["K3_blk_full"], dtype=np.float64),
+        "K4_blk_full": np.asarray(data["K4_blk_full"], dtype=np.float64),
+        "U_plant_full": np.asarray(data["U_plant_full"], dtype=np.float64),
+        "V_plant_full": np.asarray(data["V_plant_full"], dtype=np.float64),
+        "oof_dll_blk": np.asarray(data["oof_dll_blk"], dtype=np.float64),
+        "all_converged": np.asarray(data["all_converged"], dtype=bool),
+        "nonconvergence_details": [str(x) for x in np.asarray(data["nonconvergence_details"]).tolist()],
+        "model3_inputs": model3_inputs,
+    }
+    cv_info_rec: dict[str, Any] = {
+        "blk_ids": [str(b) for b in np.asarray(data["blk_ids"]).tolist()],
+        "blk_contigs": [str(c) for c in np.asarray(data["blk_contigs"]).tolist()],
+        "blk_coords": np.asarray(data["blk_coords"], dtype=np.float64),
+        "fold_of_block": np.asarray(data["fold_of_block"], dtype=np.int64),
+        "train_mask_by_fold": np.asarray(data["train_mask_by_fold"], dtype=bool),
+        "val_mask_by_fold": np.asarray(data["val_mask_by_fold"], dtype=bool),
+    }
+    plant_names = [str(p) for p in np.asarray(data["plant_names"]).tolist()]
+
+    border_res = None
+    if bool(np.asarray(data.get("has_border", False)).item()):
+        border_res = recompute_border_gate_from_evidence_npz(data, return_evidence_arrays=False)
+
+    return evaluate_order4_gates(
+        cv_scores_rec,
+        cv_info_rec,
+        grid,
+        proj_info,
+        plant_names,
+        border_gate_results=border_res,
+        alpha=float(np.asarray(data["alpha"]).item()),
+        n_boot_spec=int(np.asarray(data["n_boot_spec"]).item()),
+        min_plants_consistent=int(np.asarray(data["min_plants_consistent"]).item()),
+        expected_sign=int(np.asarray(data["expected_sign"]).item()),
+        seed=int(np.asarray(data["seed"]).item()),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -3740,11 +4343,11 @@ def validate_order4_inputs(
 
 
 # ---------------------------------------------------------------------------
-# 10. Deterministic Final Verdict Engine (`Steer 179 [BLOCKING]`)
+# 10. Deterministic Final Verdict Engine (`Steers 179, 194, 196, 197, 200`)
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Order4Verdict:
-    """Deterministic final verdict mapping all Order-4 masks and endpoints (Steer 179)."""
+    """Deterministic final verdict mapping all Order-4 masks and endpoints (Steers 179, 194, 196, 197, 200)."""
 
     verdict: str  # "PASS", "FAIL", "AMBIGUOUS", "NUMERICAL_FAILURE"
     sub_label: str
@@ -3753,18 +4356,32 @@ class Order4Verdict:
     primary_mask: str
     primary_or_hat: float
     primary_or_ci95: tuple[float, float]
+    or_corrected: float | None
+    or_corrected_ci95_low: float | None
+    or_corrected_ci95_high: float | None
     primary_p_col1: float
     primary_gates_passed: dict[str, bool]
     border_status: str
+    border_status_meaning: str
     meets_or_min_1p05: bool
+    meets_or_min_1p05_uncorrected: bool
+    meets_or_min_1p05_corrected: bool | None
+    uncorrected_only_meets_or_min: bool
+    or_min_scale_note: str
     thinned_10kb_col1_consistent: bool | None
     thinned_10kb_summary: dict[str, Any] | None
     mask_consistency: dict[str, Any]
     secondary_endpoint_summary: dict[str, Any]
+    non_gating_conflicts: tuple[dict[str, Any], ...]
     summary_text: str
     border_caveat: str
 
     def to_dict(self) -> dict[str, Any]:
+        corr_ci = (
+            [self.or_corrected_ci95_low, self.or_corrected_ci95_high]
+            if (self.or_corrected_ci95_low is not None and self.or_corrected_ci95_high is not None)
+            else None
+        )
         return {
             "verdict": self.verdict,
             "sub_label": self.sub_label,
@@ -3773,14 +4390,24 @@ class Order4Verdict:
             "primary_mask": self.primary_mask,
             "primary_or_hat": self.primary_or_hat,
             "primary_or_ci95": [self.primary_or_ci95[0], self.primary_or_ci95[1]],
+            "or_corrected": self.or_corrected,
+            "or_corrected_ci95_low": self.or_corrected_ci95_low,
+            "or_corrected_ci95_high": self.or_corrected_ci95_high,
+            "or_corrected_ci95": corr_ci,
             "primary_p_col1": self.primary_p_col1,
             "primary_gates_passed": dict(self.primary_gates_passed),
             "border_status": self.border_status,
+            "border_status_meaning": self.border_status_meaning,
             "meets_or_min_1p05": self.meets_or_min_1p05,
+            "meets_or_min_1p05_uncorrected": self.meets_or_min_1p05_uncorrected,
+            "meets_or_min_1p05_corrected": self.meets_or_min_1p05_corrected,
+            "uncorrected_only_meets_or_min": self.uncorrected_only_meets_or_min,
+            "or_min_scale_note": self.or_min_scale_note,
             "thinned_10kb_col1_consistent": self.thinned_10kb_col1_consistent,
             "thinned_10kb_summary": self.thinned_10kb_summary,
             "mask_consistency": self.mask_consistency,
             "secondary_endpoint_summary": self.secondary_endpoint_summary,
+            "non_gating_conflicts": [dict(c) for c in self.non_gating_conflicts],
             "summary_text": self.summary_text,
             "border_caveat": self.border_caveat,
         }
@@ -3807,13 +4434,33 @@ def _extract_single_draw_gate_info(gate_res: Mapping[str, Any]) -> dict[str, Any
         or_ci95 = (or_hat, or_hat)
 
     border_status = str(diag.get("col5_border_status", "NOT_EVALUATED"))
-    if border_status in ("NOT_EVALUATED", "MULTI_DRAW"):
-        b_diag = diag.get("col5_border_gate")
-        if isinstance(b_diag, Mapping) and isinstance(b_diag.get("per_draw"), list) and b_diag["per_draw"]:
-            b0 = b_diag["per_draw"][0]
+    b0: Mapping[str, Any] | None = None
+    b_diag = diag.get("col5_border_gate")
+    if isinstance(b_diag, Mapping) and isinstance(b_diag.get("per_draw"), list) and b_diag["per_draw"]:
+        b0 = b_diag["per_draw"][0]
+        if border_status in ("NOT_EVALUATED", "MULTI_DRAW"):
             border_status = str(
                 b0.get("border_status", "PASS_BORDER" if b0.get("passes_border_gate") else "FAIL_BORDER_ARTEFACT")
             )
+
+    or_corr_raw = diag.get("col5_or_corrected")
+    if or_corr_raw is None and b0 is not None:
+        or_corr_raw = b0.get("or_corrected", b0.get("border_corrected_or"))
+    or_corrected: float | None = None
+    if or_corr_raw is not None:
+        v = float(or_corr_raw)
+        if math.isfinite(v) and v > 0.0:
+            or_corrected = v
+
+    corr_ci_raw = diag.get("col5_or_corrected_ci95")
+    if corr_ci_raw is None and b0 is not None:
+        corr_ci_raw = b0.get("or_corrected_ci95", b0.get("ci95_border_corrected_or"))
+    or_corr_lo: float | None = None
+    or_corr_hi: float | None = None
+    if isinstance(corr_ci_raw, (list, tuple)) and len(corr_ci_raw) == 2:
+        lo_v, hi_v = float(corr_ci_raw[0]), float(corr_ci_raw[1])
+        if math.isfinite(lo_v) and math.isfinite(hi_v):
+            or_corr_lo, or_corr_hi = lo_v, hi_v
 
     num_fail = bool(gate_res.get("numerical_failure", False)) or (border_status == "NUMERICAL_FAILURE")
     if not (math.isfinite(or_hat) and or_hat > 0.0 and math.isfinite(p_col1)):
@@ -3829,6 +4476,9 @@ def _extract_single_draw_gate_info(gate_res: Mapping[str, Any]) -> dict[str, Any
         "border_status": border_status,
         "or_hat": or_hat,
         "or_ci95": or_ci95,
+        "or_corrected": or_corrected,
+        "or_corrected_ci95_low": or_corr_lo,
+        "or_corrected_ci95_high": or_corr_hi,
         "beta_hat": beta_hat,
         "p_col1": p_col1,
         "numerical_failure": num_fail,
@@ -3851,26 +4501,37 @@ def compute_order4_verdict(
 ) -> Order4Verdict:
     """Compute the single deterministic Order-4 verdict (`PASS / FAIL / AMBIGUOUS / NUMERICAL_FAILURE`).
 
-    Implements O.J.R.'s 2026-12-29 approved ruling & Pass 40 Steer 179 [BLOCKING]:
+    Implements O.J.R.'s 2026-12-29 approved rulings & Pass 40–41 Steers 179, 194, 196, 197, 200:
       1. `NUMERICAL_FAILURE`: any convergence or non-finite failure in primary (`±10`) or any
          sensitivity mask (`±7, ±8, ±15`). NEVER silently mapped to scientific `FAIL`.
       2. Primary `±10` gates Col 1..4 fail -> `FAIL` with exact stopping-gate sub-label.
       3. Primary `±10` Col 1..4 pass, Col 5 border status:
-           - `FAIL_BORDER_ARTEFACT` -> `FAIL` (`FAIL_BORDER_ARTEFACT`).
+           - `FAIL_BORDER_ARTEFACT` (artefact or noisy single-border calls) -> `FAIL` (`FAIL_BORDER_ARTEFACT`).
            - `AMBIGUOUS_BORDER_NOISE` -> `AMBIGUOUS` (`AMBIGUOUS_BORDER_NOISE`).
+           - `AMBIGUOUS_BORDER_UNEVEN_RECOVERY` (Pass 41 Ruling A / Steer 194) -> `AMBIGUOUS`
+             (`AMBIGUOUS_BORDER_UNEVEN_RECOVERY`).
            - `PASS_BORDER` -> check mask sensitivity (`±10` vs `±15`) and pre-registered
              `thinned_10kb` Col-1 consistency.
       4. Mask disagreement: if `±15` has opposite sign to `±10`, OR `±15` fails Col 1 with
          a 95% OR CI disjoint from `±10`'s 95% OR CI -> `AMBIGUOUS` (`AMBIGUOUS_MASK_DISAGREEMENT`).
-      5. Mandatory `thinned_10kb` reading: pre-registered strictly as a **Col-1 directional &
-         effect-size consistency check** (same sign + overlapping 95% OR CI). NEVER fails
-         primary on thinned Col 4 (since Order 3 showed 97% Col-1 vs 0% Col-4 power at OR=1.05).
-         Only a statistically significant opposite-sign reversal or disjoint collapse on Col 1
-         downgrades a primary pass to `AMBIGUOUS`.
-      6. Direction & `OR_min = 1.05`:
+      5. Mandatory `thinned_10kb` reading (Steer 200 wording): pre-registered strictly as a
+         **Col-1 directional & effect-size consistency check** (same sign + overlapping 95% OR CI).
+         NEVER fails primary on thinned Col 4 (since Order 3 showed 97% Col-1 vs 0% Col-4 power
+         at OR=1.05). **Any** opposite-sign reversal on `thinned_10kb` (whether Col-1 significant
+         or non-significant), disjoint 95% OR CI, or numerical failure downgrades a primary pass
+         to `AMBIGUOUS`.
+      6. Non-gating conflicts (Steer 200): `±7`, `±8`, `±15`'s border check, and the six
+         non-thinned secondary endpoints cannot change a primary `PASS` per O.J.R.'s ruling,
+         but EVERY directional/CI/border conflict or numerical failure among them is recorded
+         in `non_gating_conflicts` and named explicitly in `summary_text`.
+      7. Direction, scale & `OR_min = 1.05` (Steer 197):
+           - `OR_min = 1.05` is a **pre-detection** target; observed primary OR is post-detection
+             (`~1.046` expected at true pre-detection `OR = 1.05`).
+           - Reports primary recovery-corrected OR + 95% CI (`or_corrected`, `or_corrected_ci95_low`,
+             `or_corrected_ci95_high`) alongside observed OR; compares `OR_min` against `or_corrected`
+             when available (falling back to observed OR only when border gate is absent) and sets
+             `uncorrected_only_meets_or_min = True` whenever ONLY the uncorrected OR reaches `1.05`.
            - Negative significant OR (`OR < 1`) is explicitly labeled `"negative_anti_phase"`.
-           - Effect magnitude below `OR_min = 1.05` (`|log(OR)| < log(1.05)`) receives explicit
-             sub-label `"PASS_SIGNIFICANT_BELOW_OR_MIN"` (or `"PASS_ANTI_PHASE_BELOW_OR_MIN"`).
     """
     prim = _extract_single_draw_gate_info(primary_mask_result)
     sens_map = dict(sensitivity_mask_results) if sensitivity_mask_results is not None else {}
@@ -3884,46 +4545,83 @@ def compute_order4_verdict(
         "col5": prim["col5"],
     }
 
-    # Summarize sensitivity masks
+    # Summarize sensitivity masks & collect non-gating conflicts (Steer 200)
     mask_consistency: dict[str, Any] = {}
     num_fail_masks: list[str] = []
+    non_gating_conflicts: list[dict[str, Any]] = []
     if prim["numerical_failure"]:
         num_fail_masks.append(f"pm{PRIMARY_MASK_RADIUS}")
 
+    prim_or_valid = bool(math.isfinite(prim["or_hat"]) and prim["or_hat"] > 0.0)
+
     for m_key, m_res in sens_map.items():
+        mk = str(m_key)
         mi = _extract_single_draw_gate_info(m_res)
         if mi["numerical_failure"]:
-            num_fail_masks.append(str(m_key))
+            num_fail_masks.append(mk)
         same_dir = (
-            math.isfinite(prim["or_hat"])
-            and prim["or_hat"] > 0.0
+            prim_or_valid
             and math.isfinite(mi["or_hat"])
             and mi["or_hat"] > 0.0
             and (int(np.sign(math.log(mi["or_hat"]))) == int(np.sign(math.log(prim["or_hat"]))))
         )
-        mask_consistency[str(m_key)] = {
+        ov_m = _ci_overlaps(mi["or_ci95"], prim["or_ci95"])
+        mask_consistency[mk] = {
             "or_hat": mi["or_hat"],
             "or_ci95": [mi["or_ci95"][0], mi["or_ci95"][1]],
+            "or_corrected": mi["or_corrected"],
             "p_col1": mi["p_col1"],
             "col1": mi["col1"],
             "col5": mi["col5"],
             "border_status": mi["border_status"],
             "same_direction_as_primary": bool(same_dir),
-            "ci95_overlaps_primary": _ci_overlaps(mi["or_ci95"], prim["or_ci95"]),
+            "ci95_overlaps_primary": bool(ov_m),
             "numerical_failure": mi["numerical_failure"],
         }
+        # Non-gating conflicts in sensitivity masks (Steer 200):
+        # - For ±7, ±8 (and any non-pm15 mask): direction reversal, disjoint CI, or border failure/ambiguity
+        # - For ±15: border failure/ambiguity (since only ±15 sign & CI-disjoint attenuation gate primary PASS)
+        if not mi["numerical_failure"]:
+            if mk != "pm15":
+                if prim_or_valid and (not same_dir):
+                    non_gating_conflicts.append({
+                        "source": mk,
+                        "category": "opposite_sign_significant" if mi["col1"] else "opposite_sign_directional",
+                        "detail": (
+                            f"{mk} points in opposite direction (OR={mi['or_hat']:.4f}, p={mi['p_col1']:.3g}, "
+                            f"col1={mi['col1']})"
+                        ),
+                        "gating": False,
+                    })
+                elif prim_or_valid and (not ov_m):
+                    non_gating_conflicts.append({
+                        "source": mk,
+                        "category": "disjoint_ci95",
+                        "detail": (
+                            f"{mk} 95% OR CI [{mi['or_ci95'][0]:.4f}, {mi['or_ci95'][1]:.4f}] "
+                            f"does not overlap primary ±10 CI [{prim['or_ci95'][0]:.4f}, {prim['or_ci95'][1]:.4f}]"
+                        ),
+                        "gating": False,
+                    })
+            if mi["border_status"] not in ("PASS_BORDER", "NOT_EVALUATED"):
+                non_gating_conflicts.append({
+                    "source": mk,
+                    "category": "border_non_pass",
+                    "detail": f"{mk} border check status={mi['border_status']}",
+                    "gating": False,
+                })
 
-    # Summarize secondary endpoints (including mandatory thinned_10kb Col-1 reading)
+    # Summarize secondary endpoints (including mandatory thinned_10kb Col-1 reading & Steer 200 conflicts)
     secondary_summary: dict[str, Any] = {}
     thinned_consistent: bool | None = None
     thinned_summary: dict[str, Any] | None = None
     thinned_sig_opposite = False
 
     for ep_name, ep_res in sec_map.items():
+        ep = str(ep_name)
         ei = _extract_single_draw_gate_info(ep_res)
         same_dir_ep = (
-            math.isfinite(prim["or_hat"])
-            and prim["or_hat"] > 0.0
+            prim_or_valid
             and math.isfinite(ei["or_hat"])
             and ei["or_hat"] > 0.0
             and (int(np.sign(math.log(ei["or_hat"]))) == int(np.sign(math.log(prim["or_hat"]))))
@@ -3932,26 +4630,83 @@ def compute_order4_verdict(
         ep_entry = {
             "or_hat": ei["or_hat"],
             "or_ci95": [ei["or_ci95"][0], ei["or_ci95"][1]],
+            "or_corrected": ei["or_corrected"],
             "p_col1": ei["p_col1"],
             "col1": ei["col1"],
             "col2": ei["col2"],
             "col3": ei["col3"],
             "col4": ei["col4"],
             "col5": ei["col5"],
+            "border_status": ei["border_status"],
             "same_direction_as_primary": bool(same_dir_ep),
             "ci95_overlaps_primary": bool(ov_ep),
             "numerical_failure": ei["numerical_failure"],
         }
-        secondary_summary[str(ep_name)] = ep_entry
-        if str(ep_name) == "thinned_10kb":
+        secondary_summary[ep] = ep_entry
+        if ep == "thinned_10kb":
             thinned_consistent = bool(same_dir_ep and ov_ep and (not ei["numerical_failure"]))
             thinned_sig_opposite = bool(ei["col1"] and (not same_dir_ep))
             thinned_summary = dict(ep_entry)
             thinned_summary["col1_directional_effect_consistent"] = thinned_consistent
             thinned_summary["reading_rule"] = (
-                "Pre-registered Col-1 directional & effect-size consistency check "
-                "(Col-4 failure expected at OR=1.05 and never fails primary)"
+                "Pre-registered Col-1 directional & effect-size consistency check: any opposite-sign "
+                "reversal (significant or non-significant), disjoint 95% OR CI, or numerical failure "
+                "downgrades a primary pass to AMBIGUOUS (Col-4 failure expected at OR=1.05 and never fails primary)"
             )
+            if ei["numerical_failure"]:
+                non_gating_conflicts.append({
+                    "source": ep,
+                    "category": "numerical_failure",
+                    "detail": f"{ep} experienced numerical failure ({ei['numerical_failure_reasons']})",
+                    "gating": False,
+                })
+        else:
+            # Non-thinned secondary endpoints NEVER alter a primary PASS -> record ALL conflicts/failures!
+            if ei["numerical_failure"]:
+                non_gating_conflicts.append({
+                    "source": ep,
+                    "category": "numerical_failure",
+                    "detail": f"{ep} experienced numerical failure ({ei['numerical_failure_reasons']})",
+                    "gating": False,
+                })
+            else:
+                if prim_or_valid and (not same_dir_ep):
+                    non_gating_conflicts.append({
+                        "source": ep,
+                        "category": "opposite_sign_significant" if ei["col1"] else "opposite_sign_directional",
+                        "detail": (
+                            f"{ep} points in opposite direction (OR={ei['or_hat']:.4f}, "
+                            f"p={ei['p_col1']:.3g}, col1={ei['col1']})"
+                        ),
+                        "gating": False,
+                    })
+                elif prim_or_valid and (not ov_ep):
+                    non_gating_conflicts.append({
+                        "source": ep,
+                        "category": "disjoint_ci95",
+                        "detail": (
+                            f"{ep} 95% OR CI [{ei['or_ci95'][0]:.4f}, {ei['or_ci95'][1]:.4f}] "
+                            f"does not overlap primary ±10 CI [{prim['or_ci95'][0]:.4f}, {prim['or_ci95'][1]:.4f}]"
+                        ),
+                        "gating": False,
+                    })
+                if ei["border_status"] not in ("PASS_BORDER", "NOT_EVALUATED"):
+                    non_gating_conflicts.append({
+                        "source": ep,
+                        "category": "border_non_pass",
+                        "detail": f"{ep} border check status={ei['border_status']}",
+                        "gating": False,
+                    })
+
+    b_status_meaning = _border_status_meaning(prim["border_status"])
+    conflicts_tuple = tuple(non_gating_conflicts)
+    conflicts_phrase = ""
+    if conflicts_tuple:
+        conflicts_phrase = (
+            " Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): "
+            + "; ".join(c["detail"] for c in conflicts_tuple)
+            + "."
+        )
 
     # 1. NUMERICAL_FAILURE takes top priority (NEVER silently mapped to scientific FAIL)
     if num_fail_masks:
@@ -3959,6 +4714,7 @@ def compute_order4_verdict(
         summary = (
             f"NUMERICAL_FAILURE: Non-converged or non-finite fit detected in mask(s) {', '.join(sorted(set(num_fail_masks)))}. "
             f"No scientific PASS or FAIL verdict is declared; inspect solver convergence diagnostics before interpretation."
+            f"{conflicts_phrase}"
         )
         return Order4Verdict(
             verdict="NUMERICAL_FAILURE",
@@ -3968,21 +4724,38 @@ def compute_order4_verdict(
             primary_mask=f"pm{PRIMARY_MASK_RADIUS}",
             primary_or_hat=prim["or_hat"],
             primary_or_ci95=prim["or_ci95"],
+            or_corrected=prim["or_corrected"],
+            or_corrected_ci95_low=prim["or_corrected_ci95_low"],
+            or_corrected_ci95_high=prim["or_corrected_ci95_high"],
             primary_p_col1=prim["p_col1"],
             primary_gates_passed=prim_gates,
             border_status=prim["border_status"],
+            border_status_meaning=b_status_meaning,
             meets_or_min_1p05=False,
+            meets_or_min_1p05_uncorrected=False,
+            meets_or_min_1p05_corrected=None,
+            uncorrected_only_meets_or_min=False,
+            or_min_scale_note=OR_MIN_SCALE_NOTE,
             thinned_10kb_col1_consistent=thinned_consistent,
             thinned_10kb_summary=thinned_summary,
             mask_consistency=mask_consistency,
             secondary_endpoint_summary=secondary_summary,
+            non_gating_conflicts=conflicts_tuple,
             summary_text=summary,
             border_caveat=BORDER_GATE_SHARED_BIAS_CAVEAT,
         )
 
-    # Effect-size & direction diagnostics on primary ±10
+    # Effect-size, recovery-corrected scale & direction diagnostics on primary ±10 (Steer 197)
     log_or_prim = math.log(prim["or_hat"])
-    meets_or_min = bool(abs(log_or_prim) >= math.log(float(or_min)) - 1e-12)
+    log_or_min = math.log(float(or_min))
+    meets_or_min_uncorr = bool(abs(log_or_prim) >= log_or_min - 1e-12)
+    or_corr_val = prim["or_corrected"]
+    meets_or_min_corr: bool | None = (
+        bool(abs(math.log(or_corr_val)) >= log_or_min - 1e-12) if (or_corr_val is not None) else None
+    )
+    uncorrected_only_meets = bool(meets_or_min_uncorr and (meets_or_min_corr is False))
+    meets_or_min = meets_or_min_corr if (meets_or_min_corr is not None) else meets_or_min_uncorr
+
     if prim["col1"]:
         direction = "positive" if log_or_prim > 0.0 else "negative_anti_phase"
     else:
@@ -4008,12 +4781,16 @@ def compute_order4_verdict(
         verdict = "FAIL"
         sub_label = "FAIL_CODING_COMB_OR_LOPO"
     else:
-        # Col 1..4 ALL passed -> evaluate Col 5 Border-Recovery Gate
+        # Col 1..4 ALL passed -> evaluate Col 5 Border-Recovery Gate (incl. Ruling A / Steer 194)
         b_stat = prim["border_status"]
         if b_stat == "FAIL_BORDER_ARTEFACT":
-            reason_codes.append("PRIMARY_COL5_BORDER_ARTEFACT")
+            reason_codes.append("PRIMARY_COL5_BORDER_ARTEFACT_OR_NOISY_SINGLE_BORDER")
             verdict = "FAIL"
             sub_label = "FAIL_BORDER_ARTEFACT"
+        elif b_stat == "AMBIGUOUS_BORDER_UNEVEN_RECOVERY":
+            reason_codes.append("PRIMARY_COL5_BORDER_UNEVEN_RECOVERY_AMBIGUOUS")
+            verdict = "AMBIGUOUS"
+            sub_label = "AMBIGUOUS_BORDER_UNEVEN_RECOVERY"
         elif b_stat == "AMBIGUOUS_BORDER_NOISE":
             reason_codes.append("PRIMARY_COL5_BORDER_NOISE_AMBIGUOUS")
             verdict = "AMBIGUOUS"
@@ -4072,22 +4849,40 @@ def compute_order4_verdict(
                     else:
                         sub_label = "PASS_ANTI_PHASE_BELOW_OR_MIN"
                         reason_codes.append("BELOW_OR_MIN_1P05")
+                if uncorrected_only_meets:
+                    reason_codes.append("UNCORRECTED_ONLY_MEETS_OR_MIN_1P05")
 
-    # Plain-English deterministic summary
+    # Plain-English deterministic summary (Steers 194, 196, 197, 200)
     dir_phrase = (
         "in-phase positive rotational preference (OR > 1)"
         if direction == "positive"
         else ("anti-phase negative rotational preference (OR < 1)" if direction == "negative_anti_phase" else "no significant rotational preference")
     )
+    corr_phrase = ""
+    if or_corr_val is not None:
+        if prim["or_corrected_ci95_low"] is not None and prim["or_corrected_ci95_high"] is not None:
+            corr_phrase = (
+                f"; recovery-corrected OR = {or_corr_val:.4f} "
+                f"(95% CI [{prim['or_corrected_ci95_low']:.4f}, {prim['or_corrected_ci95_high']:.4f}])"
+            )
+        else:
+            corr_phrase = f"; recovery-corrected OR = {or_corr_val:.4f}"
     or_phrase = (
-        f"primary ±10 OR = {prim['or_hat']:.4f} "
-        f"(95% CI [{prim['or_ci95'][0]:.4f}, {prim['or_ci95'][1]:.4f}], Col-1 p = {prim['p_col1']:.3g})"
+        f"primary ±10 observed post-detection OR = {prim['or_hat']:.4f} "
+        f"(95% CI [{prim['or_ci95'][0]:.4f}, {prim['or_ci95'][1]:.4f}], Col-1 p = {prim['p_col1']:.3g}){corr_phrase}"
     )
-    or_min_phrase = (
-        f"meets the pre-declared target effect size OR_min = {or_min:.2f}"
-        if meets_or_min
-        else f"is statistically significant and border-validated, but lies below the pre-declared target effect size OR_min = {or_min:.2f}"
-    )
+    if uncorrected_only_meets:
+        or_min_phrase = (
+            f"reaches pre-detection target OR_min = {or_min:.2f} ONLY on the uncorrected observed OR "
+            f"(recovery-corrected OR = {or_corr_val:.4f} lies below {or_min:.2f}; {OR_MIN_SCALE_NOTE})"
+        )
+    elif meets_or_min:
+        or_min_phrase = f"meets the pre-detection target effect size OR_min = {or_min:.2f} ({OR_MIN_SCALE_NOTE})"
+    else:
+        or_min_phrase = (
+            f"is statistically significant and border-validated, but lies below the pre-detection "
+            f"target effect size OR_min = {or_min:.2f} ({OR_MIN_SCALE_NOTE})"
+        )
     thin_phrase = ""
     if thinned_summary is not None:
         thin_phrase = (
@@ -4098,18 +4893,18 @@ def compute_order4_verdict(
     if verdict == "PASS":
         summary_text = (
             f"PASS ({sub_label}): All 5 primary ±10 gates passed with {dir_phrase}; {or_phrase}, which {or_min_phrase}. "
-            f"Border status: {prim['border_status']} ({BORDER_GATE_SHARED_BIAS_CAVEAT}).{thin_phrase}"
+            f"Border status: {prim['border_status']} ({b_status_meaning}).{thin_phrase}{conflicts_phrase}"
         )
     elif verdict == "AMBIGUOUS":
         summary_text = (
             f"AMBIGUOUS ({sub_label}): Primary ±10 Col 1–4 passed ({dir_phrase}; {or_phrase}), "
             f"but decision is held as AMBIGUOUS due to {', '.join(reason_codes)} "
-            f"(border status: {prim['border_status']}).{thin_phrase}"
+            f"(border status: {prim['border_status']} — {b_status_meaning}).{thin_phrase}{conflicts_phrase}"
         )
     else:
         summary_text = (
             f"FAIL ({sub_label}): Primary ±10 evaluation failed ({', '.join(reason_codes)}); {or_phrase}; "
-            f"border status: {prim['border_status']}.{thin_phrase}"
+            f"border status: {prim['border_status']} ({b_status_meaning}).{thin_phrase}{conflicts_phrase}"
         )
 
     return Order4Verdict(
@@ -4120,134 +4915,43 @@ def compute_order4_verdict(
         primary_mask=f"pm{PRIMARY_MASK_RADIUS}",
         primary_or_hat=prim["or_hat"],
         primary_or_ci95=prim["or_ci95"],
+        or_corrected=or_corr_val,
+        or_corrected_ci95_low=prim["or_corrected_ci95_low"],
+        or_corrected_ci95_high=prim["or_corrected_ci95_high"],
         primary_p_col1=prim["p_col1"],
         primary_gates_passed=prim_gates,
         border_status=prim["border_status"],
+        border_status_meaning=b_status_meaning,
         meets_or_min_1p05=meets_or_min,
+        meets_or_min_1p05_uncorrected=meets_or_min_uncorr,
+        meets_or_min_1p05_corrected=meets_or_min_corr,
+        uncorrected_only_meets_or_min=uncorrected_only_meets,
+        or_min_scale_note=OR_MIN_SCALE_NOTE,
         thinned_10kb_col1_consistent=thinned_consistent,
         thinned_10kb_summary=thinned_summary,
         mask_consistency=mask_consistency,
         secondary_endpoint_summary=secondary_summary,
+        non_gating_conflicts=conflicts_tuple,
         summary_text=summary_text,
         border_caveat=BORDER_GATE_SHARED_BIAS_CAVEAT,
     )
 
 
 # ---------------------------------------------------------------------------
-# 11. Hard-Locked Real Order-4 DEV Entrypoint (REFUSES Execution Without Lock)
+# 11. Retired Legacy Entrypoint (`Pass 41 Steer 199`)
 # ---------------------------------------------------------------------------
-def run_order4_real_dev(
-    tile_source: StackedTileSource | PackedTileSource,
-    real_primary_events: SparseDrawEvents,
-    left_only_events: SparseDrawEvents,
-    right_only_events: SparseDrawEvents,
-    concordant_events: SparseDrawEvents,
-    cv_info: Mapping[str, Any],
-    plant_names: Sequence[str],
-    *,
-    mask_radii: Sequence[int] = ALL_MASK_RADII,
-    lock_path: Path | str = ORDER4_AUTH_LOCK_PATH,
-    n_boot_spec: int = DEFAULT_REAL_MIN_N_BOOT,
-    chunk_tiles: int = 300,
-    seed: int = 20261228,
-    expected_counts: Mapping[str, int] | None = None,
-    dropped_unexplained: int = 0,
-    tile_chroms: Sequence[str] | None = None,
-    require_real_defaults: bool = True,
-    secondary_endpoint_results: Mapping[str, Mapping[str, Any]] | None = None,
-) -> dict[str, Any]:
-    """Frozen post-signoff Order-4 real DEV evaluation — HARD-REFUSED unless O.J.R. lock exists.
+def run_order4_real_dev(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """RETIRED (Pass 41 Steer 199): refuses execution and redirects strictly to `exp_a_order4_runner.py`.
 
-    Calls `verify_order4_authorization(lock_path)` as its VERY FIRST STATEMENT (active under
-    `python3 -O`) before touching any real outcome array, followed immediately by
-    `validate_order4_inputs(...)` (Steer 177).
-
-    Uses the frozen core fitting, border-recovery, and 5-gate evaluation functions with full
-    real-mode options (`20`-col nuisance basis, `warm_start=None`, `include_model3=True`,
-    `exact_oof_f0=True`, `exact_oof_all_freqs=True`, `n_boot_spec >= 2000`; note Steer 184:
-    blinded Order 2/3 sweeps use batched warm-start, 4th-order cumulant OOF on rivals, and
-    fewer bootstrap resamples for throughput).
+    The legacy pipeline entrypoint accepted lock files without creating the single-shot
+    atomic execution receipt or checking full runner-level input/code/environment hashes.
+    All Order-4 runs (real or synthetic) MUST execute through `exp_a_order4_runner.py`.
     """
-    auth_info = verify_order4_authorization(lock_path=lock_path)
-    val_info = validate_order4_inputs(
-        tile_source,
-        real_primary_events,
-        left_only_events,
-        right_only_events,
-        concordant_events,
-        cv_info,
-        plant_names,
-        mask_radii=mask_radii,
-        n_boot_spec=n_boot_spec,
-        expected_counts=expected_counts,
-        dropped_unexplained=dropped_unexplained,
-        tile_chroms=tile_chroms,
-        require_real_defaults=require_real_defaults,
+    raise RuntimeError(
+        "run_order4_real_dev is RETIRED (Pass 41 Steer 199): it lacks the single-shot "
+        "atomic receipt and full tamper-proof lock checks. Execute Order 4 strictly via "
+        "investigations/tree_of_life/exp_a_order4_runner.py instead."
     )
-
-    grid, proj_info = build_order4_projectors(mask_radii=mask_radii)
-    n_blocks = int(np.asarray(cv_info["fold_of_block"]).size)
-    results_by_mask: dict[str, Any] = {}
-
-    for mr in mask_radii:
-        mr_i = int(mr)
-        cv_scores = fit_order4_cv_and_scores_batch(
-            tile_source,
-            [real_primary_events],
-            cv_info,
-            grid,
-            mask_radius=mr_i,
-            n_plants=len(plant_names),
-            l2_penalty=NUISANCE_L2_STABILIZER,
-            warm_start=None,
-            r_batch=1,
-            chunk_tiles=chunk_tiles,
-            include_model3=True,
-            exact_oof_f0=True,
-            exact_oof_all_freqs=True,
-        )
-        border_res = evaluate_border_recovery_gate(
-            tile_source,
-            left_only_events,
-            right_only_events,
-            concordant_events,
-            n_blocks=n_blocks,
-            sd_within_f0=float(cv_scores["sd_within"][grid.f0_index]),
-            mask_radius=mr_i,
-            f0_idx=int(grid.f0_index),
-            alpha=ALPHA_TWO_SIDED,
-            l2_nuisance=NUISANCE_L2_STABILIZER,
-            chunk_tiles=chunk_tiles,
-        )
-        gate_res = evaluate_order4_gates(
-            cv_scores,
-            cv_info,
-            grid,
-            proj_info,
-            plant_names,
-            border_gate_results=border_res,
-            alpha=ALPHA_TWO_SIDED,
-            n_boot_spec=n_boot_spec,
-            seed=seed + mr_i * 100,
-        )
-        results_by_mask[f"pm{mr_i}"] = gate_res
-
-    primary_key = f"pm{PRIMARY_MASK_RADIUS}"
-    sens_only = {k: v for k, v in results_by_mask.items() if k != primary_key}
-    verdict = compute_order4_verdict(
-        results_by_mask[primary_key],
-        sensitivity_mask_results=sens_only,
-        secondary_endpoint_results=secondary_endpoint_results,
-    )
-
-    return {
-        "authorization": auth_info,
-        "validation": val_info,
-        "frozen_spec": get_order4_frozen_spec(),
-        "primary_mask": primary_key,
-        "results_by_mask": results_by_mask,
-        "verdict": verdict.to_dict(),
-    }
 
 
 __all__ = [
@@ -4278,7 +4982,10 @@ __all__ = [
     "MODEL3_L2_POS_GRID",
     "BORDER_GATE_EXPLAINED_FRAC_LIMIT",
     "BORDER_GATE_Q_CLAMP",
+    "BORDER_GATE_UNEVEN_QC_GRID",
     "BORDER_GATE_SHARED_BIAS_CAVEAT",
+    "BORDER_GATE_FAIL_ARTEFACT_MEANING",
+    "OR_MIN_SCALE_NOTE",
     "BORDER_STATUS_VALUES",
     "ORDER4_VERDICT_VALUES",
     "ORDER4_NUISANCE_LEGACY_18_COL_NAMES",
@@ -4313,8 +5020,14 @@ __all__ = [
     "compute_sufficient_stats_batch",
     "fit_order4_null_batch",
     "fit_order4_cv_and_scores_batch",
+    "evaluate_border_uneven_recovery_grid",
+    "classify_border_recovery_from_fits",
     "evaluate_border_recovery_gate",
     "evaluate_order4_gates",
+    "extract_border_evidence_arrays",
+    "recompute_border_gate_from_evidence_npz",
+    "extract_order4_evidence_arrays",
+    "recompute_gates_from_evidence_npz",
     "validate_order4_inputs",
     "compute_order4_verdict",
     "run_order4_real_dev",

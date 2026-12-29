@@ -10,10 +10,13 @@ import gzip
 import json
 from pathlib import Path
 import shutil
+import signal
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 from typing import Any
 
 import numpy as np
@@ -54,7 +57,7 @@ def _build_synthetic_genome_fixture(
     seed: int = 2026401,
 ) -> dict[str, Any]:
     """Build synthetic 4-chrom W22-style FASTA (plus sealed chr2/chr3 decoys), 4 eligibility `.npz`,
-    and synthetic `tol_exp_a_blind_opportunity.json` with realistic ~43% outer border tiles."""
+    and synthetic `tol_exp_a_blind_opportunity.json` with outer single-border tiles."""
     rng = np.random.default_rng(seed)
     cache_dir = base_dir / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -348,7 +351,7 @@ def _write_scenario_events(
                     ev_rows.append((ci, cc, tid, pl2, bi2, 2, 2, 1, flags, 31, lr, rr))
                     bs_rows.append((ci, cc, tid, pl2, bi2, 2, 2, 1, 2, flags, 31, lr, rr))
 
-    # 2. Outer left_only tiles (~43% of left_only tiles lie strictly outside concordant tiles!)
+    # 2. Outer left_only tiles (real DEV has 52% of single-border tiles holding 17% of events outside primary tiles)
     for key in genome["outer_L_tiles"]:
         ci, tid = key
         centers, _, L_hit, R_hit = _sample_tile_insertions(key, int(per_tile_raw * 0.55))
@@ -366,7 +369,7 @@ def _write_scenario_events(
             flags = 128 | (1 if u_r[ii] < 0.5 else 0)
             bs_rows.append((ci, int(c_lo[ii]), tid, int(pl_d[ii]), int(bio_d[ii]), 1, 0, 1, 0, flags, 31, lr, 0))
 
-    # 3. Outer right_only tiles (~43% of right_only tiles lie strictly outside concordant tiles!)
+    # 3. Outer right_only tiles (real DEV has 52% of single-border tiles holding 17% of events outside primary tiles)
     for key in genome["outer_R_tiles"]:
         ci, tid = key
         centers, _, L_hit, R_hit = _sample_tile_insertions(key, int(per_tile_raw * 0.55))
@@ -437,8 +440,8 @@ def _write_scenario_events(
 
     lock_path = scen_dir / "synthetic_execution_lock.json"
     manifest = runner.build_execution_lock_manifest(
-        authorized_by="O.J.R.",
-        allow_real_dev_order4=True,
+        signer="O.J.R.",
+        allow_real_order4_execution=True,
         pre_registration_pass="UNIT_TEST_SYNTHETIC_ONLY",
         cache_dir=cache_dir,
         fasta_path=genome["fasta_path"],
@@ -457,6 +460,7 @@ def _write_scenario_events(
         "lock_path": lock_path,
         "receipt_path": scen_dir / "run_receipt.json",
         "checkpoint_dir": scen_dir / "checkpoints",
+        "evidence_dir": scen_dir / "evidence",
         "out_json_path": scen_dir / "order4_out.json",
         "fig_stub_path": scen_dir / "stipulation_s1_spec.json",
         "masks": masks,
@@ -554,21 +558,27 @@ class TestExpAOrder4Runner(unittest.TestCase):
                 self.assertLess(float(np.max(np.abs(rc.X_pos_chunk - vc.X_pos_chunk))), 1e-14)
 
     def test_03_real_mode_refuses_overrides_and_missing_lock_and_synthetic_isolation(self) -> None:
-        """Real mode forbids overrides & missing lock; synthetic mode strictly refuses real paths."""
+        """Real mode forbids overrides (incl. expected_n_plants & chunk_tiles) & missing lock; synthetic refuses real paths."""
         # Real mode without canonical lock -> Order4LockTamperError
         if not runner.CANONICAL_LOCK_PATH.is_file():
             with self.assertRaises(runner.Order4LockTamperError):
                 runner.execute_order4_run(synthetic_test_mode=False, verbose=False)
 
-        # Real mode with ANY override -> Order4InputError
+        # Real mode with ANY override (Steer 199: including expected_n_plants, chunk_tiles, evidence_dir) -> Order4InputError
         with self.assertRaises(runner.Order4InputError):
             runner.execute_order4_run(synthetic_test_mode=False, masks=(10,), verbose=False)
         with self.assertRaises(runner.Order4InputError):
             runner.execute_order4_run(synthetic_test_mode=False, n_boot=50, verbose=False)
         with self.assertRaises(runner.Order4InputError):
             runner.execute_order4_run(synthetic_test_mode=False, lock_path=self.scen_pos["lock_path"], verbose=False)
+        with self.assertRaises(runner.Order4InputError):
+            runner.execute_order4_run(synthetic_test_mode=False, expected_n_plants=17, verbose=False)
+        with self.assertRaises(runner.Order4InputError):
+            runner.execute_order4_run(synthetic_test_mode=False, chunk_tiles=300, verbose=False)
+        with self.assertRaises(runner.Order4InputError):
+            runner.execute_order4_run(synthetic_test_mode=False, evidence_dir=self.base_dir / "ev", verbose=False)
 
-        # Synthetic mode pointing at real dev_opportunity_v2 or real receipt -> Order4InputError
+        # Synthetic mode pointing at real dev_opportunity_v2, real receipt, or real evidence dir -> Order4InputError
         with self.assertRaises(runner.Order4InputError):
             runner.execute_order4_run(
                 synthetic_test_mode=True,
@@ -593,17 +603,61 @@ class TestExpAOrder4Runner(unittest.TestCase):
                 opp_json_path=self.genome["opp_json_path"],
                 verbose=False,
             )
+        with self.assertRaises(runner.Order4InputError):
+            runner.execute_order4_run(
+                synthetic_test_mode=True,
+                lock_path=self.scen_pos["lock_path"],
+                receipt_path=self.base_dir / "iso_r3.json",
+                checkpoint_dir=self.base_dir / "iso_ck3",
+                evidence_dir=runner.CANONICAL_EVIDENCE_DIR,
+                out_json_path=self.base_dir / "iso_out3.json",
+                cache_dir=self.scen_pos["cache_dir"],
+                fasta_path=self.genome["fasta_path"],
+                opp_json_path=self.genome["opp_json_path"],
+                verbose=False,
+            )
 
-    def test_04_tamper_proof_lock_rejects_choice_lab_and_input_tamper(self) -> None:
-        """1-byte tamper in choice_lab/clustered_cv.py OR any input .npz immediately raises Order4LockTamperError."""
+        # Steer 202 mutation-killer: canonical real expected counts must match frozen opportunity JSON exactly
+        expected_frozen_counts = {
+            "bound_B_primary_ts": 150_529,
+            "left_only": 442_375,
+            "right_only": 442_786,
+            "concordant": 150_529,
+            "singleton_1p1t": 74_209,
+            "bound_B_strict": 136_074,
+            "bound_C_ts": 189_901,
+            "bound_C_all": 217_999,
+            "clean_bound_B_ts": 129_955,
+        }
+        self.assertEqual(runner.CANONICAL_REAL_EXPECTED_COUNTS, expected_frozen_counts)
+
+    def test_04_tamper_proof_lock_rejects_code_weft_phase_versions_signer_seed_and_input_tamper(self) -> None:
+        """Steers 199 & 202: lock enforces weft_phase hashes, numpy/scipy versions, signer, seed, explicit args & inputs."""
         tamper_dir = self.base_dir / "tamper_test"
         tamper_dir.mkdir(exist_ok=True)
-        # Copy clustered_cv.py and flip 1 byte in a comment
+
+        # (a) build_execution_lock_manifest must have NO defaults for signer or allow_real_order4_execution
+        with self.assertRaises(TypeError):
+            runner.build_execution_lock_manifest()  # type: ignore[call-arg]
+        with self.assertRaises(TypeError):
+            runner.build_execution_lock_manifest(
+                signer="O.J.R.", pre_registration_pass="P42"  # type: ignore[call-arg]
+            )
+        with self.assertRaises(TypeError):
+            runner.build_execution_lock_manifest(
+                allow_real_order4_execution=True, pre_registration_pass="P42"  # type: ignore[call-arg]
+            )
+
+        # (b) Verify weft_phase/{__init__,dsp,analysis}.py are in CANONICAL_CODE_FILES
+        code_keys = {k for k, _ in runner.CANONICAL_CODE_FILES}
+        for req_k in ("weft_phase/__init__.py", "weft_phase/dsp.py", "weft_phase/analysis.py"):
+            self.assertIn(req_k, code_keys)
+
+        # (c) 1-byte tamper in choice_lab/clustered_cv.py -> Order4LockTamperError
         ccv_copy = tamper_dir / "clustered_cv.py"
         shutil.copy2(REPO_ROOT / "investigations" / "tree_of_life" / "choice_lab" / "clustered_cv.py", ccv_copy)
         with ccv_copy.open("ab") as fh:
             fh.write(b"\n# 1-byte tamper\n")
-
         with self.assertRaises(runner.Order4LockTamperError) as ctx:
             runner.verify_tamper_proof_lock(
                 self.scen_pos["lock_path"],
@@ -617,7 +671,110 @@ class TestExpAOrder4Runner(unittest.TestCase):
             )
         self.assertIn("choice_lab/clustered_cv.py", str(ctx.exception))
 
-        # Now tamper 1 byte in dev_border_strata.npz
+        # (d) 1-byte tamper in weft_phase/dsp.py -> Order4LockTamperError (Steer 199)
+        dsp_copy = tamper_dir / "dsp.py"
+        shutil.copy2(REPO_ROOT / "weft_phase" / "dsp.py", dsp_copy)
+        with dsp_copy.open("ab") as fh:
+            fh.write(b"\n# dsp tamper\n")
+        with self.assertRaises(runner.Order4LockTamperError) as ctx_dsp:
+            runner.verify_tamper_proof_lock(
+                self.scen_pos["lock_path"],
+                cache_dir=self.scen_pos["cache_dir"],
+                fasta_path=self.genome["fasta_path"],
+                opp_json_path=self.genome["opp_json_path"],
+                w22_report_path=None,
+                expected_masks=self.scen_pos["masks"],
+                expected_n_boot=self.scen_pos["n_boot"],
+                code_overrides={"weft_phase/dsp.py": dsp_copy},
+            )
+        self.assertIn("weft_phase/dsp.py", str(ctx_dsp.exception))
+
+        # (e) Wrong signer / authorized_by -> Order4LockTamperError (kills Opus mutant 'lock authorised_by unchecked')
+        base_lock = json.loads(self.scen_pos["lock_path"].read_text(encoding="utf-8"))
+        bad_signer = dict(base_lock, authorized_by="NOT_OJR", signer="NOT_OJR")
+        bad_signer_p = tamper_dir / "bad_signer.json"
+        bad_signer_p.write_text(json.dumps(bad_signer) + "\n", encoding="utf-8")
+        with self.assertRaises(runner.Order4LockTamperError):
+            runner.verify_tamper_proof_lock(
+                bad_signer_p,
+                cache_dir=self.scen_pos["cache_dir"],
+                fasta_path=self.genome["fasta_path"],
+                opp_json_path=self.genome["opp_json_path"],
+                w22_report_path=None,
+                expected_masks=self.scen_pos["masks"],
+                expected_n_boot=self.scen_pos["n_boot"],
+            )
+
+        # (f) Wrong canonical_seed -> Order4LockTamperError (kills Opus mutant 'lock seed unchecked')
+        bad_seed = dict(base_lock, canonical_seed=runner.CANONICAL_SEED + 1)
+        bad_seed_p = tamper_dir / "bad_seed.json"
+        bad_seed_p.write_text(json.dumps(bad_seed) + "\n", encoding="utf-8")
+        with self.assertRaises(runner.Order4LockTamperError):
+            runner.verify_tamper_proof_lock(
+                bad_seed_p,
+                cache_dir=self.scen_pos["cache_dir"],
+                fasta_path=self.genome["fasta_path"],
+                opp_json_path=self.genome["opp_json_path"],
+                w22_report_path=None,
+                expected_masks=self.scen_pos["masks"],
+                expected_n_boot=self.scen_pos["n_boot"],
+                expected_seed=runner.CANONICAL_SEED,
+            )
+
+        # (g) Wrong numpy_version or scipy_version -> Order4LockTamperError (Steer 199)
+        for v_key in ("numpy_version", "scipy_version"):
+            bad_v = dict(base_lock)
+            bad_v[v_key] = "0.0.0-mismatch"
+            bad_vp = tamper_dir / f"bad_{v_key}.json"
+            bad_vp.write_text(json.dumps(bad_v) + "\n", encoding="utf-8")
+            with self.assertRaises(runner.Order4LockTamperError) as ctx_v:
+                runner.verify_tamper_proof_lock(
+                    bad_vp,
+                    cache_dir=self.scen_pos["cache_dir"],
+                    fasta_path=self.genome["fasta_path"],
+                    opp_json_path=self.genome["opp_json_path"],
+                    w22_report_path=None,
+                    expected_masks=self.scen_pos["masks"],
+                    expected_n_boot=self.scen_pos["n_boot"],
+                )
+            self.assertIn(v_key, str(ctx_v.exception))
+
+        # (h) --create-lock CLI requires explicit --signer & --allow-real-order4-execution (Steer 199)
+        runner_script = REPO_ROOT / "investigations" / "tree_of_life" / "exp_a_order4_runner.py"
+        cli_lock_out = tamper_dir / "cli_created_lock.json"
+        p_miss = subprocess.run(
+            [sys.executable, "-O", str(runner_script), "--create-lock", "--lock-out", str(cli_lock_out)],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertNotEqual(p_miss.returncode, 0)
+        self.assertFalse(cli_lock_out.exists())
+        p_ok = subprocess.run(
+            [
+                sys.executable, "-O", str(runner_script),
+                "--create-lock",
+                "--signer", "O.J.R.",
+                "--allow-real-order4-execution", "true",
+                "--pre-registration-pass", "UNIT_TEST_CLI_LOCK",
+                "--lock-out", str(cli_lock_out),
+                "--cache-dir", str(self.scen_pos["cache_dir"]),
+                "--fasta", str(self.genome["fasta_path"]),
+                "--opp-json", str(self.genome["opp_json_path"]),
+                "--masks", *[str(m) for m in self.scen_pos["masks"]],
+                "--n-boot", str(self.scen_pos["n_boot"]),
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        # Note: real w22_report_path defaults to canonical real path in --create-lock when not passed,
+        # so verify CLI wrote a valid lock JSON whenever canonical W22 report exists on this host
+        if runner.CANONICAL_W22_REPORT.is_file():
+            self.assertEqual(p_ok.returncode, 0, f"--create-lock failed: {p_ok.stderr}")
+            self.assertTrue(cli_lock_out.is_file())
+            cli_ld = json.loads(cli_lock_out.read_text(encoding="utf-8"))
+            self.assertEqual(cli_ld["authorized_by"], "O.J.R.")
+            self.assertTrue(cli_ld["allow_real_order4_execution"])
+            self.assertIn("weft_phase/dsp.py", cli_ld["code_hashes"])
+
+        # (i) 1-byte tamper in dev_border_strata.npz -> Order4LockTamperError
         tampered_cache = tamper_dir / "cache_tampered"
         shutil.copytree(self.scen_pos["cache_dir"], tampered_cache)
         with (tampered_cache / "dev_border_strata.npz").open("ab") as fh:
@@ -634,10 +791,75 @@ class TestExpAOrder4Runner(unittest.TestCase):
             )
         self.assertIn("dev_border_strata.npz", str(ctx2.exception))
 
-    def test_05_single_shot_receipt_and_crash_preserves_receipt(self) -> None:
-        """Existing receipt hard-refuses repeat runs (Order4RepeatRunError); crash leaves receipt intact."""
+    def test_05_validate_only_receipt_ordering_validator_call_and_sigterm_crash(self) -> None:
+        """Steers 198 & 202: --validate-only writes no receipt, input faults never waste receipt, validator is called, SIGTERM writes crash_log."""
         rc_dir = self.base_dir / "receipt_test"
         rc_dir.mkdir(exist_ok=True)
+
+        # (a) --validate-only succeeds, verifies inputs, and writes ZERO receipt and ZERO outcomes
+        val_rp = rc_dir / "val_only_receipt.json"
+        val_out = rc_dir / "val_only_out.json"
+        val_res = runner.execute_order4_run(
+            synthetic_test_mode=True,
+            validate_only=True,
+            lock_path=self.scen_pos["lock_path"],
+            receipt_path=val_rp,
+            checkpoint_dir=rc_dir / "val_ck",
+            evidence_dir=rc_dir / "val_ev",
+            out_json_path=val_out,
+            cache_dir=self.scen_pos["cache_dir"],
+            fasta_path=self.genome["fasta_path"],
+            opp_json_path=self.genome["opp_json_path"],
+            masks=self.scen_pos["masks"],
+            n_boot=self.scen_pos["n_boot"],
+            verbose=False,
+        )
+        self.assertEqual(val_res["status"], "validated_only")
+        self.assertFalse(val_res["real_10_3bp_phase_outcomes_computed"])
+        self.assertFalse(val_res["receipt_created"])
+        self.assertFalse(val_rp.exists())
+        self.assertFalse(val_out.exists())
+
+        # (b) Mutation-killer (Steer 202): runner MUST invoke pipe.validate_order4_inputs before any fit!
+        with mock.patch.object(pipe, "validate_order4_inputs", side_effect=runner.Order4InputError("SENTINEL_VALIDATOR_CALLED")) as m_val:
+            with self.assertRaises(runner.Order4InputError) as ctx_v:
+                runner.execute_order4_run(
+                    synthetic_test_mode=True,
+                    validate_only=True,
+                    lock_path=self.scen_pos["lock_path"],
+                    receipt_path=rc_dir / "val_sent_r.json",
+                    checkpoint_dir=rc_dir / "val_sent_ck",
+                    out_json_path=rc_dir / "val_sent_out.json",
+                    cache_dir=self.scen_pos["cache_dir"],
+                    fasta_path=self.genome["fasta_path"],
+                    opp_json_path=self.genome["opp_json_path"],
+                    masks=self.scen_pos["masks"],
+                    n_boot=self.scen_pos["n_boot"],
+                    verbose=False,
+                )
+            self.assertIn("SENTINEL_VALIDATOR_CALLED", str(ctx_v.exception))
+            self.assertGreaterEqual(m_val.call_count, 1)
+
+        # (c) Steer 198: Wrong expected_counts fails during load/validation BEFORE receipt creation -> receipt NOT wasted!
+        bad_cnt_rp = rc_dir / "bad_count_receipt.json"
+        with self.assertRaises(runner.Order4InputError):
+            runner.execute_order4_run(
+                synthetic_test_mode=True,
+                lock_path=self.scen_pos["lock_path"],
+                receipt_path=bad_cnt_rp,
+                checkpoint_dir=rc_dir / "bad_cnt_ck",
+                out_json_path=rc_dir / "bad_cnt_out.json",
+                cache_dir=self.scen_pos["cache_dir"],
+                fasta_path=self.genome["fasta_path"],
+                opp_json_path=self.genome["opp_json_path"],
+                masks=self.scen_pos["masks"],
+                n_boot=self.scen_pos["n_boot"],
+                expected_counts={"bound_B_primary_ts": 999_999_999},
+                verbose=False,
+            )
+        self.assertFalse(bad_cnt_rp.exists(), "Input validation failure must NOT consume single-shot receipt!")
+
+        # (d) Existing receipt hard-refuses repeat runs (Order4RepeatRunError)
         rp = rc_dir / "started_receipt.json"
         lock_info = runner.verify_tamper_proof_lock(
             self.scen_pos["lock_path"],
@@ -667,30 +889,27 @@ class TestExpAOrder4Runner(unittest.TestCase):
                 verbose=False,
             )
 
-        # Simulate crash during execution (wrong expected_counts triggers Order4InputError AFTER receipt creation)
+        # (e) Mid-fit crash AFTER receipt creation preserves 'started' receipt, writes crash_log.json, & refuses retry
         crash_rp = rc_dir / "crash_receipt.json"
         crash_ck = rc_dir / "crash_ck"
-        with self.assertRaises(runner.Order4InputError):
-            runner.execute_order4_run(
-                synthetic_test_mode=True,
-                lock_path=self.scen_pos["lock_path"],
-                receipt_path=crash_rp,
-                checkpoint_dir=crash_ck,
-                out_json_path=rc_dir / "crash_out.json",
-                cache_dir=self.scen_pos["cache_dir"],
-                fasta_path=self.genome["fasta_path"],
-                opp_json_path=self.genome["opp_json_path"],
-                masks=self.scen_pos["masks"],
-                n_boot=self.scen_pos["n_boot"],
-                expected_counts={"bound_B_primary_ts": 999_999_999},
-                verbose=False,
-            )
-        # Receipt MUST still exist with status="started" and crash_log.json must exist!
+        with mock.patch.object(pipe, "fit_order4_cv_and_scores_batch", side_effect=RuntimeError("SIMULATED_MIDFIT_CRASH")):
+            with self.assertRaises(RuntimeError):
+                runner.execute_order4_run(
+                    synthetic_test_mode=True,
+                    lock_path=self.scen_pos["lock_path"],
+                    receipt_path=crash_rp,
+                    checkpoint_dir=crash_ck,
+                    out_json_path=rc_dir / "crash_out.json",
+                    cache_dir=self.scen_pos["cache_dir"],
+                    fasta_path=self.genome["fasta_path"],
+                    opp_json_path=self.genome["opp_json_path"],
+                    masks=self.scen_pos["masks"],
+                    n_boot=self.scen_pos["n_boot"],
+                    verbose=False,
+                )
         self.assertTrue(crash_rp.is_file())
-        rec_data = json.loads(crash_rp.read_text(encoding="utf-8"))
-        self.assertEqual(rec_data["status"], "started")
+        self.assertEqual(json.loads(crash_rp.read_text(encoding="utf-8"))["status"], "started")
         self.assertTrue((crash_ck / "crash_log.json").is_file())
-        # Retry after crash MUST be refused with Order4RepeatRunError
         with self.assertRaises(runner.Order4RepeatRunError):
             runner.execute_order4_run(
                 synthetic_test_mode=True,
@@ -705,6 +924,51 @@ class TestExpAOrder4Runner(unittest.TestCase):
                 n_boot=self.scen_pos["n_boot"],
                 verbose=False,
             )
+
+        # (f) Steer 198 SIGTERM test: real subprocess receiving SIGTERM during fit writes crash_log.json cleanly!
+        sig_rp = rc_dir / "sigterm_receipt.json"
+        sig_ck = rc_dir / "sigterm_ck"
+        sig_ev = rc_dir / "sigterm_ev"
+        sig_out = rc_dir / "sigterm_out.json"
+        runner_script = REPO_ROOT / "investigations" / "tree_of_life" / "exp_a_order4_runner.py"
+        proc = subprocess.Popen(
+            [
+                sys.executable, "-O", str(runner_script),
+                "--synthetic-test-mode",
+                "--lock-path", str(self.scen_pos["lock_path"]),
+                "--receipt-path", str(sig_rp),
+                "--checkpoint-dir", str(sig_ck),
+                "--evidence-dir", str(sig_ev),
+                "--out-json", str(sig_out),
+                "--cache-dir", str(self.scen_pos["cache_dir"]),
+                "--fasta", str(self.genome["fasta_path"]),
+                "--opp-json", str(self.genome["opp_json_path"]),
+                "--masks", *[str(m) for m in self.scen_pos["masks"]],
+                "--n-boot", str(self.scen_pos["n_boot"]),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        t_wait0 = time.monotonic()
+        sent_sig = False
+        while time.monotonic() - t_wait0 < 30.0:
+            if sig_rp.is_file():
+                proc.send_signal(signal.SIGTERM)
+                sent_sig = True
+                break
+            if proc.poll() is not None:
+                break
+            time.sleep(0.05)
+        _so, _se = proc.communicate(timeout=30)
+        self.assertTrue(sent_sig, f"Subprocess exited before receipt created: rc={proc.returncode}, stderr={_se}")
+        self.assertEqual(proc.returncode, 128 + int(signal.SIGTERM))
+        self.assertTrue(sig_rp.is_file())
+        self.assertEqual(json.loads(sig_rp.read_text(encoding="utf-8"))["status"], "started")
+        crash_log_p = sig_ck / "crash_log.json"
+        self.assertTrue(crash_log_p.is_file(), f"SIGTERM did not write crash_log.json; stderr={_se}")
+        clog = json.loads(crash_log_p.read_text(encoding="utf-8"))
+        self.assertEqual(clog["interrupted_by_signal"], int(signal.SIGTERM))
 
     def test_06_malformed_inputs_refused_end_to_end(self) -> None:
         """Loader refuses shifted centers, mismatched concordant stratum, identical L/R, sealed chr2, zero PWM."""
@@ -850,7 +1114,7 @@ class TestExpAOrder4Runner(unittest.TestCase):
             )
 
     def test_07_e2e_positive_or_1p10_pass_all_7_endpoints_and_outer_tiles(self) -> None:
-        """Planted OR~1.10 -> PASS, ~43% outer border tiles retained, all 7 endpoints & checkpoints written."""
+        """Planted OR~1.10 -> PASS, outer border tiles retained, all 7 endpoints, checkpoints & Steer-192 .npz verified."""
         res = runner.execute_order4_run(
             synthetic_test_mode=True,
             lock_path=self.scen_pos["lock_path"],
@@ -918,6 +1182,82 @@ class TestExpAOrder4Runner(unittest.TestCase):
         self.assertEqual(rec["status"], "completed")
         self.assertEqual(rec["final_verdict"], "PASS")
         self.assertTrue(self.scen_pos["fig_stub_path"].is_file())
+
+        # Steer 199: lock path in saved spec & stub MUST be EXP_A_ORDER4_EXECUTION_LOCK.json (never DEV_AUTHORIZED)
+        self.assertTrue(res["frozen_spec"]["order4_auth_lock_path"].endswith("EXP_A_ORDER4_EXECUTION_LOCK.json"))
+        self.assertNotIn("EXP_A_ORDER4_DEV_AUTHORIZED", res["frozen_spec"]["order4_auth_lock_path"])
+        stub_data = json.loads(self.scen_pos["fig_stub_path"].read_text(encoding="utf-8"))
+        self.assertTrue(stub_data["execution_lock_path"].endswith("EXP_A_ORDER4_EXECUTION_LOCK.json"))
+
+        # Steers 194, 196, 197, 200: honest wording, corrected OR, Ruling-A range, non_gating_conflicts
+        self.assertNotIn("rules out", bd["steer183_interpretation_caveat"].lower())
+        self.assertIn("artefact or noisy single-border calls", bd["steer183_interpretation_caveat"].lower())
+        self.assertIn("or_corrected", res["verdict"])
+        self.assertIn("or_corrected_ci95_low", res["verdict"])
+        self.assertIn("or_corrected_ci95_high", res["verdict"])
+        self.assertIn("non_gating_conflicts", res)
+        self.assertIn("numpy_version", res["runtime_environment"])
+        self.assertIn("scipy_version", res["runtime_environment"])
+
+        # Steer 192 [BLOCKING]: verify EVERY mask, endpoint, and breakdown has a SHA256-verified `.npz`
+        # and EVERY gate recomputes BIT-IDENTICALLY directly from the saved `.npz` file alone!
+        ev_arch = res["evidence_archive"]
+        for mr in (10, 7, 8, 15):
+            mk = f"pm{mr}"
+            ev_rec = ev_arch["masks"][mk]
+            ev_p = Path(ev_rec["path"])
+            self.assertTrue(ev_p.is_file())
+            self.assertEqual(tg.sha256_file(ev_p), ev_rec["sha256"])
+            with np.load(ev_p, allow_pickle=False) as z:
+                for req_arr in (
+                    "freqs", "freqs_bp", "periods_bp", "oof_dll_per_freq", "per_rival_gains",
+                    "blk_ids", "block_k", "U_blk_full", "V_blk_full", "K3_blk_full", "K4_blk_full",
+                    "beta_fold", "beta_nuis", "U_plant_full", "V_plant_full",
+                    "border_psi_left", "border_psi_right", "border_psi_conc", "border_block_ids",
+                ):
+                    self.assertIn(req_arr, z.files, f"Missing {req_arr} in {ev_p.name}")
+                self.assertEqual(z["oof_dll_per_freq"].shape, (1, 91))
+                self.assertEqual(z["per_rival_gains"].shape, (1, 76))
+            recomp = pipe.recompute_gates_from_evidence_npz(ev_p)
+            orig = res["primary_results_by_mask"][mk]
+            self.assertEqual(recomp["waterfall"], orig["waterfall"])
+            for dk in (
+                "col1_z_block", "col1_p_block", "col1_or_hat", "col1_or_ci95",
+                "col2_oof_delta_ll_per_event_mean", "col3_observed_margin_mean",
+                "col3_lb_percentile_mean", "col3_lb_studentized_mean",
+                "col3_strongest_rival_period_median_bp", "col4_lopo_mean_positive_plants",
+                "col5_border_status", "col5_or_corrected", "col5_max_artefact_share_uneven",
+            ):
+                self.assertEqual(recomp["step_diagnostics"][dk], orig["step_diagnostics"][dk], f"Drift in {mk}.{dk}")
+            self.assertEqual(recomp["model2_vs_model3"], orig["model2_vs_model3"])
+
+        for ep in expected_eps:
+            ev_rec = ev_arch["secondary_endpoints"][ep]
+            ev_p = Path(ev_rec["path"])
+            self.assertTrue(ev_p.is_file())
+            self.assertEqual(tg.sha256_file(ev_p), ev_rec["sha256"])
+            recomp_ep = pipe.recompute_gates_from_evidence_npz(ev_p)
+            orig_ep = res["secondary_endpoints"][ep]["gate_results"]
+            self.assertEqual(recomp_ep["waterfall"], orig_ep["waterfall"])
+            self.assertEqual(recomp_ep["step_diagnostics"]["col1_or_hat"], orig_ep["step_diagnostics"]["col1_or_hat"])
+            self.assertEqual(recomp_ep["step_diagnostics"]["col3_observed_margin_mean"], orig_ep["step_diagnostics"]["col3_observed_margin_mean"])
+
+        # Recompute border-only breakdowns bit-identically from their `.npz` archives
+        bd_ev = ev_arch["border_breakdowns_pm10"]
+        self.assertIn("concordant_tile_restricted", bd_ev)
+        self.assertIn("read_depth_reads_1", bd_ev)
+        for bk, b_obj in (
+            ("concordant_tile_restricted", bd["concordant_tile_restricted_sensitivity"]),
+            ("read_depth_reads_2_3", bd["by_read_depth"]["reads_2_3"]["border_gate"]),
+            ("read_depth_reads_ge4", bd["by_read_depth"]["reads_ge4"]["border_gate"]),
+            *[(f"tissue_{tn}", bd["by_tissue"][tn]["border_gate"]) for tn in TISSUES],
+        ):
+            bp = Path(bd_ev[bk]["path"])
+            self.assertTrue(bp.is_file())
+            self.assertEqual(tg.sha256_file(bp), bd_ev[bk]["sha256"])
+            rec_b = pipe.recompute_border_gate_from_evidence_npz(bp)
+            for fk in ("border_status", "beta_corr", "or_corrected", "artefact_share_corr", "max_artefact_share_uneven"):
+                self.assertEqual(rec_b[fk], b_obj[fk], f"Border breakdown drift in {bk}.{fk}")
 
     def test_08_e2e_negative_or_0p91_passes_anti_phase(self) -> None:
         """Planted negative OR~0.91 -> signed PASS with direction='negative_anti_phase'."""
@@ -1026,7 +1366,7 @@ def run_1unit_timing_benchmark(
     """Committed 1-unit real-density synthetic timing benchmark (`Steer 184`).
 
     Simulates ~1,000 concordant tiles (~438 E4_gw candidates/tile matching real W22 v2)
-    plus ~43% outer left_only/right_only tiles, times each stage of `exp_a_order4_runner.py`,
+    plus outer left_only/right_only tiles (real DEV: 52% of single-border tiles holding 17% of events), times each stage of `exp_a_order4_runner.py`,
     and projects full-DEV (`44,311` concordant / `~110,000` union tiles, 4 masks + 7 endpoints
     + Steer-183 breakdowns) wall-clock runtime for AWS EC2 Spot box sizing.
     """

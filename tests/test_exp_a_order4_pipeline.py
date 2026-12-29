@@ -123,11 +123,18 @@ def _simulate_draw_from_source(
 
 
 class TestOrder4GovernanceAndLocks(unittest.TestCase):
-    def test_zero_ast_asserts_in_pipeline(self) -> None:
-        src_path = Path(pipe.__file__).resolve()
-        tree = ast.parse(src_path.read_text(encoding="utf-8"))
-        assert_nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Assert)]
-        self.assertEqual(len(assert_nodes), 0, f"Found forbidden AST assert nodes: {assert_nodes}")
+    def test_zero_ast_asserts_in_pipeline_and_tests(self) -> None:
+        sim_path = Path(pipe.__file__).resolve().with_name("exp_a_border_range_sim.py")
+        for path in (
+            Path(pipe.__file__).resolve(),
+            Path(__file__).resolve(),
+            sim_path,
+        ):
+            if not path.is_file():
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            assert_nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Assert)]
+            self.assertEqual(len(assert_nodes), 0, f"Found forbidden AST assert nodes in {path}: {assert_nodes}")
 
     def test_tol_guard_refuses_val_dev_and_vault_final(self) -> None:
         ok = pipe.enforce_dev_only_guards(["chr1", "chr4", "chr7", "chr10"])
@@ -140,13 +147,14 @@ class TestOrder4GovernanceAndLocks(unittest.TestCase):
             pipe.enforce_dev_only_guards(["chrUn_unknown"])
 
     def test_order4_execution_lock_refuses_without_ojr_authorization(self) -> None:
-        # Default lock path must NOT exist during Wave 2 and must raise Order4ExecutionLockedError
+        # Default lock path must point to canonical runner lock (Steer 199) and NOT exist pre-signoff
+        self.assertEqual(pipe.ORDER4_AUTH_LOCK_PATH.name, "EXP_A_ORDER4_EXECUTION_LOCK.json")
         self.assertFalse(pipe.ORDER4_AUTH_LOCK_PATH.exists())
         with self.assertRaises(pipe.Order4ExecutionLockedError):
             pipe.verify_order4_authorization()
 
-        # Calling run_order4_real_dev immediately refuses before touching any data arguments
-        with self.assertRaises(pipe.Order4ExecutionLockedError):
+        # Steer 199: run_order4_real_dev is RETIRED and unconditionally refuses execution
+        with self.assertRaisesRegex(RuntimeError, "RETIRED.*exp_a_order4_runner.py"):
             pipe.run_order4_real_dev(
                 tile_source=None,  # type: ignore[arg-type]
                 real_primary_events=None,  # type: ignore[arg-type]
@@ -202,6 +210,10 @@ class TestOrder4GovernanceAndLocks(unittest.TestCase):
         self.assertEqual(pipe.N_NUIS_COLS, 20)
         self.assertEqual(spec["order4_nuisance_col_names"][-2:], ["outer_pm15_gc_c", "outer_pm15_ww_ss"])
         self.assertEqual(spec["border_gate_mode"], "recovery_rate_corrected_3way")
+        self.assertTrue(spec["border_gate_ruling_a_enabled"])
+        self.assertEqual(spec["border_gate_uneven_qc_grid"], [0.37, 0.40, 0.45, 0.50, 0.55])
+        self.assertIn("artefact or noisy single-border calls", spec["border_gate_fail_meaning"])
+        self.assertTrue(spec["order4_auth_lock_path"].endswith("EXP_A_ORDER4_EXECUTION_LOCK.json"))
         self.assertEqual(spec["thinned_10kb_reading"], "col1_directional_and_effect_size_consistency_check")
         self.assertEqual(spec["n_live_offband_rivals_1df"], 76)
         self.assertEqual(spec["model3_l2_pos_grid"], [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6])
@@ -1069,11 +1081,18 @@ class TestRecoveryCorrectedBorderGateCalibration(unittest.TestCase):
         ex = np.exp(cls.base - mx)
         cls.p0 = ex / np.add.reduceat(ex, cls.off)[cls.ti] / float(sz_a.size)
 
-    def _run_scenario(self, n_draws: int, seed_base: int, **kw: float) -> tuple[dict[str, int], list[dict[str, object]]]:
+    def _run_scenario(
+        self,
+        n_draws: int,
+        seed_base: int,
+        uneven_qc_grid: tuple[float, ...] = pipe.BORDER_GATE_UNEVEN_QC_GRID,
+        **kw: float,
+    ) -> tuple[dict[str, int], list[dict[str, object]]]:
         counts = {
             "PASS_BORDER": 0,
             "FAIL_BORDER_ARTEFACT": 0,
             "AMBIGUOUS_BORDER_NOISE": 0,
+            "AMBIGUOUS_BORDER_UNEVEN_RECOVERY": 0,
             "NUMERICAL_FAILURE": 0,
         }
         outs: list[dict[str, object]] = []
@@ -1112,6 +1131,7 @@ class TestRecoveryCorrectedBorderGateCalibration(unittest.TestCase):
                 n_blocks=self.n_blocks,
                 sd_within_f0=self.sd,
                 f0_idx=self.f0,
+                uneven_qc_grid=uneven_qc_grid,
             )
             counts[res["border_status"]] += 1
             outs.append(res)
@@ -1138,7 +1158,14 @@ class TestRecoveryCorrectedBorderGateCalibration(unittest.TestCase):
         self.assertAlmostEqual(float(r0["q_hat"]), 0.254, delta=0.02)
 
         c_neg, _ = self._run_scenario(20, 3200, b=-math.log(1.05))
-        self.assertGreaterEqual(c_neg["PASS_BORDER"], 18, f"True anti-phase OR=0.952 pass rate too low: {c_neg}")
+        # Ruling A (qC up to 0.55) allows rare sampling downgrades to AMBIGUOUS_BORDER_UNEVEN_RECOVERY
+        # while maintaining >= 80% PASS (16/20) and >= 90% PASS+AMBIGUOUS_UNEVEN (18/20)
+        self.assertGreaterEqual(c_neg["PASS_BORDER"], 16, f"True anti-phase OR=0.952 pass rate too low: {c_neg}")
+        self.assertGreaterEqual(
+            c_neg["PASS_BORDER"] + c_neg["AMBIGUOUS_BORDER_UNEVEN_RECOVERY"],
+            18,
+            f"True anti-phase OR=0.952 non-fail rate too low: {c_neg}",
+        )
 
     def test_pure_symmetric_and_asymmetric_artefacts_blocked(self) -> None:
         c_sym, _ = self._run_scenario(20, 3300, gL=0.04, gR=0.04)
@@ -1165,13 +1192,23 @@ class TestRecoveryCorrectedBorderGateCalibration(unittest.TestCase):
             self.assertGreaterEqual(med_art, 0.65)
 
     def test_noisy_single_border_calls_and_ambiguous_noise_status(self) -> None:
-        # 25% noise -> mostly PASS_BORDER (artefact_share_corr ~ 0.40 < 0.50)
-        c_25, _ = self._run_scenario(20, 3800, b=math.log(1.05), noise=0.25)
-        self.assertGreaterEqual(c_25["PASS_BORDER"], 15, f"25% noise should mostly pass: {c_25}")
+        # 25% noise under equal-q only -> mostly PASS_BORDER (artefact_share_corr ~ 0.40 < 0.50)
+        c_25_eq, _ = self._run_scenario(20, 3800, uneven_qc_grid=(), b=math.log(1.05), noise=0.25)
+        self.assertGreaterEqual(c_25_eq["PASS_BORDER"], 15, f"25% noise equal-q should mostly pass: {c_25_eq}")
+
+        # Under Pass 41 Ruling A (uneven qC up to 0.55), 25% noise downgrades PASS -> AMBIGUOUS_BORDER_UNEVEN_RECOVERY!
+        c_25_ra, _ = self._run_scenario(20, 3800, b=math.log(1.05), noise=0.25)
+        self.assertEqual(c_25_ra["PASS_BORDER"], 0, f"25% noise under Ruling A should not PASS: {c_25_ra}")
+        self.assertGreaterEqual(
+            c_25_ra["AMBIGUOUS_BORDER_UNEVEN_RECOVERY"],
+            12,
+            f"25% noise under Ruling A should mostly downgrade to AMBIGUOUS_BORDER_UNEVEN_RECOVERY: {c_25_ra}",
+        )
 
         # 60% & 75% noise -> ZERO false PASS_BORDER!
-        c_60, _ = self._run_scenario(20, 3900, b=math.log(1.05), noise=0.60)
+        c_60, o_60 = self._run_scenario(20, 3900, b=math.log(1.05), noise=0.60)
         self.assertEqual(c_60["PASS_BORDER"], 0, f"60% noise falsely passed: {c_60}")
+        self.assertIn("artefact or noisy single-border calls", str(o_60[0]["border_status_meaning"]))
         c_75, _ = self._run_scenario(20, 4000, b=math.log(1.05), noise=0.75)
         self.assertEqual(c_75["PASS_BORDER"], 0, f"75% noise falsely passed: {c_75}")
 
@@ -1180,6 +1217,111 @@ class TestRecoveryCorrectedBorderGateCalibration(unittest.TestCase):
         c_sp, o_sp = self._run_scenario(20, 4100, b=math.log(1.05), q=0.95, scale=0.05)
         self.assertGreater(c_sp["AMBIGUOUS_BORDER_NOISE"], 0, f"Expected AMBIGUOUS_BORDER_NOISE cases: {c_sp}")
         self.assertTrue(any(bool(o["single_border_noise_flag"]) for o in o_sp))
+
+    def test_steer202_border_mutation_killers_and_ruling_a(self) -> None:
+        """Kill Pass-41 Part-D border mutants (0.50->0.60 limit, q_hat left-only, L/R asym) & test Ruling A."""
+        self.assertAlmostEqual(pipe.BORDER_GATE_EXPLAINED_FRAC_LIMIT, 0.50, places=12)
+        n_b = 40
+        rng = np.random.default_rng(7701)
+        act = np.ones(n_b, dtype=bool)
+        # Tight influence vectors so SE(beta_corr) ~ 0.004 and SE(diff_LR) ~ 0.003
+        psi_L = rng.normal(0.0, 0.002 / math.sqrt(n_b), size=n_b)
+        psi_R = rng.normal(0.0, 0.002 / math.sqrt(n_b), size=n_b)
+        psi_C = rng.normal(0.0, 0.002 / math.sqrt(n_b), size=n_b)
+
+        # 1. Mutant killer: BORDER_GATE_EXPLAINED_FRAC_LIMIT 0.50 -> 0.60
+        # Choose q_hat = 0.25 (nC=1000, nL=3000, nR=3000 -> 2*(1-q)=1.50).
+        # beta_C = 0.050, beta_L = beta_R = 0.032 -> delta_art = 0.018 -> share = 1.5*0.018/0.050 = 0.54!
+        # With p_cd = 0.001 <= 0.025, MUST be FAIL_BORDER_ARTEFACT (would PASS if limit mutated to 0.60!).
+        res_54 = pipe.classify_border_recovery_from_fits(
+            beta_L=0.032, se_L=0.002, p_L=1e-10, n_L=3000.0, n_blocks_L=n_b, conv_L=True, psi_L=psi_L, active_L=act,
+            beta_R=0.032, se_R=0.002, p_R=1e-10, n_R=3000.0, n_blocks_R=n_b, conv_R=True, psi_R=psi_R, active_R=act,
+            beta_C=0.050, se_C=0.002, p_C=1e-10, n_C=1000.0, n_blocks_C=n_b, conv_C=True, psi_C=psi_C, active_C=act,
+            log_delta=0.020, log_se=0.004, log_z=5.0, log_p=0.001, log_conv=True,
+            sd_within_f0=1.0,
+            uneven_qc_grid=(),
+        )
+        self.assertAlmostEqual(res_54["artefact_share_corr"], 0.54, places=5)
+        self.assertEqual(res_54["border_status"], "FAIL_BORDER_ARTEFACT")
+        self.assertTrue(res_54["fail_b_recovery"])
+        # Ruling A MUST NOT turn FAIL_BORDER_ARTEFACT into AMBIGUOUS!
+        res_54_ra = pipe.classify_border_recovery_from_fits(
+            beta_L=0.032, se_L=0.002, p_L=1e-10, n_L=3000.0, n_blocks_L=n_b, conv_L=True, psi_L=psi_L, active_L=act,
+            beta_R=0.032, se_R=0.002, p_R=1e-10, n_R=3000.0, n_blocks_R=n_b, conv_R=True, psi_R=psi_R, active_R=act,
+            beta_C=0.050, se_C=0.002, p_C=1e-10, n_C=1000.0, n_blocks_C=n_b, conv_C=True, psi_C=psi_C, active_C=act,
+            log_delta=0.020, log_se=0.004, log_z=5.0, log_p=0.001, log_conv=True,
+            sd_within_f0=1.0,
+            uneven_qc_grid=pipe.BORDER_GATE_UNEVEN_QC_GRID,
+        )
+        self.assertEqual(res_54_ra["border_status"], "FAIL_BORDER_ARTEFACT")
+
+        # 2. Mutant killer: q_hat from left only (unequal n_L=1000 vs n_R=5000, n_C=1000)
+        # True q_hat = 2000 / (2000 + 1000 + 5000) = 0.25 (left-only mutant gives 2000/4000 = 0.50!)
+        res_q = pipe.classify_border_recovery_from_fits(
+            beta_L=0.048, se_L=0.002, p_L=1e-10, n_L=1000.0, n_blocks_L=n_b, conv_L=True, psi_L=psi_L, active_L=act,
+            beta_R=0.048, se_R=0.002, p_R=1e-10, n_R=5000.0, n_blocks_R=n_b, conv_R=True, psi_R=psi_R, active_R=act,
+            beta_C=0.050, se_C=0.002, p_C=1e-10, n_C=1000.0, n_blocks_C=n_b, conv_C=True, psi_C=psi_C, active_C=act,
+            log_delta=0.001, log_se=0.005, log_z=0.2, log_p=0.84, log_conv=True,
+            sd_within_f0=1.0,
+        )
+        self.assertAlmostEqual(res_q["q_hat"], 0.25, places=6)
+
+        # 3. Mutant killer: L/R asymmetry rule off (BOTH beta_L > 0 and beta_R > 0, NO sign oppose,
+        # NO fail_b_recovery, NO fail_c_corr_reversed — ONLY p_LR <= 0.025!)
+        res_asym = pipe.classify_border_recovery_from_fits(
+            beta_L=0.070, se_L=0.002, p_L=1e-12, n_L=3000.0, n_blocks_L=n_b, conv_L=True, psi_L=psi_L, active_L=act,
+            beta_R=0.030, se_R=0.002, p_R=1e-10, n_R=3000.0, n_blocks_R=n_b, conv_R=True, psi_R=psi_R, active_R=act,
+            beta_C=0.050, se_C=0.002, p_C=1e-12, n_C=1000.0, n_blocks_C=n_b, conv_C=True, psi_C=psi_C, active_C=act,
+            log_delta=0.000, log_se=0.005, log_z=0.0, log_p=1.0, log_conv=True,
+            sd_within_f0=1.0,
+        )
+        self.assertFalse(res_asym["fail_a_sign"])
+        self.assertFalse(res_asym["fail_a_oppose"])
+        self.assertFalse(res_asym["fail_b_recovery"])
+        self.assertFalse(res_asym["fail_c_corr_reversed"])
+        self.assertTrue(res_asym["fail_a_asym"])
+        self.assertEqual(res_asym["border_status"], "FAIL_BORDER_ARTEFACT")
+        self.assertIn("rule_a_left_vs_right_asymmetry", res_asym["fail_reasons"])
+
+        # 4. Ruling A (Steer 194): equal-q PASS downgraded to AMBIGUOUS_BORDER_UNEVEN_RECOVERY!
+        # At q_hat=0.2538, beta_C=0.055, beta_L=beta_R=0.042 -> delta_art=0.013:
+        #   equal-q share = 1.4924 * 0.013 / 0.055 = 0.3527 < 0.50 -> equal-q PASS_BORDER!
+        #   Ruling A at qC=0.55: M = 4.367 -> share = 4.367 * 0.013 / 0.055 = 1.032 >= 0.50 -> AMBIGUOUS!
+        res_eq_pass = pipe.classify_border_recovery_from_fits(
+            beta_L=0.042, se_L=0.002, p_L=1e-12, n_L=442375.0, n_blocks_L=n_b, conv_L=True, psi_L=psi_L, active_L=act,
+            beta_R=0.042, se_R=0.002, p_R=1e-12, n_R=442786.0, n_blocks_R=n_b, conv_R=True, psi_R=psi_R, active_R=act,
+            beta_C=0.055, se_C=0.002, p_C=1e-12, n_C=150529.0, n_blocks_C=n_b, conv_C=True, psi_C=psi_C, active_C=act,
+            log_delta=0.010, log_se=0.004, log_z=2.5, log_p=0.012, log_conv=True,
+            sd_within_f0=1.0,
+            uneven_qc_grid=(),
+        )
+        self.assertEqual(res_eq_pass["border_status"], "PASS_BORDER")
+        res_ra_amb = pipe.classify_border_recovery_from_fits(
+            beta_L=0.042, se_L=0.002, p_L=1e-12, n_L=442375.0, n_blocks_L=n_b, conv_L=True, psi_L=psi_L, active_L=act,
+            beta_R=0.042, se_R=0.002, p_R=1e-12, n_R=442786.0, n_blocks_R=n_b, conv_R=True, psi_R=psi_R, active_R=act,
+            beta_C=0.055, se_C=0.002, p_C=1e-12, n_C=150529.0, n_blocks_C=n_b, conv_C=True, psi_C=psi_C, active_C=act,
+            log_delta=0.010, log_se=0.004, log_z=2.5, log_p=0.012, log_conv=True,
+            sd_within_f0=1.0,
+            uneven_qc_grid=pipe.BORDER_GATE_UNEVEN_QC_GRID,
+        )
+        self.assertEqual(res_ra_amb["border_status"], "AMBIGUOUS_BORDER_UNEVEN_RECOVERY")
+        self.assertFalse(res_ra_amb["passes_border_gate"])
+        self.assertTrue(res_ra_amb["ruling_a_downgraded_to_ambiguous"])
+        self.assertGreater(res_ra_amb["max_artefact_share_uneven"], 1.0)
+        self.assertEqual(len(res_ra_amb["uneven_recovery_grid"]), 5)
+        # Verify exact coupled qL and multiplier at qC = 0.50
+        pt50 = [r for r in res_ra_amb["uneven_recovery_grid"] if abs(r["qC"] - 0.50) < 1e-9][0]
+        qh_e = res_ra_amb["q_hat"]
+        exp_qL50 = qh_e * 0.50 / (1.0 - qh_e)
+        exp_M50 = 2.0 * 0.50 / (1.0 - 1.0 + 2.0 * exp_qL50)
+        self.assertAlmostEqual(pt50["qL"], exp_qL50, places=6)
+        self.assertAlmostEqual(pt50["multiplier"], exp_M50, places=6)
+        # Steer 197: corrected OR + 95% CI fields present and finite
+        self.assertIn("or_corrected", res_ra_amb)
+        self.assertIn("or_corrected_ci95_low", res_ra_amb)
+        self.assertIn("or_corrected_ci95_high", res_ra_amb)
+        self.assertLess(res_ra_amb["or_corrected_ci95_low"], res_ra_amb["or_corrected"])
+        self.assertGreater(res_ra_amb["or_corrected_ci95_high"], res_ra_amb["or_corrected"])
 
 
 class TestValidateOrder4Inputs(unittest.TestCase):
@@ -1258,10 +1400,20 @@ class TestValidateOrder4Inputs(unittest.TestCase):
     def test_all_malformed_faults_refused_with_value_error(self) -> None:
         Ev = pipe.SparseDrawEvents
 
-        # 1. Concordant stratum does not match primary (e.g. from opposite-sign dataset)
+        # 1. Concordant stratum does not match primary (both full-different AND single-coord mismatch
+        # with identical plant_idx & weight to kill the concordant==primary coordinate mutant!)
         kw = self._valid_kwargs()
         kw["concordant_events"] = _simulate_draw_from_source(
             self.stacked_src, np.zeros(20), events_per_tile=25, n_plants=17, seed=5099
+        )
+        with self.assertRaisesRegex(ValueError, "concordant_events"):
+            pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
+
+        kw = self._valid_kwargs()
+        c_shift = self.prim.local_cand_idx.copy()
+        c_shift[0] = (int(c_shift[0]) + 1) % int(self.packed_src.tile_sizes[self.prim.tile_idx[0]])
+        kw["concordant_events"] = Ev(
+            self.prim.tile_idx.copy(), c_shift, self.prim.weight.copy(), self.prim.plant_idx.copy()  # type: ignore[union-attr]
         )
         with self.assertRaisesRegex(ValueError, "concordant_events"):
             pipe.validate_order4_inputs(**kw)  # type: ignore[arg-type]
@@ -1430,9 +1582,27 @@ class TestComputeOrder4VerdictAndRealEntrypoint(unittest.TestCase):
         cols: tuple[bool, bool, bool, bool, bool] = (True, True, True, True, True),
         border_status: str = "PASS_BORDER",
         numerical_failure: bool = False,
+        or_corrected: float | None = None,
+        or_corrected_ci95: tuple[float, float] | None = None,
     ) -> dict[str, object]:
         def _b(ok: bool) -> dict[str, object]:
             return {"pass_count": 1 if ok else 0, "n_reps": 1, "rate": 1.0 if ok else 0.0, "wilson_ci95_approx": [0.0, 1.0]}
+
+        diag: dict[str, object] = {
+            "col1_or_hat": or_hat,
+            "col1_mean_or_hat": or_hat,
+            "col1_or_ci95": [or_ci95[0], or_ci95[1]],
+            "col1_p_block": p_col1,
+            "col1_mean_p_block": p_col1,
+            "col1_beta_hat": math.log(or_hat) if (math.isfinite(or_hat) and or_hat > 0) else float("nan"),
+            "col5_border_status": border_status,
+        }
+        if or_corrected is not None:
+            diag["col5_or_corrected"] = or_corrected
+        if or_corrected_ci95 is not None:
+            diag["col5_or_corrected_ci95"] = [or_corrected_ci95[0], or_corrected_ci95[1]]
+            diag["col5_or_corrected_ci95_low"] = or_corrected_ci95[0]
+            diag["col5_or_corrected_ci95_high"] = or_corrected_ci95[1]
 
         return {
             "border_gate_evaluated": True,
@@ -1445,15 +1615,7 @@ class TestComputeOrder4VerdictAndRealEntrypoint(unittest.TestCase):
                 "col4_coding_comb_and_lopo": _b(cols[3]),
                 "col5_border_recovery_gate": _b(cols[4]),
             },
-            "step_diagnostics": {
-                "col1_or_hat": or_hat,
-                "col1_mean_or_hat": or_hat,
-                "col1_or_ci95": [or_ci95[0], or_ci95[1]],
-                "col1_p_block": p_col1,
-                "col1_mean_p_block": p_col1,
-                "col1_beta_hat": math.log(or_hat) if (math.isfinite(or_hat) and or_hat > 0) else float("nan"),
-                "col5_border_status": border_status,
-            },
+            "step_diagnostics": diag,
         }
 
     def test_verdict_all_deterministic_branches(self) -> None:
@@ -1538,8 +1700,113 @@ class TestComputeOrder4VerdictAndRealEntrypoint(unittest.TestCase):
         self.assertEqual(v9.verdict, "AMBIGUOUS")
         self.assertFalse(v9.thinned_10kb_col1_consistent)
 
-    def test_run_order4_real_dev_enforces_validator_and_returns_verdict(self) -> None:
-        grid, proj_info = pipe.build_order4_projectors((10, 15))
+    def test_steer202_verdict_mutation_killers_steers194_196_197_200(self) -> None:
+        """Kill Pass-41 Part-D verdict mutants and verify Steers 194, 196, 197, 200."""
+        pm10 = self._mock_gate_res(or_hat=1.08, or_ci95=(1.06, 1.10), or_corrected=1.082, or_corrected_ci95=(1.055, 1.110))
+
+        # 1. Mutant killer: pm15 CI-disjoint attenuation branch (same sign >1, col1=False, disjoint CI)
+        pm15_disjoint = self._mock_gate_res(
+            or_hat=1.01, or_ci95=(0.99, 1.03), p_col1=0.32, cols=(False, False, False, False, False)
+        )
+        v_pm15_att = pipe.compute_order4_verdict(pm10, sensitivity_mask_results={"pm15": pm15_disjoint})
+        self.assertEqual(v_pm15_att.verdict, "AMBIGUOUS")
+        self.assertEqual(v_pm15_att.sub_label, "AMBIGUOUS_MASK_DISAGREEMENT")
+        self.assertIn("MASK_PM10_VS_PM15_ATTENUATION_DISAGREEMENT", v_pm15_att.reason_codes)
+
+        # 2. Mutant killer: thinned_10kb CI-overlap check (same sign >1, disjoint CI -> AMBIGUOUS)
+        thin_disjoint = self._mock_gate_res(
+            or_hat=1.02, or_ci95=(1.005, 1.035), p_col1=0.01, cols=(True, False, False, False, False)
+        )
+        v_thin_ci = pipe.compute_order4_verdict(pm10, secondary_endpoint_results={"thinned_10kb": thin_disjoint})
+        self.assertEqual(v_thin_ci.verdict, "AMBIGUOUS")
+        self.assertEqual(v_thin_ci.sub_label, "AMBIGUOUS_THINNED_10KB_INCONSISTENT")
+        self.assertFalse(v_thin_ci.thinned_10kb_col1_consistent)
+
+        # 2b. Steer 200: ANY thinned opposite-sign reversal (even non-significant!) downgrades to AMBIGUOUS
+        thin_nonsig_opp = self._mock_gate_res(
+            or_hat=0.99, or_ci95=(0.93, 1.07), p_col1=0.72, cols=(False, False, False, False, False)
+        )
+        v_thin_opp_ns = pipe.compute_order4_verdict(pm10, secondary_endpoint_results={"thinned_10kb": thin_nonsig_opp})
+        self.assertEqual(v_thin_opp_ns.verdict, "AMBIGUOUS")
+        self.assertFalse(v_thin_opp_ns.thinned_10kb_col1_consistent)
+
+        # 3. Mutant killer: sensitivity-mask numerical failure MUST return NUMERICAL_FAILURE
+        pm7_nf = self._mock_gate_res(
+            or_hat=float("nan"), cols=(False, False, False, False, False), border_status="NUMERICAL_FAILURE", numerical_failure=True
+        )
+        v_sens_nf = pipe.compute_order4_verdict(pm10, sensitivity_mask_results={"pm7": pm7_nf})
+        self.assertEqual(v_sens_nf.verdict, "NUMERICAL_FAILURE")
+        self.assertIn("NUMERICAL_FAILURE_PM7", v_sens_nf.reason_codes)
+
+        # 4. Steer 194 (Ruling A): AMBIGUOUS_BORDER_UNEVEN_RECOVERY maps to verdict AMBIGUOUS
+        v_ra = pipe.compute_order4_verdict(
+            self._mock_gate_res(cols=(True, True, True, True, False), border_status="AMBIGUOUS_BORDER_UNEVEN_RECOVERY")
+        )
+        self.assertEqual(v_ra.verdict, "AMBIGUOUS")
+        self.assertEqual(v_ra.sub_label, "AMBIGUOUS_BORDER_UNEVEN_RECOVERY")
+        self.assertIn("PRIMARY_COL5_BORDER_UNEVEN_RECOVERY_AMBIGUOUS", v_ra.reason_codes)
+
+        # 5. Steer 196: FAIL_BORDER_ARTEFACT summary names "artefact or noisy single-border calls"
+        v_fail_b = pipe.compute_order4_verdict(
+            self._mock_gate_res(cols=(True, True, True, True, False), border_status="FAIL_BORDER_ARTEFACT")
+        )
+        self.assertEqual(v_fail_b.verdict, "FAIL")
+        self.assertIn("artefact or noisy single-border calls", v_fail_b.border_status_meaning)
+        self.assertIn("artefact or noisy single-border calls", v_fail_b.summary_text)
+
+        # 6. Steer 197: uncorrected OR >= 1.05 (1.059) while corrected OR < 1.05 (1.035) -> flagged!
+        pm10_uncorr_only = self._mock_gate_res(
+            or_hat=1.059, or_ci95=(1.045, 1.073), or_corrected=1.035, or_corrected_ci95=(1.018, 1.052)
+        )
+        v_197 = pipe.compute_order4_verdict(pm10_uncorr_only)
+        self.assertEqual(v_197.verdict, "PASS")
+        self.assertEqual(v_197.sub_label, "PASS_SIGNIFICANT_BELOW_OR_MIN")
+        self.assertFalse(v_197.meets_or_min_1p05)
+        self.assertTrue(v_197.meets_or_min_1p05_uncorrected)
+        self.assertFalse(v_197.meets_or_min_1p05_corrected)
+        self.assertTrue(v_197.uncorrected_only_meets_or_min)
+        self.assertAlmostEqual(float(v_197.or_corrected or 0.0), 1.035, places=6)
+        self.assertAlmostEqual(float(v_197.or_corrected_ci95_low or 0.0), 1.018, places=6)
+        self.assertAlmostEqual(float(v_197.or_corrected_ci95_high or 0.0), 1.052, places=6)
+        self.assertIn("UNCORRECTED_ONLY_MEETS_OR_MIN_1P05", v_197.reason_codes)
+        self.assertIn("pre-detection", v_197.or_min_scale_note)
+        self.assertIn("1.046", v_197.or_min_scale_note)
+        self.assertIn("ONLY on the uncorrected observed OR", v_197.summary_text)
+
+        # 7. Steer 200: non_gating_conflicts lists ±7, ±8, ±15 border fail, and secondary conflicts/failures even on PASS!
+        v_200 = pipe.compute_order4_verdict(
+            pm10,
+            sensitivity_mask_results={
+                "pm7": self._mock_gate_res(or_hat=0.96, or_ci95=(0.94, 0.98), p_col1=1e-4, cols=(True, False, False, False, False)),
+                "pm8": self._mock_gate_res(or_hat=1.02, or_ci95=(1.01, 1.03), p_col1=0.002, cols=(True, True, False, False, False)),
+                "pm15": self._mock_gate_res(or_hat=1.07, or_ci95=(1.05, 1.09), cols=(True, True, True, True, False), border_status="FAIL_BORDER_ARTEFACT"),
+            },
+            secondary_endpoint_results={
+                "thinned_10kb": self._mock_gate_res(or_hat=1.07, or_ci95=(1.02, 1.12), p_col1=0.004, cols=(True, False, False, False, False)),
+                "bound_B_strict": self._mock_gate_res(or_hat=0.95, or_ci95=(0.93, 0.97), p_col1=1e-5, cols=(True, False, False, False, False)),
+                "clean_bound_B_ts": self._mock_gate_res(or_hat=float("nan"), cols=(False, False, False, False, False), numerical_failure=True),
+            },
+        )
+        self.assertEqual(v_200.verdict, "PASS")
+        conflict_sources = {c["source"] for c in v_200.non_gating_conflicts}
+        self.assertEqual(conflict_sources, {"pm7", "pm8", "pm15", "bound_B_strict", "clean_bound_B_ts"})
+        self.assertTrue(all(c["gating"] is False for c in v_200.non_gating_conflicts))
+        self.assertIn("Non-gating conflicts/numerical failures noted", v_200.summary_text)
+        self.assertIn("pm7", v_200.summary_text)
+        self.assertIn("clean_bound_B_ts", v_200.summary_text)
+
+    def test_steer199_retired_entrypoint_and_steer192_npz_exact_recomputation(self) -> None:
+        """Verify Steer 199 retired run_order4_real_dev AND Steer 192 bit-identical .npz gate recomputation."""
+        # Steer 199: run_order4_real_dev refuses EVEN WITH a valid lock file
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lp = Path(tmpdir) / "valid_lock.json"
+            lp.write_text(json.dumps({"authorized_by": "O.J.R.", "allow_real_dev_order4": True}), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "RETIRED.*exp_a_order4_runner.py"):
+                pipe.run_order4_real_dev(lock_path=lp)
+
+        # Steer 192: run full 5-gate pipeline with Model 3 + return_evidence_arrays=True, archive to .npz,
+        # and verify recompute_gates_from_evidence_npz reproduces EVERY gate bit-identically!
+        grid, proj_info = pipe.build_order4_projectors((10,))
         n_blocks = 40
         n_tiles = 120
         pwm = _make_synthetic_pwm(seed=6001)
@@ -1550,21 +1817,18 @@ class TestComputeOrder4VerdictAndRealEntrypoint(unittest.TestCase):
         packed_src = pipe.PackedTileSource(
             seq_pk, e4, pwm, blk_idx, proj_info, tile_imm31_mask=imm31, tile_chroms=t_chroms
         )
-        Xs, Z10s, Z15s, Xp10s, Xp15s, sz = [], [], [], [], [], []
+        Xs, Z10s, Xp10s, sz = [], [], [], []
         for ch in packed_src.iter_chunks(chunk_tiles=40, mask_radius=10, include_pos_flank=True):
             Xs.append(ch.X_chunk)
             Z10s.append(ch.Z_chunk)
             Xp10s.append(ch.X_pos_chunk)
             sz.extend(ch.tile_sizes.tolist())
-        for ch in packed_src.iter_chunks(chunk_tiles=40, mask_radius=15, include_pos_flank=True):
-            Z15s.append(ch.Z_chunk)
-            Xp15s.append(ch.X_pos_chunk)
         src = pipe.StackedTileSource(
             np.vstack(Xs),
             sz,
             blk_idx,
-            Z_by_mask={10: np.vstack(Z10s), 15: np.vstack(Z15s)},
-            X_pos_by_mask={10: np.vstack(Xp10s), 15: np.vstack(Xp15s)},
+            Z_by_mask={10: np.vstack(Z10s)},
+            X_pos_by_mask={10: np.vstack(Xp10s)},
             tile_chroms=t_chroms,
         )
         cv_info = pipe.build_buffered_block_folds(uniq_blks, ["chr10"], np.ones(n_blocks), n_folds=5, buffer_bp=100_000.0)
@@ -1573,39 +1837,44 @@ class TestComputeOrder4VerdictAndRealEntrypoint(unittest.TestCase):
         sd = float(np.std(z_f0))
         theta = np.zeros(20, dtype=np.float64)
         theta[:8] = 0.35
-        ev_C = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=50, seed=6010)
-        ev_L = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=60, seed=6011)
-        ev_R = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=60, seed=6012)
+        ev_C = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=40, seed=6010)
+        ev_L = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=50, seed=6011)
+        ev_R = _simulate_draw_from_source(src, theta, z_col=z_f0, beta_z=math.log(1.25) / sd, events_per_tile=50, seed=6012)
 
-        actual_sha = tg.sha256_file(Path(pipe.__file__).resolve())
-        valid_lock = {
-            "authorized_by": "O.J.R.",
-            "allow_real_dev_order4": True,
-            "track": "exp_a_maize_mu",
-            "val_dev_sealed": True,
-            "vault_final_sealed": True,
-            "pre_registration_pass": "Pass40_SYNTHETIC_UNIT_TEST",
-            "frozen_pipeline_sha256": actual_sha,
-        }
+        cv_scores = pipe.fit_order4_cv_and_scores_batch(
+            src, [ev_C], cv_info, grid, mask_radius=10, n_plants=17, include_model3=True, exact_oof_f0=True
+        )
+        border_live = pipe.evaluate_border_recovery_gate(
+            src, ev_L, ev_R, ev_C, n_blocks=n_blocks, sd_within_f0=float(cv_scores["sd_within"][grid.f0_index]),
+            mask_radius=10, f0_idx=int(grid.f0_index), return_evidence_arrays=True
+        )
+        gates_live = pipe.evaluate_order4_gates(
+            cv_scores, cv_info, grid, proj_info, plants,
+            border_gate_results=border_live, n_boot_spec=200, seed=6123
+        )
+        # Ensure live gate output stays 100% JSON-serializable even when return_evidence_arrays=True!
+        json.dumps(gates_live)
+
+        ev_arrays = pipe.extract_order4_evidence_arrays(
+            cv_scores, cv_info, grid, proj_info, plants,
+            border_gate_result=border_live, border_block_ids=cv_info["blk_ids"],
+            n_boot_spec=200, seed=6123
+        )
+        self.assertEqual(ev_arrays["freqs_bp"].shape, (91,))
+        self.assertEqual(ev_arrays["oof_dll_per_freq"].shape, (1, 91))
+        self.assertEqual(ev_arrays["per_rival_gains"].shape, (1, 76))
+        self.assertEqual(ev_arrays["border_psi_conc"].shape, (n_blocks,))
+
         with tempfile.TemporaryDirectory() as tmpdir:
-            lp = Path(tmpdir) / "synth_lock.json"
-            lp.write_text(json.dumps(valid_lock), encoding="utf-8")
+            npz_path = Path(tmpdir) / "evidence_pm10.npz"
+            np.savez_compressed(npz_path, **ev_arrays)
+            gates_recomp = pipe.recompute_gates_from_evidence_npz(npz_path, grid=grid, proj_info=proj_info)
+            border_recomp = pipe.recompute_border_gate_from_evidence_npz(npz_path)
 
-            # Malformed call (L == R) MUST raise ValueError even with valid lock
-            with self.assertRaises(ValueError):
-                pipe.run_order4_real_dev(
-                    src, ev_C, ev_L, ev_L, ev_C, cv_info, plants,
-                    mask_radii=(10,), lock_path=lp, n_boot_spec=200, require_real_defaults=False
-                )
-
-            # Valid synthetic positive call -> deterministic PASS verdict!
-            res = pipe.run_order4_real_dev(
-                src, ev_C, ev_L, ev_R, ev_C, cv_info, plants,
-                mask_radii=(10, 15), lock_path=lp, n_boot_spec=200, require_real_defaults=False
-            )
-            self.assertEqual(res["verdict"]["verdict"], "PASS")
-            self.assertEqual(res["verdict"]["direction"], "positive")
-            self.assertTrue(res["validation"]["validated"])
+        # Bit-identical JSON equality between live gates and .npz-recomputed gates!
+        self.assertEqual(json.dumps(gates_live, sort_keys=True), json.dumps(gates_recomp, sort_keys=True))
+        border_live_json = {k: v for k, v in border_live.items() if k != "evidence_arrays"}
+        self.assertEqual(json.dumps(border_live_json, sort_keys=True), json.dumps(border_recomp, sort_keys=True))
 
 
 if __name__ == "__main__":

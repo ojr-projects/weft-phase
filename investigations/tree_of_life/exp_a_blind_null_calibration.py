@@ -51,6 +51,7 @@ import math
 import multiprocessing as mp
 import os
 import resource
+import subprocess
 import sys
 import time
 from collections import defaultdict
@@ -160,6 +161,34 @@ def _require(cond: bool, msg: str) -> None:
 def _rss_gb_decimal() -> float:
     kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return round((kb * 1024.0) / 1e9, 4)
+
+
+def _get_script_provenance(script_path: Path) -> dict[str, Any]:
+    """Return generating script SHA256 and current git commit SHA (Steer 204)."""
+    resolved = script_path.resolve()
+    script_sha = tg.sha256_file(resolved) if resolved.is_file() else "unknown"
+    git_sha = "unknown"
+    git_dirty: bool | None = None
+    try:
+        r_head = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        if r_head.returncode == 0 and r_head.stdout.strip():
+            git_sha = r_head.stdout.strip()
+        r_st = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "status", "--porcelain"],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        if r_st.returncode == 0:
+            git_dirty = bool(r_st.stdout.strip())
+    except OSError:
+        pass
+    return {
+        "script_sha256": script_sha,
+        "git_commit_sha": git_sha,
+        "git_dirty": git_dirty,
+    }
 
 
 def _wilson_block(k: int, n: int) -> dict[str, Any]:
@@ -2461,6 +2490,7 @@ def _simulate_null_draws_batch_worker(args: tuple[Any, ...]) -> dict[str, Any]:
         "r_count": r_count,
         "seed_base": seed_base,
         "draw_seeds": draw_seeds,
+        "bootstrap_seed_by_m": {int(mr): int(seed_base + mr * 1000) for mr in mask_radii},
         "converged_full": done_full.tolist(),
         "converged_fold_all": np.all(done_fold, axis=1).tolist(),
         "max_grad_full_per_draw": gmax_full.tolist(),
@@ -3197,6 +3227,7 @@ def _run_oracle2_pm4_worker(args: tuple[Any, ...]) -> dict[str, Any]:
     z4_l, p4_l, p4_u = _blk_z_p(U4_blk, V4_blk)
     z10_l, p10_l, _ = _blk_z_p(U10_blk, V10_blk)
     return {
+        "draw_seeds": [int(seed_base + r) for r in range(r_count)],
         "pm4_z_blk": z4_l, "pm4_p_blk": p4_l, "pm4_p_uncl": p4_u,
         "pm10_z_blk": z10_l, "pm10_p_blk": p10_l,
     }
@@ -3654,12 +3685,31 @@ def aggregate_scenario_worker_outputs(
     for mr in mask_radii:
         p1, p2, p3, p4, p5 = [], [], [], [], []
         z1, p_c1, deff1, or1, oof1 = [], [], [], [], []
+        boot_seeds_m: list[int] = []
+        batch_r_starts: list[int] = []
+        batch_r_counts: list[int] = []
+        boot_batches_m: list[dict[str, Any]] = []
         verdict_tot: dict[str, int] = defaultdict(int)
         riv_meds = []
         border_rows = []
         for w in worker_outs:
             gr = w["gate_results_by_m"][mr]
             pdp = gr["per_draw_passes"]
+            rc_w = int(w["r_count"])
+            rs_w = int(w["r_start"])
+            sb_w = int(w["seed_base"])
+            bs_map = w.get("bootstrap_seed_by_m")
+            bs_w = int(bs_map[mr]) if (bs_map is not None and mr in bs_map) else int(sb_w + mr * 1000)
+            boot_seeds_m.extend([bs_w] * rc_w)
+            batch_r_starts.extend([rs_w] * rc_w)
+            batch_r_counts.extend([rc_w] * rc_w)
+            boot_batches_m.append({
+                "worker_idx": int(w["worker_idx"]),
+                "r_start": rs_w,
+                "r_count": rc_w,
+                "seed_base": sb_w,
+                "bootstrap_seed": bs_w,
+            })
             p1.extend(pdp["col1"])
             p2.extend(pdp["col2"])
             p3.extend(pdp["col3"])
@@ -3685,7 +3735,7 @@ def aggregate_scenario_worker_outputs(
         w5 = _wilson_block(sum(1 for x in p5 if x), n_draws)
         p_binom_col1 = float(binomtest(k1, n_draws, ALPHA_PRIMARY, alternative="two-sided").pvalue) if n_draws > 0 else 1.0
 
-        # Per-draw full replay record (Steer 187: seed, p-values, ORs, convergence flag, Col 1–5 verdicts, Steer 180 border stats)
+        # Per-draw full replay record (Steers 187 & 204: seed, bootstrap_seed, batch bounds, p-values, ORs, convergence flag, Col 1–5 verdicts, Steer 180 border stats)
         per_draw_records: list[dict[str, Any]] = []
         for idx_r in range(n_draws):
             bdr_num_fail = bool(border_rows[idx_r]["numerical_failure"]) if border_rows else False
@@ -3693,6 +3743,9 @@ def aggregate_scenario_worker_outputs(
             rec: dict[str, Any] = {
                 "draw_idx": idx_r,
                 "seed": all_seeds[idx_r],
+                "bootstrap_seed": boot_seeds_m[idx_r],
+                "worker_batch_r_start": batch_r_starts[idx_r],
+                "worker_batch_r_count": batch_r_counts[idx_r],
                 "converged": draw_conv,
                 "numerical_failure": bool(not draw_conv),
                 "z_col1": round(float(z1[idx_r]), 5),
@@ -3725,6 +3778,7 @@ def aggregate_scenario_worker_outputs(
             "mask_radius_bp": mr,
             "n_valid_steps": pipe.EXPECTED_VALID_STEPS_BY_MASK[mr],
             "n_draws": n_draws,
+            "bootstrap_seeds_by_batch": boot_batches_m,
             "columns": {
                 "col1_fixed_score": w1,
                 "col2_pos_oof_delta_ll": w2,
@@ -3895,7 +3949,15 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
         rows_b.append(("Mix OR=1.02+0.03 — Col 5 (Blocked!)", sc["Mix_1p02_0p03"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_BLUE))
     if "Noisy_SingleBorder_60pct" in sc:
         ns_bg = sc["Noisy_SingleBorder_60pct"]["by_mask"]["pm10"].get("border_gate_diagnostics", {})
-        if "ambiguous_border_noise_rate" in ns_bg:
+        if "fail_border_artefact_rate" in ns_bg:
+            n_amb_ns = int(ns_bg.get("ambiguous_border_noise_rate", {}).get("k", 0))
+            f_rec = ns_bg["fail_border_artefact_rate"]
+            rows_b.append((
+                "Noisy SB 60% (OR 1.05) — Col 5 FAIL",
+                {**f_rec, "_custom_note": f"{f_rec['rate']:.3f} ({f_rec['k']}/{f_rec['n']} FAIL, {n_amb_ns} AMBIG)"},
+                C_ORANGE,
+            ))
+        elif "ambiguous_border_noise_rate" in ns_bg:
             rows_b.append(("Noisy SB 60% (OR 1.05) — AMBIG", ns_bg["ambiguous_border_noise_rate"], C_ORANGE))
         rows_b.append(("Noisy SB 60% (OR 1.05) — Col 5 PASS", sc["Noisy_SingleBorder_60pct"]["by_mask"]["pm10"]["columns"]["col5_border_gate_final_promotion"], C_PURPLE))
     rows_b.extend([
@@ -3911,15 +3973,16 @@ def render_calibration_figure(json_path: Path, out_png: Path) -> None:
         lo, hi = float(rec["wilson_ci95_approx"][0]), float(rec["wilson_ci95_approx"][1])
         ax_b.errorbar(r, yi, xerr=[[r - lo], [hi - r]], fmt="o", color=col, ecolor=col, elinewidth=1.5, capsize=2.8, markersize=5.0)
         on_left = hi > 0.78
+        txt_lbl = str(rec["_custom_note"]) if "_custom_note" in rec else f"{r:.3f} ({rec['k']}/{rec['n']}, hi={hi:.3f})"
         ax_b.text(
             (lo - 0.018) if on_left else (hi + 0.018),
             yi,
-            f"{r:.3f} ({rec['k']}/{rec['n']}, hi={hi:.3f})",
+            txt_lbl,
             va="center",
             ha="right" if on_left else "left",
             fontsize=6.9,
             color=col,
-            fontweight="bold" if col in (C_BLUE, C_VERM) else "normal",
+            fontweight="bold" if col in (C_BLUE, C_VERM, C_ORANGE) else "normal",
         )
     ax_b.axhline(2.5, color="#999999", linestyle=":", linewidth=0.9)
     ax_b.set_yticks(y_b)
@@ -4029,7 +4092,8 @@ def main() -> None:
     guard_info = pipe.enforce_dev_only_guards(DEV_CHROMS_ORDER, track="exp_a_maize_mu", check_corduroy_so=True)
 
     parser = argparse.ArgumentParser(description="Exp A 20-Col AWS-Ready Full-DEV-Scale Order-2 Blind Null Calibration")
-    parser.add_argument("--plot-only", action="store_true", help="Regenerate Stipulation-S1 figure strictly from JSON")
+    parser.add_argument("--plot-only", "--replot-from-json", dest="plot_only", action="store_true",
+                        help="Regenerate Stipulation-S1 figure strictly from JSON (without modifying JSON)")
     parser.add_argument("--step-a-only", action="store_true", help="Run Step A population bias audit only")
     parser.add_argument("--benchmark-only", "--smoke-test", dest="benchmark_only", action="store_true",
                         help="Run compact local 1-unit benchmark (N=8 default) writing strictly to /tmp/ (never overwrites results/)")
@@ -4333,8 +4397,13 @@ def main() -> None:
             + nsb_sum["by_mask"]["pm10"]["per_draw_records"]
         )
         bm_conv_fails = sum(1 for r in all_bm_recs if not bool(r.get("converged", False)))
+        bm_prov = _get_script_provenance(Path(__file__))
         bm_payload = {
             "mode": "benchmark_only_20col_steer180",
+            "script": "investigations/tree_of_life/exp_a_blind_null_calibration.py",
+            "script_sha256": bm_prov["script_sha256"],
+            "git_commit_sha": bm_prov["git_commit_sha"],
+            "git_dirty": bm_prov["git_dirty"],
             "workers": int(args.workers),
             "active_masks": list(active_masks),
             "n_draws_bench": n_bm,
@@ -4471,13 +4540,14 @@ def main() -> None:
     n_o = int(args.n_oracle_draws)
 
     # Oracle #1 (from first n_o draws of Null_S1)
-    o1_p_cos, o1_p_bonf, o1_p_pow, o1_z_cos, o1_z_pow = [], [], [], [], []
+    o1_p_cos, o1_p_bonf, o1_p_pow, o1_z_cos, o1_z_pow, o1_seeds = [], [], [], [], [], []
     for w in step_b_raw["Null_S1"]:
         o1 = w["oracle1"]
         o1_p_cos.extend(o1["p_cos_f0"]); o1_p_bonf.extend(o1["p_cos_bonf91"])
         o1_p_pow.extend(o1["p_pow_f0"]); o1_z_cos.extend(o1["z_cos_f0"]); o1_z_pow.extend(o1["z_pow_f0"])
+        o1_seeds.extend(w["draw_seeds"])
     o1_p_cos = o1_p_cos[:n_o]; o1_p_bonf = o1_p_bonf[:n_o]; o1_p_pow = o1_p_pow[:n_o]
-    o1_z_cos = o1_z_cos[:n_o]; o1_z_pow = o1_z_pow[:n_o]
+    o1_z_cos = o1_z_cos[:n_o]; o1_z_pow = o1_z_pow[:n_o]; o1_seeds = o1_seeds[:n_o]
 
     # Oracle #3a (sigma=1.1 from first n_o draws of Null_S1) & Oracle #3b (sigma=2.0 stress, n_o draws)
     o3_s11_p = [p_v for w in step_b_raw["Null_S1"] for p_v in w["oracle3"]["p_uncl_f0"]][:n_o]
@@ -4488,6 +4558,7 @@ def main() -> None:
         {"truth_mode": "S1", "sigma_site_hotspot": SIGMA_ORACLE3_STRESS, "simulate_borders": False},
         args.seed + 600_000, run_oracle3=True,
     )
+    o3_s20_seeds = [int(s) for w in out_o3_stress for s in w["draw_seeds"]]
     o3_s20_p = [p_v for w in out_o3_stress for p_v in w["oracle3"]["p_uncl_f0"]]
     o3_s20_z = [z_v for w in out_o3_stress for z_v in w["oracle3"]["z_uncl_f0"]]
     o3_s20_blk_p = [p_v for w in out_o3_stress for p_v in w["diag_by_m"][PRIMARY_MASK]["p_col1"]]
@@ -4547,13 +4618,45 @@ def main() -> None:
     else:
         with mp.get_context("fork").Pool(processes=n_w_o2) as pool:
             o2_outs = pool.map(_run_oracle2_pm4_worker, o2_tasks)
+    o2_seeds = [int(s) for o in o2_outs for s in o["draw_seeds"]]
     o2_p4_blk = [x for o in o2_outs for x in o["pm4_p_blk"]]
     o2_p4_uncl = [x for o in o2_outs for x in o["pm4_p_uncl"]]
     o2_z4_blk = [x for o in o2_outs for x in o["pm4_z_blk"]]
+    o2_z10_blk = [x for o in o2_outs for x in o["pm10_z_blk"]]
     o2_p10_blk = [x for o in o2_outs for x in o["pm10_p_blk"]]
 
     o3_s20_block = _wilson_block(sum(1 for p_v in o3_s20_p if p_v <= ALPHA_PRIMARY), n_o)
     o3_s20_frozen_block = _wilson_block(sum(1 for p_v in o3_s20_blk_p if p_v <= ALPHA_PRIMARY), n_o)
+    o1_per_draw = [
+        {
+            "draw_idx": i,
+            "seed": int(o1_seeds[i]),
+            "z_cos_f0": round(float(o1_z_cos[i]), 5),
+            "p_cos_f0": round(float(o1_p_cos[i]), 6),
+            "p_cos_bonf91": round(float(o1_p_bonf[i]), 6),
+            "z_pow_f0": round(float(o1_z_pow[i]), 5),
+            "p_pow_f0": round(float(o1_p_pow[i]), 6),
+            "reject_cos_f0": bool(o1_p_cos[i] <= ALPHA_PRIMARY),
+            "reject_cos_bonf91": bool(o1_p_bonf[i] <= ALPHA_PRIMARY),
+            "reject_pow_f0": bool(o1_p_pow[i] <= ALPHA_PRIMARY),
+        }
+        for i in range(len(o1_p_pow))
+    ]
+    o2_per_draw = [
+        {
+            "draw_idx": i,
+            "seed": int(o2_seeds[i]),
+            "pm4_z_blk": round(float(o2_z4_blk[i]), 5),
+            "pm4_p_blk": round(float(o2_p4_blk[i]), 6),
+            "pm4_p_uncl": round(float(o2_p4_uncl[i]), 6),
+            "pm10_z_blk": round(float(o2_z10_blk[i]), 5),
+            "pm10_p_blk": round(float(o2_p10_blk[i]), 6),
+            "reject_pm4_blk": bool(o2_p4_blk[i] <= ALPHA_PRIMARY),
+            "reject_pm4_uncl": bool(o2_p4_uncl[i] <= ALPHA_PRIMARY),
+            "reject_pm10_blk": bool(o2_p10_blk[i] <= ALPHA_PRIMARY),
+        }
+        for i in range(len(o2_p4_blk))
+    ]
     broken_oracles = {
         "n_draws_per_oracle": n_o,
         "oracle1_unrestricted_bg": {
@@ -4562,12 +4665,14 @@ def main() -> None:
             "spectral_power_f0": _wilson_block(sum(1 for p_v in o1_p_pow if p_v <= ALPHA_PRIMARY), n_o),
             "mean_z_cos_f0": round(float(np.mean(o1_z_cos)), 3),
             "mean_z_power_f0": round(float(np.mean(o1_z_pow)), 3),
+            "per_draw_records": o1_per_draw,
         },
         "oracle2_pm4_mask": {
             "pm4_blk100k": _wilson_block(sum(1 for p_v in o2_p4_blk if p_v <= ALPHA_PRIMARY), n_o),
             "pm4_unclustered": _wilson_block(sum(1 for p_v in o2_p4_uncl if p_v <= ALPHA_PRIMARY), n_o),
             "mean_z_pm4_blk100k": round(float(np.mean(o2_z4_blk)), 3),
             "frozen_pm10_same_draws_blk100k": _wilson_block(sum(1 for p_v in o2_p10_blk if p_v <= ALPHA_PRIMARY), n_o),
+            "per_draw_records": o2_per_draw,
         },
         "oracle3_unclustered_se": {
             "sigma1p1_real_match_f0": _wilson_block(sum(1 for p_v in o3_s11_p if p_v <= ALPHA_PRIMARY), n_o),
@@ -4576,6 +4681,7 @@ def main() -> None:
             "sigma2p0_mean_chi2": round(float(np.mean([z * z for z in o3_s20_z])), 3),
             "sigma2p0_mean_deff_100kb": round(o3_s20_deff, 4),
             "sigma2p0_frozen_blk100k_same_draws": o3_s20_frozen_block,
+            "sigma2p0_draw_seeds": o3_s20_seeds,
             "sigma2p0_p_values": [round(float(x), 6) for x in o3_s20_p],
         },
     }
@@ -4733,11 +4839,15 @@ def main() -> None:
     elapsed_total = round(time.perf_counter() - t_start, 2)
     step_a_json = {k: v for k, v in step_a.items() if k not in ("theta_pop_20", "fisher_pop_20", "theta_pop_18", "fisher_pop_18", "S_fold_pop")}
 
+    prov = _get_script_provenance(Path(__file__))
     payload = {
         "metadata": {
             "audit_version": "TOL_EXP_A_ORDER2_UNIFIED_FULL_DEV_CALIBRATION_v3_20COL",
             "generated_utc": datetime.now(timezone.utc).isoformat(),
             "script": "investigations/tree_of_life/exp_a_blind_null_calibration.py",
+            "script_sha256": prov["script_sha256"],
+            "git_commit_sha": prov["git_commit_sha"],
+            "git_dirty": prov["git_dirty"],
             "frozen_pipeline_module": "investigations/tree_of_life/exp_a_order4_pipeline.py",
             "frozen_pipeline_spec": pipe.get_order4_frozen_spec(),
             "frozen_corduroy_so_sha256": guard_info["corduroy_so_sha256"],

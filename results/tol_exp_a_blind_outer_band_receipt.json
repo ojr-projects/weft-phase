@@ -1,0 +1,17 @@
+{
+  "schema_version": "TOL_EXP_A_BLIND_OUTER_BAND_CHECK_v1",
+  "status": "completed",
+  "mode": "real-dev-once",
+  "started_utc": "2026-12-29T20:01:22.729244+00:00",
+  "completed_utc": "2026-12-29T20:06:46.168941+00:00",
+  "git_head": "d39ff2983f3cf16a7ff40c5bf4ed677cb6669141",
+  "script_sha256": "ff8073d0ae0c30fdf04e4216767c19d5d9d485c4a276c9db476f4ab486fb485b",
+  "margins_file_sha256": "5bbb9a145deb088e384da0cd898e36ff4659e4347ff0dc4d68ed21040a5d0979",
+  "pid": 572145,
+  "hostname": "DESKTOP-UUKTD0I",
+  "python_version": "3.12.16",
+  "output_json_path": "/home/oliver/code/weft-phase/results/tol_exp_a_blind_outer_band_real_dev.json",
+  "output_json_sha256": "f2b250ee46fa38567883b62a77e0b49f67dc77a38418edf9f6c28305273bbeb1",
+  "decision": "KEEP_20COL",
+  "elapsed_sec": 338.076
+}

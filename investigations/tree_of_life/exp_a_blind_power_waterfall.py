@@ -50,6 +50,7 @@ import multiprocessing as mp
 import os
 from pathlib import Path
 import resource
+import subprocess
 import sys
 import time
 from typing import Any, Iterator, Mapping, Sequence
@@ -172,6 +173,34 @@ def _check(cond: bool, msg: str) -> None:
 def _rss_gb_decimal() -> float:
     kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return round((kb * 1024.0) / 1e9, 4)
+
+
+def _get_script_provenance(script_path: Path) -> dict[str, Any]:
+    """Return generating script SHA256 and current git commit SHA (Steer 204)."""
+    resolved = script_path.resolve()
+    script_sha = tg.sha256_file(resolved) if resolved.is_file() else "unknown"
+    git_sha = "unknown"
+    git_dirty: bool | None = None
+    try:
+        r_head = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        if r_head.returncode == 0 and r_head.stdout.strip():
+            git_sha = r_head.stdout.strip()
+        r_st = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "status", "--porcelain"],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        if r_st.returncode == 0:
+            git_dirty = bool(r_st.stdout.strip())
+    except OSError:
+        pass
+    return {
+        "script_sha256": script_sha,
+        "git_commit_sha": git_sha,
+        "git_dirty": git_dirty,
+    }
 
 
 def _unpack_sym_triu(vec: np.ndarray, dim: int, ti: np.ndarray, tj: np.ndarray) -> np.ndarray:
@@ -2698,8 +2727,11 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
         "font.family": "DejaVu Sans", "font.size": 9.2, "axes.titlesize": 10.3,
         "axes.labelsize": 9.2, "legend.fontsize": 7.4, "axes.spines.top": False, "axes.spines.right": False,
     })
-    fig, axes = plt.subplots(1, 3, figsize=(18.4, 5.8), dpi=180)
-    fig.subplots_adjust(left=0.05, right=0.985, top=0.83, bottom=0.19, wspace=0.25)
+    fig, axes = plt.subplots(
+        1, 3, figsize=(19.2, 6.0), dpi=180,
+        gridspec_kw={"width_ratios": [1.04, 1.28, 0.96]},
+    )
+    fig.subplots_adjust(left=0.048, right=0.985, top=0.84, bottom=0.20, wspace=0.24)
 
     c_blue, c_sky, c_orange, c_vermil = "#0072B2", "#56B4E9", "#E69F00", "#D55E00"
     c_green, c_purple, c_grey, c_teal = "#009E73", "#CC79A7", "#595959", "#1B9E77"
@@ -2751,25 +2783,27 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
         if mk_k in mde:
             mde_lines.append(f"{mk_l}: {mde[mk_k]['mde80_col5_joint_or_pre_3dec']}")
     ax.text(
-        0.998, 72.0, "\n".join(mde_lines), fontsize=6.9, color="#111111", ha="left", va="center",
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="white", edgecolor="#BBBBBB", alpha=0.95),
+        0.02, 0.975, "\n".join(mde_lines), transform=ax.transAxes, fontsize=6.7, color="#111111", ha="left", va="top",
+        bbox=dict(boxstyle="round,pad=0.26", facecolor="white", edgecolor="#BBBBBB", alpha=0.96),
+        zorder=6,
     )
     ax.set_xlabel("Pre-detection 10.3 bp OR per within-tile SD")
     ax.set_ylabel("Pass rate (%) [approx. 95% Wilson CI]")
     ax.set_title(f"(a) 20-Col 5-Gate Waterfall (R={n_reps}, E4_gw)")
-    ax.set_xlim(0.996, 1.084); ax.set_ylim(-3.0, 108.0)
+    ax.set_xlim(0.995, 1.085); ax.set_ylim(-4.0, 118.0)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
     if xs.size > 0:
         ax.set_xticks(xs); ax.set_xticklabels([f"{v:.2f}" for v in xs])
     ax.grid(axis="y", alpha=0.22)
-    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.36), frameon=True, framealpha=0.96, fontsize=6.2)
+    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.34), frameon=True, framealpha=0.96, fontsize=6.1)
 
     # Panel (b): Specificity, Steer-180 Mixtures & Noisy Single-Border Stress
     ax = axes[1]
     fp_all = [
-        ("C_wrong_9p5_OR1p05", "9.5 bp"), ("C_wrong_11p0_OR1p05", "11.0 bp"),
+        ("C_wrong_9p5_OR1p05", "9.5\nbp"), ("C_wrong_11p0_OR1p05", "11.0\nbp"),
         ("C_border_armS_sym_null", "arm_S"), ("C_border_asym_1border_null", "Asym\n1-bdr"),
-        ("D_mix_1p01_tilt_0p02", "Mix\n1.01+.02"), ("D_mix_1p02_tilt_0p03", "Mix\n1.02+.03"),
-        ("D_mix_1p03_tilt_0p05", "Mix\n1.03+.05"),
+        ("D_mix_1p01_tilt_0p02", "Mix\n1.01\n+.02"), ("D_mix_1p02_tilt_0p03", "Mix\n1.02\n+.03"),
+        ("D_mix_1p03_tilt_0p05", "Mix\n1.03\n+.05"),
     ]
     jt_all = [
         ("D_noisy_sb_25pct_OR1p05", "Noisy\n25%"), ("D_noisy_sb_60pct_OR1p05", "Noisy\n60%"),
@@ -2779,22 +2813,32 @@ def generate_stipulation_s1_figure(report: Mapping[str, Any], out_fig: Path) -> 
     jt_specs = [(s, l) for s, l in jt_all if s in wf]
     n_fp = len(fp_specs); x_fp = np.arange(n_fp, dtype=np.float64)
     x_jt = np.arange(n_fp, n_fp + len(jt_specs), dtype=np.float64) + (0.45 if n_fp > 0 else 0.0)
-    w_bar = 0.24
+    w_bar = 0.25
     if n_fp > 0:
         for ci, (ck, clbl, col) in enumerate((("col1_fixed_score", "Col 1: Score", c_sky), ("col4_coding_comb_and_lopo", "Col 4: Pre-border", c_orange), ("col5_border_recovery_gate", "Col 5: False prom.", c_vermil))):
             vals = [wf[sid]["by_mask"]["pm10"]["waterfall"][ck]["rate"] * 100.0 for sid, _ in fp_specs]
-            ax.bar(x_fp + (ci - 1.0) * w_bar, vals, width=w_bar, color=col, edgecolor="#222222", linewidth=0.45, label=clbl)
+            xs_b = x_fp + (ci - 1.0) * w_bar
+            ax.bar(xs_b, vals, width=w_bar, color=col, edgecolor="#222222", linewidth=0.45, label=clbl)
+            if ck == "col5_border_recovery_gate":
+                for xb, vv in zip(xs_b, vals):
+                    if vv <= 0.05:
+                        ax.text(xb, 1.8, "0", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=c_vermil, zorder=6)
     if jt_specs:
         for ci, (ck, clbl, col, hatch) in enumerate((("col1_fixed_score", None, c_sky, "//"), ("col4_coding_comb_and_lopo", None, c_orange, "//"), ("col5_border_recovery_gate", "Col 5: Noisy SB pass (OR 1.05)", c_teal, "//"))):
             vals = [wf[sid]["by_mask"]["pm10"]["waterfall"][ck]["rate"] * 100.0 for sid, _ in jt_specs]
-            ax.bar(x_jt + (ci - 1.0) * w_bar, vals, width=w_bar, color=col, hatch=hatch, edgecolor="#222222", linewidth=0.45, label=clbl)
+            xs_b = x_jt + (ci - 1.0) * w_bar
+            ax.bar(xs_b, vals, width=w_bar, color=col, hatch=hatch, edgecolor="#222222", linewidth=0.45, label=clbl)
+            if ck == "col5_border_recovery_gate":
+                for xb, vv in zip(xs_b, vals):
+                    if vv <= 0.05:
+                        ax.text(xb, 1.8, "0", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=c_teal, zorder=6)
     if n_fp > 0 and jt_specs:
         ax.axvline(n_fp - 0.275, color="#222222", linestyle="--", linewidth=1.2)
     ax.axhline(2.5, color="#888888", linestyle=":", linewidth=0.9)
     all_x = np.concatenate([x_fp, x_jt]) if (n_fp > 0 or jt_specs) else np.array([0.0])
     all_l = [l for _, l in fp_specs] + [l for _, l in jt_specs]
     if all_l:
-        ax.set_xticks(all_x); ax.set_xticklabels(all_l, fontsize=6.6)
+        ax.set_xticks(all_x); ax.set_xticklabels(all_l, fontsize=6.7)
     ax.set_ylabel("Pass rate (%) [bound_B ±10]")
     ax.set_title("(b) Steer-180 Border Mixtures & Noisy SB (±10)")
     ax.set_ylim(0.0, 134.0); ax.set_yticks([0, 20, 40, 60, 80, 100]); ax.grid(axis="y", alpha=0.22)
@@ -2877,6 +2921,9 @@ def write_markdown_report(report: Mapping[str, Any], out_md: Path) -> None:
         f"- **Frozen Engine SHA256:** `{report['frozen_corduroy_so_sha256']}`",
         f"- **Structural Phase Blindness:** `real_10_3bp_phase_outcomes_computed = {report['real_10_3bp_phase_outcomes_computed']}`.",
         f"- **Estimator Disclosure (`Steer 184`):** Order 3 fits a pooled `20`-column nuisance baseline via `pipe.fit_order4_null_batch` per tail strength and applies a first-order orthogonalized score correction (`U_raw - U_x @ P_pool`) to feed the 5-gate waterfall; the separate per-draw Newton diagnostic (`per_draw_nuisance_refit_diag`) does NOT re-evaluate the 5-fold tile probabilities. The verbatim `exp_a_order4_pipeline` check uses `include_model3=False, n_boot_spec=200` (vs real Order 4's `include_model3=True, n_boot_spec=2000`).",
+        "- **Border-Ratio Power Qualification & `FAIL_BORDER_ARTEFACT` Interpretation (`Steer 196`):** Simulated Order-3 power cohorts generate `2.07` left-only events per concordant event (mean `2.074` at `OR = 1.05`, no false single-border calls) versus **`2.94`** in real `DEV` data (`442,375 / 150,529`). Without false single-border calls (if lower border recovery explains the `2.94` vs `2.07` ratio), Col 5 power at `OR_min = 1.05` is **`0.97–0.99`** across tail strengths `{0.0, 0.5, 1.0}`. Conversely, if false single-border calls explain the ratio (`25%` false single-border calls yields ratio `2.76` and Col 5 power `0.87`; `30%` false calls yields ratio `2.96` and Col 5 power **`~0.53` (`32/60`)**, Pass 41 Part C), a genuine `OR = 1.05` signal frequently fails the border gate. Accordingly, a **`FAIL_BORDER_ARTEFACT`** state means **`artefact or noisy single-border calls`** — i.e., *cannot be told apart from a border artefact or noisy single-border calls* from single-border vs concordant counts alone.",
+        "- **Outer Single-Border Tiles Scope (`Steer 201`):** In the real `DEV` `E4_gw` union, **`52%` of single-border tiles, holding `17%` of their single-border events**, lie outside the `44,311` primary `bound_B_primary_ts` tiles (not `~43%`, which was a lower bound). **Orders 2 and 3 did NOT simulate these outer single-border tiles**; both simulated single-border strata strictly on the `44,311` primary tiles.",
+        "- **Stipulation-S1 Visual Inspection Callout (O.J.R. & Opus 5.6):** Please inspect [`results/fig_tol_exp_a_power_waterfall.png`](../results/fig_tol_exp_a_power_waterfall.png) (regenerated strictly from [`results/tol_exp_a_power_waterfall.json`](../results/tol_exp_a_power_waterfall.json)). Numeric tables alone do not close the Order-3 power claim without visual confirmation of Panel (a) (5-gate waterfall & 3-tail power range), Panel (b) (Steer-180 border mixtures & noisy single-border stress), and Panel (c) (paired 3-stage ascertainment).",
         f"- **Compute Footprint:** `workers = {cfg['workers']}`, `omp_num_threads = {cfg['omp_num_threads']}`, runtime `{report['runtime_sec']:.2f} s` (`{report['runtime_sec']/60.0:.2f} min`), peak RSS `{peak_gb:.4f} GB`.",
         "", "---", "",
         f"## 1. Three-Tail-Strength Power Range at `OR_min = 1.05` (`Steers 181, 186`, `R = {n_reps}` Cohorts)", "",
@@ -2893,6 +2940,8 @@ def write_markdown_report(report: Mapping[str, Any], out_md: Path) -> None:
         lines.append(f"| `{mk}` | {t0_s} | {t5_s} | {t1_s} | **`[{mn:.2f}, {mx:.2f}]`** | `{mde_s0}` |")
 
     lines.extend([
+        "",
+        "*Note (`Steer 196`):* Headline power `0.97–0.99` above assumes `0%` false single-border calls (`2.07` left-only per concordant event vs `2.94` in real `DEV`). If false single-border calls explain the `2.94` ratio, Col 5 power at `OR = 1.05` drops to **`~0.53` (`32/60` at `30%` false calls)** (and `0.87` at `25%` false calls, ratio `2.76`). In the border-status column of §3, `FAIL_BORDER_ARTEFACT` denotes **artefact or noisy single-border calls** (cannot be told apart from a border artefact or noisy single-border calls).",
         "", "---", "",
         f"## 2. Exact Pre-Detection `MDE_80%` Summary (`Steer 186` Boundary Bounds, `tail = 0.0`, `R = {n_reps}`)", "",
         "| Endpoint / Mask | Col 1 `MDE_80%` | Col 4 `MDE_80%` | **Col 5 Joint `MDE_80%`** | Col 5 Power at `OR = 1.05` |",
@@ -2960,7 +3009,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-json", type=Path, default=None, help="Explicit output JSON artifact path")
     parser.add_argument("--out-fig", type=Path, default=None, help="Explicit output Stipulation-S1 PNG path")
     parser.add_argument("--out-md", type=Path, default=None, help="Explicit output Markdown report path")
-    parser.add_argument("--replot-only", action="store_true", help="Regenerate PNG and MD strictly from existing --out-json")
+    parser.add_argument("--replot-only", "--replot-from-json", dest="replot_only", action="store_true",
+                        help="Regenerate PNG and MD strictly from existing --out-json (without modifying JSON)")
     args = parser.parse_args(argv)
 
     if args.smoke_test and args.output_dir is None and args.out_json is None:
@@ -3172,9 +3222,14 @@ def main(argv: list[str] | None = None) -> int:
                 total_draws_archived += len(recs)
                 total_conv_failures += sum(1 for r in recs if not bool(r.get("converged", False)))
 
+    prov = _get_script_provenance(Path(__file__))
     report: dict[str, Any] = {
         "audit_version": AUDIT_VERSION,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "script": "investigations/tree_of_life/exp_a_blind_power_waterfall.py",
+        "script_sha256": prov["script_sha256"],
+        "git_commit_sha": prov["git_commit_sha"],
+        "git_dirty": prov["git_dirty"],
         "frozen_corduroy_so_sha256": frozen_so_sha,
         "frozen_order4_pipeline_spec": pipe.get_order4_frozen_spec(),
         "real_10_3bp_phase_outcomes_computed": False,
