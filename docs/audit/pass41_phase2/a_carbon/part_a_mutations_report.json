@@ -1,0 +1,451 @@
+{
+  "mut2_total": 24,
+  "mut2_caught": 24,
+  "mut2_all_matched_and_imported": true,
+  "mut2_results": [
+    {
+      "name": "drop_plant_bootstrap",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_specificity_population_each_gate_independently"
+      ]
+    },
+    {
+      "name": "drop_cgm_bounds",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_cgm_specificity_rivals_df_and_neg_var",
+        "test_mutation_kill_specificity_population_each_gate_independently"
+      ]
+    },
+    {
+      "name": "block_only_pass_population",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_cgm_specificity_rivals_df_and_neg_var",
+        "test_mutation_kill_specificity_population_each_gate_independently",
+        "test_simultaneous_specificity_population_plants_and_scope"
+      ]
+    },
+    {
+      "name": "plant_boot_uses_blocks",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_specificity_population_each_gate_independently",
+        "test_simultaneous_specificity_population_plants_and_scope"
+      ]
+    },
+    {
+      "name": "cgm_spec_drop_plant_term",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_cgm_specificity_rivals_df_and_neg_var",
+        "test_mutation_kill_specificity_population_each_gate_independently",
+        "test_simultaneous_specificity_population_plants_and_scope"
+      ]
+    },
+    {
+      "name": "cgm_spec_df_max",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_cgm_specificity_rivals_df_and_neg_var"
+      ]
+    },
+    {
+      "name": "cgm_spec_first_rival_only",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_cgm_specificity_rivals_df_and_neg_var"
+      ]
+    },
+    {
+      "name": "cgm_spec_neg_var_passes",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_cgm_specificity_rivals_df_and_neg_var"
+      ]
+    },
+    {
+      "name": "paired_ignore_mask_count",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_informative_group_counting_policy_and_df"
+      ]
+    },
+    {
+      "name": "verify_no_buffer",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_cv_fold_separation_guard_and_inner_fallback_flag"
+      ]
+    },
+    {
+      "name": "LAST_verify_no_right",
+      "file": "clustered_cv.py",
+      "match_count": 2,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_cv_fold_separation_guard_and_inner_fallback_flag"
+      ]
+    },
+    {
+      "name": "LAST_verify_no_left",
+      "file": "clustered_cv.py",
+      "match_count": 2,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_cv_fold_separation_guard_and_inner_fallback_flag"
+      ]
+    },
+    {
+      "name": "verify_no_linkage",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_cv_fold_separation_guard_and_inner_fallback_flag"
+      ]
+    },
+    {
+      "name": "fallback_flag_false",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_cv_fold_separation_guard_and_inner_fallback_flag"
+      ]
+    },
+    {
+      "name": "panel_verdict_unlabelled",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_simultaneous_specificity_population_plants_and_scope"
+      ]
+    },
+    {
+      "name": "scale_norm_off",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_sign_flip_two_sided_sign_identical_and_tiny_scale"
+      ]
+    },
+    {
+      "name": "sign_reversed",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_oof_cgm_residual_centering",
+        "test_paired_oof_uneven_plant_null_direction_calibration",
+        "test_sign_flip_two_sided_sign_identical_and_tiny_scale"
+      ]
+    },
+    {
+      "name": "standardise_target_all",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_scrambled_heldout_and_embargoed_cv"
+      ]
+    },
+    {
+      "name": "percentile_two_way_df_oof",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_informative_group_counting_policy_and_df"
+      ]
+    },
+    {
+      "name": "union_only_own_mask",
+      "file": "projector.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_ambiguous_offsets_linearity_and_strand_symmetry",
+        "test_ambiguous_offsets_union_protected_base_invariance"
+      ]
+    },
+    {
+      "name": "union_includes_zero_prob",
+      "file": "projector.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_ambiguous_offsets_union_protected_base_invariance"
+      ]
+    },
+    {
+      "name": "block_ids_boot_no_reselect_plant",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_percentile_bound_reselects_rival_in_panel_mode"
+      ]
+    },
+    {
+      "name": "oof_cgm_center_mean",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_mutation_kill_oof_cgm_residual_centering",
+        "test_paired_oof_uneven_plant_null_direction_calibration"
+      ]
+    },
+    {
+      "name": "oof_plant_flip_uses_blocks",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_informative_group_counting_policy_and_df",
+        "test_paired_oof_uneven_plant_null_direction_calibration"
+      ]
+    }
+  ],
+  "new_total": 12,
+  "new_caught": 10,
+  "new_all_matched_and_imported": true,
+  "new_results": [
+    {
+      "name": "new_oof_disable_plant_flip_gate",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_paired_oof_uneven_plant_null_direction_calibration"
+      ]
+    },
+    {
+      "name": "new_oof_gate_uses_block_flip_p",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_paired_oof_uneven_plant_null_direction_calibration"
+      ]
+    },
+    {
+      "name": "new_oof_gate_applies_to_panel_mode_too",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 0,
+      "status": "SURVIVED",
+      "fails": []
+    },
+    {
+      "name": "new_oof_gate_keeps_direction_on_block",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_paired_oof_uneven_plant_null_direction_calibration"
+      ]
+    },
+    {
+      "name": "new_kish_formula_max_instead_of_sumsq",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_kish_effective_plants_and_imbalance_warning"
+      ]
+    },
+    {
+      "name": "new_oof_kish_drops_event_weights",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_kish_effective_plants_and_imbalance_warning"
+      ]
+    },
+    {
+      "name": "new_spec_kish_drops_event_weights",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_kish_effective_plants_and_imbalance_warning"
+      ]
+    },
+    {
+      "name": "new_imbalance_warn_drops_ratio_clause",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_kish_effective_plants_and_imbalance_warning"
+      ]
+    },
+    {
+      "name": "new_imbalance_warn_drops_abs15_clause",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_lopo_excludes_empty_plants_from_summaries"
+      ]
+    },
+    {
+      "name": "new_lopo_frac_pos_includes_empty",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_lopo_excludes_empty_plants_from_summaries"
+      ]
+    },
+    {
+      "name": "new_lopo_median_includes_empty",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 1,
+      "status": "CAUGHT",
+      "fails": [
+        "test_lopo_excludes_empty_plants_from_summaries"
+      ]
+    },
+    {
+      "name": "new_lopo_max_includes_empty",
+      "file": "clustered_cv.py",
+      "match_count": 1,
+      "syntax_ok": true,
+      "import_ok": true,
+      "returncode": 0,
+      "status": "SURVIVED",
+      "fails": []
+    }
+  ]
+}

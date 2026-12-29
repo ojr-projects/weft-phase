@@ -1,0 +1,762 @@
+{
+  "files_and_asserts": {
+    "files": {
+      "investigations/tree_of_life/choice_lab/__init__.py": {
+        "sha256": "c8551b4182587f8672ae24cceb30e1d76a75752e149eefe8ada5a13e884f7ae6",
+        "bytes": 91,
+        "lines": 1,
+        "ast_asserts": 0
+      },
+      "investigations/tree_of_life/choice_lab/projector.py": {
+        "sha256": "9c2dc892972540275c1f92d597f4d13f1b65ad8546ea68ce3fb6f5438373e239",
+        "bytes": 56538,
+        "lines": 1442,
+        "ast_asserts": 0
+      },
+      "investigations/tree_of_life/choice_lab/likelihood.py": {
+        "sha256": "5579f5ef754f92820046be0b5fb4d1e98c0e757ec5102aa18e0f1ed8db5c899f",
+        "bytes": 59950,
+        "lines": 1595,
+        "ast_asserts": 0
+      },
+      "investigations/tree_of_life/choice_lab/clustered_cv.py": {
+        "sha256": "e5569fee23d25564837b06e9a263b1b9011e7ecb48c647ec919dedfd80f2f821",
+        "bytes": 105160,
+        "lines": 2671,
+        "ast_asserts": 0
+      },
+      "tests/test_choice_projector.py": {
+        "sha256": "e6610a2203470d5364b204de62aec61aa9cf6a2d4accc4d131f0e412ed404b74",
+        "bytes": 48527,
+        "lines": 865,
+        "ast_asserts": 0
+      },
+      "tests/test_choice_likelihood.py": {
+        "sha256": "9249dff1025f6107ddebb5a213d729eae8e29864b2e43c47d1c74d47ca36f0fb",
+        "bytes": 95840,
+        "lines": 2006,
+        "ast_asserts": 0
+      },
+      "docs/tol_choice_likelihood_spec.md": {
+        "sha256": "2256fdf67e37f7b83fa7205fa94f9143776ebeccbbe4163a4d5d14891249c4d4",
+        "bytes": 21347,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "docs/tol_exp_a_opportunity_audit.md": {
+        "sha256": "9ccac1d01b1aedaa021e9b008d0a13d6de2f15c1fee325bf60b1e366cbe083ec",
+        "bytes": 34678,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "docs/tol_exp_a_neff_governance.md": {
+        "sha256": "0920f50349e7e1ba4ce3493edbc96a6113065500ee35eb895c75b64ecd1a8276",
+        "bytes": 29556,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "investigations/tree_of_life/pombe_hermes_adapter.py": {
+        "sha256": "9ae8985e18649e4230e9c8cc4c6dd599114bbd14017e015b0564ee65406004c8",
+        "bytes": 22660,
+        "lines": 509,
+        "ast_asserts": 0
+      },
+      "investigations/tree_of_life/pombe_hermes_align_extract.py": {
+        "sha256": "6dca506d4b6a4780b982859285efab0ad516edaceda58ff57789fafa056b8570",
+        "bytes": 15119,
+        "lines": 427,
+        "ast_asserts": 0
+      },
+      "investigations/tree_of_life/pombe_hermes_choice_benchmark.py": {
+        "sha256": "cdb5de4fcdfb379878ca2f68947daaefce3e437d8520041d025cbfa44b0af3bd",
+        "bytes": 37289,
+        "lines": 695,
+        "ast_asserts": 0
+      },
+      "docs/tol_pombe_hermes_benchmark.md": {
+        "sha256": "41aeb92ee05953886d3dfefa30d6ea5cb6e5369e49b2f47a4a159efd0c093f18",
+        "bytes": 26167,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "docs/tol_pombe_hermes_benchmark_results.md": {
+        "sha256": "ffb3da66573353d7d1c8a0e9fe9c94773c9c3683294776f33fbe0d7f97fc21c8",
+        "bytes": 16999,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "results/tol_pombe_hermes_choice_benchmark.json": {
+        "sha256": "0fe7461b48df34fbec46a43cfcd4b57a7c740b2b865bd16efbb29fb310412be1",
+        "bytes": 37395,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "results/fig_tol_pombe_hermes_stipulation_s1.png": {
+        "sha256": "097b51bbcaa4f60872f29bb81efd21b1d298e654f4989912daf0d5b1e3db97a9",
+        "bytes": 731724,
+        "lines": null,
+        "ast_asserts": null
+      },
+      "investigations/tree_of_life/exp_a_order4_pipeline.py": {
+        "sha256": "f3a64c126f8f9f9d50b6f3ec8457af36ece3e9bd6a8781e2ad681f452e44b5c0",
+        "bytes": 194535,
+        "lines": 4321,
+        "ast_asserts": 0
+      },
+      "investigations/tree_of_life/exp_a_order4_runner.py": {
+        "sha256": "41de7178e3bcbbcc0aca89943dbf6c6952445d37f394ece5a338381e97999647",
+        "bytes": 115527,
+        "lines": 2555,
+        "ast_asserts": 0
+      },
+      "rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so": {
+        "sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+        "bytes": 2860736,
+        "lines": null,
+        "ast_asserts": null
+      }
+    },
+    "forbidden_order4_files_present": []
+  },
+  "parity_1721ae8_vs_head": {
+    "byte_identical___init__.py": true,
+    "byte_identical_projector.py": true,
+    "byte_identical_likelihood.py": true,
+    "assign_buffered_block_folds_exact_match": true,
+    "assign_lopo_folds_17plants_exact_match": true,
+    "simultaneous_specificity_panel_restricted": {
+      "pos_signal__plant_ids_None_Order4": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "panel_restricted_warning",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {},
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "pos_signal__plant_ids_17_bal": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {
+          "panel_restricted_warning": {
+            "old": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "new": "'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.92); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "detail": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.92); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'"
+          }
+        },
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "pos_signal__plant_ids_17_unb": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {
+          "panel_restricted_warning": {
+            "old": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "new": "'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.32); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "detail": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.32); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'"
+          }
+        },
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "rival_beats_target__plant_ids_None_Order4": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "panel_restricted_warning",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {},
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "rival_beats_target__plant_ids_17_bal": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {
+          "panel_restricted_warning": {
+            "old": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "new": "'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "detail": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'"
+          }
+        },
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "rival_beats_target__plant_ids_17_unb": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {
+          "panel_restricted_warning": {
+            "old": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "new": "'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.35); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "detail": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.35); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'"
+          }
+        },
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "null_no_gain__plant_ids_None_Order4": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "panel_restricted_warning",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {},
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "null_no_gain__plant_ids_17_bal": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {
+          "panel_restricted_warning": {
+            "old": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "new": "'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "detail": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'"
+          }
+        },
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "null_no_gain__plant_ids_17_unb": {
+        "n_shared": 26,
+        "identical_shared_fields": [
+          "alpha",
+          "ci_margin_two_sided",
+          "inference_scope",
+          "lower_bound_cgm_margin",
+          "lower_bound_cgm_target_two_sided",
+          "lower_bound_percentile",
+          "lower_bound_percentile_block",
+          "lower_bound_percentile_plant",
+          "lower_bound_studentized",
+          "lower_bound_studentized_block",
+          "lower_bound_studentized_plant",
+          "n_blocks",
+          "n_boot",
+          "n_plants",
+          "n_rivals",
+          "observed_margin",
+          "passes_specificity",
+          "per_rival_delta_obs",
+          "per_rival_gain_obs",
+          "rival_win_fractions",
+          "strongest_rival_gain_obs",
+          "strongest_rival_obs",
+          "target_gain_ci_two_sided",
+          "target_gain_obs",
+          "verdict"
+        ],
+        "changed_shared_fields": {
+          "panel_restricted_warning": {
+            "old": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "new": "'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'",
+            "detail": "'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'"
+          }
+        },
+        "added_fields": [
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      }
+    },
+    "paired_oof_panel_restricted": {
+      "17_bal_pos": {
+        "n_shared": 10,
+        "identical_shared_fields": [
+          "block_bootstrap",
+          "block_sign_flip",
+          "delta_ll_per_event",
+          "df_eff",
+          "plant_sign_flip",
+          "se_2way_raw",
+          "se_additive_upper",
+          "signed_region_2way",
+          "total_events"
+        ],
+        "changed_shared_fields": {
+          "sandwich": {
+            "old": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported",
+            "new": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level ex",
+            "detail": "{\"n_shared\": 18, \"identical_shared_fields\": [\"V_2way_psd_diagnostic\", \"V_2way_raw\", \"V_additive_upper_bound\", \"V_block\", \"V_cell\", \"V_plant\", \"d\", \"has_negative_eigenvalues\", \"has_unstable_eigenvalues\", \"min_raw_eigenvalue\", \"mode\", \"n_blocks\", \"n_cells\", \"n_plants\", \"n_sets\", \"psd_clipped_diagnostic\", \"raw_eigenvalues\"], \"changed_shared_fields\": {\"panel_restricted_warning\": {\"old\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"new\": \"'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"detail\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\"}}, \"added_fields\": [\"n_plants_eff\", \"plant_imbalance_warning\"], \"removed_fields\": []}"
+          }
+        },
+        "added_fields": [
+          "direction_blocked_by_plant_flip",
+          "n_plants",
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "17_bal_null": {
+        "n_shared": 10,
+        "identical_shared_fields": [
+          "block_bootstrap",
+          "block_sign_flip",
+          "delta_ll_per_event",
+          "df_eff",
+          "plant_sign_flip",
+          "se_2way_raw",
+          "se_additive_upper",
+          "signed_region_2way",
+          "total_events"
+        ],
+        "changed_shared_fields": {
+          "sandwich": {
+            "old": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported",
+            "new": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level ex",
+            "detail": "{\"n_shared\": 18, \"identical_shared_fields\": [\"V_2way_psd_diagnostic\", \"V_2way_raw\", \"V_additive_upper_bound\", \"V_block\", \"V_cell\", \"V_plant\", \"d\", \"has_negative_eigenvalues\", \"has_unstable_eigenvalues\", \"min_raw_eigenvalue\", \"mode\", \"n_blocks\", \"n_cells\", \"n_plants\", \"n_sets\", \"psd_clipped_diagnostic\", \"raw_eigenvalues\"], \"changed_shared_fields\": {\"panel_restricted_warning\": {\"old\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"new\": \"'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"detail\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\"}}, \"added_fields\": [\"n_plants_eff\", \"plant_imbalance_warning\"], \"removed_fields\": []}"
+          }
+        },
+        "added_fields": [
+          "direction_blocked_by_plant_flip",
+          "n_plants",
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "17_bal_neg": {
+        "n_shared": 10,
+        "identical_shared_fields": [
+          "block_bootstrap",
+          "block_sign_flip",
+          "delta_ll_per_event",
+          "df_eff",
+          "plant_sign_flip",
+          "se_2way_raw",
+          "se_additive_upper",
+          "signed_region_2way",
+          "total_events"
+        ],
+        "changed_shared_fields": {
+          "sandwich": {
+            "old": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported",
+            "new": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level ex",
+            "detail": "{\"n_shared\": 18, \"identical_shared_fields\": [\"V_2way_psd_diagnostic\", \"V_2way_raw\", \"V_additive_upper_bound\", \"V_block\", \"V_cell\", \"V_plant\", \"d\", \"has_negative_eigenvalues\", \"has_unstable_eigenvalues\", \"min_raw_eigenvalue\", \"mode\", \"n_blocks\", \"n_cells\", \"n_plants\", \"n_sets\", \"psd_clipped_diagnostic\", \"raw_eigenvalues\"], \"changed_shared_fields\": {\"panel_restricted_warning\": {\"old\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"new\": \"'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"detail\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=16.85); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\"}}, \"added_fields\": [\"n_plants_eff\", \"plant_imbalance_warning\"], \"removed_fields\": []}"
+          }
+        },
+        "added_fields": [
+          "direction_blocked_by_plant_flip",
+          "n_plants",
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "17_unb_pos": {
+        "n_shared": 10,
+        "identical_shared_fields": [
+          "block_bootstrap",
+          "block_sign_flip",
+          "delta_ll_per_event",
+          "df_eff",
+          "plant_sign_flip",
+          "se_2way_raw",
+          "se_additive_upper",
+          "signed_region_2way",
+          "total_events"
+        ],
+        "changed_shared_fields": {
+          "sandwich": {
+            "old": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported",
+            "new": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level ext",
+            "detail": "{\"n_shared\": 18, \"identical_shared_fields\": [\"V_2way_psd_diagnostic\", \"V_2way_raw\", \"V_additive_upper_bound\", \"V_block\", \"V_cell\", \"V_plant\", \"d\", \"has_negative_eigenvalues\", \"has_unstable_eigenvalues\", \"min_raw_eigenvalue\", \"mode\", \"n_blocks\", \"n_cells\", \"n_plants\", \"n_sets\", \"psd_clipped_diagnostic\", \"raw_eigenvalues\"], \"changed_shared_fields\": {\"panel_restricted_warning\": {\"old\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"new\": \"'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"detail\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\"}}, \"added_fields\": [\"n_plants_eff\", \"plant_imbalance_warning\"], \"removed_fields\": []}"
+          }
+        },
+        "added_fields": [
+          "direction_blocked_by_plant_flip",
+          "n_plants",
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "17_unb_null": {
+        "n_shared": 10,
+        "identical_shared_fields": [
+          "block_bootstrap",
+          "block_sign_flip",
+          "delta_ll_per_event",
+          "df_eff",
+          "plant_sign_flip",
+          "se_2way_raw",
+          "se_additive_upper",
+          "signed_region_2way",
+          "total_events"
+        ],
+        "changed_shared_fields": {
+          "sandwich": {
+            "old": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported",
+            "new": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level ext",
+            "detail": "{\"n_shared\": 18, \"identical_shared_fields\": [\"V_2way_psd_diagnostic\", \"V_2way_raw\", \"V_additive_upper_bound\", \"V_block\", \"V_cell\", \"V_plant\", \"d\", \"has_negative_eigenvalues\", \"has_unstable_eigenvalues\", \"min_raw_eigenvalue\", \"mode\", \"n_blocks\", \"n_cells\", \"n_plants\", \"n_sets\", \"psd_clipped_diagnostic\", \"raw_eigenvalues\"], \"changed_shared_fields\": {\"panel_restricted_warning\": {\"old\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"new\": \"'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"detail\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\"}}, \"added_fields\": [\"n_plants_eff\", \"plant_imbalance_warning\"], \"removed_fields\": []}"
+          }
+        },
+        "added_fields": [
+          "direction_blocked_by_plant_flip",
+          "n_plants",
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      },
+      "17_unb_neg": {
+        "n_shared": 10,
+        "identical_shared_fields": [
+          "block_bootstrap",
+          "block_sign_flip",
+          "delta_ll_per_event",
+          "df_eff",
+          "plant_sign_flip",
+          "se_2way_raw",
+          "se_additive_upper",
+          "signed_region_2way",
+          "total_events"
+        ],
+        "changed_shared_fields": {
+          "sandwich": {
+            "old": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported",
+            "new": "TwoWaySandwichResult(n_sets=600, d=1, n_plants=17, n_blocks=600, n_cells=600, mode='panel_restricted', panel_restricted_warning='panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level ext",
+            "detail": "{\"n_shared\": 18, \"identical_shared_fields\": [\"V_2way_psd_diagnostic\", \"V_2way_raw\", \"V_additive_upper_bound\", \"V_block\", \"V_cell\", \"V_plant\", \"d\", \"has_negative_eigenvalues\", \"has_unstable_eigenvalues\", \"min_raw_eigenvalue\", \"mode\", \"n_blocks\", \"n_cells\", \"n_plants\", \"n_sets\", \"psd_clipped_diagnostic\", \"raw_eigenvalues\"], \"changed_shared_fields\": {\"panel_restricted_warning\": {\"old\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"new\": \"'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\", \"detail\": \"'panel_restricted mode active with G=17 (< 20) informative groups; population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.' vs 'panel_restricted mode active with G=17 (< 20) informative groups (Kish n_plants_eff=2.51); population-level extrapolation is unsupported and Rademacher sign-flip p-value floor is 2^(-(G-1)) = 1.52588e-05.'\"}}, \"added_fields\": [\"n_plants_eff\", \"plant_imbalance_warning\"], \"removed_fields\": []}"
+          }
+        },
+        "added_fields": [
+          "direction_blocked_by_plant_flip",
+          "n_plants",
+          "n_plants_eff",
+          "plant_imbalance_warning"
+        ],
+        "removed_fields": []
+      }
+    },
+    "run_three_model_cv_parity": {
+      "n_shared": 38,
+      "identical_shared_fields": [
+        "delta_ll_per_event_m2_vs_m1",
+        "delta_ll_per_event_m2_vs_m3",
+        "delta_ll_per_event_m3_vs_m1",
+        "expected_hits_m1",
+        "expected_hits_m2",
+        "expected_hits_m3",
+        "extra_expected_hits_per_1000_m2_vs_m1",
+        "extra_expected_hits_per_1000_m2_vs_m3",
+        "extra_expected_hits_per_1000_m3_vs_m1",
+        "extra_topk_hits_per_1000_m2_vs_m1",
+        "extra_topk_hits_per_1000_m2_vs_m3",
+        "extra_topk_hits_per_1000_m3_vs_m1",
+        "family",
+        "fold_beta_target_m2",
+        "fold_or_per_within_set_sd_m2",
+        "folds",
+        "full_fit_or_per_within_set_sd_m2",
+        "informative_mask",
+        "inner_cv_unbuffered_fallback_per_fold",
+        "k_informative_per_set",
+        "k_per_set",
+        "median_or_per_within_set_sd_m2",
+        "n_embargoed_per_fold",
+        "n_events_informative",
+        "n_folds",
+        "n_sets_informative",
+        "n_sets_total",
+        "oof_delta_ll_m2_vs_m1",
+        "oof_delta_ll_m2_vs_m3",
+        "oof_delta_ll_m3_vs_m1",
+        "oof_ll_m1",
+        "oof_ll_m2",
+        "oof_ll_m3",
+        "selected_l2_nuisance_per_fold",
+        "selected_l2_pos_per_fold",
+        "topk_hits_m1",
+        "topk_hits_m2",
+        "topk_hits_m3"
+      ],
+      "changed_shared_fields": {},
+      "added_fields": [],
+      "removed_fields": []
+    },
+    "lopo_17_nonempty_plants_parity": {
+      "n_shared": 10,
+      "identical_shared_fields": [
+        "fraction_plants_positive",
+        "max_plant_delta_ll_per_event",
+        "median_plant_delta_ll_per_event",
+        "min_plant_delta_ll_per_event",
+        "per_plant_delta_ll_per_event",
+        "per_plant_events",
+        "per_plant_extra_expected_hits_per_1000",
+        "per_plant_or_per_within_set_sd",
+        "plant_labels",
+        "pooled_delta_ll_per_event"
+      ],
+      "changed_shared_fields": {},
+      "added_fields": [
+        "n_plants_eff",
+        "n_plants_empty",
+        "n_plants_informative",
+        "n_plants_total",
+        "per_plant_informative",
+        "plant_imbalance_warning"
+      ],
+      "removed_fields": []
+    },
+    "sandwich_zero_event_weight_edge_case": {
+      "raised": false,
+      "reported_n_plants": 19,
+      "actual_distinct_plants_in_vals": 20,
+      "mismatch_n_plants_vs_P_mat_rows": true
+    }
+  },
+  "steer189_doc_hits": {
+    "docs/TOL_EXP_A_STAGE2_BLIND_DECISION.md": [
+      "L15: | **Track 1B:** Blinded Maize *Mu* Order 1 (Opportunity `E4_gw`, `N_eff`/Info, Border Cache) | Pass 37 (`153\u2013161, 173`) + Pass 40 (`188, 189`) | `1721ae8` + wording `94440f0` | [`tol_exp_a_opportunity_audit.md`](tol_exp_a_opportunity_audit.md), [`tol_exp_a_neff_governance.md`](tol_exp_a_neff_governance.md) | **Exact genome-wide `31-mer E4_gw` across all `191` W22 v2 contigs (`0/1,000` brute-force mismatches; `0` held-out event rows read):** `157,919,122 bp` (`17.62%`); **`bound_B_primary_ts` = `150,529`** events (`134,066` unique coords, `19.49%` shared, `44,311` active tiles, `6,823` `100-kb` blocks, `19,429,311` cands); `100-kb` Kish `N_eff` = `2,965.3` count / `2,876.2` info (`< 5,000`, `[WAIVED \u2014 O.J.R. 2026-12-28]`); `G = 17` active plants (`N_eff = 15.84`, `panel_restricted`); `S4` straddling-domain `6.30%` + `>100 kb`/within-plant scope (`Steer 188`) and `elig_positions` / `_tmp_nondev_kmer` disclosures (`Steer 189`) applied. |",
+      "L52: - **O.J.R. 2026-12-28 Authorization (`Steer 158`):** W22 v2 FASTA-only genome-wide `31-mer` uniqueness across all `191` contigs strictly to mask `DEV` candidate positions (`0` held-out event rows read, `0` non-`DEV` features/outcomes stored; temporary `_tmp_nondev_kmer_p00..p63.bin` scratch disclosure in `docs/tol_exp_a_opportunity_audit.md`)."
+    ],
+    "docs/audit/AUDIT_LOG.md": [
+      "L3722: **Steer 159 [WORDING]: Correct the blindness claims.** Disclose the \u00b115 composition profile. Drop \"deletes `events_by_chrom`\" as a safeguard: `parsed` still holds the same object (`:1695-1698`, `:1923`) and `elig_positions` keeps observed coordinates. The protection is that they are never passed on.",
+      "L4050: **Steer 189 [WORDING, completes 159]: Correct two data-handling statements.** `elig_positions` keeps observed coordinates after the claimed deletion. Non-DEV 31-mers were written to temporary files and then deleted."
+    ],
+    "docs/audit/HANDOFF_AUDIT_40.md": [
+      "L49: | **189** | `[WORDING]` | Updated [`docs/tol_exp_a_neff_governance.md`](../tol_exp_a_neff_governance.md) header & item 5 (`elig_positions` lifetime disclosure) and [`docs/tol_exp_a_opportunity_audit.md`](../tol_exp_a_opportunity_audit.md) header & \u00a74 (temporary `_tmp_nondev_kmer_p00..p63.bin` scratch partition disclosure). | **Verified (`94440f0`):** Committed & verified in `94440f0` (`docs/tol_exp_a_neff_governance.md` `0920f503...` & `docs/tol_exp_a_opportunity_audit.md` `9ccac1d0...`). |",
+      "L88: | Order-1 Wording Steers `188, 189` (`S4` `6.30%` & `>100 kb`/within-plant limits; `elig_positions` & `_tmp_nondev_kmer` disclosure) | `docs/tol_exp_a_neff_governance.md` (`0920f503...`), `docs/tol_exp_a_opportunity_audit.md` (`9ccac1d0...`) | Frozen `results/tol_exp_a_blind_{opportunity,neff_info}.json` (untouched) | \u2014 |"
+    ],
+    "docs/tol_exp_a_neff_governance.md": [
+      "L9: **Blindness & Mask Disclosure (Steers 156, 159 & 189):** `real_10p3bp_phase_outcomes_read = False`. Raw parsed event arrays (`ev_arr`, etc.) are freed after Pass A, but `elig_positions` retains observed `E4_gw`-eligible coordinates in memory past Pass A for Pass B/downstream eligibility/count indexing and greedy spatial thinning (observed coordinates are NOT deleted after Pass A), while NEVER being passed to `compute_tile_blind_design` or any `10.3 bp` phase-projection / scoring function. Because `exp_a_blind_opportunity.py` previously reported per-offset base composition across `[-15, +15]` (`per_offset_pm15`), **`\u00b110 bp` (`124/146` interior steps)** is adopted as the O.J.R.-authorized primary mask alongside `\u00b17`, `\u00b18`, and **`\u00b115 bp` (`114/146` steps, zero-inspected outer check)**.",
+      "L246: 5. **Steers 159 & 189 (accurate blindness & coordinate-retention disclosure):** While raw parsed event arrays are freed after Pass A, `elig_positions` retains observed `E4_gw`-eligible coordinates in memory past Pass A for Pass B/downstream eligibility/count indexing and greedy spatial thinning (observed coordinates are NOT deleted after Pass A), while NEVER being passed to `compute_tile_blind_design` or any `10.3 bp` phase-projection / scoring function; `per_offset_pm15` (`[-15, +15]`) prior inspection is explicitly disclosed (`\u00b115` = zero-inspected outer check)."
+    ],
+    "docs/tol_exp_a_opportunity_audit.md": [
+      "L6: **O.J.R. FASTA-only genome-wide 31-mer authorization (`2026-12-28 16:39 UTC`, Steers 158 & 189):** W22 v2 reference FASTA sequence **ONLY** was streamed across all `191` contigs (`chr1\u201310` + `181` unplaced scaffolds; `187` non-`DEV` contigs = `1,237,811,883 bp`) purely to compute an exact genome-wide canonical `31-mer` uniqueness mask (`E4_gw`) for `DEV` (`chr1, chr4, chr7, chr10`) positions, independently verified with **`0 / 1,000` mismatches** (`39,826` distinct `31-mers`) by a whole-genome shift-loop brute-force check (`Pass E`). **Temporary scratch-file disclosure (Steer 189):** during this build, temporary non-`DEV` `31-mer` partition/scratch files (`_tmp_nondev_kmer_p00.bin`..`_tmp_nondev_kmer_p63.bin`) were written to temporary storage and deleted immediately after filtering `DEV` uniqueness; **zero non-`DEV` sequence, feature, or outcome is retained in `dev_opportunity_v2/`**.",
+      "L153: - **Temporary non-`DEV` `31-mer` scratch-file disclosure (Steer 189):** During Pass A2/B2 of this W22 v2 FASTA-only build across all `191` contigs, temporary non-`DEV` canonical `31-mer` partition/scratch files (`_tmp_nondev_kmer_p00.bin`..`_tmp_nondev_kmer_p63.bin`) were written to temporary storage and deleted immediately after filtering `DEV` uniqueness (`zero` non-`DEV` sequence, feature, or outcome is retained in `dev_opportunity_v2/`)."
+    ]
+  }
+}

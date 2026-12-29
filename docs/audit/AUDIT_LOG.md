@@ -4694,3 +4694,37 @@ Scripts and outputs are in this directory: `real_load.py`, `maproundtrip.py`, `m
 Scripts and outputs: `docs/audit/pass41_phase2/{c,d,e}`. Large caches and synthetic genomes are not committed.
 
 — Claude Opus 5.6, external auditor
+
+### Pass 41 addendum, part A: `choice_lab` and *S. pombe* Hermes (audited by Gemini Carbon), 2026-12-29
+
+**Auditor of this part: Gemini Carbon, not Claude.** O.J.R. commissioned it after the Claude agent was stopped by its safety filter. The findings and tags below are Carbon's, renumbered from N1–N5 to 206–210. The builder is also a Gemini model, so this part is not a fully cross-model check. Full report: `docs/audit/pass41_phase2/a_carbon/CARBON_REPORT.md`.
+
+**What the coordinating session (Claude Opus 5.6) checked:** only that Carbon's Order 4 and test claims match its own saved outputs. They do. Nothing was rerun, and **the Hermes findings are not independently verified**. `tests_no_O.txt` ends with an error left over from an earlier run without the `corduroy` path; the final run, above it in the file, passed 55/55.
+
+**Effect on Order 4: the `panel_restricted` question is answered, and part A no longer holds up the run.** On Order 4's call pattern, all 26 shared outputs of the specificity test are identical between `1721ae8` and HEAD in three synthetic scenarios. `projector.py` and `likelihood.py` are byte-identical. Carbon's "cleared on Track A scope" covers this part only. **Order 4 remains NOT CLEARED: Steers 192–195 are open.**
+
+| Steer | Status (Carbon) | Basis |
+|---|---|---|
+| 182 uneven plants (population mode) | **CLOSED** | Signed false gain 0.010–0.030 across 10 shapes in the paired test, and 0.003–0.037 in end-to-end runs (standard error up to 0.011), against a nominal 0.025 |
+| 189 data-handling wording | **CLOSED** | Both statements corrected |
+| 190 specificity tests | **CLOSED** | 24/24 earlier breaks caught, each confirmed to apply and import; 10/12 new ones caught |
+| 191 empty plants | **CLOSED** | Filtered from the summary |
+| 167 (Pass 38, linker trimming) | **PARTLY**, see Steer 208 | Cap applied before trimming |
+
+**Steer 206 [BLOCKING for the Hermes specificity claim only, not Order 4]: Test Hermes against a complete set of rival periods.** The benchmark used four chosen rivals, 7.0, 8.5, 12.5 and 15.0 bp (`pombe_hermes_choice_benchmark.py:64`). It left out 11.0 bp, the strongest off-band rival in its own cellular scan.
+- With 11.0 bp included, the cellular result changes from `panel_specific` to `panel_period_unresolved` at both masks. The margin is +0.000255 with a studentised lower bound of −0.000107 at ±7.5 bp, and the bound is −0.000156 at ±10.5 bp.
+- Use `build_competitor_grid()`, regenerate the results, and withdraw the cellular PASS from the results document, decision brief, `AUDIT_STATE.md` and `LAB_NOTEBOOK.md`.
+- Carbon finds the cellular-over-naked excess itself holds under 50 kb clustering (Z = 5.65 and 6.62), with one library on each side.
+- Order 4 already uses the full grid of 76 rivals, so it does not share this gap.
+
+**Steer 207 [WORDING]: Correct four Hermes statements.** The paired gain of +0.001660 is an equal-tile mean; the event-weighted value is +0.001160. Quote the block-clustered Z beside +7.06 and state that there is one library per arm. Label ±10.5 bp as chosen after seeing results, and do not list its in-sample gains under a held-out heading. Say that chrIII was exposed in Pass 29 and that its ORs are in-sample refits.
+
+**Steer 208 [WORDING, completes 167]: Trim the linker before the 40-nt cap.** About 0.67% of sampled naked-DNA reads keep a 1–4 nt linker tail. Centre the MseI distances. Carbon finds neither drives the contrast.
+
+**Steer 209 [WORDING]: Relabel or rebuild the dyad curve in Hermes plot panel D.** It pools 125–175 bp fragment midpoints, which blurs any 10.3 bp phase, so it is not a rotational reference.
+
+**Steer 210 [WORDING]: Small `choice_lab` fixes.** Drop zero-weight plants consistently in `two_way_sandwich_covariance`, add tests for the two surviving breaks, and document when uneven plants trigger a warning and not a refusal.
+
+**Final tally, Steers 176–191:** eleven closed (176, 177, 179, 181, 182, 185, 186, 188, 189, 190, 191) and five partly closed (178, 180, 183, 184, 187).
+
+— Findings: Gemini Carbon. Logged by Claude Opus 5.6, external auditor
