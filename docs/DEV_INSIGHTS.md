@@ -1,8 +1,9 @@
-# DEV_INSIGHTS: general learnings from Comsequent and HASTUR, for future projects
+# DEV_INSIGHTS: general learnings from Comsequent, HASTUR, and WEFT-Phase, for future projects
 
-> **This copy builds on Comsequent's.** Sections 0–7 are Comsequent's learnings (2026-09-28 → 2026-10-10), with HASTUR
-> additions marked **[HASTUR]** inside them. Section 8 is the HASTUR development cycle (2026-10-10 → ), whose headline
-> lesson is a calibration claim that held only on simulated nulls.
+> **This copy builds on Comsequent's and HASTUR's.** Sections 0–7 are Comsequent's learnings (2026-09-28 → 2026-10-10),
+> with HASTUR additions marked **[HASTUR]** inside them. Section 8 is the HASTUR development cycle (2026-10-10 → ),
+> whose headline lesson is a calibration claim that held only on simulated nulls. Section 9 distils the WEFT-Phase
+> (2026-12) velocity, modularity, and calibration-staging learnings for multi-agent / swarm execution.
 
 > **General learnings, not project status.** This file distils what the Comsequent development cycle (2026-09-28 → 2026-10-10)
 > taught about developing and benchmarking bioinformatics tools quickly. It is written as the **starting point for the next
@@ -474,3 +475,48 @@ comparator) takes hours to days.
 - **Persistent EBS for spot boxes.** A persistent EBS volume, attached by user data that installs its own CLI,
   identifies the device by volume id and refuses to format a non-blank disk, makes spot loss cost only in-flight
   work (`infra/box/BOX.md`).
+
+---
+
+## 9. WEFT-Phase (2026-12): calibration velocity, modularity, and swarm execution
+
+Multi-agent implementation plus deep external auditing finds real statistical flaws fast, **provided** heavy compute
+is staged behind cheap design probes and code stays modular. Five rules generalize directly to every future track:
+
+### 9.1 Runner + 60-second adversarial probe before heavy Monte Carlo
+- **Failure mode:** Running full `N = 160` calibration and `R = 100` power waterfalls *before* building the real-data
+  runner and testing worst-case failure modes forced multiple full re-calibrations when audits uncovered motif-tail
+  leakage, outer-stratum dropping, and lenient artefact-mixture thresholds.
+- **Rule:** Build the real-data runner skeleton, locked input/verdict contract, and a **fast (`< 2 min`, `R = 20–40`)
+  worst-case adversarial unit suite** (nuisance-tail leakage, signal+artefact mixtures, noisy controls, extreme stratum
+  scales) *first*. Clear a lightweight design audit on that cheap probe, then run the full production Monte Carlo sweep
+  **once** on the settled design.
+
+### 9.2 Keep modules small (`<= 700 LOC` target; split above `1,000 LOC`)
+- **Failure mode:** Growing single scripts to `3,000–5,000` lines (`150–250 KB`) slows every agent read/edit turn,
+  blocks parallel swarm workers from editing separate concerns safely, balloons context windows, and increases the risk
+  of API/SSE transport drops mid-edit.
+- **Rule:** Split pipelines into clean, focused modules (`loader`, `scenarios`, `gates`, `runner`, `cli`) with a soft
+  `~500–700` LOC target and a hard refactor trigger above `1,000` LOC. Extract reusable statistical primitives into a
+  shared library module rather than duplicating logic across calibration, power, and production runners.
+
+### 9.3 Gate downstream sweeps on settled upstream contracts
+- **Failure mode:** Parallelizing independent upstream tracks (`core math`, `data/mask audit`, `cohort inventory`) is a
+  major speedup, but launching downstream Monte Carlo calibration in parallel *before* upstream mask/uniqueness and
+  independence-unit contracts clear review forces the downstream sweep to be thrown away and re-run.
+- **Rule:** Parallelize independent tracks aggressively, but gate downstream compute-heavy sweeps behind a locked
+  upstream data/mask/unit contract.
+
+### 9.4 Proactive AWS Spot escalation (`> 20–30 min` practical trigger)
+- **Failure mode:** Treating the `1 h` local ceiling as a target (or splitting a 3-hour local sweep into waves) burns
+  hours of wall-clock and invites local RAM/fork friction on a job that costs pennies on a Spot instance.
+- **Rule:** Keep local smoke benchmarks strictly short (`< 5–10 min`). Whenever a 1-unit benchmark projects **`> 20–30
+  min`** of local CPU sweep, proactively spec and request a high-vCPU Spot instance (e.g. `c7i.8xlarge`/`16xlarge`)
+  so the whole sweep finishes in 10–15 minutes.
+
+### 9.5 Compile frozen hot kernels once validated
+- **Failure mode:** Repeated Python/NumPy Newton/softmax iterations across tens of thousands of strata dominate
+  calibration, power, and real-data runtime across every new organism or cohort.
+- **Rule:** Prototype in Python/NumPy until the math and unit/mutation tests freeze; once frozen and reused across
+  multiple sweeps or organisms, port just the small (`~100–200`-line) inner numerical kernel to Rust/PyO3 or
+  Numba/Cython for a `5–15×` speedup that pays dividends across the entire track.
