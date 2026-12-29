@@ -1,0 +1,31 @@
+exec(open('mut.py').read().split("M=[")[0])
+M=[
+('drop_plant_bootstrap',C,"            and (lo_pct_p > 0.0)\n            and (lo_stud_p > 0.0)\n            and (ci_tgt_p[0] > 0.0)\n",""),
+('drop_cgm_bounds',C,"            and (cgm_margin_lb > 0.0)\n            and (float(cgm_tgt_ci[0]) > 0.0)\n",""),
+('block_only_pass_population',C,"            and (lo_pct_p > 0.0)\n            and (lo_stud_p > 0.0)\n            and (ci_tgt_p[0] > 0.0)\n            and (cgm_margin_lb > 0.0)\n            and (float(cgm_tgt_ci[0]) > 0.0)\n",""),
+('plant_boot_uses_blocks',C,"            k_arr,\n            active_plants,\n            axis_name=\"plant\"","            k_arr,\n            active_blocks,\n            axis_name=\"plant\""),
+('cgm_spec_drop_plant_term',C,"    v_2way = v_p + v_b - v_c\n","    v_2way = v_b\n"),
+('cgm_spec_df_max',C,"    df_eff = max(1, min(n_p, n_b) - 1)\n    t_crit_1s","    df_eff = max(1, max(n_p, n_b) - 1)\n    t_crit_1s"),
+('cgm_spec_first_rival_only',C,"    return float(np.min(lb_rivals)), ci_tgt_cgm","    return float(lb_rivals[0]), ci_tgt_cgm"),
+('cgm_spec_neg_var_passes',C,"        else:\n            lb_rivals[j] = float(\"-inf\")","        else:\n            lb_rivals[j] = float(delta_obs[j])"),
+('paired_ignore_mask_count',C,"        active = (k_arr > 0.0) & inf_m\n    else:\n        active = k_arr > 0.0\n\n    active_idx = np.flatnonzero(active)\n    if active_idx.size == 0:\n        raise ValueError(\"Total event count must be strictly positive\")\n\n    d_arr","        active = np.ones_like(k_arr, bool); d_arr=np.where(inf_m,d_arr,0.); k_arr=np.where(inf_m,k_arr,0.)\n    else:\n        active = k_arr > 0.0\n\n    active_idx = np.flatnonzero(active)\n    if active_idx.size == 0:\n        raise ValueError(\"Total event count must be strictly positive\")\n\n    d_arr"),
+('verify_no_buffer',C,"    if contigs is not None and coords is not None and buffer_bp > 0.0:\n        if len(contigs)","    if False:\n        if len(contigs)"),
+('LAST_verify_no_right',C,"                if np.any(has_right):","                if False:"),
+('LAST_verify_no_left',C,"                if np.any(has_left):","                if False:"),
+('verify_no_linkage',C,"    if linkage_ids is not None:\n        if len(linkage_ids) != n_sets:\n            raise ValueError(f\"linkage_ids length {len(linkage_ids)} != n_sets {n_sets}\")\n        link_to_fold","    if False:\n        if len(linkage_ids) != n_sets:\n            raise ValueError(f\"linkage_ids length {len(linkage_ids)} != n_sets {n_sets}\")\n        link_to_fold"),
+('fallback_flag_false',C,"        inner_fallback_flags.append(used_unbuffered_fb)","        inner_fallback_flags.append(False)"),
+('panel_verdict_unlabelled',C,"            verdict = \"panel_specific\"","            verdict = \"specific\""),
+('scale_norm_off',C,"    cl_norm = cl_mat / max_scale","    cl_norm = cl_mat"),
+('sign_reversed',C,"1 if obs_sum[0] > 0.0 else (-1 if","-1 if obs_sum[0] > 0.0 else (1 if"),
+('standardise_target_all',C,"        std_z = InFoldStandardizer().fit(tr_ds, Zt[tr_rows], family=family)\n        std_p","        std_z = InFoldStandardizer().fit(dataset, Zt, family=family)\n        std_p"),
+('m3_no_nuisance_pen',C,"        sel_l2_pos.append","        sel_l2_pos.append"),
+('percentile_two_way_df_oof',C,"df_eff = max(1, min(sandwich.n_plants, sandwich.n_blocks) - 1)","df_eff = max(1, max(sandwich.n_plants, sandwich.n_blocks) - 1)"),
+('union_only_own_mask',P,"            np.isin(genomic_coords_k, sorted_union)","            np.isin(genomic_coords_k, sorted_union) & (np.abs(genomic_coords_k - center_k) <= 7)"),
+('union_includes_zero_prob',P,"        if p_k == 0.0:\n            continue\n        eff_coord","        eff_coord"),
+('block_ids_boot_no_reselect_plant',C,"    max_riv_boot = riv_boot[np.arange(n_boot), win_idx_boot]","    max_riv_boot = riv_boot[:, best_riv_idx]"),
+('oof_cgm_center_mean',C,"infl = (d_arr - theta_hat * k_arr) / tot_k","infl = d_arr / tot_k"),
+('oof_plant_flip_uses_blocks',C,"        d_arr,\n        plant_ids,\n        axis_name=\"plant\"","        d_arr,\n        block_ids,\n        axis_name=\"plant\""),
+('nyq_half_sign',P,"_unused_","_"),
+]
+M=[m for m in M if m[0] not in('m3_no_nuisance_pen','nyq_half_sign')]
+exec("def run(x):"+open('mut.py').read().split("def run(x):")[1])

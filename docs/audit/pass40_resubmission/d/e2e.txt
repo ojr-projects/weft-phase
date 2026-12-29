@@ -1,0 +1,41 @@
+----------------------------------------------------------------------
+Ran 14 tests in 1.706s
+
+OK
+corr(w_cos,cos)= 0.94136026250162 even err 4.336808689942018e-18
+RC invariance err 3.3306690738754696e-16 corr(z_pipe,z_indep) 0.9366745233940916
+_pos {} pm10 n 62376.0 cols [1, 1, 1, 1, 1] OR 1.09779 z 24.6269 rival 10.67 LRC [1.1, 1.098, 1.098] [] dropped {'primary': np.float64(0.0), '0': np.float64(0.0), '1': np.float64(0.0), '2': np.float64(0.0)} 66s
+_pos {} pm7 n 62376.0 cols [1, 1, 1, 1, 1] OR 1.1001 z 24.4623 rival 10.67 LRC [1.103, 1.1, 1.1] [] dropped {'primary': np.float64(0.0), '0': np.float64(0.0), '1': np.float64(0.0), '2': np.float64(0.0)} 66s
+_pos {} pm8 n 62376.0 cols [1, 1, 1, 1, 1] OR 1.09953 z 24.4035 rival 10.67 LRC [1.102, 1.1, 1.1] [] dropped {'primary': np.float64(0.0), '0': np.float64(0.0), '1': np.float64(0.0), '2': np.float64(0.0)} 66s
+_pos {} pm15 n 62376.0 cols [1, 1, 1, 1, 1] OR 1.09657 z 23.1957 rival 10.67 LRC [1.095, 1.094, 1.097] [] dropped {'primary': np.float64(0.0), '0': np.float64(0.0), '1': np.float64(0.0), '2': np.float64(0.0)} 66s
+_neg {} pm10 n 62376.0 cols [1, 1, 1, 1, 1] OR 0.91245 z 22.7598 rival 10.67 LRC [0.912, 0.909, 0.912] [] dropped {'primary': np.float64(0.0), '0': np.float64(0.0), '1': np.float64(0.0), '2': np.float64(0.0)} 15s
+_null {} pm10 n 62376.0 cols [0, 0, 0, 0, 0] OR 1.00184 z 0.4679 rival 30.0 LRC [1.002, 1.001, 1.002] [] dropped {'primary': np.float64(0.0), '0': np.float64(0.0), '1': np.float64(0.0), '2': np.float64(0.0)} 16s
+top-level keys ['authorization', 'frozen_spec', 'primary_mask', 'results_by_mask']
+any verdict key: ['col3_verdict_counts']
+---- plausible loader mistakes on the +signal file
+_pos {'shift': 1} pm10 n 24800.0 cols [1, 1, 1, 1, 1] OR 1.07685 z 9.9953 rival 10.67 LRC [1.078, 1.073, 1.077] [] dropped {'primary': np.float64(0.6024), '0': np.float64(0.6018), '1': np.float64(0.6023), '2': np.float64(0.6024)} 13s
+_pos {'shift': 5} pm10 n 24726.0 cols [1, 1, 0, 0, 0] OR 0.93568 z 8.8837 rival 9.31 LRC [0.924, 0.926, 0.936] [] dropped {'primary': np.float64(0.6036), '0': np.float64(0.6076), '1': np.float64(0.6077), '2': np.float64(0.6036)} 12s
+_pos {'chrom_order': ['chr1', 'chr10', 'chr4', 'chr7']} pm10 n 16042.0 cols [1, 1, 1, 1, 1] OR 1.09864 z 12.7801 rival 10.67 LRC [1.098, 1.097, 1.099] [] dropped {'primary': np.float64(0.7428), '0': np.float64(0.7423), '1': np.float64(0.7411), '2': np.float64(0.7428)} 11s
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/540458332330/scratchpad/audit40d/e2e.py", line 37, in <module>
+    run("_pos",shift=1); run("_pos",shift=5); run("_pos",chrom_order=sorted(S.CH)); run("_pos",raw_offset=True)
+                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/540458332330/scratchpad/audit40d/e2e.py", line 25, in run
+    r=pipe.run_order4_real_dev(src,prim,L,R,C,cv,[f"P{i:02d}" for i in range(17)],mask_radii=masks,lock_path=f"{D}/scratch_synthetic_lock.json")
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/540458332330/scratchpad/audit40d/repo/investigations/tree_of_life/exp_a_order4_pipeline.py", line 3001, in run_order4_real_dev
+    cv_scores = fit_order4_cv_and_scores_batch(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/540458332330/scratchpad/audit40d/repo/investigations/tree_of_life/exp_a_order4_pipeline.py", line 1575, in fit_order4_cv_and_scores_batch
+    sstats = compute_sufficient_stats_batch(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/540458332330/scratchpad/audit40d/repo/investigations/tree_of_life/exp_a_order4_pipeline.py", line 1119, in compute_sufficient_stats_batch
+    X_ev = X_c[r_all]
+           ~~~^^^^^^^
+IndexError: index 59895 is out of bounds for axis 0 with size 59855
+
+real	2m16.936s
+user	8m23.776s
+sys	0m12.791s
+
+[exited with code 0]

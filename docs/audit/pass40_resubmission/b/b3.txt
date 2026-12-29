@@ -1,0 +1,3 @@
+encoder ok
+contigs 191 non-DEV bp 1237811883 queries 365101 sec 113
+positions 9200 mismatch E4_gw 0 E4_imm31 0 (DEV-unique, genome-unique): {(True, True): 6943, (False, False): 2033, (True, False): 224}

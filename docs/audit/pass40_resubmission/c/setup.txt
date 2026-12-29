@@ -1,0 +1,11 @@
+  [FASTA->Cache] chr1: tiles=17,679, E4_gw_cands=7,786,716, t=1.63s | RSS=1.3879 GB
+  [FASTA->Cache] chr4: tiles=11,226, E4_gw_cands=4,890,098, t=1.21s | RSS=1.3879 GB
+  [FASTA->Cache] chr7: tiles=8,405, E4_gw_cands=3,703,876, t=0.91s | RSS=1.3879 GB
+  [FASTA->Cache] chr10: tiles=7,001, E4_gw_cands=3,048,621, t=0.70s | RSS=1.3879 GB
+structure 150529 44311 6823 19429311 20
+    [Step A] Pass 1 (3w) done in 11.1s
+    [Step A] fit18 (3w) done in 184.1s (iters=[4, 1, 9, 4], gmax=1.81e-10)
+    [Step A] fit20 (3w) done in 117.8s (iters=[2, 1, 3, 4], gmax=1.25e-10)
+    [Step A] Pass 3 + legacy X11 (3w) done in 86.6s
+stepA 415
+pools 766
