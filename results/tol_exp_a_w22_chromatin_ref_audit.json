@@ -1,0 +1,967 @@
+{
+  "audit_id": "TRACK_1A_W22_CHROMATIN_REF_AUDIT_v2",
+  "generated_utc": "2026-12-29T12:08:35.238884+00:00",
+  "blind_protocol_compliance": {
+    "mu_insertion_event_files_read": false,
+    "frozen_94440f0_files_modified": false,
+    "val_dev_sealed": true,
+    "vault_final_sealed": true,
+    "target_build": "Zm-W22-REFERENCE-NRGENE-2.0 (GCA_001644905.2)",
+    "target_dev_chroms": [
+      "chr1",
+      "chr4",
+      "chr7",
+      "chr10"
+    ]
+  },
+  "local_w22_context": {
+    "w22_genome_staged_locally": {
+      "assembly_report_exists": true,
+      "fasta_gz_exists": true,
+      "fasta_gz_bytes": 633869526,
+      "first_fasta_header": ">CM004348.2 Zea mays subsp. mays cultivar W22 chromosome 1, whole genome shotgun sequence",
+      "dev_chroms_bp": {
+        "chr1": {
+          "genbank_acc": "CM004348.2",
+          "length_bp": 310925244
+        },
+        "chr4": {
+          "genbank_acc": "CM004351.2",
+          "length_bp": 254269898
+        },
+        "chr7": {
+          "genbank_acc": "CM004354.2",
+          "length_bp": 181422836
+        },
+        "chr10": {
+          "genbank_acc": "CM004357.2",
+          "length_bp": 149450367
+        }
+      },
+      "total_chr1_10_bp": 2121413640,
+      "dev_total_bp": 896068345,
+      "dev_fraction": 0.4224
+    },
+    "local_w22_chromatin_tracks_present": false,
+    "prior_c05_audit_present": true,
+    "prior_c05_audit_path": "docs/tol_exp_a_w22_map_bridge.md",
+    "note": "Only W22 v2 reference FASTA/assembly_report and GSE279993 raw Mu tables (UNREAD) exist locally; zero W22 MNase/ATAC/ChIP files are downloaded yet."
+  },
+  "exhaustive_ncbi_sra_coverage_check": {
+    "w22_mnase_dns_nucleosome_total_sra_exps": 5,
+    "w22_mnase_dns_studies": [
+      "PRJNA407954 / SRP118121 (4 runs)",
+      "PRJNA384363 / SRP105290 (1 SE input run)"
+    ],
+    "w22_atac_total_sra_exps": 3,
+    "w22_atac_studies": [
+      "PRJNA709664 / SRP310029 (2 runs)",
+      "PRJNA1174408 / SRP539299 (1 run)"
+    ],
+    "w22_pollen_chromatin_mnase_atac_chip_total_sra_exps": 0,
+    "maizecode_gse254496_w22_pollen_status": "RNA/RAMPAGE/shRNA ONLY in GSE254489 (6 GSMs); ZERO W22 pollen ChIP/ATAC/MNase in GSE254486."
+  },
+  "executive_verdict": {
+    "any_single_site_dyad_resolved_w22_ref_available": false,
+    "best_aggregate_leaf_stipulation_s1_ref": "SRP118121 / PRJNA407954 (Springer et al. 2018 W22 DNS-seq Heavy Rep1+Rep2; 31.144 GB raw PE 2x50 bp; AWS alignment to W22 v2 + 142-152 bp mononucleosome filter; Leaf/Shoot aggregate metaplot ONLY, NOT single-site dyads).",
+    "best_immediate_local_broad_chromatin_ref": "GSE254486 / PRJNA1070661 (MaizeCODE native W22 v2 ChIP-seq; 24 live HTTP 200 peak files totaling 41.61 MB; covers Endosperm & Root broad chromatin covariates only).",
+    "best_leaf_accessibility_covariate_ref": "PRJNA709664 / SRP310029 (Noshay et al. 2021 PMC8496265 W22 3rd-leaf ATAC-seq; 16.854 GB raw PE 2x51 bp; broad accessibility covariate only).",
+    "hard_tissue_gap": "ZERO public W22 pollen chromatin/MNase/ATAC/ChIP datasets exist anywhere in NCBI GEO/SRA/ENA, and ZERO W22 endosperm or root MNase-seq datasets exist. Under RECOMMENDATIONS.md \u00a73, leaf/shoot maps CANNOT establish pollen, root, or endosperm rotational geometry.",
+    "order4_stipulation_s1_readiness": "PARTIAL_AGGREGATE_LEAF_ONLY_AFTER_AWS_ALIGNMENT (NO single-site dyad anchor in any tissue; NO physical alignment track in Pollen; Endosperm & Root limited to broad histone-state covariates from GSE254486)."
+  },
+  "portal_checks": {
+    "maizegdb_download_w22": {
+      "url": "https://download.maizegdb.org/Zm-W22-REFERENCE-NRGENE-2.0/",
+      "ok": false,
+      "http_status": null,
+      "content_length_bytes": null,
+      "location": null,
+      "head_latency_sec": 10.057,
+      "error": "TimeoutError: The read operation timed out"
+    },
+    "maizegdb_jbrowse_w22": {
+      "url": "https://jbrowse.maizegdb.org/data/Zm-W22-REFERENCE-NRGENE-2.0/trackList.json",
+      "ok": false,
+      "http_status": 403,
+      "content_length_bytes": null,
+      "location": null,
+      "head_latency_sec": 0.069,
+      "error": "HTTPError 403: Forbidden"
+    },
+    "cyverse_maizegdb_w22": {
+      "url": "https://data.cyverse.org/dav-anon/iplant/projects/maizegdb/maizegdb/Zm-W22-REFERENCE-NRGENE-2.0/",
+      "ok": false,
+      "http_status": 307,
+      "content_length_bytes": null,
+      "location": "https://unblockme.cyverse.org/",
+      "head_latency_sec": 0.496,
+      "error": "HTTPError 307: Temporary Redirect"
+    },
+    "maizecode_portal": {
+      "url": "https://maizecode.org/",
+      "ok": true,
+      "http_status": 200,
+      "content_length_bytes": null,
+      "location": null,
+      "head_latency_sec": 0.915
+    },
+    "gramene_maize_pangenome": {
+      "url": "https://maize-pangenome.gramene.org/",
+      "ok": true,
+      "http_status": 200,
+      "content_length_bytes": 3927,
+      "location": null,
+      "head_latency_sec": 0.387
+    },
+    "b73_samseq_ERR12804561": {
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12804561/SAM-Seq_B73_4.tar.gz",
+      "ok": true,
+      "http_status": 200,
+      "content_length_bytes": 31259498189,
+      "location": null,
+      "head_latency_sec": 0.557
+    }
+  },
+  "w22_native_datasets": [
+    {
+      "id": "w22_dns_mnase_springer2018",
+      "name": "W22 Above-Ground Seedling Shoot DNS-seq (Light + Heavy MNase-seq)",
+      "citation": "Springer et al. 2018 Nature Genetics (10.1038/s41588-018-0158-0)",
+      "accessions": {
+        "sra_study": "SRP118121",
+        "bioproject": "PRJNA407954",
+        "biosample": "SAMN07664462",
+        "runs": [
+          "SRR6051233",
+          "SRR6051243",
+          "SRR6051244",
+          "SRR6051245"
+        ],
+        "forensic_correction": "PRJNA412120 is NOT W22 maize (it is 17 WGS runs of Burkholderia pseudomallei); SRP118121 belongs to PRJNA407954."
+      },
+      "genotype": "W22 (100% homozygous inbred; 0 B73/PH207 runs)",
+      "assay": "DNS-seq (differential MNase-seq: 2 Light + 2 Heavy paired-end libraries; Heavy mistagged WGS in SRA)",
+      "tissue": "9-day-old seedling above-ground shoots",
+      "gse279993_tissue_compatibility": {
+        "compatible": [
+          "Leaf",
+          "Primary Leaf (seedling shoot proxy)"
+        ],
+        "incompatible_or_missing": [
+          "Endosperm",
+          "Pollen",
+          "Root"
+        ]
+      },
+      "layout_and_resolution": {
+        "layout": "PAIRED",
+        "verified_read_len_bp": 50,
+        "nominal_insert_len_bp": 150,
+        "heavy_raw_pairs": 366606898,
+        "light_raw_pairs": 301939721,
+        "heavy_raw_frags_per_bp": 0.1728,
+        "heavy_raw_frags_per_147bp": 25.4,
+        "estimated_post_filter_frags_per_147bp": "6-10 (after 2x50 bp unique mappability + 142-152 bp mononucleosome filtering)",
+        "naked_dna_mnase_control": false,
+        "single_biosample_caveat": "All 4 runs share SAMN07664462; Rep1 vs Rep2 concordance must be checked on DEV."
+      },
+      "genome_build_and_liftover": {
+        "native_w22_v2_compatible": true,
+        "processed_tracks_available": false,
+        "liftover_needed": "None (align raw paired-end FASTQs directly to local Zm-W22-REFERENCE-NRGENE-2.0 / GCA_001644905.2; zero B73 liftover).",
+        "fragment_filtering_needed": "Align with Bowtie2/BWA-MEM2 to W22 v2, enforce unique MAPQ + proper pairs, filter strict 142-152 bp mononucleosome inserts (sensitivity check 135-160 bp), and compute fragment midpoints on DEV (chr1,4,7,10) only."
+      },
+      "sizes_and_urls": {
+        "total_all_4_runs_bytes": 56768432473,
+        "total_all_4_runs_gb": 56.768,
+        "heavy_only_2_runs_bytes": 31144369274,
+        "heavy_only_2_runs_gb": 31.144,
+        "light_only_2_runs_bytes": 25624063199,
+        "light_only_2_runs_gb": 25.624,
+        "local_15gb_feasible": false,
+        "compute_tier": "AWS_EC2_SPOT",
+        "urls": {
+          "SRR6051233_Light_Rep1_R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_1.fastq.gz",
+          "SRR6051233_Light_Rep1_R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_2.fastq.gz",
+          "SRR6051243_Light_Rep2_R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051243/SRR6051243_1.fastq.gz",
+          "SRR6051243_Light_Rep2_R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051243/SRR6051243_2.fastq.gz",
+          "SRR6051244_Heavy_Rep1_R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_1.fastq.gz",
+          "SRR6051244_Heavy_Rep1_R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_2.fastq.gz",
+          "SRR6051245_Heavy_Rep2_R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_1.fastq.gz",
+          "SRR6051245_Heavy_Rep2_R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_2.fastq.gz"
+        },
+        "http_head_checks": {
+          "SRR6051233_Light_Rep1_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_1.fastq.gz",
+            "ok": false,
+            "http_status": null,
+            "content_length_bytes": null,
+            "location": null,
+            "head_latency_sec": 0.015,
+            "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+          },
+          "SRR6051233_Light_Rep1_R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 5999677799,
+            "location": null,
+            "head_latency_sec": 0.72
+          },
+          "SRR6051243_Light_Rep2_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051243/SRR6051243_1.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 6845866824,
+            "location": null,
+            "head_latency_sec": 0.044
+          },
+          "SRR6051243_Light_Rep2_R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051243/SRR6051243_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 6947039051,
+            "location": null,
+            "head_latency_sec": 0.046
+          },
+          "SRR6051244_Heavy_Rep1_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_1.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 6827510410,
+            "location": null,
+            "head_latency_sec": 1.131
+          },
+          "SRR6051244_Heavy_Rep1_R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 6927632354,
+            "location": null,
+            "head_latency_sec": 0.046
+          },
+          "SRR6051245_Heavy_Rep2_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_1.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 8582876982,
+            "location": null,
+            "head_latency_sec": 0.049
+          },
+          "SRR6051245_Heavy_Rep2_R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 8806349528,
+            "location": null,
+            "head_latency_sec": 0.044
+          }
+        },
+        "transfer_speed_probes_256kib": {
+          "SRR6051244_Heavy_Rep1_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/004/SRR6051244/SRR6051244_1.fastq.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/6827510410",
+            "total_file_bytes": 6827510410,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 2.7009,
+            "ttfb_sec": 2.5222,
+            "effective_speed_mb_s": 0.097,
+            "stream_speed_mb_s": 1.467,
+            "gzip_preview_line1": "@SRR6051244.1 HWI-ST876:405:HGJTCADXX:1:1101:1240:2084/1",
+            "verified_read_len_bp": 50
+          },
+          "SRR6051245_Heavy_Rep2_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/005/SRR6051245/SRR6051245_1.fastq.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/8582876982",
+            "total_file_bytes": 8582876982,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 6.4142,
+            "ttfb_sec": 6.3699,
+            "effective_speed_mb_s": 0.041,
+            "stream_speed_mb_s": 5.921,
+            "gzip_preview_line1": "@SRR6051245.1 HWI-ST876:405:HGJTCADXX:1:1101:1148:2122/1",
+            "verified_read_len_bp": 50
+          },
+          "SRR6051233_Light_Rep1_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR605/003/SRR6051233/SRR6051233_1.fastq.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/5831479525",
+            "total_file_bytes": 5831479525,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 3.3215,
+            "ttfb_sec": 3.2635,
+            "effective_speed_mb_s": 0.079,
+            "stream_speed_mb_s": 4.519,
+            "gzip_preview_line1": "@SRR6051233.1 HWI-ST876:405:HGJTCADXX:1:1101:1156:2105/1",
+            "verified_read_len_bp": 50
+          }
+        }
+      },
+      "http_status": "PARTIAL",
+      "dyad_resolution_usable": false,
+      "aggregate_leaf_stipulation_s1_usable": true,
+      "permitted_role": "AGGREGATE_DEV_LEAF_STIPULATION_S1_AND_OCCUPANCY_ONLY (NOT single-site dyad calling; NOT pollen/root/endosperm; requires AWS alignment)."
+    },
+    {
+      "id": "w22_leaf_atac_noshay2021",
+      "name": "W22 Seedling 3rd-Leaf ATAC-seq",
+      "citation": "Noshay et al. 2021 G3 (PMC8496265; 10.1093/g3journal/jkab190)",
+      "accessions": {
+        "sra_study": "SRP310029",
+        "bioproject": "PRJNA709664",
+        "biosamples": [
+          "SAMN18236163",
+          "SAMN18236164"
+        ],
+        "runs": [
+          "SRR13920267",
+          "SRR13920266"
+        ],
+        "figshare_doi": "10.25387/g3.14637411"
+      },
+      "genotype": "W22 (2 of 8 study runs; 2 independent biological replicates WN1A/WN2A)",
+      "assay": "ATAC-seq (Tn5 transposase accessibility)",
+      "tissue": "3rd leaf of 13-day-old (V2 three-leaf) seedlings",
+      "gse279993_tissue_compatibility": {
+        "compatible": [
+          "Leaf",
+          "Primary Leaf"
+        ],
+        "incompatible_or_missing": [
+          "Endosperm",
+          "Pollen",
+          "Root"
+        ]
+      },
+      "layout_and_resolution": {
+        "layout": "PAIRED",
+        "verified_read_len_bp": 51,
+        "total_raw_pairs": 298621858,
+        "physical_resolution": "Open-chromatin accessibility (50 bp windowed MACS2 ACRs in paper); Tn5 cuts linkers/NFRs and cannot directly pinpoint 147 bp mononucleosome dyads (and inherits Tn5 sequence insertion bias)."
+      },
+      "genome_build_and_liftover": {
+        "native_w22_v2_compatible": true,
+        "processed_tracks_available": false,
+        "processed_check_note": "GEO count=0; Figshare 10.25387/g3.14637411 contains only a 15,481 B Excel workbook and 218,740 B PDF (zero BED/bigWig tracks).",
+        "liftover_needed": "None (align raw paired-end FASTQs directly to W22 v2; zero B73 liftover).",
+        "fragment_filtering_needed": "Standard ATAC filtering (MAPQ, nuclear chroms only, Tn5 +4/-5 bp shift, NFR <100 bp vs nucleosome-spanning 180-247 bp stratification for accessibility covariates only)."
+      },
+      "sizes_and_urls": {
+        "total_w22_bytes": 16853641759,
+        "total_w22_gb": 16.854,
+        "rep1_gb": 6.675,
+        "rep2_gb": 10.178,
+        "local_15gb_feasible": false,
+        "compute_tier": "AWS_EC2_SPOT (or sequential Rep1-then-Rep2 streaming locally if strictly needed)",
+        "urls": {
+          "SRR13920267_W22_Rep1_R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_1.fastq.gz",
+          "SRR13920267_W22_Rep1_R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_2.fastq.gz",
+          "SRR13920266_W22_Rep2_R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_1.fastq.gz",
+          "SRR13920266_W22_Rep2_R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_2.fastq.gz"
+        },
+        "http_head_checks": {
+          "SRR13920267_W22_Rep1_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_1.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 3332902521,
+            "location": null,
+            "head_latency_sec": 0.047
+          },
+          "SRR13920267_W22_Rep1_R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 3342542546,
+            "location": null,
+            "head_latency_sec": 0.05
+          },
+          "SRR13920266_W22_Rep2_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_1.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 5026453528,
+            "location": null,
+            "head_latency_sec": 0.038
+          },
+          "SRR13920266_W22_Rep2_R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 5151743164,
+            "location": null,
+            "head_latency_sec": 0.042
+          }
+        },
+        "transfer_speed_probes_256kib": {
+          "SRR13920267_W22_Rep1_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/067/SRR13920267/SRR13920267_1.fastq.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/3332902521",
+            "total_file_bytes": 3332902521,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 3.5533,
+            "ttfb_sec": 3.5048,
+            "effective_speed_mb_s": 0.074,
+            "stream_speed_mb_s": 5.399,
+            "gzip_preview_line1": "@SRR13920267.1 1/1",
+            "verified_read_len_bp": 51
+          },
+          "SRR13920266_W22_Rep2_R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR139/066/SRR13920266/SRR13920266_1.fastq.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/5026453528",
+            "total_file_bytes": 5026453528,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 5.7513,
+            "ttfb_sec": 5.693,
+            "effective_speed_mb_s": 0.046,
+            "stream_speed_mb_s": 4.502,
+            "gzip_preview_line1": "@SRR13920266.1 1/1",
+            "verified_read_len_bp": 51
+          }
+        }
+      },
+      "http_status": 200,
+      "dyad_resolution_usable": false,
+      "aggregate_leaf_stipulation_s1_usable": false,
+      "permitted_role": "BROAD_LEAF_ACCESSIBILITY_COVARIATE_ONLY (cannot locate nucleosome dyads; cannot represent pollen, root, or endosperm)."
+    },
+    {
+      "id": "w22_maizecode_chip_gse254486",
+      "name": "MaizeCODE W22 v2 Native Histone ChIP-seq & Input Tracks",
+      "citation": "MaizeCODE Consortium 2024 Nature Communications (GSE254496 SuperSeries; ChIP-seq subseries GSE254486)",
+      "accessions": {
+        "geo_series": "GSE254486",
+        "geo_superseries": "GSE254496",
+        "bioproject": "PRJNA1070661",
+        "n_w22_gsms": 32,
+        "pollen_clarification": "Verified 0 W22 pollen GSMs in GSE254486 ChIP-seq; W22 pollen in MaizeCODE exists ONLY as RNA/RAMPAGE/shRNA in GSE254489 (6 GSMs)."
+      },
+      "genotype": "W22 (32 native W22 GSMs: 24 IP peaks + 8 Input bigWigs)",
+      "assay": "ChIP-seq (H3K27ac, H3K4me3 narrowPeak; H3K4me1 broadPeak; paired-end Input coverage bigWig)",
+      "tissue": "Endosperm (15 DAP), Root tips (1-3 mm), Coleoptilar nodes, Immature ears",
+      "gse279993_tissue_compatibility": {
+        "compatible": [
+          "Endosperm",
+          "Root"
+        ],
+        "incompatible_or_missing": [
+          "Leaf",
+          "Primary Leaf",
+          "Pollen"
+        ]
+      },
+      "layout_and_resolution": {
+        "layout": "PAIRED",
+        "physical_resolution": "Broad active-chromatin/regulatory domains (MACS2 narrowPeak/broadPeak; Input bigWig coverage); NOT nucleosome dyad-resolved."
+      },
+      "genome_build_and_liftover": {
+        "native_w22_v2_compatible": true,
+        "processed_tracks_available": true,
+        "verified_chrom_naming": "chr1..chr10 (matches Zm-W22-REFERENCE-NRGENE-2.0 assembly report seq_name; map GenBank CM004348.2..CM004357.2 <-> chr1..chr10 when joining with local NCBI FASTA).",
+        "liftover_needed": "NONE (native W22 v2 processed BED/peak & bigWig files ready for immediate DEV chr1,4,7,10 filtering).",
+        "fragment_filtering_needed": "None for processed peaks (filter directly to DEV chromosomes chr1, chr4, chr7, chr10)."
+      },
+      "sizes_and_urls": {
+        "n_peak_files": 24,
+        "peak_files_total_bytes": 41608231,
+        "peak_files_total_mb": 41.61,
+        "n_input_bigwigs": 8,
+        "input_bigwigs_total_bytes": 9094522746,
+        "input_bigwigs_total_gb": 9.095,
+        "local_15gb_feasible": true,
+        "compute_tier": "LOCAL_IMMEDIATE (<42 MB processed peaks)",
+        "representative_urls": {
+          "W22_endosperm_H3K27ac_Rep1": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285369/suppl/GSM8285369_W22_endosperm_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "W22_roots_H3K27ac_Rep1": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285377/suppl/GSM8285377_W22_roots_H3K27ac_Rep1_peaks.narrowPeak.gz",
+          "W22_endosperm_Input_Rep1": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285375/suppl/GSM8285375_W22_endosperm_Input_Rep1.bw",
+          "W22_roots_Input_Rep1": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285383/suppl/GSM8285383_W22_roots_Input_Rep1.bw"
+        },
+        "transfer_speed_probes_256kib": {
+          "W22_endosperm_H3K27ac_Rep1_narrowPeak": {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285369/suppl/GSM8285369_W22_endosperm_H3K27ac_Rep1_peaks.narrowPeak.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/1333456",
+            "total_file_bytes": 1333456,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 0.5922,
+            "ttfb_sec": 0.3043,
+            "effective_speed_mb_s": 0.443,
+            "stream_speed_mb_s": 0.911,
+            "gzip_preview_line1": "chr1\t12694\t13370\tW22_endosperm_H3K27ac_Rep1_peak_1\t140\t.\t5.53434\t16.8386\t14.0326\t448"
+          },
+          "W22_roots_H3K27ac_Rep1_narrowPeak": {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285377/suppl/GSM8285377_W22_roots_H3K27ac_Rep1_peaks.narrowPeak.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/3181316",
+            "total_file_bytes": 3181316,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 0.6145,
+            "ttfb_sec": 0.2765,
+            "effective_speed_mb_s": 0.427,
+            "stream_speed_mb_s": 0.775,
+            "gzip_preview_line1": "chr1\t12291\t13509\tW22_roots_H3K27ac_Rep1_peak_1a\t35\t.\t2.81356\t5.17418\t3.56663\t175"
+          },
+          "W22_endosperm_Input_Rep1_bw": {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285375/suppl/GSM8285375_W22_endosperm_Input_Rep1.bw",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/761194918",
+            "total_file_bytes": 761194918,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 0.628,
+            "ttfb_sec": 0.2746,
+            "effective_speed_mb_s": 0.417,
+            "stream_speed_mb_s": 0.742
+          },
+          "W22_roots_Input_Rep1_bw": {
+            "url": "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8285nnn/GSM8285383/suppl/GSM8285383_W22_roots_Input_Rep1.bw",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/1143842830",
+            "total_file_bytes": 1143842830,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 0.6086,
+            "ttfb_sec": 0.2686,
+            "effective_speed_mb_s": 0.431,
+            "stream_speed_mb_s": 0.771
+          }
+        },
+        "all_24_peaks_verified_http_200_in_c05": true
+      },
+      "http_status": 200,
+      "dyad_resolution_usable": false,
+      "aggregate_leaf_stipulation_s1_usable": false,
+      "permitted_role": "IMMEDIATE_LOCAL_BROAD_CHROMATIN_COVARIATE_ONLY (only native W22 v2 processed resource covering Endosperm and Root; cannot anchor rotational dyad geometry)."
+    },
+    {
+      "id": "w22_leaf_atac_214inbreds_prjna1174408",
+      "name": "214-Inbred Panel W22 Seedling Leaf ATAC-seq (Single Replicate Backup)",
+      "citation": "PRJNA1174408 / SRP539299 (2024)",
+      "accessions": {
+        "sra_study": "SRP539299",
+        "bioproject": "PRJNA1174408",
+        "biosample": "SAMN44340828",
+        "runs": [
+          "SRR31036488"
+        ]
+      },
+      "genotype": "W22 (1 of 214 inbred runs; n=1 replicate)",
+      "assay": "ATAC-seq (paired-end 2 x 150 bp)",
+      "tissue": "9-day-old seedling leaf",
+      "gse279993_tissue_compatibility": {
+        "compatible": [
+          "Leaf",
+          "Primary Leaf"
+        ],
+        "incompatible_or_missing": [
+          "Endosperm",
+          "Pollen",
+          "Root"
+        ]
+      },
+      "layout_and_resolution": {
+        "layout": "PAIRED",
+        "verified_read_len_bp": 150,
+        "raw_pairs": 74577454,
+        "physical_resolution": "Single-replicate leaf ATAC-seq; broad open-chromatin accessibility covariate only (no dyad resolution)."
+      },
+      "genome_build_and_liftover": {
+        "native_w22_v2_compatible": true,
+        "processed_tracks_available": false,
+        "liftover_needed": "None (align raw FASTQs directly to W22 v2).",
+        "fragment_filtering_needed": "Standard paired-end ATAC filtering; n=1 replicate limits QC."
+      },
+      "sizes_and_urls": {
+        "total_bytes": 10726868756,
+        "total_gb": 10.727,
+        "local_15gb_feasible": true,
+        "compute_tier": "LOCAL_FEASIBLE_OR_AWS (10.727 GB raw)",
+        "urls": {
+          "R1": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_1.fastq.gz",
+          "R2": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_2.fastq.gz"
+        },
+        "http_head_checks": {
+          "R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_1.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 5178805656,
+            "location": null,
+            "head_latency_sec": 0.354
+          },
+          "R2": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_2.fastq.gz",
+            "ok": true,
+            "http_status": 200,
+            "content_length_bytes": 5548063100,
+            "location": null,
+            "head_latency_sec": 0.048
+          }
+        },
+        "transfer_speed_probes_256kib": {
+          "R1": {
+            "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR310/088/SRR31036488/SRR31036488_1.fastq.gz",
+            "ok": true,
+            "http_status": 206,
+            "content_range": "bytes 0-262143/5178805656",
+            "total_file_bytes": 5178805656,
+            "range_bytes_fetched": 262144,
+            "elapsed_total_sec": 1.2765,
+            "ttfb_sec": 1.2314,
+            "effective_speed_mb_s": 0.205,
+            "stream_speed_mb_s": 5.821,
+            "gzip_preview_line1": "@SRR31036488.1 E00603:294:H2VJGCCX2:1:1101:23937:1643/1",
+            "verified_read_len_bp": 150
+          }
+        }
+      },
+      "http_status": 200,
+      "dyad_resolution_usable": false,
+      "aggregate_leaf_stipulation_s1_usable": false,
+      "permitted_role": "BACKUP_LEAF_ACCESSIBILITY_COVARIATE_ONLY (single replicate; secondary to PRJNA709664)."
+    },
+    {
+      "id": "w22_cuttag_gent_prjna759188",
+      "name": "W22 Wild-Type Endosperm & Developing 2nd-Leaf Histone CUT&Tag (New Discovery)",
+      "citation": "Gent lab (PRJNA759188 / SRP335800; DNA demethylation in maize endosperm)",
+      "accessions": {
+        "sra_study": "SRP335800",
+        "bioproject": "PRJNA759188",
+        "wt_biosamples": [
+          "SAMN26561113 (15-DAP WT endosperm)",
+          "SAMN26561117 & SAMN38084663 (WT developing 2nd leaf)"
+        ],
+        "n_wt_cuttag_runs": 12
+      },
+      "genotype": "W22 (Mdr1/Mdr1 wild-type subset; excludes mdr1/mdr1 mutant runs)",
+      "assay": "CUT&Tag (H3K27me3, H3K56ac, IgG control; pA-Tn5)",
+      "tissue": "15-DAP endosperm and developing 2nd leaf (VE stage)",
+      "gse279993_tissue_compatibility": {
+        "compatible": [
+          "Endosperm",
+          "Leaf / Primary Leaf"
+        ],
+        "incompatible_or_missing": [
+          "Pollen",
+          "Root"
+        ]
+      },
+      "layout_and_resolution": {
+        "layout": "PAIRED",
+        "physical_resolution": "Antibody-targeted histone modification domains via pA-Tn5 (H3K27me3 Polycomb / H3K56ac active); NOT unbiased genome-wide nucleosome dyad positioning."
+      },
+      "genome_build_and_liftover": {
+        "native_w22_v2_compatible": true,
+        "processed_tracks_available": false,
+        "liftover_needed": "None (raw paired-end FASTQs align directly to W22 v2).",
+        "fragment_filtering_needed": "CUT&Tag paired-end alignment + IgG background normalization (broad histone-state covariate only)."
+      },
+      "sizes_and_urls": {
+        "wt_runs_total_gb": 37.042,
+        "wt_runs": [
+          {
+            "run_accession": "SRR24594596",
+            "sample_accession": "SAMN26561113",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K27me3 CUT&Tag of maize: wild-type 15-DAP endosperm",
+            "library_layout": "PAIRED",
+            "read_count": 16410988,
+            "fastq_bytes_total": 1654918682,
+            "fastq_gb": 1.655,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/096/SRR24594596/SRR24594596_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/096/SRR24594596/SRR24594596_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594598",
+            "sample_accession": "SAMN26561117",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K56ac CUT&Tag of maize: developing 2nd leaf",
+            "library_layout": "PAIRED",
+            "read_count": 64671278,
+            "fastq_bytes_total": 6287243204,
+            "fastq_gb": 6.287,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/098/SRR24594598/SRR24594598_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/098/SRR24594598/SRR24594598_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594599",
+            "sample_accession": "SAMN26561117",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K56ac CUT&Tag of maize: developing 2nd leaf",
+            "library_layout": "PAIRED",
+            "read_count": 21215747,
+            "fastq_bytes_total": 2037569390,
+            "fastq_gb": 2.038,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/099/SRR24594599/SRR24594599_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/099/SRR24594599/SRR24594599_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594600",
+            "sample_accession": "SAMN26561113",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K56ac CUT&Tag of maize: wild-type 15-DAP endosperm",
+            "library_layout": "PAIRED",
+            "read_count": 23243187,
+            "fastq_bytes_total": 2148353983,
+            "fastq_gb": 2.148,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/000/SRR24594600/SRR24594600_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/000/SRR24594600/SRR24594600_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594601",
+            "sample_accession": "SAMN26561113",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K56ac CUT&Tag of maize: wild-type 15-DAP endosperm",
+            "library_layout": "PAIRED",
+            "read_count": 24662299,
+            "fastq_bytes_total": 2216726370,
+            "fastq_gb": 2.217,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/001/SRR24594601/SRR24594601_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/001/SRR24594601/SRR24594601_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594602",
+            "sample_accession": "SAMN26561113",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K56ac CUT&Tag of maize: wild-type 15-DAP endosperm",
+            "library_layout": "PAIRED",
+            "read_count": 30293311,
+            "fastq_bytes_total": 2882392747,
+            "fastq_gb": 2.882,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/002/SRR24594602/SRR24594602_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/002/SRR24594602/SRR24594602_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594604",
+            "sample_accession": "SAMN26561117",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: IgG CUT&Tag of maize: developing 2nd leaf",
+            "library_layout": "PAIRED",
+            "read_count": 59551052,
+            "fastq_bytes_total": 5702646791,
+            "fastq_gb": 5.703,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/004/SRR24594604/SRR24594604_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/004/SRR24594604/SRR24594604_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594605",
+            "sample_accession": "SAMN26561113",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: IgG CUT&Tag of maize: wild-type 15-DAP endosperm",
+            "library_layout": "PAIRED",
+            "read_count": 28553580,
+            "fastq_bytes_total": 2628351845,
+            "fastq_gb": 2.628,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/005/SRR24594605/SRR24594605_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/005/SRR24594605/SRR24594605_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594607",
+            "sample_accession": "SAMN26561117",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K27me3 CUT&Tag of maize: developing 2nd leaf",
+            "library_layout": "PAIRED",
+            "read_count": 22553653,
+            "fastq_bytes_total": 2230632580,
+            "fastq_gb": 2.231,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/007/SRR24594607/SRR24594607_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/007/SRR24594607/SRR24594607_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594608",
+            "sample_accession": "SAMN26561117",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K27me3 CUT&Tag of maize: developing 2nd leaf",
+            "library_layout": "PAIRED",
+            "read_count": 17683282,
+            "fastq_bytes_total": 1736795973,
+            "fastq_gb": 1.737,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/008/SRR24594608/SRR24594608_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/008/SRR24594608/SRR24594608_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR24594609",
+            "sample_accession": "SAMN26561113",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K27me3 CUT&Tag of maize: wild-type 15-DAP endosperm",
+            "library_layout": "PAIRED",
+            "read_count": 29439754,
+            "fastq_bytes_total": 2857930346,
+            "fastq_gb": 2.858,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/009/SRR24594609/SRR24594609_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/009/SRR24594609/SRR24594609_2.fastq.gz"
+            ]
+          },
+          {
+            "run_accession": "SRR26665728",
+            "sample_accession": "SAMN38084663",
+            "experiment_title": "Illumina HiSeq 4000 sequencing: H3K56ac CUT&Tag of maize: developing 2nd leaf",
+            "library_layout": "PAIRED",
+            "read_count": 47590959,
+            "fastq_bytes_total": 4658070528,
+            "fastq_gb": 4.658,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR266/028/SRR26665728/SRR26665728_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR266/028/SRR26665728/SRR26665728_2.fastq.gz"
+            ]
+          }
+        ],
+        "sample_speed_probe_256kib": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR245/096/SRR24594596/SRR24594596_1.fastq.gz",
+          "ok": true,
+          "http_status": 206,
+          "content_range": "bytes 0-262143/830144526",
+          "total_file_bytes": 830144526,
+          "range_bytes_fetched": 262144,
+          "elapsed_total_sec": 5.0728,
+          "ttfb_sec": 5.0311,
+          "effective_speed_mb_s": 0.052,
+          "stream_speed_mb_s": 6.293,
+          "gzip_preview_line1": "@SRR24594596.1 1/1",
+          "verified_read_len_bp": 150
+        },
+        "local_15gb_feasible": false,
+        "compute_tier": "OPTIONAL_AWS_ONLY (redundant with immediate <42 MB GSE254486 peaks for Endosperm active chromatin; adds H3K27me3 repressive mark if ever needed)"
+      },
+      "http_status": 206,
+      "dyad_resolution_usable": false,
+      "aggregate_leaf_stipulation_s1_usable": false,
+      "permitted_role": "OPTIONAL_HISTONE_COVARIATE_ONLY (not dyad-resolved; raw FASTQs only)."
+    }
+  ],
+  "excluded_and_secondary_datasets": [
+    {
+      "id": "w22_low_depth_se_mnase_prjna384363",
+      "accession": "PRJNA384363 / SRP105290 (SRR5466398 input, SRR5466397 CENH3 ChIP)",
+      "genotype": "W22",
+      "assay": "Single-end MNase input + CENH3 ChIP",
+      "reason_excluded": "SINGLE-END (no fragment-length resolution) and ultra-low depth (11.11M input reads = 0.0052 reads/bp).",
+      "dyad_resolution_usable": false
+    },
+    {
+      "id": "b73xw22_f1_moaseq_gse294039",
+      "accession": "GSE294039 / PRJNA1101486 (6 of 150 GSMs: GSM8897157-GSM8897162)",
+      "genotype": "B73 x W22 F1 hybrid (NOT homozygous W22 inbred)",
+      "assay": "MOA-seq (light MNase TF footprints)",
+      "reason_excluded": "F1 hybrid genotype + assay targets small TF footprints rather than 147 bp mononucleosome dyads.",
+      "dyad_resolution_usable": false
+    },
+    {
+      "id": "b73_fiberseq_prjna1119563",
+      "accession": "PRJNA1119563 (Bubb et al. 2024/2025 Maize Fiber-seq + ATAC)",
+      "genotype": "B73 ONLY (verified via BioSamples SAMN41659384 & SAMN41659386: cultivar=B73, Etiolated leaf; ZERO W22 runs)",
+      "assay": "PacBio Sequel II Fiber-seq (26.19 GB raw) + NextSeq 2000 ATAC (5.03 GB raw); GEO GDS count=0",
+      "http_head_sample": {
+        "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/042/SRR29269842/SRR29269842_1.fastq.gz",
+        "ok": true,
+        "http_status": 200,
+        "content_length_bytes": 1290501326,
+        "location": null,
+        "head_latency_sec": 4.231
+      },
+      "runs": [
+        {
+          "run_accession": "SRR29269842",
+          "sample_accession": "SAMN41659386",
+          "experiment_title": "NextSeq 2000 sequencing: Maize ATAC",
+          "instrument_model": "NextSeq 2000",
+          "library_strategy": "ATAC-seq",
+          "library_layout": "PAIRED",
+          "fastq_bytes_total": 2619248172,
+          "fastq_gb": 2.619,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/042/SRR29269842/SRR29269842_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/042/SRR29269842/SRR29269842_2.fastq.gz"
+          ]
+        },
+        {
+          "run_accession": "SRR29269844",
+          "sample_accession": "SAMN41659384",
+          "experiment_title": "Sequel II sequencing: Maize fiber rep1",
+          "instrument_model": "Sequel II",
+          "library_strategy": "OTHER",
+          "library_layout": "SINGLE",
+          "fastq_bytes_total": 13834852643,
+          "fastq_gb": 13.835,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/044/SRR29269844/SRR29269844_subreads.fastq.gz"
+          ]
+        },
+        {
+          "run_accession": "SRR29269841",
+          "sample_accession": "SAMN41659386",
+          "experiment_title": "NextSeq 2000 sequencing: Maize ATAC2",
+          "instrument_model": "NextSeq 2000",
+          "library_strategy": "ATAC-seq",
+          "library_layout": "PAIRED",
+          "fastq_bytes_total": 2414077748,
+          "fastq_gb": 2.414,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/041/SRR29269841/SRR29269841_1.fastq.gz",
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/041/SRR29269841/SRR29269841_2.fastq.gz"
+          ]
+        },
+        {
+          "run_accession": "SRR29269843",
+          "sample_accession": "SAMN41659385",
+          "experiment_title": "Sequel II sequencing: Maize fiber rep2",
+          "instrument_model": "Sequel II",
+          "library_strategy": "OTHER",
+          "library_layout": "SINGLE",
+          "fastq_bytes_total": 12355637360,
+          "fastq_gb": 12.356,
+          "fastq_https_urls": [
+            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR292/043/SRR29269843/SRR29269843_subreads.fastq.gz"
+          ]
+        }
+      ],
+      "reason_excluded": "Cross-genotype B73 proxy only; cannot anchor W22 chromatin without restricting strictly to reciprocal sequence-identical B73<->W22 DEV intervals (no general B73->W22 liftover).",
+      "dyad_resolution_usable": false
+    },
+    {
+      "id": "b73_samseq_prjeb69301",
+      "accession": "PRJEB69301 / PMC11194078 (Leduque et al. 2024)",
+      "genotype": "B73 ONLY (7-day 2nd leaf; ZERO W22 runs)",
+      "assay": "ONT PromethION SAM-seq (654.86 GB raw native + 476.10 GB naked gDNA = 1,130.96 GB total; ZERO processed tracks)",
+      "http_head_smallest_run": {
+        "url": "https://ftp.sra.ebi.ac.uk/vol1/run/ERR128/ERR12804561/SAM-Seq_B73_4.tar.gz",
+        "ok": true,
+        "http_status": 200,
+        "content_length_bytes": 31259498189,
+        "location": null,
+        "head_latency_sec": 0.557
+      },
+      "reason_excluded": "Cross-genotype B73 proxy + 1.13 TB raw ONT native archives with zero processed tracks (NAR Data Availability DOI 10.1101/2023.11.15.567180 resolves to bioRxiv preprint; Zenodo 10925534 is code only).",
+      "dyad_resolution_usable": false
+    },
+    {
+      "id": "rice_nipponbare_mnase_gse53027",
+      "accession": "GSE53027 / PRJNA230696 / SRP033533 (Wu et al. 2014)",
+      "genotype": "Oryza sativa Nipponbare (cross-species monocot)",
+      "assay": "Leaf MNase-seq (240.77 MB processed on obsolete TIGR5; 17.997 GB raw 2x36 bp PE Rep2 across 6 lanes of 1 bio rep)",
+      "reason_excluded": "Cross-species (rice, not maize W22); only relevant to Rice MiRiQ if remapped to IRGSP-1.0.",
+      "dyad_resolution_usable": false
+    }
+  ]
+}
