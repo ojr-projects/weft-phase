@@ -1,0 +1,18 @@
+no args: TypeError: calibrate_template_from_fasta() missing 1 required keyword-only argument: 'dev_chroms'
+dev only, no assembly: ValueError: Explicit assembly (e.g. 'hg38','hg19','mm9','sacCer3','W22_v2') or forbidden_chroms required
+hg38 chr2: ValueError: Sealed/forbidden chromosomes requested (assembly='hg38'): ['chr2']
+hg19 chr2: ValueError: Sealed/forbidden chromosomes requested (assembly='hg19'): ['chr2']
+GRCh38 chr2: ValueError: Sealed/forbidden chromosomes requested (assembly='GRCh38'): ['chr2']
+W22_v2 chr2: ValueError: Sealed/forbidden chromosomes requested (assembly='W22_v2'): ['chr2']
+mm10 chr2: ValueError: Sealed/forbidden chromosomes requested (assembly='mm10'): ['chr2']
+hg38 chr1: ACCEPTED -> ('chr1',)
+hg38 eval chr4: ValueError: Sealed/forbidden chromosomes requested (assembly='hg38'): ['chr4']
+hg38 alias CHR2: ValueError: Sealed/forbidden chromosomes requested (assembly='hg38'): ['CHR2']
+hg38 alias 2: ValueError: Sealed/forbidden chromosomes requested (assembly='hg38'): ['2']
+hg38 alias NC_000002.12: ACCEPTED -> ('chr1', 'NC_000002.12')
+hg38 alias chr2_KI270715v1_random: ACCEPTED -> ('chr1', 'chr2_KI270715v1_random')
+unregistered assembly: ValueError: Unregistered assembly 'GRCh38.p14'; pass locked assembly or explicit forbidden_chroms
+unregistered assembly + empty forbidden: ACCEPTED -> ('chr2',)
+no assembly + empty forbidden: ACCEPTED -> ('chr2',)
+twin block var sorted/permuted/event ids [0.00011862] [0.00011862] [0.00011862]
+legacy block_ids: ValueError: Ambiguous legacy 'block_ids' is forbidden; pass 'node_block_ids' or 'event_block_ids'

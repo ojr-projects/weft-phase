@@ -1,0 +1,1 @@
+dip w=150 qgc sd=0.3: {'+1:UNRESOLVED': 10, '-1:UNRESOLVED': 6, '-1:UNRESOLVED_BOUNDARY': 4, 'UNRESOLVED': 10, 'nfr:UNRESOLVED': 10, 'nrl:UNRESOLVED': 10, 'position given while NRL at bound': 0} median d+ 23 d- -225 R2 0.13

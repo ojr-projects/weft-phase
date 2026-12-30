@@ -1,0 +1,1 @@
+hump w=200 q sd=1.0: {'+1:UNRESOLVED': 10, '-1:UNRESOLVED': 10, 'UNRESOLVED': 10, 'nfr:UNRESOLVED': 10, 'nrl:UNRESOLVED': 10, 'position given while NRL at bound': 0} median d+ 59 d- -90 R2 0.76

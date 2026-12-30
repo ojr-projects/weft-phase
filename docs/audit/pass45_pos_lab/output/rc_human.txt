@@ -1,0 +1,2 @@
+human fwd d=-4.6 [-6.2,+0.1] RESOLVED period 192.3 [185.6,199.5] RESOLVED R2 0.49
+human rc d=+4.6 [-0.1,+6.2] RESOLVED period 192.3 [185.6,199.5] RESOLVED R2 0.49

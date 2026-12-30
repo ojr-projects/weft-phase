@@ -1,0 +1,3 @@
+|theta|=0.015: TOST equivalent rate=0.0308 Ru95 coverage=0.9692 Fieller identifiable=0.9428 coverage=0.9860
+|theta|=0.0: TOST equivalent rate=0.8680 Ru95 coverage=1.0000 Fieller identifiable=0.0532 coverage=0.9624
+|theta|=0.05: TOST equivalent rate=0.0000 Ru95 coverage=0.9552 Fieller identifiable=1.0000 coverage=0.9868

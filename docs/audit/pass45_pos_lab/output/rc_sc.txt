@@ -1,0 +1,2 @@
+sc fwd d=-2.8 [-7.0,+4.7] RESOLVED period 177.4 [169.0,183.5] RESOLVED R2 0.53
+sc rc d=+2.8 [-4.7,+7.0] RESOLVED period 177.4 [169.0,183.5] RESOLVED R2 0.53

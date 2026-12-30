@@ -1,0 +1,1 @@
+sc real null k=1 R=8: Q1!=NULL 0 Q2 0 Q3 0 TSS any 0 TOST 8 Fieller 0

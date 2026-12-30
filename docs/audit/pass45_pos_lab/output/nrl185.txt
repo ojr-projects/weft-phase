@@ -1,0 +1,1 @@
+true NRL 185.0: {'RESOLVED': 10} median 185.2, CI covers 8/10, median CI [183.6,186.6]

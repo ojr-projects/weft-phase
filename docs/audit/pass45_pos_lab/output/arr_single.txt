@@ -1,0 +1,1 @@
+array shape single {'Q2:RESOLVED': 10, 'Q3:UNRESOLVED': 10} last d=2 NRL=235

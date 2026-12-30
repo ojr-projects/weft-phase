@@ -1,0 +1,1 @@
+array+dip w=150 qgc sd=0.3: {'+1:RESOLVED': 10, '-1:RESOLVED': 10, 'RESOLVED_BOTH': 10, 'nfr:RESOLVED': 10, 'nrl:RESOLVED': 10, 'position given while NRL at bound': 0} median d+ 45 d- -187 R2 0.89

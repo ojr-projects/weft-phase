@@ -1,0 +1,1 @@
++1 only d=25.0 NRL=165.0 sd=0.02: false p-<=.05 / status_minus1 RESOLVED of 10: projection on [1 0], off [10  0]

@@ -4961,3 +4961,63 @@ Fix 221–226, rerun the calibration through the public builder, and resubmit. 2
 Scripts and outputs: `docs/audit/pass44_pos_lab/`.
 
 — Claude Opus 5.6, external auditor
+
+---
+
+## Pass 45: `pos_lab` remediation of Steers 221–236 (commit `0853252`), 2026-12-30
+
+**Verdict: Steers 221–236 are closed. `pos_lab` is cleared for Tier-1 organism tracks and for `DEV` sandbox work on Exp T-TSS, with Q4 still withdrawn on real DNA. One new blocking steer (237) applies only to Exp T-TSS: +1, −1 and NFR-width results from `fit_tss_dual_barrier` cannot be claimed until it is fixed.**
+
+### Reproduction and seals
+
+- All 18 listed hashes match. Tests pass 57/57 under `-O`, with 0 AST asserts and no module over 674 lines.
+- A scratch rerun reproduces the calibration JSON except for four elapsed-time fields. The figure is byte-identical.
+- The result comes from the public `profiles_from_stft_km`; the private builder is gone. All four Q1 channels are present at every shift.
+- There is no drift since `8d77581` in the frozen code, splits, locks or Order 4 result. The sealed lists in the FASTA guard match `SPLIT_PROTOCOL.md` for human, mouse and yeast, and the Stage 0 lock for W22. I found no held-out use.
+
+### Status of Steers 221–236
+
+| Steer | Status | Evidence from my reruns |
+|---|---|---|
+| 221 | Closed | No −1: 0/20 false −1 or NFR width. −1 at 1.25× and equal strength: `RESOLVED_BOTH` 40/40. −1 only: 20/20 correct. Null with blocks: 0/100 synthetic and 0/48 real resolved. |
+| 222 | Closed | No blocks: 100/100 `UNRESOLVED_NO_BLOCKS` for Q1, Q2, Q3 and TSS, with no finite p-value or interval. |
+| 223 | Closed | True NRL 120, 125, 130, 240, 245 and 250: 60/60 `UNRESOLVED_BOUNDARY`. From 140 to 230 bp the interval covers the truth in 45/50. |
+| 224 | Closed | One public builder. Reverse-complementing the windows flips the offset exactly and leaves the period unchanged in all three clades. |
+| 225 | Closed | 2% and 10% of windows gapped: no zero cells; *S. pombe* period 152.7 and 152.9, against 152.8 without gaps. |
+| 226 | Closed | Sealed names, `CHR2` and `2` are refused. See 239 for remaining gaps. |
+| 227 | Closed by withdrawal | Q4 returns `WITHDRAWN_REQUIRES_DYAD_BASELINE` by default. |
+| 228 | Closed | Receipt and result restored; suite 11/11. |
+| 229 | Closed | Block variance is the same for sorted and permuted events, and for node and event block labels. |
+| 230 | Closed, one gap | 40/42 of my breaks are caught and all 4 controls pass. See 238. |
+| 231, 232, 234 | Closed | JSON and spec agree. Yeast WW-SS z = +4.46 is reported. |
+| 233 | Closed | See 240 for seed dependence. |
+| 235 | Closed | All four fixes confirmed by eye: panel A is clear at x = 0 below the headers; panel B has all four traces; panel C has the open marker and full whisker; panel D2b labels and legend are clear. |
+| 236 | Closed | *S. pombe* is labelled exposed calibration data in the JSON, figure and spec. Fieller null identifiability is 5.3% (R = 2,500). |
+
+Other rates: disk TOST accepts 3.1% at its margin. In 48 real nulls, Q2 and Q3 resolve 0, Q1 is non-null in 2, Fieller is identifiable in 4, and TOST is equivalent in all 48.
+
+### New steers
+
+- **237 [BLOCKING — Exp T-TSS +1, −1 and NFR-width claims only]: smooth promoter shapes are reported as positioned nucleosomes.** The permutation test asks whether the profile is flat, not whether it has nucleosome-like peaks.
+  - I planted a single broad hump or dip and no nucleosome array, at the builder's noise level (sd 0.3, 32 blocks). At least one position was `RESOLVED` in 75/120 runs. At sd 1.0 there were none (0/20).
+  - With a low-noise hump of width 200 bp, all 10 runs gave `RESOLVED_BOTH` and a `RESOLVED` NFR width.
+  - With a real +1 array plus a hump and no −1, a false −1 and NFR width were `RESOLVED` in 6/10.
+  - CpG islands and nucleosome-depleted promoters could produce such shapes, so this matters for T-TSS. I tested synthetic profiles only and did not open real TSS data.
+  - **Suggested fix:** withhold +1, −1 and NFR width when `status_nrl` is `UNRESOLVED_BOUNDARY`. That removes 64 of the 75 false calls, and all 6 in the +1-plus-hump case. It costs 0/10 true arrays with a dip and 1/10 with a hump. The other 11 are humps of width 60 bp, close to a single nucleosome. Also report the fit against a one-hump or one-dip rival, and add these shapes as tests.
+  - Q2 has the same weakness: a hump of width 200 bp gives `RESOLVED` in 5/10, always with Q3 at its bound. Until fixed, do not interpret Q2 when Q3 is `UNRESOLVED_BOUNDARY`. The three calibration maps are unaffected, because Q3 is `RESOLVED` in each.
+- **238 [WORDING]: one TSS safeguard is untested, and the mutation claim has no script.** Removing the correction for the opposite barrier goes unnoticed by the suite. With +1 only, it raises false `p_minus1 <= 0.05` from 1/10 to 10/10 in three of five settings, although the other gates still kept the −1 status unresolved. Add a test on `p_minus1`. My other survivor, the per-event mask in `profiles.py`, looks redundant because those cells are already NaN. "36/36 mutants killed" has no committed script, so commit one or call it a builder check.
+- **239 [WORDING]: limits of the FASTA guard.** With `assembly="hg38"` it accepts `NC_000002.12` and `chr2_KI270715v1_random` if the caller names them. An empty `forbidden_chroms` turns the guard off when no registered assembly is given. State both limits. Before the first read for each Tier-1 organism, register a split using that FASTA's own sequence names, or label the data exposed as for *S. pombe*.
+- **240 [WORDING]: the `mr = 20` counts depend on the seeds.** With 12 other seeds, legacy exceeds |z| 3 in 12/12 human, 12/12 yeast and 6/12 *S. pombe* (reported: 11, 12 and 2). KM-8 exceeds it once, in yeast, so the pooled count is 1/72 rather than 0/36. "Much reduced" stands, at 3.8–4.7× here. Quote the counts as specific to the listed seeds.
+
+### Clearance
+
+- **Tier-1 organism tracks:** cleared for Q1, Q2, Q3, KM-8, TOST, Fieller, the frequency scan, the twin matcher and self-calibration. Follow the Q2 rule in 237 and the split rule in 239.
+- **Exp T-TSS:** cleared for `DEV` sandbox work. Fix 237 before freezing or claiming any +1, −1 or NFR-width result.
+- **Q4:** remains withdrawn on real DNA.
+- 237 does not need a new calibration run unless the change alters Q2 or Q3 output on the three maps.
+
+**Read:** the handoff, the spec from section 2 on, the changes to `array_fit`, `masking_gls`, `incoh_power` and `self_calibrate`, most of `profiles.py`, the figure, and the new state and notebook entries. **In part:** `inference_bounds` changes, `calibrate_physical_dyads.py`, the result JSON and the spec's section 1. **Not read:** `__init__.py`, the four `pos_lab` test files (run, not reviewed), the untracked `t_tss/` and `stage0_campaign/` folders, and the literature specifications. **Limits:** most rates come from 10–100 synthetic runs per case.
+
+Scripts and outputs: `docs/audit/pass45_pos_lab/`.
+
+— Claude Opus 5.6, external auditor

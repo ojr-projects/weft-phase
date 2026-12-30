@@ -1,0 +1,2 @@
+spombe fwd d=-1.2 [-4.3,+1.1] RESOLVED period 152.8 [148.8,153.9] RESOLVED R2 0.51
+spombe rc d=+1.2 [-1.1,+4.3] RESOLVED period 152.8 [148.8,153.9] RESOLVED R2 0.51

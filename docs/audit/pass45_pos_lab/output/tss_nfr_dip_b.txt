@@ -1,0 +1,1 @@
+nfr_dip sd=0.1 k=5: {'RESOLVED_MINUS1_ONLY': 10, 'm1:RESOLVED': 10, 'nfr:UNRESOLVED': 10, 'nrl:UNRESOLVED_BOUNDARY': 10} median p+ 0.005 p- 0.005 d+ 115 d- -205 NRL 135 R2 0.81

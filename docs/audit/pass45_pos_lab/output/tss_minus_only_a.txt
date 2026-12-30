@@ -1,0 +1,1 @@
+minus_only sd=0.3 k=15: {'RESOLVED_MINUS1_ONLY': 10, 'm1:RESOLVED': 10, 'nfr:UNRESOLVED': 10, 'nrl:RESOLVED': 10} median p+ 0.490 p- 0.005 d+ 82 d- -179 NRL 166 R2 0.98

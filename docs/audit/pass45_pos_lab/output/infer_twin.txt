@@ -1,0 +1,2 @@
+all nodes as events, sorted vs permuted event order: est 0.0 -6.135361904933005e-18 block var [0.00012583] [0.00012583] expected equal
+symmetric all-event estimate (should be 0): 0.0

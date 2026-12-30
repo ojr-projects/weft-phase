@@ -1,0 +1,1 @@
+half sd=0.3 k=15: {'RESOLVED_BOTH': 3, 'RESOLVED_PLUS1_ONLY': 7, 'm1:RESOLVED': 3, 'm1:UNRESOLVED': 7, 'nfr:RESOLVED': 3, 'nfr:UNRESOLVED': 7, 'nrl:RESOLVED': 10} median p+ 0.005 p- 0.005 d+ 56 d- -179 NRL 165 R2 0.98

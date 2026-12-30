@@ -1,0 +1,2 @@
+  [mr=20 sc         ] Legacy |z|>3: 12/12 (mean|z|= 4.78, mean_z=+4.78) | KM-8 |z|>3:  1/12 (mean|z|=1.26, mean_z=+1.18) -> MUCH_REDUCED (3.8x)
+sc other 12 seeds: legacy>3 12 mean|z| 4.78 KM>3 1 KM>2 3 mean|z| 1.26 mean z +1.18 ratio 3.8

@@ -1,0 +1,1 @@
+step sd=0.3 k=15: {'UNRESOLVED': 10, 'm1:UNRESOLVED': 10, 'nfr:UNRESOLVED': 10, 'nrl:UNRESOLVED': 10} median p+ 0.478 p- 0.005 d+ 125 d- -60 NRL 135 R2 0.90

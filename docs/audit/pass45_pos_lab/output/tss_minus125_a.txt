@@ -1,0 +1,1 @@
+minus125 sd=0.3 k=15: {'RESOLVED_BOTH': 10, 'm1:RESOLVED': 10, 'nfr:RESOLVED': 10, 'nrl:RESOLVED': 10} median p+ 0.005 p- 0.005 d+ 56 d- -180 NRL 165 R2 0.98

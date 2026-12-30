@@ -1,0 +1,2 @@
+  [mr=20 spombe     ] Legacy |z|>3:  6/12 (mean|z|= 3.30, mean_z=+3.30) | KM-8 |z|>3:  0/12 (mean|z|=0.81, mean_z=-0.65) -> MUCH_REDUCED (4.1x)
+spombe other 12 seeds: legacy>3 6 mean|z| 3.30 KM>3 0 KM>2 1 mean|z| 0.81 mean z -0.65 ratio 4.1

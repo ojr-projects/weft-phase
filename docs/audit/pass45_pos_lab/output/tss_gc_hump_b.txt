@@ -1,0 +1,1 @@
+gc_hump sd=0.1 k=5: {'RESOLVED_BOTH': 10, 'm1:RESOLVED': 10, 'nfr:RESOLVED': 10, 'nrl:UNRESOLVED_BOUNDARY': 10} median p+ 0.005 p- 0.005 d+ 55 d- -79 NRL 135 R2 0.87

@@ -1,0 +1,1 @@
+null with blocks 3 {'Q1:NULL_FLAT': 23, 'Q2:UNRESOLVED': 25, 'Q3:UNRESOLVED': 25, 'TSS:UNRESOLVED': 25, 'p_array<=.05': 2, 'p+<=.05': 1, 'p-<=.05': 1, 'Q1:ROTATIONAL_CORE_ENRICHED': 2}

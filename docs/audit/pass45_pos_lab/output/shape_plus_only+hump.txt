@@ -1,0 +1,1 @@
+plus_only+hump w=150 qgc sd=0.3: {'+1:RESOLVED': 10, '-1:RESOLVED': 6, '-1:UNRESOLVED_BOUNDARY': 4, 'RESOLVED_BOTH': 6, 'RESOLVED_PLUS1_ONLY': 4, 'nfr:RESOLVED': 6, 'nfr:UNRESOLVED': 4, 'nrl:UNRESOLVED_BOUNDARY': 10, 'position given while NRL at bound': 10} median d+ 53 d- -79 R2 0.95

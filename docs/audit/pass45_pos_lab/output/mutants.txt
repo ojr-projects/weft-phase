@@ -1,0 +1,48 @@
+CONTROL unmutated dsp: SURVIVED
+CONTROL unmutated array_fit: SURVIVED
+CONTROL unmutated self_calibrate: SURVIVED
+CONTROL unmutated inference_bounds: SURVIVED
+F1 overlap merge removed: killed by test_prefix_sum_gls_parity_0_1_2_5_holes_and_nyquist
+F2 finite guard removed: killed by test_adversarial_bg_floor_guard_never_nan_or_inf
+F3 twin blocks ignored: killed by test_steer224_and_225_unified_builder_twins_and_assembly_gaps
+F4a array start-loss guard removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+F4b array local d basin removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+F4c TSS start-loss guard removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+F4d TSS local basin removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+quadratic detrend ignored: killed by test_prefix_sum_gls_parity_0_1_2_5_holes_and_nyquist,test_stft_phase_rotation_sign_and_imag_exactness,test_lin
+STFT phase rotation sign: killed by test_stft_phase_rotation_sign_and_imag_exactness
+KM 1/f^2 row dropped: killed by test_adversarial_bg_floor_guard_never_nan_or_inf,test_null_calibration_stress_legacy_fails_km8_passes_and_reco
+KM floor removed: killed by test_adversarial_bg_floor_guard_never_nan_or_inf
+Q1 linker sign: killed by test_broken_mouse_oracle_fails_while_array_fit_passes,test_steer224_and_225_unified_builder_twins_and_assembly
+Q2 permutation p always 0: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+Q2 CI-width gate removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+Q3 gamma and dR2 gate removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+TSS +1 p gate removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+TSS -1 p gate removed: killed by test_steer230_gates_and_powell_local_basin_array_and_tss
+TSS -1 all gates removed: killed by test_null_calibration_q1_fwer_and_unresolved_states,test_steer221_tss_both_directions_and_low_noise_power,test
+TSS cross-side projection removed: SURVIVED
+TSS -1 boundary gate removed: killed by test_steer221_tss_both_directions_and_low_noise_power
+TSS +1 boundary gate removed: killed by test_steer221_tss_both_directions_and_low_noise_power
+TSS NRL boundary gate removed: killed by test_steer223_boundary_touching_nrl_is_unresolved_boundary
+Q3 boundary gate removed: killed by test_steer223_boundary_touching_nrl_is_unresolved_boundary
+no-block guard removed (array): killed by test_steer222_missing_blocks_always_unresolved_nan_p,test_steer230_gates_and_powell_local_basin_array_and_tss
+per-event mask ignored: SURVIVED
+p0 invalid guard removed: killed by test_invalid_p0_nan_inf_nonpositive_returns_nan_and_flag
+GC blocks dropped: killed by test_steer224_and_225_unified_builder_twins_and_assembly_gaps
+FASTA entry check removed: killed by test_streaming_fasta_bed_masking_and_validation_guards
+Fieller identifiability uses F-bar: killed by test_fieller_mc_coverage_and_null_identifiability,test_origin_inside_ellipse_wraparound_and_critical_values
+Q4 withdrawal default off: killed by test_steer227_q4_withdrawn_default_and_experimental_gates
+TSS beta_minus forced: killed by test_exp_t_tss_dual_barrier_yeast_and_human,test_steer221_tss_both_directions_and_low_noise_power,test_steer23
+Q4 p gate removed: killed by test_steer227_q4_withdrawn_default_and_experimental_gates
+RC gauge skipped: killed by test_rc_conjugacy_gauge_fix_and_projector_symmetry
+EB weight always 1: killed by test_pure_markov_and_iid_dvnp_null_shrinkage
+train/eval overlap check removed: killed by test_streaming_fasta_bed_masking_and_validation_guards
+FASTA chromosome filter removed: killed by test_streaming_fasta_bed_masking_and_validation_guards
+disk TOST uses one direction: killed by test_disk_tost_boundary_type1_power_and_2df_mde
+Fieller skips origin check: killed by test_fieller_mc_coverage_and_null_identifiability,test_origin_inside_ellipse_wraparound_and_critical_values
+strand conjugation removed: killed by test_mask_edge_islands_bias_and_both_strands_oriented_rescue
+nuisance projection removed: killed by test_overdispersed_binomial_and_nb_null_calibration_vs_naive,test_planted_10p3bp_recovery_rival_margin_and_2df
+sandwich blocks ignored centring: killed by test_block_centering_and_quasi_dispersion_mutants
+dispersion fixed at 1: killed by test_overdispersed_binomial_and_nb_null_calibration_vs_naive
+controls failing (must be none): []
+killed 40 survived 2 of 42

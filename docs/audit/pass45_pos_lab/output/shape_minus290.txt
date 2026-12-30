@@ -1,0 +1,1 @@
+minus290 w=150 qgc sd=0.3: {'+1:RESOLVED': 10, '-1:UNRESOLVED_BOUNDARY': 10, 'RESOLVED_PLUS1_ONLY': 10, 'nfr:UNRESOLVED': 10, 'nrl:RESOLVED': 9, 'nrl:UNRESOLVED': 1, 'position given while NRL at bound': 0} median d+ 53 d- -250 R2 0.65
