@@ -36,7 +36,7 @@ from data_loaders import (
     load_track4_uv_arm,
 )
 from investigations.corduroy_guard import enforce_corduroy_split_lock
-from pilot.dsp_core import greedy_thin_sorted
+from pilot.cp0_cp1.dsp_core import greedy_thin_sorted
 
 DATA_DIR = REPO_ROOT / "data"
 STAGED_DIR = DATA_DIR / "staged"
@@ -142,7 +142,7 @@ def stage_mnase_for_split(
     proc.stdout.close()
     proc.wait()
 
-    cp0_acf_path = REPO_ROOT / "results" / "cp0_g03_dyads_acf.json"
+    cp0_acf_path = REPO_ROOT / "results" / "archive" / "cp0_legacy" / "cp0_g03_dyads_acf.json"
     d_min = int(json.loads(cp0_acf_path.read_text(encoding="utf-8"))["human_GSE296340"]["spatial_acf"]["D_min_bp"])
     mn_raw38: dict[str, tuple[list[int], list[float]]] = {c: ([], []) for c in target_chroms}
     for c18, bins in mn_bins18.items():

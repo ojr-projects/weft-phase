@@ -97,12 +97,15 @@ class TestTemplatesAndDSPParity(unittest.TestCase):
         pilot_dir = REPO_ROOT / "pilot"
         if not pilot_dir.exists():
             self.skipTest("pilot/ directory not present")
-        sys.path.insert(0, str(pilot_dir))
+        pilot_paths = [str(pilot_dir / "cp0_cp1"), str(pilot_dir / "sandbox_v0"), str(pilot_dir)]
+        for p in reversed(pilot_paths):
+            sys.path.insert(0, p)
         try:
             import dsp_core
             import sandbox_phase_mc as spm
         finally:
-            sys.path.pop(0)
+            for _ in pilot_paths:
+                sys.path.pop(0)
 
         np.testing.assert_allclose(ALL_FREQS, dsp_core.ALL_FREQS, rtol=0.0, atol=1e-15)
         self.assertEqual(F0_IDX, spm.F0_IDX)
@@ -131,12 +134,14 @@ class TestTemplatesAndDSPParity(unittest.TestCase):
         self.assertAlmostEqual(r1, r2, places=12)
         self.assertAlmostEqual(d1, d2, places=12)
 
-        # SHL +/-3.5 parity with pilot/sandbox_v03_retroviral_causal._compute_shl35_metric
-        sys.path.insert(0, str(pilot_dir))
+        # SHL +/-3.5 parity with pilot/sandbox_v0/sandbox_v03_retroviral_causal._compute_shl35_metric
+        for p in reversed(pilot_paths):
+            sys.path.insert(0, p)
         try:
             import sandbox_v03_retroviral_causal as sv3
         finally:
-            sys.path.pop(0)
+            for _ in pilot_paths:
+                sys.path.pop(0)
         rc = 1.0 + 0.2 * rng.normal(size=146)
         rc[(np.abs(T_STEP_146) >= 36.0) & (np.abs(T_STEP_146) <= 37.0)] += 1.5
         s_pkg = compute_shl35_metric(rc, T_STEP_146)
