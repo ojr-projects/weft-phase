@@ -647,6 +647,7 @@ class TestPosLabArrayFit(unittest.TestCase):
         self.assertEqual(ft_hi.status_plus1, "UNRESOLVED_SMOOTH_RIVAL")
         self.assertEqual(ft_hi.status_minus1, "UNRESOLVED_SMOOTH_RIVAL")
         self.assertEqual(ft_hi.status_nfr_width, "UNRESOLVED_SMOOTH_RIVAL")
+        self.assertEqual(ft_hi.status_nrl, "UNRESOLVED_SMOOTH_RIVAL")
 
 
 if __name__ == "__main__":
