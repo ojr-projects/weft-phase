@@ -1,0 +1,1 @@
+both_weak c=0 w=1 sd=0.3 seed0=9000: RESOLVED +1 10 -1 2 NFR 2 | gate A: NFR 2 +1 10 | gate B: -1 2 NFR 2 +1 10 | median d+ 56 d- -181 NFR 89 dR2(-1) +0.076 dR2(+1) +0.510

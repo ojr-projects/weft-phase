@@ -1,0 +1,15 @@
+CONTROL: s237 pass, s238 pass, s241 pass
+TSS NRL-boundary withholding removed: s237 FAIL, s238 pass, s241 pass
+TSS global smooth-rival gate removed: s237 FAIL, s238 pass, s241 pass
+Q2 boundary withholding removed: s237 FAIL, s238 pass, s241 pass
+Q2 smooth-rival gate removed: s237 FAIL, s238 pass, s241 pass
+opposite-barrier projection removed (-1): s237 pass, s238 FAIL, s241 pass
+per-side +1 gate removed: s237 pass, s238 pass, s241 FAIL
+per-side -1 gate removed: s237 FAIL, s238 pass, s241 FAIL
+kept array ignored for +1: s237 pass, s238 pass, s241 FAIL
+kept array ignored for -1: s237 FAIL, s238 pass, s241 FAIL
+wrong array kept for +1: s237 pass, s238 pass, s241 FAIL
+wrong array kept for -1: s237 FAIL, s238 pass, s241 FAIL
+negative-NFR refusal removed: s237 pass, s238 pass, s241 FAIL
+NRL withdrawal after side failure removed: s237 pass, s238 pass, s241 pass
+dome not made orthogonal to kept array: s237 FAIL, s238 pass, s241 FAIL

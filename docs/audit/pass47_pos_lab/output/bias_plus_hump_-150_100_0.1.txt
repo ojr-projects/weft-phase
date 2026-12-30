@@ -1,0 +1,1 @@
+plus hump c=-150 w=100 sd=0.1: +1 resolved 20/20 bias -11.0 covers 0/20 CI width 4 | -1 resolved 0/20 | NFR resolved 0/20

@@ -1,0 +1,1 @@
+plus+tri c=-150 w=100 h=1.0 sd=0.3 seed0=9000: RESOLVED +1 10 -1 0 NFR 0 NRL 10 | {'RESOLVED_PLUS1_ONLY': 10} | d+ 45 d- -150 NFR 49 dR2+ +0.111 dR2- -0.127

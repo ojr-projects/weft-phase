@@ -1,0 +1,1 @@
+minus+gauss c=80 w=100 h=1.0 sd=0.1 seed0=9000: RESOLVED +1 0 -1 0 NFR 0 NRL 0 | {'UNRESOLVED_NRL_BOUNDARY': 10} | d+ 78 d- -172 NFR 102 dR2+ -0.134 dR2- +0.036

@@ -1,0 +1,1 @@
+minus+skew c=80 w=100 h=1.0 sd=0.3 seed0=9000: RESOLVED +1 0 -1 0 NFR 0 NRL 0 | {'UNRESOLVED_NRL_BOUNDARY': 10} | d+ 76 d- -174 NFR 103 dR2+ -0.119 dR2- +0.065

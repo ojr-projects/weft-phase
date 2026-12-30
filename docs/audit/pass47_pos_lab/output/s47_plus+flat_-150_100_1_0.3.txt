@@ -1,0 +1,1 @@
+plus+flat c=-150 w=100 h=1.0 sd=0.3 seed0=9000: RESOLVED +1 3 -1 0 NFR 0 NRL 3 | {'RESOLVED_PLUS1_ONLY': 3, 'UNRESOLVED_SMOOTH_RIVAL': 7} | d+ 47 d- -152 NFR 51 dR2+ +0.010 dR2- -0.197

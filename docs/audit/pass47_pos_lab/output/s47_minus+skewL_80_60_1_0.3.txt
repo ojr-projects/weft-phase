@@ -1,0 +1,1 @@
+minus+skewL c=80 w=60 h=1.0 sd=0.3 seed0=9000: RESOLVED +1 0 -1 5 NFR 0 NRL 5 | {'RESOLVED_MINUS1_ONLY': 5, 'UNRESOLVED_SMOOTH_RIVAL': 5} | d+ 73 d- -169 NFR 96 dR2+ -0.097 dR2- +0.033

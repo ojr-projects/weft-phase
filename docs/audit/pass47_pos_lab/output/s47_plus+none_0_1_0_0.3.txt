@@ -1,0 +1,1 @@
+plus+none c=0 w=1 h=0.0 sd=0.3 seed0=9000: RESOLVED +1 10 -1 0 NFR 0 NRL 10 | {'RESOLVED_PLUS1_ONLY': 10} | d+ 56 d- -137 NFR 47 dR2+ +0.318 dR2- +0.000

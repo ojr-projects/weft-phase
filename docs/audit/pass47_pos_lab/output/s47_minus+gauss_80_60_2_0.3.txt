@@ -1,0 +1,1 @@
+minus+gauss c=80 w=60 h=2.0 sd=0.3 seed0=9000: RESOLVED +1 0 -1 5 NFR 0 NRL 3 | {'RESOLVED_MINUS1_ONLY': 5, 'UNRESOLVED_NRL_BOUNDARY': 5} | d+ 82 d- -180 NFR 116 dR2+ -0.041 dR2- +0.049

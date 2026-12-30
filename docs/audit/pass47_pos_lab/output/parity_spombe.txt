@@ -1,0 +1,13 @@
+
+[S. pombe H4S47C | exposed_calibration_data] N_coords=10000, sigma0=32.0
+  [sh=+0 ] B=42 Q1=ROTATIONAL_CORE_ENRICHED(p=0.0020, q_p=0.0040) Q2=RESOLVED(d=-1.2 CI=[-4.1,+2.6]) Q3=RESOLVED(seq_per=152.8 CI=[150.4,154.5] R2=0.506 sig_step=19.7) GC=AT_RICH_CORE(-0.0612) Q4=WITHDRAWN_REQUIRES_DYAD_BASELINE |Z0|=0.0355 Fiel=True(17.9deg)
+  [sh=+25] Q1=ROTATIONAL_CORE_ENRICHED(p=+0.00053, q=+0.0436, cf=False) Q2=RESOLVED(d=-26.7 CI=[-29.0,-21.5]) seq_per=153.1
+  [sh=+50] Q1=LINKER_NFR_ENRICHED(p=-0.00001, q=-0.0489, cf=True) Q2=RESOLVED(d=-51.7 CI=[-55.7,-47.3]) seq_per=153.3
+  [sh=+75] Q1=LINKER_NFR_ENRICHED(p=-0.00029, q=-0.0579, cf=False) Q2=RESOLVED(d=+76.6 CI=[+72.9,+80.0]) seq_per=153.4
+  [NULL  ] Q1=NULL_FLAT(p=0.980) Q2=UNRESOLVED Q3=UNRESOLVED TOST=True(|Z|=0.0024, Ru95=0.0053, p=4.91e-09) Fiel=False
+PARITY spombe: 5 array fits, 0 differ from f45aa0f; payload fields differing from committed JSON: 0 []
+  d=-1.2 P=152.8 Q2 RESOLVED->RESOLVED Q3 RESOLVED->RESOLVED dR2_smooth +0.396 differs:[]
+  d=-26.7 P=153.1 Q2 RESOLVED->RESOLVED Q3 RESOLVED->RESOLVED dR2_smooth +0.394 differs:[]
+  d=-51.7 P=153.3 Q2 RESOLVED->RESOLVED Q3 RESOLVED->RESOLVED dR2_smooth +0.386 differs:[]
+  d=+76.6 P=153.4 Q2 RESOLVED->RESOLVED Q3 RESOLVED->RESOLVED dR2_smooth +0.360 differs:[]
+  d=+74.9 P=155.3 Q2 UNRESOLVED->UNRESOLVED Q3 UNRESOLVED->UNRESOLVED dR2_smooth -0.071 differs:[]

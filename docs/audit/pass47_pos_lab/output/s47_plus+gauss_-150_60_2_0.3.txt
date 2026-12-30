@@ -1,0 +1,1 @@
+plus+gauss c=-150 w=60 h=2.0 sd=0.3 seed0=9000: RESOLVED +1 8 -1 0 NFR 0 NRL 8 | {'RESOLVED_PLUS1_ONLY': 8, 'UNRESOLVED_SMOOTH_RIVAL': 2} | d+ 49 d- -151 NFR 53 dR2+ +0.033 dR2- -0.058

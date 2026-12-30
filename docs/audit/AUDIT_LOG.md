@@ -5069,3 +5069,54 @@ Scripts and outputs: `docs/audit/pass45_pos_lab/`.
 Scripts and outputs: `docs/audit/pass46_pos_lab/`.
 
 — Claude Opus 5.6, external auditor
+
+---
+
+## Pass 47: spot-check of Steers 241–242 (commit `3c2778e`), 2026-12-30
+
+**Verdict: Steers 241 and 242 are closed. Exp T-TSS claims that a +1 or −1 nucleosome is present, its approximate position, and an approximate NFR width are cleared for freezing. One new, narrower hold (Steer 243) covers exact positions: a smooth dip or hump can shift them by up to 13 bp, and the reported 95% intervals do not allow for this. Tier-1 clearances stand, and Q4 stays withdrawn on real DNA.**
+
+### Confirmed
+
+- Tests pass 60/60 under `-O`, with 0 asserts and a longest module of 674 lines. The calibration JSON (`45b06a90...`), figure and splits are unchanged. I found no held-out use.
+- **Parity with `f45aa0f`:** all 18 real-map array fits match in every field, and the rebuilt clade and comparator results match the committed JSON with 0 differences. No recalibration is needed.
+- **The per-side rival is computed correctly.** On the same points it matches plain least squares to four decimals in 20/20 fits, on both sides.
+
+### Steer 241: closed
+
+| Case (sd 0.3) | Pass 46 | Now, same seeds | Now, new seeds |
+|---|---|---|---|
+| Real +1 array, smooth hump, no −1: false −1 and NFR width | 90/150 | 0/150 | 0/150 |
+| Real −1 array, smooth hump, no +1: false +1 | 21/60 | 0/60 | 0/60 |
+| Two humps, no array: any false position | 12/20 | 0/20 | 0/20 |
+
+- **Shapes the fix was not tuned on:** flat-topped, skewed, triangular, stepped, double, dipped, twice as tall, and low-noise features beside a real array, plus no feature at all. There were 0/180 false −1 and 0/170 false +1, with no false NFR width.
+- **Power:** true pairs keep `RESOLVED_BOTH` in 10/10 at NRL 150, 165 and 195, with weaker arrays, and with a 14-bp NFR. A single 42-bp −1 peak is kept in 9/10.
+- **Cost:** a 150-bp hump over a true pair withholds −1 in 10/10 and keeps +1 in 8/10 (seed 9000) or 5/10 (seed 2000). A 250-bp hump also withholds −1 in 10/10. **Correction to Pass 46:** I gave 5/10 for +1 at seed 9000. My check had included the promoter gap that the builder leaves out. The builder's 8/10 is right.
+- **Safeguards:** the tests catch 13 of 14 deliberate breaks, including both per-side gates, the kept array and the negative-NFR refusal. The unmutated control passes. The survivor is Steer 244.
+
+### Steer 242: closed
+
+The state file, notebook and spec now give both the 100-bp and 150-bp cases, the power cost and the committed parity receipts. The status line is correct.
+
+### New steers
+
+- **243 [BLOCKING — only for T-TSS claims that rest on the 95% intervals, or on position or NFR-width differences of about 15 bp or less]: smooth background shifts the fitted positions, and the intervals miss it.** This is not a failure of the 241 fix. I had not tested interval coverage with a smooth background before.
+  - With no smooth feature, bias is under 1 bp and the intervals cover the truth in 18–20 of 20 runs.
+  - With a true pair and a 60-bp dip at −60, NFR width is 13 bp too wide and its interval covers the truth in 0/14 resolved runs. +1 is off by +8 bp (0/14) and −1 by −5 bp (1/14).
+  - With a 150-bp dip, +1 is off by −9 bp (0/19) and −1 by −7 bp (2/19).
+  - With a real +1 and a smooth hump nearby, +1 is off by up to −11 bp. At sd 0.3 it is covered in 0/20 (60-bp hump at 0) and 2/20 (100-bp hump at −150).
+  - Lower noise narrows the intervals but does not remove the shift. A dip is what a nucleosome-free region may look like, so this matters for comparing NFR width between genes, conditions or species.
+  - **To clear, do either:** (a) fit a smooth background together with the arrays, and show coverage near 95% on these cases; or (b) call the intervals statistical only, add a stated model uncertainty of at least 15 bp, and claim no smaller difference. I have not tested (a). For (b), 15 bp rests on features as tall as the arrays; taller ones could shift positions more.
+- **244 [WORDING]: one safeguard is untested.** The rule that withdraws `status_nrl` when neither side survives can be removed without any test failing. It does matter: with `min_delta_r2_smooth_side=0.90`, NRL stays `RESOLVED` without it. Add `status_nrl == "UNRESOLVED_SMOOTH_RIVAL"` to the existing `ft_hi` check.
+
+### Clearance
+
+- **Exp T-TSS:** presence, approximate position and approximate NFR width of +1 and −1 are cleared, using the 0.03 threshold as frozen. Exact values, intervals and differences of about 15 bp or less wait on 243. This covers the method only: the T-TSS analysis itself still goes through the normal audits.
+- **Tier-1 organism tracks:** cleared as before. 243 was tested on `fit_tss_dual_barrier` only. Q2 offsets were not checked for the same shift.
+
+**Read:** the full code and test diffs, and the changed lines in the spec, `AUDIT_STATE.md` and `LAB_NOTEBOOK.md`. **Not read:** `__init__.py`, the unchanged `pos_lab` modules, the other test files (run, not reviewed), the untracked `t_tss/` and `stage0_campaign/` folders, and the literature specifications. **Not rerun:** the `mr = 20` seeds, the A2 self-calibration and the figure. **Limits:** all rates come from synthetic profiles, 10–20 runs per case. I did not open real TSS data.
+
+Scripts and outputs: `docs/audit/pass47_pos_lab/`.
+
+— Claude Opus 5.6, external auditor

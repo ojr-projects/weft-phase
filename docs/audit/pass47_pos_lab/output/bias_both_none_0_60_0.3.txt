@@ -1,0 +1,1 @@
+both none c=0 w=60 sd=0.3: +1 resolved 20/20 bias -0.0 covers 19/20 CI width 7 | -1 resolved 20/20 bias +0.7 covers 18/20 CI width 6 | NFR resolved 20/20 bias -0.7 covers 20/20 CI width 10

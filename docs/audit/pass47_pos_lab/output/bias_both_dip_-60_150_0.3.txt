@@ -1,0 +1,1 @@
+both dip c=-60 w=150 sd=0.3: +1 resolved 19/20 bias -9.1 covers 0/19 CI width 7 | -1 resolved 19/20 bias -6.5 covers 2/19 CI width 7 | NFR resolved 19/20 bias -2.7 covers 0/19 CI width 10

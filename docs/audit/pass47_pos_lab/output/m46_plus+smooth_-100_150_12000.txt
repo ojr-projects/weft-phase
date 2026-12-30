@@ -1,0 +1,1 @@
+plus+smooth c=-100 w=150 sd=0.3 seed0=12000: RESOLVED +1 4 -1 0 NFR 0 | gate A: NFR 0 +1 4 | gate B: -1 0 NFR 0 +1 4 | median d+ 48 d- -99 NFR 0 dR2(-1) -0.091 dR2(+1) +0.051
