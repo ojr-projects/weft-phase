@@ -1,0 +1,9 @@
+yeast true -1 amplitude 0.75: p+q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.017] NFR median 88 (true 88) median d-1 CI width 2
+yeast true -1 amplitude 0.75: q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.025] NFR median 88 (true 88) median d-1 CI width 3
+yeast true -1 amplitude 0.75: q only: RESOLVED 10/10 median p=0.012 range [0.008,0.025] NFR median 88 (true 88) median d-1 CI width 4
+yeast true -1 amplitude 0.75: q blocks, gc mean only: RESOLVED 10/10 median p=0.012 range [0.008,0.025] NFR median 88 (true 88) median d-1 CI width 4
+yeast true -1 amplitude 0.0: p+q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median -4 (true 88) median d-1 CI width 147
+yeast true -1 amplitude 0.0: q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median -14 (true 88) median d-1 CI width 156
+yeast true -1 amplitude 0.0: q only: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median 62 (true 88) median d-1 CI width 133
+yeast true -1 amplitude 0.0: q blocks, gc mean only: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median -14 (true 88) median d-1 CI width 145
+exit 0

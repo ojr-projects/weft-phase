@@ -1,0 +1,9 @@
+tss per-block noise sd=10: median p=0.488 range[0.015,1.000] p<=.05 3/12 RESOLVED 0/12
+tss per-block noise sd=5: median p=0.407 range[0.005,1.000] p<=.05 4/12 RESOLVED 0/12
+tss per-block noise sd=3: median p=0.328 range[0.005,0.885] p<=.05 4/12 RESOLVED 0/12
+tss per-block noise sd=2: median p=0.258 range[0.005,0.810] p<=.05 4/12 RESOLVED 0/12
+tss per-block noise sd=1: median p=0.130 range[0.015,0.560] p<=.05 4/12 RESOLVED 0/12
+tss per-block noise sd=0.5: median p=0.083 range[0.030,0.200] p<=.05 3/12 RESOLVED 3/12
+tss per-block noise sd=0.2: median p=0.095 range[0.050,0.150] p<=.05 1/12 RESOLVED 1/12
+tss per-block noise sd=0.05: median p=0.152 range[0.135,0.200] p<=.05 0/12 RESOLVED 0/12
+exit 0

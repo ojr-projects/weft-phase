@@ -1,0 +1,9 @@
+array per-block noise sd=10: median p=0.595 range[0.020,0.995] p<=.05 1/12 RESOLVED 0/12
+array per-block noise sd=5: median p=0.505 range[0.020,0.985] p<=.05 2/12 RESOLVED 0/12
+array per-block noise sd=3: median p=0.307 range[0.015,0.860] p<=.05 2/12 RESOLVED 0/12
+array per-block noise sd=2: median p=0.122 range[0.005,0.650] p<=.05 5/12 RESOLVED 0/12
+array per-block noise sd=1: median p=0.005 range[0.005,0.060] p<=.05 11/12 RESOLVED 0/12
+array per-block noise sd=0.5: median p=0.005 range[0.005,0.005] p<=.05 12/12 RESOLVED 0/12
+array per-block noise sd=0.2: median p=0.005 range[0.005,0.010] p<=.05 12/12 RESOLVED 12/12
+array per-block noise sd=0.05: median p=0.018 range[0.010,0.035] p<=.05 12/12 RESOLVED 12/12
+exit 0

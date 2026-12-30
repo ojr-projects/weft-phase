@@ -1,0 +1,2 @@
+Q4 null seed 1 p<=.05: 1 positive status: 1 of 100
+exit 0

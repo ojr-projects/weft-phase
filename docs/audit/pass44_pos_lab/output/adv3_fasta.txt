@@ -1,0 +1,3 @@
+default args, contigs used: ('chr1', 'chr4', 'chr2')
+dev_chroms=[chr2] (VAULT): ('chr2',)
+exit 0

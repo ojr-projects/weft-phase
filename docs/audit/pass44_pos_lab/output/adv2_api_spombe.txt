@@ -1,0 +1,8 @@
+spombe calibration script: Q2=RESOLVED d=-1.2 [-4.3,+1.1] Q3=RESOLVED NRL=152.8 [148.0,153.9] R2=0.51 p=0.010
+spombe public, block_ids: Q2=RESOLVED d=-3.2 [-7.3,+2.9] Q3=UNRESOLVED NRL=149.6 [145.0,153.0] R2=0.44 p=0.010
+   blocks present: {'p_coh': False, 'q_incoh': True, 'z_coh': True, 'delta_gc': False, 'delta_poly_at': False}
+spombe public, no block_ids: Q2=RESOLVED d=-3.2 [-6.1,-0.2] Q3=UNRESOLVED NRL=149.6 [146.6,152.5] R2=0.44 p=0.000
+spombe NULL public, no block_ids: Q2=UNRESOLVED d=+26.1 [+21.5,+30.7] Q3=UNRESOLVED NRL=220.0 [214.5,220.0] R2=0.10 p=1.000
+   one gapped event: NaN grid cells in q blocks 0 min q block -0.7806902175338428 z NaN 29
+spombe public, one gapped event: Q2=RESOLVED d=-3.2 [-7.5,+2.5] Q3=UNRESOLVED NRL=149.6 [145.0,153.0] R2=0.44 p=0.010
+exit 0

@@ -1,0 +1,9 @@
+GLS parity n=1478 max|dz|=1.47e-13 max rel dV/projector=6.91e-14 m_keep mismatches=0
+p0= nan km_log= [-69.07754841] floor flag= [False]
+p0= inf km_log= [-69.07754841] floor flag= [False]
+p0= zero km_log= [-69.07754841] floor flag= [False]
+None |l2|=0.9 gain=13.49 mism=1.9e-06 white: KM z=-0.60 rel=-0.0040 legacy z=-0.87 ; ar.6: KM z=-1.20 rel=-0.0088 legacy z=-8.81 ; 1/f: KM z=-0.11 rel=-0.0008 legacy z=-15.31
+[(-19.5, 20.5)] |l2|=0.9 gain=2.17 mism=5.3e-07 white: KM z=-1.15 rel=-0.0028 legacy z=-1.97 ; ar.6: KM z=+2.36 rel=+0.0050 legacy z=+20.67 ; 1/f: KM z=-0.00 rel=-0.0000 legacy z=+20.23
+[(-35, -10)] |l2|=1.0 gain=8.27 mism=2.4e-06 white: KM z=-0.65 rel=-0.0039 legacy z=-1.07 ; ar.6: KM z=-0.60 rel=-0.0039 legacy z=-6.93 ; 1/f: KM z=+0.37 rel=+0.0025 legacy z=-14.80
+[(5, 30)] |l2|=1.3 gain=6.29 mism=3.9e-06 white: KM z=+0.47 rel=+0.0026 legacy z=+0.77 ; ar.6: KM z=-1.93 rel=-0.0113 legacy z=-8.21 ; 1/f: KM z=+1.07 rel=+0.0065 legacy z=-15.47
+exit 0

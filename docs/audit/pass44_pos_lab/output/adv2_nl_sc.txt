@@ -1,0 +1,2 @@
+sc null k=1 R=9: Q1!=NULL 0, Q2 RES 0, Q3 RES 0, TOST equiv 9, Fieller ident 0; Q1 p [0.05 0.13 0.14 0.2  0.22 0.59 0.65 0.72 0.86]
+exit 0

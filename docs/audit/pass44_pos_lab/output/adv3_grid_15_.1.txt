@@ -1,0 +1,5 @@
+noise kernel 15 pts, sd 0.1, -1/+1 amplitude 0.5: RESOLVED 9/10, median p=0.033, median |err| d+1 0.9 d-1 1.2 bp, R2 1.00
+noise kernel 15 pts, sd 0.1, -1/+1 amplitude 0.75: RESOLVED 3/10, median p=0.070, median |err| d+1 0.9 d-1 0.8 bp, R2 1.00
+noise kernel 15 pts, sd 0.1, -1/+1 amplitude 1.0: RESOLVED 0/10, median p=0.133, median |err| d+1 0.8 d-1 0.7 bp, R2 1.00
+noise kernel 15 pts, sd 0.1, -1/+1 amplitude 1.25: RESOLVED 0/10, median p=0.228, median |err| d+1 0.8 d-1 0.5 bp, R2 1.00
+noise kernel 15 pts, sd 0.1, -1/+1 amplitude 1.5: RESOLVED 0/10, median p=0.625, median |err| d+1 0.8 d-1 0.4 bp, R2 1.00

@@ -1,0 +1,8 @@
+sc calibration script: Q2=RESOLVED d=-2.8 [-7.0,+4.7] Q3=RESOLVED NRL=177.3 [169.0,183.5] R2=0.53 p=0.010
+sc public, block_ids: Q2=RESOLVED d=-1.3 [-11.7,+4.4] Q3=RESOLVED NRL=175.5 [170.7,190.7] R2=0.54 p=0.010
+   blocks present: {'p_coh': False, 'q_incoh': True, 'z_coh': True, 'delta_gc': False, 'delta_poly_at': False}
+sc public, no block_ids: Q2=RESOLVED d=-1.3 [-4.3,+1.6] Q3=RESOLVED NRL=175.5 [172.6,178.4] R2=0.54 p=0.000
+sc NULL public, no block_ids: Q2=UNRESOLVED d=-66.1 [-72.2,-60.0] Q3=UNRESOLVED NRL=145.0 [145.0,152.3] R2=0.08 p=1.000
+   one gapped event: NaN grid cells in q blocks 0 min q block -0.5941313091757137 z NaN 29
+sc public, one gapped event: Q2=RESOLVED d=-1.3 [-11.9,+4.4] Q3=RESOLVED NRL=175.5 [170.7,190.4] R2=0.54 p=0.010
+exit 0

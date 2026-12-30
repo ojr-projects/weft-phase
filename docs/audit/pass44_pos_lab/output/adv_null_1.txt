@@ -1,0 +1,2 @@
+NULL seed 1 R 25 {'q1': 2, 'q2': 0, 'q3': 0, 'tss': 0, 'q2_noblk': 9, 'tss_noblk': 18, 'q4': 2, 'q4_noblk': 25} p==0.0 reported 9
+exit 0

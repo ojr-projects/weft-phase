@@ -1,0 +1,2 @@
+spombe null k=1 R=9: Q1!=NULL 1, Q2 RES 0, Q3 RES 0, TOST equiv 9, Fieller ident 0; Q1 p [0.01 0.08 0.15 0.22 0.44 0.8  0.88 0.88 0.91]
+exit 0

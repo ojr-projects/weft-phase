@@ -1,0 +1,2 @@
+negbin 1 R=60 null rejections: sandwich f0 2, FWER on-band 3, LRT 4, beats-offband 0
+exit 0

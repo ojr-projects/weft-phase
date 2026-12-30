@@ -4917,7 +4917,7 @@ Scripts and output: `docs/audit/pass43_order4/`.
 
 - **221 [BLOCKING]: `fit_tss_dual_barrier` status is wrong in both directions.**
   - *Resolves what is not there.* With no −1 nucleosome planted, in the builder's own test geometries, it returned `RESOLVED` in 80/80 fits. It still reported a −1 position and a nucleosome-free-region width. The −1 interval was about 130–170 bp wide, and no gate looks at it.
-  - *Rejects what is there.* The p-value uses only the +1 basis. When the −1 signal is 1.25 times the +1 signal, it resolved 1/40 fits, although both positions were within 3 bp and R² was ≥0.97. At equal strength it resolved 12/40.
+  - *Rejects what is there.* The p-value uses only the +1 basis. When the −1 signal is 1.25 times the +1 signal, it resolved 1/40 fits, although the median position errors were under 3 bp and median R² was ≥0.97. At equal strength it resolved 12/40.
   - *Less noise makes it worse.* At equal strength, cutting noise from 0.3 to 0.1 took it from 11/20 to 1/20, because sign-flipped copies of a strong signal keep the same R².
   - Fix: separate statuses for +1, −1, width and repeat length, each with its own interval gate; test the full two-sided model with a statistic that depends on amplitude; add both cases as tests.
 - **222 [BLOCKING]: Without blocks, a p-value of 0.0 is reported although no test was run.** Q2/Q3, TSS and Q4 then set p to 0 or 1 from R² and SNR thresholds. The SNR estimate assumes noise is independent between grid points, but the ±40 bp window makes it smooth. On pure smooth noise, false positives were Q2 35/100, TSS 78/100 and Q4 100/100. With blocks, Q2, Q3 and TSS gave 0/100. Fix: return `UNRESOLVED` with p = NaN when blocks are missing.

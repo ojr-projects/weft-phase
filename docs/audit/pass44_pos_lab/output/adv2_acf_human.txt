@@ -1,0 +1,2 @@
+human: n dyads 1227165; dyad-dyad spacing 1st peak 207 bp, 2nd peak 374 bp (per-nucleosome 187.0)
+exit 0

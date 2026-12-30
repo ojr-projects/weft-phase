@@ -1,0 +1,2 @@
+sc_h3: n dyads 25000; dyad-dyad spacing 1st peak 166 bp, 2nd peak 328 bp (per-nucleosome 164.0)
+exit 0

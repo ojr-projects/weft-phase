@@ -1,0 +1,2 @@
+spombe: n dyads 10000; dyad-dyad spacing 1st peak 149 bp, 2nd peak 297 bp (per-nucleosome 148.5)
+exit 0

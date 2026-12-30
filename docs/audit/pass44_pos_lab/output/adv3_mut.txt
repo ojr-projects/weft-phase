@@ -1,0 +1,35 @@
+CONTROL unmutated dsp: SURVIVED
+CONTROL unmutated array_fit: SURVIVED
+CONTROL unmutated self_calibrate: SURVIVED
+CONTROL unmutated inference_bounds: SURVIVED
+F1 overlap merge removed: killed by test_prefix_sum_gls_parity_0_1_2_5_holes_and_nyquist
+F2 finite guard removed: killed by test_adversarial_bg_floor_guard_never_nan_or_inf
+F3 twin blocks ignored: killed by test_end_to_end_integration_with_masking_gls_and_incoh_power
+F4a array start-loss guard removed: SURVIVED
+F4b array local d basin removed: killed by test_powell_local_basin_guard_noiseless_spombe_at_core
+F4c TSS start-loss guard removed: SURVIVED
+F4d TSS local basin removed: SURVIVED
+quadratic detrend ignored: killed by test_prefix_sum_gls_parity_0_1_2_5_holes_and_nyquist,test_linear_vs_nonnegative_and_jensen_log_bias_diagnostic
+STFT phase rotation sign: SURVIVED
+KM 1/f^2 row dropped: killed by test_adversarial_bg_floor_guard_never_nan_or_inf,test_null_calibration_stress_legacy_fails_km8_passes_and_reco
+KM floor removed: killed by test_adversarial_bg_floor_guard_never_nan_or_inf
+Q1 linker sign: killed by test_broken_mouse_oracle_fails_while_array_fit_passes,test_end_to_end_integration_with_masking_gls_and_incoh_p
+Q2 permutation p always 0: SURVIVED
+Q2 CI-width gate removed: SURVIVED
+Q3 gamma and dR2 gate removed: SURVIVED
+TSS p-value and CI gates removed: killed by test_null_calibration_q1_fwer_and_unresolved_states
+TSS beta_minus forced: SURVIVED
+Q4 p gate removed: SURVIVED
+RC gauge skipped: SURVIVED
+EB weight always 1: killed by test_pure_markov_and_iid_dvnp_null_shrinkage
+train/eval overlap check removed: SURVIVED
+FASTA chromosome filter removed: SURVIVED
+disk TOST uses one direction: killed by test_disk_tost_boundary_type1_power_and_2df_mde
+Fieller skips origin check: killed by test_fieller_mc_coverage_across_snr_regimes,test_origin_inside_ellipse_wraparound_and_critical_values
+strand conjugation removed: killed by test_mask_edge_islands_bias_and_both_strands_oriented_rescue
+nuisance projection removed: killed by test_overdispersed_binomial_and_nb_null_calibration_vs_naive,test_planted_10p3bp_recovery_rival_margin_and_2df
+sandwich blocks ignored centring: SURVIVED
+dispersion fixed at 1: SURVIVED
+controls failing (must be none): []
+killed 14 survived 14 of 28
+exit 0

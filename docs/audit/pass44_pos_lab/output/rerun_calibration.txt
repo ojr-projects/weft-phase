@@ -1,0 +1,41 @@
+[pos_lab Wave-2] Verified DEV_ONLY lock; loading cached real physical dyad maps...
+
+[S. pombe H4S47C] N_coords=10000, sigma0=32.0
+  [sh=+0 ] B=42 Q1=ROTATIONAL_CORE_ENRICHED(p=0.0020) Q2=RESOLVED(d=-1.2 CI=[-4.1,+2.6]) Q3=RESOLVED(NRL=152.8 CI=[150.4,154.5] R2=0.506) GC=AT_RICH_CORE(-0.0612) |Z0|=0.0355 Fiel=True(16.5deg)
+  [sh=+25] Q1=ROTATIONAL_CORE_ENRICHED(q_cmf=+0.0436) Q2=RESOLVED(d=-26.7 CI=[-29.0,-21.5]) NRL=153.1
+  [sh=+50] Q1=LINKER_NFR_ENRICHED(q_cmf=-0.0489) Q2=RESOLVED(d=-51.7 CI=[-55.7,-47.3]) NRL=153.3
+  [sh=+75] Q1=LINKER_NFR_ENRICHED(q_cmf=-0.0579) Q2=RESOLVED(d=+76.6 CI=[+72.9,+80.0]) NRL=153.4
+  [NULL  ] Q1=NULL_FLAT(p=0.980) Q2=UNRESOLVED Q3=UNRESOLVED TOST=True(|Z|=0.0024, Ru95=0.0053, p=4.91e-09) Fiel=False
+
+[S. cerevisiae GSE36063 H4S47C DEV] N_coords=8125, sigma0=40.0
+  [sh=+0 ] B=40 Q1=ROTATIONAL_CORE_ENRICHED(p=0.0020) Q2=RESOLVED(d=-2.8 CI=[-11.1,+3.9]) Q3=RESOLVED(NRL=177.3 CI=[170.0,184.0] R2=0.528) GC=FLAT(+0.0076) |Z0|=0.0770 Fiel=True(11.1deg)
+  [sh=+25] Q1=ROTATIONAL_CORE_ENRICHED(q_cmf=+0.0479) Q2=RESOLVED(d=-27.5 CI=[-33.3,-23.1]) NRL=177.5
+  [sh=+50] Q1=ROTATIONAL_CORE_ENRICHED(q_cmf=-0.0068) Q2=RESOLVED(d=-52.6 CI=[-57.4,-48.3]) NRL=176.7
+  [sh=+75] Q1=LINKER_NFR_ENRICHED(q_cmf=-0.0448) Q2=RESOLVED(d=-77.2 CI=[-82.8,-73.0]) NRL=176.2
+  [sh=+80] Q1=LINKER_NFR_ENRICHED(q_cmf=-0.0481) Q2=RESOLVED(d=-82.2 CI=[-97.8,-77.0]) NRL=176.3
+  [NULL  ] Q1=NULL_FLAT(p=0.641) Q2=UNRESOLVED Q3=UNRESOLVED TOST=True(|Z|=0.0037, Ru95=0.0082, p=7.10e-05) Fiel=False
+
+[Human GSE296340 H4S47C DEV] N_coords=15000, sigma0=42.0
+  [sh=+0 ] B=48 Q1=ROTATIONAL_CORE_ENRICHED(p=0.0020) Q2=RESOLVED(d=-5.0 CI=[-9.0,+0.0]) Q3=RESOLVED(NRL=192.7 CI=[188.1,201.2] R2=0.489) GC=AT_RICH_CORE(-0.0276) |Z0|=0.0392 Fiel=True(8.2deg)
+  [sh=+25] Q1=ROTATIONAL_CORE_ENRICHED(q_cmf=+0.0065) Q2=RESOLVED(d=-30.2 CI=[-34.1,-26.3]) NRL=191.9
+  [sh=+50] Q1=ROTATIONAL_CORE_ENRICHED(q_cmf=-0.0211) Q2=RESOLVED(d=-54.9 CI=[-57.7,-49.2]) NRL=193.0
+  [sh=+75] Q1=ROTATIONAL_CORE_ENRICHED(q_cmf=-0.0301) Q2=RESOLVED(d=-79.6 CI=[-82.7,-75.9]) NRL=191.6
+  [sh=+95] Q1=LINKER_NFR_ENRICHED(q_cmf=-0.0265) Q2=UNRESOLVED(d=+88.7 CI=[+0.7,+97.5]) NRL=188.3
+  [NULL  ] Q1=NULL_FLAT(p=0.238) Q2=UNRESOLVED Q3=UNRESOLVED TOST=True(|Z|=0.0011, Ru95=0.0035, p=8.19e-13) Fiel=False
+
+[Comparators] Running Human GSE36979 MNase (+-73 bp holes) & Yeast H3Q85C...
+  [Comparator Yeast H3Q85C] N=25000 Q2=RESOLVED(d=+0.3) Q3=RESOLVED(NRL=184.2) GC=GC_RICH_CORE(+0.0090)
+
+[Broken Oracle mr=20] Running ORACLE_BROKEN_LEGACY vs KM-8 on real-genome nulls...
+  [mr=20 spombe  ] N=12000 LEGACY=+0.02185(z=+2.96) vs KM-8=-0.00012(z=-0.04)
+  [mr=20 human   ] N=12000 LEGACY=+0.03211(z=+4.84) vs KM-8=+0.00229(z=+0.78)
+
+[A2 self_calibrate] Running disjoint-chrom CCA vs WW-SS across all 3 clades...
+  A2[spombe     ]: status=NO_GENOME_PERIODICITY rho1=0.0149 edge=0.0178 a_eb=0.000 r_eb=-0.00466 r_wwss=-0.00466
+  A2[scerevisiae]: status=NO_GENOME_PERIODICITY rho1=0.0322 edge=0.0285 a_eb=0.044 r_eb=+0.02167 r_wwss=+0.02175
+  A2[human      ]: status=NO_GENOME_PERIODICITY rho1=0.0159 edge=0.0173 a_eb=0.000 r_eb=+0.00444 r_wwss=+0.00444
+
+DONE in 126.2s!
+  JSON: /tmp/claude-1000/s/838480264738/scratchpad/rerun/r.json (sha256=8edde70791c3d29f3d979f7d414c2916b22e05c9133b4fbb35329f25587f971e)
+  FIG : /tmp/claude-1000/s/838480264738/scratchpad/rerun/r.png (sha256=b06f25c8b5d699a9e5cbac3db78c15dd3e196427870ed0d982a0418a83cb2ce2)
+exit 0

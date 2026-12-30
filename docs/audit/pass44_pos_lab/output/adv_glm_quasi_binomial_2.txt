@@ -1,0 +1,2 @@
+quasi_binomial 2 R=60 null rejections: sandwich f0 4, FWER on-band 2, LRT 8, beats-offband 0
+exit 0

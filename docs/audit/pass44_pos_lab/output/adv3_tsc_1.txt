@@ -1,0 +1,9 @@
+human true -1 amplitude 0.75: p+q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.017] NFR median 113 (true 113) median d-1 CI width 2
+human true -1 amplitude 0.75: q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.025] NFR median 113 (true 113) median d-1 CI width 3
+human true -1 amplitude 0.75: q only: RESOLVED 10/10 median p=0.012 range [0.008,0.033] NFR median 113 (true 113) median d-1 CI width 4
+human true -1 amplitude 0.75: q blocks, gc mean only: RESOLVED 10/10 median p=0.012 range [0.008,0.033] NFR median 113 (true 113) median d-1 CI width 4
+human true -1 amplitude 0.0: p+q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median 196 (true 113) median d-1 CI width 167
+human true -1 amplitude 0.0: q+gc: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median 95 (true 113) median d-1 CI width 159
+human true -1 amplitude 0.0: q only: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median 104 (true 113) median d-1 CI width 159
+human true -1 amplitude 0.0: q blocks, gc mean only: RESOLVED 10/10 median p=0.008 range [0.008,0.008] NFR median 95 (true 113) median d-1 CI width 159
+exit 0

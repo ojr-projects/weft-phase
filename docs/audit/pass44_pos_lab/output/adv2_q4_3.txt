@@ -1,0 +1,2 @@
+Q4 null seed 3 p<=.05: 7 positive status: 7 of 100
+exit 0

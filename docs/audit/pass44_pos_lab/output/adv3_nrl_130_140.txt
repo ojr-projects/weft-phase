@@ -1,0 +1,2 @@
+true NRL 130.0: Q3 RESOLVED 0/10; median estimate 145.0; CI covers truth 0/10
+true NRL 140.0: Q3 RESOLVED 5/10; median estimate 145.0; CI covers truth 0/10
