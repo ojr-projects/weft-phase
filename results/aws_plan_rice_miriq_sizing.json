@@ -1,0 +1,3448 @@
+{
+  "schema_version": "aws_plan_rice_miriq_sizing_v2",
+  "track_status": "STOP_AT_INVENTORY",
+  "generated_utc": "2026-12-28T20:50:52.007957+00:00",
+  "elapsed_total_s": 18.2,
+  "peak_rss_mb": 35.3,
+  "runtime_audit": {
+    "omp_num_threads": "1",
+    "peak_rss_mb": 35.3,
+    "peak_rss_under_250mb": true,
+    "http_total_requests": 25,
+    "http_head_requests": 21,
+    "http_get_requests": 4,
+    "http_failed_requests": 4,
+    "http_bytes_downloaded_total": 562977,
+    "http_max_single_response_bytes": 541369,
+    "http_hosts_contacted": [
+      "api.ncbi.nlm.nih.gov",
+      "ddbj.nig.ac.jp",
+      "ftp.ensemblgenomes.ebi.ac.uk",
+      "ftp.ncbi.nlm.nih.gov",
+      "ftp.sra.ebi.ac.uk",
+      "miriq.agr.kyushu-u.ac.jp",
+      "sra-pub-run-odp.s3.amazonaws.com",
+      "www.ebi.ac.uk"
+    ],
+    "http_get_seq_data_urls_count": 0,
+    "files_written_by_this_run": [
+      "results/aws_plan_rice_miriq_sizing.json"
+    ],
+    "zero_fastq_bam_or_sra_writes_verified": true,
+    "script_self_audit": {
+      "script_path_rel": "investigations/tree_of_life/aws_plan_rice_miriq_sizing.py",
+      "script_sha256": "de89c49a42bec7af27c284fad7982ab343587d99e5694966d3d1e42873717d8d",
+      "ast_assert_count_runtime_verified": 0,
+      "python_optimize_flag": 1,
+      "python_version": "3.12.16"
+    },
+    "audit_scope_caveat": "All runtime_audit fields above are derived programmatically during this single execution of investigations/tree_of_life/aws_plan_rice_miriq_sizing.py and are bounded strictly to Stage-0 metadata/API sizing. They do not certify independent Git history, prior working-tree edits, or external compute runs."
+  },
+  "prjdb13293_ena_audit": {
+    "bioproject": "PRJDB13293",
+    "secondary_study_accession": "DRP010678",
+    "ena_query_url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJDB13293&result=read_run&fields=study_accession,secondary_study_accession,submission_accession,sample_accession,sample_alias,sample_title,experiment_accession,run_accession,library_strategy,library_source,library_selection,library_layout,instrument_platform,instrument_model,read_count,base_count,fastq_bytes,fastq_ftp,first_public&format=tsv",
+    "ena_http_status": 200,
+    "ena_elapsed_s": 4.413,
+    "total_runs_in_bioproject": 1368,
+    "non_nim_runs_in_bioproject": 0,
+    "parental_or_wt_control_runs_in_bioproject": 0,
+    "parental_control_note": "ZERO unmutagenized WT Nipponbare parental control WGS runs exist in PRJDB13293 (all 1,368 runs are MNU-treated NIM lines). Standing Nipponbare/parental polymorphisms and alignment artifacts must therefore be removed via cohort-level allele-frequency and homozygosity rules (e.g., cohort AF >= 5% or >= 2 homozygous 1/1 carriers on DEV) rather than MiRiQ's count==1 singleton pre-filter, preserving true low-multiplicity biological recurrence.",
+    "all_prjdb13293": {
+      "label": "PRJDB13293_all_1368_runs",
+      "run_count": 1368,
+      "unique_nim_count": 1368,
+      "nim_min": 1,
+      "nim_max": 1383,
+      "missing_nims_within_range": [
+        5,
+        6,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "first_public_dates": [
+        "2023-10-22",
+        "2025-06-02",
+        "2026-10-16"
+      ],
+      "submission_counts": {
+        "DRA014011": 266,
+        "DRA016274": 469,
+        "DRA018099": 433,
+        "DRA023359": 200
+      },
+      "instrument_counts": {
+        "DNBSEQ-T7": 120,
+        "HiSeq X Ten": 277,
+        "Illumina HiSeq 2500": 29,
+        "Illumina NovaSeq 6000": 942
+      },
+      "instrument_breakdown": {
+        "DNBSEQ-T7": {
+          "runs": 120,
+          "share_pct": 8.77,
+          "fastq_bytes": 608608215317,
+          "fastq_gb_decimal": 608.61,
+          "fastq_gib_binary": 566.81,
+          "total_bases_gb": 994.59,
+          "median_run_gb_decimal": 5.425,
+          "median_raw_coverage_x": 21.09,
+          "read_length_bp_modes": [
+            150
+          ]
+        },
+        "HiSeq X Ten": {
+          "runs": 277,
+          "share_pct": 20.25,
+          "fastq_bytes": 1036552701979,
+          "fastq_gb_decimal": 1036.55,
+          "fastq_gib_binary": 965.36,
+          "total_bases_gb": 2459.54,
+          "median_run_gb_decimal": 3.448,
+          "median_raw_coverage_x": 23.57,
+          "read_length_bp_modes": [
+            150,
+            151
+          ]
+        },
+        "Illumina HiSeq 2500": {
+          "runs": 29,
+          "share_pct": 2.12,
+          "fastq_bytes": 80732976392,
+          "fastq_gb_decimal": 80.73,
+          "fastq_gib_binary": 75.19,
+          "total_bases_gb": 228.5,
+          "median_run_gb_decimal": 2.38,
+          "median_raw_coverage_x": 18.22,
+          "read_length_bp_modes": [
+            150,
+            250
+          ]
+        },
+        "Illumina NovaSeq 6000": {
+          "runs": 942,
+          "share_pct": 68.86,
+          "fastq_bytes": 5120144727353,
+          "fastq_gb_decimal": 5120.14,
+          "fastq_gib_binary": 4768.51,
+          "total_bases_gb": 11833.06,
+          "median_run_gb_decimal": 5.633,
+          "median_raw_coverage_x": 34.77,
+          "read_length_bp_modes": [
+            150
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 1368
+      },
+      "library_strategy_counts": {
+        "WGS": 1368
+      },
+      "fastq_files_per_run_counts": {
+        "2": 1368
+      },
+      "inferred_read_length_bp_counts": {
+        "150": 1181,
+        "151": 167,
+        "250": 20
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 1368,
+        "min": 150.0,
+        "p10": 150.0,
+        "p25": 150.0,
+        "median": 150.0,
+        "mean": 151.6,
+        "p75": 150.0,
+        "p90": 151.0,
+        "max": 250.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 752,
+        "M2 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 616
+      },
+      "total_fastq_bytes": 6846038621041,
+      "total_fastq_gb_decimal": 6846.04,
+      "total_fastq_gib_binary": 6375.87,
+      "per_run_fastq_gb_decimal": {
+        "n": 1368,
+        "min": 1.775,
+        "p10": 2.864,
+        "p25": 3.778,
+        "median": 4.944,
+        "mean": 5.004,
+        "p75": 6.227,
+        "p90": 6.944,
+        "max": 12.481
+      },
+      "total_read_pairs": 51506094392,
+      "total_bases": 15515691164600,
+      "total_bases_gb": 15515.69,
+      "raw_coverage_x": {
+        "n": 1368,
+        "min": 13.91,
+        "p10": 19.1,
+        "p25": 21.71,
+        "median": 28.66,
+        "mean": 30.39,
+        "p75": 37.1,
+        "p90": 42.14,
+        "max": 82.23
+      }
+    },
+    "by_submission": {
+      "DRA014011": {
+        "label": "DRA014011",
+        "run_count": 266,
+        "unique_nim_count": 266,
+        "nim_min": 1,
+        "nim_max": 281,
+        "missing_nims_within_range": [
+          5,
+          6,
+          10,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "first_public_dates": [
+          "2023-10-22"
+        ],
+        "submission_counts": {
+          "DRA014011": 266
+        },
+        "instrument_counts": {
+          "HiSeq X Ten": 167,
+          "Illumina HiSeq 2500": 29,
+          "Illumina NovaSeq 6000": 70
+        },
+        "instrument_breakdown": {
+          "HiSeq X Ten": {
+            "runs": 167,
+            "share_pct": 62.78,
+            "fastq_bytes": 496402240352,
+            "fastq_gb_decimal": 496.4,
+            "fastq_gib_binary": 462.31,
+            "total_bases_gb": 1412.43,
+            "median_run_gb_decimal": 2.809,
+            "median_raw_coverage_x": 21.17,
+            "read_length_bp_modes": [
+              151
+            ]
+          },
+          "Illumina HiSeq 2500": {
+            "runs": 29,
+            "share_pct": 10.9,
+            "fastq_bytes": 80732976392,
+            "fastq_gb_decimal": 80.73,
+            "fastq_gib_binary": 75.19,
+            "total_bases_gb": 228.5,
+            "median_run_gb_decimal": 2.38,
+            "median_raw_coverage_x": 18.22,
+            "read_length_bp_modes": [
+              150,
+              250
+            ]
+          },
+          "Illumina NovaSeq 6000": {
+            "runs": 70,
+            "share_pct": 26.32,
+            "fastq_bytes": 225891441296,
+            "fastq_gb_decimal": 225.89,
+            "fastq_gib_binary": 210.38,
+            "total_bases_gb": 625.55,
+            "median_run_gb_decimal": 3.069,
+            "median_raw_coverage_x": 22.76,
+            "read_length_bp_modes": [
+              150
+            ]
+          }
+        },
+        "library_layout_counts": {
+          "PAIRED": 266
+        },
+        "library_strategy_counts": {
+          "WGS": 266
+        },
+        "fastq_files_per_run_counts": {
+          "2": 266
+        },
+        "inferred_read_length_bp_counts": {
+          "150": 79,
+          "151": 167,
+          "250": 20
+        },
+        "inferred_read_length_bp_summary": {
+          "n": 266,
+          "min": 150.0,
+          "p10": 150.0,
+          "p25": 150.0,
+          "median": 151.0,
+          "mean": 158.1,
+          "p75": 151.0,
+          "p90": 151.0,
+          "max": 250.0
+        },
+        "sample_title_patterns": {
+          "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 266
+        },
+        "total_fastq_bytes": 803026658040,
+        "total_fastq_gb_decimal": 803.03,
+        "total_fastq_gib_binary": 747.88,
+        "per_run_fastq_gb_decimal": {
+          "n": 266,
+          "min": 1.775,
+          "p10": 2.318,
+          "p25": 2.458,
+          "median": 2.859,
+          "mean": 3.019,
+          "p75": 3.357,
+          "p90": 4.05,
+          "max": 6.622
+        },
+        "total_read_pairs": 7342085813,
+        "total_bases": 2266488590900,
+        "total_bases_gb": 2266.49,
+        "raw_coverage_x": {
+          "n": 266,
+          "min": 13.91,
+          "p10": 17.58,
+          "p25": 18.54,
+          "median": 21.35,
+          "mean": 22.83,
+          "p75": 25.45,
+          "p90": 30.23,
+          "max": 51.15
+        }
+      },
+      "DRA016274": {
+        "label": "DRA016274",
+        "run_count": 469,
+        "unique_nim_count": 469,
+        "nim_min": 282,
+        "nim_max": 750,
+        "missing_nims_within_range": [],
+        "first_public_dates": [
+          "2023-10-22"
+        ],
+        "submission_counts": {
+          "DRA016274": 469
+        },
+        "instrument_counts": {
+          "DNBSEQ-T7": 50,
+          "HiSeq X Ten": 14,
+          "Illumina NovaSeq 6000": 405
+        },
+        "instrument_breakdown": {
+          "DNBSEQ-T7": {
+            "runs": 50,
+            "share_pct": 10.66,
+            "fastq_bytes": 184738427696,
+            "fastq_gb_decimal": 184.74,
+            "fastq_gib_binary": 172.05,
+            "total_bases_gb": 481.58,
+            "median_run_gb_decimal": 3.722,
+            "median_raw_coverage_x": 25.98,
+            "read_length_bp_modes": [
+              150
+            ]
+          },
+          "HiSeq X Ten": {
+            "runs": 14,
+            "share_pct": 2.99,
+            "fastq_bytes": 55365459260,
+            "fastq_gb_decimal": 55.37,
+            "fastq_gib_binary": 51.56,
+            "total_bases_gb": 147.48,
+            "median_run_gb_decimal": 3.966,
+            "median_raw_coverage_x": 28.17,
+            "read_length_bp_modes": [
+              150
+            ]
+          },
+          "Illumina NovaSeq 6000": {
+            "runs": 405,
+            "share_pct": 86.35,
+            "fastq_bytes": 2281254341310,
+            "fastq_gb_decimal": 2281.25,
+            "fastq_gib_binary": 2124.58,
+            "total_bases_gb": 5920.86,
+            "median_run_gb_decimal": 5.634,
+            "median_raw_coverage_x": 39.27,
+            "read_length_bp_modes": [
+              150
+            ]
+          }
+        },
+        "library_layout_counts": {
+          "PAIRED": 469
+        },
+        "library_strategy_counts": {
+          "WGS": 469
+        },
+        "fastq_files_per_run_counts": {
+          "2": 469
+        },
+        "inferred_read_length_bp_counts": {
+          "150": 469
+        },
+        "inferred_read_length_bp_summary": {
+          "n": 469,
+          "min": 150.0,
+          "p10": 150.0,
+          "p25": 150.0,
+          "median": 150.0,
+          "mean": 150.0,
+          "p75": 150.0,
+          "p90": 150.0,
+          "max": 150.0
+        },
+        "sample_title_patterns": {
+          "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 469
+        },
+        "total_fastq_bytes": 2521358228266,
+        "total_fastq_gb_decimal": 2521.36,
+        "total_fastq_gib_binary": 2348.2,
+        "per_run_fastq_gb_decimal": {
+          "n": 469,
+          "min": 2.364,
+          "p10": 3.626,
+          "p25": 4.187,
+          "median": 5.465,
+          "mean": 5.376,
+          "p75": 6.017,
+          "p90": 7.347,
+          "max": 11.803
+        },
+        "total_read_pairs": 21833044504,
+        "total_bases": 6549913351200,
+        "total_bases_gb": 6549.91,
+        "raw_coverage_x": {
+          "n": 469,
+          "min": 16.46,
+          "p10": 25.24,
+          "p25": 29.22,
+          "median": 38.05,
+          "mean": 37.42,
+          "p75": 41.92,
+          "p90": 51.2,
+          "max": 82.23
+        }
+      },
+      "DRA018099": {
+        "label": "DRA018099",
+        "run_count": 433,
+        "unique_nim_count": 433,
+        "nim_min": 751,
+        "nim_max": 1183,
+        "missing_nims_within_range": [],
+        "first_public_dates": [
+          "2025-06-02"
+        ],
+        "submission_counts": {
+          "DRA018099": 433
+        },
+        "instrument_counts": {
+          "DNBSEQ-T7": 70,
+          "HiSeq X Ten": 96,
+          "Illumina NovaSeq 6000": 267
+        },
+        "instrument_breakdown": {
+          "DNBSEQ-T7": {
+            "runs": 70,
+            "share_pct": 16.17,
+            "fastq_bytes": 423869787621,
+            "fastq_gb_decimal": 423.87,
+            "fastq_gib_binary": 394.76,
+            "total_bases_gb": 513.01,
+            "median_run_gb_decimal": 5.906,
+            "median_raw_coverage_x": 19.13,
+            "read_length_bp_modes": [
+              150
+            ]
+          },
+          "HiSeq X Ten": {
+            "runs": 96,
+            "share_pct": 22.17,
+            "fastq_bytes": 484785002367,
+            "fastq_gb_decimal": 484.79,
+            "fastq_gib_binary": 451.49,
+            "total_bases_gb": 899.63,
+            "median_run_gb_decimal": 5.073,
+            "median_raw_coverage_x": 24.96,
+            "read_length_bp_modes": [
+              150
+            ]
+          },
+          "Illumina NovaSeq 6000": {
+            "runs": 267,
+            "share_pct": 61.66,
+            "fastq_bytes": 1804435652319,
+            "fastq_gb_decimal": 1804.44,
+            "fastq_gib_binary": 1680.51,
+            "total_bases_gb": 3683.6,
+            "median_run_gb_decimal": 6.543,
+            "median_raw_coverage_x": 35.83,
+            "read_length_bp_modes": [
+              150
+            ]
+          }
+        },
+        "library_layout_counts": {
+          "PAIRED": 433
+        },
+        "library_strategy_counts": {
+          "WGS": 433
+        },
+        "fastq_files_per_run_counts": {
+          "2": 433
+        },
+        "inferred_read_length_bp_counts": {
+          "150": 433
+        },
+        "inferred_read_length_bp_summary": {
+          "n": 433,
+          "min": 150.0,
+          "p10": 150.0,
+          "p25": 150.0,
+          "median": 150.0,
+          "mean": 150.0,
+          "p75": 150.0,
+          "p90": 150.0,
+          "max": 150.0
+        },
+        "sample_title_patterns": {
+          "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 17,
+          "M2 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 416
+        },
+        "total_fastq_bytes": 2713090442307,
+        "total_fastq_gb_decimal": 2713.09,
+        "total_fastq_gib_binary": 2526.76,
+        "per_run_fastq_gb_decimal": {
+          "n": 433,
+          "min": 3.315,
+          "p10": 4.934,
+          "p25": 5.756,
+          "median": 6.326,
+          "mean": 6.266,
+          "p75": 6.658,
+          "p90": 7.096,
+          "max": 12.481
+        },
+        "total_read_pairs": 16987494465,
+        "total_bases": 5096248339500,
+        "total_bases_gb": 5096.25,
+        "raw_coverage_x": {
+          "n": 433,
+          "min": 16.11,
+          "p10": 19.44,
+          "p25": 24.34,
+          "median": 34.17,
+          "mean": 31.53,
+          "p75": 36.34,
+          "p90": 38.72,
+          "max": 54.58
+        }
+      },
+      "DRA023359": {
+        "label": "DRA023359",
+        "run_count": 200,
+        "unique_nim_count": 200,
+        "nim_min": 1184,
+        "nim_max": 1383,
+        "missing_nims_within_range": [],
+        "first_public_dates": [
+          "2026-10-16"
+        ],
+        "submission_counts": {
+          "DRA023359": 200
+        },
+        "instrument_counts": {
+          "Illumina NovaSeq 6000": 200
+        },
+        "instrument_breakdown": {
+          "Illumina NovaSeq 6000": {
+            "runs": 200,
+            "share_pct": 100.0,
+            "fastq_bytes": 808563292428,
+            "fastq_gb_decimal": 808.56,
+            "fastq_gib_binary": 753.03,
+            "total_bases_gb": 1603.04,
+            "median_run_gb_decimal": 3.959,
+            "median_raw_coverage_x": 21.06,
+            "read_length_bp_modes": [
+              150
+            ]
+          }
+        },
+        "library_layout_counts": {
+          "PAIRED": 200
+        },
+        "library_strategy_counts": {
+          "WGS": 200
+        },
+        "fastq_files_per_run_counts": {
+          "2": 200
+        },
+        "inferred_read_length_bp_counts": {
+          "150": 200
+        },
+        "inferred_read_length_bp_summary": {
+          "n": 200,
+          "min": 150.0,
+          "p10": 150.0,
+          "p25": 150.0,
+          "median": 150.0,
+          "mean": 150.0,
+          "p75": 150.0,
+          "p90": 150.0,
+          "max": 150.0
+        },
+        "sample_title_patterns": {
+          "M2 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 200
+        },
+        "total_fastq_bytes": 808563292428,
+        "total_fastq_gb_decimal": 808.56,
+        "total_fastq_gib_binary": 753.03,
+        "per_run_fastq_gb_decimal": {
+          "n": 200,
+          "min": 3.37,
+          "p10": 3.669,
+          "p25": 3.784,
+          "median": 3.959,
+          "mean": 4.043,
+          "p75": 4.202,
+          "p90": 4.338,
+          "max": 10.085
+        },
+        "total_read_pairs": 5343469610,
+        "total_bases": 1603040883000,
+        "total_bases_gb": 1603.04,
+        "raw_coverage_x": {
+          "n": 200,
+          "min": 17.21,
+          "p10": 19.31,
+          "p25": 20.01,
+          "median": 21.06,
+          "mean": 21.47,
+          "p75": 22.48,
+          "p90": 23.23,
+          "max": 51.67
+        }
+      }
+    },
+    "phase_1_dra014011_pure_m1": {
+      "label": "Phase1_DRA014011_266_pure_M1",
+      "run_count": 266,
+      "unique_nim_count": 266,
+      "nim_min": 1,
+      "nim_max": 281,
+      "missing_nims_within_range": [
+        5,
+        6,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "first_public_dates": [
+        "2023-10-22"
+      ],
+      "submission_counts": {
+        "DRA014011": 266
+      },
+      "instrument_counts": {
+        "HiSeq X Ten": 167,
+        "Illumina HiSeq 2500": 29,
+        "Illumina NovaSeq 6000": 70
+      },
+      "instrument_breakdown": {
+        "HiSeq X Ten": {
+          "runs": 167,
+          "share_pct": 62.78,
+          "fastq_bytes": 496402240352,
+          "fastq_gb_decimal": 496.4,
+          "fastq_gib_binary": 462.31,
+          "total_bases_gb": 1412.43,
+          "median_run_gb_decimal": 2.809,
+          "median_raw_coverage_x": 21.17,
+          "read_length_bp_modes": [
+            151
+          ]
+        },
+        "Illumina HiSeq 2500": {
+          "runs": 29,
+          "share_pct": 10.9,
+          "fastq_bytes": 80732976392,
+          "fastq_gb_decimal": 80.73,
+          "fastq_gib_binary": 75.19,
+          "total_bases_gb": 228.5,
+          "median_run_gb_decimal": 2.38,
+          "median_raw_coverage_x": 18.22,
+          "read_length_bp_modes": [
+            150,
+            250
+          ]
+        },
+        "Illumina NovaSeq 6000": {
+          "runs": 70,
+          "share_pct": 26.32,
+          "fastq_bytes": 225891441296,
+          "fastq_gb_decimal": 225.89,
+          "fastq_gib_binary": 210.38,
+          "total_bases_gb": 625.55,
+          "median_run_gb_decimal": 3.069,
+          "median_raw_coverage_x": 22.76,
+          "read_length_bp_modes": [
+            150
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 266
+      },
+      "library_strategy_counts": {
+        "WGS": 266
+      },
+      "fastq_files_per_run_counts": {
+        "2": 266
+      },
+      "inferred_read_length_bp_counts": {
+        "150": 79,
+        "151": 167,
+        "250": 20
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 266,
+        "min": 150.0,
+        "p10": 150.0,
+        "p25": 150.0,
+        "median": 151.0,
+        "mean": 158.1,
+        "p75": 151.0,
+        "p90": 151.0,
+        "max": 250.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 266
+      },
+      "total_fastq_bytes": 803026658040,
+      "total_fastq_gb_decimal": 803.03,
+      "total_fastq_gib_binary": 747.88,
+      "per_run_fastq_gb_decimal": {
+        "n": 266,
+        "min": 1.775,
+        "p10": 2.318,
+        "p25": 2.458,
+        "median": 2.859,
+        "mean": 3.019,
+        "p75": 3.357,
+        "p90": 4.05,
+        "max": 6.622
+      },
+      "total_read_pairs": 7342085813,
+      "total_bases": 2266488590900,
+      "total_bases_gb": 2266.49,
+      "raw_coverage_x": {
+        "n": 266,
+        "min": 13.91,
+        "p10": 17.58,
+        "p25": 18.54,
+        "median": 21.35,
+        "mean": 22.83,
+        "p75": 25.45,
+        "p90": 30.23,
+        "max": 51.15
+      }
+    },
+    "phase_1_homogeneous_hiseqx_subset": {
+      "label": "Phase1_DRA014011_167_HiSeqXTen_subset",
+      "run_count": 167,
+      "unique_nim_count": 167,
+      "nim_min": 115,
+      "nim_max": 281,
+      "missing_nims_within_range": [],
+      "first_public_dates": [
+        "2023-10-22"
+      ],
+      "submission_counts": {
+        "DRA014011": 167
+      },
+      "instrument_counts": {
+        "HiSeq X Ten": 167
+      },
+      "instrument_breakdown": {
+        "HiSeq X Ten": {
+          "runs": 167,
+          "share_pct": 100.0,
+          "fastq_bytes": 496402240352,
+          "fastq_gb_decimal": 496.4,
+          "fastq_gib_binary": 462.31,
+          "total_bases_gb": 1412.43,
+          "median_run_gb_decimal": 2.809,
+          "median_raw_coverage_x": 21.17,
+          "read_length_bp_modes": [
+            151
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 167
+      },
+      "library_strategy_counts": {
+        "WGS": 167
+      },
+      "fastq_files_per_run_counts": {
+        "2": 167
+      },
+      "inferred_read_length_bp_counts": {
+        "151": 167
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 167,
+        "min": 151.0,
+        "p10": 151.0,
+        "p25": 151.0,
+        "median": 151.0,
+        "mean": 151.0,
+        "p75": 151.0,
+        "p90": 151.0,
+        "max": 151.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 167
+      },
+      "total_fastq_bytes": 496402240352,
+      "total_fastq_gb_decimal": 496.4,
+      "total_fastq_gib_binary": 462.31,
+      "per_run_fastq_gb_decimal": {
+        "n": 167,
+        "min": 1.775,
+        "p10": 2.286,
+        "p25": 2.444,
+        "median": 2.809,
+        "mean": 2.972,
+        "p75": 3.35,
+        "p90": 4.008,
+        "max": 6.622
+      },
+      "total_read_pairs": 4676922600,
+      "total_bases": 1412430625200,
+      "total_bases_gb": 1412.43,
+      "raw_coverage_x": {
+        "n": 167,
+        "min": 13.91,
+        "p10": 17.15,
+        "p25": 18.33,
+        "median": 21.17,
+        "mean": 22.66,
+        "p75": 25.55,
+        "p90": 30.21,
+        "max": 51.15
+      }
+    },
+    "phase_2_nim1_496_pure_m1_leaves": {
+      "label": "Phase2_NIM1_496_pure_M1_leaves_DRA014011_plus_DRA016274",
+      "run_count": 481,
+      "unique_nim_count": 481,
+      "nim_min": 1,
+      "nim_max": 496,
+      "missing_nims_within_range": [
+        5,
+        6,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "first_public_dates": [
+        "2023-10-22"
+      ],
+      "submission_counts": {
+        "DRA014011": 266,
+        "DRA016274": 215
+      },
+      "instrument_counts": {
+        "HiSeq X Ten": 167,
+        "Illumina HiSeq 2500": 29,
+        "Illumina NovaSeq 6000": 285
+      },
+      "instrument_breakdown": {
+        "HiSeq X Ten": {
+          "runs": 167,
+          "share_pct": 34.72,
+          "fastq_bytes": 496402240352,
+          "fastq_gb_decimal": 496.4,
+          "fastq_gib_binary": 462.31,
+          "total_bases_gb": 1412.43,
+          "median_run_gb_decimal": 2.809,
+          "median_raw_coverage_x": 21.17,
+          "read_length_bp_modes": [
+            151
+          ]
+        },
+        "Illumina HiSeq 2500": {
+          "runs": 29,
+          "share_pct": 6.03,
+          "fastq_bytes": 80732976392,
+          "fastq_gb_decimal": 80.73,
+          "fastq_gib_binary": 75.19,
+          "total_bases_gb": 228.5,
+          "median_run_gb_decimal": 2.38,
+          "median_raw_coverage_x": 18.22,
+          "read_length_bp_modes": [
+            150,
+            250
+          ]
+        },
+        "Illumina NovaSeq 6000": {
+          "runs": 285,
+          "share_pct": 59.25,
+          "fastq_bytes": 1375135327316,
+          "fastq_gb_decimal": 1375.14,
+          "fastq_gib_binary": 1280.69,
+          "total_bases_gb": 3601.75,
+          "median_run_gb_decimal": 4.34,
+          "median_raw_coverage_x": 30.38,
+          "read_length_bp_modes": [
+            150
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 481
+      },
+      "library_strategy_counts": {
+        "WGS": 481
+      },
+      "fastq_files_per_run_counts": {
+        "2": 481
+      },
+      "inferred_read_length_bp_counts": {
+        "150": 294,
+        "151": 167,
+        "250": 20
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 481,
+        "min": 150.0,
+        "p10": 150.0,
+        "p25": 150.0,
+        "median": 150.0,
+        "mean": 154.5,
+        "p75": 151.0,
+        "p90": 151.0,
+        "max": 250.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 481
+      },
+      "total_fastq_bytes": 1952270544060,
+      "total_fastq_gb_decimal": 1952.27,
+      "total_fastq_gib_binary": 1818.19,
+      "per_run_fastq_gb_decimal": {
+        "n": 481,
+        "min": 1.775,
+        "p10": 2.385,
+        "p25": 2.737,
+        "median": 3.642,
+        "mean": 4.059,
+        "p75": 4.747,
+        "p90": 6.853,
+        "max": 11.803
+      },
+      "total_read_pairs": 17262726878,
+      "total_bases": 5242680910400,
+      "total_bases_gb": 5242.68,
+      "raw_coverage_x": {
+        "n": 481,
+        "min": 13.91,
+        "p10": 18.09,
+        "p25": 20.81,
+        "median": 26.07,
+        "mean": 29.2,
+        "p75": 33.43,
+        "p90": 47.89,
+        "max": 82.23
+      }
+    },
+    "phase_2_dra016274_increment_nim282_496": {
+      "label": "Phase2_increment_DRA016274_NIM282_496",
+      "run_count": 215,
+      "unique_nim_count": 215,
+      "nim_min": 282,
+      "nim_max": 496,
+      "missing_nims_within_range": [],
+      "first_public_dates": [
+        "2023-10-22"
+      ],
+      "submission_counts": {
+        "DRA016274": 215
+      },
+      "instrument_counts": {
+        "Illumina NovaSeq 6000": 215
+      },
+      "instrument_breakdown": {
+        "Illumina NovaSeq 6000": {
+          "runs": 215,
+          "share_pct": 100.0,
+          "fastq_bytes": 1149243886020,
+          "fastq_gb_decimal": 1149.24,
+          "fastq_gib_binary": 1070.32,
+          "total_bases_gb": 2976.19,
+          "median_run_gb_decimal": 4.827,
+          "median_raw_coverage_x": 33.43,
+          "read_length_bp_modes": [
+            150
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 215
+      },
+      "library_strategy_counts": {
+        "WGS": 215
+      },
+      "fastq_files_per_run_counts": {
+        "2": 215
+      },
+      "inferred_read_length_bp_counts": {
+        "150": 215
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 215,
+        "min": 150.0,
+        "p10": 150.0,
+        "p25": 150.0,
+        "median": 150.0,
+        "mean": 150.0,
+        "p75": 150.0,
+        "p90": 150.0,
+        "max": 150.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 215
+      },
+      "total_fastq_bytes": 1149243886020,
+      "total_fastq_gb_decimal": 1149.24,
+      "total_fastq_gib_binary": 1070.32,
+      "per_run_fastq_gb_decimal": {
+        "n": 215,
+        "min": 3.233,
+        "p10": 3.635,
+        "p25": 3.986,
+        "median": 4.827,
+        "mean": 5.345,
+        "p75": 6.474,
+        "p90": 7.932,
+        "max": 11.803
+      },
+      "total_read_pairs": 9920641065,
+      "total_bases": 2976192319500,
+      "total_bases_gb": 2976.19,
+      "raw_coverage_x": {
+        "n": 215,
+        "min": 22.39,
+        "p10": 25.19,
+        "p25": 27.6,
+        "median": 33.43,
+        "mean": 37.09,
+        "p75": 44.94,
+        "p90": 55.1,
+        "max": 82.23
+      }
+    },
+    "excluded_dra016274_pooled_m2_nim497_750": {
+      "label": "Excluded_DRA016274_pooled_M2_NIM497_750",
+      "run_count": 254,
+      "unique_nim_count": 254,
+      "nim_min": 497,
+      "nim_max": 750,
+      "missing_nims_within_range": [],
+      "first_public_dates": [
+        "2023-10-22"
+      ],
+      "submission_counts": {
+        "DRA016274": 254
+      },
+      "instrument_counts": {
+        "DNBSEQ-T7": 50,
+        "HiSeq X Ten": 14,
+        "Illumina NovaSeq 6000": 190
+      },
+      "instrument_breakdown": {
+        "DNBSEQ-T7": {
+          "runs": 50,
+          "share_pct": 19.69,
+          "fastq_bytes": 184738427696,
+          "fastq_gb_decimal": 184.74,
+          "fastq_gib_binary": 172.05,
+          "total_bases_gb": 481.58,
+          "median_run_gb_decimal": 3.722,
+          "median_raw_coverage_x": 25.98,
+          "read_length_bp_modes": [
+            150
+          ]
+        },
+        "HiSeq X Ten": {
+          "runs": 14,
+          "share_pct": 5.51,
+          "fastq_bytes": 55365459260,
+          "fastq_gb_decimal": 55.37,
+          "fastq_gib_binary": 51.56,
+          "total_bases_gb": 147.48,
+          "median_run_gb_decimal": 3.966,
+          "median_raw_coverage_x": 28.17,
+          "read_length_bp_modes": [
+            150
+          ]
+        },
+        "Illumina NovaSeq 6000": {
+          "runs": 190,
+          "share_pct": 74.8,
+          "fastq_bytes": 1132010455290,
+          "fastq_gb_decimal": 1132.01,
+          "fastq_gib_binary": 1054.27,
+          "total_bases_gb": 2944.67,
+          "median_run_gb_decimal": 5.795,
+          "median_raw_coverage_x": 40.36,
+          "read_length_bp_modes": [
+            150
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 254
+      },
+      "library_strategy_counts": {
+        "WGS": 254
+      },
+      "fastq_files_per_run_counts": {
+        "2": 254
+      },
+      "inferred_read_length_bp_counts": {
+        "150": 254
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 254,
+        "min": 150.0,
+        "p10": 150.0,
+        "p25": 150.0,
+        "median": 150.0,
+        "mean": 150.0,
+        "p75": 150.0,
+        "p90": 150.0,
+        "max": 150.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 254
+      },
+      "total_fastq_bytes": 1372114342246,
+      "total_fastq_gb_decimal": 1372.11,
+      "total_fastq_gib_binary": 1277.88,
+      "per_run_fastq_gb_decimal": {
+        "n": 254,
+        "min": 2.364,
+        "p10": 3.619,
+        "p25": 4.904,
+        "median": 5.635,
+        "mean": 5.402,
+        "p75": 5.956,
+        "p90": 6.734,
+        "max": 8.705
+      },
+      "total_read_pairs": 11912403439,
+      "total_bases": 3573721031700,
+      "total_bases_gb": 3573.72,
+      "raw_coverage_x": {
+        "n": 254,
+        "min": 16.46,
+        "p10": 25.46,
+        "p25": 34.3,
+        "median": 39.28,
+        "mean": 37.7,
+        "p75": 41.47,
+        "p90": 46.91,
+        "max": 60.69
+      }
+    },
+    "excluded_all_non_phase2_nim497_1383": {
+      "label": "Excluded_NIM497_1383_pooled_M2_or_later_uncertified_material",
+      "run_count": 887,
+      "unique_nim_count": 887,
+      "nim_min": 497,
+      "nim_max": 1383,
+      "missing_nims_within_range": [],
+      "first_public_dates": [
+        "2023-10-22",
+        "2025-06-02",
+        "2026-10-16"
+      ],
+      "submission_counts": {
+        "DRA016274": 254,
+        "DRA018099": 433,
+        "DRA023359": 200
+      },
+      "instrument_counts": {
+        "DNBSEQ-T7": 120,
+        "HiSeq X Ten": 110,
+        "Illumina NovaSeq 6000": 657
+      },
+      "instrument_breakdown": {
+        "DNBSEQ-T7": {
+          "runs": 120,
+          "share_pct": 13.53,
+          "fastq_bytes": 608608215317,
+          "fastq_gb_decimal": 608.61,
+          "fastq_gib_binary": 566.81,
+          "total_bases_gb": 994.59,
+          "median_run_gb_decimal": 5.425,
+          "median_raw_coverage_x": 21.09,
+          "read_length_bp_modes": [
+            150
+          ]
+        },
+        "HiSeq X Ten": {
+          "runs": 110,
+          "share_pct": 12.4,
+          "fastq_bytes": 540150461627,
+          "fastq_gb_decimal": 540.15,
+          "fastq_gib_binary": 503.05,
+          "total_bases_gb": 1047.11,
+          "median_run_gb_decimal": 4.934,
+          "median_raw_coverage_x": 25.26,
+          "read_length_bp_modes": [
+            150
+          ]
+        },
+        "Illumina NovaSeq 6000": {
+          "runs": 657,
+          "share_pct": 74.07,
+          "fastq_bytes": 3745009400037,
+          "fastq_gb_decimal": 3745.01,
+          "fastq_gib_binary": 3487.81,
+          "total_bases_gb": 8231.31,
+          "median_run_gb_decimal": 5.929,
+          "median_raw_coverage_x": 35.7,
+          "read_length_bp_modes": [
+            150
+          ]
+        }
+      },
+      "library_layout_counts": {
+        "PAIRED": 887
+      },
+      "library_strategy_counts": {
+        "WGS": 887
+      },
+      "fastq_files_per_run_counts": {
+        "2": 887
+      },
+      "inferred_read_length_bp_counts": {
+        "150": 887
+      },
+      "inferred_read_length_bp_summary": {
+        "n": 887,
+        "min": 150.0,
+        "p10": 150.0,
+        "p25": 150.0,
+        "median": 150.0,
+        "mean": 150.0,
+        "p75": 150.0,
+        "p90": 150.0,
+        "max": 150.0
+      },
+      "sample_title_patterns": {
+        "M1 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 271,
+        "M2 plant NIM <N> derived from the egg cell treated by N-methyl-N-nitrosourea": 616
+      },
+      "total_fastq_bytes": 4893768076981,
+      "total_fastq_gb_decimal": 4893.77,
+      "total_fastq_gib_binary": 4557.68,
+      "per_run_fastq_gb_decimal": {
+        "n": 887,
+        "min": 2.364,
+        "p10": 3.79,
+        "p25": 4.237,
+        "median": 5.699,
+        "mean": 5.517,
+        "p75": 6.401,
+        "p90": 6.949,
+        "max": 12.481
+      },
+      "total_read_pairs": 34243367514,
+      "total_bases": 10273010254200,
+      "total_bases_gb": 10273.01,
+      "raw_coverage_x": {
+        "n": 887,
+        "min": 16.11,
+        "p10": 19.84,
+        "p25": 22.0,
+        "median": 33.01,
+        "mean": 31.03,
+        "p75": 37.99,
+        "p90": 41.47,
+        "max": 60.69
+      }
+    },
+    "excluded_group_canonical_description": "pooled M2 or later uncertified material",
+    "dra018099_m1_titled_audit_note": {
+      "run_count": 17,
+      "nim_ids": [
+        751,
+        752,
+        753,
+        754,
+        755,
+        756,
+        757,
+        758,
+        759,
+        760,
+        761,
+        762,
+        763,
+        764,
+        765,
+        766,
+        767
+      ],
+      "fastq_gb_decimal": 162.14,
+      "instrument_counts": {
+        "Illumina NovaSeq 6000": 17
+      },
+      "disposition": "EXCLUDED as part of the 887-run 'pooled M2 or later uncertified material' group (NIM 497-1383): DRA018099 was released in 2025-06-02 (post-PMC10799713 MiRiQ 2.0) and lacks peer-reviewed Methods certification of M1 leaf vs pooled M2 DNA (unlike NIM 1-496 explicitly certified as single-plant M1 leaves in PMC10799713)."
+    },
+    "batch_stratification_covariates": [
+      "submission_accession (DRA014011 vs DRA016274)",
+      "instrument_model (HiSeq X Ten vs Illumina NovaSeq 6000 vs Illumina HiSeq 2500; zero DNBSEQ-T7 in Phase 2)",
+      "inferred_read_length_bp (150 bp / 151 bp vs 250 bp HiSeq 2500 runs in DRA014011)",
+      "per_plant_callable_depth_and_breadth (raw depth spans 13.91x-51.15x in Phase 1 and 13.91x-82.23x in Phase 2)",
+      "library_prep_era (TruSeq Nano vs NEBNext Ultra II FS across 2022/2023 submissions)"
+    ],
+    "mirror_probes": {
+      "aws_sra_odp_bucket_root": {
+        "url": "https://sra-pub-run-odp.s3.amazonaws.com/",
+        "status": 200,
+        "content_length_bytes": null,
+        "size_mb_decimal": null,
+        "size_mib_binary": null,
+        "last_modified": null,
+        "bucket_region": "us-east-1",
+        "elapsed_s": 0.275
+      },
+      "phase1_benchmark_run": {
+        "run_accession": "DRR362068",
+        "experiment_accession": "DRX347969",
+        "sample_accession": "SAMD00454023",
+        "nim_id": 83,
+        "instrument_model": "Illumina NovaSeq 6000",
+        "library_layout": "PAIRED",
+        "inferred_read_len_bp": 150.0,
+        "read_pairs": 26383895,
+        "total_bases": 7915168500,
+        "raw_coverage_x": 21.21,
+        "fastq_bytes_total": 2854806067,
+        "fastq_gb_decimal": 2.855,
+        "ena_https_r1_head": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR362/DRR362068/DRR362068_1.fastq.gz",
+          "status": 200,
+          "content_length_bytes": 1426870026,
+          "size_mb_decimal": 1426.87,
+          "size_mib_binary": 1360.77,
+          "last_modified": "Sun, 29 Oct 2023 06:12:00 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.226
+        },
+        "ena_https_r2_head": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR362/DRR362068/DRR362068_2.fastq.gz",
+          "status": 200,
+          "content_length_bytes": 1427936041,
+          "size_mb_decimal": 1427.94,
+          "size_mib_binary": 1361.79,
+          "last_modified": "Sun, 29 Oct 2023 06:12:04 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.153
+        },
+        "ddbj_https_r1_bz2_head": {
+          "url": "https://ddbj.nig.ac.jp/public/ddbj_database/dra/fastq/DRA014/DRA014011/DRX347969/DRR362068_1.fastq.bz2",
+          "status": 200,
+          "content_length_bytes": 1506944668,
+          "size_mb_decimal": 1506.94,
+          "size_mib_binary": 1437.13,
+          "last_modified": "Mon, 09 May 2022 04:48:46 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.818
+        },
+        "ddbj_https_r2_bz2_head": {
+          "url": "https://ddbj.nig.ac.jp/public/ddbj_database/dra/fastq/DRA014/DRA014011/DRX347969/DRR362068_2.fastq.bz2",
+          "status": 200,
+          "content_length_bytes": 1648209278,
+          "size_mb_decimal": 1648.21,
+          "size_mib_binary": 1571.85,
+          "last_modified": "Mon, 09 May 2022 04:49:00 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.826
+        },
+        "aws_sra_odp_head": {
+          "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR362068/DRR362068",
+          "status": 200,
+          "content_length_bytes": 2565209051,
+          "size_mb_decimal": 2565.21,
+          "size_mib_binary": 2446.37,
+          "last_modified": "Fri, 20 Oct 2023 04:37:28 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.32
+        }
+      },
+      "phase2_dra016274_sample_run": {
+        "run_accession": "DRR464526",
+        "experiment_accession": "DRX448762",
+        "nim_id": 385,
+        "instrument_model": "Illumina NovaSeq 6000",
+        "fastq_gb_decimal": 4.827,
+        "ena_https_r1_head": {
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR464/DRR464526/DRR464526_1.fastq.gz",
+          "status": 200,
+          "content_length_bytes": 2415178717,
+          "size_mb_decimal": 2415.18,
+          "size_mib_binary": 2303.29,
+          "last_modified": "Sun, 29 Oct 2023 06:39:51 GMT",
+          "bucket_region": null,
+          "elapsed_s": 1.374
+        },
+        "ddbj_https_r1_bz2_head": {
+          "url": "https://ddbj.nig.ac.jp/public/ddbj_database/dra/fastq/DRA016/DRA016274/DRX448762/DRR464526_1.fastq.bz2",
+          "status": 200,
+          "content_length_bytes": 2589781317,
+          "size_mb_decimal": 2589.78,
+          "size_mib_binary": 2469.81,
+          "last_modified": "Fri, 12 May 2023 05:14:23 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.769
+        },
+        "aws_sra_odp_head": {
+          "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/DRR464526/DRR464526",
+          "status": 200,
+          "content_length_bytes": 4999769549,
+          "size_mb_decimal": 4999.77,
+          "size_mib_binary": 4768.15,
+          "last_modified": "Fri, 20 Oct 2023 06:40:36 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.348
+        }
+      }
+    }
+  },
+  "reference_and_mnase_assets": {
+    "reference_genome_assets": {
+      "ncbi_refseq_irgsp1_fna_gz": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/433/935/GCF_001433935.1_IRGSP-1.0/GCF_001433935.1_IRGSP-1.0_genomic.fna.gz",
+        "status": 200,
+        "content_length_bytes": 118932090,
+        "size_mb_decimal": 118.93,
+        "size_mib_binary": 113.42,
+        "last_modified": "Tue, 10 Sep 2019 17:17:30 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.295
+      },
+      "ncbi_refseq_irgsp1_rm_out_gz": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/433/935/GCF_001433935.1_IRGSP-1.0/GCF_001433935.1_IRGSP-1.0_rm.out.gz",
+        "status": 200,
+        "content_length_bytes": 13122624,
+        "size_mb_decimal": 13.12,
+        "size_mib_binary": 12.51,
+        "last_modified": "Tue, 10 Sep 2019 17:17:33 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.289
+      },
+      "ncbi_refseq_irgsp1_assembly_report": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/433/935/GCF_001433935.1_IRGSP-1.0/GCF_001433935.1_IRGSP-1.0_assembly_report.txt",
+        "status": 200,
+        "content_length_bytes": 6552,
+        "size_mb_decimal": 0.01,
+        "size_mib_binary": 0.01,
+        "last_modified": "Thu, 09 Jan 2025 08:16:39 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.288
+      },
+      "ncbi_genbank_irgsp1_fna_gz": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/433/935/GCA_001433935.1_IRGSP-1.0/GCA_001433935.1_IRGSP-1.0_genomic.fna.gz",
+        "status": 200,
+        "content_length_bytes": 118730868,
+        "size_mb_decimal": 118.73,
+        "size_mib_binary": 113.23,
+        "last_modified": "Fri, 12 Jul 2024 16:48:45 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.267
+      },
+      "ensembl_plants_r60_irgsp1_fa_gz": {
+        "url": "https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-60/fasta/oryza_sativa/dna/Oryza_sativa.IRGSP-1.0.dna.toplevel.fa.gz",
+        "status": 200,
+        "content_length_bytes": 114731629,
+        "size_mb_decimal": 114.73,
+        "size_mib_binary": 109.42,
+        "last_modified": "Tue, 06 Aug 2024 11:56:05 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.058
+      },
+      "miriq_jbrowse2_irgsp1_uncompressed_fasta": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/IRGSP-1.0_genome.fasta",
+        "status": 200,
+        "content_length_bytes": 379466370,
+        "size_mb_decimal": 379.47,
+        "size_mib_binary": 361.89,
+        "last_modified": "Fri, 06 Mar 2026 15:49:26 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.914
+      },
+      "miriq_jbrowse2_repeat_unit_gff_gz": {
+        "url": "https://miriq.agr.kyushu-u.ac.jp/jbrowse2/irgsp1_repeat_unit.sorted.gff.gz",
+        "status": 200,
+        "content_length_bytes": 4727011,
+        "size_mb_decimal": 4.73,
+        "size_mib_binary": 4.51,
+        "last_modified": "Fri, 29 May 2026 11:51:34 GMT",
+        "bucket_region": null,
+        "elapsed_s": 0.843
+      }
+    },
+    "mnase_seq_references": {
+      "GSE155267_WT_Nipponbare_PE": {
+        "bioproject": "PRJNA649224",
+        "ena_status": 200,
+        "ena_elapsed_s": 0.259,
+        "selected_run_count": 2,
+        "total_fastq_bytes": 7435651901,
+        "total_fastq_gb_decimal": 7.44,
+        "total_fastq_gib_binary": 6.92,
+        "total_read_pairs": 56538383,
+        "total_bases_gb": 16.96,
+        "runs": [
+          {
+            "run_accession": "SRR12339295",
+            "experiment_title": "Illumina HiSeq 3000 sequencing: GSM4698303: Mnase_NIP_repeat1 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina HiSeq 3000",
+            "read_pairs": 36490779,
+            "base_count": 10947233700,
+            "inferred_read_len_bp": 150.0,
+            "fastq_bytes": 4863837196,
+            "fastq_gb_decimal": 4.864,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR123/095/SRR12339295/SRR12339295_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR123/095/SRR12339295/SRR12339295_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR12339295/SRR12339295"
+          },
+          {
+            "run_accession": "SRR12339296",
+            "experiment_title": "Illumina HiSeq 3000 sequencing: GSM4698304: Mnase_NIP_repeat2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina HiSeq 3000",
+            "read_pairs": 20047604,
+            "base_count": 6014281200,
+            "inferred_read_len_bp": 150.0,
+            "fastq_bytes": 2571814705,
+            "fastq_gb_decimal": 2.572,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR123/096/SRR12339296/SRR12339296_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR123/096/SRR12339296/SRR12339296_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR12339296/SRR12339296"
+          }
+        ],
+        "geo_accession": "GSE155267",
+        "pmc": "PMC7658359",
+        "citation": "Du et al. 2020",
+        "cultivar": "Oryza sativa ssp. japonica cv. Nipponbare (WT)",
+        "tissue": "vegetative seedling",
+        "role": "Primary physical PE MNase-seq reference (MSU7 = IRGSP-1.0; remap raw PE reads via direct ENA .fastq.gz for 1 bp dyad midpoints)",
+        "aws_sra_odp_probe_r1": {
+          "url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR12339295/SRR12339295",
+          "status": 200,
+          "content_length_bytes": 3402821789,
+          "size_mb_decimal": 3402.82,
+          "size_mib_binary": 3245.18,
+          "last_modified": "Tue, 30 Mar 2021 00:19:34 GMT",
+          "bucket_region": null,
+          "elapsed_s": 0.361
+        }
+      },
+      "GSE53027_Nipponbare_PE": {
+        "bioproject": "PRJNA230696",
+        "ena_status": 200,
+        "ena_elapsed_s": 0.239,
+        "selected_run_count": 6,
+        "total_fastq_bytes": 17997070314,
+        "total_fastq_gb_decimal": 18.0,
+        "total_fastq_gib_binary": 16.76,
+        "total_read_pairs": 273628941,
+        "total_bases_gb": 19.7,
+        "runs": [
+          {
+            "run_accession": "SRR1043692",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_pairs": 44441499,
+            "base_count": 3199787928,
+            "inferred_read_len_bp": 36.0,
+            "fastq_bytes": 2930421718,
+            "fastq_gb_decimal": 2.93,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/002/SRR1043692/SRR1043692_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/002/SRR1043692/SRR1043692_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1043692/SRR1043692"
+          },
+          {
+            "run_accession": "SRR1043693",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_pairs": 45956844,
+            "base_count": 3308892768,
+            "inferred_read_len_bp": 36.0,
+            "fastq_bytes": 3024815253,
+            "fastq_gb_decimal": 3.025,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/003/SRR1043693/SRR1043693_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/003/SRR1043693/SRR1043693_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1043693/SRR1043693"
+          },
+          {
+            "run_accession": "SRR1043694",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_pairs": 46199251,
+            "base_count": 3326346072,
+            "inferred_read_len_bp": 36.0,
+            "fastq_bytes": 3052447985,
+            "fastq_gb_decimal": 3.052,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/004/SRR1043694/SRR1043694_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/004/SRR1043694/SRR1043694_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1043694/SRR1043694"
+          },
+          {
+            "run_accession": "SRR1043695",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_pairs": 45683243,
+            "base_count": 3289193496,
+            "inferred_read_len_bp": 36.0,
+            "fastq_bytes": 2997267967,
+            "fastq_gb_decimal": 2.997,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/005/SRR1043695/SRR1043695_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/005/SRR1043695/SRR1043695_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1043695/SRR1043695"
+          },
+          {
+            "run_accession": "SRR1043696",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_pairs": 45597874,
+            "base_count": 3283046928,
+            "inferred_read_len_bp": 36.0,
+            "fastq_bytes": 2981884744,
+            "fastq_gb_decimal": 2.982,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/006/SRR1043696/SRR1043696_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/006/SRR1043696/SRR1043696_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1043696/SRR1043696"
+          },
+          {
+            "run_accession": "SRR1043697",
+            "experiment_title": "Illumina Genome Analyzer II sequencing: GSM1280538: Rice Nipponbare MNase-seq replicate 2 Oryza sativa MNase-Seq",
+            "library_layout": "PAIRED",
+            "instrument_model": "Illumina Genome Analyzer II",
+            "read_pairs": 45750230,
+            "base_count": 3294016560,
+            "inferred_read_len_bp": 36.0,
+            "fastq_bytes": 3010232647,
+            "fastq_gb_decimal": 3.01,
+            "fastq_https_urls": [
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/007/SRR1043697/SRR1043697_1.fastq.gz",
+              "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR104/007/SRR1043697/SRR1043697_2.fastq.gz"
+            ],
+            "aws_sra_odp_url": "https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR1043697/SRR1043697"
+          }
+        ],
+        "geo_accession": "GSE53027",
+        "pmc": "PMC4031139",
+        "citation": "Wu et al. 2014",
+        "cultivar": "Oryza sativa ssp. japonica cv. Nipponbare",
+        "tissue": "2-week-old vegetative seedling leaf",
+        "role": "Secondary/replication physical PE MNase-seq reference (36 bp PE; processed GEO tracks are TIGR5, so raw PE remap via direct ENA .fastq.gz to IRGSP-1.0 is mandatory)"
+      }
+    },
+    "tissue_mismatch_caveat": "MANDATORY BIOLOGICAL CAVEAT: Both GSE155267 and GSE53027 profile vegetative seedling/leaf chromatin, whereas MiRiQ MNU mutagenesis targets single fertilized egg cells (~18 h post-anthesis). Neither dataset directly measures fertilized-egg nucleosome occupancy; physical MNase anchoring can test rotational consistency only at constitutive / tissue-invariant nucleosome arrays (and no rice SAM-seq exists)."
+  },
+  "irgsp1_75_25_split_proposal": {
+    "track_disposition": "STOP_AT_INVENTORY",
+    "status": "STOP_AT_INVENTORY__SUPERSEDING_75_25_LOCK_PENDING_OJR_RULING",
+    "reference_build": "IRGSP-1.0 (GCA_001433935.1 / GCF_001433935.1)",
+    "ncbi_sequence_report_url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCA_001433935.1/sequence_reports?role=assembled-molecule",
+    "ncbi_http_status": 200,
+    "ncbi_elapsed_s": 0.735,
+    "total_nuclear_bp": 373245519,
+    "total_nuclear_gc_bp": 162550069,
+    "genome_gc_pct": 43.5504,
+    "excluded_contigs": "organellar (Mt, Pt) and unplaced scaffolds",
+    "chromosomes": [
+      {
+        "chrom": "chr01",
+        "genbank_accession": "AP014957.1",
+        "refseq_accession": "NC_029256.1",
+        "length_bp": 43270923,
+        "length_mb": 43.271,
+        "gc_count": 18934359,
+        "gc_pct_exact": 43.7577,
+        "prior_stage0_role": "DEV_INSPECTED",
+        "size_rank_desc": 1
+      },
+      {
+        "chrom": "chr02",
+        "genbank_accession": "AP014958.1",
+        "refseq_accession": "NC_029257.1",
+        "length_bp": 35937250,
+        "length_mb": 35.937,
+        "gc_count": 15568253,
+        "gc_pct_exact": 43.3207,
+        "prior_stage0_role": "VAL_DEV_SEALED",
+        "size_rank_desc": 3
+      },
+      {
+        "chrom": "chr03",
+        "genbank_accession": "AP014959.1",
+        "refseq_accession": "NC_029258.1",
+        "length_bp": 36413819,
+        "length_mb": 36.414,
+        "gc_count": 15904692,
+        "gc_pct_exact": 43.6776,
+        "prior_stage0_role": "VAULT_FINAL_SEALED",
+        "size_rank_desc": 2
+      },
+      {
+        "chrom": "chr04",
+        "genbank_accession": "AP014960.1",
+        "refseq_accession": "NC_029259.1",
+        "length_bp": 35502694,
+        "length_mb": 35.503,
+        "gc_count": 15701553,
+        "gc_pct_exact": 44.2264,
+        "prior_stage0_role": "DEV_INSPECTED",
+        "size_rank_desc": 4
+      },
+      {
+        "chrom": "chr05",
+        "genbank_accession": "AP014961.1",
+        "refseq_accession": "NC_029260.1",
+        "length_bp": 29958434,
+        "length_mb": 29.958,
+        "gc_count": 13164005,
+        "gc_pct_exact": 43.9409,
+        "prior_stage0_role": "VAL_DEV_SEALED",
+        "size_rank_desc": 6
+      },
+      {
+        "chrom": "chr06",
+        "genbank_accession": "AP014962.1",
+        "refseq_accession": "NC_029261.1",
+        "length_bp": 31248787,
+        "length_mb": 31.249,
+        "gc_count": 13619007,
+        "gc_pct_exact": 43.5825,
+        "prior_stage0_role": "VAULT_FINAL_SEALED",
+        "size_rank_desc": 5
+      },
+      {
+        "chrom": "chr07",
+        "genbank_accession": "AP014963.1",
+        "refseq_accession": "NC_029262.1",
+        "length_bp": 29697621,
+        "length_mb": 29.698,
+        "gc_count": 12915559,
+        "gc_pct_exact": 43.4902,
+        "prior_stage0_role": "DEV_INSPECTED",
+        "size_rank_desc": 7
+      },
+      {
+        "chrom": "chr08",
+        "genbank_accession": "AP014964.1",
+        "refseq_accession": "NC_029263.1",
+        "length_bp": 28443022,
+        "length_mb": 28.443,
+        "gc_count": 12337781,
+        "gc_pct_exact": 43.3772,
+        "prior_stage0_role": "VAL_DEV_SEALED",
+        "size_rank_desc": 9
+      },
+      {
+        "chrom": "chr09",
+        "genbank_accession": "AP014965.1",
+        "refseq_accession": "NC_029264.1",
+        "length_bp": 23012720,
+        "length_mb": 23.013,
+        "gc_count": 10012829,
+        "gc_pct_exact": 43.51,
+        "prior_stage0_role": "VAULT_FINAL_SEALED",
+        "size_rank_desc": 12
+      },
+      {
+        "chrom": "chr10",
+        "genbank_accession": "AP014966.1",
+        "refseq_accession": "NC_029265.1",
+        "length_bp": 23207287,
+        "length_mb": 23.207,
+        "gc_count": 10106611,
+        "gc_pct_exact": 43.5493,
+        "prior_stage0_role": "DEV_INSPECTED",
+        "size_rank_desc": 11
+      },
+      {
+        "chrom": "chr11",
+        "genbank_accession": "AP014967.1",
+        "refseq_accession": "NC_029266.1",
+        "length_bp": 29021106,
+        "length_mb": 29.021,
+        "gc_count": 12446497,
+        "gc_pct_exact": 42.8877,
+        "prior_stage0_role": "VAL_DEV_SEALED",
+        "size_rank_desc": 8
+      },
+      {
+        "chrom": "chr12",
+        "genbank_accession": "AP014968.1",
+        "refseq_accession": "NC_029267.1",
+        "length_bp": 27531856,
+        "length_mb": 27.532,
+        "gc_count": 11838923,
+        "gc_pct_exact": 43.0008,
+        "prior_stage0_role": "VAULT_FINAL_SEALED",
+        "size_rank_desc": 10
+      }
+    ],
+    "chromosome_exposure_ledger": {
+      "source_stage0_artifact": "results/tol_stage0_rice_miriq.json",
+      "source_stage0_generated_utc": "2026-12-28T10:42:26.744969+00:00",
+      "phase_outcomes_computed_any_chromosome": 0,
+      "chromosomes_with_zero_variant_records_read": [
+        "chr02",
+        "chr03",
+        "chr05",
+        "chr06",
+        "chr08",
+        "chr09",
+        "chr11",
+        "chr12"
+      ],
+      "chromosomes_inspected_for_metadata_schema_only": [
+        "chr01",
+        "chr04",
+        "chr07",
+        "chr10"
+      ],
+      "track1c_inspected_dev_record_counts": {
+        "miriq_rap_pmhigh_dev_by_release": {
+          "MiRiQ0.0": {
+            "dev_rows_parsed": 1300,
+            "dev_unique_positions": 1071,
+            "non_dev_rows_excluded_by_guard": 2331
+          },
+          "MiRiQ1.0": {
+            "dev_rows_parsed": 3495,
+            "dev_unique_positions": 2939,
+            "non_dev_rows_excluded_by_guard": 6181
+          },
+          "MiRiQ2.0": {
+            "dev_rows_parsed": 4653,
+            "dev_unique_positions": 3924,
+            "non_dev_rows_excluded_by_guard": 8296
+          },
+          "MiRiQ3.0": {
+            "dev_rows_parsed": 5179,
+            "dev_unique_positions": 4350,
+            "non_dev_rows_excluded_by_guard": 9119
+          }
+        },
+        "miriq_rap_pmmoderate_dev_by_release": {
+          "MiRiQ0.0": {
+            "dev_rows_parsed": 17826,
+            "dev_unique_positions": 14817,
+            "non_dev_rows_excluded_by_guard": 32065
+          },
+          "MiRiQ1.0": {
+            "dev_rows_parsed": 50924,
+            "dev_unique_positions": 42329,
+            "non_dev_rows_excluded_by_guard": 89194
+          },
+          "MiRiQ2.0": {
+            "dev_rows_parsed": 68729,
+            "dev_unique_positions": 57090,
+            "non_dev_rows_excluded_by_guard": 120386
+          },
+          "MiRiQ3.0": {
+            "dev_rows_parsed": 76520,
+            "dev_unique_positions": 63551,
+            "non_dev_rows_excluded_by_guard": 133940
+          }
+        },
+        "miriq3_rap_pmmodifier_chr01_256KiB_slice": {
+          "dev_rows_parsed": 357,
+          "unique_sites": 95
+        },
+        "zenodo_13373529_mnu_chr1_128KiB_stream": {
+          "dev_rows_parsed": 5188,
+          "unique_positions": 4833
+        },
+        "irgsp1_chr01_fasta_strand_spot_checks": 6,
+        "stock_api_schema_example_chrom": "chr01"
+      },
+      "per_chromosome_ledger": [
+        {
+          "chrom": "chr01",
+          "prior_standby_3way_role": "STANDBY_DEV_3WAY",
+          "variant_records_inspected_in_track1c": true,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "Track 1C Stage-0 metadata/schema checks only: MiRiQ 0.0-3.0 RAP_pmhigh & RAP_pmmoderate DEV-guarded aggregates; MiRiQ 3.0 RAP_pmmodifier 256 KiB slice (357 rows / 95 unique sites); Zenodo 13373529 mnu_chr1.txt 128 KiB stream (5188 rows / 4833 unique sites); 6 FASTA strand spot-checks; 1 stock API schema record (chr01:1999088)."
+        },
+        {
+          "chrom": "chr02",
+          "prior_standby_3way_role": "STANDBY_VAL_DEV_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr03",
+          "prior_standby_3way_role": "STANDBY_VAULT_FINAL_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr04",
+          "prior_standby_3way_role": "STANDBY_DEV_3WAY",
+          "variant_records_inspected_in_track1c": true,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "Track 1C Stage-0 metadata/schema checks only: MiRiQ 0.0-3.0 RAP_pmhigh & RAP_pmmoderate DEV-guarded aggregate QUAL/recurrence/nesting counts across {chr01, chr04, chr07, chr10}."
+        },
+        {
+          "chrom": "chr05",
+          "prior_standby_3way_role": "STANDBY_VAL_DEV_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr06",
+          "prior_standby_3way_role": "STANDBY_VAULT_FINAL_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr07",
+          "prior_standby_3way_role": "STANDBY_DEV_3WAY",
+          "variant_records_inspected_in_track1c": true,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "Track 1C Stage-0 metadata/schema checks only: MiRiQ 0.0-3.0 RAP_pmhigh & RAP_pmmoderate DEV-guarded aggregate QUAL/recurrence/nesting counts across {chr01, chr04, chr07, chr10}."
+        },
+        {
+          "chrom": "chr08",
+          "prior_standby_3way_role": "STANDBY_VAL_DEV_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr09",
+          "prior_standby_3way_role": "STANDBY_VAULT_FINAL_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr10",
+          "prior_standby_3way_role": "STANDBY_DEV_3WAY",
+          "variant_records_inspected_in_track1c": true,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "Track 1C Stage-0 metadata/schema checks only: MiRiQ 0.0-3.0 RAP_pmhigh & RAP_pmmoderate DEV-guarded aggregate QUAL/recurrence/nesting counts across {chr01, chr04, chr07, chr10}."
+        },
+        {
+          "chrom": "chr11",
+          "prior_standby_3way_role": "STANDBY_VAL_DEV_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        },
+        {
+          "chrom": "chr12",
+          "prior_standby_3way_role": "STANDBY_VAULT_FINAL_SEALED_3WAY",
+          "variant_records_inspected_in_track1c": false,
+          "phase_10p3bp_outcomes_computed": 0,
+          "inspection_scope": "0 variant records read (excluded by first-line DEV-only parser guard); chromosome length & NCBI GC metadata only."
+        }
+      ],
+      "prior_seal_reassignment_conflict_disclosure": {
+        "chroms_moved_from_standby_val_dev_to_75pct_dev": [
+          "chr02",
+          "chr08",
+          "chr11"
+        ],
+        "chroms_moved_from_standby_vault_final_to_75pct_dev": [
+          "chr06",
+          "chr09"
+        ],
+        "chroms_moved_from_standby_val_dev_to_25pct_vault_final": [
+          "chr05"
+        ],
+        "chroms_unchanged_in_vault_final": [
+          "chr03",
+          "chr12"
+        ],
+        "chroms_unchanged_in_dev": [
+          "chr01",
+          "chr04",
+          "chr07",
+          "chr10"
+        ],
+        "binding_governance_rule": "Because docs/tol_rice_miriq_feasibility.md still declares the standby 3-way partition (DEV chr01,04,07,10; VAL_DEV chr02,05,08,11; VAULT_FINAL chr03,06,09,12) sealed, moving chr02, chr06, chr08, chr09, chr11 into 75% DEV (and chr05 into 25% VAULT_FINAL) REQUIRES: (1) an explicit written O.J.R. ruling on superseding registration scope for PRJDB13293, AND (2) a formal superseding lock JSON with SHA256 hashes replacing the standby 3-way declaration. Until both are executed, Rice MiRiQ strictly retains STOP_AT_INVENTORY status."
+      }
+    },
+    "deterministic_selection_rule": "Sort all 12 nuclear IRGSP-1.0 chromosomes by descending bp length (ranks 1..12) and form the 4 size-stratified quartile-stride groups (rank mod 4 in {1, 2, 3, 0}, each containing 1 large + 1 medium + 1 small chromosome). Select the UNIQUE stride group strictly disjoint from the 4 Stage-0 previously inspected DEV chromosomes {chr01, chr04, chr07, chr10}. Superseding the standby 3-way partition in docs/tol_rice_miriq_feasibility.md (moving chr02, chr06, chr08, chr09, chr11 into 75% DEV and chr05 into 25% VAULT_FINAL) requires an explicit written O.J.R. ruling and a formal superseding lock JSON before any processing.",
+    "unique_zero_leak_stride_key": "rank_mod4_eq_2",
+    "recommended_split": {
+      "vault_final_chroms": [
+        "chr03",
+        "chr05",
+        "chr12"
+      ],
+      "dev_chroms": [
+        "chr01",
+        "chr02",
+        "chr04",
+        "chr06",
+        "chr07",
+        "chr08",
+        "chr09",
+        "chr10",
+        "chr11"
+      ],
+      "vault_size_ranks_desc": [
+        2,
+        6,
+        10
+      ],
+      "vault_bp": 93904109,
+      "vault_mb": 93.9,
+      "vault_pct": 25.1588,
+      "abs_err_from_25pct_pp": 0.1588,
+      "dev_bp": 279341410,
+      "dev_mb": 279.34,
+      "dev_pct": 74.8412,
+      "vault_gc_pct": 43.5632,
+      "dev_gc_pct": 43.5462,
+      "abs_gc_diff_pp": 0.017,
+      "overlap_with_prior_inspected_dev": [],
+      "zero_leak_vs_prior_stage0": true,
+      "strict_subset_of_prior_vault": false,
+      "reassigned_from_prior_sealed_into_dev": [
+        "chr02",
+        "chr06",
+        "chr08",
+        "chr09",
+        "chr11"
+      ]
+    },
+    "all_four_size_stride_groups": {
+      "rank_mod4_eq_1": {
+        "vault_final_chroms": [
+          "chr01",
+          "chr06",
+          "chr08"
+        ],
+        "dev_chroms": [
+          "chr02",
+          "chr03",
+          "chr04",
+          "chr05",
+          "chr07",
+          "chr09",
+          "chr10",
+          "chr11",
+          "chr12"
+        ],
+        "vault_size_ranks_desc": [
+          1,
+          5,
+          9
+        ],
+        "vault_bp": 102962732,
+        "vault_mb": 102.96,
+        "vault_pct": 27.5858,
+        "abs_err_from_25pct_pp": 2.5858,
+        "dev_bp": 270282787,
+        "dev_mb": 270.28,
+        "dev_pct": 72.4142,
+        "vault_gc_pct": 43.5994,
+        "dev_gc_pct": 43.5318,
+        "abs_gc_diff_pp": 0.0676,
+        "overlap_with_prior_inspected_dev": [
+          "chr01"
+        ],
+        "zero_leak_vs_prior_stage0": false,
+        "strict_subset_of_prior_vault": false,
+        "reassigned_from_prior_sealed_into_dev": [
+          "chr02",
+          "chr03",
+          "chr05",
+          "chr09",
+          "chr11",
+          "chr12"
+        ]
+      },
+      "rank_mod4_eq_2": {
+        "vault_final_chroms": [
+          "chr03",
+          "chr05",
+          "chr12"
+        ],
+        "dev_chroms": [
+          "chr01",
+          "chr02",
+          "chr04",
+          "chr06",
+          "chr07",
+          "chr08",
+          "chr09",
+          "chr10",
+          "chr11"
+        ],
+        "vault_size_ranks_desc": [
+          2,
+          6,
+          10
+        ],
+        "vault_bp": 93904109,
+        "vault_mb": 93.9,
+        "vault_pct": 25.1588,
+        "abs_err_from_25pct_pp": 0.1588,
+        "dev_bp": 279341410,
+        "dev_mb": 279.34,
+        "dev_pct": 74.8412,
+        "vault_gc_pct": 43.5632,
+        "dev_gc_pct": 43.5462,
+        "abs_gc_diff_pp": 0.017,
+        "overlap_with_prior_inspected_dev": [],
+        "zero_leak_vs_prior_stage0": true,
+        "strict_subset_of_prior_vault": false,
+        "reassigned_from_prior_sealed_into_dev": [
+          "chr02",
+          "chr06",
+          "chr08",
+          "chr09",
+          "chr11"
+        ]
+      },
+      "rank_mod4_eq_3": {
+        "vault_final_chroms": [
+          "chr02",
+          "chr07",
+          "chr10"
+        ],
+        "dev_chroms": [
+          "chr01",
+          "chr03",
+          "chr04",
+          "chr05",
+          "chr06",
+          "chr08",
+          "chr09",
+          "chr11",
+          "chr12"
+        ],
+        "vault_size_ranks_desc": [
+          3,
+          7,
+          11
+        ],
+        "vault_bp": 88842158,
+        "vault_mb": 88.84,
+        "vault_pct": 23.8026,
+        "abs_err_from_25pct_pp": 1.1974,
+        "dev_bp": 284403361,
+        "dev_mb": 284.4,
+        "dev_pct": 76.1974,
+        "vault_gc_pct": 43.4371,
+        "dev_gc_pct": 43.5859,
+        "abs_gc_diff_pp": 0.1488,
+        "overlap_with_prior_inspected_dev": [
+          "chr07",
+          "chr10"
+        ],
+        "zero_leak_vs_prior_stage0": false,
+        "strict_subset_of_prior_vault": false,
+        "reassigned_from_prior_sealed_into_dev": [
+          "chr03",
+          "chr05",
+          "chr06",
+          "chr08",
+          "chr09",
+          "chr11",
+          "chr12"
+        ]
+      },
+      "rank_mod4_eq_0": {
+        "vault_final_chroms": [
+          "chr04",
+          "chr09",
+          "chr11"
+        ],
+        "dev_chroms": [
+          "chr01",
+          "chr02",
+          "chr03",
+          "chr05",
+          "chr06",
+          "chr07",
+          "chr08",
+          "chr10",
+          "chr12"
+        ],
+        "vault_size_ranks_desc": [
+          4,
+          12,
+          8
+        ],
+        "vault_bp": 87536520,
+        "vault_mb": 87.54,
+        "vault_pct": 23.4528,
+        "abs_err_from_25pct_pp": 1.5472,
+        "dev_bp": 285708999,
+        "dev_mb": 285.71,
+        "dev_pct": 76.5472,
+        "vault_gc_pct": 43.5942,
+        "dev_gc_pct": 43.537,
+        "abs_gc_diff_pp": 0.0572,
+        "overlap_with_prior_inspected_dev": [
+          "chr04"
+        ],
+        "zero_leak_vs_prior_stage0": false,
+        "strict_subset_of_prior_vault": false,
+        "reassigned_from_prior_sealed_into_dev": [
+          "chr02",
+          "chr03",
+          "chr05",
+          "chr06",
+          "chr08",
+          "chr12"
+        ]
+      }
+    },
+    "exhaustive_220_subset_audit": {
+      "total_3chrom_combinations": 220,
+      "zero_leak_combinations_disjoint_from_prior_dev": 56,
+      "recommended_is_also_best_gc_within_0p25pp_of_25pct": true,
+      "alternative_bp_minimum_zero_leak": {
+        "vault_final_chroms": [
+          "chr02",
+          "chr08",
+          "chr11"
+        ],
+        "dev_chroms": [
+          "chr01",
+          "chr03",
+          "chr04",
+          "chr05",
+          "chr06",
+          "chr07",
+          "chr09",
+          "chr10",
+          "chr12"
+        ],
+        "vault_size_ranks_desc": [
+          3,
+          9,
+          8
+        ],
+        "vault_bp": 93401378,
+        "vault_mb": 93.4,
+        "vault_pct": 25.0241,
+        "abs_err_from_25pct_pp": 0.0241,
+        "dev_bp": 279844141,
+        "dev_mb": 279.84,
+        "dev_pct": 74.9759,
+        "vault_gc_pct": 43.2034,
+        "dev_gc_pct": 43.6663,
+        "abs_gc_diff_pp": 0.4629,
+        "overlap_with_prior_inspected_dev": [],
+        "zero_leak_vs_prior_stage0": true,
+        "strict_subset_of_prior_vault": false,
+        "reassigned_from_prior_sealed_into_dev": [
+          "chr03",
+          "chr05",
+          "chr06",
+          "chr09",
+          "chr12"
+        ]
+      },
+      "alternative_strict_subset_of_prior_vault": {
+        "vault_final_chroms": [
+          "chr03",
+          "chr06",
+          "chr12"
+        ],
+        "dev_chroms": [
+          "chr01",
+          "chr02",
+          "chr04",
+          "chr05",
+          "chr07",
+          "chr08",
+          "chr09",
+          "chr10",
+          "chr11"
+        ],
+        "vault_size_ranks_desc": [
+          2,
+          5,
+          10
+        ],
+        "vault_bp": 95194462,
+        "vault_mb": 95.19,
+        "vault_pct": 25.5045,
+        "abs_err_from_25pct_pp": 0.5045,
+        "dev_bp": 278051057,
+        "dev_mb": 278.05,
+        "dev_pct": 74.4955,
+        "vault_gc_pct": 43.4507,
+        "dev_gc_pct": 43.5846,
+        "abs_gc_diff_pp": 0.1339,
+        "overlap_with_prior_inspected_dev": [],
+        "zero_leak_vs_prior_stage0": true,
+        "strict_subset_of_prior_vault": true,
+        "reassigned_from_prior_sealed_into_dev": [
+          "chr02",
+          "chr05",
+          "chr08",
+          "chr09",
+          "chr11"
+        ]
+      }
+    },
+    "lock_prerequisites": [
+      "1. Explicit written O.J.R. ruling on superseding registration scope for PRJDB13293 (lifting STOP_AT_INVENTORY).",
+      "2. Formal superseding lock JSON with SHA256 hashes replacing the standby 3-way partition in docs/tol_rice_miriq_feasibility.md and recorded in splits/SPLIT_PROTOCOL.md.",
+      "3. Pre-calling BAM-level DEV-only filtering (-L dev_chroms.bed) enforced BEFORE bcftools mpileup/call and callable-BED extraction so ZERO VAULT_FINAL outcomes are materialized, retained, or uploaded during DEV work."
+    ]
+  },
+  "aws_engineering_and_cost_model": {
+    "pricing_disclaimer": "All USD rates are MODELLED ESTIMATES derived from published AWS Linux On-Demand reference rates (0.35x base Spot, 0.70x conservative 2x Spot) across real AWS EC2 instance types (c6id.8xlarge, c7gd.8xlarge, c7i.8xlarge). Timestamped live quotes from `aws ec2 describe-spot-price-history` MUST be recorded prior to requesting O.J.R. spending authority.",
+    "cpu_and_fleet_model_assumptions": {
+      "stage_vcpuh_per_gb": {
+        "bwa_mem2_mem_full_ref_avx512": 0.29,
+        "samtools_fixmate_sort_markdup_plus_dev_bam_filter": 0.08,
+        "bcftools_mpileup_no_baq_call_dev_only": 0.18,
+        "samtools_depth_s_q20_Q30_dev_callable_bed_plus_mosdepth_sha256": 0.05
+      },
+      "base_total_vcpuh_per_gb": 0.6,
+      "parallel_efficiency_32vcpu": 0.85,
+      "fleet_nodes": 4,
+      "per_node_setup_hours_not_divided_by_nodes": 0.5,
+      "shared_one_time_prep_node_hours": 1.0,
+      "spot_retry_overhead_multiplier_base": 1.1,
+      "spot_retry_overhead_multiplier_cons_2x_and_stress": 1.15,
+      "fleet_nominal_aggregate_ingress_mb_s": 100.0,
+      "fleet_throttled_aggregate_ingress_mb_s": 25.0,
+      "ebs_duration_scaling_rule": "EBS storage cost is scaled strictly to EACH scenario's actual total node-hours (base, conservative-2x, stress, and on-demand separately; never reusing base EBS hours in stress scenarios).",
+      "calibration_hook": "Replace base_total_vcpuh_per_gb and aggregate ingress MB/s with empirically measured values from the Stage-B1 1-plant benchmark (DRR362068) before scaling."
+    },
+    "scratch_and_thread_sizing": {
+      "ingress_streaming_mandate": "MANDATORY: Direct .fastq.gz HTTPS streaming from ENA (or .fastq.bz2 failover from DDBJ / pre-staged S3 .fastq.gz). Using prefetch/fasterq-dump to unpack .sra archives is EXPLICITLY FORBIDDEN unless an additional 5x-7x temporary NVMe budget per active plant (236.1-330.5 GB extra for 4 max-size runs) is provisioned and empirically benchmarked per NCBI sra-tools storage guidance.",
+      "concurrent_pipelines_per_32vcpu_node": 4,
+      "threads_per_pipeline": 8,
+      "thread_allocation_breakdown": {
+        "alignment_phase": "4 bwa-mem2 + 2 samtools sort + 2 samtools fixmate/markdup = 8 threads/plant",
+        "calling_depth_phase": "4 bcftools mpileup/call + 2 samtools depth -s + 2 mosdepth/bgzip = 8 threads/plant",
+        "total_node_threads_active": 32,
+        "node_vcpu_count": 32,
+        "oversubscription_vcpus": 0
+      },
+      "ram_per_plant_gb_budget": 8.0,
+      "peak_ram_4_plants_gb": 32.0,
+      "node_ram_gb": 64.0,
+      "reference_and_index_disk_gb": 5.0,
+      "extra_dev_overlap_and_spill_gb": 50.0,
+      "per_plant_compact_dev_output_mb_range": [
+        5,
+        15
+      ],
+      "max_single_run_fastq_gb_phase1_or_2": 11.803,
+      "peak_nvme_scratch_gb_4_inflight_p1_median": 50.3,
+      "peak_nvme_scratch_gb_4_inflight_p2_median": 63.6,
+      "peak_nvme_scratch_gb_4_inflight_p2_p90": 107.6,
+      "peak_nvme_scratch_gb_4_inflight_worst_base_2p65x_plus_ref": 130.1,
+      "peak_nvme_scratch_gb_4_inflight_worst_with_spill": 180.1,
+      "local_nvme_capacity_gb_c6id_or_c7gd_8xlarge": 1900,
+      "worst_case_nvme_utilization_pct": 9.48,
+      "c7i_8xlarge_gp3_ebs_total_gb": 400,
+      "c7i_8xlarge_gp3_scratch_partition_gb": 350,
+      "c7i_8xlarge_gp3_worst_case_scratch_utilization_pct": 51.46,
+      "forbidden_sra_unpack_extra_temp_gb_range_4_max_plants": [
+        236.1,
+        330.5
+      ]
+    },
+    "dev_seal_enforcement_and_parity_protocol": {
+      "seal_before_outcome_rule": "B3 MANDATORY PRE-OUTCOME SEAL: Align paired reads to the full IRGSP-1.0 nuclear reference (chr01-chr12, preventing multi-mapping reads from VAULT_FINAL contigs from misaligning onto DEV), then IMMEDIATELY filter the sorted/markdup BAM to -L dev_chroms.bed (chr01,02,04,06,07,08,09,10,11) BEFORE bcftools mpileup/call and BEFORE samtools depth/mosdepth callable-BED extraction, deleting the full BAM immediately after DEV BAM creation. ZERO VAULT_FINAL (chr03, chr05, chr12) variant calls or depth/callable intervals are ever materialized, retained, or uploaded during DEV work.",
+      "vault_final_one_shot_unseal_rule": "VAULT_FINAL chromosomes (chr03, chr05, chr12) are extracted ONLY in a separate one-shot post-Opus confirmatory unseal run (using the exact frozen pipeline, pinned tool versions, and locked manifests, filtering -L vault_final_chroms.bed after full-reference alignment).",
+      "callable_vs_caller_parity_unit_test": {
+        "test_window": "DRR362068 DEV slice chr01:1-5,000,000 (executed during Stage-B1 benchmark)",
+        "calling_command_flags": "bcftools mpileup -B -f irgsp1.fa -R dev_chroms.bed -q 30 -Q 20 -d 8000 --ff UNMAP,SECONDARY,QCFAIL,DUP -a FORMAT/DP,AD,ADF,ADR -Ou <DRR>.dev.bam | bcftools call -mv -Oz",
+        "callable_depth_command_flags": "samtools depth -s -b dev_chroms.bed -q 20 -Q 30 -d 8000 -G 0x704 <DRR>.dev.bam",
+        "parity_invariants_verified": [
+          "Overlapping paired-end mate parity: samtools depth `-s` matches bcftools mpileup paired-end overlap handling (no double-counting of overlapping mates).",
+          "Base-quality & BAQ parity: bcftools mpileup `-B` (--no-BAQ) ensures per-base Q >= 20 matches samtools depth `-q 20` identically (preventing silent BAQ downgrading of callable bases).",
+          "Mapping-quality, read-flag & depth-cap parity: MQ >= 30 (`-q 30` vs `-Q 30`), flag mask 0x704 (`UNMAP,SECONDARY,QCFAIL,DUP` = 1796), and identical max-depth cap `-d 8000`.",
+          "Missing-genotype (`./.`) & FORMAT/DP parity: All-sites spot check (`bcftools call -m`) on chr01:1-5,000,000 confirms 0 `./.` missing genotypes inside the callable G:C BED (`10 <= DP <= 3 * M_DP_DEV`) and >= 99.99% exact 1:1 agreement between FORMAT/DP and samtools depth -s.",
+          "Pre-upload VAULT_FINAL seal assertion: Programmatic check confirms exact count == 0 records on chr03, chr05, chr12 in both .dev.cand.vcf.gz and .dev.callable_dp10_3xmed.bed.gz prior to S3 upload."
+        ]
+      }
+    },
+    "mnase_preprocessing_sizing": {
+      "gse155267_wt_pe_gb": 7.44,
+      "gse53027_pe_gb": 18.0,
+      "gse155267_estimated_node_hours_32vcpu": 0.25,
+      "gse53027_estimated_node_hours_32vcpu": 0.5,
+      "streaming_source": "Direct ENA HTTPS .fastq.gz (zero .sra unpacking)."
+    },
+    "cohorts": {
+      "phase_1_dra014011_266_plants": {
+        "runs": 266,
+        "total_fastq_bytes": 803026658040,
+        "fastq_gb_decimal": 803.03,
+        "total_bases_gb": 2266.49,
+        "retained_output_gb_nominal": 3.16,
+        "retained_output_gb_upper": 4.79
+      },
+      "phase_1_hiseqx_167_subset": {
+        "runs": 167,
+        "total_fastq_bytes": 496402240352,
+        "fastq_gb_decimal": 496.4,
+        "total_bases_gb": 1412.43,
+        "retained_output_gb_nominal": 2.17,
+        "retained_output_gb_upper": 3.3
+      },
+      "phase_2_nim1_496_481_plants": {
+        "runs": 481,
+        "total_fastq_bytes": 1952270544060,
+        "fastq_gb_decimal": 1952.27,
+        "total_bases_gb": 5242.68,
+        "retained_output_gb_nominal": 5.31,
+        "retained_output_gb_upper": 8.02
+      }
+    },
+    "ingress_hours_sensitivity_grid": {
+      "phase_1_dra014011_266_plants": {
+        "10_MB_s": 22.31,
+        "17.85_MB_s": 12.5,
+        "25_MB_s": 8.92,
+        "50_MB_s": 4.46,
+        "100_MB_s": 2.23,
+        "200_MB_s": 1.12
+      },
+      "phase_1_hiseqx_167_subset": {
+        "10_MB_s": 13.79,
+        "17.85_MB_s": 7.72,
+        "25_MB_s": 5.52,
+        "50_MB_s": 2.76,
+        "100_MB_s": 1.38,
+        "200_MB_s": 0.69
+      },
+      "phase_2_nim1_496_481_plants": {
+        "10_MB_s": 54.23,
+        "17.85_MB_s": 30.38,
+        "25_MB_s": 21.69,
+        "50_MB_s": 10.85,
+        "100_MB_s": 5.42,
+        "200_MB_s": 2.71
+      }
+    },
+    "instance_catalog": [
+      {
+        "instance_type": "c6id.8xlarge",
+        "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+        "region": "eu-west-2",
+        "region_label": "London (closest to ENA EBI Hinxton direct .fastq.gz; primary x86_64 NVMe)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 1900,
+        "network_gbps": 12.5,
+        "ebs_gp3_gb": 100,
+        "ebs_usd_per_gb_month": 0.0928,
+        "s3_usd_per_gb_month": 0.024,
+        "egress_usd_per_gb": 0.09,
+        "ipc_factor_vs_c7i": 1.12,
+        "on_demand_usd_per_h": 1.932,
+        "base_spot_usd_per_h": 0.676,
+        "conservative_2x_spot_usd_per_h": 1.352,
+        "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+        "extra_vcpuh_per_gb": 0.0,
+        "arm64_parity_note": "Native x86_64 AVX-512 (no ARM64 port needed)."
+      },
+      {
+        "instance_type": "c7gd.8xlarge",
+        "architecture": "arm64 (AWS Graviton3)",
+        "region": "eu-west-2",
+        "region_label": "London (Graviton3 + 1,900 GB NVMe; direct ENA .fastq.gz; requires ARM64 benchmark parity)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 1900,
+        "network_gbps": 15.0,
+        "ebs_gp3_gb": 100,
+        "ebs_usd_per_gb_month": 0.0928,
+        "s3_usd_per_gb_month": 0.024,
+        "egress_usd_per_gb": 0.09,
+        "ipc_factor_vs_c7i": 1.05,
+        "on_demand_usd_per_h": 1.739,
+        "base_spot_usd_per_h": 0.609,
+        "conservative_2x_spot_usd_per_h": 1.217,
+        "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+        "extra_vcpuh_per_gb": 0.0,
+        "arm64_parity_note": "Optional ARM64 cost-reduction candidate; requires Stage-B1 aligner parity check (bwa-mem2 SIMDe or bwa mem) before selection."
+      },
+      {
+        "instance_type": "c7i.8xlarge",
+        "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+        "region": "eu-west-2",
+        "region_label": "London (EBS-only + explicit 400 GB GP3 scratch; direct ENA .fastq.gz)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 0,
+        "network_gbps": 12.5,
+        "ebs_gp3_gb": 400,
+        "ebs_usd_per_gb_month": 0.0928,
+        "s3_usd_per_gb_month": 0.024,
+        "egress_usd_per_gb": 0.09,
+        "ipc_factor_vs_c7i": 1.0,
+        "on_demand_usd_per_h": 1.697,
+        "base_spot_usd_per_h": 0.594,
+        "conservative_2x_spot_usd_per_h": 1.188,
+        "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+        "extra_vcpuh_per_gb": 0.0,
+        "arm64_parity_note": "Native x86_64 AVX-512; requires 400 GB GP3 scratch (350 GB scratch + 50 GB OS) and forbids .sra unpacking."
+      },
+      {
+        "instance_type": "c6id.8xlarge",
+        "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+        "region": "us-east-1",
+        "region_label": "N. Virginia (lowest x86_64 NVMe Spot; direct ENA .fastq.gz; .sra unpack forbidden by default)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 1900,
+        "network_gbps": 12.5,
+        "ebs_gp3_gb": 100,
+        "ebs_usd_per_gb_month": 0.08,
+        "s3_usd_per_gb_month": 0.023,
+        "egress_usd_per_gb": 0.09,
+        "ipc_factor_vs_c7i": 1.12,
+        "on_demand_usd_per_h": 1.613,
+        "base_spot_usd_per_h": 0.565,
+        "conservative_2x_spot_usd_per_h": 1.129,
+        "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming; .sra unpack prohibited unless 5x-7x NVMe budgeted)",
+        "extra_vcpuh_per_gb": 0.0,
+        "arm64_parity_note": "Native x86_64 AVX-512."
+      },
+      {
+        "instance_type": "c7gd.8xlarge",
+        "architecture": "arm64 (AWS Graviton3)",
+        "region": "us-east-1",
+        "region_label": "N. Virginia (lowest Graviton3 NVMe Spot; direct ENA .fastq.gz)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 1900,
+        "network_gbps": 15.0,
+        "ebs_gp3_gb": 100,
+        "ebs_usd_per_gb_month": 0.08,
+        "s3_usd_per_gb_month": 0.023,
+        "egress_usd_per_gb": 0.09,
+        "ipc_factor_vs_c7i": 1.05,
+        "on_demand_usd_per_h": 1.452,
+        "base_spot_usd_per_h": 0.508,
+        "conservative_2x_spot_usd_per_h": 1.016,
+        "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+        "extra_vcpuh_per_gb": 0.0,
+        "arm64_parity_note": "Optional ARM64 cost-reduction candidate; requires Stage-B1 aligner parity check before selection."
+      },
+      {
+        "instance_type": "c7i.8xlarge",
+        "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+        "region": "us-east-1",
+        "region_label": "N. Virginia (EBS-only + explicit 400 GB GP3 scratch; direct ENA .fastq.gz)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 0,
+        "network_gbps": 12.5,
+        "ebs_gp3_gb": 400,
+        "ebs_usd_per_gb_month": 0.08,
+        "s3_usd_per_gb_month": 0.023,
+        "egress_usd_per_gb": 0.09,
+        "ipc_factor_vs_c7i": 1.0,
+        "on_demand_usd_per_h": 1.428,
+        "base_spot_usd_per_h": 0.5,
+        "conservative_2x_spot_usd_per_h": 1.0,
+        "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+        "extra_vcpuh_per_gb": 0.0,
+        "arm64_parity_note": "Native x86_64 AVX-512; requires 400 GB GP3 scratch (350 GB scratch + 50 GB OS) and forbids .sra unpacking."
+      },
+      {
+        "instance_type": "c6id.8xlarge",
+        "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+        "region": "ap-northeast-1",
+        "region_label": "Tokyo (closest to DDBJ NIG Mishima .fastq.bz2; Ice Lake NVMe)",
+        "vcpus": 32,
+        "ram_gb": 64,
+        "local_nvme_gb": 1900,
+        "network_gbps": 12.5,
+        "ebs_gp3_gb": 100,
+        "ebs_usd_per_gb_month": 0.096,
+        "s3_usd_per_gb_month": 0.025,
+        "egress_usd_per_gb": 0.114,
+        "ipc_factor_vs_c7i": 1.12,
+        "on_demand_usd_per_h": 2.05,
+        "base_spot_usd_per_h": 0.717,
+        "conservative_2x_spot_usd_per_h": 1.435,
+        "primary_data_source": "Direct DDBJ HTTPS (.fastq.bz2) / ENA (.fastq.gz) failover",
+        "extra_vcpuh_per_gb": 0.03,
+        "arm64_parity_note": "Native x86_64 AVX-512; +0.03 vCPU-h/Gb for bzip2 decompression."
+      }
+    ],
+    "cost_matrix": {
+      "phase_1_dra014011_266_plants": [
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.672,
+          "total_vcpu_hours": 1523.1,
+          "cpu_bound_node_hours_1node": 56.0,
+          "cpu_wall_hours_4node": 14.0,
+          "required_aggregate_ingress_mb_s_4node": 15.93,
+          "required_per_node_ingress_mb_s_4node": 3.98,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 64.6,
+          "wall_hours_4node_fleet_base": 16.9,
+          "effective_node_hours_4node_cons_2x": 67.39,
+          "wall_hours_4node_fleet_cons_2x": 17.6,
+          "effective_node_hours_4node_stress": 99.59,
+          "wall_hours_4node_fleet_stress": 25.65,
+          "ebs_base_usd": 0.82,
+          "ebs_cons_2x_usd": 0.86,
+          "ebs_stress_usd": 1.27,
+          "s3_1mo_usd": 0.11,
+          "egress_list_usd": 0.43,
+          "storage_ebs_s3_egress_base_usd": 1.37,
+          "storage_ebs_s3_egress_cons_2x_usd": 1.4,
+          "storage_ebs_s3_egress_stress_usd": 1.81,
+          "total_base_spot_usd": 45.03,
+          "total_conservative_2x_spot_usd": 92.52,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 136.46,
+          "total_on_demand_ceiling_usd": 115.28
+        },
+        {
+          "instance_type": "c7gd.8xlarge",
+          "architecture": "arm64 (AWS Graviton3)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.63,
+          "total_vcpu_hours": 1427.9,
+          "cpu_bound_node_hours_1node": 52.5,
+          "cpu_wall_hours_4node": 13.12,
+          "required_aggregate_ingress_mb_s_4node": 17.0,
+          "required_per_node_ingress_mb_s_4node": 4.25,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 60.75,
+          "wall_hours_4node_fleet_base": 15.94,
+          "effective_node_hours_4node_cons_2x": 63.37,
+          "wall_hours_4node_fleet_cons_2x": 16.59,
+          "effective_node_hours_4node_stress": 93.56,
+          "wall_hours_4node_fleet_stress": 24.14,
+          "ebs_base_usd": 0.77,
+          "ebs_cons_2x_usd": 0.81,
+          "ebs_stress_usd": 1.19,
+          "s3_1mo_usd": 0.11,
+          "egress_list_usd": 0.43,
+          "storage_ebs_s3_egress_base_usd": 1.32,
+          "storage_ebs_s3_egress_cons_2x_usd": 1.35,
+          "storage_ebs_s3_egress_stress_usd": 1.74,
+          "total_base_spot_usd": 38.31,
+          "total_conservative_2x_spot_usd": 78.47,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 115.59,
+          "total_on_demand_ceiling_usd": 97.76
+        },
+        {
+          "instance_type": "c7i.8xlarge",
+          "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.6,
+          "total_vcpu_hours": 1359.9,
+          "cpu_bound_node_hours_1node": 50.0,
+          "cpu_wall_hours_4node": 12.5,
+          "required_aggregate_ingress_mb_s_4node": 17.85,
+          "required_per_node_ingress_mb_s_4node": 4.46,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 58.0,
+          "wall_hours_4node_fleet_base": 15.25,
+          "effective_node_hours_4node_cons_2x": 60.5,
+          "wall_hours_4node_fleet_cons_2x": 15.87,
+          "effective_node_hours_4node_stress": 89.24,
+          "wall_hours_4node_fleet_stress": 23.06,
+          "ebs_base_usd": 2.95,
+          "ebs_cons_2x_usd": 3.08,
+          "ebs_stress_usd": 4.54,
+          "s3_1mo_usd": 0.11,
+          "egress_list_usd": 0.43,
+          "storage_ebs_s3_egress_base_usd": 3.5,
+          "storage_ebs_s3_egress_cons_2x_usd": 3.62,
+          "storage_ebs_s3_egress_stress_usd": 5.08,
+          "total_base_spot_usd": 37.94,
+          "total_conservative_2x_spot_usd": 75.49,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 111.11,
+          "total_on_demand_ceiling_usd": 93.18
+        },
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming; .sra unpack prohibited unless 5x-7x NVMe budgeted)",
+          "vcpuh_per_gb_assumed": 0.672,
+          "total_vcpu_hours": 1523.1,
+          "cpu_bound_node_hours_1node": 56.0,
+          "cpu_wall_hours_4node": 14.0,
+          "required_aggregate_ingress_mb_s_4node": 15.93,
+          "required_per_node_ingress_mb_s_4node": 3.98,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 64.6,
+          "wall_hours_4node_fleet_base": 16.9,
+          "effective_node_hours_4node_cons_2x": 67.39,
+          "wall_hours_4node_fleet_cons_2x": 17.6,
+          "effective_node_hours_4node_stress": 99.59,
+          "wall_hours_4node_fleet_stress": 25.65,
+          "ebs_base_usd": 0.71,
+          "ebs_cons_2x_usd": 0.74,
+          "ebs_stress_usd": 1.09,
+          "s3_1mo_usd": 0.11,
+          "egress_list_usd": 0.43,
+          "storage_ebs_s3_egress_base_usd": 1.25,
+          "storage_ebs_s3_egress_cons_2x_usd": 1.28,
+          "storage_ebs_s3_egress_stress_usd": 1.63,
+          "total_base_spot_usd": 37.75,
+          "total_conservative_2x_spot_usd": 77.37,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 114.07,
+          "total_on_demand_ceiling_usd": 96.35
+        },
+        {
+          "instance_type": "c7gd.8xlarge",
+          "architecture": "arm64 (AWS Graviton3)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.63,
+          "total_vcpu_hours": 1427.9,
+          "cpu_bound_node_hours_1node": 52.5,
+          "cpu_wall_hours_4node": 13.12,
+          "required_aggregate_ingress_mb_s_4node": 17.0,
+          "required_per_node_ingress_mb_s_4node": 4.25,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 60.75,
+          "wall_hours_4node_fleet_base": 15.94,
+          "effective_node_hours_4node_cons_2x": 63.37,
+          "wall_hours_4node_fleet_cons_2x": 16.59,
+          "effective_node_hours_4node_stress": 93.56,
+          "wall_hours_4node_fleet_stress": 24.14,
+          "ebs_base_usd": 0.67,
+          "ebs_cons_2x_usd": 0.69,
+          "ebs_stress_usd": 1.03,
+          "s3_1mo_usd": 0.11,
+          "egress_list_usd": 0.43,
+          "storage_ebs_s3_egress_base_usd": 1.21,
+          "storage_ebs_s3_egress_cons_2x_usd": 1.24,
+          "storage_ebs_s3_egress_stress_usd": 1.57,
+          "total_base_spot_usd": 32.07,
+          "total_conservative_2x_spot_usd": 65.62,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 96.62,
+          "total_on_demand_ceiling_usd": 81.73
+        },
+        {
+          "instance_type": "c7i.8xlarge",
+          "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.6,
+          "total_vcpu_hours": 1359.9,
+          "cpu_bound_node_hours_1node": 50.0,
+          "cpu_wall_hours_4node": 12.5,
+          "required_aggregate_ingress_mb_s_4node": 17.85,
+          "required_per_node_ingress_mb_s_4node": 4.46,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 58.0,
+          "wall_hours_4node_fleet_base": 15.25,
+          "effective_node_hours_4node_cons_2x": 60.5,
+          "wall_hours_4node_fleet_cons_2x": 15.87,
+          "effective_node_hours_4node_stress": 89.24,
+          "wall_hours_4node_fleet_stress": 23.06,
+          "ebs_base_usd": 2.54,
+          "ebs_cons_2x_usd": 2.65,
+          "ebs_stress_usd": 3.91,
+          "s3_1mo_usd": 0.11,
+          "egress_list_usd": 0.43,
+          "storage_ebs_s3_egress_base_usd": 3.08,
+          "storage_ebs_s3_egress_cons_2x_usd": 3.19,
+          "storage_ebs_s3_egress_stress_usd": 4.45,
+          "total_base_spot_usd": 32.08,
+          "total_conservative_2x_spot_usd": 63.69,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 93.7,
+          "total_on_demand_ceiling_usd": 78.54
+        },
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "ap-northeast-1",
+          "primary_data_source": "Direct DDBJ HTTPS (.fastq.bz2) / ENA (.fastq.gz) failover",
+          "vcpuh_per_gb_assumed": 0.706,
+          "total_vcpu_hours": 1599.2,
+          "cpu_bound_node_hours_1node": 58.8,
+          "cpu_wall_hours_4node": 14.7,
+          "required_aggregate_ingress_mb_s_4node": 15.18,
+          "required_per_node_ingress_mb_s_4node": 3.79,
+          "fleet_ingress_wall_hours_nominal_100mbs": 2.23,
+          "fleet_ingress_wall_hours_throttled_25mbs": 8.92,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 67.67,
+          "wall_hours_4node_fleet_base": 17.67,
+          "effective_node_hours_4node_cons_2x": 70.61,
+          "wall_hours_4node_fleet_cons_2x": 18.4,
+          "effective_node_hours_4node_stress": 104.42,
+          "wall_hours_4node_fleet_stress": 26.86,
+          "ebs_base_usd": 0.89,
+          "ebs_cons_2x_usd": 0.93,
+          "ebs_stress_usd": 1.37,
+          "s3_1mo_usd": 0.12,
+          "egress_list_usd": 0.55,
+          "storage_ebs_s3_egress_base_usd": 1.56,
+          "storage_ebs_s3_egress_cons_2x_usd": 1.59,
+          "storage_ebs_s3_egress_stress_usd": 2.04,
+          "total_base_spot_usd": 50.08,
+          "total_conservative_2x_spot_usd": 102.93,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 151.88,
+          "total_on_demand_ceiling_usd": 128.16
+        }
+      ],
+      "phase_1_hiseqx_167_subset": [
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.672,
+          "total_vcpu_hours": 949.2,
+          "cpu_bound_node_hours_1node": 34.9,
+          "cpu_wall_hours_4node": 8.72,
+          "required_aggregate_ingress_mb_s_4node": 15.81,
+          "required_per_node_ingress_mb_s_4node": 3.95,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 41.38,
+          "wall_hours_4node_fleet_base": 11.1,
+          "effective_node_hours_4node_cons_2x": 43.13,
+          "wall_hours_4node_fleet_cons_2x": 11.53,
+          "effective_node_hours_4node_stress": 63.19,
+          "wall_hours_4node_fleet_stress": 16.55,
+          "ebs_base_usd": 0.53,
+          "ebs_cons_2x_usd": 0.55,
+          "ebs_stress_usd": 0.8,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.3,
+          "storage_ebs_s3_egress_base_usd": 0.9,
+          "storage_ebs_s3_egress_cons_2x_usd": 0.92,
+          "storage_ebs_s3_egress_stress_usd": 1.18,
+          "total_base_spot_usd": 28.88,
+          "total_conservative_2x_spot_usd": 59.24,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 86.62,
+          "total_on_demand_ceiling_usd": 74.07
+        },
+        {
+          "instance_type": "c7gd.8xlarge",
+          "architecture": "arm64 (AWS Graviton3)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.63,
+          "total_vcpu_hours": 889.8,
+          "cpu_bound_node_hours_1node": 32.71,
+          "cpu_wall_hours_4node": 8.18,
+          "required_aggregate_ingress_mb_s_4node": 16.86,
+          "required_per_node_ingress_mb_s_4node": 4.21,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 38.99,
+          "wall_hours_4node_fleet_base": 10.5,
+          "effective_node_hours_4node_cons_2x": 40.62,
+          "wall_hours_4node_fleet_cons_2x": 10.91,
+          "effective_node_hours_4node_stress": 59.43,
+          "wall_hours_4node_fleet_stress": 15.61,
+          "ebs_base_usd": 0.5,
+          "ebs_cons_2x_usd": 0.52,
+          "ebs_stress_usd": 0.76,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.3,
+          "storage_ebs_s3_egress_base_usd": 0.87,
+          "storage_ebs_s3_egress_cons_2x_usd": 0.89,
+          "storage_ebs_s3_egress_stress_usd": 1.13,
+          "total_base_spot_usd": 24.61,
+          "total_conservative_2x_spot_usd": 50.33,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 73.46,
+          "total_on_demand_ceiling_usd": 62.94
+        },
+        {
+          "instance_type": "c7i.8xlarge",
+          "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.6,
+          "total_vcpu_hours": 847.5,
+          "cpu_bound_node_hours_1node": 31.16,
+          "cpu_wall_hours_4node": 7.79,
+          "required_aggregate_ingress_mb_s_4node": 17.7,
+          "required_per_node_ingress_mb_s_4node": 4.43,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 37.27,
+          "wall_hours_4node_fleet_base": 10.07,
+          "effective_node_hours_4node_cons_2x": 38.83,
+          "wall_hours_4node_fleet_cons_2x": 10.46,
+          "effective_node_hours_4node_stress": 56.75,
+          "wall_hours_4node_fleet_stress": 14.94,
+          "ebs_base_usd": 1.9,
+          "ebs_cons_2x_usd": 1.97,
+          "ebs_stress_usd": 2.89,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.3,
+          "storage_ebs_s3_egress_base_usd": 2.27,
+          "storage_ebs_s3_egress_cons_2x_usd": 2.35,
+          "storage_ebs_s3_egress_stress_usd": 3.26,
+          "total_base_spot_usd": 24.41,
+          "total_conservative_2x_spot_usd": 48.48,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 70.67,
+          "total_on_demand_ceiling_usd": 60.08
+        },
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming; .sra unpack prohibited unless 5x-7x NVMe budgeted)",
+          "vcpuh_per_gb_assumed": 0.672,
+          "total_vcpu_hours": 949.2,
+          "cpu_bound_node_hours_1node": 34.9,
+          "cpu_wall_hours_4node": 8.72,
+          "required_aggregate_ingress_mb_s_4node": 15.81,
+          "required_per_node_ingress_mb_s_4node": 3.95,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 41.38,
+          "wall_hours_4node_fleet_base": 11.1,
+          "effective_node_hours_4node_cons_2x": 43.13,
+          "wall_hours_4node_fleet_cons_2x": 11.53,
+          "effective_node_hours_4node_stress": 63.19,
+          "wall_hours_4node_fleet_stress": 16.55,
+          "ebs_base_usd": 0.45,
+          "ebs_cons_2x_usd": 0.47,
+          "ebs_stress_usd": 0.69,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.3,
+          "storage_ebs_s3_egress_base_usd": 0.83,
+          "storage_ebs_s3_egress_cons_2x_usd": 0.85,
+          "storage_ebs_s3_egress_stress_usd": 1.07,
+          "total_base_spot_usd": 24.21,
+          "total_conservative_2x_spot_usd": 49.54,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 72.41,
+          "total_on_demand_ceiling_usd": 61.91
+        },
+        {
+          "instance_type": "c7gd.8xlarge",
+          "architecture": "arm64 (AWS Graviton3)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.63,
+          "total_vcpu_hours": 889.8,
+          "cpu_bound_node_hours_1node": 32.71,
+          "cpu_wall_hours_4node": 8.18,
+          "required_aggregate_ingress_mb_s_4node": 16.86,
+          "required_per_node_ingress_mb_s_4node": 4.21,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 38.99,
+          "wall_hours_4node_fleet_base": 10.5,
+          "effective_node_hours_4node_cons_2x": 40.62,
+          "wall_hours_4node_fleet_cons_2x": 10.91,
+          "effective_node_hours_4node_stress": 59.43,
+          "wall_hours_4node_fleet_stress": 15.61,
+          "ebs_base_usd": 0.43,
+          "ebs_cons_2x_usd": 0.45,
+          "ebs_stress_usd": 0.65,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.3,
+          "storage_ebs_s3_egress_base_usd": 0.8,
+          "storage_ebs_s3_egress_cons_2x_usd": 0.82,
+          "storage_ebs_s3_egress_stress_usd": 1.02,
+          "total_base_spot_usd": 20.6,
+          "total_conservative_2x_spot_usd": 42.09,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 61.41,
+          "total_on_demand_ceiling_usd": 52.62
+        },
+        {
+          "instance_type": "c7i.8xlarge",
+          "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.6,
+          "total_vcpu_hours": 847.5,
+          "cpu_bound_node_hours_1node": 31.16,
+          "cpu_wall_hours_4node": 7.79,
+          "required_aggregate_ingress_mb_s_4node": 17.7,
+          "required_per_node_ingress_mb_s_4node": 4.43,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 37.27,
+          "wall_hours_4node_fleet_base": 10.07,
+          "effective_node_hours_4node_cons_2x": 38.83,
+          "wall_hours_4node_fleet_cons_2x": 10.46,
+          "effective_node_hours_4node_stress": 56.75,
+          "wall_hours_4node_fleet_stress": 14.94,
+          "ebs_base_usd": 1.63,
+          "ebs_cons_2x_usd": 1.7,
+          "ebs_stress_usd": 2.49,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.3,
+          "storage_ebs_s3_egress_base_usd": 2.01,
+          "storage_ebs_s3_egress_cons_2x_usd": 2.08,
+          "storage_ebs_s3_egress_stress_usd": 2.86,
+          "total_base_spot_usd": 20.64,
+          "total_conservative_2x_spot_usd": 40.91,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 59.61,
+          "total_on_demand_ceiling_usd": 50.65
+        },
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "ap-northeast-1",
+          "primary_data_source": "Direct DDBJ HTTPS (.fastq.bz2) / ENA (.fastq.gz) failover",
+          "vcpuh_per_gb_assumed": 0.706,
+          "total_vcpu_hours": 996.6,
+          "cpu_bound_node_hours_1node": 36.64,
+          "cpu_wall_hours_4node": 9.16,
+          "required_aggregate_ingress_mb_s_4node": 15.05,
+          "required_per_node_ingress_mb_s_4node": 3.76,
+          "fleet_ingress_wall_hours_nominal_100mbs": 1.38,
+          "fleet_ingress_wall_hours_throttled_25mbs": 5.52,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 43.3,
+          "wall_hours_4node_fleet_base": 11.58,
+          "effective_node_hours_4node_cons_2x": 45.14,
+          "wall_hours_4node_fleet_cons_2x": 12.03,
+          "effective_node_hours_4node_stress": 66.2,
+          "wall_hours_4node_fleet_stress": 17.3,
+          "ebs_base_usd": 0.57,
+          "ebs_cons_2x_usd": 0.59,
+          "ebs_stress_usd": 0.87,
+          "s3_1mo_usd": 0.08,
+          "egress_list_usd": 0.38,
+          "storage_ebs_s3_egress_base_usd": 1.03,
+          "storage_ebs_s3_egress_cons_2x_usd": 1.05,
+          "storage_ebs_s3_egress_stress_usd": 1.33,
+          "total_base_spot_usd": 32.08,
+          "total_conservative_2x_spot_usd": 65.82,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 96.33,
+          "total_on_demand_ceiling_usd": 82.24
+        }
+      ],
+      "phase_2_nim1_496_481_plants": [
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.672,
+          "total_vcpu_hours": 3523.1,
+          "cpu_bound_node_hours_1node": 129.53,
+          "cpu_wall_hours_4node": 32.38,
+          "required_aggregate_ingress_mb_s_4node": 16.75,
+          "required_per_node_ingress_mb_s_4node": 4.19,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 145.48,
+          "wall_hours_4node_fleet_base": 37.12,
+          "effective_node_hours_4node_cons_2x": 151.95,
+          "wall_hours_4node_fleet_cons_2x": 38.74,
+          "effective_node_hours_4node_stress": 226.43,
+          "wall_hours_4node_fleet_stress": 57.36,
+          "ebs_base_usd": 1.85,
+          "ebs_cons_2x_usd": 1.93,
+          "ebs_stress_usd": 2.88,
+          "s3_1mo_usd": 0.19,
+          "egress_list_usd": 0.72,
+          "storage_ebs_s3_egress_base_usd": 2.76,
+          "storage_ebs_s3_egress_cons_2x_usd": 2.85,
+          "storage_ebs_s3_egress_stress_usd": 3.79,
+          "total_base_spot_usd": 101.11,
+          "total_conservative_2x_spot_usd": 208.29,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 309.93,
+          "total_on_demand_ceiling_usd": 258.64
+        },
+        {
+          "instance_type": "c7gd.8xlarge",
+          "architecture": "arm64 (AWS Graviton3)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.63,
+          "total_vcpu_hours": 3302.9,
+          "cpu_bound_node_hours_1node": 121.43,
+          "cpu_wall_hours_4node": 30.36,
+          "required_aggregate_ingress_mb_s_4node": 17.86,
+          "required_per_node_ingress_mb_s_4node": 4.47,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 136.57,
+          "wall_hours_4node_fleet_base": 34.89,
+          "effective_node_hours_4node_cons_2x": 142.64,
+          "wall_hours_4node_fleet_cons_2x": 36.41,
+          "effective_node_hours_4node_stress": 212.47,
+          "wall_hours_4node_fleet_stress": 53.87,
+          "ebs_base_usd": 1.74,
+          "ebs_cons_2x_usd": 1.81,
+          "ebs_stress_usd": 2.7,
+          "s3_1mo_usd": 0.19,
+          "egress_list_usd": 0.72,
+          "storage_ebs_s3_egress_base_usd": 2.65,
+          "storage_ebs_s3_egress_cons_2x_usd": 2.73,
+          "storage_ebs_s3_egress_stress_usd": 3.62,
+          "total_base_spot_usd": 85.82,
+          "total_conservative_2x_spot_usd": 176.33,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 262.19,
+          "total_on_demand_ceiling_usd": 218.88
+        },
+        {
+          "instance_type": "c7i.8xlarge",
+          "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+          "region": "eu-west-2",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.6,
+          "total_vcpu_hours": 3145.6,
+          "cpu_bound_node_hours_1node": 115.65,
+          "cpu_wall_hours_4node": 28.91,
+          "required_aggregate_ingress_mb_s_4node": 18.76,
+          "required_per_node_ingress_mb_s_4node": 4.69,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 130.21,
+          "wall_hours_4node_fleet_base": 33.3,
+          "effective_node_hours_4node_cons_2x": 135.99,
+          "wall_hours_4node_fleet_cons_2x": 34.75,
+          "effective_node_hours_4node_stress": 202.49,
+          "wall_hours_4node_fleet_stress": 51.37,
+          "ebs_base_usd": 6.62,
+          "ebs_cons_2x_usd": 6.92,
+          "ebs_stress_usd": 10.3,
+          "s3_1mo_usd": 0.19,
+          "egress_list_usd": 0.72,
+          "storage_ebs_s3_egress_base_usd": 7.54,
+          "storage_ebs_s3_egress_cons_2x_usd": 7.83,
+          "storage_ebs_s3_egress_stress_usd": 11.21,
+          "total_base_spot_usd": 84.88,
+          "total_conservative_2x_spot_usd": 169.39,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 251.77,
+          "total_on_demand_ceiling_usd": 208.29
+        },
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming; .sra unpack prohibited unless 5x-7x NVMe budgeted)",
+          "vcpuh_per_gb_assumed": 0.672,
+          "total_vcpu_hours": 3523.1,
+          "cpu_bound_node_hours_1node": 129.53,
+          "cpu_wall_hours_4node": 32.38,
+          "required_aggregate_ingress_mb_s_4node": 16.75,
+          "required_per_node_ingress_mb_s_4node": 4.19,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 145.48,
+          "wall_hours_4node_fleet_base": 37.12,
+          "effective_node_hours_4node_cons_2x": 151.95,
+          "wall_hours_4node_fleet_cons_2x": 38.74,
+          "effective_node_hours_4node_stress": 226.43,
+          "wall_hours_4node_fleet_stress": 57.36,
+          "ebs_base_usd": 1.59,
+          "ebs_cons_2x_usd": 1.67,
+          "ebs_stress_usd": 2.48,
+          "s3_1mo_usd": 0.18,
+          "egress_list_usd": 0.72,
+          "storage_ebs_s3_egress_base_usd": 2.5,
+          "storage_ebs_s3_egress_cons_2x_usd": 2.57,
+          "storage_ebs_s3_egress_stress_usd": 3.39,
+          "total_base_spot_usd": 84.7,
+          "total_conservative_2x_spot_usd": 174.13,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 259.03,
+          "total_on_demand_ceiling_usd": 216.12
+        },
+        {
+          "instance_type": "c7gd.8xlarge",
+          "architecture": "arm64 (AWS Graviton3)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.63,
+          "total_vcpu_hours": 3302.9,
+          "cpu_bound_node_hours_1node": 121.43,
+          "cpu_wall_hours_4node": 30.36,
+          "required_aggregate_ingress_mb_s_4node": 17.86,
+          "required_per_node_ingress_mb_s_4node": 4.47,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 136.57,
+          "wall_hours_4node_fleet_base": 34.89,
+          "effective_node_hours_4node_cons_2x": 142.64,
+          "wall_hours_4node_fleet_cons_2x": 36.41,
+          "effective_node_hours_4node_stress": 212.47,
+          "wall_hours_4node_fleet_stress": 53.87,
+          "ebs_base_usd": 1.5,
+          "ebs_cons_2x_usd": 1.56,
+          "ebs_stress_usd": 2.33,
+          "s3_1mo_usd": 0.18,
+          "egress_list_usd": 0.72,
+          "storage_ebs_s3_egress_base_usd": 2.4,
+          "storage_ebs_s3_egress_cons_2x_usd": 2.47,
+          "storage_ebs_s3_egress_stress_usd": 3.23,
+          "total_base_spot_usd": 71.78,
+          "total_conservative_2x_spot_usd": 147.4,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 219.1,
+          "total_on_demand_ceiling_usd": 182.94
+        },
+        {
+          "instance_type": "c7i.8xlarge",
+          "architecture": "x86_64 (4th Gen Intel Xeon Sapphire Rapids, AVX-512)",
+          "region": "us-east-1",
+          "primary_data_source": "Direct ENA HTTPS (.fastq.gz streaming)",
+          "vcpuh_per_gb_assumed": 0.6,
+          "total_vcpu_hours": 3145.6,
+          "cpu_bound_node_hours_1node": 115.65,
+          "cpu_wall_hours_4node": 28.91,
+          "required_aggregate_ingress_mb_s_4node": 18.76,
+          "required_per_node_ingress_mb_s_4node": 4.69,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 130.21,
+          "wall_hours_4node_fleet_base": 33.3,
+          "effective_node_hours_4node_cons_2x": 135.99,
+          "wall_hours_4node_fleet_cons_2x": 34.75,
+          "effective_node_hours_4node_stress": 202.49,
+          "wall_hours_4node_fleet_stress": 51.37,
+          "ebs_base_usd": 5.71,
+          "ebs_cons_2x_usd": 5.96,
+          "ebs_stress_usd": 8.88,
+          "s3_1mo_usd": 0.18,
+          "egress_list_usd": 0.72,
+          "storage_ebs_s3_egress_base_usd": 6.61,
+          "storage_ebs_s3_egress_cons_2x_usd": 6.87,
+          "storage_ebs_s3_egress_stress_usd": 9.78,
+          "total_base_spot_usd": 71.72,
+          "total_conservative_2x_spot_usd": 142.86,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 212.27,
+          "total_on_demand_ceiling_usd": 175.54
+        },
+        {
+          "instance_type": "c6id.8xlarge",
+          "architecture": "x86_64 (Intel Xeon Ice Lake, AVX-512)",
+          "region": "ap-northeast-1",
+          "primary_data_source": "Direct DDBJ HTTPS (.fastq.bz2) / ENA (.fastq.gz) failover",
+          "vcpuh_per_gb_assumed": 0.706,
+          "total_vcpu_hours": 3699.2,
+          "cpu_bound_node_hours_1node": 136.0,
+          "cpu_wall_hours_4node": 34.0,
+          "required_aggregate_ingress_mb_s_4node": 15.95,
+          "required_per_node_ingress_mb_s_4node": 3.99,
+          "fleet_ingress_wall_hours_nominal_100mbs": 5.42,
+          "fleet_ingress_wall_hours_throttled_25mbs": 21.69,
+          "bottleneck_4node_nominal": "CPU_BOUND",
+          "setup_node_hours_4node_total": 3.0,
+          "effective_node_hours_4node_base": 152.6,
+          "wall_hours_4node_fleet_base": 38.9,
+          "effective_node_hours_4node_cons_2x": 159.4,
+          "wall_hours_4node_fleet_cons_2x": 40.6,
+          "effective_node_hours_4node_stress": 237.6,
+          "wall_hours_4node_fleet_stress": 60.15,
+          "ebs_base_usd": 2.01,
+          "ebs_cons_2x_usd": 2.1,
+          "ebs_stress_usd": 3.12,
+          "s3_1mo_usd": 0.2,
+          "egress_list_usd": 0.91,
+          "storage_ebs_s3_egress_base_usd": 3.12,
+          "storage_ebs_s3_egress_cons_2x_usd": 3.21,
+          "storage_ebs_s3_egress_stress_usd": 4.24,
+          "total_base_spot_usd": 112.54,
+          "total_conservative_2x_spot_usd": 231.95,
+          "total_stress_1p5x_cpu_and_2x_spot_usd": 345.2,
+          "total_on_demand_ceiling_usd": 287.9
+        }
+      ]
+    },
+    "separated_validation_benchmarks": {
+      "stage_b1_single_plant_resource_and_parity_benchmark": {
+        "scope": "Resource, throughput, scratch high-water mark, DEV-only seal, and callable-vs-caller parity ONLY (does NOT validate multi-plant recurrence filtering).",
+        "benchmark_run_accession": "DRR362068",
+        "benchmark_nim_id": 83,
+        "benchmark_fastq_gb_decimal": 2.855,
+        "benchmark_raw_coverage_x": 21.21,
+        "metrics_to_record": [
+          "sustained_direct_fastq_gz_ingress_mb_s_ena_https",
+          "sustained_direct_fastq_bz2_ingress_mb_s_ddbj_https",
+          "raw_r1_and_r2_streaming_sha256_digests_via_tee",
+          "bwa_mem2_full_ref_cpu_minutes_and_wall_minutes",
+          "samtools_sort_markdup_and_dev_bam_filter_cpu_minutes",
+          "bcftools_mpileup_no_baq_call_dev_only_cpu_minutes",
+          "samtools_depth_s_q20_Q30_dev_callable_bed_cpu_minutes",
+          "whole_process_peak_rss_gb",
+          "peak_nvme_or_gp3_scratch_high_water_mark_gb",
+          "compact_dev_output_mb_vcf_plus_callable_bed_plus_qc",
+          "dev_callable_gc_bases_count_and_genome_fraction",
+          "callable_vs_caller_parity_unit_test_pass_and_zero_missing_gt",
+          "zero_vault_final_records_in_vcf_and_bed_verified"
+        ],
+        "go_no_go_gate": "Proceed ONLY if Stage B1 confirms: (1) peak RSS <= 14.0 GB/plant (fits 4 plants cleanly in 64 GB RAM with 8 GB headroom), (2) scratch high-water mark confirms 4-plant concurrency fits inside NVMe (or 350 GB GP3 scratch on c7i), (3) callable vs caller parity unit test passes (>= 99.99% DP agreement, 0 `./.` inside callable BED), (4) 0 VAULT_FINAL records emitted, and (5) repriced Phase 1 Spot USD stays within O.J.R.-approved ceiling."
+      },
+      "stage_b2_multi_plant_parental_and_recurrence_check": {
+        "scope": "SEPARATE multi-plant validation (5-10 DRA014011 plants on DEV chromosomes only, separately authorized after Stage B1 clears and reprices).",
+        "purpose": "Verify cohort-level parental/standing-polymorphism filtering (cohort AF >= 5% or >= 2 homozygous 1/1 carriers on DEV) removes shared Kyushu-Nipponbare stock polymorphisms and mapping artifacts while retaining genuine low-multiplicity (k >= 2 het) MNU recurrence without MiRiQ's count==1 singleton censoring.",
+        "go_no_go_gate": "Confirm non-zero retention of high-quality k >= 2 heterozygous DEV loci with balanced strand support (ADF/ADR) while removing shared homozygous/high-AF Nipponbare background sites, with 0 VAULT_FINAL records materialized."
+      }
+    },
+    "security_provenance_and_termination_controls": {
+      "streaming_raw_input_sha256": "Compute raw-input SHA256 digests in-stream during download using `curl ... | tee >(sha256sum > R1.fastq.gz.sha256)` (and identically for R2) before deleting raw .fastq.gz files, recording both ENA fastq_md5 verification and locally computed raw SHA256 digests in `<DRR>.manifest.json`.",
+      "immutable_manifest_fields": [
+        "raw_r1_fastq_gz_sha256 and raw_r2_fastq_gz_sha256 (computed in-stream via tee before purge)",
+        "ena_fastq_md5_verified (R1 and R2)",
+        "reference_irgsp1_fasta_sha256, repeatmasker_bed_sha256, genmap_k50_bed_sha256",
+        "superseding_partition_lock_json_sha256 and dev_chroms_bed_sha256",
+        "dev_cand_vcf_gz_sha256, dev_cand_vcf_tbi_sha256, dev_callable_bed_gz_sha256, dev_mosdepth_summary_sha256",
+        "pinned_tool_versions (exact conda/binary versions for bwa-mem2, samtools, bcftools, mosdepth, genmap, curl/aria2c)",
+        "sanitized_execution_log_sha256 (scrubbed of AWS account IDs, instance IPs, IAM ARNs, and private S3 URIs)"
+      ],
+      "termination_and_residual_storage_controls": [
+        "Set EC2 `InstanceInitiatedShutdownBehavior=terminate` (distinct from Spot `InstanceInterruptionBehavior=terminate`) so guest `shutdown -h now` on completion or error trap permanently terminates the instance rather than stopping it.",
+        "Set `DeleteOnTermination=true` on all attached EBS root and scratch block device mappings, and use one-time Spot requests (never persistent auto-respawning Spot requests).",
+        "Run mandatory external operator verification after every benchmark or batch (`aws ec2 describe-instances`, `aws ec2 describe-spot-instance-requests`, `aws ec2 describe-volumes --filters Name=status,Values=available`) to certify 0 running/stopped instances, 0 open Spot requests, and 0 orphaned EBS volumes.",
+        "Keep all .pem SSH keys, EC2 public/private IPs, AWS account IDs, IAM tokens, and S3 bucket names strictly outside Git (~/.ssh/ and environment variables only)."
+      ],
+      "authorization_gates": [
+        "Gate 0 (CURRENT STATE = STOP_AT_INVENTORY): No paid EC2 Spot launch authorized. Requires written O.J.R. ruling on PRJDB13293 superseding scope + formal superseding lock JSON + live timestamped `aws ec2 describe-spot-price-history`.",
+        "Gate 1: Separate O.J.R. authorization for Stage-B1 1-plant benchmark (DRR362068, DEV only).",
+        "Gate 2: Separate O.J.R. authorization for Stage-B2 multi-plant parental/recurrence check (5-10 plants, DEV only) after Stage-B1 repricing.",
+        "Gate 3: Separate O.J.R. authorization for Phase 1 (266 plants, DEV only) and optional Phase 2 (+215 DRA016274 pure-M1 plants, DEV only).",
+        "Gate 4: Post-Opus confirmatory unseal authorization for one-shot VAULT_FINAL (chr03, chr05, chr12) extraction."
+      ]
+    }
+  }
+}

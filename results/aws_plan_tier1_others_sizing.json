@@ -1,0 +1,2987 @@
+{
+  "audit_id": "TOL_AWS_PLAN_TIER1_OTHERS_SIZING_v2_POST_AUDIT_FIX",
+  "generated_utc": "2026-12-28T20:55:00.381606+00:00",
+  "script_path": "investigations/tree_of_life/aws_plan_tier1_others_sizing.py",
+  "codex_audit_items_addressed": [
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B9",
+    "B10",
+    "B11",
+    "B12",
+    "B13"
+  ],
+  "aws_cost_model_assumptions": {
+    "pricing_basis": "MODELLED planning rates (us-east-1 / eu-west-2 typical 2025-2026 Spot bands); NOT live AWS Spot quotes \u2014 live `aws ec2 describe-spot-price-history` quotes in the target region MUST be logged before O.J.R. spending authorization.",
+    "internet_ingress_usd_per_gb": 0.0,
+    "ebs_gp3_usd_per_gb_month": 0.08,
+    "spot_retry_overhead_expected": 1.15,
+    "spot_retry_overhead_2x_stress": 1.35,
+    "spot_rate_conservative_multiplier": 2.0,
+    "aggregate_fleet_ingress_cap_mb_s": 150.0,
+    "aggregate_fleet_ingress_cap_gb_per_hr": 540.0,
+    "per_node_ingress_rates_gb_per_hr": {
+      "conservative_50MBs": 180.0,
+      "nominal_100MBs": 360.0
+    },
+    "instances": {
+      "c6id.8xlarge": {
+        "arch": "x86_64 (Intel Xeon Ice Lake)",
+        "vcpu": 32,
+        "ram_gib": 64,
+        "local_nvme_gb": 1900,
+        "spot_usd_per_hr_low": 0.44,
+        "spot_usd_per_hr_expected": 0.58,
+        "spot_usd_per_hr_2x_conservative": 1.16,
+        "rate_status": "MODELLED_PENDING_LIVE_SPOT_HISTORY"
+      },
+      "c6id.16xlarge": {
+        "arch": "x86_64 (Intel Xeon Ice Lake)",
+        "vcpu": 64,
+        "ram_gib": 128,
+        "local_nvme_gb": 3800,
+        "spot_usd_per_hr_low": 0.88,
+        "spot_usd_per_hr_expected": 1.16,
+        "spot_usd_per_hr_2x_conservative": 2.32,
+        "rate_status": "MODELLED_PENDING_LIVE_SPOT_HISTORY"
+      },
+      "c7gd.8xlarge": {
+        "arch": "arm64 (AWS Graviton3; optional alternative requiring arm64 aligner benchmark)",
+        "vcpu": 32,
+        "ram_gib": 64,
+        "local_nvme_gb": 1900,
+        "spot_usd_per_hr_low": 0.38,
+        "spot_usd_per_hr_expected": 0.5,
+        "spot_usd_per_hr_2x_conservative": 1.0,
+        "rate_status": "MODELLED_PENDING_LIVE_SPOT_HISTORY"
+      },
+      "c7i.8xlarge": {
+        "arch": "x86_64 (Intel Xeon Sapphire Rapids; EBS GP3 only)",
+        "vcpu": 32,
+        "ram_gib": 64,
+        "local_nvme_gb": 0,
+        "spot_usd_per_hr_low": 0.42,
+        "spot_usd_per_hr_expected": 0.54,
+        "spot_usd_per_hr_2x_conservative": 1.08,
+        "rate_status": "MODELLED_PENDING_LIVE_SPOT_HISTORY"
+      },
+      "c7i.16xlarge": {
+        "arch": "x86_64 (Intel Xeon Sapphire Rapids; EBS GP3 only)",
+        "vcpu": 64,
+        "ram_gib": 128,
+        "local_nvme_gb": 0,
+        "spot_usd_per_hr_low": 0.84,
+        "spot_usd_per_hr_expected": 1.08,
+        "spot_usd_per_hr_2x_conservative": 2.16,
+        "rate_status": "MODELLED_PENDING_LIVE_SPOT_HISTORY"
+      },
+      "g5.12xlarge": {
+        "arch": "x86_64 + 4x NVIDIA A10G (96 GB VRAM total; DEFERRED optional B73 GPU only)",
+        "vcpu": 48,
+        "ram_gib": 192,
+        "gpus": "4x NVIDIA A10G (96 GB VRAM total)",
+        "local_nvme_gb": 3800,
+        "spot_usd_per_hr_low": 1.8,
+        "spot_usd_per_hr_expected": 2.4,
+        "spot_usd_per_hr_2x_conservative": 4.8,
+        "rate_status": "MODELLED_PENDING_LIVE_SPOT_HISTORY"
+      }
+    },
+    "throughput_gb_per_hr_per_64vcpu_modelled": {
+      "wgs_bwa_mem2_callable_and_snv": 85.0,
+      "mnase_atac_bowtie2_stream": 110.0,
+      "plasmodium_qiseq_ttaa_stream": 140.0,
+      "plasmodium_mnase_bowtie2_stream": 130.0,
+      "maize_w22_bowtie2_stream": 75.0
+    },
+    "benchmark_and_scratch_policy": "All throughput, wall-clock, and peak scratch figures are MODELLED ESTIMATES until measured on strictly 1 separately authorized first unit per distinct workload (7 CPU workloads; B73 GPU deferred). Every 1-unit benchmark must measure empirical ingress MB/s, stage CPU/elapsed time, whole-process peak RSS, scratch high-water mark, and retained output size, and re-verify concurrency and Spot pricing before seeking separate scale-up authorization.",
+    "security_provenance_and_termination_policy": {
+      "agents_md_rule": "AGENTS.md \u00a74 (AWS EC2 Spot Escalation, Security & Provenance) + Codex B12",
+      "secrets_isolation": "All .pem SSH keys, EC2 public/private IPs and hostnames, AWS IAM credentials, account IDs, and private S3 bucket URIs MUST remain strictly outside git (~/.ssh/ and ephemeral shell env vars only); zero secrets or cloud identifiers staged or committed.",
+      "streaming_raw_input_sha256": "Every streamed raw FASTQ/input MUST compute an immutable SHA256 digest on the fly via process substitution (`curl -fSL <url> | tee >(sha256sum > <run>.fastq.gz.sha256) | ...`) and cross-check byte counts and ENA MD5s; ENA MD5s and output hashes alone are insufficient.",
+      "four_layer_immutable_manifests": "Every run/batch emits an immutable JSON manifest recording: (1) streaming raw-input SHA256 + byte count + ENA MD5 + URL, (2) reference FASTA and aligner-index SHA256, (3) chromosome/partition lock manifest SHA256 verified BEFORE outcome generation, and (4) retained output SHA256 + pinned tool/container versions (bwa-mem2, bowtie2, samtools, bcftools, cutadapt, python3), plus sanitized stdout/stderr logs (all IPs, hostnames, ARNs, and bucket URIs stripped).",
+      "termination_and_residual_controls": {
+        "guest_shutdown_behavior": "Launch every instance with `InstanceInitiatedShutdownBehavior=terminate` so trap-guarded `sudo shutdown -h now` on completion, error, or hard max-runtime watchdog actually TERMINATES the EC2 instance rather than stopping it with lingering EBS charges.",
+        "spot_interruption_behavior": "Launch Spot requests with `InstanceInterruptionBehavior=terminate` (distinct from guest-initiated shutdown; governs AWS capacity reclamation) and `DeleteOnTermination=true` on scratch EBS volumes.",
+        "external_post_run_residual_check": "A shutdown trap alone cannot certify termination. After every benchmark or batch exits, the local operator control plane MUST run an external AWS API check (`aws ec2 describe-instances`, `describe-volumes`, `describe-spot-instance-requests`) confirming 0 running/stopped instances, 0 orphaned EBS volumes, and 0 open Spot requests."
+      },
+      "authorization_gate": "Explicit written O.J.R. sign-off is required separately for (i) each 1-unit benchmark (1 single unit per distinct workload) and (ii) any subsequent scale-up after benchmark repricing; zero launches while any [BLOCKING] audit item remains open."
+    }
+  },
+  "portfolio_totals_and_separate_ceilings": {
+    "core_bundle_tier1_3_4_5": {
+      "components": [
+        "Sorghum Jiao 2016 pooled-M3 families (256 BioSamples, 1,733.372 GB) + BTx623 MNase 8 runs (55.748 GB)",
+        "Worm MMP pure-EMS VC20xxx (732) + pure-ENU VC30xxx (260) + separated Illumina ce11 MNase (SRP002047+PRJNA475796)",
+        "Plasmodium Pf GSE66185 MNase+gDNA (60 runs, 118.347 GB) + Pk PRJNA1116591 WT Tn-Seq (75 runs, 175.573 GB)",
+        "Maize W22 DNS-seq 4 runs (56.768 GB) + W22 ATAC 2 runs (16.854 GB)"
+      ],
+      "total_raw_gb": 3672.391,
+      "total_raw_tb": 3.672,
+      "spot_usd_low": 46.85,
+      "spot_usd_expected": 61.49,
+      "spot_usd_2x_compute_rate_base_hours": 122.16,
+      "spot_usd_2x_conservative_ceiling": 143.41
+    },
+    "optional_expansions_budgeted_separately": {
+      "opt1_sorghum_addo_quaye_m3_586_biosamples": {
+        "total_raw_gb": 2085.383,
+        "total_raw_tb": 2.085,
+        "spot_usd_low": 26.95,
+        "spot_usd_expected": 35.36,
+        "spot_usd_2x_compute_rate_base_hours": 70.23,
+        "spot_usd_2x_conservative_ceiling": 82.44
+      },
+      "opt2_plasmodium_prjeb31716_pf_raw_fallback": {
+        "total_raw_gb": 240.734,
+        "total_raw_tb": 0.241,
+        "spot_usd_low": 2.49,
+        "spot_usd_expected": 3.26,
+        "spot_usd_2x_compute_rate_base_hours": 6.49,
+        "spot_usd_2x_conservative_ceiling": 7.62
+      },
+      "opt3_plasmodium_prjeb31716_pk_raw_fallback": {
+        "total_raw_gb": 649.311,
+        "total_raw_tb": 0.649,
+        "spot_usd_low": 5.48,
+        "spot_usd_expected": 7.2,
+        "spot_usd_2x_compute_rate_base_hours": 14.32,
+        "spot_usd_2x_conservative_ceiling": 16.81
+      },
+      "opt4_maize_b73_samseq_gpu_DEFERRED": {
+        "total_raw_gb": 1130.96,
+        "total_raw_tb": 1.131,
+        "spot_usd_low": 53.99,
+        "spot_usd_expected": 99.36,
+        "spot_usd_2x_compute_rate_base_hours": 198.03,
+        "spot_usd_2x_conservative_ceiling": 330.0
+      }
+    },
+    "combined_core_plus_opt1_addo_quaye": {
+      "total_raw_gb": 5757.774,
+      "total_raw_tb": 5.758,
+      "spot_usd_low": 73.8,
+      "spot_usd_expected": 96.85,
+      "spot_usd_2x_compute_rate_base_hours": 192.39,
+      "spot_usd_2x_conservative_ceiling": 225.85
+    },
+    "combined_core_plus_all_cpu_optional_expansions": {
+      "total_raw_gb": 6647.819,
+      "total_raw_tb": 6.648,
+      "spot_usd_low": 81.77,
+      "spot_usd_expected": 107.31,
+      "spot_usd_2x_compute_rate_base_hours": 213.2,
+      "spot_usd_2x_conservative_ceiling": 250.28
+    },
+    "combined_upper_bound_incl_deferred_b73_gpu": {
+      "total_raw_gb": 7778.779,
+      "total_raw_tb": 7.779,
+      "spot_usd_low": 135.76,
+      "spot_usd_expected": 206.67,
+      "spot_usd_2x_compute_rate_base_hours": 411.23,
+      "spot_usd_2x_conservative_ceiling": 580.28
+    }
+  },
+  "separately_authorized_1_unit_benchmark_register": [
+    {
+      "workload_id": "sorghum_jiao_m3_pool_wgs",
+      "n_units": 1,
+      "run_accession": "SRR2549378",
+      "biosample_accession": "SAMN04126451",
+      "fastq_gb": 11.461,
+      "instance_type": "c6id.8xlarge",
+      "acceptance_criteria": "1 single Jiao pooled-M3 family (SRR2549378, 11.461 GB) on 1x c6id.8xlarge: verify bimodal pooled VAF (peaks near ~0.50 M2-het and ~1.00 M2-hom), canonical G:C->A:T enrichment (>= 85% at VAF>=0.25, AD>=3), exact callable G:C fraction under caller-matched filters, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+    },
+    {
+      "workload_id": "sorghum_btx623_mnase_control",
+      "n_units": 1,
+      "run_accession": "SRR24069887",
+      "biosample_accession": "SAMN34073751",
+      "tissue_treatment": "leaf control",
+      "fastq_gb": 3.445,
+      "instance_type": "c6id.8xlarge",
+      "acceptance_criteria": "1 single BTx623 MNase control run (SRR24069887, leaf control, 3.445 GB) on 1x c6id.8xlarge: verify 142-152 bp mononucleosome fragment peak, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+    },
+    {
+      "workload_id": "worm_mmp_pure_ems_1_strain",
+      "n_units": 1,
+      "strain_id": "VC20008",
+      "n_lanes_runs": 3,
+      "run_accessions": [
+        "SRR944395",
+        "SRR944396",
+        "SRR944397"
+      ],
+      "fastq_gb": 1.473,
+      "instance_type": "c6id.8xlarge",
+      "acceptance_criteria": "1 single pure-EMS strain (VC20008, 3 lane runs merged, 1.473 GB) on 1x c6id.8xlarge: verify GC->AT spectrum (~90% expected, >= 80% QC), callable G:C/A:T fraction in Rockman & Kruglyak centers + PATC < 275, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and output size."
+    },
+    {
+      "workload_id": "worm_mmp_pure_enu_1_strain",
+      "n_units": 1,
+      "strain_id": "VC30000",
+      "n_lanes_runs": 3,
+      "run_accessions": [
+        "SRR956158",
+        "SRR956159",
+        "SRR956160"
+      ],
+      "fastq_gb": 1.424,
+      "instance_type": "c6id.8xlarge",
+      "acceptance_criteria": "1 single pure-ENU strain (VC30000, 3 lane runs merged, 1.424 GB) on 1x c6id.8xlarge: verify ENU A:T (~25-45%) + G:C spectrum, callable G:C/A:T fraction in Rockman & Kruglyak centers + PATC < 275, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and output size."
+    },
+    {
+      "workload_id": "plasmodium_pf_gse66185_mnase_1_run",
+      "n_units": 1,
+      "run_accession": "SRR1813356",
+      "fastq_gb": 1.446,
+      "instance_type": "c6id.8xlarge",
+      "acceptance_criteria": "1 single GSE66185 Pf MNase run (SRR1813356, 1.446 GB) on 1x c6id.8xlarge: verify 3D7 v3 Chr 7/8 mapping concordance, 142-152 bp mononucleosome peak, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+    },
+    {
+      "workload_id": "plasmodium_pk_prjna1116591_day9_1_run",
+      "n_units": 1,
+      "run_accession": "SRR29184413",
+      "pool": "PkTPN16",
+      "day": "Day9",
+      "filename": "PkTPN16_Day9_S12_L001_R1_001.fastq.gz",
+      "fastq_gb": 1.644,
+      "instance_type": "c6id.8xlarge",
+      "acceptance_criteria": "1 single primary PkTPN Day9 WT run (SRR29184413, PkTPN16_Day9_S12_L001_R1_001.fastq.gz, 1.644 GB) on 1x c6id.8xlarge (ONLY after PkA1H1 v1 vs PkA1HT assembly certification): verify 100.0% TTAA junction match, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+    },
+    {
+      "workload_id": "maize_w22_heavy_dns_largest_1_run",
+      "n_units": 1,
+      "run_accession": "SRR6051245",
+      "library_name": "Heavy Rep2",
+      "read_pairs": 204217055,
+      "fastq_gb": 17.389,
+      "instance_type": "c6id.16xlarge",
+      "acceptance_criteria": "1 single LARGEST W22 Heavy DNS-seq run (SRR6051245, Heavy Rep2, 17.389 GB, 204,217,055 2x50 bp pairs \u2014 NOT ATAC!) on 1x c6id.16xlarge: establishes worst-case peak NVMe scratch high-water mark, peak RSS, ingress MB/s, W22 v2 bowtie2 wall time, DEV-only filtering, streaming raw SHA256, and retained output size before authorizing the remaining 5 W22 runs."
+    }
+  ],
+  "tier1_3a_sorghum": {
+    "arm_id": "tier1_3a_sorghum_btx623_ems_mnase",
+    "prior_repo_exposure": "0% VIRGIN (Sorghum bicolor BTx623 never analyzed in weft-phase)",
+    "forensic_accession_corrections": [
+      {
+        "cited_or_candidate": "PRJNA297450 vs SRP063947",
+        "live_verdict": "SEPARATE COHORTS: SRP063947 (Jiao et al. 2016 Plant Cell, PMC4981137, 256 pooled M3 families [20 M3 plants/family; M4 describes progeny seed resource], 1,733.372 GB) belongs to BioProject PRJNA295938. PRJNA297450 (SRP065118, 600 runs across 586 BioSamples, 2,085.383 GB) is Addo-Quaye et al. 2018 (G3, PMC5844295, Purdue BTx623 EMS population)!"
+      },
+      {
+        "cited_or_candidate": "PRJNA395918",
+        "live_verdict": "WRONG ACCESSION: PRJNA395918 is 16 paired-end RNA-Seq runs (26.058 GB) of ['Rattus norvegicus']."
+      },
+      {
+        "cited_or_candidate": "PMC5844304",
+        "live_verdict": "WRONG PMCID (off by 9): PMC5844304 is a zebrafish Cas9 NLS paper. Addo-Quaye et al. 2018 (G3, DOI 10.1534/g3.117.300301, PMID 29378822) is PMC5844295."
+      }
+    ],
+    "reference_genome": {
+      "assembly_accession": "GCF_000003195.3",
+      "n_nuclear_chroms": 10,
+      "nuclear_chrom_lengths_bp": {
+        "1": 80884392,
+        "2": 77742459,
+        "3": 74386277,
+        "4": 68658214,
+        "5": 71854669,
+        "6": 61277060,
+        "7": 65505356,
+        "8": 62686529,
+        "9": 59416394,
+        "10": 61233695
+      },
+      "nuclear_seq_accessions": {
+        "1": "NC_012870.2",
+        "2": "NC_012871.2",
+        "3": "NC_012872.2",
+        "4": "NC_012873.2",
+        "5": "NC_012874.2",
+        "6": "NC_012875.2",
+        "7": "NC_012876.2",
+        "8": "NC_012877.2",
+        "9": "NC_012878.2",
+        "10": "NC_012879.2"
+      },
+      "total_nuclear_bp": 683645045,
+      "total_nuclear_mb": 683.645,
+      "organellar_lengths_bp": {
+        "MT": 468628,
+        "Pltd": 140754
+      }
+    },
+    "pooled_m3_ascertainment_and_recurrence_model": {
+      "codex_b5_biological_sampling_unit": "Jiao et al. 2016 (PMC4981137, DNA Sample Preparation) sequenced POOLED leaf tissue from 20 M3 plants per family (NOT homozygous M4 individuals; 'M4' describes the progeny seed resource). Each family (1 BioSample) is 1 independent biological unit (N = 256 in PRJNA295938; N = 586 merged BioSamples in optional PRJNA297450).",
+      "expected_pooled_vaf_spectrum": {
+        "m2_homozygous_mutant_founder_1_of_3": "All 20 M3 plants carry 2 alt alleles -> expected pooled VAF ~ 1.00.",
+        "m2_heterozygous_mutant_founder_2_of_3": "M3 progeny segregate 1:2:1 across 20 plants (40 chromosomes) -> expected pooled VAF ~ 0.50 (Binomial SD ~ 0.079 before read-depth sampling).",
+        "m3_de_novo_single_plant_variant": "1/40 chromosomes -> expected pooled VAF ~ 0.025 (below 16x detection -> excluded).",
+        "caller_rule": "DO NOT use strict diploid homozygous calling (AF >= 0.85), which discards ~2/3 of true segregating M2-het families! Use a pooled-family caller: DP >= 8 (Jiao ~16x; sensitivity DP >= 6), alt depth AD >= 3, pooled VAF >= 0.25 (primary >= 0.25; sensitivity >= 0.30, plus VAF >= 0.85 M2-hom vs 0.25 <= VAF < 0.85 M2-het stratified check). Callable G:C denominators MUST apply the identical DP, MAPQ >= 30, BQ >= 20, non-overlapping mate counting, umap k50 == 1.0, TRF/rmsk, and non-coding filters."
+      },
+      "codex_b6_recurrence_retention_rule": {
+        "blanket_ge2_censoring_removed": true,
+        "ancestral_and_artifact_exclusion": "Exclude sites that (a) match parental WT BTx623 background/reference diffs when available, (b) appear in >= 3% of independent families (cohort background/paralog cutoff k_bg_cutoff: Jiao N=256 -> k >= 8 [5% sensitivity: 13]; Addo-Quaye N=586 -> k >= 18 [5% sensitivity: 30]), or (c) fail strand-bias, BQ/MQ rank-sum, excess-depth (>2.5x sample median DP paralog flag), umap k50 == 1.0, or RepeatMasker/TRF filters.",
+        "genuine_recurrence_retention": "RETAIN genuine low-count independent recurrences across 2 .. (k_bg_cutoff - 1) independent families (2..7 in Jiao; 2..17 in Addo-Quaye) as separate family-level mutation events Y(x) paired with exact per-family callable exposure E(x) = sum_i I(callable in family i). Report BOTH primary retained-recurrence (1 <= k < k_bg_cutoff) AND unique-site (k == 1) sensitivity endpoints on DEV."
+      }
+    },
+    "datasets": {
+      "jiao_2016_ems_pooled_m3_families": {
+        "citation": "Jiao et al. 2016 The Plant Cell (DOI 10.1105/tpc.16.00373; PMID 27354556; PMC4981137)",
+        "bioproject": "PRJNA295938",
+        "sra_study": "SRP063947",
+        "biological_sampling_unit": "Pooled leaf tissue from 20 M3 plants per family (256 families; M4 describes progeny seed resource; ~16x mean WGS depth)",
+        "biosample_reconciliation": {
+          "n_runs": 256,
+          "n_unique_biosamples": 256,
+          "runs_per_biosample_distribution": {
+            "1": 256
+          },
+          "n_multi_run_biosamples": 0,
+          "multi_run_biosamples_examples": {},
+          "merging_rule": "Merge all technical runs sharing a BioSample (marking PCR duplicates across merged lanes) BEFORE variant calling and callable-denominator counting; 1 BioSample = 1 biological unit."
+        },
+        "parental_control_runs_in_study": 0,
+        "cohort_bg_cutoff_3pct_5pct": [
+          8,
+          13
+        ],
+        "ena_summary": {
+          "n_runs": 256,
+          "n_unique_samples": 256,
+          "studies": [
+            {
+              "study_accession": "PRJNA295938",
+              "secondary_study_accession": "SRP063947"
+            }
+          ],
+          "scientific_names": {
+            "Sorghum bicolor": 256
+          },
+          "layouts": {
+            "PAIRED": 256
+          },
+          "instruments": {
+            "Illumina HiSeq 2000": 256
+          },
+          "total_reads": 14541954835,
+          "total_bases": 2908390967000,
+          "mean_bp_per_spot": 200.0,
+          "fastq_bytes": 1733372432464,
+          "fastq_gb": 1733.372,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            4.216,
+            6.527,
+            23.699
+          ],
+          "by_library_strategy": {
+            "WGS": {
+              "n_runs": 256,
+              "fastq_gb": 1733.372,
+              "submitted_gb": 0.0,
+              "read_count": 14541954835,
+              "base_count": 2908390967000,
+              "mean_bp_per_spot": 200.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR2549378",
+              "sample_accession": "SAMN04126451",
+              "sample_alias": "BTX623_EMS_ARS1",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 11.461,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: EMS mutant of BTX623: Sample BTX623_ARS1"
+            },
+            {
+              "run_accession": "SRR2549379",
+              "sample_accession": "SAMN04126452",
+              "sample_alias": "BTX623_EMS_ARS2",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 9.195,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: EMS mutant of BTX623: Sample BTX623_ARS2"
+            },
+            {
+              "run_accession": "SRR2549380",
+              "sample_accession": "SAMN04126453",
+              "sample_alias": "BTX623_EMS_ARS3",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 7.519,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: EMS mutant of BTX623: Sample BTX623_ARS3"
+            }
+          ]
+        }
+      },
+      "addo_quaye_2018_ems_m3_optional": {
+        "citation": "Addo-Quaye et al. 2018 G3 (DOI 10.1534/g3.117.300301; PMID 29378822; PMC5844295)",
+        "bioproject": "PRJNA297450",
+        "sra_study": "SRP065118",
+        "biological_sampling_unit": "M3 mutagenized BTx623 families (Purdue Tuinstra/Weil lab; 600 ENA runs reconciled live to exactly 586 unique BioSamples: 572 single-run + 14 two-run BioSamples; ~7x mean WGS depth)",
+        "biosample_reconciliation": {
+          "n_runs": 600,
+          "n_unique_biosamples": 586,
+          "runs_per_biosample_distribution": {
+            "1": 572,
+            "2": 14
+          },
+          "n_multi_run_biosamples": 14,
+          "multi_run_biosamples_examples": {
+            "SAMN04129412": [
+              "SRR2759764",
+              "SRR2759765"
+            ],
+            "SAMN04129413": [
+              "SRR2759766",
+              "SRR2759767"
+            ],
+            "SAMN04129414": [
+              "SRR2759768",
+              "SRR2759769"
+            ],
+            "SAMN04129415": [
+              "SRR2759770",
+              "SRR2759771"
+            ],
+            "SAMN04129416": [
+              "SRR2759772",
+              "SRR2759773"
+            ]
+          },
+          "merging_rule": "Merge all technical runs sharing a BioSample (marking PCR duplicates across merged lanes) BEFORE variant calling and callable-denominator counting; 1 BioSample = 1 biological unit."
+        },
+        "parental_control_runs_in_study": 0,
+        "cohort_bg_cutoff_3pct_5pct": [
+          18,
+          30
+        ],
+        "ena_summary": {
+          "n_runs": 600,
+          "n_unique_samples": 586,
+          "studies": [
+            {
+              "study_accession": "PRJNA297450",
+              "secondary_study_accession": "SRP065118"
+            }
+          ],
+          "scientific_names": {
+            "Sorghum bicolor": 600
+          },
+          "layouts": {
+            "PAIRED": 600
+          },
+          "instruments": {
+            "Illumina HiSeq 2500": 600
+          },
+          "total_reads": 14986108041,
+          "total_bases": 2939389991196,
+          "mean_bp_per_spot": 196.1,
+          "fastq_bytes": 2085382707155,
+          "fastq_gb": 2085.383,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            1.337,
+            3.422,
+            8.588
+          ],
+          "by_library_strategy": {
+            "WGS": {
+              "n_runs": 600,
+              "fastq_gb": 2085.383,
+              "submitted_gb": 0.0,
+              "read_count": 14986108041,
+              "base_count": 2939389991196,
+              "mean_bp_per_spot": 196.1
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR2759192",
+              "sample_accession": "SAMN04128840",
+              "sample_alias": "003224_0176",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 5.16,
+              "experiment_title": "Illumina HiSeq 2500 sequencing: 0176"
+            },
+            {
+              "run_accession": "SRR2759193",
+              "sample_accession": "SAMN04128841",
+              "sample_alias": "003225_3069",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 4.951,
+              "experiment_title": "Illumina HiSeq 2500 sequencing: 3069"
+            },
+            {
+              "run_accession": "SRR2759194",
+              "sample_accession": "SAMN04128842",
+              "sample_alias": "003228_0317",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 5.18,
+              "experiment_title": "Illumina HiSeq 2500 sequencing: 0317"
+            }
+          ]
+        }
+      },
+      "sorghum_mnase_prjna952350": {
+        "citation": "Chen et al. 2024 Front. Plant Sci. (PRJNA952350 / SRP430922)",
+        "bioproject": "PRJNA952350",
+        "sra_study": "SRP430922",
+        "full_project_n_runs": 78,
+        "full_project_fastq_gb": 423.89,
+        "full_project_by_strategy": {
+          "ChIP-Seq": {
+            "n_runs": 58,
+            "fastq_gb": 331.265,
+            "submitted_gb": 0.0,
+            "read_count": 1358566820,
+            "base_count": 408938146608,
+            "mean_bp_per_spot": 301.0
+          },
+          "MNase-Seq": {
+            "n_runs": 8,
+            "fastq_gb": 55.748,
+            "submitted_gb": 0.0,
+            "read_count": 269004025,
+            "base_count": 80701207500,
+            "mean_bp_per_spot": 300.0
+          },
+          "RNA-Seq": {
+            "n_runs": 12,
+            "fastq_gb": 36.877,
+            "submitted_gb": 0.0,
+            "read_count": 263855000,
+            "base_count": 79156500000,
+            "mean_bp_per_spot": 300.0
+          }
+        },
+        "mnase_subset_summary": {
+          "n_runs": 8,
+          "n_unique_samples": 8,
+          "studies": [
+            {
+              "study_accession": "PRJNA952350",
+              "secondary_study_accession": "SRP430922"
+            }
+          ],
+          "scientific_names": {
+            "Sorghum bicolor": 8
+          },
+          "layouts": {
+            "PAIRED": 8
+          },
+          "instruments": {
+            "Illumina HiSeq 2000": 8
+          },
+          "total_reads": 269004025,
+          "total_bases": 80701207500,
+          "mean_bp_per_spot": 300.0,
+          "fastq_bytes": 55747768810,
+          "fastq_gb": 55.748,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            2.785,
+            9.369,
+            10.267
+          ],
+          "by_library_strategy": {
+            "MNase-Seq": {
+              "n_runs": 8,
+              "fastq_gb": 55.748,
+              "submitted_gb": 0.0,
+              "read_count": 269004025,
+              "base_count": 80701207500,
+              "mean_bp_per_spot": 300.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR24069823",
+              "sample_accession": "SAMN34073800",
+              "sample_alias": "PRMN_rep2",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 9.749,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of sorghum: root under PEG"
+            },
+            {
+              "run_accession": "SRR24069824",
+              "sample_accession": "SAMN34073799",
+              "sample_alias": "PRMN_rep1",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 7.68,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of sorghum: root under PEG"
+            },
+            {
+              "run_accession": "SRR24069851",
+              "sample_accession": "SAMN34073768",
+              "sample_alias": "CRMN_rep2",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 10.267,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: MNase-seq of sorghum: root"
+            }
+          ]
+        },
+        "mnase_cultivar_verified": [
+          "BTx623"
+        ],
+        "mnase_control_4runs_gb": 25.981,
+        "mnase_control_4runs_pairs": 130506384,
+        "mnase_peg_4runs_gb": 29.767,
+        "mnase_peg_4runs_pairs": 138497641,
+        "mnase_runs": [
+          {
+            "run_accession": "SRR24069823",
+            "sample_accession": "SAMN34073800",
+            "cultivar": "BTx623",
+            "tissue": "root",
+            "treatment": "20% PEG6000",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 43591270,
+            "base_count": 13077381000,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 9.749
+          },
+          {
+            "run_accession": "SRR24069824",
+            "sample_accession": "SAMN34073799",
+            "cultivar": "BTx623",
+            "tissue": "root",
+            "treatment": "20% PEG6000",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 33613457,
+            "base_count": 10084037100,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 7.68
+          },
+          {
+            "run_accession": "SRR24069851",
+            "sample_accession": "SAMN34073768",
+            "cultivar": "BTx623",
+            "tissue": "root",
+            "treatment": "control",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 46022720,
+            "base_count": 13806816000,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 10.267
+          },
+          {
+            "run_accession": "SRR24069852",
+            "sample_accession": "SAMN34073767",
+            "cultivar": "BTx623",
+            "tissue": "root",
+            "treatment": "control",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 19612013,
+            "base_count": 5883603900,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 2.9
+          },
+          {
+            "run_accession": "SRR24069866",
+            "sample_accession": "SAMN34073784",
+            "cultivar": "BTx623",
+            "tissue": "leaf",
+            "treatment": "20% PEG6000",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 42421415,
+            "base_count": 12726424500,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 9.552
+          },
+          {
+            "run_accession": "SRR24069867",
+            "sample_accession": "SAMN34073783",
+            "cultivar": "BTx623",
+            "tissue": "leaf",
+            "treatment": "20% PEG6000",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 18871499,
+            "base_count": 5661449700,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 2.785
+          },
+          {
+            "run_accession": "SRR24069886",
+            "sample_accession": "SAMN34073752",
+            "cultivar": "BTx623",
+            "tissue": "leaf",
+            "treatment": "control",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 41488769,
+            "base_count": 12446630700,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 9.369
+          },
+          {
+            "run_accession": "SRR24069887",
+            "sample_accession": "SAMN34073751",
+            "cultivar": "BTx623",
+            "tissue": "leaf",
+            "treatment": "control",
+            "age": "14-day-old seedlings",
+            "layout": "PAIRED",
+            "read_count": 23382882,
+            "base_count": 7014864600,
+            "bp_per_spot": 300.0,
+            "fastq_gb": 3.445
+          }
+        ]
+      },
+      "processed_vcf_crossref_ensembl_plants": {
+        "head_probe": {
+          "url": "https://ftp.ebi.ac.uk/ensemblgenomes/pub/plants/current/variation/vcf/sorghum_bicolor/sorghum_bicolor.vcf.gz",
+          "ok": true,
+          "http_status": 200,
+          "content_length_bytes": 120078483,
+          "content_length_gb": 0.1201
+        },
+        "caveat": "Ensembl Plants sorghum_bicolor.vcf.gz (~120 MB) is useful ONLY as a Stage-0 quick-check; it lacks per-family base-level callable G:C depth denominators and pooled-VAF fields."
+      }
+    },
+    "stream_and_discard_pipeline": {
+      "goal": "Extract per-family pooled-M3 G:C->A:T SNVs (retaining genuine 2..k_bg_cutoff-1 recurrences) + exact matching callable G:C exposure vector E(x) without retaining multi-TB BAMs.",
+      "per_family_steps": [
+        "1. Stream R1/R2 FASTQ(s) per BioSample via `tee >(sha256sum)` directly into bwa-mem2 mem against BTx623 v3.1.1 (GCF_000003195.3); merge technical multi-run BioSamples before markdup.",
+        "2. Pipe -> samtools fixmate -> samtools sort (local NVMe) -> samtools markdup -> temporary family BAM.",
+        "3. Restrict to DEV chromosomes BEFORE outcome generation/upload; single-pass pileup (MAPQ>=30, BQ>=20, proper pair, non-overlapping mate counting, umap k50==1.0, rmsk/TRF-masked, non-coding): emit (a) pooled SNV table (DP>=8, AD>=3, VAF>=0.25 primary; 0.30 & 0.85 strata tagged) and (b) uint16 callable-family count vector E(x) under identical filters.",
+        "4. Immediately `rm -f` sample FASTQ/BAM; retain only compact DEV SNV table + callable exposure vector (~200 MB total).",
+        "5. Apply B6 ancestral/artifact filter: exclude sites in >= 3% of families (k >= 8 in Jiao; sensitivity 5% = 13) or failing strand/rank-sum/excess-DP QC; RETAIN genuine 2..7 recurrences as separate family-level events + run k==1 sensitivity check."
+      ],
+      "mnase_steps": [
+        "1. Stream 8 paired-end 2x150 bp BTx623 MNase-seq runs (55.748 GB; control 4 runs = 25.981 GB) via `tee >(sha256sum)` into bowtie2 --no-mixed --no-discordant -X 1000 against BTx623 v3.1.1.",
+        "2. Keep MAPQ>=30 proper pairs with strict mononucleosome insert length 142-152 bp (plus 120-180 bp broad occupancy); emit fragment midpoints separately for Leaf-ctrl, Root-ctrl, Leaf-PEG, Root-PEG on DEV chroms.",
+        "3. Delete BAMs immediately; retain compact midpoint/occupancy tracks (< 500 MB)."
+      ]
+    },
+    "separately_authorized_1_unit_benchmarks": {
+      "benchmark_a_sorghum_m3_pool_wgs": {
+        "workload_id": "sorghum_jiao_m3_pool_wgs",
+        "n_units": 1,
+        "run_accession": "SRR2549378",
+        "biosample_accession": "SAMN04126451",
+        "fastq_gb": 11.461,
+        "instance_type": "c6id.8xlarge",
+        "acceptance_criteria": "1 single Jiao pooled-M3 family (SRR2549378, 11.461 GB) on 1x c6id.8xlarge: verify bimodal pooled VAF (peaks near ~0.50 M2-het and ~1.00 M2-hom), canonical G:C->A:T enrichment (>= 85% at VAF>=0.25, AD>=3), exact callable G:C fraction under caller-matched filters, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+      },
+      "benchmark_b_sorghum_mnase_control": {
+        "workload_id": "sorghum_btx623_mnase_control",
+        "n_units": 1,
+        "run_accession": "SRR24069887",
+        "biosample_accession": "SAMN34073751",
+        "tissue_treatment": "leaf control",
+        "fastq_gb": 3.445,
+        "instance_type": "c6id.8xlarge",
+        "acceptance_criteria": "1 single BTx623 MNase control run (SRR24069887, leaf control, 3.445 GB) on 1x c6id.8xlarge: verify 142-152 bp mononucleosome fragment peak, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+      },
+      "optional_cohort2_addo_quaye_first_unit_if_authorized": {
+        "workload_id": "sorghum_addo_quaye_m3_optional",
+        "n_units": 1,
+        "run_accession": "SRR2759192",
+        "biosample_accession": "SAMN04128840",
+        "fastq_gb": 5.16,
+        "instance_type": "c6id.8xlarge",
+        "note": "Separately authorized ONLY if optional Addo-Quaye Cohort-2 replication is later approved."
+      }
+    },
+    "split_75_25_candidates": {
+      "recommended_7_dev_3_vault": {
+        "n_total_chroms": 10,
+        "n_dev_chroms": 7,
+        "n_vault_chroms": 3,
+        "dev_chroms": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "7",
+          "8"
+        ],
+        "vault_final_chroms": [
+          "6",
+          "9",
+          "10"
+        ],
+        "dev_bp": 501717896,
+        "vault_final_bp": 181927149,
+        "total_bp": 683645045,
+        "dev_fraction": 0.733887,
+        "vault_final_fraction": 0.266113,
+        "abs_deviation_from_25pct_pp": 1.61
+      },
+      "alternative_8_dev_2_vault": {
+        "n_total_chroms": 10,
+        "n_dev_chroms": 8,
+        "n_vault_chroms": 2,
+        "dev_chroms": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        "vault_final_chroms": [
+          "1",
+          "2"
+        ],
+        "dev_bp": 525018194,
+        "vault_final_bp": 158626851,
+        "total_bp": 683645045,
+        "dev_fraction": 0.767969,
+        "vault_final_fraction": 0.232031,
+        "abs_deviation_from_25pct_pp": 1.8
+      },
+      "recommendation_rationale": "Select 7 DEV / 3 VAULT_FINAL (6, 9, 10 = 26.61% of 683.65 Mb, within 1.61 pp of 25%) over 8/2 (23.20%) so VAULT_FINAL spans 3 independent chromosomes while staying strictly single-axis."
+    },
+    "aws_spot_sizing": {
+      "jiao_2016_pooled_m3_wgs": {
+        "raw_gb_processed": 1733.372,
+        "instance_type": "c6id.16xlarge",
+        "n_parallel_nodes": 4,
+        "effective_gb_per_hr_per_node_modelled": 85.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.4,
+        "total_setup_node_hours": 1.6,
+        "work_compute_wall_hours_per_node": 5.1,
+        "work_compute_node_hours_total": 20.39,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 135.0,
+        "work_ingress_wall_hours_50MBs_capped": 3.21,
+        "work_ingress_wall_hours_100MBs_capped": 3.21,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 94.44,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 5.5,
+        "wall_clock_hours_expected_1_15x": 6.32,
+        "wall_clock_hours_stress_1_35x": 7.42,
+        "billable_node_hours_expected_1_15x": 25.29,
+        "billable_node_hours_stress_1_35x": 29.69,
+        "ebs_root_gb_per_node": 150,
+        "ebs_usd_expected": 0.42,
+        "ebs_usd_stress_duration": 0.49,
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 95.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): BTx623 v3.1.1 FASTA+bwa-mem2 index (~8 GB) + 4 concurrent in-flight M3-pool families (~20 GB temp sorted/markdup BAM each = 80 GB) + compact SNV/callable output (~7 GB) vs 3,800 GB local NVMe.",
+        "spot_usd_low": 22.68,
+        "spot_usd_expected": 29.76,
+        "spot_usd_2x_compute_rate_base_hours": 59.1,
+        "spot_usd_2x_conservative_ceiling": 69.38
+      },
+      "btx623_mnase_8runs": {
+        "raw_gb_processed": 55.748,
+        "instance_type": "c6id.8xlarge",
+        "n_parallel_nodes": 1,
+        "effective_gb_per_hr_per_node_modelled": 55.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.3,
+        "total_setup_node_hours": 0.3,
+        "work_compute_wall_hours_per_node": 1.01,
+        "work_compute_node_hours_total": 1.01,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 0.31,
+        "work_ingress_wall_hours_100MBs_capped": 0.15,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 15.28,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 1.31,
+        "wall_clock_hours_expected_1_15x": 1.51,
+        "wall_clock_hours_stress_1_35x": 1.77,
+        "billable_node_hours_expected_1_15x": 1.51,
+        "billable_node_hours_stress_1_35x": 1.77,
+        "ebs_root_gb_per_node": 100,
+        "ebs_usd_expected": 0.02,
+        "ebs_usd_stress_duration": 0.02,
+        "available_scratch_gb_per_node": 1900,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 35.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): BTx623 v3.1.1 bowtie2 index (~4 GB) + 1 in-flight MNase run (max 10.3 GB FASTQ + ~18 GB temp BAM before rm -f) + compact midpoint BED (~3 GB) vs 1,900 GB local NVMe.",
+        "spot_usd_low": 0.68,
+        "spot_usd_expected": 0.89,
+        "spot_usd_2x_compute_rate_base_hours": 1.77,
+        "spot_usd_2x_conservative_ceiling": 2.08
+      },
+      "core_tier1_3a_bundle_jiao_plus_mnase": {
+        "raw_gb": 1789.12,
+        "spot_usd_low": 23.36,
+        "spot_usd_expected": 30.65,
+        "spot_usd_2x_compute_rate_base_hours": 60.87,
+        "spot_usd_2x_conservative_ceiling": 71.46,
+        "rationale": "Jiao 2016 pooled-M3 families (256 BioSamples, ~16x) + BTx623 MNase-seq already clears N_dev floor by >60x; Addo-Quaye 2018 (586 BioSamples, 7x) is budgeted separately as an optional Cohort-2 expansion."
+      },
+      "optional_expansion_addo_quaye_2018_m3_wgs": {
+        "raw_gb_processed": 2085.383,
+        "instance_type": "c6id.16xlarge",
+        "n_parallel_nodes": 4,
+        "effective_gb_per_hr_per_node_modelled": 85.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.4,
+        "total_setup_node_hours": 1.6,
+        "work_compute_wall_hours_per_node": 6.13,
+        "work_compute_node_hours_total": 24.53,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 135.0,
+        "work_ingress_wall_hours_50MBs_capped": 3.86,
+        "work_ingress_wall_hours_100MBs_capped": 3.86,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 94.44,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 6.53,
+        "wall_clock_hours_expected_1_15x": 7.51,
+        "wall_clock_hours_stress_1_35x": 8.82,
+        "billable_node_hours_expected_1_15x": 30.05,
+        "billable_node_hours_stress_1_35x": 35.28,
+        "ebs_root_gb_per_node": 150,
+        "ebs_usd_expected": 0.5,
+        "ebs_usd_stress_duration": 0.59,
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 65.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): BTx623 v3.1.1 FASTA+bwa-mem2 index (~8 GB) + 4 concurrent 7x BioSamples (multi-run BioSamples merged per family; ~12 GB temp BAM each = 48 GB) + compact output (~9 GB) vs 3,800 GB local NVMe.",
+        "spot_usd_low": 26.95,
+        "spot_usd_expected": 35.36,
+        "spot_usd_2x_compute_rate_base_hours": 70.23,
+        "spot_usd_2x_conservative_ceiling": 82.44
+      }
+    }
+  },
+  "tier1_3b_worm_mmp": {
+    "arm_id": "tier1_3b_celegans_mmp_ems_vs_enu",
+    "prior_repo_exposure_DISCLOSURE": {
+      "status": "PREVIOUSLY_EXPOSED_GENOME_SUBSTRATE (Track 5 Cross-Phylum UV, AUDIT_STATE.md)",
+      "exact_prior_usage": "ce11 (WBcel235) was analyzed in Track 5 Cross-Phylum UV (GSE280347, Kose 2025; pilot/run_v2_track5_cross_phylum.py, commits 7553808/ab29e02), including PATC < 100 / < 275 stratification and matched real-genome nulls (outside_PATC_275 Rep1 phi = -0.39 deg).",
+      "governance_consequence": "MMP is a NEW germline chemical-alkylation modality (EMS vs ENU) on a PREVIOUSLY EXPOSED genome substrate (NOT 0% virgin). PATC mask thresholds (<275 primary, <100 sensitivity) and Rockman & Kruglyak (2009) chromosome-center boundaries remain frozen (zero retuning on VAULT_FINAL), preserving the prespecified PATC-rich arm control and explicit O.J.R. sign-off."
+    },
+    "forensic_accession_corrections": [
+      {
+        "cited_or_candidate": "PRJNA185838",
+        "live_verdict": "WRONG ACCESSION: PRJNA185838 resolves to 1 run (1.154 GB) of ['Schaalia vaccimaxillae DSM 15804']. True BioProject for SRP018046 (Thompson et al. 2013 MMP) is PRJNA176266!"
+      },
+      {
+        "cited_or_candidate": "GSE11997 (and GSE26543)",
+        "live_verdict": "WRONG GEO ACCESSIONS: GSE11997 is mouse Gpx3 transgenic liver microarray (PRJNA109239); GSE26543 is human blood aging methylation (PRJNA136621). Valouev et al. 2008 C. elegans MNase-seq is strictly SRP000191 (SRA001023) \u2014 AND is legacy AB SOLiD 2x25 bp color-space!"
+      },
+      {
+        "cited_or_candidate": "genome.sfu.ca/mmp & WormBase FTP",
+        "live_verdict": "Legacy genome.sfu.ca/mmp fails TLS hostname verification (expired/mismatched cert) and downloads.wormbase.org returns HTTP 403 to automated clients; streaming raw pure-EMS/pure-ENU WGS from ENA PRJNA176266 on AWS Spot also yields exact per-base callable G:C & A:T denominators."
+      }
+    ],
+    "reference_genome": {
+      "assembly_accession": "GCF_000002985.6",
+      "n_nuclear_chroms": 6,
+      "nuclear_chrom_lengths_bp": {
+        "I": 15072434,
+        "II": 15279421,
+        "III": 13783801,
+        "IV": 17493829,
+        "V": 20924180,
+        "X": 17718942
+      },
+      "nuclear_seq_accessions": {
+        "I": "NC_003279.8",
+        "II": "NC_003280.10",
+        "III": "NC_003281.10",
+        "IV": "NC_003282.8",
+        "V": "NC_003283.11",
+        "X": "NC_003284.9"
+      },
+      "total_nuclear_bp": 100272607,
+      "total_nuclear_mb": 100.273,
+      "organellar_lengths_bp": {
+        "MT": 13794
+      }
+    },
+    "codex_b7_treatment_reconciliation_and_qc": {
+      "thompson_2013_pmc3787271_reported_totals": {
+        "ems_strains": 737,
+        "enu_strains": 260,
+        "mixed_ems_enu_strains": 1000,
+        "uv_tmp_strains": 10,
+        "total_mutagenized_strains": 2007,
+        "wild_isolates": 40,
+        "grand_total_strains": 2047
+      },
+      "ena_prjna176266_live_totals": {
+        "ems_VC20xxx_strains": 732,
+        "enu_VC30xxx_strains": 260,
+        "mixed_VC40xxx_VC41xxx_strains": 998,
+        "uv_tmp_VC10xxx_strains": 8,
+        "wild_isolates": 40,
+        "grand_total_biosamples": 2038
+      },
+      "exact_discrepancy_reconciliation": "ENA PRJNA176266 holds 2038 BioSamples vs 2,047 strains in Thompson et al. 2013 (PMC3787271): exact 9-strain ENA deposit shortfall = 5 EMS (732 VC20xxx vs 737 reported), 0 ENU (260/260 exact match), 2 mixed EMS+ENU (998/1,000), 2 UV/TMP (8 VC10xxx confirmed UV/TMP: VC10124-VC10166 vs 10 reported), and 0 wild isolates (40/40 exact match). Prefix matching MUST be cross-checked against Thompson et al. 2013 Supplemental Table 1 strain-level mutagen records before AWS scale-up.",
+      "revised_treatment_verification_gate": "OLD >95% GC->AT GATE REMOVED: Thompson et al. (PMC3787271) report ~90% GC->AT for EMS (and ~80% for mixed EMS+ENU), so >95% would discard ~half of genuine EMS strains! New gate: (1) assign treatment strictly via Thompson Supplemental Table 1 cross-checked against VC20xxx/VC30xxx; (2) run an empirically grounded per-strain QC screen flagging any EMS strain with < 80% GC->AT (or any ENU strain outside expected ~25-45% A:T substitution fraction) in a transparent outlier audit table rather than blindly discarding genuine EMS strains."
+    },
+    "codex_b6_recurrence_retention_rule": {
+      "blanket_ge2_censoring_removed": true,
+      "ancestral_and_artifact_exclusion": "Exclude sites that (a) match parental VC2010/N2 fixed-difference catalogs (and any WT VC2010 reference variants), (b) appear in >= 3% of independent pure strains (k_bg_cutoff = 30 of 992 strains; 5% sensitivity = 50), or (c) fail strand-bias, BQ/MQ rank-sum, excess-depth (>2.5x sample median DP paralog flag), umap k50 == 1.0, or RepeatMasker/TRF filters.",
+      "genuine_recurrence_retention": "RETAIN genuine low-count independent recurrences across 2..29 independent strains as separate strain-level events Y(x) paired with exact per-strain callable G:C and A:T exposure vectors E_GC(x), E_AT(x) across the exact same 992 strains. Report BOTH primary retained-recurrence (1 <= k < 30) AND unique-site (k == 1) sensitivity endpoints on DEV."
+    },
+    "explicit_ce11_center_and_patc_masks": {
+      "source_citation": "Rockman & Kruglyak (2009) PLoS Genetics 5(3):e1000419 (PMC2652117), Table 1 (physical domain boundaries, independent of PATC thresholds)",
+      "frozen_patc_source": "Track 5 Cross-Phylum UV frozen NewPATC052115Balanced masks (< 275 primary, < 100 sensitivity; zero retuning on VAULT_FINAL)",
+      "per_chromosome": {
+        "I": {
+          "center_interval_bp_0based": [
+            3858000,
+            11040000
+          ],
+          "partition": "VAULT_FINAL",
+          "total_bp": 15072434,
+          "center_bp": 7182000,
+          "center_patc_lt_275_bp": 7175888,
+          "center_patc_lt_100_bp": 7018163,
+          "center_patc_lt_275_whole147_bp": 5775239,
+          "center_patc_lt_100_whole147_bp": 5675052,
+          "arm_patc_ge_275_control_bp": 311291,
+          "center_pct_of_chrom": 47.65,
+          "center_patc_lt_275_whole147_pct_of_chrom": 38.32
+        },
+        "II": {
+          "center_interval_bp_0based": [
+            4879000,
+            12020000
+          ],
+          "partition": "DEV",
+          "total_bp": 15279421,
+          "center_bp": 7141000,
+          "center_patc_lt_275_bp": 7133441,
+          "center_patc_lt_100_bp": 7045147,
+          "center_patc_lt_275_whole147_bp": 5924253,
+          "center_patc_lt_100_whole147_bp": 5870188,
+          "arm_patc_ge_275_control_bp": 280131,
+          "center_pct_of_chrom": 46.74,
+          "center_patc_lt_275_whole147_pct_of_chrom": 38.77
+        },
+        "III": {
+          "center_interval_bp_0based": [
+            3722000,
+            10340000
+          ],
+          "partition": "VAULT_FINAL",
+          "total_bp": 13783801,
+          "center_bp": 6618000,
+          "center_patc_lt_275_bp": 6612700,
+          "center_patc_lt_100_bp": 6491597,
+          "center_patc_lt_275_whole147_bp": 5342568,
+          "center_patc_lt_100_whole147_bp": 5266462,
+          "arm_patc_ge_275_control_bp": 384856,
+          "center_pct_of_chrom": 48.01,
+          "center_patc_lt_275_whole147_pct_of_chrom": 38.76
+        },
+        "IV": {
+          "center_interval_bp_0based": [
+            3896000,
+            12970000
+          ],
+          "partition": "DEV",
+          "total_bp": 17493829,
+          "center_bp": 9074000,
+          "center_patc_lt_275_bp": 9055640,
+          "center_patc_lt_100_bp": 8894434,
+          "center_patc_lt_275_whole147_bp": 7050336,
+          "center_patc_lt_100_whole147_bp": 6953541,
+          "arm_patc_ge_275_control_bp": 223180,
+          "center_pct_of_chrom": 51.87,
+          "center_patc_lt_275_whole147_pct_of_chrom": 40.3
+        },
+        "V": {
+          "center_interval_bp_0based": [
+            5897000,
+            16550000
+          ],
+          "partition": "DEV",
+          "total_bp": 20924180,
+          "center_bp": 10653000,
+          "center_patc_lt_275_bp": 10637713,
+          "center_patc_lt_100_bp": 10519939,
+          "center_patc_lt_275_whole147_bp": 8711059,
+          "center_patc_lt_100_whole147_bp": 8643946,
+          "arm_patc_ge_275_control_bp": 204593,
+          "center_pct_of_chrom": 50.91,
+          "center_patc_lt_275_whole147_pct_of_chrom": 41.63
+        },
+        "X": {
+          "center_interval_bp_0based": [
+            6137000,
+            12480000
+          ],
+          "partition": "DEV",
+          "total_bp": 17718942,
+          "center_bp": 6343000,
+          "center_patc_lt_275_bp": 6342276,
+          "center_patc_lt_100_bp": 6303186,
+          "center_patc_lt_275_whole147_bp": 5466753,
+          "center_patc_lt_100_whole147_bp": 5446811,
+          "arm_patc_ge_275_control_bp": 37801,
+          "center_pct_of_chrom": 35.8,
+          "center_patc_lt_275_whole147_pct_of_chrom": 30.85
+        }
+      },
+      "all_6_chroms_balance_dev_II_IV_V_X_vs_vault_I_III": {
+        "total_bp": {
+          "total_bp": 100272607,
+          "pct_of_reference_bp": 100.0,
+          "dev_bp": 71416372,
+          "vault_final_bp": 28856235,
+          "dev_pct": 71.22,
+          "vault_final_pct": 28.78
+        },
+        "center_bp": {
+          "total_bp": 47011000,
+          "pct_of_reference_bp": 46.88,
+          "dev_bp": 33211000,
+          "vault_final_bp": 13800000,
+          "dev_pct": 70.65,
+          "vault_final_pct": 29.35
+        },
+        "center_patc_lt_275_bp": {
+          "total_bp": 46957658,
+          "pct_of_reference_bp": 46.83,
+          "dev_bp": 33169070,
+          "vault_final_bp": 13788588,
+          "dev_pct": 70.64,
+          "vault_final_pct": 29.36
+        },
+        "center_patc_lt_100_bp": {
+          "total_bp": 46272466,
+          "pct_of_reference_bp": 46.15,
+          "dev_bp": 32762706,
+          "vault_final_bp": 13509760,
+          "dev_pct": 70.8,
+          "vault_final_pct": 29.2
+        },
+        "center_patc_lt_275_whole147_bp": {
+          "total_bp": 38270208,
+          "pct_of_reference_bp": 38.17,
+          "dev_bp": 27152401,
+          "vault_final_bp": 11117807,
+          "dev_pct": 70.95,
+          "vault_final_pct": 29.05
+        },
+        "center_patc_lt_100_whole147_bp": {
+          "total_bp": 37856000,
+          "pct_of_reference_bp": 37.75,
+          "dev_bp": 26914486,
+          "vault_final_bp": 10941514,
+          "dev_pct": 71.1,
+          "vault_final_pct": 28.9
+        },
+        "arm_patc_ge_275_control_bp": {
+          "total_bp": 1441852,
+          "pct_of_reference_bp": 1.44,
+          "dev_bp": 745705,
+          "vault_final_bp": 696147,
+          "dev_pct": 51.72,
+          "vault_final_pct": 48.28
+        }
+      },
+      "autosome_only_chrI_V_sensitivity_dev_II_IV_V_vs_vault_I_III": {
+        "total_bp": {
+          "total_bp": 82553665,
+          "pct_of_reference_bp": 100.0,
+          "dev_bp": 53697430,
+          "vault_final_bp": 28856235,
+          "dev_pct": 65.05,
+          "vault_final_pct": 34.95
+        },
+        "center_bp": {
+          "total_bp": 40668000,
+          "pct_of_reference_bp": 49.26,
+          "dev_bp": 26868000,
+          "vault_final_bp": 13800000,
+          "dev_pct": 66.07,
+          "vault_final_pct": 33.93
+        },
+        "center_patc_lt_275_bp": {
+          "total_bp": 40615382,
+          "pct_of_reference_bp": 49.2,
+          "dev_bp": 26826794,
+          "vault_final_bp": 13788588,
+          "dev_pct": 66.05,
+          "vault_final_pct": 33.95
+        },
+        "center_patc_lt_100_bp": {
+          "total_bp": 39969280,
+          "pct_of_reference_bp": 48.42,
+          "dev_bp": 26459520,
+          "vault_final_bp": 13509760,
+          "dev_pct": 66.2,
+          "vault_final_pct": 33.8
+        },
+        "center_patc_lt_275_whole147_bp": {
+          "total_bp": 32803455,
+          "pct_of_reference_bp": 39.74,
+          "dev_bp": 21685648,
+          "vault_final_bp": 11117807,
+          "dev_pct": 66.11,
+          "vault_final_pct": 33.89
+        },
+        "center_patc_lt_100_whole147_bp": {
+          "total_bp": 32409189,
+          "pct_of_reference_bp": 39.26,
+          "dev_bp": 21467675,
+          "vault_final_bp": 10941514,
+          "dev_pct": 66.24,
+          "vault_final_pct": 33.76
+        },
+        "arm_patc_ge_275_control_bp": {
+          "total_bp": 1404051,
+          "pct_of_reference_bp": 1.7,
+          "dev_bp": 707904,
+          "vault_final_bp": 696147,
+          "dev_pct": 50.42,
+          "vault_final_pct": 49.58
+        }
+      }
+    },
+    "datasets": {
+      "thompson_2013_mmp_srp018046": {
+        "citation": "Thompson et al. 2013 Genome Research (DOI 10.1101/gr.157651.113; PMID 23800452; PMC3787271)",
+        "bioproject": "PRJNA176266",
+        "sra_study": "SRP018046",
+        "parental_strain_note": "All MMP mutagenized lines derive from VC2010 (an N2 derivative); 0 standalone unmutagenized VC2010 runs appear in PRJNA176266. Shared VC2010-vs-ce11 and paralog artifacts are removed via parental VC2010 catalogs + >= 3% cohort frequency cutoff (k >= 30) + QC filters while RETAINING genuine 2..29 recurrences (B6).",
+        "full_study_summary": {
+          "n_runs": 7758,
+          "n_unique_samples": 2038,
+          "studies": [
+            {
+              "study_accession": "PRJNA176266",
+              "secondary_study_accession": "SRP018046"
+            }
+          ],
+          "scientific_names": {
+            "Caenorhabditis elegans": 7758
+          },
+          "layouts": {
+            "SINGLE": 1042,
+            "PAIRED": 6716
+          },
+          "instruments": {
+            "Illumina Genome Analyzer II": 2722,
+            "Illumina HiSeq 2000": 5036
+          },
+          "total_reads": 19886763275,
+          "total_bases": 3410471186394,
+          "mean_bp_per_spot": 171.5,
+          "fastq_bytes": 2885091419705,
+          "fastq_gb": 2885.091,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            0.0,
+            0.29,
+            6.085
+          ],
+          "by_library_strategy": {
+            "WGS": {
+              "n_runs": 7758,
+              "fastq_gb": 2885.091,
+              "submitted_gb": 0.0,
+              "read_count": 19886763275,
+              "base_count": 3410471186394,
+              "mean_bp_per_spot": 171.5
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR650834",
+              "sample_accession": "SAMN01892457",
+              "sample_alias": "MMP_VC10124",
+              "library_strategy": "WGS",
+              "library_layout": "SINGLE",
+              "fastq_gb": 0.112,
+              "experiment_title": "Illumina Genome Analyzer II sequencing: MMP Strain VC10124 (S147-AT-74-1) 36bp SE RW0003"
+            },
+            {
+              "run_accession": "SRR650835",
+              "sample_accession": "SAMN01892457",
+              "sample_alias": "MMP_VC10124",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 0.675,
+              "experiment_title": "Illumina Genome Analyzer II sequencing: MMP Strain VC10124 (S147-AT-74-1) 76bp PE RW0003"
+            },
+            {
+              "run_accession": "SRR650836",
+              "sample_accession": "SAMN01892457",
+              "sample_alias": "MMP_VC10124",
+              "library_strategy": "WGS",
+              "library_layout": "PAIRED",
+              "fastq_gb": 0.541,
+              "experiment_title": "Illumina Genome Analyzer II sequencing: MMP Strain VC10124 (S147-AT-74-1) 76bp PE RW0003"
+            }
+          ]
+        },
+        "mutagen_stratification": {
+          "mixed_ems_enu_VC40xxx_VC41xxx_EXCLUDED": {
+            "n_runs": 4244,
+            "n_unique_samples": 998,
+            "n_unique_strain_ids": 998,
+            "fastq_gb": 1342.462,
+            "total_reads": 8587075698,
+            "total_bases": 1564159595066,
+            "layouts": {
+              "PAIRED": 3561,
+              "SINGLE": 683
+            },
+            "included_in_aws_plan": false,
+            "example_strains": [
+              "VC40000",
+              "VC40001",
+              "VC40002",
+              "VC40003",
+              "VC40004"
+            ]
+          },
+          "pure_ems_VC20xxx": {
+            "n_runs": 2442,
+            "n_unique_samples": 732,
+            "n_unique_strain_ids": 732,
+            "fastq_gb": 1053.394,
+            "total_reads": 7817381435,
+            "total_bases": 1213981051292,
+            "layouts": {
+              "PAIRED": 2159,
+              "SINGLE": 283
+            },
+            "included_in_aws_plan": true,
+            "example_strains": [
+              "VC20008",
+              "VC20010",
+              "VC20011",
+              "VC20012",
+              "VC20013"
+            ]
+          },
+          "pure_enu_VC30xxx": {
+            "n_runs": 809,
+            "n_unique_samples": 260,
+            "n_unique_strain_ids": 260,
+            "fastq_gb": 425.01,
+            "total_reads": 2743142123,
+            "total_bases": 494089759196,
+            "layouts": {
+              "PAIRED": 741,
+              "SINGLE": 68
+            },
+            "included_in_aws_plan": true,
+            "example_strains": [
+              "VC30000",
+              "VC30001",
+              "VC30002",
+              "VC30003",
+              "VC30004"
+            ]
+          },
+          "uv_tmp_VC10xxx_EXCLUDED": {
+            "n_runs": 29,
+            "n_unique_samples": 8,
+            "n_unique_strain_ids": 8,
+            "fastq_gb": 11.573,
+            "total_reads": 128309829,
+            "total_bases": 17090078536,
+            "layouts": {
+              "SINGLE": 8,
+              "PAIRED": 21
+            },
+            "included_in_aws_plan": false,
+            "example_strains": [
+              "VC10124",
+              "VC10126",
+              "VC10127",
+              "VC10128",
+              "VC10129"
+            ]
+          },
+          "wild_isolates_and_other_EXCLUDED": {
+            "n_runs": 234,
+            "n_unique_samples": 40,
+            "n_unique_strain_ids": 40,
+            "fastq_gb": 52.652,
+            "total_reads": 610854190,
+            "total_bases": 121150702304,
+            "layouts": {
+              "PAIRED": 234
+            },
+            "included_in_aws_plan": false,
+            "example_strains": [
+              "AB1",
+              "AB3",
+              "CB4853",
+              "CB4854",
+              "CB4856"
+            ]
+          }
+        },
+        "aws_filtered_pure_ems_plus_enu": {
+          "included_runs": 3251,
+          "included_strain_ids": 992,
+          "included_fastq_gb": 1478.404,
+          "excluded_runs_mixed_uvtmp_and_wild": 4507,
+          "excluded_fastq_gb": 1406.687,
+          "pct_raw_volume_saved_by_excluding_non_pure": 48.76
+        }
+      },
+      "valouev_2008_mnase_srp000191": {
+        "citation": "Valouev et al. 2008 Genome Research (SRP000191 / SRA001023)",
+        "sra_study": "SRP000191",
+        "ena_summary": {
+          "n_runs": 4,
+          "n_unique_samples": 2,
+          "studies": [
+            {
+              "study_accession": "",
+              "secondary_study_accession": "SRP000191"
+            }
+          ],
+          "scientific_names": {
+            "Caenorhabditis elegans": 4
+          },
+          "layouts": {
+            "PAIRED": 4
+          },
+          "instruments": {
+            "AB SOLiD System": 4
+          },
+          "total_reads": 229298840,
+          "total_bases": 11464942000,
+          "mean_bp_per_spot": 50.0,
+          "fastq_bytes": 13628578115,
+          "fastq_gb": 13.629,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            2.938,
+            3.656,
+            3.735
+          ],
+          "by_library_strategy": {
+            "MNase-Seq": {
+              "n_runs": 4,
+              "fastq_gb": 13.629,
+              "submitted_gb": 0.0,
+              "read_count": 229298840,
+              "base_count": 11464942000,
+              "mean_bp_per_spot": 50.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR001662",
+              "sample_accession": "SAMN00000298",
+              "sample_alias": "C.elegans TTP control",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 3.735,
+              "experiment_title": "AB SOLiD System paired end sequencing: SOLiD System sequencing of Caenorhabditis elegans C.elegans TTP control genomic paired-end library"
+            },
+            {
+              "run_accession": "SRR015240",
+              "sample_accession": "SAMN00000298",
+              "sample_alias": "C.elegans TTP control",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 3.656,
+              "experiment_title": "AB SOLiD System paired end sequencing: SOLiD System sequencing of Caenorhabditis elegans C.elegans TTP control genomic paired-end library"
+            },
+            {
+              "run_accession": "SRR015241",
+              "sample_accession": "SAMN00000300",
+              "sample_alias": "C.elegans mononucleosome",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 2.938,
+              "experiment_title": "AB SOLiD System paired end sequencing: SOLiD System sequencing of Caenorhabditis elegans C.elegans mononucleosome genomic paired-end library"
+            }
+          ]
+        },
+        "mononucleosome_runs": [
+          "SRR015241",
+          "SRR015242"
+        ],
+        "mononucleosome_gb": 6.237,
+        "ttp_control_runs": [
+          "SRR001662",
+          "SRR015240"
+        ],
+        "ttp_control_gb": 7.391,
+        "technical_caveat": "AB SOLiD System 2x25 bp color-space reads! Modern base-space aligners cannot natively decode color-space errors. Use modern paired-end Illumina C. elegans MNase-seq (SRP002047 / GSE20136 + PRJNA475796) with strict per-stage and naked-DNA control separation."
+      },
+      "modern_illumina_ce11_mnase_strictly_separated": {
+        "gse20136_srp002047_live_separated_groups": {
+          "embryo_stage_SEPARATE_GSM514735": {
+            "n_runs": 6,
+            "sample_accessions": [
+              "SAMN00009531"
+            ],
+            "geo_accessions": [
+              "GSM514735"
+            ],
+            "run_accessions": [
+              "SRR037037",
+              "SRR037038",
+              "SRR037039",
+              "SRR037040",
+              "SRR037041",
+              "SRR037042"
+            ],
+            "fastq_gb": 9.0,
+            "total_reads": 113214984,
+            "pooling_policy": "NEVER pool across stages or with naked DNA / germlineless controls!"
+          },
+          "germline_containing_adult_PRIMARY_GSM590213": {
+            "n_runs": 6,
+            "sample_accessions": [
+              "SAMN00110502"
+            ],
+            "geo_accessions": [
+              "GSM590213"
+            ],
+            "run_accessions": [
+              "SRR065093",
+              "SRR065094",
+              "SRR065095",
+              "SRR065096",
+              "SRR065097",
+              "SRR065098"
+            ],
+            "fastq_gb": 9.154,
+            "total_reads": 116878860,
+            "pooling_policy": "NEVER pool across stages or with naked DNA / germlineless controls!"
+          },
+          "germlineless_adult_somatic_control_GSM514736": {
+            "n_runs": 6,
+            "sample_accessions": [
+              "SAMN00009532"
+            ],
+            "geo_accessions": [
+              "GSM514736"
+            ],
+            "run_accessions": [
+              "SRR037043",
+              "SRR037044",
+              "SRR037045",
+              "SRR037046",
+              "SRR037047",
+              "SRR037048"
+            ],
+            "fastq_gb": 8.963,
+            "total_reads": 115426078,
+            "pooling_policy": "NEVER pool across stages or with naked DNA / germlineless controls!"
+          },
+          "naked_dna_mnase_control_GSM590215": {
+            "n_runs": 3,
+            "sample_accessions": [
+              "SAMN00110504"
+            ],
+            "geo_accessions": [
+              "GSM590215"
+            ],
+            "run_accessions": [
+              "SRR065100",
+              "SRR065101",
+              "SRR065102"
+            ],
+            "fastq_gb": 4.289,
+            "total_reads": 72020830,
+            "pooling_policy": "NEVER pool across stages or with naked DNA / germlineless controls!"
+          },
+          "xo_hermaphrodite_L3_larva_SEPARATE_GSM590214": {
+            "n_runs": 1,
+            "sample_accessions": [
+              "SAMN00110503"
+            ],
+            "geo_accessions": [
+              "GSM590214"
+            ],
+            "run_accessions": [
+              "SRR065099"
+            ],
+            "fastq_gb": 1.947,
+            "total_reads": 36806736,
+            "pooling_policy": "NEVER pool across stages or with naked DNA / germlineless controls!"
+          }
+        },
+        "gse20136_total_summary": {
+          "n_runs": 22,
+          "n_unique_samples": 5,
+          "studies": [
+            {
+              "study_accession": "PRJNA63461",
+              "secondary_study_accession": "SRP002047"
+            }
+          ],
+          "scientific_names": {
+            "Caenorhabditis elegans": 22
+          },
+          "layouts": {
+            "PAIRED": 22
+          },
+          "instruments": {
+            "Illumina Genome Analyzer II": 22
+          },
+          "total_reads": 454347488,
+          "total_bases": 32713019136,
+          "mean_bp_per_spot": 72.0,
+          "fastq_bytes": 33353568801,
+          "fastq_gb": 33.354,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            0.596,
+            1.521,
+            2.327
+          ],
+          "by_library_strategy": {
+            "MNase-Seq": {
+              "n_runs": 22,
+              "fastq_gb": 33.354,
+              "submitted_gb": 0.0,
+              "read_count": 454347488,
+              "base_count": 32713019136,
+              "mean_bp_per_spot": 72.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR037037",
+              "sample_accession": "SAMN00009531",
+              "sample_alias": "GSM514735",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 0.956,
+              "experiment_title": "Illumina Genome Analyzer II paired end sequencing: GSM514735: embryo_mononuc_seq"
+            },
+            {
+              "run_accession": "SRR037038",
+              "sample_accession": "SAMN00009531",
+              "sample_alias": "GSM514735",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 1.521,
+              "experiment_title": "Illumina Genome Analyzer II paired end sequencing: GSM514735: embryo_mononuc_seq"
+            },
+            {
+              "run_accession": "SRR037039",
+              "sample_accession": "SAMN00009531",
+              "sample_alias": "GSM514735",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 2.291,
+              "experiment_title": "Illumina Genome Analyzer II paired end sequencing: GSM514735: embryo_mononuc_seq"
+            }
+          ]
+        },
+        "prjna475796_live_separated_groups": {
+          "early_embryo_mnase_SEPARATE": {
+            "n_runs": 2,
+            "run_accessions": [
+              "SRR7298013",
+              "SRR7298014"
+            ],
+            "fastq_gb": 1.936,
+            "total_reads": 25166397
+          },
+          "sperm_mnase_SEPARATE": {
+            "n_runs": 2,
+            "run_accessions": [
+              "SRR7298015",
+              "SRR7298016"
+            ],
+            "fastq_gb": 2.035,
+            "total_reads": 25982990
+          }
+        },
+        "prjna475796_total_summary": {
+          "n_runs": 4,
+          "n_unique_samples": 4,
+          "studies": [
+            {
+              "study_accession": "PRJNA475796",
+              "secondary_study_accession": "SRP150369"
+            }
+          ],
+          "scientific_names": {
+            "Caenorhabditis elegans": 4
+          },
+          "layouts": {
+            "PAIRED": 4
+          },
+          "instruments": {
+            "Illumina HiSeq 2000": 4
+          },
+          "total_reads": 51149387,
+          "total_bases": 5114938700,
+          "mean_bp_per_spot": 100.0,
+          "fastq_bytes": 3970982108,
+          "fastq_gb": 3.971,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            0.938,
+            0.998,
+            1.048
+          ],
+          "by_library_strategy": {
+            "MNase-Seq": {
+              "n_runs": 4,
+              "fastq_gb": 3.971,
+              "submitted_gb": 0.0,
+              "read_count": 51149387,
+              "base_count": 5114938700,
+              "mean_bp_per_spot": 100.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR7298013",
+              "sample_accession": "SAMN09403006",
+              "sample_alias": "GSM3187969",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 0.998,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: GSM3187969: Early embryo MNase-seq rep1 Caenorhabditis elegans MNase-Seq"
+            },
+            {
+              "run_accession": "SRR7298014",
+              "sample_accession": "SAMN09403005",
+              "sample_alias": "GSM3187970",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 0.938,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: GSM3187970: Early embryo MNase-seq rep2 Caenorhabditis elegans MNase-Seq"
+            },
+            {
+              "run_accession": "SRR7298015",
+              "sample_accession": "SAMN09403004",
+              "sample_alias": "GSM3187971",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 1.048,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: GSM3187971: Sperm MNase-seq rep1 Caenorhabditis elegans MNase-Seq"
+            }
+          ]
+        },
+        "control_and_stage_separation_policy": "NEVER pool naked DNA (GSM590215), germlineless somatic adults (GSM514736), germline-containing adults (GSM590213), embryos (GSM514735 / PRJNA475796 early embryo), XO L3 larvae (GSM590214), or sperm (PRJNA475796 sperm). Primary physical germline anchor = germline-containing adults (GSM590213) normalized against naked DNA (GSM590215) and contrasted against germlineless somatic adults (GSM514736); early-embryo and sperm maps analyzed as separate tracks."
+      }
+    },
+    "stream_and_discard_pipeline": {
+      "goal": "Stream ONLY pure-EMS (VC20xxx: 732 strains, 1053.394 GB) and pure-ENU (VC30xxx: 260 strains, 425.010 GB; combined 1478.404 GB, verified against Thompson Supplemental Table 1) while skipping 1406.687 GB (48.76% saved) of mixed/UV-TMP/wild isolates to build separate EMS and ENU SNV tables (retaining genuine 2..29 recurrences) + callable G:C and A:T exposure vectors inside explicit Rockman & Kruglyak chromosome centers masked by frozen PATC (<275 primary, <100 sensitivity), plus the prespecified PATC-rich arm control.",
+      "per_strain_steps": [
+        "1. Verify strain ID in Thompson et al. 2013 Supplemental Table 1 AND VC20xxx (pure EMS) / VC30xxx (pure ENU); hard-refuse VC40xxx/VC41xxx/VC10xxx/wild isolates.",
+        "2. Stream all lanes for 1 strain via `tee >(sha256sum)` -> bwa-mem2 mem against ce11 (WBcel235, GCF_000002985.6) -> samtools sort/markdup on local NVMe.",
+        "3. Restrict to DEV chromosomes BEFORE outcome generation/upload; single-pass pileup inside explicit Rockman & Kruglyak centers + PATC < 275 (< 100 sensitivity) + whole147_valid (plus separate prespecified PATC-rich arm control): emit homozygous SNVs (DP>=6, AF>=0.85, non-overlapping mate counting) + increment callable G:C and A:T exposure arrays.",
+        "4. Delete FASTQs/BAM immediately; retain only compact DEV SNV tables (~50 MB) + callable denominators (~100 MB).",
+        "5. Apply B6 filter (exclude VC2010 parental diffs, cohort frequency >= 3% [k >= 30], and QC failures; RETAIN genuine 2..29 recurrences + k==1 sensitivity check) and B7 treatment QC screen (flag EMS < 80% GC->AT transparently; cohort expectation ~90% GC->AT)."
+      ]
+    },
+    "separately_authorized_1_unit_benchmarks": {
+      "benchmark_c_worm_pure_ems_strain": {
+        "workload_id": "worm_mmp_pure_ems_1_strain",
+        "n_units": 1,
+        "strain_id": "VC20008",
+        "n_lanes_runs": 3,
+        "run_accessions": [
+          "SRR944395",
+          "SRR944396",
+          "SRR944397"
+        ],
+        "fastq_gb": 1.473,
+        "instance_type": "c6id.8xlarge",
+        "acceptance_criteria": "1 single pure-EMS strain (VC20008, 3 lane runs merged, 1.473 GB) on 1x c6id.8xlarge: verify GC->AT spectrum (~90% expected, >= 80% QC), callable G:C/A:T fraction in Rockman & Kruglyak centers + PATC < 275, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and output size."
+      },
+      "benchmark_d_worm_pure_enu_strain": {
+        "workload_id": "worm_mmp_pure_enu_1_strain",
+        "n_units": 1,
+        "strain_id": "VC30000",
+        "n_lanes_runs": 3,
+        "run_accessions": [
+          "SRR956158",
+          "SRR956159",
+          "SRR956160"
+        ],
+        "fastq_gb": 1.424,
+        "instance_type": "c6id.8xlarge",
+        "acceptance_criteria": "1 single pure-ENU strain (VC30000, 3 lane runs merged, 1.424 GB) on 1x c6id.8xlarge: verify ENU A:T (~25-45%) + G:C spectrum, callable G:C/A:T fraction in Rockman & Kruglyak centers + PATC < 275, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and output size."
+      },
+      "companion_ce11_mnase_1_run_note": {
+        "run_accession": "SRR065093",
+        "geo_group": "GSM590213 germline-containing adult (NEVER pooled with naked DNA/germlineless)",
+        "fastq_gb": 1.448,
+        "note": "If Illumina ce11 MNase batch is authorized, benchmark this single germline-containing run first on 1x c6id.8xlarge."
+      }
+    },
+    "split_75_25_evaluation": {
+      "recommended_4_dev_2_vault_autosomes": {
+        "n_total_chroms": 6,
+        "n_dev_chroms": 4,
+        "n_vault_chroms": 2,
+        "dev_chroms": [
+          "II",
+          "IV",
+          "V",
+          "X"
+        ],
+        "vault_final_chroms": [
+          "I",
+          "III"
+        ],
+        "dev_bp": 71416372,
+        "vault_final_bp": 28856235,
+        "total_bp": 100272607,
+        "dev_fraction": 0.712222,
+        "vault_final_fraction": 0.287778,
+        "abs_deviation_from_25pct_pp": 3.78
+      },
+      "alternative_5_dev_1_vault": {
+        "n_total_chroms": 6,
+        "n_dev_chroms": 5,
+        "n_vault_chroms": 1,
+        "dev_chroms": [
+          "I",
+          "II",
+          "III",
+          "IV",
+          "X"
+        ],
+        "vault_final_chroms": [
+          "V"
+        ],
+        "dev_bp": 79348427,
+        "vault_final_bp": 20924180,
+        "total_bp": 100272607,
+        "dev_fraction": 0.791327,
+        "vault_final_fraction": 0.208673,
+        "abs_deviation_from_25pct_pp": 4.13
+      },
+      "alternative_5mb_contiguous_blocks": {
+        "design": "Right-most 25% contiguous block (>=3.5-5.2 Mb per chrom) on each of the 6 chromosomes separated by a 250 kb buffer zone (~25.07 Mb vault = 25.00%).",
+        "verdict": "NOT RECOMMENDED as primary split: breaks strict whole-chromosome single-axis separation (AGENTS.md \u00a72 Rule 7) and slices through Rockman & Kruglyak centers vs PATC-rich arms."
+      },
+      "recommendation_rationale": "Select 4 DEV (II, IV, V, X = 71.22% whole-genome; 70.95% after explicit centers + PATC<275 + whole147 mask) / 2 VAULT_FINAL autosomes (I, III = 28.78% whole-genome; 29.05% after masks). Keeps chrX in DEV for both pooled and autosome-only sensitivity checks."
+    },
+    "aws_spot_sizing": {
+      "mmp_pure_ems_plus_enu_wgs": {
+        "raw_gb_processed": 1478.404,
+        "instance_type": "c6id.16xlarge",
+        "n_parallel_nodes": 3,
+        "effective_gb_per_hr_per_node_modelled": 85.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.35,
+        "total_setup_node_hours": 1.05,
+        "work_compute_wall_hours_per_node": 5.8,
+        "work_compute_node_hours_total": 17.39,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 2.74,
+        "work_ingress_wall_hours_100MBs_capped": 2.74,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 70.83,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 6.15,
+        "wall_clock_hours_expected_1_15x": 7.07,
+        "wall_clock_hours_stress_1_35x": 8.3,
+        "billable_node_hours_expected_1_15x": 21.21,
+        "billable_node_hours_stress_1_35x": 24.9,
+        "ebs_root_gb_per_node": 120,
+        "ebs_usd_expected": 0.28,
+        "ebs_usd_stress_duration": 0.33,
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 42.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): ce11 FASTA+bwa-mem2 index (~1.2 GB) + 8 concurrent in-flight 15x worm strains (merged lanes + temp sorted/markdup BAM ~4.5 GB each = 36 GB) + compact SNV/callable output (~5 GB) vs 3,800 GB local NVMe.",
+        "spot_usd_low": 18.95,
+        "spot_usd_expected": 24.89,
+        "spot_usd_2x_compute_rate_base_hours": 49.49,
+        "spot_usd_2x_conservative_ceiling": 58.1
+      },
+      "illumina_ce11_mnase_separated_stages_and_controls": {
+        "raw_gb_processed": 37.325,
+        "instance_type": "c6id.8xlarge",
+        "n_parallel_nodes": 1,
+        "effective_gb_per_hr_per_node_modelled": 55.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.3,
+        "total_setup_node_hours": 0.3,
+        "work_compute_wall_hours_per_node": 0.68,
+        "work_compute_node_hours_total": 0.68,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 0.21,
+        "work_ingress_wall_hours_100MBs_capped": 0.1,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 15.28,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 0.98,
+        "wall_clock_hours_expected_1_15x": 1.13,
+        "wall_clock_hours_stress_1_35x": 1.32,
+        "billable_node_hours_expected_1_15x": 1.13,
+        "billable_node_hours_stress_1_35x": 1.32,
+        "ebs_root_gb_per_node": 100,
+        "ebs_usd_expected": 0.01,
+        "ebs_usd_stress_duration": 0.01,
+        "available_scratch_gb_per_node": 1900,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 16.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): ce11 bowtie2 index (~0.5 GB) + 2 concurrent in-flight MNase runs (max 2.3 GB FASTQ + ~5 GB temp BAM each = 14.6 GB) + compact per-stage/control midpoint tracks (~1 GB) vs 1,900 GB local NVMe.",
+        "spot_usd_low": 0.51,
+        "spot_usd_expected": 0.67,
+        "spot_usd_2x_compute_rate_base_hours": 1.32,
+        "spot_usd_2x_conservative_ceiling": 1.55
+      },
+      "core_tier1_3b_bundle": {
+        "raw_gb": 1515.729,
+        "spot_usd_low": 19.46,
+        "spot_usd_expected": 25.56,
+        "spot_usd_2x_compute_rate_base_hours": 50.81,
+        "spot_usd_2x_conservative_ceiling": 59.65
+      },
+      "optional_valouev_srp000191_raw_gb": 13.629
+    }
+  },
+  "tier1_4_plasmodium": {
+    "arm_id": "tier1_4_dual_plasmodium_piggybac",
+    "prior_repo_exposure": "0% VIRGIN (neither P. falciparum nor P. knowlesi analyzed in weft-phase)",
+    "physical_dyad_anchor_scope": "P. falciparum ONLY (GSE66185 MNase-seq + sonicated gDNA control re-aligned onto 3D7 v3). No published standalone P. knowlesi MNase-seq or ATAC-seq exists; P. knowlesi serves as sequence-phasing + GC-regime (19.4% -> 37.5% GC) + longitudinal neutrality-slope replication.",
+    "forensic_accession_corrections": [
+      {
+        "cited_or_candidate": "PRJNA276465",
+        "live_verdict": "WRONG ACCESSION: PRJNA276465 is 76 Homo sapiens RNA-Seq runs (224.546 GB). True BioProject for GSE66185 (P. falciparum MNase-seq) is PRJNA276079 (SRP055417)!"
+      },
+      {
+        "cited_or_candidate": "PRJNA1116591 vs Oberstaller 2025 (64 transfections on PkA1HT)",
+        "live_verdict": "CRITICAL TWO-PAPER DISTINCTION + REPEAT AUDIT: PRJNA1116591 (194.388 GB, 80 runs) is Elsworth et al. 2025 (Science 10.1126/science.adq6241, PMC12104972, strain H/YH1 in rhesus RBCs) with 75 WT Tn-Seq runs = 61 primary (pool/branch, day) observations across 10 independent PkTPN15-24 pools + SetA/SetB WT branches AND 14 explicit technical repeats (plus 4 excluded drug runs + 1 excluded RNA-Seq). Companion paper Oberstaller et al. 2025 (Science 10.1126/science.adq7347, PMC12131478, 64 transfections on PkA1HT) has Zenodo 13852567 (0.196 MB, R scripts only; contains_processed_rds_data=false)."
+      },
+      {
+        "cited_or_candidate": "PRJEB31716 (Sanger Umbrella QIseq)",
+        "live_verdict": "PRJEB31716 is a multi-species, multi-strain Sanger umbrella deposit (624 Pf BioSamples incl. 12 Dd2-tagged runs; 585 Pk BioSamples spanning strain H [1188], unspecified Pk [12], and strain Nuri [1]; plus 55 non-Pf/Pk protist species). NEVER blindly stage raw PRJEB31716 subsets without exact per-run-to-transfection mapping from Zhang 2018 / Oberstaller 2025 Science Data S1-S9!"
+      }
+    ],
+    "codex_b8_pk_assembly_separation_and_certification_gate": {
+      "pka1h1_v1_ncbi": {
+        "accession": "GCA_900162085.1",
+        "n_nuclear_chroms": 14,
+        "total_nuclear_bp": 24270815,
+        "organellar_lengths_bp": {
+          "PkA1H1_API_v1": 34438,
+          "PkA1H1_MIT_v1": 5957
+        },
+        "assembly_notes": "142 sequencing gaps (~24.32 Mb total incl. organellar); proposed 24.9884% vault split applies EXCLUSIVELY to this assembly!"
+      },
+      "pka1ht_zenodo_13845107": {
+        "zenodo_id": 13845107,
+        "title": "PkA1HT reference genome assembly (version 1.0)",
+        "n_sequences": 18,
+        "composition": "14 nuclear chromosomes (10 T2T, 4 single-end telomeric) + mitochondrial genome + apicoplast genome + 2 unordered contigs (carrying remaining 2 unassembled chromosome ends)",
+        "total_length_mb_reported": 25.29,
+        "n_gaps_reported": 0,
+        "files": [
+          {
+            "key": "PKA1HT_v1_zenodo.zip",
+            "size_mb": 10.551,
+            "checksum": "md5:bdd45ee2fc999e31edeaa0cd77869425"
+          }
+        ],
+        "zenodo_description_excerpt": "&nbsp; PkA1HT reference genome assembly Long-read PacBio HiFi sequencing was performed on two distinct P. knowlesi piggyBac clones (PkBc38 and PkBc44) to fully investigate potential structural variation (including gene duplication or deletion) amongst mutants that may have been overlooked by short-read sequencing. The piggyBac insertion was cut out of the PkBc38 clone assembly to generate a reference genome for our parental PkA1-H.1 line which we&rsquo;ve named PkA1HT. The final PkA1HT reference genome was annotated with Companion (v2.2.8) using the P. knowlesi H strain as reference, specifying the assembly option with no contiguation . The new PkA1HT reference genome has 18 sequences (comprised of 14 chromosomes, the mitochondrial genome, the apicoplast genome, and two unordered contigs). It has no sequencing gaps and is 25.29MB long, compared to 142 gaps and a smaller 24.32Mb for PkA1-"
+      },
+      "pknh_refseq_do_not_mix": {
+        "accession": "GCF_000006355.2",
+        "total_nuclear_bp": 23938832,
+        "note": "Legacy RefSeq strain H assembly; NEVER mix coordinates with PkA1H1 v1 or PkA1HT."
+      },
+      "partition_scope_and_reconciliation_gate": "The computed 24.9884% VAULT_FINAL share (PkA1H1_03, 04, 07, 11_v1 = 6,064,892 / 24,270,815 bp) applies ONLY to NCBI PkA1H1 v1 (GCA_900162085.1) and is PROVISIONAL for PkA1HT (Zenodo 13845107, 25.29 Mb, 18 sequences incl. 2 unordered contigs). Before certifying the Pk partition or launching Pk AWS scale-up: (1) freeze ONE canonical primary assembly (PkA1HT for Oberstaller 2025 + cross-checked compatibility for Elsworth 2025 H/YH1), (2) compute exact 14-chromosome nuclear lengths and TTAA opportunity balance directly from the PkA1HT FASTA while excluding MT, API, and both unordered contigs from nuclear partitions, and (3) run a minimap2 1:1 synteny/inversion audit between PkA1H1 v1 and PkA1HT to guarantee zero split-straddling rearrangements."
+    },
+    "reference_genomes": {
+      "p_falciparum_3d7_v3": {
+        "assembly_accession": "GCF_000002765.6",
+        "n_nuclear_chroms": 14,
+        "nuclear_chrom_lengths_bp": {
+          "1": 640851,
+          "2": 947102,
+          "3": 1067971,
+          "4": 1200490,
+          "5": 1343557,
+          "6": 1418242,
+          "7": 1445207,
+          "8": 1472805,
+          "9": 1541735,
+          "10": 1687656,
+          "11": 2038340,
+          "12": 2271494,
+          "13": 2925236,
+          "14": 3291936
+        },
+        "nuclear_seq_accessions": {
+          "1": "NC_004325.2",
+          "2": "NC_037280.1",
+          "3": "NC_000521.4",
+          "4": "NC_004318.2",
+          "5": "NC_004326.2",
+          "6": "NC_004327.3",
+          "7": "NC_004328.3",
+          "8": "NC_004329.3",
+          "9": "NC_004330.2",
+          "10": "NC_037281.1",
+          "11": "NC_037282.1",
+          "12": "NC_037284.1",
+          "13": "NC_004331.3",
+          "14": "NC_037283.1"
+        },
+        "total_nuclear_bp": 23292622,
+        "total_nuclear_mb": 23.293,
+        "organellar_lengths_bp": {}
+      },
+      "p_knowlesi_a1h1_v1_GCA_900162085_1": {
+        "assembly_accession": "GCA_900162085.1",
+        "n_nuclear_chroms": 14,
+        "nuclear_chrom_lengths_bp": {
+          "PkA1H1_01_v1": 892471,
+          "PkA1H1_02_v1": 787547,
+          "PkA1H1_03_v1": 1050471,
+          "PkA1H1_04_v1": 1130816,
+          "PkA1H1_05_v1": 782346,
+          "PkA1H1_06_v1": 1080557,
+          "PkA1H1_07_v1": 1522076,
+          "PkA1H1_08_v1": 1924455,
+          "PkA1H1_09_v1": 2195390,
+          "PkA1H1_10_v1": 1516883,
+          "PkA1H1_11_v1": 2361529,
+          "PkA1H1_12_v1": 3161709,
+          "PkA1H1_13_v1": 2596912,
+          "PkA1H1_14_v1": 3267653
+        },
+        "nuclear_seq_accessions": {
+          "PkA1H1_01_v1": "LT727648.1",
+          "PkA1H1_02_v1": "LT727649.1",
+          "PkA1H1_03_v1": "LT727650.1",
+          "PkA1H1_04_v1": "LT727651.1",
+          "PkA1H1_05_v1": "LT727652.1",
+          "PkA1H1_06_v1": "LT727653.1",
+          "PkA1H1_07_v1": "LT727654.1",
+          "PkA1H1_08_v1": "LT727655.1",
+          "PkA1H1_09_v1": "LT727656.1",
+          "PkA1H1_10_v1": "LT727657.1",
+          "PkA1H1_11_v1": "LT727658.1",
+          "PkA1H1_12_v1": "LT727659.1",
+          "PkA1H1_13_v1": "LT727660.1",
+          "PkA1H1_14_v1": "LT727661.1"
+        },
+        "total_nuclear_bp": 24270815,
+        "total_nuclear_mb": 24.271,
+        "organellar_lengths_bp": {
+          "PkA1H1_API_v1": 34438,
+          "PkA1H1_MIT_v1": 5957
+        }
+      },
+      "p_knowlesi_pknh_refseq_GCF_000006355_2": {
+        "assembly_accession": "GCF_000006355.2",
+        "n_nuclear_chroms": 14,
+        "nuclear_chrom_lengths_bp": {
+          "1": 880986,
+          "2": 728134,
+          "3": 1030967,
+          "4": 1125182,
+          "5": 741125,
+          "6": 1063895,
+          "7": 1522165,
+          "8": 1888040,
+          "9": 2162603,
+          "10": 1481301,
+          "11": 2356946,
+          "12": 3155749,
+          "13": 2563645,
+          "14": 3238094
+        },
+        "nuclear_seq_accessions": {
+          "1": "NC_011902.2",
+          "2": "NC_011903.2",
+          "3": "NC_011904.2",
+          "4": "NC_011905.2",
+          "5": "NC_011906.2",
+          "6": "NC_011907.2",
+          "7": "NC_011908.2",
+          "8": "NC_011909.2",
+          "9": "NC_011910.2",
+          "10": "NC_011911.2",
+          "11": "NC_011912.2",
+          "12": "NC_011913.2",
+          "13": "NC_011914.2",
+          "14": "NC_011915.2"
+        },
+        "total_nuclear_bp": 23938832,
+        "total_nuclear_mb": 23.939,
+        "organellar_lengths_bp": {
+          "API": 30638,
+          "MT": 5957
+        }
+      },
+      "oberstaller_zenodo_audit": {
+        "zenodo_id": 13852567,
+        "files": [
+          {
+            "key": "umbibio/PkHessentialome-v1.1.zip",
+            "size_mb": 0.196
+          }
+        ],
+        "contains_processed_rds_data": false
+      }
+    },
+    "datasets": {
+      "pf_mnase_gse66185_prjna276079": {
+        "citation": "Kensche et al. 2016 Nucleic Acids Research (GSE66185 / PRJNA276079 / SRP055417)",
+        "bioproject": "PRJNA276079",
+        "sra_study": "SRP055417",
+        "geo": "GSE66185",
+        "full_study_summary": {
+          "n_runs": 68,
+          "n_unique_samples": 20,
+          "studies": [
+            {
+              "study_accession": "PRJNA276079",
+              "secondary_study_accession": "SRP055417"
+            }
+          ],
+          "scientific_names": {
+            "Plasmodium falciparum 3D7": 68
+          },
+          "layouts": {
+            "PAIRED": 60,
+            "SINGLE": 8
+          },
+          "instruments": {
+            "Illumina HiSeq 2000": 68
+          },
+          "total_reads": 945279473,
+          "total_bases": 165377676844,
+          "mean_bp_per_spot": 175.0,
+          "fastq_bytes": 135191686287,
+          "fastq_gb": 135.192,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            0.381,
+            1.308,
+            11.178
+          ],
+          "by_library_strategy": {
+            "MNase-Seq": {
+              "n_runs": 55,
+              "fastq_gb": 63.316,
+              "submitted_gb": 0.0,
+              "read_count": 389153653,
+              "base_count": 77830730600,
+              "mean_bp_per_spot": 200.0
+            },
+            "OTHER": {
+              "n_runs": 5,
+              "fastq_gb": 55.031,
+              "submitted_gb": 0.0,
+              "read_count": 336883063,
+              "base_count": 67376612600,
+              "mean_bp_per_spot": 200.0
+            },
+            "RNA-Seq": {
+              "n_runs": 8,
+              "fastq_gb": 16.844,
+              "submitted_gb": 0.0,
+              "read_count": 219242757,
+              "base_count": 20170333644,
+              "mean_bp_per_spot": 92.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR1813356",
+              "sample_accession": "SAMN03366071",
+              "sample_alias": "GSM1616484",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 1.446,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: GSM1616484: MNase-seq T5 Plasmodium falciparum MNase-Seq"
+            },
+            {
+              "run_accession": "SRR1813357",
+              "sample_accession": "SAMN03366071",
+              "sample_alias": "GSM1616484",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 1.46,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: GSM1616484: MNase-seq T5 Plasmodium falciparum MNase-Seq"
+            },
+            {
+              "run_accession": "SRR1813358",
+              "sample_accession": "SAMN03366071",
+              "sample_alias": "GSM1616484",
+              "library_strategy": "MNase-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 1.443,
+              "experiment_title": "Illumina HiSeq 2000 sequencing: GSM1616484: MNase-seq T5 Plasmodium falciparum MNase-Seq"
+            }
+          ]
+        },
+        "chromatin_plus_gdna_runs": 60,
+        "chromatin_plus_gdna_gb": 118.347,
+        "mnase_only_runs": 55,
+        "mnase_only_gb": 63.316,
+        "sonicated_gdna_runs": 5,
+        "sonicated_gdna_gb": 55.031,
+        "rna_seq_excluded_runs": 8,
+        "rna_seq_excluded_gb": 16.844,
+        "build_fix_rationale": "GEO processed bedGraphs were aligned to obsolete PlasmoDB 6.1 (2009), which suffers the Chr 7 / Chr 8 subtelomeric end-swap and pre-v3 gap-closure shifts (PMC6484455). Re-aligning the 60 PE MNase + sonicated-gDNA runs (118.347 GB) directly to 3D7 v3 permanently fixes this."
+      },
+      "pf_piggybac_zhang_2018_and_prjeb31716": {
+        "citation": "Zhang et al. 2018 Science (DOI 10.1126/science.aap7847; PMID 29724925; PMC6360947)",
+        "processed_apollo_doi": "10.17863/CAM.100629",
+        "processed_apollo_url": "https://www.repository.cam.ac.uk/handle/1810/355784",
+        "raw_qiseq_bioproject": "PRJEB31716",
+        "raw_qiseq_umbrella_audit": {
+          "secondary_study_accession": [
+            "ERP114305"
+          ],
+          "total_runs": 3173,
+          "total_fastq_gb": 1247.353,
+          "p_falciparum_3d7": {
+            "n_runs": 1908,
+            "n_unique_biosamples": 624,
+            "fastq_gb": 240.734,
+            "runs_carrying_dd2_metadata_tag": 12
+          },
+          "p_knowlesi_multi_strain": {
+            "n_runs": 1201,
+            "n_unique_biosamples": 585,
+            "fastq_gb": 649.311,
+            "by_scientific_name": {
+              "Plasmodium knowlesi strain H": 1188,
+              "Plasmodium knowlesi": 12,
+              "Plasmodium knowlesi strain Nuri": 1
+            }
+          },
+          "other_protists_excluded": {
+            "n_runs": 64,
+            "n_distinct_species": 55,
+            "fastq_gb": 357.309
+          },
+          "provenance_gate": "PRJEB31716 is a multi-species, multi-strain Sanger umbrella deposit (624 Pf BioSamples incl. 12 Dd2-tagged runs; 585 Pk BioSamples spanning strain H [1188], unspecified Pk [12], and strain Nuri [1]; plus 55 non-Pf/Pk protist species). NEVER blindly stage raw PRJEB31716 subsets without exact per-run-to-transfection mapping from Zhang 2018 / Oberstaller 2025 Science Data S1-S9!"
+        },
+        "staging_strategy": "First inspect Apollo 10.17863/CAM.100629 + Science Data S1-S3 (< 50 MB) for exact 3D7 v3 per-TTAA coordinates & strand-specific read counts; only stage mapped subsets of PRJEB31716 after resolving run-to-transfection provenance from Science Data S1-S9."
+      },
+      "pk_piggybac_elsworth_2025_prjna1116591": {
+        "citation": "Elsworth et al. 2025 Science (DOI 10.1126/science.adq6241; PMID 39913579; PMC12104972)",
+        "bioproject": "PRJNA1116591",
+        "sra_study": "SRP509937",
+        "full_study_summary": {
+          "n_runs": 80,
+          "n_unique_samples": 80,
+          "studies": [
+            {
+              "study_accession": "PRJNA1116591",
+              "secondary_study_accession": "SRP509937"
+            }
+          ],
+          "scientific_names": {
+            "Plasmodium knowlesi": 80
+          },
+          "layouts": {
+            "PAIRED": 80
+          },
+          "instruments": {
+            "Illumina NovaSeq 6000": 79,
+            "BGISEQ-500": 1
+          },
+          "total_reads": 1726150788,
+          "total_bases": 512747655420,
+          "mean_bp_per_spot": 297.0,
+          "fastq_bytes": 194388225976,
+          "fastq_gb": 194.388,
+          "submitted_bytes": 0,
+          "submitted_gb": 0.0,
+          "per_run_fastq_gb_min_median_max": [
+            0.027,
+            2.299,
+            8.527
+          ],
+          "by_library_strategy": {
+            "RNA-Seq": {
+              "n_runs": 1,
+              "fastq_gb": 8.049,
+              "submitted_gb": 0.0,
+              "read_count": 83822378,
+              "base_count": 16764475600,
+              "mean_bp_per_spot": 200.0
+            },
+            "Tn-Seq": {
+              "n_runs": 79,
+              "fastq_gb": 186.339,
+              "submitted_gb": 0.0,
+              "read_count": 1642328410,
+              "base_count": 495983179820,
+              "mean_bp_per_spot": 302.0
+            }
+          },
+          "example_runs": [
+            {
+              "run_accession": "SRR29184401",
+              "sample_accession": "SAMN41537130",
+              "sample_alias": "PkTPN17_Day19_S66",
+              "library_strategy": "Tn-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 2.365,
+              "experiment_title": "Illumina NovaSeq 6000 sequencing: TnSeq of Pk YH1 strain WT"
+            },
+            {
+              "run_accession": "SRR29184402",
+              "sample_accession": "SAMN41537129",
+              "sample_alias": "PkTPN17_Day14_S22",
+              "library_strategy": "Tn-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 1.498,
+              "experiment_title": "Illumina NovaSeq 6000 sequencing: TnSeq of Pk YH1 strain WT"
+            },
+            {
+              "run_accession": "SRR29184403",
+              "sample_accession": "SAMN41537200",
+              "sample_alias": "PkH_lncRNA",
+              "library_strategy": "RNA-Seq",
+              "library_layout": "PAIRED",
+              "fastq_gb": 8.049,
+              "experiment_title": "BGISEQ-500 sequencing: RNASeq of Pk YH1 strain WT"
+            }
+          ]
+        },
+        "biosample_category_breakdown": {
+          "drug_treated_DHA_GNF179_EXCLUDED": {
+            "n_runs": 4,
+            "fastq_gb": 10.766,
+            "read_count": 90977844,
+            "included_in_wt_neutrality_model": false
+          },
+          "rna_seq_EXCLUDED": {
+            "n_runs": 1,
+            "fastq_gb": 8.049,
+            "read_count": 83822378,
+            "included_in_wt_neutrality_model": false
+          },
+          "wt_SetA_SetB_timecourse": {
+            "n_runs": 27,
+            "fastq_gb": 81.745,
+            "read_count": 678201841,
+            "included_in_wt_neutrality_model": true
+          },
+          "wt_longitudinal_PkTPN_Day9_14_19": {
+            "n_runs": 48,
+            "fastq_gb": 93.828,
+            "read_count": 873148725,
+            "included_in_wt_neutrality_model": true
+          }
+        },
+        "biological_vs_technical_repeat_audit": {
+          "independent_pk_tpn_pools": [
+            "PkTPN15",
+            "PkTPN16",
+            "PkTPN17",
+            "PkTPN18",
+            "PkTPN19",
+            "PkTPN20",
+            "PkTPN21",
+            "PkTPN22",
+            "PkTPN23",
+            "PkTPN24"
+          ],
+          "n_independent_pk_tpn_pools": 10,
+          "pk_tpn_primary_pool_day_observations": 38,
+          "pk_tpn_primary_day_counts": {
+            "Day14": 10,
+            "Day19": 10,
+            "Day4": 3,
+            "Day5": 1,
+            "Day6": 3,
+            "Day7": 1,
+            "Day9": 10
+          },
+          "pk_tpn_technical_repeat_runs": 10,
+          "pk_tpn_technical_repeat_details": [
+            {
+              "run_accession": "SRR29184410",
+              "sample_accession": "SAMN41537193",
+              "pool": "PkTPN20",
+              "day": "Day19",
+              "filename": "PkTPN20_Day19_N_S44_L001_R1_001.fastq.gz",
+              "fastq_gb": 3.019
+            },
+            {
+              "run_accession": "SRR29184411",
+              "sample_accession": "SAMN41537192",
+              "pool": "PkTPN15",
+              "day": "Day19",
+              "filename": "PkTPN15_Day19_N_S43_L001_R1_001.fastq.gz",
+              "fastq_gb": 1.213
+            },
+            {
+              "run_accession": "SRR29184447",
+              "sample_accession": "SAMN41537160",
+              "pool": "PkTPN23",
+              "day": "Day4",
+              "filename": "PkTPN23_Day4_REPEAT_index_cycles10_S55_L001_R1_001.fastq.gz",
+              "fastq_gb": 1.308
+            },
+            {
+              "run_accession": "SRR29184450",
+              "sample_accession": "SAMN41537157",
+              "pool": "PkTPN23",
+              "day": "Day14",
+              "filename": "PkTPN23_Day14_REPEAT_index_cycles10_S53_L001_R1_001.fastq.gz",
+              "fastq_gb": 2.326
+            },
+            {
+              "run_accession": "SRR29184453",
+              "sample_accession": "SAMN41537154",
+              "pool": "PkTPN22",
+              "day": "Day5",
+              "filename": "PkTPN22_Day5_REPEAT_index_cycles10_S54_L001_R1_001.fastq.gz",
+              "fastq_gb": 1.308
+            },
+            {
+              "run_accession": "SRR29184458",
+              "sample_accession": "SAMN41537150",
+              "pool": "PkTPN21",
+              "day": "Day9",
+              "filename": "PkTPN21_Day9_REPEAT_69deg_S52_L001_R1_001.fastq.gz",
+              "fastq_gb": 2.099
+            },
+            {
+              "run_accession": "SRR29184459",
+              "sample_accession": "SAMN41537149",
+              "pool": "PkTPN21",
+              "day": "Day9",
+              "filename": "PkTPN21_Day9_REPEAT_67deg_S51_L001_R1_001.fastq.gz",
+              "fastq_gb": 2.03
+            },
+            {
+              "run_accession": "SRR29184460",
+              "sample_accession": "SAMN41537148",
+              "pool": "PkTPN21",
+              "day": "Day9",
+              "filename": "PkTPN21_Day9_REPEAT_65deg_S50_L001_R1_001.fastq.gz",
+              "fastq_gb": 2.559
+            },
+            {
+              "run_accession": "SRR29184462",
+              "sample_accession": "SAMN41537146",
+              "pool": "PkTPN21",
+              "day": "Day6",
+              "filename": "PkTPN21_Day6SheenaRepeat_S31_L001_R1_001.fastq.gz",
+              "fastq_gb": 1.082
+            },
+            {
+              "run_accession": "SRR29184480",
+              "sample_accession": "SAMN41537121",
+              "pool": "PkTPN15",
+              "day": "Day14",
+              "filename": "PkTPN15_Day14SheenaRepeat_S30_L001_R1_001.fastq.gz",
+              "fastq_gb": 1.545
+            }
+          ],
+          "set_ab_branches": [
+            "SetA_WT1",
+            "SetA_WT2",
+            "SetA_d0",
+            "SetB_WT1",
+            "SetB_WT2"
+          ],
+          "set_ab_primary_branch_day_observations": 23,
+          "set_ab_technical_repeat_runs": 4,
+          "set_ab_technical_repeat_details": [
+            {
+              "run_accession": "SRR29184408",
+              "sample_accession": "SAMN41537195",
+              "branch": "SetB_WT1",
+              "filename": "PkTPN_SetB_WT1_day4_N_S46_L001_R1_001.fastq.gz",
+              "fastq_gb": 5.049
+            },
+            {
+              "run_accession": "SRR29184409",
+              "sample_accession": "SAMN41537194",
+              "branch": "SetA_WT2",
+              "filename": "PkTPN_SetA_WT2_day3_N_S45_L001_R1_001.fastq.gz",
+              "fastq_gb": 2.896
+            },
+            {
+              "run_accession": "SRR29184412",
+              "sample_accession": "SAMN41537191",
+              "branch": "SetA_WT1",
+              "filename": "PkTPN_SetA_WT1_dayFINAL_66_S4_L001_R1_001.fastq.gz",
+              "fastq_gb": 4.314
+            },
+            {
+              "run_accession": "SRR29184423",
+              "sample_accession": "SAMN41537181",
+              "branch": "SetA_WT2",
+              "filename": "PkTPN_SetA_WT2_dayLAST_dated_528_repeatsample89_S120_L001_R1_001.fastq.gz",
+              "fastq_gb": 3.198
+            }
+          ],
+          "total_wt_runs": 75,
+          "total_wt_primary_observations": 61,
+          "total_wt_technical_repeat_runs": 14,
+          "repeat_handling_rule": "NEVER treat technical repeat runs (SheenaRepeat, REPEAT_65/67/69deg PCR-temp tests, REPEAT_index_cycles10 PCR-cycle tests, _N re-preps, repeatsample89, duplicate dayFINAL_66) as independent biological transfections! Merge or QC-compare technical repeats strictly within their parent (pool/branch, day) unit; true independent longitudinal transfection pools in PRJNA1116591 = 10 PkTPN15-24 pools (+ SetA/SetB WT sets), NOT 75."
+        },
+        "wt_included_runs": 75,
+        "wt_included_gb": 175.573
+      }
+    },
+    "stream_and_discard_pipeline": {
+      "goal": "Extract exact per-TTAA insertion matrices (strand +/- read counts per biological pool/timepoint after technical-repeat reconciliation) for Negative-Binomial tile modeling plus 3D7 v3 mononucleosome midpoint & sonicated-gDNA tracks without storing multi-100 GB BAMs.",
+      "pk_qiseq_steps": [
+        "1. Certify canonical Pk reference assembly (PkA1HT vs PkA1H1 v1 synteny & nuclear TTAA balance) BEFORE alignment.",
+        "2. Stream each WT Modified-QIseq PE 2x150 bp run (PRJNA1116591; skip 4 DHA/GNF179 drug runs + 1 RNA-Seq) via `tee >(sha256sum)` -> cutadapt ITR trim -> bowtie2 against certified Pk reference.",
+        "3. Restrict to DEV chromosomes BEFORE outcome upload; require 100.0% exact genomic TTAA match at ITR junction (MAPQ>=30, umap k50==1.0); tally (+)/(-) strand counts and reconcile the 14 technical repeats strictly within their parent (pool/branch, day) biological units.",
+        "4. Compute per-TTAA Day 9->14->19 log-fold-change fitness slope across the 10 independent PkTPN15-24 pools to isolate fitness-neutral TTAAs inside 500-bp intergenic/dispensable-CDS tiles; `rm -f` FASTQ/BAM (~30 MB matrix kept)."
+      ],
+      "pf_mnase_steps": [
+        "1. Stream 55 MNase-Seq (63.316 GB) + 5 sonicated gDNA control (55.031 GB) PE runs from PRJNA276079 via `tee >(sha256sum)` -> bowtie2 --no-mixed --no-discordant -X 1000 against 3D7 v3 (GCF_000002765.6); skip 8 SE RNA-Seq runs.",
+        "2. Restrict to DEV chromosomes before outcome upload; filter strict mononucleosome fragments (142-152 bp) + broad occupancy (120-180 bp) and normalize against GSM1616495 sonicated gDNA.",
+        "3. Delete BAMs immediately; retain compact 3D7 v3 dyad midpoint/occupancy tracks (< 200 MB)."
+      ]
+    },
+    "separately_authorized_1_unit_benchmarks": {
+      "benchmark_e_pf_mnase_1_run": {
+        "workload_id": "plasmodium_pf_gse66185_mnase_1_run",
+        "n_units": 1,
+        "run_accession": "SRR1813356",
+        "fastq_gb": 1.446,
+        "instance_type": "c6id.8xlarge",
+        "acceptance_criteria": "1 single GSE66185 Pf MNase run (SRR1813356, 1.446 GB) on 1x c6id.8xlarge: verify 3D7 v3 Chr 7/8 mapping concordance, 142-152 bp mononucleosome peak, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+      },
+      "benchmark_f_pk_tnseq_day9_1_run": {
+        "workload_id": "plasmodium_pk_prjna1116591_day9_1_run",
+        "n_units": 1,
+        "run_accession": "SRR29184413",
+        "pool": "PkTPN16",
+        "day": "Day9",
+        "filename": "PkTPN16_Day9_S12_L001_R1_001.fastq.gz",
+        "fastq_gb": 1.644,
+        "instance_type": "c6id.8xlarge",
+        "acceptance_criteria": "1 single primary PkTPN Day9 WT run (SRR29184413, PkTPN16_Day9_S12_L001_R1_001.fastq.gz, 1.644 GB) on 1x c6id.8xlarge (ONLY after PkA1H1 v1 vs PkA1HT assembly certification): verify 100.0% TTAA junction match, streaming raw SHA256, and measured ingress MB/s, CPU/wall time, peak RSS, scratch high-water mark, and retained output size."
+      }
+    },
+    "split_75_25_designs": {
+      "p_falciparum_3d7_v3_10_dev_4_vault": {
+        "n_total_chroms": 14,
+        "n_dev_chroms": 10,
+        "n_vault_chroms": 4,
+        "dev_chroms": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "11",
+          "13",
+          "14"
+        ],
+        "vault_final_chroms": [
+          "2",
+          "3",
+          "9",
+          "12"
+        ],
+        "dev_bp": 17464320,
+        "vault_final_bp": 5828302,
+        "total_bp": 23292622,
+        "dev_fraction": 0.749779,
+        "vault_final_fraction": 0.250221,
+        "abs_deviation_from_25pct_pp": 0.02
+      },
+      "p_knowlesi_a1h1_v1_ONLY_provisional_10_dev_4_vault": {
+        "n_total_chroms": 14,
+        "n_dev_chroms": 10,
+        "n_vault_chroms": 4,
+        "dev_chroms": [
+          "PkA1H1_01_v1",
+          "PkA1H1_02_v1",
+          "PkA1H1_05_v1",
+          "PkA1H1_06_v1",
+          "PkA1H1_08_v1",
+          "PkA1H1_09_v1",
+          "PkA1H1_10_v1",
+          "PkA1H1_12_v1",
+          "PkA1H1_13_v1",
+          "PkA1H1_14_v1"
+        ],
+        "vault_final_chroms": [
+          "PkA1H1_03_v1",
+          "PkA1H1_04_v1",
+          "PkA1H1_07_v1",
+          "PkA1H1_11_v1"
+        ],
+        "dev_bp": 18205923,
+        "vault_final_bp": 6064892,
+        "total_bp": 24270815,
+        "dev_fraction": 0.750116,
+        "vault_final_fraction": 0.249884,
+        "abs_deviation_from_25pct_pp": 0.01,
+        "assembly_scope_warning": "Applies EXCLUSIVELY to NCBI PkA1H1 v1 (GCA_900162085.1, 24,270,815 bp); MUST be recomputed and synteny-verified on PkA1HT (Zenodo 13845107, 18 seqs, 25.29 Mb) before Pk partition certification!"
+      }
+    },
+    "aws_spot_sizing": {
+      "pf_gse66185_mnase_plus_gdna_60runs": {
+        "raw_gb_processed": 118.347,
+        "instance_type": "c6id.8xlarge",
+        "n_parallel_nodes": 1,
+        "effective_gb_per_hr_per_node_modelled": 65.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.3,
+        "total_setup_node_hours": 0.3,
+        "work_compute_wall_hours_per_node": 1.82,
+        "work_compute_node_hours_total": 1.82,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 0.66,
+        "work_ingress_wall_hours_100MBs_capped": 0.33,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 18.06,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 2.12,
+        "wall_clock_hours_expected_1_15x": 2.44,
+        "wall_clock_hours_stress_1_35x": 2.86,
+        "billable_node_hours_expected_1_15x": 2.44,
+        "billable_node_hours_stress_1_35x": 2.86,
+        "ebs_root_gb_per_node": 100,
+        "ebs_usd_expected": 0.03,
+        "ebs_usd_stress_duration": 0.03,
+        "available_scratch_gb_per_node": 1900,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 32.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): 3D7 v3 bowtie2 index (~0.2 GB) + 1 in-flight sonicated gDNA run (max 11.2 GB FASTQ + ~19 GB temp BAM before rm -f) + compact 3D7 v3 midpoint/coverage tracks (~1.5 GB) vs 1,900 GB local NVMe.",
+        "spot_usd_low": 1.1,
+        "spot_usd_expected": 1.44,
+        "spot_usd_2x_compute_rate_base_hours": 2.86,
+        "spot_usd_2x_conservative_ceiling": 3.35
+      },
+      "pk_prjna1116591_wt_tnseq_75runs": {
+        "raw_gb_processed": 175.573,
+        "instance_type": "c6id.8xlarge",
+        "n_parallel_nodes": 1,
+        "effective_gb_per_hr_per_node_modelled": 70.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.3,
+        "total_setup_node_hours": 0.3,
+        "work_compute_wall_hours_per_node": 2.51,
+        "work_compute_node_hours_total": 2.51,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 0.98,
+        "work_ingress_wall_hours_100MBs_capped": 0.49,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 19.44,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 2.81,
+        "wall_clock_hours_expected_1_15x": 3.23,
+        "wall_clock_hours_stress_1_35x": 3.79,
+        "billable_node_hours_expected_1_15x": 3.23,
+        "billable_node_hours_stress_1_35x": 3.79,
+        "ebs_root_gb_per_node": 100,
+        "ebs_usd_expected": 0.04,
+        "ebs_usd_stress_duration": 0.04,
+        "available_scratch_gb_per_node": 1900,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 28.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): certified Pk bowtie2 index (~0.2 GB) + 2 concurrent in-flight WT QIseq runs (max 8.5 GB FASTQ + ~5 GB trimmed/temp BAM each = 27 GB) + compact TTAA count matrix (~0.5 GB) vs 1,900 GB local NVMe.",
+        "spot_usd_low": 1.46,
+        "spot_usd_expected": 1.91,
+        "spot_usd_2x_compute_rate_base_hours": 3.78,
+        "spot_usd_2x_conservative_ceiling": 4.44
+      },
+      "core_tier1_4_bundle_pf_mnase_plus_pk_tnseq": {
+        "raw_gb": 293.92,
+        "spot_usd_low": 2.56,
+        "spot_usd_expected": 3.35,
+        "spot_usd_2x_compute_rate_base_hours": 6.64,
+        "spot_usd_2x_conservative_ceiling": 7.79,
+        "note": "Assumes Zhang 2018 P. falciparum per-TTAA table is fetched cleanly from Apollo 10.17863/CAM.100629 / Science Data S1-S3 (< 50 MB)."
+      },
+      "optional_expansion_prjeb31716_pf_subset": {
+        "raw_gb_processed": 240.734,
+        "instance_type": "c6id.16xlarge",
+        "n_parallel_nodes": 2,
+        "effective_gb_per_hr_per_node_modelled": 140.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.35,
+        "total_setup_node_hours": 0.7,
+        "work_compute_wall_hours_per_node": 0.86,
+        "work_compute_node_hours_total": 1.72,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 0.67,
+        "work_ingress_wall_hours_100MBs_capped": 0.45,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 77.78,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 1.21,
+        "wall_clock_hours_expected_1_15x": 1.39,
+        "wall_clock_hours_stress_1_35x": 1.63,
+        "billable_node_hours_expected_1_15x": 2.78,
+        "billable_node_hours_stress_1_35x": 3.27,
+        "ebs_root_gb_per_node": 120,
+        "ebs_usd_expected": 0.04,
+        "ebs_usd_stress_duration": 0.04,
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 30.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): 3D7 v3 index (~0.2 GB) + 8 concurrent QIseq runs (~3.5 GB temp each = 28 GB) + compact TTAA table (~1 GB) vs 3,800 GB local NVMe.",
+        "spot_usd_low": 2.49,
+        "spot_usd_expected": 3.26,
+        "spot_usd_2x_compute_rate_base_hours": 6.49,
+        "spot_usd_2x_conservative_ceiling": 7.62
+      },
+      "optional_expansion_prjeb31716_pk_subset": {
+        "raw_gb_processed": 649.311,
+        "instance_type": "c6id.16xlarge",
+        "n_parallel_nodes": 2,
+        "effective_gb_per_hr_per_node_modelled": 140.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.35,
+        "total_setup_node_hours": 0.7,
+        "work_compute_wall_hours_per_node": 2.32,
+        "work_compute_node_hours_total": 4.64,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 1.8,
+        "work_ingress_wall_hours_100MBs_capped": 1.2,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 77.78,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 2.67,
+        "wall_clock_hours_expected_1_15x": 3.07,
+        "wall_clock_hours_stress_1_35x": 3.6,
+        "billable_node_hours_expected_1_15x": 6.14,
+        "billable_node_hours_stress_1_35x": 7.21,
+        "ebs_root_gb_per_node": 120,
+        "ebs_usd_expected": 0.08,
+        "ebs_usd_stress_duration": 0.1,
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 40.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit benchmark): certified PkA1HT index (~0.2 GB) + 8 concurrent QIseq runs (~4.8 GB temp each = 38.4 GB) + compact TTAA table (~1 GB) vs 3,800 GB local NVMe.",
+        "spot_usd_low": 5.48,
+        "spot_usd_expected": 7.2,
+        "spot_usd_2x_compute_rate_base_hours": 14.32,
+        "spot_usd_2x_conservative_ceiling": 16.81
+      }
+    }
+  },
+  "tier1_5_maize_w22": {
+    "arm_id": "tier1_5_maize_w22_chromatin_bridge",
+    "source_artifact_reused": "results/tol_exp_a_w22_maps.json",
+    "exp_a_split_lock_UNTOUCHED": {
+      "reference_build": "Zm-W22-REFERENCE-NRGENE-2.0 (GCA_001644905.2)",
+      "split_policy": "PRESERVE EXISTING EXP A 33/33/33 LOCK UNTOUCHED (DO NOT convert to 75/25!)",
+      "dev_chroms": [
+        "chr1",
+        "chr4",
+        "chr7",
+        "chr10"
+      ],
+      "dev_bp": 896068345,
+      "dev_fraction": 0.4224,
+      "val_dev_sealed": true,
+      "vault_final_sealed": true,
+      "mu_outcomes_accessed": false
+    },
+    "core_w22_aws_datasets": {
+      "prjna407954_w22_dns_mnase": {
+        "bioproject": "PRJNA407954",
+        "sra_study": "SRP118121",
+        "n_runs": 4,
+        "all_4_runs_gb": 56.768,
+        "heavy_2_runs_gb": 31.144,
+        "light_2_runs_gb": 25.624,
+        "heavy_pairs": 366606898,
+        "light_pairs": 301939721,
+        "layout_and_read_len": "PAIRED 2x50 bp",
+        "permitted_role": "Leaf/Shoot broad occupancy + Light-vs-Heavy DNS covariate + DEV-only aggregate Stipulation-S1 midpoint metaplot ONLY (NOT single-site dyad anchor; NOT Endosperm, Pollen, or Root)."
+      },
+      "prjna709664_w22_leaf_atac": {
+        "bioproject": "PRJNA709664",
+        "sra_study": "SRP310029",
+        "n_w22_runs": 2,
+        "w22_raw_fastq_gb": 16.854,
+        "layout_and_read_len": "PAIRED 2x51 bp",
+        "permitted_role": "Leaf broad accessibility covariate ONLY (NOT single-site dyads; NOT Endosperm, Pollen, or Root)."
+      },
+      "local_companion_gse254486_maizecode_chip": {
+        "geo": "GSE254486",
+        "n_peak_files": 24,
+        "peak_files_mb": 41.61,
+        "tissues_covered": [
+          "coleoptilar nodes",
+          "endosperm",
+          "immature ears",
+          "root tips"
+        ],
+        "note": "Already W22 v2-native & locally feasible (< 42 MB); covers Endosperm & Root broad chromatin covariates."
+      }
+    },
+    "separately_authorized_1_unit_benchmark": {
+      "benchmark_g_w22_heavy_dns_largest_library": {
+        "workload_id": "maize_w22_heavy_dns_largest_1_run",
+        "n_units": 1,
+        "run_accession": "SRR6051245",
+        "library_name": "Heavy Rep2",
+        "read_pairs": 204217055,
+        "fastq_gb": 17.389,
+        "instance_type": "c6id.16xlarge",
+        "acceptance_criteria": "1 single LARGEST W22 Heavy DNS-seq run (SRR6051245, Heavy Rep2, 17.389 GB, 204,217,055 2x50 bp pairs \u2014 NOT ATAC!) on 1x c6id.16xlarge: establishes worst-case peak NVMe scratch high-water mark, peak RSS, ingress MB/s, W22 v2 bowtie2 wall time, DEV-only filtering, streaming raw SHA256, and retained output size before authorizing the remaining 5 W22 runs."
+      },
+      "b73_gpu_benchmark_status": "DEFERRED / UNBENCHMARKED (requires separate future authorization if ever un-deferred)."
+    },
+    "aws_spot_sizing": {
+      "core_w22_dns_plus_atac_6runs": {
+        "raw_gb_processed": 73.622,
+        "instance_type": "c6id.16xlarge",
+        "n_parallel_nodes": 1,
+        "effective_gb_per_hr_per_node_modelled": 75.0,
+        "per_node_setup_hours_not_divided_by_nodes": 0.45,
+        "total_setup_node_hours": 0.45,
+        "work_compute_wall_hours_per_node": 0.98,
+        "work_compute_node_hours_total": 0.98,
+        "effective_per_node_ingress_gb_per_hr_50MBs_capped": 180.0,
+        "work_ingress_wall_hours_50MBs_capped": 0.41,
+        "work_ingress_wall_hours_100MBs_capped": 0.2,
+        "required_aggregate_ingress_mb_s_to_saturate_compute": 20.83,
+        "dominant_bottleneck_at_50MBs_capped": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs_capped": "COMPUTE_BOUND",
+        "raw_wall_hours_per_node_incl_setup": 1.43,
+        "wall_clock_hours_expected_1_15x": 1.65,
+        "wall_clock_hours_stress_1_35x": 1.93,
+        "billable_node_hours_expected_1_15x": 1.65,
+        "billable_node_hours_stress_1_35x": 1.93,
+        "ebs_root_gb_per_node": 120,
+        "ebs_usd_expected": 0.02,
+        "ebs_usd_stress_duration": 0.03,
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 78.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_UNVERIFIED_UNTIL_1_UNIT_BENCHMARK",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (unverified until 1-unit Heavy DNS benchmark SRR6051245): W22 v2 FASTA+bowtie2 index (~12 GB) + 1 in-flight Heavy DNS run (max 17.389 GB FASTQ + ~44 GB temp sorted BAM before rm -f) + DEV midpoint/occupancy bigWigs (~4.5 GB) vs 3,800 GB local NVMe.",
+        "spot_usd_low": 1.47,
+        "spot_usd_expected": 1.93,
+        "spot_usd_2x_compute_rate_base_hours": 3.84,
+        "spot_usd_2x_conservative_ceiling": 4.51
+      },
+      "optional_expansion_b73_samseq_prjeb69301_gpu_DEFERRED": {
+        "raw_gb_processed": 1130.96,
+        "b73_samseq_4runs_gb": 654.86,
+        "b73_ecogii_gdna_9runs_gb": 476.1,
+        "instance_type": "g5.12xlarge",
+        "benchmark_status": "STRICTLY_DEFERRED_AND_UNBENCHMARKED",
+        "per_node_setup_hours": 0.75,
+        "compute_node_hours_raw_low_exp_stressbase": [
+          25.0,
+          35.0,
+          50.0
+        ],
+        "ingress_hours_conservative_50MBs": 6.28,
+        "ingress_hours_nominal_100MBs": 3.14,
+        "dominant_bottleneck_at_50MBs": "COMPUTE_BOUND",
+        "dominant_bottleneck_at_100MBs": "COMPUTE_BOUND",
+        "available_scratch_gb_per_node": 3800,
+        "scratch_medium": "local_nvme",
+        "peak_scratch_gb_per_node_modelled_estimate": 680.0,
+        "scratch_bounds_status": "MODELLED_ESTIMATE_DEFERRED_UNBENCHMARKED",
+        "scratch_modelled_headroom_ok": true,
+        "scratch_breakdown": "MODELLED ESTIMATE (DEFERRED / UNBENCHMARKED): 1 in-flight PromethION tar.gz (max 217.5 GB compressed + ~420 GB untarred FAST5/POD5 + ~30 GB temp modBAM + ~12 GB B73/W22 indices = ~680 GB) vs 3,800 GB local NVMe.",
+        "billable_instance_hours_low_exp_stress": [
+          29.61,
+          41.11,
+          68.51
+        ],
+        "ebs_usd_expected": 0.69,
+        "ebs_usd_stress_duration": 1.14,
+        "spot_usd_low": 53.99,
+        "spot_usd_expected": 99.36,
+        "spot_usd_2x_compute_rate_base_hours": 198.03,
+        "spot_usd_2x_conservative_ceiling": 330.0,
+        "recommendation": "STRICTLY DEFERRED & UNBENCHMARKED BY DEFAULT: 1,130.96 GB raw ONT native tar.gz with ZERO live processed tracks, unbenchmarked GPU Dorado throughput, and strictly restricted to Q1 translational agreement on reciprocal sequence-identical B73 <-> W22 DEV (chr1,4,7,10) loci only."
+      }
+    }
+  },
+  "runtime_execution_audit": {
+    "audit_scope_note": "Programmatically measured self-audit of THIS single script execution ONLY; does not certify historical git commits or unrelated workspace files (Codex B13).",
+    "script_sha256": "4187b37dfe71e87b02917b64d79674ba4ea65d37dfe41564e38041f54f2ba5d1",
+    "omp_num_threads": "1",
+    "python_optimize_flag": 1,
+    "ast_assert_count_measured": 0,
+    "peak_rss_mb_measured": 219.54,
+    "elapsed_wall_seconds_measured": 27.78,
+    "n_http_get_requests_measured": 27,
+    "n_http_head_requests_measured": 1,
+    "total_http_response_bytes_measured": 8153091,
+    "max_single_http_response_bytes_measured": 5032557,
+    "unique_hosts_contacted_measured": [
+      "api.datacite.org",
+      "api.ncbi.nlm.nih.gov",
+      "eutils.ncbi.nlm.nih.gov",
+      "ftp.ebi.ac.uk",
+      "www.ebi.ac.uk",
+      "zenodo.org"
+    ],
+    "fastq_bam_or_archive_urls_requested_measured": 0,
+    "local_files_read_measured": [
+      {
+        "path": "/home/oliver/data/weft_phase_ext/ce11/ce11_patc_scores.npz",
+        "purpose": "Read-only cached ce11 PATC score mask (Track 5 frozen)",
+        "size_bytes": 259309,
+        "sha256": "33332f7bfb72b718894792e1f8f13de75ebc2037e8bd1aee4e20a94a10f95d9a"
+      },
+      {
+        "path": "/home/oliver/data/weft_phase_ext/ce11/ce11_whole147_mask.npz",
+        "purpose": "Read-only cached ce11 whole-147-bp umap/rmsk/TRF mask",
+        "size_bytes": 490295,
+        "sha256": "8561467156f24cc01f4f4b8a5cbaf22060008e9dae8d7a48124225d8e9be6028"
+      },
+      {
+        "path": "/home/oliver/code/weft-phase/results/tol_exp_a_w22_maps.json",
+        "purpose": "Read-only verified Stage-0 W22 metadata JSON",
+        "size_bytes": 72912,
+        "sha256": "bc53296dc5d70aae59f4f5b1a6fb117153f9302f407e303a560000ad3696c0b0"
+      }
+    ],
+    "sealed_vault_event_files_opened_measured": 0,
+    "referenced_instance_types_measured": [
+      "c6id.16xlarge",
+      "c6id.8xlarge",
+      "g5.12xlarge"
+    ],
+    "all_referenced_instances_in_verified_catalogue": true
+  }
+}
