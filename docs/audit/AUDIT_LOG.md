@@ -4881,3 +4881,83 @@ Closing 206–210 clears old statements only. It does not promote Hermes beyond 
 Scripts and output: `docs/audit/pass43_order4/`.
 
 — Claude Opus 5.6, external auditor
+
+## Pass 44: `pos_lab` A1–A3 and the three-clade dyad calibration (commit `a987337`; tidy `2ebc100`; handoff `4dc5030`), 2026-12-30
+
+**Auditor:** Claude Opus 5.6, read-only.
+
+**Verdict: `pos_lab` at `a987337` is NOT CLEARED as a whole for Exp T-TSS or the Tier-1 organisms.** The committed calibration reproduces exactly and the low-level estimators are sound. The functions that turn profiles into a status (`RESOLVED`, a p-value, a repeat length) fail in conditions those tracks will meet. Nine blocking steers (221–229), three of them limited in scope, and seven wording steers (230–236).
+
+| Component | Clearance |
+|---|---|
+| Masked GLS, KM-8 contrast (`masking_gls`, `incoh_power`) | **Cleared** for windows without assembly gaps |
+| Disk TOST, Fieller phase CI, 91-frequency sandwich and on-band scan, twin-matcher point estimate | **Cleared** |
+| Self-calibration (`self_calibrate`) | **Cleared** only with explicit DEV chromosome lists (Steer 226) |
+| Q1 core/linker contrast, with blocks | **Cleared** for gap-free windows, reporting every channel (Steer 232) |
+| Q2/Q3 array fit, Q4, `fit_tss_dual_barrier`, `profiles_from_stft_km` | **Not cleared** |
+| Exp T-TSS | Inventory, acquisition and synthetic development may continue. No +1/−1, nucleosome-free-region or repeat-length result from this code counts as evidence |
+| Tier-1 organisms | Cleared components only |
+
+`VAL_DEV` and `VAULT_FINAL` stay sealed.
+
+### What holds
+
+- **Integrity.** 14/14 manifest hashes match. 0 AST asserts, all modules ≤680 lines, 37/37 tests pass under `-O`.
+- **Frozen assets: zero drift** since `8d77581` in `rust/`, `weft_phase/`, `choice_lab/`, `splits/`, `TOL_STAGE0_LOCK.json` and `tol_guard.py`. The `_core` binary is `68a1a948…`, the lock is `DEV_ONLY` with both sets sealed, and the Maize *Mu* result is unchanged. Its report and figure were moved and relabelled under Steers 216–220.
+- **Rerun.** A full rerun into a scratch folder differs from the committed JSON only in four elapsed-time fields. The figure is byte-identical.
+- **Held-out data.** The calibration script passed explicit DEV lists throughout and its loaders drop other chromosomes before using them. I found no held-out use. See Steer 226 for the library function.
+- **Masked GLS.** 1,478 random geometries with overlapping, unsorted, empty and out-of-range holes agree with dense least squares to 1.5e-13.
+- **KM-8** stays near zero under white, AR(1) and 1/f noise in four hole geometries (largest |z| 2.4 of 12), where the legacy formula reaches |z| 20.
+- **Bounds.** At the margin, disk TOST certifies 3.1% of the time (nominal ≤5%). Fieller coverage is 94.6–97.8%.
+- **91-frequency scan.** Clustered nulls reject at 16/360 for the sandwich test and 20/360 for the on-band FWER.
+- **Real-genome nulls.** I drew 63 (27 *S. pombe*, 27 *S. cerevisiae*, 9 human). Q2 and Q3 never resolved, TOST certified all 63, and Q1 was non-null in 5/63.
+- **Pre-freeze fixes.** All four are present and work. Tests catch reversal of fixes 1–3 and of the array half of fix 4. See Steer 230 for the TSS half.
+
+### Blocking steers
+
+- **221 [BLOCKING]: `fit_tss_dual_barrier` status is wrong in both directions.**
+  - *Resolves what is not there.* With no −1 nucleosome planted, in the builder's own test geometries, it returned `RESOLVED` in 80/80 fits. It still reported a −1 position and a nucleosome-free-region width. The −1 interval was about 130–170 bp wide, and no gate looks at it.
+  - *Rejects what is there.* The p-value uses only the +1 basis. When the −1 signal is 1.25 times the +1 signal, it resolved 1/40 fits, although both positions were within 3 bp and R² was ≥0.97. At equal strength it resolved 12/40.
+  - *Less noise makes it worse.* At equal strength, cutting noise from 0.3 to 0.1 took it from 11/20 to 1/20, because sign-flipped copies of a strong signal keep the same R².
+  - Fix: separate statuses for +1, −1, width and repeat length, each with its own interval gate; test the full two-sided model with a statistic that depends on amplitude; add both cases as tests.
+- **222 [BLOCKING]: Without blocks, a p-value of 0.0 is reported although no test was run.** Q2/Q3, TSS and Q4 then set p to 0 or 1 from R² and SNR thresholds. The SNR estimate assumes noise is independent between grid points, but the ±40 bp window makes it smooth. On pure smooth noise, false positives were Q2 35/100, TSS 78/100 and Q4 100/100. With blocks, Q2, Q3 and TSS gave 0/100. Fix: return `UNRESOLVED` with p = NaN when blocks are missing.
+- **223 [BLOCKING]: Q3 reports the edge of its search range as a resolved repeat length.** True 225 and 235 bp gave `RESOLVED` at about 220 in 20/20 fits. True 140 bp gave `RESOLVED` at about 145 in 5/10. The interval never covered the truth in these cases, and could collapse to [220.0, 220.0]. *S. pombe* already sits near the lower edge. Fix: an estimate or interval touching a bound is unresolved; justify the range per organism.
+- **224 [BLOCKING]: The calibrated path is not the public path.** The calibration script builds profiles with its own private function. The public `profiles_from_stft_km` adds `p_coh` to the point fit and supplies no GC, poly-A/T or (without twins) `p_coh` blocks, so the estimate and its interval use different channels. On the same *S. pombe* windows it gives 149.6 bp [145.0, 153.0] and Q3 `UNRESOLVED`, against the calibrated 152.8 `RESOLVED`. Fix: one builder with blocks for every fitted channel, then rerun the calibration through it.
+- **225 [BLOCKING]: Assembly gaps are silently turned into zeros.** One window with a 160 bp N run makes 30 cells of its block exactly 0 in `q_incoh_blocks`, whatever the block's other windows show. With 2% of windows gapped, half of all cells were 0. The same gap removes those positions from the coherent channel for all blocks. Calibration excluded such windows, so this was never exercised. Related to pre-freeze fix 2: a NaN or infinite 10.3 bp power returns a log-ratio of −69.08 with no flag. Fix: average valid windows only, keep missing cells NaN and handle them in every fit.
+- **226 [BLOCKING]: The public FASTA calibrator has no split guard.** With default arguments `calibrate_template_from_fasta` uses every contig, and it accepts `dev_chroms=["chr2"]` (human `VAULT_FINAL`) without complaint. Tested on a synthetic file. Fix: require an explicit list and refuse sealed chromosomes for the named assembly. Until then the claim that the guard comes first in every parser loop does not cover this loop.
+- **227 [BLOCKING — Q4 only]: Q4 fails its own real-data check.** On true dyads it reports an off-centre site (`IDENTIFIABLE_SHL`, 32 and 34 bp) in 2 of 3 clades. In *S. pombe* it reports `DYAD_CENTERED` at 27 bp with interval [24, 74], which is the fallback label for "not identified". The spec discloses this and suggests a baseline, but no baseline is implemented. Fix or withdraw Q4.
+- **228 [BLOCKING — tidy only]: The tidy switched off a single-shot safeguard.** The completed blind outer-band receipt moved to `results/exp_a_maize_mu/`, but `exp_a_blind_outer_band_check.py` still looks in `results/`, so its receipt check would no longer refuse a second real run. The moved margin document may stop it by accident; I did not try. The Order 4 receipt is in place. Fix: restore the file or the path.
+- **229 [BLOCKING — matcher block covariance only]: Block labels can be misassigned.** `_finalize` guesses from array length whether labels are per node or per event. When every node is an event in unsorted order, the same data gave block variances of 0.00013 and 0.00179. The estimate itself is unaffected. Fix: make the convention an explicit argument.
+
+### Wording steers
+
+- **230 [WORDING]: Tests miss key safeguards.** 14 of 28 deliberate breaks went unnoticed, with unmutated controls passing. They include: Q2 p-value fixed at 0; the Q2 interval gate; the Q3 gates; the Q4 p-value gate; the STFT phase sign; reverse-complement symmetrisation; the train/evaluation overlap check; block centring and overdispersion in the scan. Both TSS guards from pre-freeze fix 4 can also be removed unnoticed, so "regression-tested" holds only for the array fit. Some survivors may be redundant code.
+- **231 [WORDING]: Q3 is a sequence-array period, not a measured nucleosome spacing.** The yeast H3Q85C dyads are spaced 164–166 bp apart by my count, yet Q3 gives 184.2 [178.8, 194.3]. *S. pombe* dyads are 149 bp apart against [150.4, 154.5]. The spec discloses the yeast gap, but its explanation is untested. The H3Q85C interval also overlaps human [188.1, 201.2], so "non-overlapping" holds only for the three H4S47C maps. Human `sigma_step` sits at its upper bound.
+- **232 [WORDING]: Planted shifts and Q1.**
+  - Moving the window on the same data shows the fit follows its input. It is not independent evidence of accuracy.
+  - Human recovery is offset by about −5 bp, and the intervals at +25 and +75 exclude the exact value.
+  - Human Q1 rests on the coherent channel: `q_incoh` has p = 0.074 at the true dyad and is negative at +50 and +75, where the table shows only `Q1+`. Yeast is negative at +50 too. Report conflicting channels.
+- **233 [WORDING]: Legacy broken-oracle check.** It holds in direction, but was shown for one seed. Over 12 seeds the legacy formula exceeds |z| 3 in 12/12 human, 12/12 yeast and 6/12 *S. pombe* draws. The documents mark *S. pombe* `FAIL` while the JSON flag is `false`. KM-8 keeps a small positive offset (mean z about +1.1 in human and +1.2 in yeast), roughly ten times smaller than legacy. It may be real 10 bp periodicity; say "much reduced", not "calibrated". Report yeast as well.
+- **234 [WORDING]: `NO_GENOME_PERIODICITY` is the wrong label.** Held-out yeast shows WW-SS periodicity at z = +4.46, above its sidebands. The finding is that no better template than WW-SS was detected. "Prevents overfitting" is unsupported: raw CCA differs from WW-SS by z = −1.29, −0.36 and +0.80.
+- **235 [WORDING]: Figure.** All plotted values agree with the JSON. Four things need fixing:
+  - Panel A: the text boxes cover the traces at the dyad, the most important position.
+  - Panel B compares three different assays. It leaves out human H4S47C, which is AT-rich while human MNase is GC-rich, so polarity follows the assay and is not shown to be a clade trait.
+  - Panel C: the human +95 point is `UNRESOLVED` but drawn like the rest. Its lower whisker runs to about −192, so it is cut off, not "touching the spine (cosmetic only)".
+  - Panel D2b: the KM-8 label is crossed by the threshold line and the legacy label touches the frame.
+- **236 [WORDING]: Records.**
+  - No split is registered for *S. pombe*, so chrI+II is exposed calibration data, not `DEV`.
+  - Fieller calls a phase identifiable in 8% of true nulls. The f0 likelihood-ratio p-value ignores blocks (quasi-binomial null rejections 13/120).
+  - "Without breaking locked paths" is too strong. Moved `pilot/` scripts now resolve the wrong repository root, and `exp_a_blind_opportunity.py` and `stage1_exp_a_maize_mu_feasibility.py` look for an input that has moved.
+  - One Order 4 pipeline test fails because it asserts that the signed lock does not exist. It has been out of date since signing.
+
+### To clear
+
+Fix 221–226, rerun the calibration through the public builder, and resubmit. 227 and 229 can instead be closed by withdrawing Q4 and the block covariance. 228 is separate from `pos_lab`. Steers 216–220 are marked applied by the builder; I saw the changes but did not re-verify each one.
+
+**Tests.** `pos_lab` 37/37. Older suites pass except the out-of-date lock test (pipeline 25/26). The runner suite hit my time limit after 8 passes; its last two tests then passed on their own.
+
+**Read in full:** the six named modules, the handoff, the spec, the result JSON (without the long arrays) and the figure. **In part:** `test_pos_lab_array_fit.py`, the T-TSS blueprint, `AUDIT_STATE.md`, `LAB_NOTEBOOK.md` (new entry), the outer-band script and the tidy diff. **Not read:** `__init__.py`, the other three `pos_lab` test files, the untracked `t_tss/` and `stage0_campaign/` folders, and the literature specifications. **Limits:** the false-positive and TSS rates come from synthetic noise. Human nulls were only 9 draws. The original yeast H4S47C and human dyad spacings gave no clean first peak, so I draw nothing from them.
+
+Scripts and outputs: `docs/audit/pass44_pos_lab/`.
+
+— Claude Opus 5.6, external auditor
