@@ -1,16 +1,15 @@
 """Map-Free Clade Rotational Template Self-Calibration (`pos_lab.self_calibrate`).
 
-Event-blind split-flank complex CCA with exact reverse-complement conjugacy gauge
-fixing, Marchenko-Pastur / BBP Empirical-Bayes shrinkage toward canonical ``WW-SS``,
-a ``DVNP`` / null rotational coherence meter, and disjoint chromosome evaluation.
-
-Reference specs:
-- ``docs/mega_investigation/core_02_biophysical_templates_and_cross_clade_transfer.md`` (§1-§2)
-- ``core_method_synthesis.md`` (§3 templates)
-
-Guarantees: strictly event-blind, zero AST ``assert``s (``python3 -O`` safe), bounded
-streaming memory (``< 200 MB`` RAM) via reservoir sampling + Chan covariance merging.
-"""
+Event-blind split-flank complex CCA (RC conjugacy gauge, BBP-EB shrinkage toward
+``WW-SS``, disjoint-chrom evaluation; ``core_02`` / ``core_method_synthesis.md``).
+Strictly event-blind, zero AST ``assert``s (``-O`` safe), ``<200 MB`` streaming RAM.
+FASTA guard limits & Tier-1 rule (Steer 239): matching uses exact registered contig
+names (+ ``chr``-stripped bare aliases), so RefSeq aliases (e.g. ``NC_000002.12``)
+and unplaced/random contigs (e.g. ``chr2_KI270715v1_random``) are NOT blocked under
+``assembly="hg38"`` unless named in ``forbidden_chroms``/``SEALED_CHROMS_BY_ASSEMBLY``;
+empty ``forbidden_chroms=()`` on an unregistered assembly disables the guard. Before
+the first read for any Tier-1 organism, register a split with that FASTA's exact
+contig names or label the data ``exposed calibration data`` (as *S. pombe* ``chrI+II``)."""
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -583,7 +582,10 @@ def calibrate_template_from_fasta(
     seed: int = 20261230, sideband_subtract: bool = True,
     eb_kappa: float = DEFAULT_EB_KAPPA, exclude_softmasked: bool = False,
 ) -> CalibrationResult:
-    """Stream an exon/repeat-masked FASTA under hard DEV split guards and self-calibrate."""
+    """Stream masked FASTA under DEV split guards (Steer 239: exact-name match only;
+    RefSeq/random aliases need explicit registration; empty ``forbidden_chroms=()`` on
+    unregistered assembly disables guard; register exact FASTA split or label exposed).
+    """
     t_start = time.perf_counter()
     if dev_chroms is None or isinstance(dev_chroms, (str, bytes)):
         raise ValueError("dev_chroms must be an explicit non-empty sequence of chromosome names")

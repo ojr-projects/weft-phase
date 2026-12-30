@@ -241,18 +241,24 @@ class TestPosLabArrayFit(unittest.TestCase):
         self.assertEqual((NRL_MIN_BP, NRL_MAX_BP), (135.0, 235.0))
         x = np.arange(-500.0, 501.0, 5.0)
         for true_nrl, s0 in ((125.0, 32.0), (130.0, 36.0), (245.0, 40.0), (250.0, 40.0)):
-            n_bnd = n_false = 0
+            n_bnd = n_false = n_q2_wh = 0
             for r in range(5):
                 qb = kornberg_stryer_comb(x, 0.0, true_nrl, 0.85, 8.0, s0)[None, :] + _smooth_noise(np.random.default_rng(3000 + int(true_nrl) + r), 32, x.size, 0.25, kernel_len=15)
                 res = evaluate_q2_q3_array(PositioningProfiles(x_bp=x, q_incoh_blocks=qb), sigma0_bp=s0, n_perm=99, n_boot=15, seed=r)
                 n_bnd += int(res.status_q3 == "UNRESOLVED_BOUNDARY")
-                n_false += int(res.status_q3 == "RESOLVED")
-            self.assertEqual(n_false, 0, f"False Q3 RESOLVED at true_nrl={true_nrl}")
+                n_q2_wh += int(res.status_q2 == "UNRESOLVED_NRL_BOUNDARY")
+                n_false += int(res.status_q3 == "RESOLVED" or res.status_q2 == "RESOLVED")
+            self.assertEqual(n_false, 0, f"False Q2/Q3 RESOLVED at true_nrl={true_nrl}")
             self.assertEqual(n_bnd, 5, f"Expected UNRESOLVED_BOUNDARY at true_nrl={true_nrl}: {n_bnd}/5")
-        # TSS NRL out-of-bounds -> status_nrl == UNRESOLVED_BOUNDARY.
+            self.assertEqual(n_q2_wh, 5, f"Expected Q2 withheld UNRESOLVED_NRL_BOUNDARY at true_nrl={true_nrl}: {n_q2_wh}/5")
+        # TSS NRL out-of-bounds -> status_nrl == UNRESOLVED_BOUNDARY & positions withheld (Steer 237 Rule A).
         ep_o, em_o = tss_dual_barrier_bases(x, 55.0, -180.0, 250.0, 0.80, 0.60, 8.0)
         rt = fit_tss_dual_barrier(PositioningProfiles(x_bp=x, q_incoh_blocks=(ep_o + em_o)[None, :] + _smooth_noise(np.random.default_rng(3100), 32, x.size, 0.20)), n_perm=99, n_boot=15, seed=1)
         self.assertEqual(rt.status_nrl, "UNRESOLVED_BOUNDARY")
+        self.assertEqual(rt.status, "UNRESOLVED_NRL_BOUNDARY")
+        self.assertEqual(rt.status_plus1, "UNRESOLVED_NRL_BOUNDARY")
+        self.assertEqual(rt.status_minus1, "UNRESOLVED_NRL_BOUNDARY")
+        self.assertEqual(rt.status_nfr_width, "UNRESOLVED_NRL_BOUNDARY")
 
     def test_null_calibration_q1_fwer_and_unresolved_states(self) -> None:
         x = np.arange(-500.0, 501.0, 5.0)
@@ -468,6 +474,96 @@ class TestPosLabArrayFit(unittest.TestCase):
         self.assertLessEqual(abs(arr_g.d_hat_bp - d_true), 6.0)
         q1_g = evaluate_q1_adaptive(prof_g, nrl_bp=arr_g.nrl_hat_bp, center_offset_bp=arr_g.d_hat_bp, n_perm=199, n_boot=25, seed=5003)
         self.assertEqual(q1_g.status, "ROTATIONAL_CORE_ENRICHED")
+
+    def test_steer237_smooth_rival_and_nrl_boundary_withholding(self) -> None:
+        x = np.arange(-500.0, 501.0, 5.0)
+        dome = lambda c, w: np.exp(-0.5 * ((x - c) / w) ** 2)
+        ep, em = tss_dual_barrier_bases(x, 55.0, -180.0, 165.0, 0.78, 0.55, 9.0, DEFAULT_SIGMA0_BP)
+        # 1. Pure smooth humps & dips (60..200 bp, both signs, plus low-noise 200 bp hump) -> 0 false RESOLVED!
+        smooth_cases = [
+            ("hump60_w60", dome(60.0, 60.0), 0.30, 15, True),
+            ("hump_w100", dome(0.0, 100.0), 0.30, 15, True),
+            ("hump_w150", dome(0.0, 150.0), 0.30, 15, True),
+            ("hump_w200_low", dome(0.0, 200.0), 0.10, 5, False),
+            ("dip_w60", -dome(-60.0, 60.0), 0.30, 15, True),
+            ("dip_w100", -dome(-60.0, 100.0), 0.30, 15, True),
+        ]
+        for idx, (label, sig, sd, kern, with_gc) in enumerate(smooth_cases):
+            for r in range(3):
+                rng = np.random.default_rng(6100 + 20 * idx + r)
+                kw = {"q_incoh_blocks": sig[None, :] + _smooth_noise(rng, 32, x.size, sd, kernel_len=kern)}
+                if with_gc:
+                    kw["delta_gc_blocks"] = (0.5 * sig)[None, :] + _smooth_noise(rng, 32, x.size, 0.7 * sd, kernel_len=kern)
+                ft = fit_tss_dual_barrier(PositioningProfiles(x_bp=x, **kw), n_perm=119, n_boot=15, seed=r)
+                self.assertFalse(ft.status.startswith("RESOLVED"), f"{label} r={r} false TSS RESOLVED: {ft.status}")
+                self.assertNotEqual(ft.status_plus1, "RESOLVED", f"{label} r={r} false +1 RESOLVED")
+                self.assertNotEqual(ft.status_minus1, "RESOLVED", f"{label} r={r} false -1 RESOLVED")
+                self.assertNotEqual(ft.status_nfr_width, "RESOLVED", f"{label} r={r} false NFR RESOLVED")
+                self.assertGreater(ft.r2_smooth_rival, 0.85, f"{label} smooth rival R2 unexpectedly low")
+                self.assertLess(ft.delta_r2_vs_smooth_rival, 0.03, f"{label} delta_r2_vs_smooth_rival too high")
+
+        # 2. +1 array + broad hump (no -1) -> 0 false -1 / NFR-width RESOLVED!
+        sig_ph = ep + dome(0.0, 150.0)
+        for r in range(5):
+            rng = np.random.default_rng(2000 + r)
+            prof_ph = PositioningProfiles(
+                x_bp=x,
+                q_incoh_blocks=sig_ph[None, :] + _smooth_noise(rng, 32, x.size, 0.30, kernel_len=15),
+                delta_gc_blocks=(0.5 * sig_ph)[None, :] + _smooth_noise(rng, 32, x.size, 0.21, kernel_len=15),
+            )
+            ft = fit_tss_dual_barrier(prof_ph, n_perm=199, n_boot=20, seed=r)
+            self.assertNotEqual(ft.status_minus1, "RESOLVED", f"+1+hump r={r} false -1 RESOLVED")
+            self.assertNotEqual(ft.status_nfr_width, "RESOLVED", f"+1+hump r={r} false NFR RESOLVED")
+
+        # 3. True TSS array (+1 & -1) with superimposed broad dip OR broad hump -> retains RESOLVED_BOTH!
+        for idx, (label, sig_arr) in enumerate((("array+dip", ep + em - dome(-60.0, 150.0)), ("array+hump", ep + em + dome(0.0, 150.0)))):
+            ok = 0
+            for r in range(4):
+                rng = np.random.default_rng(6400 + 20 * idx + r)
+                prof_a = PositioningProfiles(
+                    x_bp=x,
+                    q_incoh_blocks=sig_arr[None, :] + _smooth_noise(rng, 32, x.size, 0.30, kernel_len=15),
+                    delta_gc_blocks=(0.5 * sig_arr)[None, :] + _smooth_noise(rng, 32, x.size, 0.21, kernel_len=15),
+                )
+                ft = fit_tss_dual_barrier(prof_a, n_perm=119, n_boot=15, seed=r)
+                self.assertGreater(ft.delta_r2_vs_smooth_rival, 0.05)
+                ok += int(ft.status == "RESOLVED_BOTH" and ft.status_nfr_width == "RESOLVED")
+            self.assertGreaterEqual(ok, 3, f"{label} lost too much power: {ok}/4")
+
+        # 4. Q2 on 200-bp & 60-bp smooth humps -> NOT RESOLVED; crisp 42-bp single nucleosome -> Q2 RESOLVED!
+        for w, allowed_q2 in ((200.0, {"UNRESOLVED_NRL_BOUNDARY"}), (60.0, {"UNRESOLVED_SMOOTH_RIVAL", "UNRESOLVED_NRL_BOUNDARY"})):
+            n_smooth = 0
+            for r in range(4):
+                qb = dome(0.0, w)[None, :] + _smooth_noise(np.random.default_rng(6500 + int(w) + r), 32, x.size, 0.30, kernel_len=15)
+                ra = evaluate_q2_q3_array(PositioningProfiles(x_bp=x, q_incoh_blocks=qb), n_perm=99, n_boot=15, seed=r)
+                self.assertNotEqual(ra.status_q2, "RESOLVED", f"Q2 false RESOLVED on {w:.0f}-bp hump")
+                self.assertIn(ra.status_q2, allowed_q2)
+                self.assertLess(ra.delta_r2_vs_smooth_rival, 0.0)
+                n_smooth += int(ra.status_q2 == "UNRESOLVED_SMOOTH_RIVAL")
+            if w == 60.0:
+                self.assertGreaterEqual(n_smooth, 2, "60-bp hump must trigger UNRESOLVED_SMOOTH_RIVAL directly")
+        qb_s42 = dome(0.0, 42.0)[None, :] + _smooth_noise(np.random.default_rng(6601), 32, x.size, 0.25, kernel_len=15)
+        ra_s42 = evaluate_q2_q3_array(PositioningProfiles(x_bp=x, q_incoh_blocks=qb_s42), n_perm=99, n_boot=15, seed=1)
+        self.assertEqual(ra_s42.status_q2, "RESOLVED")
+        self.assertEqual(ra_s42.status_q3, "UNRESOLVED")
+        self.assertGreater(ra_s42.delta_r2_vs_smooth_rival, 0.03)
+        # Gate-threshold check: raising min_delta_r2_smooth above observed delta triggers UNRESOLVED_SMOOTH_RIVAL.
+        ra_strict = evaluate_q2_q3_array(PositioningProfiles(x_bp=x, q_incoh_blocks=qb_s42), n_perm=99, n_boot=15, min_delta_r2_smooth=0.25, seed=1)
+        self.assertEqual(ra_strict.status_q2, "UNRESOLVED_SMOOTH_RIVAL")
+
+    def test_steer238_tss_opposite_barrier_projection_p_minus1_calibrated(self) -> None:
+        """Steer 238: on +1-only profiles (zero -1), p_minus1 must stay calibrated (kills nuis_basis removal)."""
+        x = np.arange(-500.0, 501.0, 5.0)
+        for dp_true, nrl_true, sd in ((25.0, 165.0, 0.10), (55.0, 165.0, 0.02)):
+            ep, _ = tss_dual_barrier_bases(x, dp_true, -180.0, nrl_true, 0.78, 0.55, 9.0, DEFAULT_SIGMA0_BP)
+            n_sig_p = n_res_m1 = 0
+            for r in range(10):
+                qb = ep[None, :] + _smooth_noise(np.random.default_rng(r), 32, x.size, sd, kernel_len=15)
+                res = fit_tss_dual_barrier(PositioningProfiles(x_bp=x, q_incoh_blocks=qb), n_perm=199, n_boot=12, seed=r)
+                n_sig_p += int(res.p_minus1 <= 0.05)
+                n_res_m1 += int(res.status_minus1 == "RESOLVED")
+            self.assertEqual(n_res_m1, 0, f"+1-only (d={dp_true}, sd={sd}) false status_minus1 RESOLVED: {n_res_m1}/10")
+            self.assertLessEqual(n_sig_p, 3, f"+1-only (d={dp_true}, sd={sd}) uncalibrated p_minus1<=0.05: {n_sig_p}/10")
 
 
 if __name__ == "__main__":

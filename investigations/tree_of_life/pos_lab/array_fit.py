@@ -2,7 +2,7 @@
 
 Re-exports profile/Q1/geometry helpers from ``pos_lab.profiles`` so all legacy imports
 from ``pos_lab.array_fit`` remain intact. Zero AST ``assert`` statements (``python3 -O``).
-Fixes Pass 44 Steers 221, 222, 223, 224, 225, and 227.
+Fixes Pass 44 Steers 221–225, 227 & Pass 45 Steer 237 (NRL-boundary withholding + smooth rival).
 """
 from __future__ import annotations
 
@@ -14,25 +14,26 @@ import numpy as np
 from scipy.optimize import minimize
 
 from investigations.tree_of_life.pos_lab.profiles import (
-    DEFAULT_SIGMA0_BP, GAMMA_BOUNDS, NRL_BOUNDARY_TOL_BP, NRL_MAX_BP, NRL_MIN_BP,
-    NUCLEOSOME_CORE_BP, Q4_JITTER_GRID_BP, SIGMA_STEP_BOUNDS, TSS_D_MINUS1_BOUNDS,
-    TSS_D_PLUS1_BOUNDS, AdaptiveBands, PositioningProfiles, Q1ChannelStats, Q1Result,
-    _nanmean_axis0, _nanmean_axis1, _req, build_valid_mask, compute_adaptive_bands,
-    cross_gyre_coherence, evaluate_q1_adaptive, kornberg_stryer_comb,
-    loo_p_coh_from_blocks, oracle_broken_mouse_legacy, profiles_from_stft_km,
-    tss_dual_barrier_bases,
+    DEFAULT_MIN_DELTA_R2_SMOOTH, DEFAULT_SIGMA0_BP, GAMMA_BOUNDS, NRL_BOUNDARY_TOL_BP,
+    NRL_MAX_BP, NRL_MIN_BP, NUCLEOSOME_CORE_BP, Q4_JITTER_GRID_BP, SIGMA_STEP_BOUNDS,
+    SMOOTH_RIVAL_SIGMAS_BP, TSS_D_MINUS1_BOUNDS, TSS_D_PLUS1_BOUNDS, AdaptiveBands,
+    PositioningProfiles, Q1ChannelStats, Q1Result, _nanmean_axis0, _nanmean_axis1, _req,
+    build_valid_mask, compute_adaptive_bands, cross_gyre_coherence, evaluate_q1_adaptive,
+    fit_smooth_dome_rival_r2, kornberg_stryer_comb, loo_p_coh_from_blocks,
+    oracle_broken_mouse_legacy, profiles_from_stft_km, tss_dual_barrier_bases,
 )
 
 __all__ = [
     "NRL_MIN_BP", "NRL_MAX_BP", "NRL_BOUNDARY_TOL_BP", "DEFAULT_SIGMA0_BP",
     "NUCLEOSOME_CORE_BP", "GAMMA_BOUNDS", "SIGMA_STEP_BOUNDS", "TSS_D_PLUS1_BOUNDS",
-    "TSS_D_MINUS1_BOUNDS", "Q4_JITTER_GRID_BP", "PositioningProfiles", "AdaptiveBands",
+    "TSS_D_MINUS1_BOUNDS", "Q4_JITTER_GRID_BP", "SMOOTH_RIVAL_SIGMAS_BP",
+    "DEFAULT_MIN_DELTA_R2_SMOOTH", "PositioningProfiles", "AdaptiveBands",
     "Q1ChannelStats", "Q1Result", "ArrayFitResult", "TssDualBarrierResult",
     "Q4DeconvolutionResult", "build_valid_mask", "compute_adaptive_bands",
-    "kornberg_stryer_comb", "tss_dual_barrier_bases", "loo_p_coh_from_blocks",
-    "cross_gyre_coherence", "profiles_from_stft_km", "evaluate_q1_adaptive",
-    "evaluate_q2_q3_array", "fit_tss_dual_barrier", "evaluate_q4_shl_deconvolution",
-    "oracle_broken_mouse_legacy",
+    "kornberg_stryer_comb", "tss_dual_barrier_bases", "fit_smooth_dome_rival_r2",
+    "loo_p_coh_from_blocks", "cross_gyre_coherence", "profiles_from_stft_km",
+    "evaluate_q1_adaptive", "evaluate_q2_q3_array", "fit_tss_dual_barrier",
+    "evaluate_q4_shl_deconvolution", "oracle_broken_mouse_legacy",
 ]
 
 
@@ -56,6 +57,8 @@ class ArrayFitResult:
     channel_fits: dict[str, dict[str, float]]
     cross_gyre: dict[str, float] | None = None
     n_valid_points: int = 0
+    r2_smooth_rival: float = float("nan")
+    delta_r2_vs_smooth_rival: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -90,6 +93,8 @@ class TssDualBarrierResult:
     gc_beta_minus: float | None
     channel_fits: dict[str, dict[str, float]] = field(default_factory=dict)
     n_valid_points: int = 0
+    r2_smooth_rival: float = float("nan")
+    delta_r2_vs_smooth_rival: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -354,9 +359,9 @@ def evaluate_q2_q3_array(
     nrl_bounds: tuple[float, float] = (NRL_MIN_BP, NRL_MAX_BP), boundary_tol_bp: float = NRL_BOUNDARY_TOL_BP,
     n_perm: int = 200, n_boot: int = 100, alpha: float = 0.05, r2_min: float = 0.20,
     snr_min: float = 3.0, gamma_min: float = 0.15, max_d_ci_width_bp: float = 40.0,
-    max_nrl_ci_width_bp: float = 30.0, seed: int = 42,
+    max_nrl_ci_width_bp: float = 30.0, min_delta_r2_smooth: float = DEFAULT_MIN_DELTA_R2_SMOOTH, seed: int = 42,
 ) -> ArrayFitResult:
-    """Fit Kornberg-Stryer damped array (Q2/Q3) with block CIs, boundary & no-block gates."""
+    """Fit Kornberg-Stryer damped array (Q2/Q3) with block CIs, boundary, smooth-rival & no-block gates."""
     _req(nrl_bounds[0] > 60.0 and nrl_bounds[1] > nrl_bounds[0] + 5.0, "Invalid nrl_bounds.")
     x, vm = profiles.resolved_x(), profiles.resolved_valid_mask()
     channels, n_b = _collect_fit_channels(profiles, vm)
@@ -364,13 +369,15 @@ def evaluate_q2_q3_array(
     (d_hat, nrl_hat, g_hat, ss_hat), best_loss, fits = _fit_damped_array_point(x, channels, sigma0_bp=sigma0_bp, nrl_bounds=nrl_bounds, precomputed_grid=coarse_grid)
     r2_joint = max(0.0, 1.0 - best_loss)
     r2_single = max(0.0, 1.0 - min(_score_comb(x, channels, float(ds), nrl_hat, 0.0, 0.0, sigma0_bp)[0] for ds in np.linspace(-0.5 * nrl_hat, 0.5 * nrl_hat, 25)))
+    r2_smooth = fit_smooth_dome_rival_r2(x, channels)
+    delta_r2_smooth = float(r2_joint - r2_smooth)
     e_fit = kornberg_stryer_comb(x, d_hat, nrl_hat, g_hat, ss_hat, sigma0_bp)
     profile_snr = max(_channel_snr(ch, fits[ch["name"]]["beta"] * e_fit[ch["mask"]]) for ch in channels)
     gc_b = None if "delta_gc" not in fits else float(fits["delta_gc"]["beta"])
     cg = None if (profiles.z_coh_blocks is None or np.asarray(profiles.z_coh_blocks).shape[0] < 2) else cross_gyre_coherence(profiles.z_coh_blocks, x, valid_mask=vm, nrl_min_bp=nrl_bounds[0], nrl_max_bp=nrl_bounds[1])
     if n_b < 2:
         nan_ci = (float("nan"), float("nan"))
-        return ArrayFitResult("UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", float(d_hat), nan_ci, float(nrl_hat), nan_ci, float(g_hat), float(ss_hat), float(sigma0_bp), float(r2_joint), float(r2_single), float("nan"), float(profile_snr), gc_b, "UNAVAILABLE" if gc_b is None else "FLAT", fits, cg, int(np.sum(vm)))
+        return ArrayFitResult("UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", float(d_hat), nan_ci, float(nrl_hat), nan_ci, float(g_hat), float(ss_hat), float(sigma0_bp), float(r2_joint), float(r2_single), float("nan"), float(profile_snr), gc_b, "UNAVAILABLE" if gc_b is None else "FLAT", fits, cg, int(np.sum(vm)), float(r2_smooth), delta_r2_smooth)
     rng = np.random.default_rng(int(seed))
     e_pmat = np.asarray([kornberg_stryer_comb(x, float(df * n0), float(n0), 0.70, 8.0, sigma0_bp) for n0 in np.linspace(*nrl_bounds, 12) for df in np.linspace(-0.5, 0.5, 12, endpoint=False)], dtype=np.float64)
     p_perm = _perm_p_value(*_perm_proj_stats(channels, e_pmat, rng.choice(np.array([-1.0, 1.0]), size=(int(n_perm), n_b))))
@@ -384,8 +391,9 @@ def evaluate_q2_q3_array(
     nrl_sig_present = p_perm <= alpha and rot_ok and r2_joint >= r2_min and g_hat >= gamma_min
     q3_core_ok = q2_ok and g_hat >= gamma_min and (r2_joint - r2_single) >= 0.04 and (nrl_ci[1] - nrl_ci[0]) <= max_nrl_ci_width_bp
     status_q3 = "UNRESOLVED_BOUNDARY" if (nrl_sig_present and nrl_at_bound) else ("RESOLVED" if q3_core_ok else "UNRESOLVED")
-    gc_sign = "UNAVAILABLE" if gc_b is None else ("FLAT" if (not q2_ok or fits["delta_gc"]["r2"] < 0.05) else ("GC_RICH_CORE" if gc_b > 0.0 else "AT_RICH_CORE"))
-    return ArrayFitResult("RESOLVED" if q2_ok else "UNRESOLVED", status_q3, float(d_hat), d_ci, float(nrl_hat), nrl_ci, float(g_hat), float(ss_hat), float(sigma0_bp), float(r2_joint), float(r2_single), float(p_perm), float(profile_snr), gc_b, gc_sign, fits, cg, int(np.sum(vm)))
+    status_q2 = "UNRESOLVED_NRL_BOUNDARY" if status_q3 == "UNRESOLVED_BOUNDARY" else ("UNRESOLVED_SMOOTH_RIVAL" if (q2_ok and status_q3 != "RESOLVED" and delta_r2_smooth < float(min_delta_r2_smooth)) else ("RESOLVED" if q2_ok else "UNRESOLVED"))
+    gc_sign = "UNAVAILABLE" if gc_b is None else ("FLAT" if (status_q2 != "RESOLVED" or fits["delta_gc"]["r2"] < 0.05) else ("GC_RICH_CORE" if gc_b > 0.0 else "AT_RICH_CORE"))
+    return ArrayFitResult(status_q2, status_q3, float(d_hat), d_ci, float(nrl_hat), nrl_ci, float(g_hat), float(ss_hat), float(sigma0_bp), float(r2_joint), float(r2_single), float(p_perm), float(profile_snr), gc_b, gc_sign, fits, cg, int(np.sum(vm)), float(r2_smooth), delta_r2_smooth)
 
 
 def _score_tss(x_bp: np.ndarray, channels: list[dict[str, Any]], dp: float, dm: float, nrl: float, gp: float, gm: float, ss: float, s0: float) -> tuple[float, dict[str, dict[str, float]]]:
@@ -477,9 +485,10 @@ def fit_tss_dual_barrier(
     d_minus1_bounds: tuple[float, float] = TSS_D_MINUS1_BOUNDS, nrl_bounds: tuple[float, float] = (NRL_MIN_BP, NRL_MAX_BP),
     boundary_tol_bp: float = NRL_BOUNDARY_TOL_BP, n_perm: int = 200, n_boot: int = 80, alpha: float = 0.05,
     r2_min: float = 0.20, snr_min: float = 3.0, gamma_min: float = 0.15,
-    max_ci_width_bp: float = 35.0, max_nfr_ci_width_bp: float = 45.0, max_nrl_ci_width_bp: float = 30.0, seed: int = 42,
+    max_ci_width_bp: float = 35.0, max_nfr_ci_width_bp: float = 45.0, max_nrl_ci_width_bp: float = 30.0,
+    min_delta_r2_smooth: float = DEFAULT_MIN_DELTA_R2_SMOOTH, seed: int = 42,
 ) -> TssDualBarrierResult:
-    """Fit Exp T-TSS +1/-1 dual-barrier model with separate +1/-1/NFR/NRL statuses & gates."""
+    """Fit Exp T-TSS +1/-1 dual-barrier model with separate statuses, boundary & smooth-rival gates."""
     x = profiles.resolved_x()
     vm = build_valid_mask(x, holes=list(profiles.holes) + ([] if promoter_hole is None else [promoter_hole]), valid_mask=profiles.valid_mask)
     channels, n_b = _collect_fit_channels(profiles, vm)
@@ -487,6 +496,8 @@ def fit_tss_dual_barrier(
     p_hat, best_loss, fits = _fit_tss_point(x, channels, sigma0_bp=sigma0_bp, d_plus1_bounds=d_plus1_bounds, d_minus1_bounds=d_minus1_bounds, nrl_bounds=nrl_bounds, dn_cache=dn_cache, up_cache=up_cache)
     dp, dm, nrl, gp, gm, ss = p_hat
     r2_joint, r2_single = max(0.0, 1.0 - best_loss), max(0.0, 1.0 - _score_tss(x, channels, dp, dm, nrl, 0.0, 0.0, 0.0, sigma0_bp)[0])
+    r2_smooth = fit_smooth_dome_rival_r2(x, channels)
+    delta_r2_smooth = float(r2_joint - r2_smooth)
     ep, em = tss_dual_barrier_bases(x, dp, dm, nrl, gp, gm, ss, sigma0_bp)
     snr = max(_channel_snr(ch, fits[ch["name"]]["beta_plus"] * ep[ch["mask"]] + fits[ch["name"]]["beta_minus"] * em[ch["mask"]]) for ch in channels)
     r2_p, snr_p, r2_p_map = _side_metrics(channels, fits, ep, em, x >= 0.0, "beta_plus", "beta_minus")
@@ -494,7 +505,7 @@ def fit_tss_dual_barrier(
     gc_fit, gap, nfr_est = fits.get("delta_gc"), float(dp - dm), float((dp - dm) - NUCLEOSOME_CORE_BP)
     if n_b < 2:
         nan_ci = (float("nan"), float("nan"))
-        return TssDualBarrierResult("UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", float(dp), nan_ci, float(dm), nan_ci, float(nrl), nan_ci, nfr_est, nan_ci, gap, float(gp), float(gm), float(ss), float(sigma0_bp), float(r2_joint), float(r2_single), float("nan"), float("nan"), float("nan"), float(snr), float(snr_p), float(snr_m), None if gc_fit is None else float(gc_fit["beta_plus"]), None if gc_fit is None else float(gc_fit["beta_minus"]), fits, int(np.sum(vm)))
+        return TssDualBarrierResult("UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", "UNRESOLVED_NO_BLOCKS", float(dp), nan_ci, float(dm), nan_ci, float(nrl), nan_ci, nfr_est, nan_ci, gap, float(gp), float(gm), float(ss), float(sigma0_bp), float(r2_joint), float(r2_single), float("nan"), float("nan"), float("nan"), float(snr), float(snr_p), float(snr_m), None if gc_fit is None else float(gc_fit["beta_plus"]), None if gc_fit is None else float(gc_fit["beta_minus"]), fits, int(np.sum(vm)), float(r2_smooth), delta_r2_smooth)
     rng = np.random.default_rng(int(seed))
     signs = rng.choice(np.array([-1.0, 1.0]), size=(int(n_perm), n_b))
     grid_p = np.asarray([tss_dual_barrier_bases(x, float(dp0), -150.0, float(n0), 0.70, 0.0, 8.0, sigma0_bp)[0] for dp0 in np.linspace(*d_plus1_bounds, 8) for n0 in np.linspace(*nrl_bounds, 6)], dtype=np.float64)
@@ -516,14 +527,22 @@ def fit_tss_dual_barrier(
     m1_sig = p_minus1 <= alpha and rot_m_ok and r2_m >= 0.5 * r2_min and snr_m >= snr_min and (dm_ci[1] - dm_ci[0]) <= max_ci_width_bp
     status_p1 = "UNRESOLVED_BOUNDARY" if (p1_sig and _is_near_bounds(dp, dp_ci, d_plus1_bounds, boundary_tol_bp)) else ("RESOLVED" if p1_sig else "UNRESOLVED")
     status_m1 = "UNRESOLVED_BOUNDARY" if (m1_sig and _is_near_bounds(dm, dm_ci, d_minus1_bounds, boundary_tol_bp)) else ("RESOLVED" if m1_sig else "UNRESOLVED")
-    status_nfr = "RESOLVED" if (status_p1 == "RESOLVED" and status_m1 == "RESOLVED" and (nfr_ci[1] - nfr_ci[0]) <= max_nfr_ci_width_bp) else "UNRESOLVED"
     any_side = (status_p1 == "RESOLVED") or (status_m1 == "RESOLVED")
     gamma_eff = max(gp if status_p1 == "RESOLVED" else 0.0, gm if status_m1 == "RESOLVED" else 0.0)
     nrl_sig_present = any_side and p_perm <= alpha and gamma_eff >= gamma_min
     nrl_sig = nrl_sig_present and (r2_joint - r2_single) >= 0.04 and (nrl_ci[1] - nrl_ci[0]) <= max_nrl_ci_width_bp
     status_nrl = "UNRESOLVED_BOUNDARY" if (nrl_sig_present and _is_near_bounds(nrl, nrl_ci, nrl_bounds, boundary_tol_bp)) else ("RESOLVED" if nrl_sig else "UNRESOLVED")
-    status = "RESOLVED_BOTH" if (status_p1 == "RESOLVED" and status_m1 == "RESOLVED") else ("RESOLVED_PLUS1_ONLY" if status_p1 == "RESOLVED" else ("RESOLVED_MINUS1_ONLY" if status_m1 == "RESOLVED" else "UNRESOLVED"))
-    return TssDualBarrierResult(status, status_p1, status_m1, status_nfr, status_nrl, float(dp), dp_ci, float(dm), dm_ci, float(nrl), nrl_ci, nfr_est, nfr_ci, gap, float(gp), float(gm), float(ss), float(sigma0_bp), float(r2_joint), float(r2_single), float(p_perm), float(p_plus1), float(p_minus1), float(snr), float(snr_p), float(snr_m), None if gc_fit is None else float(gc_fit["beta_plus"]), None if gc_fit is None else float(gc_fit["beta_minus"]), fits, int(np.sum(vm)))
+    if status_nrl == "UNRESOLVED_BOUNDARY":
+        status = status_p1 = status_m1 = status_nfr = "UNRESOLVED_NRL_BOUNDARY"
+    elif any_side and delta_r2_smooth < float(min_delta_r2_smooth):
+        status_p1 = "UNRESOLVED_SMOOTH_RIVAL" if status_p1 == "RESOLVED" else status_p1
+        status_m1 = "UNRESOLVED_SMOOTH_RIVAL" if status_m1 == "RESOLVED" else status_m1
+        status_nrl = "UNRESOLVED_SMOOTH_RIVAL" if status_nrl == "RESOLVED" else status_nrl
+        status = status_nfr = "UNRESOLVED_SMOOTH_RIVAL"
+    else:
+        status_nfr = "RESOLVED" if (status_p1 == "RESOLVED" and status_m1 == "RESOLVED" and (nfr_ci[1] - nfr_ci[0]) <= max_nfr_ci_width_bp) else "UNRESOLVED"
+        status = "RESOLVED_BOTH" if (status_p1 == "RESOLVED" and status_m1 == "RESOLVED") else ("RESOLVED_PLUS1_ONLY" if status_p1 == "RESOLVED" else ("RESOLVED_MINUS1_ONLY" if status_m1 == "RESOLVED" else "UNRESOLVED"))
+    return TssDualBarrierResult(status, status_p1, status_m1, status_nfr, status_nrl, float(dp), dp_ci, float(dm), dm_ci, float(nrl), nrl_ci, nfr_est, nfr_ci, gap, float(gp), float(gm), float(ss), float(sigma0_bp), float(r2_joint), float(r2_single), float(p_perm), float(p_plus1), float(p_minus1), float(snr), float(snr_p), float(snr_m), None if gc_fit is None else float(gc_fit["beta_plus"]), None if gc_fit is None else float(gc_fit["beta_minus"]), fits, int(np.sum(vm)), float(r2_smooth), delta_r2_smooth)
 
 
 def _c2_energy_curve(x_sym: np.ndarray, z_sym: np.ndarray, s_grid: np.ndarray, sigma_core_bp: float) -> tuple[np.ndarray, np.ndarray]:

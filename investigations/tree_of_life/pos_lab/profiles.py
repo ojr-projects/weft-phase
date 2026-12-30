@@ -1,13 +1,14 @@
 """Profile container, unified STFT/KM builder, Q1 adaptive contrast & core geometry helpers.
 
 Split cleanly from ``array_fit.py`` to keep every ``pos_lab`` module well under 680 LOC
-with zero AST ``assert`` statements (``python3 -O`` safe). Fixes Pass 44 Steers:
+with zero AST ``assert`` statements (``python3 -O`` safe). Fixes Pass 44 Steers & Pass 45:
 - Steer 222: missing blocks (<2) always return ``UNRESOLVED_NO_BLOCKS`` + ``p = NaN``.
 - Steer 223: explicit ``NRL_MIN_BP = 135.0``, ``NRL_MAX_BP = 235.0`` bounds + tolerance.
 - Steer 224: single unified ``profiles_from_stft_km`` building matching block arrays for
   EVERY fitted channel (``p_coh`` when ``include_p_coh=True``, ``q_incoh``, ``delta_gc``,
   ``delta_poly_at``, plus ``z_coh``) both with and without twins.
 - Steer 225: full ``NaN`` preservation and finite-only aggregation across assembly gaps.
+- Steer 237: smooth signed one-hump / one-dip Gaussian dome rival ``fit_smooth_dome_rival_r2``.
 """
 from __future__ import annotations
 
@@ -27,6 +28,8 @@ DEFAULT_SIGMA0_BP, NUCLEOSOME_CORE_BP = 42.0, 147.0
 GAMMA_BOUNDS, SIGMA_STEP_BOUNDS = (0.0, 1.0), (0.0, 35.0)
 TSS_D_PLUS1_BOUNDS, TSS_D_MINUS1_BOUNDS = (20.0, 160.0), (-250.0, -60.0)
 Q4_JITTER_GRID_BP: tuple[float, ...] = (0.0, 10.0, 20.0, 30.0, 45.0, 65.0)
+SMOOTH_RIVAL_SIGMAS_BP: tuple[float, ...] = (60.0, 78.0, 100.0, 130.0, 170.0, 215.0, 250.0)
+DEFAULT_MIN_DELTA_R2_SMOOTH: float = 0.03
 
 
 def _req(cond: bool, msg: str) -> None:
@@ -199,6 +202,37 @@ def tss_dual_barrier_bases(
     ep = np.sum(np.where(ks == 0.0, 1.0, gp**ks)[:, None] * np.exp(-0.5 * dp * dp / var_k), axis=0)
     em = np.sum(np.where(ks == 0.0, 1.0, gm**ks)[:, None] * np.exp(-0.5 * dm * dm / var_k), axis=0)
     return ep, em
+
+
+def fit_smooth_dome_rival_r2(
+    x_bp: np.ndarray, channels: Sequence[dict[str, Any]], *,
+    sigmas_bp: Sequence[float] = SMOOTH_RIVAL_SIGMAS_BP, n_centers: int = 41,
+) -> float:
+    """Fit signed smooth one-hump/one-dip Gaussian dome rival on exact valid points & channels."""
+    x = np.asarray(x_bp, dtype=np.float64)
+    if x.size < 5 or not channels:
+        return 0.0
+    lo, hi = float(np.min(x)), float(np.max(x))
+    centers = np.linspace(0.75 * lo, 0.75 * hi, max(int(n_centers), 5), dtype=np.float64)
+    sig_arr = np.asarray([float(s) for s in sigmas_bp if float(s) > 0.0], dtype=np.float64)
+    if sig_arr.size == 0:
+        return 0.0
+    e_mat = np.asarray(
+        [np.exp(-0.5 * ((x - c) / s) ** 2) for s in sig_arr for c in centers], dtype=np.float64,
+    )
+    loss, w_tot = np.zeros(e_mat.shape[0], dtype=np.float64), 0.0
+    for ch in channels:
+        m = ch["mask"]
+        if int(np.sum(m)) < 6:
+            continue
+        yc = ch["y"][m] - float(np.mean(ch["y"][m]))
+        tss = max(float(np.dot(yc, yc)), 1e-30)
+        ec = e_mat[:, m] - np.mean(e_mat[:, m], axis=1, keepdims=True)
+        ss_e = np.sum(ec * ec, axis=1)
+        b = np.where(ss_e > 1e-18, (ec @ yc) / np.maximum(ss_e, 1e-18), 0.0)
+        loss += ch["weight"] * np.clip(1.0 - (b * b * ss_e) / tss, 0.0, 1.0)
+        w_tot += ch["weight"]
+    return 0.0 if w_tot <= 0.0 else max(0.0, 1.0 - float(np.min(loss / w_tot)))
 
 
 def loo_p_coh_from_blocks(z_blocks: np.ndarray, block_weights: np.ndarray | None = None) -> np.ndarray:
