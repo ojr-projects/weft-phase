@@ -1,16 +1,18 @@
 """Clade-agnostic nucleosome rotational & translational positioning library (`pos_lab`).
 
-Public API unifying the five A1–A3 foundational modules:
+Public API unifying the six A1–A3 foundational modules:
 - ``masking_gls``: Exact O(15H) prefix-sum multi-hole / asymmetric masked GLS & STFT.
 - ``incoh_power``: Transfer-kernel-matched multi-sideband (KM-Whittle) incoherent power,
   2/3/6/9 bp coding sentinels, and the broken legacy comparator oracle.
-- ``array_fit``: Variable-NRL (±500 bp) Kornberg–Stryer damped array fitting (Q1–Q3),
-  Exp T-TSS dual-barrier fitting, unoriented C2 SHL deconvolution (Q4), and broken mouse oracle.
-- ``self_calibrate``: Event-blind split-flank complex CCA with RC conjugacy gauge fixing
-  and Marchenko–Pastur / BBP Empirical-Bayes shrinkage toward ``WW-SS``.
+- ``profiles``: Unified ``profiles_from_stft_km`` builder, ``PositioningProfiles``,
+  clade-adaptive ``Q1`` contrast, core geometry helpers, and ``oracle_broken_mouse_legacy``.
+- ``array_fit``: Variable-NRL (±500 bp) Kornberg–Stryer damped array fitting (Q2–Q3),
+  Exp T-TSS dual-barrier fitting, and Q4 SHL deconvolution (withdrawn on real DNA).
+- ``self_calibrate``: Event-blind split-flank complex CCA with RC conjugacy gauge fixing,
+  canonical sealed-chromosome guards, and BBP Empirical-Bayes shrinkage toward ``WW-SS``.
 - ``inference_bounds``: 1-df & 2-df Berger IUT Disk TOST equivalence bounds, Cholesky-whitened
-  F-bar Fieller circular phase CIs, stratified reciprocal-balance twin matching, and
-  overdispersed 91-frequency GLM score scans.
+  Hotelling/F-bar Fieller circular phase CIs, stratified reciprocal-balance twin matching,
+  and overdispersed 91-frequency GLM score scans.
 
 Zero AST ``assert`` statements (``python3 -O`` safe).
 """
@@ -21,37 +23,16 @@ from investigations.tree_of_life.pos_lab import (
     incoh_power,
     inference_bounds,
     masking_gls,
+    profiles,
     self_calibrate,
 )
 from investigations.tree_of_life.pos_lab.array_fit import (
-    DEFAULT_SIGMA0_BP,
-    GAMMA_BOUNDS,
-    NRL_MAX_BP,
-    NRL_MIN_BP,
-    NUCLEOSOME_CORE_BP,
-    Q4_JITTER_GRID_BP,
-    SIGMA_STEP_BOUNDS,
-    TSS_D_MINUS1_BOUNDS,
-    TSS_D_PLUS1_BOUNDS,
-    AdaptiveBands,
     ArrayFitResult,
-    PositioningProfiles,
-    Q1ChannelStats,
-    Q1Result,
     Q4DeconvolutionResult,
     TssDualBarrierResult,
-    build_valid_mask,
-    compute_adaptive_bands,
-    cross_gyre_coherence,
-    evaluate_q1_adaptive,
     evaluate_q2_q3_array,
     evaluate_q4_shl_deconvolution,
     fit_tss_dual_barrier,
-    kornberg_stryer_comb,
-    loo_p_coh_from_blocks,
-    oracle_broken_mouse_legacy,
-    profiles_from_stft_km,
-    tss_dual_barrier_bases,
 )
 from investigations.tree_of_life.pos_lab.incoh_power import (
     CODING_SENTINEL_FREQS,
@@ -118,7 +99,33 @@ from investigations.tree_of_life.pos_lab.masking_gls import (
     symmetrize_rc_weights,
     window_taper,
 )
+from investigations.tree_of_life.pos_lab.profiles import (
+    DEFAULT_SIGMA0_BP,
+    GAMMA_BOUNDS,
+    NRL_BOUNDARY_TOL_BP,
+    NRL_MAX_BP,
+    NRL_MIN_BP,
+    NUCLEOSOME_CORE_BP,
+    Q4_JITTER_GRID_BP,
+    SIGMA_STEP_BOUNDS,
+    TSS_D_MINUS1_BOUNDS,
+    TSS_D_PLUS1_BOUNDS,
+    AdaptiveBands,
+    PositioningProfiles,
+    Q1ChannelStats,
+    Q1Result,
+    build_valid_mask,
+    compute_adaptive_bands,
+    cross_gyre_coherence,
+    evaluate_q1_adaptive,
+    kornberg_stryer_comb,
+    loo_p_coh_from_blocks,
+    oracle_broken_mouse_legacy,
+    profiles_from_stft_km,
+    tss_dual_barrier_bases,
+)
 from investigations.tree_of_life.pos_lab.self_calibrate import (
+    BASE_LUT_UPPER_ONLY,
     DEFAULT_EB_KAPPA,
     DEFAULT_GAP_BP,
     DEFAULT_SB_FREQS,
@@ -130,6 +137,7 @@ from investigations.tree_of_life.pos_lab.self_calibrate import (
     RC_PERM,
     SB_HIGH_FREQS,
     SB_LOW_FREQS,
+    SEALED_CHROMS_BY_ASSEMBLY,
     SS_INDICES,
     V_WW_SS,
     WW_INDICES,
@@ -149,6 +157,7 @@ __all__ = [
     # Submodules
     "masking_gls",
     "incoh_power",
+    "profiles",
     "array_fit",
     "self_calibrate",
     "inference_bounds",
@@ -200,9 +209,10 @@ __all__ = [
     "compute_coding_sentinel",
     "legacy_delta_p_incoh",
     "stft_km_incoh_profile",
-    # array_fit
+    # profiles
     "NRL_MIN_BP",
     "NRL_MAX_BP",
+    "NRL_BOUNDARY_TOL_BP",
     "DEFAULT_SIGMA0_BP",
     "NUCLEOSOME_CORE_BP",
     "GAMMA_BOUNDS",
@@ -214,9 +224,6 @@ __all__ = [
     "AdaptiveBands",
     "Q1ChannelStats",
     "Q1Result",
-    "ArrayFitResult",
-    "TssDualBarrierResult",
-    "Q4DeconvolutionResult",
     "build_valid_mask",
     "compute_adaptive_bands",
     "kornberg_stryer_comb",
@@ -225,12 +232,17 @@ __all__ = [
     "cross_gyre_coherence",
     "profiles_from_stft_km",
     "evaluate_q1_adaptive",
+    "oracle_broken_mouse_legacy",
+    # array_fit
+    "ArrayFitResult",
+    "TssDualBarrierResult",
+    "Q4DeconvolutionResult",
     "evaluate_q2_q3_array",
     "fit_tss_dual_barrier",
     "evaluate_q4_shl_deconvolution",
-    "oracle_broken_mouse_legacy",
     # self_calibrate
     "F0",
+    "BASE_LUT_UPPER_ONLY",
     "SB_HIGH_FREQS",
     "SB_LOW_FREQS",
     "DEFAULT_SB_FREQS",
@@ -244,6 +256,7 @@ __all__ = [
     "WW_INDICES",
     "SS_INDICES",
     "V_WW_SS",
+    "SEALED_CHROMS_BY_ASSEMBLY",
     "SplitFlankProjector",
     "DisjointEvalReport",
     "CalibrationResult",

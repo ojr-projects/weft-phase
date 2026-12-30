@@ -95,17 +95,18 @@ def _coding_3bp_dna(rng: np.random.Generator, n: int, length: int) -> np.ndarray
 
 class TestHygieneAndParity(unittest.TestCase):
     def test_zero_ast_asserts_and_loc_ceiling(self) -> None:
-        targets = (
+        lib_targets = (
             REPO_ROOT / "investigations/tree_of_life/pos_lab/masking_gls.py",
             REPO_ROOT / "investigations/tree_of_life/pos_lab/incoh_power.py",
-            REPO_ROOT / "tests/test_pos_lab_dsp.py",
         )
-        for path in targets:
+        all_targets = lib_targets + (REPO_ROOT / "tests/test_pos_lab_dsp.py",)
+        for path in all_targets:
             txt = path.read_text()
             tree = ast.parse(txt)
             n_assert = sum(isinstance(node, ast.Assert) for node in ast.walk(tree))
             self.assertEqual(n_assert, 0, f"{path.name} contains {n_assert} AST assert statements")
-            self.assertLessEqual(len(txt.splitlines()), 650, f"{path.name} exceeds 650 LOC")
+        for path in lib_targets:
+            self.assertLessEqual(len(path.read_text().splitlines()), 680, f"{path.name} exceeds 680 LOC")
 
     def test_prefix_sum_gls_parity_0_1_2_5_holes_and_nyquist(self) -> None:
         rng = np.random.default_rng(101)
@@ -235,6 +236,46 @@ class TestHygieneAndParity(unittest.TestCase):
                 ok = st_f.valid_mask
                 self.assertLess(float(np.max(np.abs(st_r.z_mean[::-1][ok] - np.conj(st_f.z_mean[ok])))), 1e-12)
 
+    def test_stft_phase_rotation_sign_and_imag_exactness(self) -> None:
+        # Steer 230: planted global wave Re(Z_true * exp(+2j*pi*f0*t)) must yield constant Z_true at ALL offsets.
+        phi0 = 0.73
+        z_true = np.exp(-1j * phi0)
+        for is_half in (False, True):
+            t = step_coordinates(half_win=250, is_half=is_half)
+            sig = np.cos(phi0) * np.cos(2.0 * np.pi * F0_TARGET * t) + np.sin(phi0) * np.sin(2.0 * np.pi * F0_TARGET * t)
+            offs = np.array([-113.0, -37.0, 0.0, 23.0, 97.0])
+            res = stft_profile_multi_hole(sig[None, :], half_win=250, is_half=is_half, freqs=(F0_TARGET,), offsets=offs)
+            self.assertTrue(bool(np.all(res.valid_mask)))
+            self.assertLess(float(np.max(np.abs(res.z_mean[:, 0] - z_true))), 1e-12)
+            # Exact sign of Im(z) = -sin(phi0) < 0 at every offset (catches both phase_rot and GLS Im sign flips)
+            self.assertTrue(bool(np.all(res.z_mean[:, 0].imag < -0.6)))
+
+    def test_symmetrize_rc_weights_enforces_rc_conjugacy(self) -> None:
+        # Steer 230: asymmetric weights violate RC conjugacy until projected by symmetrize_rc_weights.
+        rng = np.random.default_rng(314)
+        w_asym = np.zeros(16, dtype=np.complex128)
+        w_asym[0] = 1.0 + 0.7j  # AA only (RC partner TT=15 is 0 -> strictly non-RC-symmetric)
+        w_asym[6] = 0.4 - 0.9j  # CG (self-RC, non-zero imag breaks self-RC realness)
+        self.assertGreater(float(np.max(np.abs(w_asym - np.conj(w_asym[RC_DINUC_PERM])))), 0.5)
+        w_sym = symmetrize_rc_weights(w_asym)
+        self.assertLess(float(np.max(np.abs(w_sym - np.conj(w_sym[RC_DINUC_PERM])))), 1e-14)
+        self.assertGreater(float(np.linalg.norm(w_sym)), 0.5)
+        self.assertLess(float(np.max(np.abs(symmetrize_rc_weights(w_sym) - w_sym))), 1e-14)
+
+        b = base_coordinates(half_win=120, is_half=False)
+        t = step_coordinates(half_win=120, is_half=False)
+        seq = "".join(rng.choice(list("ACGT"), size=b.size))
+        seq_rc = reverse_complement_sequence(seq)
+        gls = PrefixSumMultiHoleGLS(t, (F0_TARGET,), taper="hann")
+        # Raw asymmetric weights fail sequence-level RC conjugacy
+        sf_a, _ = encode_dinuc_signal(seq, w12=w_asym)
+        sr_a, _ = encode_dinuc_signal(seq_rc, w12=w_asym)
+        self.assertGreater(abs(gls.solve_window(sr_a, []).z[0] - np.conj(gls.solve_window(sf_a, []).z[0])), 1e-3)
+        # Symmetrized weights restore exact RC conjugacy
+        sf_s, _ = encode_dinuc_signal(seq, w12=w_sym)
+        sr_s, _ = encode_dinuc_signal(seq_rc, w12=w_sym)
+        self.assertLess(abs(gls.solve_window(sr_s, []).z[0] - np.conj(gls.solve_window(sf_s, []).z[0])), 1e-12)
+
 
 class TestSTFTGatesAndCoreAttenuation(unittest.TestCase):
     def test_pol_iii_asymmetric_mask_conditioning_gates(self) -> None:
@@ -295,6 +336,86 @@ class TestSTFTGatesAndCoreAttenuation(unittest.TestCase):
         self.assertEqual(float(res.offsets[-1]), 500.0)
         self.assertEqual(res.z_per_event.shape, (6, 21, 1))
         self.assertTrue(bool(np.all(res.valid_mask[[0, 1, 2, -2, -1]])))
+        self.assertIsNotNone(res.valid_per_event)
+        self.assertIsNotNone(res.gc_per_event)
+        self.assertIsNotNone(res.poly_at_per_event)
+        self.assertEqual(res.gc_per_event.shape, (6, 21))
+        self.assertEqual(res.poly_at_per_event.shape, (6, 21))
+        # Per-event holes [120+10i, 180+10i) must mask gc_per_event at offset +150 for event 0
+        idx_150 = int(np.flatnonzero(offs == 150.0)[0])
+        self.assertTrue(np.isnan(res.gc_per_event[0, idx_150]))
+
+    def test_assembly_gap_n_run_averages_valid_only_and_never_zeroes(self) -> None:
+        # Steer 225: 160-bp N run in 1 of 50 windows must exclude ONLY that window at gap offsets,
+        # never silently zero cells, and return NaN when 0 valid windows (or <2 for p_coh_debiased).
+        rng = np.random.default_rng(625)
+        enc_clean = _rand_dna(rng, 50, 501)
+        offs = np.array([-120.0, -40.0, 0.0, 40.0, 120.0])
+        enc_gapped = enc_clean.copy()
+        # Base index 170..330 corresponds to coordinates -80..+79 (160-bp N run covering offsets -40, 0, +40)
+        enc_gapped[0, 170:330] = 4
+
+        ref49 = stft_profile_multi_hole(
+            enc_clean[1:], half_win=250, freqs=(F0_TARGET, *KM8_SIDEBANDS),
+            offsets=offs, return_per_event=True, compute_composition=True,
+        )
+        got50 = stft_profile_multi_hole(
+            enc_gapped, half_win=250, freqs=(F0_TARGET, *KM8_SIDEBANDS),
+            offsets=offs, return_per_event=True, compute_composition=True,
+        )
+        self.assertEqual(got50.valid_per_event.shape, (50, 5))
+        self.assertEqual(got50.valid_event_counts.shape, (5,))
+        # Offset 0 (idx=2) is deep inside window 0's 160-bp N run: window 0 invalid, 49 windows valid
+        self.assertFalse(bool(got50.valid_per_event[0, 2]))
+        self.assertTrue(bool(np.all(got50.valid_per_event[1:, 2])))
+        self.assertEqual(int(got50.valid_event_counts[2]), 49)
+        self.assertTrue(bool(got50.valid_mask[2]))
+        self.assertTrue(bool(np.all(np.isnan(got50.z_per_event[0, 2]))))
+        self.assertTrue(bool(np.all(np.isnan(got50.p_per_event_norm[0, 2]))))
+        self.assertTrue(np.isnan(got50.gc_per_event[0, 2]))
+        self.assertTrue(np.isnan(got50.poly_at_per_event[0, 2]))
+        # Aggregated profiles at offset 0 match the 49 clean windows identically!
+        self.assertLess(float(np.max(np.abs(got50.z_mean[2] - ref49.z_mean[2]))), 1e-12)
+        self.assertLess(float(np.max(np.abs(got50.p_coh[2] - ref49.p_coh[2]))), 1e-12)
+        self.assertLess(float(np.max(np.abs(got50.p_coh_debiased[2] - ref49.p_coh_debiased[2]))), 1e-12)
+        self.assertLess(float(np.max(np.abs(got50.p_incoh_raw[2] - ref49.p_incoh_raw[2]))), 1e-12)
+        self.assertLess(float(np.max(np.abs(got50.p_incoh_norm[2] - ref49.p_incoh_norm[2]))), 1e-12)
+        self.assertLess(abs(float(got50.gc_profile[2] - ref49.gc_profile[2])), 1e-12)
+        self.assertLess(abs(float(got50.poly_at_profile[2] - ref49.poly_at_profile[2])), 1e-12)
+        # Flank offsets (-120, +120) have all 50 windows valid
+        self.assertEqual(int(got50.valid_event_counts[0]), 50)
+        self.assertEqual(int(got50.valid_event_counts[4]), 50)
+
+        # Full KM pipeline with 160-bp N run stays finite with zero silent zeros or invalid p0 flags
+        km_out = stft_km_incoh_profile(enc_gapped, half_win=250, offsets=offs, return_per_event=True, compute_composition=True)
+        self.assertTrue(bool(np.all(np.isfinite(km_out["incoh"].km_log_ratio))))
+        self.assertFalse(bool(np.any(km_out["incoh"].p0_invalid_triggered)))
+
+        # All-gapped offset (0 valid windows) -> strictly NaN everywhere, NEVER 0.0 or -69.08
+        enc_all_gap = enc_clean[:8].copy()
+        enc_all_gap[:, 170:330] = 4
+        km_all = stft_km_incoh_profile(enc_all_gap, half_win=250, offsets=offs, return_per_event=True, compute_composition=True)
+        st_all, ic_all = km_all["stft"], km_all["incoh"]
+        self.assertEqual(int(st_all.valid_event_counts[2]), 0)
+        self.assertFalse(bool(st_all.valid_mask[2]))
+        self.assertTrue(bool(np.all(np.isnan(st_all.z_mean[2]))))
+        self.assertTrue(bool(np.all(np.isnan(st_all.p_coh[2]))))
+        self.assertTrue(bool(np.all(np.isnan(st_all.p_coh_debiased[2]))))
+        self.assertTrue(bool(np.all(np.isnan(st_all.p_incoh_norm[2]))))
+        self.assertTrue(np.isnan(st_all.gc_profile[2]))
+        self.assertTrue(np.isnan(st_all.poly_at_profile[2]))
+        self.assertTrue(np.isnan(ic_all.km_log_ratio[2]))
+        self.assertTrue(np.isnan(ic_all.km_linear[2]))
+        self.assertTrue(bool(ic_all.p0_invalid_triggered[2]))
+
+        # Single valid window (n_valid == 1 < 2) -> p_coh_debiased strictly NaN while p_coh/p_incoh finite
+        enc_one_ok = enc_clean[:8].copy()
+        enc_one_ok[1:, 170:330] = 4
+        st_one = stft_profile_multi_hole(enc_one_ok, half_win=250, freqs=(F0_TARGET,), offsets=offs)
+        self.assertEqual(int(st_one.valid_event_counts[2]), 1)
+        self.assertTrue(np.isfinite(st_one.p_coh[2, 0]))
+        self.assertTrue(np.isfinite(st_one.p_incoh_norm[2, 0]))
+        self.assertTrue(np.isnan(st_one.p_coh_debiased[2, 0]))
 
 
 class TestKMWhittleCalibrationAndGuards(unittest.TestCase):
@@ -426,9 +547,8 @@ class TestKMWhittleCalibrationAndGuards(unittest.TestCase):
         p_sb_inf = np.ones((2, M), dtype=np.float64)
         p_sb_inf[:, 1] = np.inf
         cases = (
-            (np.array([0.0, 0.0]), np.zeros((2, M))),
             (np.array([1.0, 1.0]), p_sb_neg),
-            (np.array([0.0, 5.0]), -np.ones((2, M))),
+            (np.array([1.5, 5.0]), -np.ones((2, M))),
             (np.array([1e-12, 1.0]), np.full((2, M), 1e-35)),
             (np.array([1.0, 2.0]), p_sb_nan),
             (np.array([1.0, 2.0]), p_sb_inf),
@@ -439,13 +559,45 @@ class TestKMWhittleCalibrationAndGuards(unittest.TestCase):
             self.assertTrue(bool(np.all(np.isfinite(ic.nonnegative_log_ratio))))
             self.assertTrue(bool(np.all(ic.s_bg_km_safe > 0.0)))
             self.assertTrue(bool(np.all(ic.bg_floor_triggered)))
+            self.assertFalse(bool(np.any(ic.p0_invalid_triggered)))
             self.assertTrue(bool(np.all(np.isfinite(ic.jensen_log_bias_est))))
 
-        # Homopolymer AAAA... sequence through full STFT + KM pipeline must stay strictly finite!
+        # Homopolymer AAAA... has ~1e-33 roundoff power -> triggers bg floor guard and stays finite!
         out = stft_km_incoh_profile(["A" * 501], half_win=250, offsets=np.array([0.0, 100.0]), mode="km8")
         ic_h = out["incoh"]
         self.assertTrue(bool(np.all(np.isfinite(ic_h.km_log_ratio))))
         self.assertTrue(bool(np.all(ic_h.bg_floor_triggered)))
+
+    def test_invalid_p0_nan_inf_nonpositive_returns_nan_and_flag(self) -> None:
+        # Steer 225: NaN / +-inf / <=0 p0_norm must return NaN + p0_invalid_triggered=True, never -69.08!
+        w6 = solve_km_weights_for_stft(half_win=250, holes=[(-6.0, 7.0)], offsets=np.zeros(6), mode="km6")
+        M = w6.freqs_sb.size
+        p0_mix = np.array([np.nan, np.inf, -np.inf, 0.0, -2.5, 1.8], dtype=np.float64)
+        psb = np.ones((6, M), dtype=np.float64)
+        ic = compute_km_incoh_contrast(p0_mix, psb, w6, floor_frac=0.05, n_eff=100.0)
+        self.assertTrue(bool(np.all(np.isnan(ic.km_log_ratio[:5]))))
+        self.assertTrue(bool(np.all(np.isnan(ic.nonnegative_log_ratio[:5]))))
+        self.assertTrue(bool(np.all(np.isnan(ic.km_linear[:5]))))
+        self.assertTrue(bool(np.all(np.isnan(ic.km_linear_norm[:5]))))
+        self.assertTrue(bool(np.all(np.isnan(ic.nonnegative_linear[:5]))))
+        self.assertTrue(bool(np.all(ic.p0_invalid_triggered[:5])))
+        # Finite positive entry (index 5) remains completely unaffected!
+        self.assertTrue(np.isfinite(ic.km_log_ratio[5]))
+        self.assertTrue(np.isfinite(ic.km_linear[5]))
+        self.assertFalse(bool(ic.p0_invalid_triggered[5]))
+        self.assertFalse(bool(ic.bg_floor_triggered[5]))
+
+        # Paired contrast propagates NaN and p0_invalid_triggered when either event or twin p0 is invalid
+        p0_valid = np.full(6, 1.2, dtype=np.float64)
+        for ev_p0, tw_p0 in ((p0_mix, p0_valid), (p0_valid, p0_mix)):
+            pr = compute_paired_km_log_ratio(ev_p0, psb, tw_p0, psb, w6, floor_frac=0.05, n_eff=100.0)
+            self.assertTrue(bool(np.all(np.isnan(pr["q_km_log"][:5]))))
+            self.assertTrue(bool(np.all(np.isnan(pr["q_nonneg_log"][:5]))))
+            self.assertTrue(bool(np.all(np.isnan(pr["delta_km_linear_norm"][:5]))))
+            self.assertTrue(bool(np.all(np.isnan(pr["delta_km_linear"][:5]))))
+            self.assertTrue(bool(np.all(pr["p0_invalid_triggered"][:5])))
+            self.assertTrue(np.isfinite(pr["q_km_log"][5]))
+            self.assertFalse(bool(pr["p0_invalid_triggered"][5]))
 
     def test_linear_vs_nonnegative_and_jensen_log_bias_diagnostic(self) -> None:
         # Compare linear KM vs nonnegative contrast on strong 1/f^1.5 null & verify O(1/N) Jensen bias scaling

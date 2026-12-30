@@ -2,13 +2,13 @@
 
 Implements four primitives for `investigations/tree_of_life/pos_lab/`:
 1. 1-df Schuirmann TOST & 2-df Berger IUT Disk TOST equivalence bounds + `MDE_80%`.
-2. Cholesky-whitened F-bar (50:50 mixture) & Hotelling Fieller circular phase CIs
-   (auto-returning `[-180.0, +180.0]` whenever `0` lies inside the confidence ellipse).
+2. Cholesky-whitened Hotelling (2-df exact 1-alpha ellipse) & F-bar Fieller circular phase CIs
+   (gating `phase_identifiable` on `T2 > crit_2df_ellipse`, returning `[-180, +180]` otherwise).
 3. Vectorized `StratifiedTwinMatcher` with `SymmetricHarmonic` (`w_ij = 2/(d_i + d_j)`),
    `MetropolisHastings`, reciprocal balance verification (`pi_i q_ij m_ij == pi_j q_ji m_ji`),
-   `BothStrandsOriented` conjugation, and `(region_class, coding_frame, kmer_code)` strata.
+   `BothStrandsOriented` conjugation, explicit `node_block_ids`/`event_block_ids`, and strata.
 4. Fit-Null-Once Quasi-Binomial / Beta-Binomial / Negative-Binomial GLM + Neyman-Rao
-   orthogonalized 91-frequency score scan via frozen `choice_lab.projector.build_competitor_grid()`.
+   orthogonalized 91-freq score scan (`p_f0_clustered` primary; unclustered LRT diagnostic only).
 """
 from __future__ import annotations
 
@@ -109,17 +109,12 @@ def disk_tost_equivalence(
         q95, qa, sf_fn, nc_80 = float(norm.ppf(0.95)), float(norm.ppf(1.0 - a)), lambda x: float(norm.sf(x)), _solve_ncp(2, None, a, float(power))
     else:
         q95, qa, sf_fn, nc_80 = float(t_dist.ppf(0.95, nu)), float(t_dist.ppf(1.0 - a, nu)), lambda x: float(t_dist.sf(x, nu)), _solve_ncp(2, nu - 1.0, a, float(power))
-
-    angles = np.linspace(0.0, 2.0 * math.pi, ng, endpoint=False)
-    step = 2.0 * math.pi / ng
+    angles, step = np.linspace(0.0, 2.0 * math.pi, ng, endpoint=False), 2.0 * math.pi / ng
     u_g = np.column_stack((np.cos(angles), np.sin(angles)))
-    proj = u_g @ th
-    se_u = np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", u_g, sig, u_g), 0.0))
-
+    proj, se_u = u_g @ th, np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", u_g, sig, u_g), 0.0))
     def _var_phi(phi: float) -> float:
         c, s = math.cos(phi), math.sin(phi)
         return max(sig[0, 0] * c * c + 2.0 * sig[0, 1] * c * s + sig[1, 1] * s * s, 0.0)
-
     def _polish_min(seed_idx: np.ndarray, fn: Callable[[float], float]) -> tuple[float, float]:
         best_v, best_a = math.inf, 0.0
         for idx in seed_idx:
@@ -128,17 +123,14 @@ def disk_tost_equivalence(
             if float(res.fun) < best_v:
                 best_v, best_a = float(res.fun), float(res.x)
         return best_v, best_a
-
     def _max_u(qv: float) -> tuple[float, float]:
         neg_v, ang = _polish_min(np.argsort(proj + qv * se_u)[-3:], lambda p: -(math.cos(p) * th[0] + math.sin(p) * th[1] + qv * math.sqrt(_var_phi(p))))
         return -neg_v, ang
-
     r_u95, _ = _max_u(q95)
     r_ua = r_u95 if abs(a - 0.05) <= 1e-15 else _max_u(qa)[0]
     def _mstat(phi: float) -> float:
         num, v = d_eq - (math.cos(phi) * th[0] + math.sin(phi) * th[1]), _var_phi(phi)
         return (math.inf if num > 0.0 else (-math.inf if num < 0.0 else 0.0)) if v <= 1e-30 else num / math.sqrt(v)
-
     with np.errstate(divide="ignore", invalid="ignore"):
         gs = np.where(se_u > 1e-15, (d_eq - proj) / np.maximum(se_u, 1e-15), np.where(d_eq > proj, np.inf, np.where(d_eq < proj, -np.inf, 0.0)))
     min_s, wp_a = _polish_min(np.argsort(gs)[:3], _mstat)
@@ -158,12 +150,12 @@ def tost_equivalence(
         return tost_equivalence_1df(float(estimate), float(uncertainty), delta_eq, df=df, alpha=alpha, power=power)
     return disk_tost_equivalence(estimate, uncertainty, delta_eq, df=df, alpha=alpha, power=power)  # type: ignore[arg-type]
 
-# --- 2. Cholesky-Whitened F-bar Fieller Circular Phase CIs (`core_05` §3.2) ---
+# --- 2. Cholesky-Whitened Fieller / Hotelling Circular Phase CIs (`core_05` §3.2) ---
 
 @dataclass(frozen=True)
 class FiellerPhaseCIResult:
     phase_deg: float; ci_low_deg: float; ci_high_deg: float; width_deg: float; phase_identifiable: bool
-    t2_stat: float; crit_sq: float; alpha: float; df: float | None; method: str
+    t2_stat: float; crit_sq: float; crit_ident_sq: float; alpha: float; df: float | None; method: str
 
 def _fbar_crit_sq(alpha: float, df: float | None) -> float:
     if df is None:
@@ -177,25 +169,30 @@ def _fbar_crit_sq(alpha: float, df: float | None) -> float:
 
 def fieller_phase_ci(
     theta: complex | Sequence[float] | np.ndarray, cov: Sequence[Sequence[float]] | np.ndarray,
-    *, df: float | None = None, alpha: float = 0.05, method: str = "fbar",
+    *, df: float | None = None, alpha: float = 0.05, method: str = "hotelling",
 ) -> FiellerPhaseCIResult:
-    """Exact Cholesky-whitened Fieller/Hotelling circular phase CI on S^1."""
+    """Cholesky-whitened Fieller/Hotelling circular phase CI on S^1.
+
+    `phase_identifiable` always gates on the exact 2-df `1 - alpha` Hotelling / chi2_2
+    confidence ellipse (`T2 > crit_ident_sq`), guaranteeing exact `alpha` null identifiability.
+    """
     th, sig, a, nu, m = _as_theta2(theta), _as_cov2(cov, require_pd=True), _val_alpha(alpha), _val_df(df, 1.0), str(method).lower()
-    if m not in ("fbar", "hotelling"):
-        raise ValueError(f"method must be 'fbar' or 'hotelling', got {method!r}")
-    crit_sq = _fbar_crit_sq(a, nu) if m == "fbar" else (float(chi2.isf(a, 2)) if nu is None else (2.0 * nu / (nu - 1.0)) * float(f_dist.isf(a, 2.0, nu - 1.0)))
+    if m not in ("hotelling", "fbar"):
+        raise ValueError(f"method must be 'hotelling' or 'fbar', got {method!r}")
+    crit_2df = float(chi2.isf(a, 2)) if nu is None else (2.0 * nu / (nu - 1.0)) * float(f_dist.isf(a, 2.0, nu - 1.0))
+    crit_sq = crit_2df if m == "hotelling" else _fbar_crit_sq(a, nu)
     chol = np.linalg.cholesky(sig)
     th_w = np.linalg.solve(chol, th)
     t2, phase_deg = float(th_w @ th_w), float(math.degrees(math.atan2(th[1], th[0])))
-    if t2 <= crit_sq:
-        return FiellerPhaseCIResult(phase_deg, -180.0, 180.0, 360.0, False, t2, crit_sq, a, nu, m)
+    if t2 <= crit_2df:
+        return FiellerPhaseCIResult(phase_deg, -180.0, 180.0, 360.0, False, t2, crit_sq, crit_2df, a, nu, m)
     r_n, c_r, diff = math.sqrt(t2), math.sqrt(crit_sq), t2 - crit_sq
     e1 = th_w / r_n
     e2 = np.array([-e1[1], e1[0]], dtype=np.float64)
     p_lo = chol @ ((diff / r_n) * e1 - (c_r * math.sqrt(diff) / r_n) * e2)
     p_hi = chol @ ((diff / r_n) * e1 + (c_r * math.sqrt(diff) / r_n) * e2)
     phi_lo, phi_hi = float(math.degrees(math.atan2(p_lo[1], p_lo[0]))), float(math.degrees(math.atan2(p_hi[1], p_hi[0])))
-    return FiellerPhaseCIResult(phase_deg, phi_lo, phi_hi, float((phi_hi - phi_lo) % 360.0), True, t2, crit_sq, a, nu, m)
+    return FiellerPhaseCIResult(phase_deg, phi_lo, phi_hi, float((phi_hi - phi_lo) % 360.0), True, t2, crit_sq, crit_2df, a, nu, m)
 
 def angle_in_circular_ci(angle_deg: float, ci: FiellerPhaseCIResult) -> bool:
     """Return True iff `angle_deg` lies inside the directed circular arc `[ci_low, ci_high]`."""
@@ -281,8 +278,7 @@ class StratifiedTwinMatcher:
     ) -> tuple[np.ndarray, float, float]:
         d_ia, pi_ia = np.full(d_j.size, d_i), np.full(d_j.size, pi_i)
         m_ij, m_ji = self._edge_mult(d_ia, d_j, pi_ia, pi_j), self._edge_mult(d_j, d_ia, pi_j, pi_ia)
-        bal = float(np.max(np.abs((pi_ia / d_ia) * m_ij - (pi_j / d_j) * m_ji)))
-        w_ij = scale * m_ij / float(d_j.size)
+        bal, w_ij = float(np.max(np.abs((pi_ia / d_ia) * m_ij - (pi_j / d_j) * m_ji))), scale * m_ij / float(d_j.size)
         w_sum = float(np.sum(w_ij))
         return w_sum * ev_f - (w_ij @ tw_f), w_sum, bal
 
@@ -291,17 +287,33 @@ class StratifiedTwinMatcher:
         event_indices: Sequence[int] | np.ndarray, *, strands: Sequence[Any] | np.ndarray | None = None,
         coding_frame: Sequence[Any] | np.ndarray | None = None, region_class: Sequence[Any] | np.ndarray | None = None,
         kmer_code: Sequence[int] | np.ndarray | None = None, chrom_ids: Sequence[Any] | np.ndarray | None = None,
-        exposures: Sequence[float] | np.ndarray | None = None, block_ids: Sequence[Any] | np.ndarray | None = None,
+        exposures: Sequence[float] | np.ndarray | None = None,
+        node_block_ids: Sequence[Any] | np.ndarray | None = None,
+        event_block_ids: Sequence[Any] | np.ndarray | None = None,
+        block_ids: Any = None,
     ) -> TwinMatchResult:
         """Estimate event-minus-twin contrast across discrete genomic strata."""
+        if block_ids is not None:
+            raise ValueError("Ambiguous legacy 'block_ids' is forbidden; pass 'node_block_ids' or 'event_block_ids'")
+        if node_block_ids is not None and event_block_ids is not None:
+            raise ValueError("Pass at most one of 'node_block_ids' or 'event_block_ids', not both")
         pos = np.asarray(positions, dtype=np.int64)
         if pos.ndim != 1 or pos.size == 0:
             raise ValueError("positions must be non-empty 1-D integer array")
-        n, feat_raw = int(pos.size), np.asarray(features)
-        ev_idx = np.asarray(event_indices, dtype=np.int64)
+        n, feat_raw, ev_idx = int(pos.size), np.asarray(features), np.asarray(event_indices, dtype=np.int64)
         if feat_raw.shape[0] != n or feat_raw.ndim not in (1, 2) or ev_idx.ndim != 1 or (ev_idx.size > 0 and (np.any(ev_idx < 0) or np.any(ev_idx >= n))):
             raise ValueError("Invalid features or event_indices shape/bounds")
-
+        resolved_ev_blocks: np.ndarray | None = None
+        if node_block_ids is not None:
+            nb_arr = np.asarray(node_block_ids)
+            if nb_arr.shape != (n,):
+                raise ValueError(f"node_block_ids must have shape ({n},), got {nb_arr.shape}")
+            resolved_ev_blocks = nb_arr[ev_idx]
+        elif event_block_ids is not None:
+            eb_arr = np.asarray(event_block_ids)
+            if eb_arr.shape != (ev_idx.size,):
+                raise ValueError(f"event_block_ids must have shape ({ev_idx.size},), got {eb_arr.shape}")
+            resolved_ev_blocks = eb_arr
         st = _enc_strands(strands, n)
         feat = self._orient(feat_raw, st)
         fr = _enc_labels(coding_frame if self.stratify_by_frame else None, n, CODING_FRAMES, "coding_frame")
@@ -312,7 +324,6 @@ class StratifiedTwinMatcher:
         pi = np.ones(n, dtype=np.float64) if exposures is None else np.asarray(exposures, dtype=np.float64)
         if pi.shape != (n,) or np.any(~np.isfinite(pi)) or np.any(pi <= 0.0):
             raise ValueError("exposures must be finite positive of shape (N,)")
-
         order = np.lexsort((pos, km, fr, rg, st_k, ch))
         ks = np.column_stack((ch[order], st_k[order], rg[order], fr[order], km[order]))
         starts = np.concatenate(([0], np.flatnonzero(np.any(ks[1:] != ks[:-1], axis=1)) + 1))
@@ -321,12 +332,10 @@ class StratifiedTwinMatcher:
         inv_r[order] = np.arange(n, dtype=np.int64)
         ev_r = inv_r[ev_idx]
         ev_b = np.searchsorted(ends, ev_r, side="right")
-
         rng, is_1d = np.random.default_rng(self.seed), (feat.ndim == 1)
         f2 = feat[:, None] if is_1d else feat
         deltas = np.zeros((ev_idx.size, f2.shape[1]), dtype=np.complex128 if np.iscomplexobj(feat) else np.float64)
         weights, matched, max_bal = np.zeros(ev_idx.size), np.zeros(ev_idx.size, dtype=bool), 0.0
-
         ev_by_b = np.argsort(ev_b, kind="mergesort")
         b_uniq, b_s = np.unique(ev_b[ev_by_b], return_index=True)
         for bi, bs, be in zip(b_uniq.tolist(), b_s.tolist(), np.concatenate((b_s[1:], [ev_idx.size])).tolist()):
@@ -346,7 +355,7 @@ class StratifiedTwinMatcher:
                     nbr = nbr[rng.choice(d_i, size=self.k_twins, replace=False)]
                 d_vec, w_s, bal = self._pair_step(float(d_i), deg[nbr].astype(np.float64), float(bpi[loc]), bpi[nbr], 1.0, f2[int(b_orig[loc])], f2[b_orig[nbr]])
                 deltas[ek], weights[ek], matched[ek], max_bal = d_vec, w_s, True, max(max_bal, bal)
-        return self._finalize(deltas, weights, matched, is_1d, max_bal, block_ids, ev_idx)
+        return self._finalize(deltas, weights, matched, is_1d, max_bal, resolved_ev_blocks, ev_idx)
 
     def match_graph(
         self, n_nodes: int, edges: Sequence[tuple[int, int]] | np.ndarray, features: Sequence[Any] | np.ndarray,
@@ -371,12 +380,8 @@ class StratifiedTwinMatcher:
                 raise ValueError(f"Invalid undirected edge ({u}, {v})")
             key = (u, v) if u < v else (v, u)
             if key not in seen:
-                seen.add(key)
-                adj[u].append(v)
-                adj[v].append(u)
-        deg = np.array([len(nb) for nb in adj], dtype=np.float64)
-
-        is_1d, rng = (feat.ndim == 1), np.random.default_rng(self.seed)
+                seen.add(key); adj[u].append(v); adj[v].append(u)
+        deg, is_1d, rng = np.array([len(nb) for nb in adj], dtype=np.float64), (feat.ndim == 1), np.random.default_rng(self.seed)
         f2 = feat[:, None] if is_1d else feat
         deltas = np.zeros((n, f2.shape[1]), dtype=np.complex128 if np.iscomplexobj(feat) else np.float64)
         weights, matched, max_bal = np.zeros(n), np.zeros(n, dtype=bool), 0.0
@@ -392,16 +397,14 @@ class StratifiedTwinMatcher:
 
     def _finalize(
         self, deltas: np.ndarray, weights: np.ndarray, matched: np.ndarray, is_1d: bool,
-        max_bal: float, block_ids: Sequence[Any] | np.ndarray | None, ev_idx: np.ndarray,
+        max_bal: float, resolved_event_blocks: np.ndarray | None, ev_idx: np.ndarray,
     ) -> TwinMatchResult:
-        n_ev, n_m = int(ev_idx.size), int(np.sum(matched))
-        w_tot, w2 = float(np.sum(weights)), float(np.sum(weights * weights))
+        n_ev, n_m, w_tot, w2 = int(ev_idx.size), int(np.sum(matched)), float(np.sum(weights)), float(np.sum(weights * weights))
         num = np.sum(deltas, axis=0)
         est = (num / w_tot) if w_tot > 0.0 else np.full_like(num, np.nan)
         blk_cov, n_blks = None, 0
-        if block_ids is not None and n_m > 0 and w_tot > 0.0 and is_1d:
-            b_all = np.asarray(block_ids)
-            uniq_b, inv_b = np.unique(b_all[ev_idx[matched]] if b_all.size > n_ev else b_all[matched], return_inverse=True)
+        if resolved_event_blocks is not None and n_m > 0 and w_tot > 0.0 and is_1d:
+            uniq_b, inv_b = np.unique(resolved_event_blocks[matched], return_inverse=True)
             n_blks = int(uniq_b.size)
             if n_blks >= 2:
                 w_b = np.bincount(inv_b, weights=weights[matched], minlength=n_blks) / w_tot
@@ -422,16 +425,16 @@ class StratifiedTwinMatcher:
 
 @dataclass(frozen=True)
 class OverdispersedScanResult:
+    """91-freq scan output (`p_f0_clustered` primary; `p_f0_lrt_unclustered_diagnostic` ignores blocks & quasi-phi)."""
     family: str; freqs: np.ndarray; periods_bp: np.ndarray; f0_index: int; d_per_freq: int
     n_obs: int; n_blocks: int; nuisance_rank: int; dispersion_phi: float
     rho_bb: float | None; nb_alpha: float | None; gamma_null: np.ndarray
     score_vectors: np.ndarray; info_res: np.ndarray; beta_onestep: np.ndarray
     score_stat_model: np.ndarray; p_model: np.ndarray; score_stat_sandwich: np.ndarray
-    p_sandwich: np.ndarray; p_f0_sandwich: float; p_f0_model: float; p_fwer_on: float
-    lrt_stat_f0: float | None; lrt_p_f0: float | None; beta_f0_mle: np.ndarray | None
-    rival_best_index: int; rival_best_period_bp: float; rival_margin_f0: float
-    rival_margin_lower_95: float; simultaneous_beats_offband: bool; r_nb_ratio: float
-    max_orthogonality_err: float
+    p_sandwich: np.ndarray; p_f0_clustered: float; p_f0_sandwich: float; p_f0_model: float; p_fwer_on: float
+    lrt_stat_f0_unclustered_diagnostic: float | None; p_f0_lrt_unclustered_diagnostic: float | None
+    beta_f0_mle: np.ndarray | None; rival_best_index: int; rival_best_period_bp: float; rival_margin_f0: float
+    rival_margin_lower_95: float; simultaneous_beats_offband: bool; r_nb_ratio: float; max_orthogonality_err: float
 
 def _prep_x(x_nuis: np.ndarray | None, n: int, add_intercept: bool) -> np.ndarray:
     if x_nuis is None:
@@ -549,7 +552,11 @@ def fit_overdispersed_null_and_scan_91freq(
     grid: CompetitorGrid | None = None, add_intercept: bool = True, ridge_nuisance: float = 1e-8,
     compute_f0_lrt: bool = True, n_boot: int = 250, seed: int = 0,
 ) -> OverdispersedScanResult:
-    """Fit nuisance-only overdispersed GLM ONCE and scan all 91 competitor frequencies."""
+    """Fit nuisance-only overdispersed GLM ONCE and scan all 91 competitor frequencies.
+
+    Primary `f0` inference is `p_f0_clustered` (block-clustered overdispersed sandwich/score).
+    `p_f0_lrt_unclustered_diagnostic` is diagnostic-only: it ignores block clustering and quasi-dispersion.
+    """
     fam = str(family).lower()
     if fam not in ("quasi_binomial", "beta_binomial", "negbin"):
         raise ValueError(f"Unsupported family={family!r}")
@@ -606,12 +613,9 @@ def fit_overdispersed_null_and_scan_91freq(
     isw = np.where(w > 0.0, 1.0 / np.maximum(sw, 1e-300), 0.0)
     ux, sx, _ = np.linalg.svd(x * sw[:, None], full_matrices=False)
     qx = ux[:, sx > 1e-12 * max(float(sx[0]), 1e-15)]
-    n_rank = int(qx.shape[1])
-    zm = z_arr.reshape(n, nf * dfq)
+    n_rank, zm = int(qx.shape[1]), z_arr.reshape(n, nf * dfq)
     zp_m = zm - isw[:, None] * (qx @ (qx.T @ (zm * sw[:, None])))
-    orth_err = float(np.max(np.abs((zp_m * w[:, None]).T @ x))) / max(float(np.sum(w)), 1.0)
-    z_perp = zp_m.reshape(n, nf, dfq)
-
+    orth_err, z_perp = float(np.max(np.abs((zp_m * w[:, None]).T @ x))) / max(float(np.sum(w)), 1.0), zp_m.reshape(n, nf, dfq)
     if block_ids is None:
         nb, u_blk, w_blk = n, r_eff[:, None, None] * z_perp, w / max(float(np.sum(w)), 1e-30)
         dof_s, df_d = n / max(float(n - n_rank), 1.0), max(1.0, float(n - n_rank - dfq))
@@ -625,21 +629,16 @@ def fit_overdispersed_null_and_scan_91freq(
             raise ValueError(f"Need at least {dfq + 2} distinct blocks, got {nb}")
         u_bf = np.zeros((nb, nf * dfq), dtype=np.float64)
         np.add.at(u_bf, ib, (r_eff[:, None, None] * z_perp).reshape(n, nf * dfq))
-        u_blk = u_bf.reshape(nb, nf, dfq)
-        wr = np.bincount(ib, weights=w, minlength=nb)
+        u_blk, wr = u_bf.reshape(nb, nf, dfq), np.bincount(ib, weights=w, minlength=nb)
         w_blk, dof_s, df_d = wr / max(float(np.sum(wr)), 1e-30), nb / (nb - 1.0), float(nb - 1)
-
     u_tot = np.sum(u_blk, axis=0)
     e_blk = u_blk - w_blk[:, None, None] * u_tot[None, :, :]
-    info_res = np.einsum("nfi,n,nfj->fij", z_perp, w, z_perp)
-    cov_s = dof_s * np.einsum("bfi,bfj->fij", e_blk, e_blk)
-
+    info_res, cov_s = np.einsum("nfi,n,nfj->fij", z_perp, w, z_perp), dof_s * np.einsum("bfi,bfj->fij", e_blk, e_blk)
     beta1, sm, pm, ss, ps = np.zeros((nf, dfq)), np.zeros(nf), np.ones(nf), np.zeros(nf), np.ones(nf)
     for fi in range(nf):
         sm[fi], pm[fi] = _qform_p(u_tot[fi], info_res[fi], None)
         ss[fi], ps[fi] = _qform_p(u_tot[fi], cov_s[fi], df_d)
         beta1[fi] = np.linalg.lstsq(info_res[fi], u_tot[fi], rcond=1e-10)[0]
-
     lrt_s, lrt_p, b_mle, f0 = None, None, None, int(g.f0_index)
     if compute_f0_lrt:
         x_alt = np.column_stack((x, z_arr[:, f0, :]))
@@ -653,14 +652,11 @@ def fit_overdispersed_null_and_scan_91freq(
             ll0, ll1 = _nb_ll_mu(y_arr, mu0, a0), _nb_ll_mu(y_arr, ma, a0)
         lrt_s = max(0.0, 2.0 * (ll1 - ll0))
         lrt_p, b_mle = float(chi2.sf(lrt_s, dfq)), ga[-dfq:].copy()
-
     on_i, off_i = np.flatnonzero(g.target_band_mask), np.flatnonzero(g.offband_rival_mask)
     obs_on, r_best = float(np.max(ss[on_i])), int(off_i[int(np.argmax(ss[off_i]))])
-    obs_off = float(ss[r_best])
-    rng, nbd = np.random.default_rng(seed), max(50, int(n_boot))
+    obs_off, rng, nbd = float(ss[r_best]), np.random.default_rng(seed), max(50, int(n_boot))
     signs = rng.choice(np.array([-1.0, 1.0]), size=(nbd, nb))
     p_fwer = float((1 + np.sum(np.max(_studentized_wild_t2(e_blk[:, on_i, :], w_blk, dof_s, signs), axis=1) >= obs_on - 1e-12 * max(obs_on, 1.0))) / (nbd + 1))
-
     c_inv = np.stack([np.linalg.pinv(cov_s[fi], rcond=1e-10) for fi in range(nf)], axis=0)
     bw = rng.exponential(scale=1.0, size=(nbd, nb))
     bw *= nb / np.sum(bw, axis=1, keepdims=True)
@@ -670,6 +666,6 @@ def fit_overdispersed_null_and_scan_91freq(
 
     return OverdispersedScanResult(
         fam, g.freqs.copy(), g.periods_bp.copy(), f0, dfq, n, nb, n_rank, phi, rho_bb, nb_alpha, gamma0, u_tot,
-        info_res, beta1, sm, pm, ss, ps, float(ps[f0]), float(pm[f0]), p_fwer, lrt_s, lrt_p, b_mle, r_best,
+        info_res, beta1, sm, pm, ss, ps, float(ps[f0]), float(ps[f0]), float(pm[f0]), p_fwer, lrt_s, lrt_p, b_mle, r_best,
         float(g.periods_bp[r_best]), float(ss[f0] - obs_off), m_lo95, bool(m_lo95 > 0.0), obs_on / max(obs_off, 1e-12), orth_err,
     )

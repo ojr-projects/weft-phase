@@ -76,6 +76,10 @@ class StftProfileResult:
     p_per_event_norm: np.ndarray | None = None
     gc_profile: np.ndarray | None = None
     poly_at_profile: np.ndarray | None = None
+    valid_per_event: np.ndarray | None = None
+    valid_event_counts: np.ndarray | None = None
+    gc_per_event: np.ndarray | None = None
+    poly_at_per_event: np.ndarray | None = None
 
 
 def base_coordinates(half_win: int = 250, is_half: bool = False) -> np.ndarray:
@@ -490,37 +494,62 @@ def _clip_holes_to_window(
     return merged
 
 
-def compute_composition_profiles(
+def _composition_per_event(
     enc: np.ndarray, *, half_win: int = 250, is_half: bool = False,
-    holes: Sequence[tuple[float, float]] | None = None, offsets: np.ndarray | None = None,
-    smooth_half_w: int = 5, poly_run_k: int = 4,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Hole-masked local GC and poly-(A/T) (run >= k) profiles on ``offsets``."""
+    holes: Sequence[tuple[float, float]] | None = None,
+    per_event_holes: Sequence[Sequence[tuple[float, float]]] | None = None,
+    offsets: np.ndarray | None = None, smooth_half_w: int = 5, poly_run_k: int = 4,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Per-event and valid-window-averaged local GC & poly-(A/T) profiles on ``offsets``."""
     arr = np.asarray(enc, dtype=np.uint8)
     arr = arr[None, :] if arr.ndim == 1 else arr
     bc = base_coordinates(half_win, is_half)
     if arr.shape[1] != bc.size:
         raise ValueError(f"enc width {arr.shape[1]} != expected {bc.size}")
     vb = (~holes_to_base_mask(bc, holes)[None, :]) & (arr < 4)
+    if per_event_holes is not None:
+        if len(per_event_holes) != arr.shape[0]:
+            raise ValueError(f"per_event_holes length {len(per_event_holes)} != n_events {arr.shape[0]}")
+        for i, ev_h in enumerate(per_event_holes):
+            if ev_h:
+                vb[i] &= ~holes_to_base_mask(bc, ev_h)
     is_gc, poly_at = ((arr == 1) | (arr == 2)) & vb, np.zeros_like(vb)
     if poly_run_k <= bc.size:
         z0 = np.zeros((arr.shape[0], 1), dtype=np.int32)
         cs_a = np.concatenate([z0, np.cumsum((arr == 0) & vb, axis=1)], axis=1)
         cs_t = np.concatenate([z0, np.cumsum((arr == 3) & vb, axis=1)], axis=1)
-        run = ((cs_a[:, poly_run_k:] - cs_a[:, :-poly_run_k]) == poly_run_k) | (
-            (cs_t[:, poly_run_k:] - cs_t[:, :-poly_run_k]) == poly_run_k
-        )
+        run = ((cs_a[:, poly_run_k:] - cs_a[:, :-poly_run_k]) == poly_run_k) | ((cs_t[:, poly_run_k:] - cs_t[:, :-poly_run_k]) == poly_run_k)
         for sh in range(poly_run_k):
             poly_at[:, sh : bc.size - poly_run_k + 1 + sh] |= run
     poly_at &= vb
     offs = _default_stft_offsets(half_win, 40.0) if offsets is None else np.asarray(offsets, dtype=np.float64)
-    gc_p, pat_p = np.full(offs.size, np.nan), np.full(offs.size, np.nan)
+    n_ev, n_g, hw_f = arr.shape[0], offs.size, float(smooth_half_w) + 1e-9
+    gc_ev, pat_ev = np.full((n_ev, n_g), np.nan), np.full((n_ev, n_g), np.nan)
+    gc_p, pat_p = np.full(n_g, np.nan), np.full(n_g, np.nan)
     for gi, xg in enumerate(offs):
-        in_w = np.abs(bc - xg) <= float(smooth_half_w)
-        den = float(np.sum(vb[:, in_w]))
-        if den > 0.0:
-            gc_p[gi], pat_p[gi] = float(np.sum(is_gc[:, in_w])) / den, float(np.sum(poly_at[:, in_w])) / den
-    return gc_p, pat_p
+        lo, hi = int(np.searchsorted(bc, float(xg) - hw_f, side="left")), int(np.searchsorted(bc, float(xg) + hw_f, side="right"))
+        if hi <= lo:
+            continue
+        den_ev = np.sum(vb[:, lo:hi], axis=1)
+        has_b = den_ev > 0
+        if bool(np.any(has_b)):
+            gc_ev[has_b, gi] = np.sum(is_gc[:, lo:hi], axis=1)[has_b] / den_ev[has_b]
+            pat_ev[has_b, gi] = np.sum(poly_at[:, lo:hi], axis=1)[has_b] / den_ev[has_b]
+            gc_p[gi], pat_p[gi] = float(np.mean(gc_ev[has_b, gi])), float(np.mean(pat_ev[has_b, gi]))
+    return gc_p, pat_p, gc_ev, pat_ev
+
+
+def compute_composition_profiles(
+    enc: np.ndarray, *, half_win: int = 250, is_half: bool = False,
+    holes: Sequence[tuple[float, float]] | None = None,
+    per_event_holes: Sequence[Sequence[tuple[float, float]]] | None = None,
+    offsets: np.ndarray | None = None, smooth_half_w: int = 5, poly_run_k: int = 4,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Hole-masked local GC and poly-(A/T) (run >= k) profiles on ``offsets``."""
+    return _composition_per_event(
+        enc, half_win=half_win, is_half=is_half, holes=holes, per_event_holes=per_event_holes,
+        offsets=offsets, smooth_half_w=smooth_half_w, poly_run_k=poly_run_k,
+    )[:2]
 
 
 def stft_profile_multi_hole(
@@ -550,6 +579,7 @@ def stft_profile_multi_hole(
         if sig2d.ndim != 2 or sig2d.shape[1] != l_step:
             raise ValueError(f"Numeric signal shape {sig2d.shape} != expected L_step={l_step}")
         vm2d = np.broadcast_to(holes_to_step_mask(b_all, holes)[None, :], sig2d.shape).copy()
+        vm2d &= np.isfinite(sig2d)
         sig2d = np.where(vm2d, sig2d, 0.0)
     else:
         enc_comp = encode_sequences(seqs_or_signals)
@@ -581,11 +611,11 @@ def stft_profile_multi_hole(
     p_incoh_raw, p_incoh_norm = np.full((n_grid, n_freq), np.nan), np.full((n_grid, n_freq), np.nan)
     v_gain, cond_g2 = np.full((n_grid, n_freq), np.nan), np.full((n_grid, n_freq), np.inf)
     valid_frac, valid_mask, m_keep = np.zeros(n_grid), np.zeros(n_grid, dtype=bool), np.zeros(n_grid, dtype=np.int64)
+    valid_ev, valid_cnt = np.zeros((n_ev, n_grid), dtype=bool), np.zeros(n_grid, dtype=np.int64)
     z_ev_out = np.full((n_ev, n_grid, n_freq), np.nan + 1j * np.nan, dtype=np.complex128) if return_per_event else None
     p_ev_out = np.full((n_ev, n_grid, n_freq), np.nan) if return_per_event else None
 
-    t0_global = float(t_all[0])
-    phase_rot = np.exp(-2j * np.pi * offs[:, None] * f_arr[None, :])
+    t0_global, phase_rot = float(t_all[0]), np.exp(-2j * np.pi * offs[:, None] * f_arr[None, :])
     for gi, xg in enumerate(offs):
         start_idx = int(round(xg + float(tau[0]) - t0_global))
         src_lo, src_hi = max(0, start_idx), min(l_step, start_idx + win_len)
@@ -599,13 +629,10 @@ def stft_profile_multi_hole(
             win_sig = np.zeros((k, win_len), dtype=sig2d.dtype)
             if src_hi > src_lo:
                 win_sig[:, dst_lo : dst_lo + (src_hi - src_lo)] = sig2d[ia, src_lo:src_hi]
-            res = gls.solve_batch(
-                win_sig, _clip_holes_to_window(g_holes, start_idx, win_len, l_step),
-                min_steps=min_steps, min_valid_frac=min_valid_frac, max_cond_g2=max_cond_g2,
-            )
-            vf_acc += res.valid_frac * k
-            mk_acc += res.m_keep * k
-            ok = res.valid_mask
+            res = gls.solve_batch(win_sig, _clip_holes_to_window(g_holes, start_idx, win_len, l_step), min_steps=min_steps, min_valid_frac=min_valid_frac, max_cond_g2=max_cond_g2)
+            vf_acc, mk_acc, ok = vf_acc + res.valid_frac * k, mk_acc + res.m_keep * k, res.valid_mask
+            if bool(np.all(ok)):
+                valid_ev[ia, gi] = True
             if bool(np.any(ok)):
                 z_abs = res.z * phase_rot[gi][None, :]
                 p_abs = z_abs.real ** 2 + z_abs.imag ** 2
@@ -613,15 +640,12 @@ def stft_profile_multi_hole(
                 z_acc[ok] += np.sum(z_abs[:, ok], axis=0)
                 p_raw_acc[ok] += np.sum(p_abs[:, ok], axis=0)
                 p_norm_acc[ok] += np.sum(p_n[:, ok], axis=0)
-                v_acc[ok] += res.v_gain[ok] * k
-                c_max[ok] = np.maximum(c_max[ok], res.cond_g2[ok])
-                n_ok[ok] += k
+                v_acc[ok], c_max[ok], n_ok[ok] = v_acc[ok] + res.v_gain[ok] * k, np.maximum(c_max[ok], res.cond_g2[ok]), n_ok[ok] + k
                 if z_ev_out is not None and p_ev_out is not None:
                     ok_idx = np.flatnonzero(ok)
-                    z_ev_out[ia[:, None], gi, ok_idx[None, :]] = z_abs[:, ok_idx]
-                    p_ev_out[ia[:, None], gi, ok_idx[None, :]] = p_n[:, ok_idx]
+                    z_ev_out[ia[:, None], gi, ok_idx[None, :]], p_ev_out[ia[:, None], gi, ok_idx[None, :]] = z_abs[:, ok_idx], p_n[:, ok_idx]
 
-        valid_frac[gi], m_keep[gi] = vf_acc / n_ev, int(round(mk_acc / n_ev))
+        valid_frac[gi], m_keep[gi], valid_cnt[gi] = vf_acc / n_ev, int(round(mk_acc / n_ev)), int(np.sum(valid_ev[:, gi]))
         any_ok = n_ok > 0
         valid_mask[gi] = bool(np.all(any_ok))
         if bool(np.any(any_ok)):
@@ -632,19 +656,19 @@ def stft_profile_multi_hole(
             v_gain[gi, any_ok], cond_g2[gi, any_ok] = v_acc[any_ok] / cnt, c_max[any_ok]
             for fi in np.flatnonzero(any_ok):
                 ni = int(n_ok[fi])
-                p_coh_deb[gi, fi] = (
-                    ((z_acc[fi].real ** 2 + z_acc[fi].imag ** 2) - p_raw_acc[fi]) / (ni * (ni - 1))
-                    if ni >= 2 else p_coh[gi, fi]
-                )
+                if ni >= 2:
+                    p_coh_deb[gi, fi] = ((z_acc[fi].real ** 2 + z_acc[fi].imag ** 2) - p_raw_acc[fi]) / float(ni * (ni - 1))
 
-    gc_p, pat_p = (
-        compute_composition_profiles(enc_comp, half_win=half_win, is_half=is_half, holes=holes, offsets=offs)
-        if (compute_composition and enc_comp is not None) else (None, None)
-    )
+    gc_p, pat_p, gc_ev_out, pat_ev_out = (None, None, None, None)
+    if compute_composition and enc_comp is not None:
+        gc_p, pat_p, gc_all, pat_all = _composition_per_event(enc_comp, half_win=half_win, is_half=is_half, holes=holes, per_event_holes=per_event_holes, offsets=offs)
+        if return_per_event:
+            gc_ev_out, pat_ev_out = gc_all, pat_all
     return StftProfileResult(
         offsets=offs, freqs=f_arr, z_mean=z_mean, p_coh=p_coh, p_coh_debiased=p_coh_deb,
         p_incoh_raw=p_incoh_raw, p_incoh_norm=p_incoh_norm, v_gain=v_gain, v_ref=v_ref,
         unbiased_scale=v_gain / v_ref[None, :], valid_frac=valid_frac, valid_mask=valid_mask,
         m_keep=m_keep, cond_g2=cond_g2, n_events=n_ev, z_per_event=z_ev_out,
         p_per_event_norm=p_ev_out, gc_profile=gc_p, poly_at_profile=pat_p,
+        valid_per_event=valid_ev, valid_event_counts=valid_cnt, gc_per_event=gc_ev_out, poly_at_per_event=pat_ev_out,
     )

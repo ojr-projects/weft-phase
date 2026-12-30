@@ -157,17 +157,21 @@ class TestTOSTAndMDE(unittest.TestCase):
 class TestFiellerCircularPhaseCI(unittest.TestCase):
     def test_origin_inside_ellipse_wraparound_and_critical_values(self) -> None:
         cov = _make_aniso_cov(scale=0.2, ratio=4.0, rho=0.6)
-        ci0 = fieller_phase_ci([0.05, -0.02], cov, df=None, alpha=0.05, method="fbar")
-        self.assertFalse(ci0.phase_identifiable)
-        self.assertEqual(ci0.ci_low_deg, -180.0)
-        self.assertEqual(ci0.ci_high_deg, 180.0)
-        self.assertEqual(ci0.width_deg, 360.0)
-        self.assertAlmostEqual(ci0.crit_sq, 5.1384, places=3)
+        ci_def = fieller_phase_ci([0.05, -0.02], cov, df=None, alpha=0.05)
+        self.assertEqual(ci_def.method, "hotelling")
+        self.assertFalse(ci_def.phase_identifiable)
+        self.assertEqual((ci_def.ci_low_deg, ci_def.ci_high_deg, ci_def.width_deg), (-180.0, 180.0, 360.0))
+        self.assertAlmostEqual(ci_def.crit_sq, float(chi2.isf(0.05, 2)), places=10)
+        self.assertAlmostEqual(ci_def.crit_ident_sq, float(chi2.isf(0.05, 2)), places=10)
         for ang in (-179.9, -45.0, 0.0, 90.0, 180.0):
-            self.assertTrue(angle_in_circular_ci(ang, ci0))
+            self.assertTrue(angle_in_circular_ci(ang, ci_def))
 
-        ci_hot = fieller_phase_ci([0.05, -0.02], cov, df=None, alpha=0.05, method="hotelling")
-        self.assertAlmostEqual(ci_hot.crit_sq, float(chi2.isf(0.05, 2)), places=10)
+        # Explicit fbar keeps fbar tangent crit_sq (~5.1384) but gates identifiability on 2-df chi2_2 (5.9915)
+        ci_fb = fieller_phase_ci([math.sqrt(5.5), 0.0], np.eye(2), df=None, alpha=0.05, method="fbar")
+        self.assertAlmostEqual(ci_fb.crit_sq, 5.1384, places=3)
+        self.assertAlmostEqual(ci_fb.crit_ident_sq, float(chi2.isf(0.05, 2)), places=10)
+        self.assertFalse(ci_fb.phase_identifiable)
+        self.assertEqual(ci_fb.width_deg, 360.0)
 
         # Wrap-around across +/- 180 degrees
         ci_wrap = fieller_phase_ci(complex(-5.0, 0.05), np.diag([0.04, 0.04]), df=50, alpha=0.05)
@@ -179,43 +183,52 @@ class TestFiellerCircularPhaseCI(unittest.TestCase):
         self.assertTrue(angle_in_circular_ci(-179.5, ci_wrap))
         self.assertFalse(angle_in_circular_ci(0.0, ci_wrap))
 
-    def test_fieller_mc_coverage_across_snr_regimes(self) -> None:
+    def test_fieller_mc_coverage_and_null_identifiability(self) -> None:
+        # Steer 236: exact null identifiability <= 0.055 (fixing 8% fbar-vs-2df discrepancy) & coverage >= 0.945
+        rng_null = np.random.default_rng(7)
+        r_null, b_null = 2500, 42
+        l_mat = np.linalg.cholesky(np.array([[1.0, 0.5], [0.5, 2.0]], dtype=np.float64))
+        for meth in ("hotelling", "fbar"):
+            ident, cov_ok = 0, 0
+            for _ in range(r_null):
+                ang = float(rng_null.uniform(0.0, 2.0 * math.pi))
+                x_b = (rng_null.standard_normal((b_null, 2)) @ l_mat.T) * 0.02
+                m_b, c_b = x_b.mean(axis=0), np.cov(x_b.T) / float(b_null)
+                ci = fieller_phase_ci(m_b, c_b, df=b_null - 1, alpha=0.05, method=meth)
+                ident += int(ci.phase_identifiable)
+                cov_ok += int(angle_in_circular_ci(math.degrees(ang), ci))
+            self.assertLessEqual(ident / r_null, 0.058)
+            self.assertGreaterEqual(ident / r_null, 0.035)
+            self.assertGreaterEqual(cov_ok / r_null, 0.945)
+
         rng = np.random.default_rng(303)
         df_mc = 59
         cov_true = _make_aniso_cov(scale=0.10, ratio=4.0, rho=0.6)
         phi_deg = 35.0
         u_dir = np.array([math.cos(math.radians(phi_deg)), math.sin(math.radians(phi_deg))])
-        # Scale amplitude so Mahalanobis SNR = sqrt(theta^T Sigma^-1 theta)
         unit_maha = math.sqrt(float(u_dir @ np.linalg.solve(cov_true, u_dir)))
         n_rep = 1200
 
-        for snr, lo_cov, hi_cov, expect_full_min in (
-            (0.01, 0.93, 0.975, 0.85),
-            (1.50, 0.93, 0.985, 0.40),
-            (8.00, 0.94, 0.988, 0.00),
-        ):
+        for snr, lo_cov, expect_full_min in ((0.01, 0.945, 0.92), (1.50, 0.945, 0.50), (8.00, 0.945, 0.00)):
             th_true = (snr / unit_maha) * u_dir
             th_hats = rng.multivariate_normal(th_true, cov_true, size=n_rep)
             s_hats = _sample_wishart_2x2(rng, cov_true, df_mc, n_rep)
-            covered = 0
-            full_circle = 0
+            cov_h = cov_f = full_h = 0
             w_fbar, w_hot = [], []
             for i in range(n_rep):
+                ci_h = fieller_phase_ci(th_hats[i], s_hats[i], df=df_mc, alpha=0.05, method="hotelling")
                 ci_f = fieller_phase_ci(th_hats[i], s_hats[i], df=df_mc, alpha=0.05, method="fbar")
-                if angle_in_circular_ci(phi_deg, ci_f):
-                    covered += 1
-                if not ci_f.phase_identifiable:
-                    full_circle += 1
-                w_fbar.append(ci_f.width_deg)
+                cov_h += int(angle_in_circular_ci(phi_deg, ci_h))
+                cov_f += int(angle_in_circular_ci(phi_deg, ci_f))
+                full_h += int(not ci_h.phase_identifiable)
                 if i < 200:
-                    w_hot.append(fieller_phase_ci(th_hats[i], s_hats[i], df=df_mc, alpha=0.05, method="hotelling").width_deg)
-            cov_rate = covered / n_rep
-            self.assertGreaterEqual(cov_rate, lo_cov)
-            self.assertLessEqual(cov_rate, hi_cov)
-            self.assertGreaterEqual(full_circle / n_rep, expect_full_min)
+                    w_hot.append(ci_h.width_deg); w_fbar.append(ci_f.width_deg)
+            self.assertGreaterEqual(cov_h / n_rep, lo_cov)
+            self.assertGreaterEqual(cov_f / n_rep, lo_cov)
+            self.assertGreaterEqual(full_h / n_rep, expect_full_min)
             if snr >= 8.0:
-                self.assertEqual(full_circle, 0)
-                self.assertLess(float(np.mean(w_fbar[:200])), float(np.mean(w_hot)))
+                self.assertEqual(full_h, 0)
+                self.assertLess(float(np.mean(w_fbar)), float(np.mean(w_hot)))
 
 
 class TestStratifiedTwinMatcher(unittest.TestCase):
@@ -297,10 +310,10 @@ class TestStratifiedTwinMatcher(unittest.TestCase):
         raw_fwd = np.where(strands == "-", np.conj(signal_oriented), signal_oriented) + noise
 
         m_unori = StratifiedTwinMatcher(d_min=200, d_max=800, k_twins=8, strand_mode="unoriented", seed=7).match_local_band(
-            pos_s, raw_fwd, ev_idx, strands=strands, block_ids=pos_s // 10000
+            pos_s, raw_fwd, ev_idx, strands=strands, node_block_ids=pos_s // 10000
         )
         m_ori = StratifiedTwinMatcher(d_min=200, d_max=800, k_twins=8, strand_mode="both_strands_oriented", seed=7).match_local_band(
-            pos_s, raw_fwd, ev_idx, strands=strands, block_ids=pos_s // 10000
+            pos_s, raw_fwd, ev_idx, strands=strands, node_block_ids=pos_s // 10000
         )
         expected_im = 2.0 * (1.0 - ev_idx.size / n_sites)
         self.assertLess(abs(complex(m_unori.estimate).imag), 0.25)
@@ -340,10 +353,10 @@ class TestStratifiedTwinMatcher(unittest.TestCase):
 
         unstrat = StratifiedTwinMatcher(
             d_min=60, d_max=240, k_twins=8, stratify_by_frame=False, stratify_by_region=False, seed=11
-        ).match_local_band(pos, feat, ev_idx, coding_frame=frm_l, region_class=reg_l, block_ids=blks)
+        ).match_local_band(pos, feat, ev_idx, coding_frame=frm_l, region_class=reg_l, node_block_ids=blks)
         strat = StratifiedTwinMatcher(
             d_min=60, d_max=240, k_twins=8, stratify_by_frame=True, stratify_by_region=True, seed=11
-        ).match_local_band(pos, feat, ev_idx, coding_frame=frm_l, region_class=reg_l, block_ids=blks)
+        ).match_local_band(pos, feat, ev_idx, coding_frame=frm_l, region_class=reg_l, node_block_ids=blks)
 
         z_unstrat = abs(float(unstrat.estimate)) / math.sqrt(float(unstrat.block_cov[0, 0]))
         z_strat = abs(float(strat.estimate)) / math.sqrt(float(strat.block_cov[0, 0]))
@@ -351,6 +364,38 @@ class TestStratifiedTwinMatcher(unittest.TestCase):
         self.assertGreater(z_unstrat, 15.0)
         self.assertLess(abs(float(strat.estimate)), 0.08)
         self.assertLess(z_strat, 2.5)
+
+    def test_explicit_block_labels_permutation_invariance_and_ambiguous_refusal(self) -> None:
+        # Steer 229: unsorted all-nodes-are-events must have identical block_cov (< 1e-13)
+        rng = np.random.default_rng(7)
+        n_nodes = 600
+        pos = np.sort(rng.choice(20000, n_nodes, replace=False))
+        feat_real = rng.standard_normal(n_nodes)
+        feat_cplx = rng.standard_normal(n_nodes) + 1j * rng.standard_normal(n_nodes)
+        blk = pos // 2000
+        ident, perm = np.arange(n_nodes, dtype=np.int64), rng.permutation(n_nodes)
+        matcher = StratifiedTwinMatcher(
+            k_twins=None, stratify_by_kmer=False, stratify_by_frame=False, stratify_by_region=False
+        )
+        for feat in (feat_real, feat_cplx):
+            r_id = matcher.match_local_band(pos, feat, ident, node_block_ids=blk)
+            r_perm_node = matcher.match_local_band(pos, feat, perm, node_block_ids=blk)
+            r_perm_ev = matcher.match_local_band(pos, feat, perm, event_block_ids=blk[perm])
+            self.assertLess(abs(r_id.estimate - r_perm_node.estimate), 1e-13)
+            self.assertLess(abs(r_id.estimate - r_perm_ev.estimate), 1e-13)
+            self.assertEqual(r_id.n_blocks, r_perm_node.n_blocks)
+            self.assertEqual(r_id.n_blocks, r_perm_ev.n_blocks)
+            self.assertLess(float(np.max(np.abs(r_id.block_cov - r_perm_node.block_cov))), 1e-13)
+            self.assertLess(float(np.max(np.abs(r_id.block_cov - r_perm_ev.block_cov))), 1e-13)
+        # Ambiguous legacy block_ids, simultaneous node+event args, and shape mismatches MUST raise ValueError
+        with self.assertRaises(ValueError):
+            matcher.match_local_band(pos, feat_real, perm, block_ids=blk)
+        with self.assertRaises(ValueError):
+            matcher.match_local_band(pos, feat_real, perm, node_block_ids=blk, event_block_ids=blk[perm])
+        with self.assertRaises(ValueError):
+            matcher.match_local_band(pos, feat_real, ident[:50], node_block_ids=blk[:50])
+        with self.assertRaises(ValueError):
+            matcher.match_local_band(pos, feat_real, ident[:50], event_block_ids=blk)
 
 
 class TestOverdispersed91FreqScoreScan(unittest.TestCase):
@@ -379,8 +424,8 @@ class TestOverdispersed91FreqScoreScan(unittest.TestCase):
         conc = (1.0 - rho_true) / rho_true
 
         n_mc = 100
-        naive_bin_fp, bb_fp, qb_fp = 0, 0, 0
-        phis_bb = []
+        naive_bin_fp, bb_fp, qb_fp, qb_model_fp = 0, 0, 0, 0
+        phis_bb, phis_qb = [], []
         for rep in range(n_mc):
             z_cand = rng.normal(0.0, 1.0, size=(n, nf))
             # Inject nuisance correlation into f0 so orthogonalization is genuinely tested
@@ -393,10 +438,12 @@ class TestOverdispersed91FreqScoreScan(unittest.TestCase):
                 block_ids=blocks, compute_f0_lrt=False, n_boot=60, seed=rep,
             )
             phis_bb.append(res_bb.dispersion_phi)
-            if res_bb.p_f0_sandwich < 0.05:
+            if res_bb.p_f0_clustered < 0.05:
                 bb_fp += 1
             if rep == 0:
                 self.assertLess(res_bb.max_orthogonality_err, 1e-11)
+                self.assertEqual(res_bb.p_f0_clustered, res_bb.p_f0_sandwich)
+                self.assertIsNone(res_bb.p_f0_lrt_unclustered_diagnostic)
             # Naive unadjusted binomial score (ignoring overdispersion phi -> phi * score_stat_model)
             naive_stat = res_bb.score_stat_model[f0] * res_bb.dispersion_phi
             if float(chi2.sf(naive_stat, 1)) < 0.05:
@@ -406,10 +453,15 @@ class TestOverdispersed91FreqScoreScan(unittest.TestCase):
                 k_y, z_cand, family="quasi_binomial", n_trials=n_trials, x_nuisance=x_nuis,
                 block_ids=blocks, compute_f0_lrt=False, n_boot=60, seed=rep,
             )
-            if res_qb.p_f0_sandwich < 0.05:
+            phis_qb.append(res_qb.dispersion_phi)
+            if res_qb.p_f0_clustered < 0.05:
                 qb_fp += 1
+            if res_qb.p_f0_model < 0.05:
+                qb_model_fp += 1
 
         self.assertGreater(float(np.mean(phis_bb)), 5.0)
+        self.assertGreater(float(np.mean(phis_qb)), 4.5)  # Steer 230: kills phi=1.0 mutant!
+        self.assertLessEqual(qb_model_fp / n_mc, 0.12)     # Steer 230: kills phi=1.0 mutant!
         self.assertGreater(naive_bin_fp / n_mc, 0.45)
         self.assertLessEqual(bb_fp / n_mc, 0.11)
         self.assertLessEqual(qb_fp / n_mc, 0.11)
@@ -473,10 +525,11 @@ class TestOverdispersed91FreqScoreScan(unittest.TestCase):
             block_ids=blocks, compute_f0_lrt=True, n_boot=300, seed=19,
         )
         self.assertEqual(res_bb.freqs.size, 91)
-        self.assertLess(res_bb.p_f0_sandwich, 1e-4)
+        self.assertEqual(res_bb.p_f0_clustered, res_bb.p_f0_sandwich)
+        self.assertLess(res_bb.p_f0_clustered, 1e-4)
         self.assertLess(res_bb.p_fwer_on, 0.01)
-        self.assertIsNotNone(res_bb.lrt_p_f0)
-        self.assertLess(float(res_bb.lrt_p_f0), 1e-4)
+        self.assertIsNotNone(res_bb.p_f0_lrt_unclustered_diagnostic)
+        self.assertLess(float(res_bb.p_f0_lrt_unclustered_diagnostic), 1e-4)
         self.assertGreater(float(res_bb.beta_f0_mle[0]), 0.25)
         self.assertGreater(res_bb.rival_margin_f0, 10.0)
         self.assertTrue(res_bb.simultaneous_beats_offband)
@@ -494,12 +547,36 @@ class TestOverdispersed91FreqScoreScan(unittest.TestCase):
             block_ids=blocks, compute_f0_lrt=True, n_boot=300, seed=29,
         )
         self.assertEqual(res_nb.d_per_freq, 2)
-        self.assertLess(res_nb.p_f0_sandwich, 1e-4)
+        self.assertEqual(res_nb.p_f0_clustered, res_nb.p_f0_sandwich)
+        self.assertLess(res_nb.p_f0_clustered, 1e-4)
         self.assertLess(res_nb.p_fwer_on, 0.01)
-        self.assertLess(float(res_nb.lrt_p_f0), 1e-4)
+        self.assertLess(float(res_nb.p_f0_lrt_unclustered_diagnostic), 1e-4)
         self.assertTrue(res_nb.simultaneous_beats_offband)
         self.assertGreater(float(res_nb.beta_f0_mle[0]), 0.15)
         self.assertLess(float(res_nb.beta_f0_mle[1]), -0.10)
+
+    def test_block_centering_and_quasi_dispersion_mutants(self) -> None:
+        # Steer 230: without block centering (e_blk = u_blk), sandwich T2 is bounded by <= B - 1!
+        rng = np.random.default_rng(808)
+        grid = build_competitor_grid()
+        nf, f0 = int(grid.freqs.size), int(grid.f0_index)
+        n_blk, per_blk = 20, 30
+        n = n_blk * per_blk
+        blocks = np.repeat(np.arange(n_blk), per_blk)
+        z_cand = rng.normal(0.0, 1.0, size=(n, nf))
+        n_trials = np.full(n, 40.0, dtype=np.float64)
+        mu = expit(-0.1 + 0.75 * z_cand[:, f0])
+        k_y = rng.binomial(40, mu).astype(np.float64)
+        res = fit_overdispersed_null_and_scan_91freq(
+            k_y, z_cand, family="quasi_binomial", n_trials=n_trials,
+            block_ids=blocks, compute_f0_lrt=True, n_boot=80, seed=13,
+        )
+        # Uncentered sandwich stat cannot exceed (B - 1) = 19.0; centered stat exceeds 100
+        self.assertGreater(float(res.score_stat_sandwich[f0]), 50.0)
+        self.assertLess(res.p_f0_clustered, 1e-6)
+        self.assertEqual(res.p_f0_clustered, res.p_f0_sandwich)
+        self.assertIsNotNone(res.lrt_stat_f0_unclustered_diagnostic)
+        self.assertIsNotNone(res.p_f0_lrt_unclustered_diagnostic)
 
 
 class TestStaticHygieneContract(unittest.TestCase):

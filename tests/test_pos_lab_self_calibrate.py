@@ -156,6 +156,8 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             tree = ast.parse(src, filename=str(path))
             n_asserts = sum(isinstance(node, ast.Assert) for node in ast.walk(tree))
             self.assertEqual(n_asserts, 0, msg=f"{path.name} contains {n_asserts} AST asserts")
+        # Steer 234: obsolete NO_GENOME_PERIODICITY label must not appear in library source
+        self.assertNotIn("NO_GENOME_PERIODICITY", SELF_CAL_PATH.read_text(encoding="utf-8"))
 
     def test_rc_conjugacy_gauge_fix_and_projector_symmetry(self) -> None:
         w_base = _build_diverged_clade_weights()
@@ -170,6 +172,12 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             self.assertLess(sc.rc_conjugacy_error(w_fixed), 1e-13)
             self.assertGreater(float(np.real(np.vdot(sc.V_WW_SS, w_fixed))), 0.0)
             self.assertLess(float(np.max(np.abs(w_fixed - w_base))), 1e-13)
+
+        # Steer 230 mutant killer: non-RC-conjugate vector MUST be projected onto RC subspace
+        w_asym = rng.normal(size=16) + 1j * rng.normal(size=16)
+        self.assertGreater(sc.rc_conjugacy_error(w_asym), 0.5)
+        w_asym_fixed, _ = sc.apply_rc_gauge_fix(w_asym)
+        self.assertLess(sc.rc_conjugacy_error(w_asym_fixed), 1e-13)
 
         # Verify split-flank projector RC conjugacy for gap=30 and gap=12
         for gap_bp, exp_steps in ((30, 58), (12, 67)):
@@ -259,7 +267,7 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
         res_iid = sc.calibrate_template_from_windows(
             iid_train, eval_windows_enc=iid_test, gap_bp=30
         )
-        self.assertIn(res_iid.status, ("NO_GENOME_PERIODICITY", "SHRUNK_TO_WW_SS"))
+        self.assertIn(res_iid.status, ("NO_IMPROVEMENT_OVER_WW_SS", "SHRUNK_TO_WW_SS"))
         self.assertLess(res_iid.effective_eb_weight, 0.20)
         self.assertLess(res_iid.rc_max_err, 1e-13)
         self.assertGreater(res_iid.ww_ss_real_proj, 0.0)
@@ -278,7 +286,7 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
         res_mk = sc.calibrate_template_from_windows(
             mk_train, eval_windows_enc=mk_test, gap_bp=12
         )
-        self.assertIn(res_mk.status, ("NO_GENOME_PERIODICITY", "SHRUNK_TO_WW_SS"))
+        self.assertIn(res_mk.status, ("NO_IMPROVEMENT_OVER_WW_SS", "SHRUNK_TO_WW_SS"))
         self.assertLess(res_mk.effective_eb_weight, 0.25)
         self.assertLess(res_mk.rc_max_err, 1e-13)
         self.assertGreater(res_mk.ww_ss_real_proj, 0.0)
@@ -293,29 +301,35 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
     def test_streaming_fasta_bed_masking_and_validation_guards(self) -> None:
         w_true = _build_diverged_clade_weights()
         c1_wins = _simulate_boltzmann_clade_exact(1_200, w_true, beta=0.30, seed=401)
-        c2_wins = _simulate_boltzmann_clade_exact(600, w_true, beta=0.30, seed=402)
+        c3_wins = _simulate_boltzmann_clade_exact(600, w_true, beta=0.30, seed=402)
+        c2_sealed = _simulate_boltzmann_clade_exact(120, w_true, beta=0.30, seed=403)
+        c4_sealed = _simulate_boltzmann_clade_exact(120, w_true, beta=0.30, seed=404)
         # Prepend a 200-window masked block of pure poly-A repeats on chr1 that BED must exclude
         repeat_block = "A" * (200 * 147)
         c1_seq = repeat_block + "".join(_encode_to_ascii_seq(r) for r in c1_wins)
-        c2_seq = "".join(_encode_to_ascii_seq(r) for r in c2_wins)
+        c3_seq = "".join(_encode_to_ascii_seq(r) for r in c3_wins)
+        c2_seq = "".join(_encode_to_ascii_seq(r) for r in c2_sealed)
+        c4_seq = "".join(_encode_to_ascii_seq(r) for r in c4_sealed)
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_p = Path(tmp)
             fa_gz = tmp_p / "syn.fa.gz"
             bed_gz = tmp_p / "mask.bed.gz"
             with gzip.open(fa_gz, "wt", encoding="ascii") as fh:
-                fh.write(">chr1 synthetic train\n")
-                fh.write(c1_seq + "\n")
-                fh.write(">chr2 synthetic eval\n")
-                fh.write(c2_seq + "\n")
+                fh.write(">chr2 sealed_vault\n" + c2_seq + "\n")
+                fh.write(">chr1 synthetic_dev\n" + c1_seq + "\n")
+                fh.write(">chr4 sealed_val_dev\n" + c4_seq + "\n")
+                fh.write(">chr3 synthetic_eval\n" + c3_seq + "\n")
             with gzip.open(bed_gz, "wt", encoding="ascii") as fh:
                 fh.write("# exon and repeat mask\n")
                 fh.write(f"chr1\t0\t{len(repeat_block)}\n")
+                fh.write("chr2\t0\t1000\n")
 
             res1 = sc.calibrate_template_from_fasta(
                 fa_gz,
                 dev_chroms=("chr1",),
-                eval_chroms=("chr2",),
+                eval_chroms=("chr3",),
+                assembly="hg38",
                 mask_bed=bed_gz,
                 max_windows=800,
                 seed=55,
@@ -323,7 +337,8 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             res2 = sc.calibrate_template_from_fasta(
                 fa_gz,
                 dev_chroms=("chr1",),
-                eval_chroms=("chr2",),
+                eval_chroms=("chr3",),
+                assembly="hg38",
                 mask_bed=bed_gz,
                 max_windows=800,
                 seed=55,
@@ -332,7 +347,7 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             self.assertEqual(res1.train_chroms, ("chr1",))
             self.assertIsNotNone(res1.eval_report)
             if res1.eval_report is not None:
-                self.assertEqual(res1.eval_report.eval_chroms, ("chr2",))
+                self.assertEqual(res1.eval_report.eval_chroms, ("chr3",))
                 self.assertEqual(res1.eval_report.n_eval_windows, 600)
                 self.assertTrue(res1.eval_report.eb_beats_ww_ss)
             # Exact seed determinism
@@ -342,25 +357,61 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             self.assertEqual(payload["status"], "CLADE_CALIBRATED")
             self.assertEqual(len(payload["w_eb_real"]), 16)
 
-            # Validation guards: overlapping splits, gap < 12, overlapping stride
+            # Steer 226 & 230: parser-loop guard MUST skip sealed & non-allowed contigs inside _iter_fasta_contigs
+            yielded = [c for c, _ in sc._iter_fasta_contigs(
+                fa_gz, frozenset({"chr1"}), sc.SEALED_CHROMS_BY_ASSEMBLY["hg38"]
+            )]
+            self.assertEqual(yielded, ["chr1"])
+
+            # Steer 226: missing dev_chroms (no silent default), empty/string dev_chroms, missing assembly/forbidden_chroms
+            with self.assertRaises(TypeError):
+                sc.calibrate_template_from_fasta(fa_gz)  # type: ignore[call-arg]
+            for bad_dev in (None, (), "chr1"):
+                with self.assertRaises(ValueError):
+                    sc.calibrate_template_from_fasta(fa_gz, dev_chroms=bad_dev, assembly="hg38")  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
+                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",))
+            with self.assertRaises(ValueError):
+                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), assembly="unregistered_xyz")
+
+            # Steer 226: sealed chroms hard-refused at entry for hg38, hg19, sacCer3, W22_v2, and custom forbidden_chroms
+            for asm, bad_c in (
+                ("hg38", "chr2"), ("hg38", "CHR2"), ("hg38", "chr4"),
+                ("hg19", "chr2"), ("hg19", "chr8"),
+                ("sacCer3", "chrII"), ("sacCer3", "chrIV"),
+                ("W22_v2", "chr2"), ("W22_v2", "chr3"), ("W22_v2", "chr5"),
+                ("W22_v2", "chr6"), ("W22_v2", "chr8"), ("W22_v2", "chr9"),
+            ):
+                with self.assertRaisesRegex(ValueError, "Sealed/forbidden"):
+                    sc.calibrate_template_from_fasta(fa_gz, dev_chroms=(bad_c,), assembly=asm)
+            with self.assertRaisesRegex(ValueError, "Sealed/forbidden"):
+                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), eval_chroms=("chr2",), assembly="hg38")
+            with self.assertRaisesRegex(ValueError, "Sealed/forbidden"):
+                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), forbidden_chroms=("chr1",))
+
+            # Steer 230 mutant killer: overlapping dev/eval with non-empty disjoint eval contig (chr3)
+            # MUST still raise disjoint/overlap ValueError (not silently fall through to empty eval_res!)
+            with self.assertRaisesRegex(ValueError, "disjoint|overlap"):
                 sc.calibrate_template_from_fasta(
-                    fa_gz, dev_chroms=("chr1",), eval_chroms=("chr1",)
+                    fa_gz, dev_chroms=("chr1",), eval_chroms=("chr1", "chr3"), assembly="hg38"
                 )
             with self.assertRaises(ValueError):
-                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), gap_bp=8)
+                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), assembly="hg38", gap_bp=8)
             with self.assertRaises(ValueError):
-                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), stride_bp=100)
+                sc.calibrate_template_from_fasta(fa_gz, dev_chroms=("chr1",), assembly="hg38", stride_bp=100)
 
     def test_real_spombe_fasta_chrI_train_chrII_eval_smoke(self) -> None:
         if not SPOMBE_FASTA.is_file():
             self.skipTest(f"Cached S. pombe FASTA not present: {SPOMBE_FASTA}")
 
         # Measure real wall time without tracemalloc interpreter slowdown (< 2 s target)
+        # S. pombe has no registered DEV/VAL/VAULT split (exposed chrI+II calibration; exclude chrIII)
+        spombe_forb = ("NC_003421.2", "chrIII")
         res = sc.calibrate_template_from_fasta(
             SPOMBE_FASTA,
             dev_chroms=("NC_003424.3",),   # S. pombe chrI
             eval_chroms=("NC_003423.3",),  # S. pombe chrII (disjoint)
+            forbidden_chroms=spombe_forb,
             max_windows=100_000,
             seed=20261230,
         )
@@ -372,6 +423,7 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             res_mem = sc.calibrate_template_from_fasta(
                 SPOMBE_FASTA,
                 dev_chroms=("NC_003424.3",),
+                forbidden_chroms=spombe_forb,
                 max_windows=100_000,
                 seed=20261230,
             )
@@ -386,7 +438,7 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
         self.assertLess(sc.rc_conjugacy_error(res.w_cca), 1e-13)
         self.assertGreater(res.ww_ss_real_proj, 0.0)
         self.assertIn(
-            res.status, ("CLADE_CALIBRATED", "SHRUNK_TO_WW_SS", "NO_GENOME_PERIODICITY")
+            res.status, ("CLADE_CALIBRATED", "SHRUNK_TO_WW_SS", "NO_IMPROVEMENT_OVER_WW_SS")
         )
         self.assertTrue(math.isfinite(res.bbp_excess_ratio))
         self.assertGreaterEqual(res.effective_eb_weight, 0.0)
@@ -401,7 +453,7 @@ class TestPosLabSelfCalibrate(unittest.TestCase):
             self.assertTrue(math.isfinite(ev.r_cca))
             self.assertTrue(math.isfinite(ev.r_ww_ss))
             self.assertTrue(math.isfinite(ev.delta_eb_vs_ww_ss))
-            # Honest shrinkage check: on weak-periodicity unmasked S. pombe, BBP-EB avoids noise overfit
+            # Shrinkage stability check: BBP-EB remains within tolerance of raw CCA on S. pombe
             self.assertGreaterEqual(ev.r_eb, ev.r_cca - 0.01)
 
 

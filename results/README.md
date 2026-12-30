@@ -18,12 +18,14 @@
 
 The remaining top-level items are strictly path-pinned by frozen locks, receipts, unit tests, or frozen B13 AWS-plan scripts:
 
-- **Maize `Exp A` Order-4 Lock / Receipt / Runner / Tests (`splits/EXP_A_ORDER4_EXECUTION_LOCK.json`, `exp_a_order4_runner.py`, `test_exp_a_blind_outer_band_check.py`):**
+- **Maize `Exp A` Order-4 & Blind Outer-Band Lock / Receipt / Runner / Tests (`splits/EXP_A_ORDER4_EXECUTION_LOCK.json`, `exp_a_order4_runner.py`, `exp_a_blind_outer_band_check.py`, `test_exp_a_blind_outer_band_check.py`):**
   - `tol_exp_a_blind_opportunity.json` (SHA256-locked input in lock & receipt)
+  - `tol_exp_a_blind_outer_band_receipt.json` (single-shot blind outer-band receipt, pinned by `CANONICAL_REAL_RECEIPT_JSON` in `exp_a_blind_outer_band_check.py` to refuse repeat real-DEV runs)
+  - `tol_exp_a_blind_outer_band_real_dev.json` (`CANONICAL_REAL_OUT_JSON`, SHA256-recorded in `tol_exp_a_blind_outer_band_receipt.json`)
+  - `tol_exp_a_outer_band_margins.json` (verified live by `tests/test_exp_a_blind_outer_band_check.py`)
   - `tol_exp_a_order4_run_receipt.json` (single-shot receipt, named in lock crash rule)
   - `tol_exp_a_order4_real_dev.json` (`CANONICAL_OUT_JSON`, SHA256-recorded in receipt)
   - `tol_exp_a_order4_stipulation_s1_spec.json` (`CANONICAL_FIG_STUB_PATH`)
-  - `tol_exp_a_outer_band_margins.json` (verified live by `tests/test_exp_a_blind_outer_band_check.py`)
   - `order4_evidence/` & `tol_exp_a_order4_checkpoints/` (untracked local evidence/checkpoint dirs referenced by absolute path in receipt & lock crash rule)
 - **Frozen B13 AWS-Plan Ledger & Script Inputs (`docs/TOL_AWS_75_25_AUDIT_LOG.md`, `investigations/tree_of_life/aws_plan_*.py`):**
   - `aws_plan_paramecium_sizing.json`, `aws_plan_rice_miriq_sizing.json`, `aws_plan_tier1_others_sizing.json` (SHA256-hashed in `docs/TOL_AWS_75_25_AUDIT_LOG.md` and linked in `docs/aws_plan/`)

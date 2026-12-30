@@ -78,6 +78,7 @@ class IncohContrastResult:
     jensen_log_bias_est: np.ndarray    # estimated E[log(P0/S_bg)] - log(E[P0]/E[S_bg])
     kernel_mismatch_km: np.ndarray
     kernel_mismatch_nonneg: np.ndarray
+    p0_invalid_triggered: np.ndarray   # bool array flagging NaN / +-inf / <=0 p0_norm
 
 
 @dataclass(frozen=True)
@@ -359,7 +360,7 @@ def compute_km_incoh_contrast(
     v_gain_f0: float | np.ndarray | None = None,
     v_ref_f0: float | None = None,
     floor_frac: float = 0.05,
-    n_eff: float | None = None,
+    n_eff: float | np.ndarray | None = None,
     p0_var: float | np.ndarray | None = None,
     s_bg_var: float | np.ndarray | None = None,
     eps: float = 1e-30,
@@ -367,8 +368,8 @@ def compute_km_incoh_contrast(
     """Evaluate floor-guarded KM log-ratio, unbiased KM linear, and nonnegative contrasts.
 
     Enforces the Conflict C6 safety guard ``max(S_bg_km, floor_frac * mean_sb, eps)``
-    so signed curvature-cancelling weights can NEVER produce ``NaN`` or ``-inf`` inside
-    ``log()``, even on adversarial zero or negative sideband combinations.
+    for valid positive ``p0_norm`` and returns ``NaN`` with ``p0_invalid_triggered=True``
+    whenever ``p0_norm`` is ``NaN``, ``+-inf``, or ``<= 0.0``.
     """
     p0 = np.asarray(p0_norm, dtype=np.float64)
     psb = np.asarray(p_sb_norm, dtype=np.float64)
@@ -386,17 +387,19 @@ def compute_km_incoh_contrast(
     floor_val = np.maximum(float(floor_frac) * mean_sb, float(eps))
     # Trigger guard whenever signed S_bg <= floor or non-finite (also when mean_sb == 0)
     triggered = (~np.isfinite(s_bg_km_raw)) | (s_bg_km_raw <= floor_val) | (mean_sb <= float(eps))
-    s_bg_km_safe = np.where(triggered, floor_val, s_bg_km_raw)
-    s_bg_km_safe = np.maximum(s_bg_km_safe, float(eps))
+    s_bg_km_safe = np.maximum(np.where(triggered, floor_val, s_bg_km_raw), float(eps))
     s_bg_nn_safe = np.maximum(np.where(np.isfinite(s_bg_nn_raw), s_bg_nn_raw, floor_val), floor_val)
-    p0_safe = np.maximum(np.where(np.isfinite(p0), p0, float(eps)), float(eps))
 
-    # Preserve NaN ONLY where weights themselves are masked-out invalid
     geom_valid = np.asarray(weights.valid_mask, dtype=bool)
-    km_log = np.where(geom_valid, np.log(p0_safe / s_bg_km_safe), np.nan)
-    nn_log = np.where(geom_valid, np.log(p0_safe / s_bg_nn_safe), np.nan)
-    km_lin_norm = np.where(geom_valid, p0 - s_bg_km_raw, np.nan)
-    nn_lin_norm = np.where(geom_valid, p0 - s_bg_nn_raw, np.nan)
+    p0_invalid = (~np.isfinite(p0)) | (p0 <= 0.0)
+    p0_invalid_flag = np.where(geom_valid, p0_invalid, False)
+    ok_p0 = geom_valid & (~p0_invalid)
+    p0_safe = np.where(ok_p0, p0, 1.0)
+
+    km_log = np.where(ok_p0, np.log(p0_safe / s_bg_km_safe), np.nan)
+    nn_log = np.where(ok_p0, np.log(p0_safe / s_bg_nn_safe), np.nan)
+    km_lin_norm = np.where(ok_p0, p0_safe - s_bg_km_raw, np.nan)
+    nn_lin_norm = np.where(ok_p0, p0_safe - s_bg_nn_raw, np.nan)
 
     if v_gain_f0 is not None and v_ref_f0 is not None and float(v_ref_f0) > 0.0:
         v_scale = np.asarray(v_gain_f0, dtype=np.float64) / float(v_ref_f0)
@@ -413,20 +416,25 @@ def compute_km_incoh_contrast(
     else:
         scale_km = np.ones_like(p0, dtype=np.float64)
         scale_nn = scale_km
-    km_lin = np.where(geom_valid, scale_km * km_lin_norm, np.nan)
-    nn_lin = np.where(geom_valid, scale_nn * nn_lin_norm, np.nan)
+    km_lin = np.where(ok_p0, scale_km * km_lin_norm, np.nan)
+    nn_lin = np.where(ok_p0, scale_nn * nn_lin_norm, np.nan)
 
     # 2nd-order Jensen bias estimate: E[log(P0/S_bg)] - log(E[P0]/E[S_bg])
     if p0_var is not None and s_bg_var is not None:
         v0 = np.asarray(p0_var, dtype=np.float64)
         vb = np.asarray(s_bg_var, dtype=np.float64)
         jensen = 0.5 * (vb / (s_bg_km_safe ** 2) - v0 / (p0_safe ** 2))
-    elif n_eff is not None and float(n_eff) > 0.0:
-        # Under circular complex Gaussian (Exp(1) power), Var(P0)/mu^2 = 1/N, Var(S_bg)/mu^2 ~ ||alpha||^2/N
-        jensen = 0.5 * (np.asarray(weights.alpha_km_l2_sq, dtype=np.float64) - 1.0) / float(n_eff)
+    elif n_eff is not None:
+        ne = np.asarray(n_eff, dtype=np.float64)
+        ne_ok = np.isfinite(ne) & (ne > 0.0)
+        jensen = np.where(
+            ne_ok,
+            0.5 * (np.asarray(weights.alpha_km_l2_sq, dtype=np.float64) - 1.0) / np.where(ne_ok, ne, 1.0),
+            np.nan,
+        )
     else:
         jensen = np.full_like(km_log, np.nan, dtype=np.float64)
-    jensen = np.where(geom_valid, jensen, np.nan)
+    jensen = np.where(ok_p0, jensen, np.nan)
 
     return IncohContrastResult(
         km_log_ratio=km_log,
@@ -441,6 +449,7 @@ def compute_km_incoh_contrast(
         jensen_log_bias_est=jensen,
         kernel_mismatch_km=weights.kernel_mismatch_km,
         kernel_mismatch_nonneg=weights.kernel_mismatch_nonneg,
+        p0_invalid_triggered=p0_invalid_flag,
     )
 
 
@@ -452,7 +461,7 @@ def compute_paired_km_log_ratio(
     weights: KMWeightsResult,
     *,
     floor_frac: float = 0.05,
-    n_eff: float | None = None,
+    n_eff: float | np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
     """Scale-invariant paired event-minus-twin KM-Whittle contrast (core_04 §1.3)."""
     ev = compute_km_incoh_contrast(p0_ev, p_sb_ev, weights, floor_frac=floor_frac, n_eff=n_eff)
@@ -461,7 +470,9 @@ def compute_paired_km_log_ratio(
         "q_km_log": ev.km_log_ratio - tw.km_log_ratio,
         "q_nonneg_log": ev.nonnegative_log_ratio - tw.nonnegative_log_ratio,
         "delta_km_linear_norm": ev.km_linear_norm - tw.km_linear_norm,
+        "delta_km_linear": ev.km_linear - tw.km_linear,
         "bg_floor_triggered": ev.bg_floor_triggered | tw.bg_floor_triggered,
+        "p0_invalid_triggered": ev.p0_invalid_triggered | tw.p0_invalid_triggered,
     }
 
 
@@ -522,6 +533,7 @@ def stft_km_incoh_profile(
     half_win: int = 250,
     is_half: bool = False,
     holes: Sequence[tuple[float, float]] | None = None,
+    per_event_holes: Sequence[Sequence[tuple[float, float]]] | None = None,
     channel: str = "WW-SS",
     w12: Sequence[complex] | np.ndarray | None = None,
     conjugate_weights: bool = True,
@@ -565,6 +577,7 @@ def stft_km_incoh_profile(
         half_win=half_win,
         is_half=is_half,
         holes=holes,
+        per_event_holes=per_event_holes,
         channel=channel,
         w12=w12,
         conjugate_weights=conjugate_weights,
@@ -602,38 +615,25 @@ def stft_km_incoh_profile(
         p0_ev = stft.p_per_event_norm[:, :, 0]
         psb_ev = stft.p_per_event_norm[:, :, 1 : 1 + M]
         s_bg_ev = np.sum(psb_ev * weights.alpha_km[None, :, :], axis=-1)
-        p0_var = np.var(p0_ev, axis=0, ddof=1) / float(stft.n_events)
-        s_bg_var = np.var(s_bg_ev, axis=0, ddof=1) / float(stft.n_events)
+        n_g = p0_ev.shape[1]
+        p0_var, s_bg_var = np.full(n_g, np.nan), np.full(n_g, np.nan)
+        for gi in range(n_g):
+            ok0 = np.isfinite(p0_ev[:, gi])
+            if int(np.sum(ok0)) >= 2:
+                p0_var[gi] = float(np.var(p0_ev[ok0, gi], ddof=1)) / float(np.sum(ok0))
+            okb = np.isfinite(s_bg_ev[:, gi])
+            if int(np.sum(okb)) >= 2:
+                s_bg_var[gi] = float(np.var(s_bg_ev[okb, gi], ddof=1)) / float(np.sum(okb))
 
+    n_eff_use: float | np.ndarray = stft.valid_event_counts.astype(np.float64) if stft.valid_event_counts is not None else float(stft.n_events)
     incoh = compute_km_incoh_contrast(
-        stft.p_incoh_norm[:, 0],
-        stft.p_incoh_norm[:, 1 : 1 + M],
-        weights,
-        v_gain_f0=stft.v_gain[:, 0],
-        v_ref_f0=float(stft.v_ref[0]),
-        floor_frac=floor_frac,
-        n_eff=float(stft.n_events),
-        p0_var=p0_var,
-        s_bg_var=s_bg_var,
+        stft.p_incoh_norm[:, 0], stft.p_incoh_norm[:, 1 : 1 + M], weights,
+        v_gain_f0=stft.v_gain[:, 0], v_ref_f0=float(stft.v_ref[0]), floor_frac=floor_frac,
+        n_eff=n_eff_use, p0_var=p0_var, s_bg_var=s_bg_var,
     )
-
-    out: dict[str, object] = {
-        "stft": stft,
-        "weights": weights,
-        "incoh": incoh,
-        "coding_sentinel": None,
-        "legacy_broken": None,
-    }
+    out: dict[str, object] = {"stft": stft, "weights": weights, "incoh": incoh, "coding_sentinel": None, "legacy_broken": None}
     if sent_slice is not None:
-        out["coding_sentinel"] = compute_coding_sentinel(
-            stft.p_incoh_norm[:, 0],
-            stft.p_incoh_norm[:, sent_slice],
-            flag_threshold=coding_flag_threshold,
-        )
+        out["coding_sentinel"] = compute_coding_sentinel(stft.p_incoh_norm[:, 0], stft.p_incoh_norm[:, sent_slice], flag_threshold=coding_flag_threshold)
     if leg_slice is not None:
-        out["legacy_broken"] = legacy_delta_p_incoh(
-            stft.p_incoh_norm[:, 0],
-            stft.p_incoh_norm[:, leg_slice.start],
-            stft.p_incoh_norm[:, leg_slice.start + 1],
-        )
+        out["legacy_broken"] = legacy_delta_p_incoh(stft.p_incoh_norm[:, 0], stft.p_incoh_norm[:, leg_slice.start], stft.p_incoh_norm[:, leg_slice.start + 1])
     return out
