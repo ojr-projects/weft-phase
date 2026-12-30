@@ -1,0 +1,6 @@
+CONTROL: steer237 test pass, steer238 test pass
+TSS NRL-boundary withholding removed: steer237 test FAIL, steer238 test pass
+TSS smooth-rival gate removed: steer237 test FAIL, steer238 test pass
+Q2 boundary withholding removed: steer237 test FAIL, steer238 test pass
+Q2 smooth-rival gate removed: steer237 test FAIL, steer238 test pass
+opposite-barrier projection removed (-1): steer237 test pass, steer238 test FAIL

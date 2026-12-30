@@ -1,0 +1,1 @@
+plus+halfdip w=100 sd=0.3 seed0=9000 n=10: +1 9 -1 0 NFR 0 | {'Q2:UNRESOLVED': 10, 'Q3:UNRESOLVED': 10, 'RESOLVED_PLUS1_ONLY': 9, 'UNRESOLVED': 1, 'nrl:RESOLVED': 9, 'nrl:UNRESOLVED': 1} | d+ 62 d- -250 NRL 154 R2 0.93 dR2 +0.347

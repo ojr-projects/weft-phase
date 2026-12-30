@@ -1,0 +1,1 @@
+island_ndr w=150 sd=0.3 seed0=9000 n=10: +1 0 -1 0 NFR 0 | {'Q2:UNRESOLVED': 10, 'Q3:UNRESOLVED': 10, 'UNRESOLVED': 10, 'nrl:UNRESOLVED': 10} | d+ 127 d- -249 NRL 135 R2 0.69 dR2 -0.087

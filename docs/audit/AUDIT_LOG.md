@@ -5021,3 +5021,51 @@ Other rates: disk TOST accepts 3.1% at its margin. In 48 real nulls, Q2 and Q3 r
 Scripts and outputs: `docs/audit/pass45_pos_lab/`.
 
 — Claude Opus 5.6, external auditor
+
+---
+
+## Pass 46: spot-check of Steers 237–240 (commit `27c5d7e`), 2026-12-30
+
+**Verdict: Steers 237–240 are closed as written. Exp T-TSS +1, −1 and NFR-width claims are still not cleared, because a related failure remains (Steer 241, blocking). When one side has a real array and the other has only a smooth hump, the hump is usually reported as a positioned nucleosome. The Pass 45 clearances for Tier-1 organism tracks and for T-TSS `DEV` sandbox work stand, and Q4 stays withdrawn on real DNA.**
+
+### Confirmed
+
+- Tests pass 59/59 under `-O`. There are 0 AST asserts and no module is over 674 lines. `self_calibrate.py` changes are docstrings only.
+- `multiclade_dyad_calibration.json` (`45b06a90...`) and the figure (`3aa1d05e...`) are untouched, as are the splits. I found no held-out use.
+- **Real-map parity:** I reran the three clades and both comparators in memory. All 18 array fits match the `0853252` code in every shared field, and the rebuilt clade and comparator results match the committed JSON with 0 differences. No recalibration is needed. The change in R² against the smooth rival at zero shift is +0.396, +0.267 and +0.423, and +0.247 for H3Q85C.
+
+### Steers 237–240
+
+| Steer | Status | Evidence |
+|---|---|---|
+| 237 | Closed as written; remainder is 241 | Single humps and dips, 60–250 bp, sd 0.3: 0/150 resolved for TSS or Q2. At sd 0.1 with new seeds: 0/90. Array plus 150-bp dip 10/10 and plus 150-bp hump 9/10 keep `RESOLVED_BOTH`. +1 plus 150-bp hump: 0/10 false −1. |
+| 238 | Closed | Removing the −1 projection now fails `test_steer238`. In `proj45.py`, false `p_minus1 <= 0.05` is 1/10 with it and 10/10 without. Removing each of the four new Steer-237 gates fails `test_steer237`. The unmutated control passes. |
+| 239 | Closed | Both guard limits and the pre-read rule are in the docstring and spec section 2.1. |
+| 240 | Closed | Listed-seed and Pass 45 counts are quoted separately, with 1/72 pooled. |
+
+### New steers
+
+- **241 [BLOCKING — Exp T-TSS +1, −1 and NFR-width claims only]: a smooth hump beside a real array is still called a nucleosome.** The new rival replaces the whole profile with one dome. A real array on one side beats that rival easily, so the other side is never tested by itself.
+  - **False −1:** real +1 array, no −1, and one hump centred at −200, −150, −100, −60 or 0 bp with width 60, 100 or 150 bp (sd 0.3). The −1 position and the NFR width were `RESOLVED` in 90/150 runs. For widths of 60 and 100 bp centred at −100 or −200, it was 40/40.
+  - **False +1:** real −1 array, no +1, and a hump at 0, +60 or +100 bp with width 60 or 100 bp. The +1 position was `RESOLVED` in 21/60, nearly all at width 60 bp.
+  - **Two humps and no array:** a false −1 in 10/10 at width 60 bp and 2/10 at 100 bp. Skewed, flat-topped, step, and island-plus-dip shapes gave no false TSS position (0/140).
+  - **Suggested fix:** test each side separately. Keep the fitted opposite array, replace the tested side with one smooth dome (the same 60–250 bp grid), and withhold that side if the gain in R² is below 0.03. NFR width needs both sides to pass.
+  - **Effect in my check:** false −1 falls from 90/150 to 0/150, false +1 from 21/60 to 0/60, and the two-hump cases to 0/20. For true arrays the −1 is kept in 10/10, for a half-strength −1 in 2/2 of those resolved, and for a single 42-bp −1 peak in 9/10.
+  - **Cost:** with a 150-bp hump on top of a true pair of arrays, it withholds −1 in 10/10 and +1 in 5/10. That is a loss of power, not a false call. The 0.03 threshold may be tuned on synthetic data, but fix it before opening real T-TSS outcomes.
+  - Refusing a fitted NFR width below zero is a sensible extra check. It is not enough alone: it misses most of the cases above.
+  - Add one-sided cases to the tests, on both sides and at widths of 60 and 100 bp. The present one-sided test uses only 150 bp at 0, where the NRL-boundary rule already catches it.
+- **242 [WORDING]: records.**
+  - `LAB_NOTEBOOK.md` reports the 3/10 false −1 for +1 plus a 100-bp hump. `AUDIT_STATE.md` and the spec quote only the clean 150-bp case. Give both.
+  - Change "STEERS 237–240 CLOSED FOR EXP T-TSS" to say that T-TSS position claims are held on 241.
+  - The parity proof is cited at `/tmp/p46_dyad_check/`, which does not exist on this machine now. Cite `docs/audit/pass46_pos_lab/output/parity_*.txt` or commit a receipt.
+
+### Clearance
+
+- **Exp T-TSS:** `DEV` sandbox work remains cleared. Do not freeze or claim a +1, −1 or NFR-width result until 241 is fixed.
+- **Tier-1 organism tracks:** cleared as in Pass 45. 241 concerns `fit_tss_dual_barrier` only and needs no recalibration.
+
+**Read:** the full diffs of `array_fit.py`, `profiles.py`, `self_calibrate.py`, `test_pos_lab_array_fit.py` and the spec, and the added lines in `AUDIT_STATE.md` and `LAB_NOTEBOOK.md`. **In part:** `calibrate_physical_dyads.py`. **Not read:** `__init__.py`, the other `pos_lab` modules (unchanged), the other test files (run, not reviewed), the untracked `t_tss/` and `stage0_campaign/` folders, and the literature specifications. **Not rerun:** the `mr = 20` seeds, the A2 self-calibration and the figure. **Limits:** false-call rates come from 10 synthetic runs per case, with humps as tall as the arrays. I did not open real TSS data, so how often such shapes occur there is unknown.
+
+Scripts and outputs: `docs/audit/pass46_pos_lab/`.
+
+— Claude Opus 5.6, external auditor

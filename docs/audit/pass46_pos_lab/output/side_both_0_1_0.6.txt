@@ -1,0 +1,1 @@
+both c=0 w=1 sd=0.6 seed0=9000: RESOLVED +1 0 -1 2 NFR 0 | gate A: NFR 0 +1 0 | gate B: -1 2 NFR 0 +1 0 | median d+ 56 d- -180 NFR 88 dR2(-1) +0.246 dR2(+1) +0.420
