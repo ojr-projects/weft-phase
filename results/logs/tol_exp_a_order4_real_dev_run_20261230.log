@@ -1,0 +1,32 @@
+  [Loader] chr1: len=310,925,244, union_tiles=41,263, E4_gw_cands=17,660,753 | RSS=1.6151 GB
+  [Loader] chr4: len=254,269,898, union_tiles=26,879, E4_gw_cands=11,372,696 | RSS=1.6151 GB
+  [Loader] chr7: len=181,422,836, union_tiles=20,207, E4_gw_cands=8,670,199 | RSS=1.6151 GB
+  [Loader] chr10: len=149,450,367, union_tiles=17,056, E4_gw_cands=7,208,456 | RSS=1.6151 GB
+  [Mask ±10] OR=1.01245 | corr_OR=1.0060203195736155 | |z|=4.373 | p=1.2e-05 | 3457.592s | RSS=2.5806 GB
+  [Mask ±7] OR=1.02692 | corr_OR=1.0174452199930988 | |z|=9.1713 | p=0.0 | 3533.24s | RSS=3.0253 GB
+  [Mask ±8] OR=1.01884 | corr_OR=1.0109635893859914 | |z|=6.4584 | p=0.0 | 3515.098s | RSS=3.0253 GB
+  [Mask ±15] OR=1.0112 | corr_OR=1.0058526136171604 | |z|=3.9621 | p=7.4e-05 | 3482.404s | RSS=3.0253 GB
+	Command being timed: "/home/oliver/mamba/envs/analysis/bin/python3 -u -O investigations/tree_of_life/exp_a_order4_runner.py"
+	User time (seconds): 395690.49
+	System time (seconds): 16593.49
+	Percent of CPU this job got: 1152%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 9:56:02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2954376
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 147
+	Minor (reclaiming a frame) page faults: 479565202
+	Voluntary context switches: 273074
+	Involuntary context switches: 1085014
+	Swaps: 0
+	File system inputs: 1598032
+	File system outputs: 539808
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT_CODE=0

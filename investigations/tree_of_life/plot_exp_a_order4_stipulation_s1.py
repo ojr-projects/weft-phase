@@ -357,19 +357,23 @@ def _draw_panel_b_endpoints(ax: Any, payload: Mapping[str, Any], or_min: float) 
     obs_c = payload["loader_diagnostics"].get("observed_counts", {})
     prim_n = int(obs_c.get("bound_B_primary_ts", round(float(prim_res.get("n_events_mean", 0.0))))) if isinstance(obs_c, Mapping) else int(round(float(prim_res.get("n_events_mean", 0.0))))
 
-    rows = [("bound_B_primary_ts", "bound_B_primary_ts (Primary)", prim_res, prim_n)]
+    rows = [("bound_B_primary_ts", "bound_B_primary_ts (Primary)", prim_res, prim_n, False)]
     for ep_k, ep_lbl in SECONDARY_ENDPOINT_ORDER:
         ep_o = sec[ep_k]
-        rows.append((ep_k, ep_lbl, ep_o["gate_results"], int(ep_o["metadata"].get("n_events", round(float(ep_o["gate_results"].get("n_events_mean", 0.0)))))))
+        meta = ep_o["metadata"]
+        sw = meta.get("sum_weights")
+        raw_n = int(meta.get("n_events", round(float(ep_o["gate_results"].get("n_events_mean", 0.0)))))
+        use_eff = (sw is not None and math.isfinite(float(sw)) and int(round(float(sw))) != raw_n)
+        rows.append((ep_k, ep_lbl, ep_o["gate_results"], int(round(float(sw))) if use_eff else raw_n, use_eff))
 
     y_pos = np.arange(len(rows), dtype=np.float64)[::-1]
     vals = []
-    for ep_k, _, gr, _ in rows:
+    for ep_k, _, gr, _, _ in rows:
         d = gr["step_diagnostics"]
         lo, hi = _extract_ci(d.get("col1_or_ci95"), f"{ep_k}.ci", allow_nonfinite=True)
         vals.extend([_to_float(d.get("col1_or_hat")), lo, hi])
 
-    x_lo, x_hi, text_x = _or_axis_bounds(vals, or_min, right_pad_frac=1.22)
+    x_lo, x_hi, text_x = _or_axis_bounds(vals, or_min, right_pad_frac=1.42)
     ax.set_xlim(x_lo, x_hi)
     ax.set_ylim(-0.65, len(rows) - 0.35)
     ax.axvline(1.0, color=COL_SLATE, lw=1.0, alpha=0.75, zorder=1)
@@ -378,7 +382,7 @@ def _draw_panel_b_endpoints(ax: Any, payload: Mapping[str, Any], or_min: float) 
         ax.axvline(1.0 / or_min, color=COL_GRAY, lw=0.9, ls=":", alpha=0.7, zorder=1)
 
     thin_cons = verdict.get("thinned_10kb_col1_consistent")
-    for idx, (ep_k, _lbl, gr, n_ev) in enumerate(rows):
+    for idx, (ep_k, _lbl, gr, n_ev, use_eff) in enumerate(rows):
         y, is_prim, is_thin = float(y_pos[idx]), (ep_k == "bound_B_primary_ts"), (ep_k == "thinned_10kb")
         d = gr["step_diagnostics"]
         or_h = _to_float(d.get("col1_or_hat"))
@@ -390,18 +394,19 @@ def _draw_panel_b_endpoints(ax: Any, payload: Mapping[str, Any], or_min: float) 
         elif is_thin:
             ax.axhspan(y - 0.36, y + 0.36, color="#FEF9E7", alpha=0.75, zorder=0)
         col = COL_PURPLE if num_fail else (COL_BLUE if is_prim else (COL_ORANGE if is_thin else (COL_GREEN if (c5 is True or (c5 is None and c4 is True)) else (COL_SKY if c1 else COL_VERMILION))))
+        n_tag = f"n_eff={n_ev:,}" if use_eff else f"n={n_ev:,}"
         if math.isfinite(or_h) and math.isfinite(lo) and math.isfinite(hi):
             ax.errorbar(or_h, y, xerr=[[max(0.0, or_h - lo)], [max(0.0, hi - or_h)]], fmt="D" if is_prim else ("s" if is_thin else "o"),
                         color=col, ecolor=col, elinewidth=1.8 if is_prim else 1.4, capsize=3.2, markersize=6.4 if is_prim else 5.2, zorder=4)
-            ctag = "CONSIST" if thin_cons is True else ("INCONSIST" if thin_cons is False else "N/A")
-            txt = f"{or_h:.4f} [{lo:.3f}, {hi:.3f}] | n={n_ev:,} | " + (f"Col-1:{ctag}" if is_thin else _compact_gates(gr))
+            thin_tag = ("CI overlaps primary; sig." if c1 else "CI overlaps primary; not significant") if thin_cons is True else ("INCONSIST" if thin_cons is False else "N/A")
+            txt = f"{or_h:.4f} [{lo:.3f}, {hi:.3f}] | {n_tag} | " + (thin_tag if is_thin else _compact_gates(gr))
         else:
             ax.plot(1.0, y, marker="x", color=COL_PURPLE, markersize=7.5, mew=1.8, zorder=4)
-            txt = f"NON-FINITE | n={n_ev:,} | NUM_FAIL"
-        ax.text(text_x, y, txt, va="center", ha="left", fontsize=7.0, color=COL_SLATE, fontweight="bold" if is_prim else "normal", zorder=5)
+            txt = f"NON-FINITE | {n_tag} | NUM_FAIL"
+        ax.text(text_x, y, txt, va="center", ha="left", fontsize=6.7, color=COL_SLATE, fontweight="bold" if is_prim else "normal", zorder=5)
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels([lbl for _, lbl, _, _ in rows], fontsize=8.2)
+    ax.set_yticklabels([lbl for _, lbl, _, _, _ in rows], fontsize=8.2)
     _style_axis(ax, title="B. Primary + All 7 Pre-Registered Endpoints (±10 Forest Plot)",
                 xlabel="Within-tile 10.3 bp Conditional OR (±10 Mask, 95% 100-kb Block CI)")
 
@@ -431,7 +436,7 @@ def _draw_panel_c_border_gate(ax: Any, payload: Mapping[str, Any], or_min: float
         r_pts.append(r_t)
         vals.extend(u_t + r_t)
 
-    x_lo, x_hi, text_x = _or_axis_bounds(vals, or_min, right_pad_frac=1.05)
+    x_lo, x_hi, text_x = _or_axis_bounds(vals, or_min, right_pad_frac=1.18)
     ax.set_xlim(x_lo, x_hi)
     # Steer 205: reserve dedicated empty band above y=3.14 so the legend NEVER overlaps the first label!
     ax.set_ylim(-1.48, len(specs) + 0.18)
@@ -447,13 +452,13 @@ def _draw_panel_c_border_gate(ax: Any, payload: Mapping[str, Any], or_min: float
         if math.isfinite(u_or) and math.isfinite(u_lo) and math.isfinite(u_hi):
             ax.errorbar(u_or, yb + 0.14, xerr=[[max(0.0, u_or - u_lo)], [max(0.0, u_hi - u_or)]], fmt="D" if is_corr else "o",
                         color=u_col, ecolor=u_col, elinewidth=1.8 if is_corr else 1.4, capsize=3.2, markersize=6.4 if is_corr else 5.5, zorder=4)
-            ax.text(text_x, yb + 0.14, f"Union: {u_or:.4f} [{u_lo:.3f}, {u_hi:.3f}]", va="center", ha="left", fontsize=7.0, color=u_col, fontweight="bold" if is_corr else "normal")
+            ax.text(text_x, yb + 0.14, f"Union: {u_or:.4f} [{u_lo:.4f}, {u_hi:.4f}]", va="center", ha="left", fontsize=6.8, color=u_col, fontweight="bold" if is_corr else "normal")
         else:
-            ax.text(text_x, yb + 0.14, "Union: NaN", va="center", ha="left", fontsize=7.0, color=COL_PURPLE)
+            ax.text(text_x, yb + 0.14, "Union: NaN", va="center", ha="left", fontsize=6.8, color=COL_PURPLE)
         if math.isfinite(r_or) and math.isfinite(r_lo) and math.isfinite(r_hi):
             ax.errorbar(r_or, yb - 0.14, xerr=[[max(0.0, r_or - r_lo)], [max(0.0, r_hi - r_or)]], fmt="s", mfc="white", mec=r_col,
                         color=r_col, ecolor=r_col, elinewidth=1.2, capsize=2.8, markersize=5.2, zorder=3)
-            ax.text(text_x, yb - 0.14, f"Restr: {r_or:.4f} [{r_lo:.3f}, {r_hi:.3f}]", va="center", ha="left", fontsize=6.8, color=COL_GRAY)
+            ax.text(text_x, yb - 0.14, f"Restr: {r_or:.4f} [{r_lo:.4f}, {r_hi:.4f}]", va="center", ha="left", fontsize=6.6, color=COL_GRAY)
 
     leg_handles = [
         Line2D([0], [0], marker="o", color=COL_BLUE, lw=1.4, markersize=5.5, label="Full Union Tiles (Primary Col 5)"),
