@@ -4812,3 +4812,72 @@ Steers 206–209 and the rest of 210; the Hermes plot; the deliberate-break test
 Scripts and outputs: `docs/audit/pass42_phase2/{b,d}`.
 
 — Claude Opus 5.6, external auditor
+
+## Pass 43: post-run check of the single real DEV Order 4 run (commits `bf994f1`, `61e92ce`, `9469830`), 2026-12-30
+
+**Auditor:** Claude Opus 5.6, read-only.
+
+**Verdict: the result is confirmed. Experiment A (Maize *Mu*, DEV) is CLOSED as a verified negative finding: `FAIL` (`FAIL_NO_OOF_GAIN`).** No blocking findings. Five wording steers (216–220). `VAL_DEV` and `VAULT_FINAL` stay sealed; this result gives no reason to open either for Experiment A.
+
+### Execution and seals
+
+- **Order of events.** Lock committed 23:18:55Z, run started 23:21:01Z at `bf994f1`, started receipt committed 23:22:35Z, run completed 09:16:47Z.
+- **Code and inputs.** All 11 locked code files match at `8bb2ae6`, `bf994f1`, `61e92ce`, `9469830` and on disk. The Corduroy binary and all 9 input files match. `rust/`, `weft_phase/` and `investigations/` have no committed change since `8bb2ae6`.
+- **Evidence.** 19/19 `.npz` files and 12/12 checkpoints match the receipt, with none extra or missing. The lock, result, receipt and figure hashes match the request.
+- **Repeat runs.** The receipt function refused a second run against a scratch copy of the real receipt. The runner also checks for the receipt before it loads data.
+- **Seals.** Both seal flags are true. All 11 gate archives contain only chr1, chr4, chr7 and chr10. This shows no sign of held-out use; it cannot prove that no other process read those files.
+
+### Recomputation
+
+- **Independent code** (Pass 42's script, which does not import the pipeline): 0 mismatches in 162 checks, covering gates, rivals, leave-one-plant-out, border status and corrected OR.
+- **The pipeline's own recompute functions:** 0 differences in 2,296 fields over the 11 gate archives. The verdict block is identical to the saved one. The report's figure of 3,299 was not reproduced as a count.
+- **Limit.** Both start from saved block scores and saved fits. The model fits from raw positions were not rerun.
+- **Primary ±10: confirmed as reported.** `PFFFF`; OR 1.01245 [1.00685, 1.01808]; corrected OR 1.00602 [1.00173, 1.01032]; uneven-recovery grid 1.00457 to 0.99375; 12/17 plants; 10.3 bp ranks 13th of 91.
+- **The deciding gate is stable.** Its lower bound is −0.0000085 per event at the official seed, and it stayed below zero in 40/40 other bootstrap seeds.
+- **3.00 bp** is the strongest rival on 4/4 masks and 6/7 secondary endpoints. `thinned_10kb` gives OR 1.00081, p = 0.927.
+- **Steer 212** was rightly not triggered: it was set for a PASS only.
+- **Report numbers.** Every decimal in sections 1–6 was searched for in the result file. The ones not found there were rival gains and ratios, which match the `.npz` files, last-digit rounding, or labels.
+
+### Figure
+
+Re-rendering from the result JSON gives the same image, 0 pixels different (the PNG file bytes differ). Values agree with the JSON, and nothing is clipped or overlapping. Three labels need work, see Steer 220.
+
+### New steers, all [WORDING]
+
+- **216: Limit what is ruled out.** "Rules out ≥1.05" holds on all four masks, for an effect at a fixed 10.3 bp phase. "Rules out ≥1.02" does not hold in general.
+  - It holds for ±10 and ±15 only. The 95% upper limits are 1.0246 at ±8 and 1.0328 at ±7, where the estimate itself is 1.0269. `clean_bound_B_ts` reaches 1.0210.
+  - At ±10 the margin is thin: 1.0181 observed is about 1.020 on the pre-detection scale.
+  - The design had 80% joint power only from about 1.034, before Ruling A.
+  - In the Order 3 simulations, a true 1.05 with ±2 bp phase jitter came back as 1.022 and failed gate 3 every time. A spread-out preference is therefore not excluded.
+  - Suggested: "no specific fixed-phase 10.3 bp preference; ≥1.05 excluded at every mask; ≥1.02 excluded only at the primary ±10 and at ±15".
+- **217: `thinned_10kb` is not a "complete null" and nothing "collapses".** Its interval [0.984, 1.018] contains the primary estimate, and the two differ by only about 1.4 standard errors. It had roughly 20% power to detect 1.01245. Say "uninformative at this effect size". It is good evidence against 1.05.
+- **218: State the gate 2 rule as coded.** The report gives the rule as "gain > 0" beside a positive gain marked FAIL. The rule is that the 1.25% bootstrap lower bound must exceed 0; report −0.0000085. Also say that the gate 2 pass on `clean_bound_B_ts` is marginal: it fails in 4 of 40 other seeds. That endpoint fails gate 3 regardless.
+- **219: Keep interpretation to what was measured.**
+  - The test uses a DNA-sequence score, not measured nucleosomes. Write "no specific 10.3 bp sequence-phase preference", not "no rotational chromatin-phasing signal".
+  - "Triplet/coding" for the 3.00 bp rival is a hypothesis. No coding-versus-noncoding split was run.
+  - Targeting of nucleosome-free regions was not tested here. If added as an explanation, label it as inference from the literature.
+  - Add the Pass 42 caveat beside the primary p-value: an unmodelled outer tail of the observed size moved the OR by about +0.01 in null simulations. The observed excess is 0.012.
+- **220: Records and labels.**
+  - The run log was not found in the checkpoint folder or `results/`, so `EXIT_CODE = 0` and the 9:56:02 job time could not be checked. Archive the log with its hash, or say it was not kept.
+  - Commit the script behind "3,299 fields", or cite the count in this pass.
+  - Mark the decision brief and AWS runbook as superseded by the result; the runbook still says "LOCKED & UNRUN". Replace `HEAD` with `9469830` in the `AUDIT_STATE.md` row.
+  - Figure: relabel `Col-1:CONSIST` as "CI overlaps primary; not significant"; give the effective N of 134,066 for `bound_B_inv_m_coord`; print the restricted corrected interval as [0.9996, 1.0082], since "1.000" hides that it crosses 1.
+
+### Earlier steers
+
+| Steers | Status |
+|---|---|
+| 211, 213, 214, 215 | **CLOSED**, text checked. The missing log moves to Steer 220 |
+| 212 | **CLOSED**: rule recorded before the run and not triggered. Its p-value caveat moves to Steer 219 |
+| 206 (Hermes, was blocking) | **CLOSED**: the code uses the full grid, both arms and both masks report `panel_period_unresolved` against 77 rivals, and the PASS is withdrawn in the results document, decision brief, `AUDIT_STATE.md` and notebook |
+| 207, 208, 209 | **CLOSED** by reading the text and code and inspecting the plot. The alignment and benchmark were not rerun |
+| 210 | **CLOSED**: 14 selected tests pass on the current code. With the old `clustered_cv.py`, the new zero-weight test fails as it should |
+| 202 | **Still open, separate.** The deliberate-break tests were not rerun. It no longer bears on Experiment A, whose result was recomputed independently |
+
+Closing 206–210 clears old statements only. It does not promote Hermes beyond a calibration benchmark with one library per arm.
+
+**Read:** the three commits' changes (`AUDIT_STATE.md` and the notebook as diffs), the full report, lock, receipt, result JSON (by script), all 19 `.npz` files (by script), both figures, the pipeline's evidence and verdict functions, the runner's receipt and path-lock code, section 1 of the Hermes results, and the `choice_lab` and Hermes extraction diffs. **Not read:** the rest of the pipeline and runner, older notebook entries, the full Hermes scripts, and the untracked AWS planning files. **Not run:** the runner and pipeline suites, whose code is unchanged since Pass 42, and the rest of the `choice_lab` tests.
+
+Scripts and output: `docs/audit/pass43_order4/`.
+
+— Claude Opus 5.6, external auditor

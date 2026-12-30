@@ -1,0 +1,14 @@
+real files 19 hash ok in json+receipt True
+   mask_pm10.npz [1, 0, 0, 0, 0] other-seed [1, 0, 0, 0, 0] all match AMBIGUOUS_BORDER_NOISE 1.4e-16 [(1, 6823, 91), (1, 6823, 91), (1, 76), (1, 5, 91), (1, 17)]
+   mask_pm7.npz [1, 1, 0, 0, 0] other-seed [1, 1, 0, 0, 0] all match AMBIGUOUS_BORDER_UNEVEN_RECOVERY 1.4e-16 
+   mask_pm8.npz [1, 1, 0, 0, 0] other-seed [1, 1, 0, 0, 0] all match AMBIGUOUS_BORDER_UNEVEN_RECOVERY 2.4e-15 
+   mask_pm15.npz [1, 0, 0, 0, 0] other-seed [1, 0, 0, 0, 0] all match AMBIGUOUS_BORDER_UNEVEN_RECOVERY 7.4e-16 
+   endpoint_thinned_10kb_pm10.npz [0, 0, 0, 0] other-seed [0, 0, 0, 0] all match None 1.6e-15 
+   endpoint_bound_B_inv_m_coord_pm10.npz [1, 0, 0, 0] other-seed [1, 0, 0, 0] all match None 1.5e-15 
+   endpoint_singleton_1p1t_pm10.npz [1, 0, 0, 0, 0] other-seed [1, 0, 0, 0, 0] all match AMBIGUOUS_BORDER_NOISE 8.0e-16 
+   endpoint_bound_B_strict_pm10.npz [1, 0, 0, 0, 0] other-seed [1, 0, 0, 0, 0] all match AMBIGUOUS_BORDER_NOISE 9.0e-16 
+   endpoint_bound_C_ts_pm10.npz [1, 0, 0, 0, 0] other-seed [1, 0, 0, 0, 0] all match PASS_BORDER 3.4e-15 
+   endpoint_bound_C_all_pm10.npz [0, 0, 0, 0, 0] other-seed [0, 0, 0, 0, 0] all match PASS_BORDER 1.6e-15 
+   endpoint_clean_bound_B_ts_pm10.npz [1, 1, 0, 0, 0] other-seed [1, 0, 0, 0, 0] all match AMBIGUOUS_BORDER_NOISE 2.7e-16 
+   read_depth_reads_1 per-stratum ['active_left', 'active_right', 'beta_left', 'beta_right', 'border_block_ids', 'converged_left', 'converged_right', 'has_border', 'mode', 'n_events_left', 'n_events_right', 'psi_left', 'psi_right', 'sd_within_f0', 'se_left', 'se_right']
+  mismatches 0 of 162 bytes 275924715
