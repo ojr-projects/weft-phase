@@ -1,0 +1,349 @@
+{
+  "stipulation_s1_stub_version": "tol_exp_a_order4_stipulation_s1_v2",
+  "generated_utc": "2026-12-30T09:16:47.190243+00:00",
+  "source_result_json": "/home/oliver/code/weft-phase/results/tol_exp_a_order4_real_dev.json",
+  "execution_lock_path": "/home/oliver/code/weft-phase/splits/EXP_A_ORDER4_EXECUTION_LOCK.json",
+  "primary_pm10_evidence_npz_path": "/home/oliver/code/weft-phase/results/order4_evidence/mask_pm10.npz",
+  "primary_pm10_evidence_npz_sha256": "2751745413a96d9d50b311d23373285530341027feb4a69069289a72e771aa87",
+  "final_verdict": {
+    "verdict": "FAIL",
+    "sub_label": "FAIL_NO_OOF_GAIN",
+    "direction": "positive",
+    "reason_codes": [
+      "PRIMARY_COL2_OOF_GAIN_NOT_POSITIVE"
+    ],
+    "primary_mask": "pm10",
+    "primary_or_hat": 1.0124530600359092,
+    "primary_or_ci95": [
+      1.00685,
+      1.01808
+    ],
+    "or_corrected": 1.0060203195736155,
+    "or_corrected_ci95_low": 1.0017343438687896,
+    "or_corrected_ci95_high": 1.010324633062161,
+    "or_corrected_ci95": [
+      1.0017343438687896,
+      1.010324633062161
+    ],
+    "primary_p_col1": 1.2252436333755593e-05,
+    "primary_gates_passed": {
+      "col1": true,
+      "col2": false,
+      "col3": false,
+      "col4": false,
+      "col5": false
+    },
+    "border_status": "AMBIGUOUS_BORDER_NOISE",
+    "border_status_meaning": "single-border estimates are too noisy or attenuated without a significant concordance tilt to separate signal from artefact",
+    "meets_or_min_1p05": false,
+    "meets_or_min_1p05_uncorrected": false,
+    "meets_or_min_1p05_corrected": false,
+    "uncorrected_only_meets_or_min": false,
+    "or_min_scale_note": "OR_min = 1.05 is a pre-detection target; observed primary OR is post-detection (~1.046 expected at true pre-detection OR = 1.05), while recovery-corrected OR estimates the pre-detection effect under equal recovery.",
+    "thinned_10kb_col1_consistent": true,
+    "thinned_10kb_summary": {
+      "or_hat": 1.0008110256429918,
+      "or_ci95": [
+        0.98355,
+        1.01837
+      ],
+      "or_corrected": null,
+      "p_col1": 0.9272298574621236,
+      "col1": false,
+      "col2": false,
+      "col3": false,
+      "col4": false,
+      "col5": false,
+      "border_status": "NOT_EVALUATED",
+      "same_direction_as_primary": true,
+      "ci95_overlaps_primary": true,
+      "numerical_failure": false,
+      "col1_directional_effect_consistent": true,
+      "reading_rule": "Pre-registered Col-1 directional & effect-size consistency check: any opposite-sign reversal (significant or non-significant), disjoint 95% OR CI, or numerical failure downgrades a primary pass to AMBIGUOUS (Col-4 failure expected at OR=1.05 and never fails primary)"
+    },
+    "mask_consistency": {
+      "pm7": {
+        "or_hat": 1.0269220220598434,
+        "or_ci95": [
+          1.02111,
+          1.03277
+        ],
+        "or_corrected": 1.0174452199930988,
+        "p_col1": 4.6717815787084476e-20,
+        "col1": true,
+        "col5": false,
+        "border_status": "AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": false,
+        "numerical_failure": false
+      },
+      "pm8": {
+        "or_hat": 1.018844795594419,
+        "or_ci95": [
+          1.01309,
+          1.02463
+        ],
+        "or_corrected": 1.0109635893859914,
+        "p_col1": 1.0584606583283018e-10,
+        "col1": true,
+        "col5": false,
+        "border_status": "AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "pm15": {
+        "or_hat": 1.0112008543680864,
+        "or_ci95": [
+          1.00564,
+          1.01679
+        ],
+        "or_corrected": 1.0058526136171604,
+        "p_col1": 7.430635460848304e-05,
+        "col1": true,
+        "col5": false,
+        "border_status": "AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      }
+    },
+    "secondary_endpoint_summary": {
+      "thinned_10kb": {
+        "or_hat": 1.0008110256429918,
+        "or_ci95": [
+          0.98355,
+          1.01837
+        ],
+        "or_corrected": null,
+        "p_col1": 0.9272298574621236,
+        "col1": false,
+        "col2": false,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "NOT_EVALUATED",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "bound_B_inv_m_coord": {
+        "or_hat": 1.0118103372350906,
+        "or_ci95": [
+          1.00656,
+          1.01709
+        ],
+        "or_corrected": null,
+        "p_col1": 9.824474037479224e-06,
+        "col1": true,
+        "col2": false,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "NOT_EVALUATED",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "singleton_1p1t": {
+        "or_hat": 1.0108760676951682,
+        "or_ci95": [
+          1.00348,
+          1.01833
+        ],
+        "or_corrected": 1.0048032663749469,
+        "p_col1": 0.0039016261330734056,
+        "col1": true,
+        "col2": false,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "AMBIGUOUS_BORDER_NOISE",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "bound_B_strict": {
+        "or_hat": 1.0106319048961714,
+        "or_ci95": [
+          1.00502,
+          1.01627
+        ],
+        "or_corrected": 1.0048389670804816,
+        "p_col1": 0.0001952278463433778,
+        "col1": true,
+        "col2": false,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "AMBIGUOUS_BORDER_NOISE",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "bound_C_ts": {
+        "or_hat": 1.0072874094541608,
+        "or_ci95": [
+          1.00204,
+          1.01256
+        ],
+        "or_corrected": 1.0067474849089868,
+        "p_col1": 0.00646068879758627,
+        "col1": true,
+        "col2": false,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "PASS_BORDER",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "bound_C_all": {
+        "or_hat": 1.0062515994315253,
+        "or_ci95": [
+          1.00031,
+          1.01223
+        ],
+        "or_corrected": 1.0071491534798371,
+        "p_col1": 0.03917266452032568,
+        "col1": false,
+        "col2": false,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "PASS_BORDER",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      },
+      "clean_bound_B_ts": {
+        "or_hat": 1.0149918968397083,
+        "or_ci95": [
+          1.009,
+          1.02102
+        ],
+        "or_corrected": 1.0049955924029204,
+        "p_col1": 8.522842455375467e-07,
+        "col1": true,
+        "col2": true,
+        "col3": false,
+        "col4": false,
+        "col5": false,
+        "border_status": "AMBIGUOUS_BORDER_NOISE",
+        "same_direction_as_primary": true,
+        "ci95_overlaps_primary": true,
+        "numerical_failure": false
+      }
+    },
+    "non_gating_conflicts": [
+      {
+        "source": "pm7",
+        "category": "disjoint_ci95",
+        "detail": "pm7 95% OR CI [1.0211, 1.0328] does not overlap primary \u00b110 CI [1.0069, 1.0181]",
+        "gating": false
+      },
+      {
+        "source": "pm7",
+        "category": "border_non_pass",
+        "detail": "pm7 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "gating": false
+      },
+      {
+        "source": "pm8",
+        "category": "border_non_pass",
+        "detail": "pm8 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "gating": false
+      },
+      {
+        "source": "pm15",
+        "category": "border_non_pass",
+        "detail": "pm15 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "gating": false
+      },
+      {
+        "source": "singleton_1p1t",
+        "category": "border_non_pass",
+        "detail": "singleton_1p1t border check status=AMBIGUOUS_BORDER_NOISE",
+        "gating": false
+      },
+      {
+        "source": "bound_B_strict",
+        "category": "border_non_pass",
+        "detail": "bound_B_strict border check status=AMBIGUOUS_BORDER_NOISE",
+        "gating": false
+      },
+      {
+        "source": "clean_bound_B_ts",
+        "category": "border_non_pass",
+        "detail": "clean_bound_B_ts border check status=AMBIGUOUS_BORDER_NOISE",
+        "gating": false
+      }
+    ],
+    "summary_text": "FAIL (FAIL_NO_OOF_GAIN): Primary \u00b110 evaluation failed (PRIMARY_COL2_OOF_GAIN_NOT_POSITIVE); primary \u00b110 observed post-detection OR = 1.0125 (95% CI [1.0069, 1.0181], Col-1 p = 1.23e-05); recovery-corrected OR = 1.0060 (95% CI [1.0017, 1.0103]); border status: AMBIGUOUS_BORDER_NOISE (single-border estimates are too noisy or attenuated without a significant concordance tilt to separate signal from artefact). 10-kb thinned Col-1 check: OR = 1.0008 (p = 0.927, consistent=True; Col-4 non-gating by pre-registration). Non-gating conflicts/numerical failures noted (do not alter verdict per ruling): pm7 95% OR CI [1.0211, 1.0328] does not overlap primary \u00b110 CI [1.0069, 1.0181]; pm7 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; pm8 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; pm15 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY; singleton_1p1t border check status=AMBIGUOUS_BORDER_NOISE; bound_B_strict border check status=AMBIGUOUS_BORDER_NOISE; clean_bound_B_ts border check status=AMBIGUOUS_BORDER_NOISE.",
+    "border_caveat": "Border pass cannot rule out recovery bias shared identically by both borders"
+  },
+  "required_panels": [
+    "Panel A: Primary (\u00b110) and sensitivity (\u00b17, \u00b18, \u00b115) 1-df OR_hat with 95% 100-kb block CIs and OR_min=1.05 bar",
+    "Panel B: All 7 pre-registered endpoints (bound_B_primary_ts, thinned_10kb [Col-1 check], bound_B_inv_m_coord, singleton_1p1t, bound_B_strict, bound_C_ts, bound_C_all, clean_bound_B_ts)",
+    "Panel C: Steer 180/183/194 Border-Recovery Gate comparison \u2014 left_only, right_only, concordant, and recovery-corrected ORs across union tiles (52% outer single-border tiles holding 17% of events retained) vs. concordant-restricted tiles + Ruling-A uneven-recovery range",
+    "Panel D: Read-depth & tissue subgroup breakdowns + full 91-frequency rival OOF Delta_LL spectrum loaded from the Steer-192 hashed `.npz` evidence file"
+  ],
+  "primary_pm10_headline": {
+    "or_hat_uncorrected": 1.01245,
+    "or_corrected": 1.0060203195736155,
+    "or_corrected_ci95": [
+      1.0017343438687896,
+      1.010324633062161
+    ],
+    "max_artefact_share_uneven": 1.5069035354232359,
+    "uncorrected_only_meets_or_min": false,
+    "non_gating_conflicts": [
+      {
+        "source": "pm7",
+        "category": "disjoint_ci95",
+        "detail": "pm7 95% OR CI [1.0211, 1.0328] does not overlap primary \u00b110 CI [1.0069, 1.0181]",
+        "gating": false
+      },
+      {
+        "source": "pm7",
+        "category": "border_non_pass",
+        "detail": "pm7 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "gating": false
+      },
+      {
+        "source": "pm8",
+        "category": "border_non_pass",
+        "detail": "pm8 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "gating": false
+      },
+      {
+        "source": "pm15",
+        "category": "border_non_pass",
+        "detail": "pm15 border check status=AMBIGUOUS_BORDER_UNEVEN_RECOVERY",
+        "gating": false
+      },
+      {
+        "source": "singleton_1p1t",
+        "category": "border_non_pass",
+        "detail": "singleton_1p1t border check status=AMBIGUOUS_BORDER_NOISE",
+        "gating": false
+      },
+      {
+        "source": "bound_B_strict",
+        "category": "border_non_pass",
+        "detail": "bound_B_strict border check status=AMBIGUOUS_BORDER_NOISE",
+        "gating": false
+      },
+      {
+        "source": "clean_bound_B_ts",
+        "category": "border_non_pass",
+        "detail": "clean_bound_B_ts border check status=AMBIGUOUS_BORDER_NOISE",
+        "gating": false
+      }
+    ],
+    "abs_z_block": 4.373,
+    "p_block": 1.2e-05
+  },
+  "note": "Render deterministically via investigations/tree_of_life/plot_exp_a_order4_stipulation_s1.py."
+}
