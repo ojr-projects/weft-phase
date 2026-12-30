@@ -8,7 +8,7 @@ with zero AST ``assert`` statements (``python3 -O`` safe). Fixes Pass 44 Steers 
   EVERY fitted channel (``p_coh`` when ``include_p_coh=True``, ``q_incoh``, ``delta_gc``,
   ``delta_poly_at``, plus ``z_coh``) both with and without twins.
 - Steer 225: full ``NaN`` preservation and finite-only aggregation across assembly gaps.
-- Steer 237: smooth signed one-hump / one-dip Gaussian dome rival ``fit_smooth_dome_rival_r2``.
+- Steer 237/241: signed smooth Gaussian dome rival ``fit_smooth_dome_rival_r2`` (full & per-side ``keep_basis``).
 """
 from __future__ import annotations
 
@@ -206,9 +206,10 @@ def tss_dual_barrier_bases(
 
 def fit_smooth_dome_rival_r2(
     x_bp: np.ndarray, channels: Sequence[dict[str, Any]], *,
+    keep_basis: np.ndarray | None = None,
     sigmas_bp: Sequence[float] = SMOOTH_RIVAL_SIGMAS_BP, n_centers: int = 41,
 ) -> float:
-    """Fit signed smooth one-hump/one-dip Gaussian dome rival on exact valid points & channels."""
+    """Fit signed smooth one-hump/one-dip Gaussian dome rival (optionally keeping opposite array)."""
     x = np.asarray(x_bp, dtype=np.float64)
     if x.size < 5 or not channels:
         return 0.0
@@ -220,6 +221,9 @@ def fit_smooth_dome_rival_r2(
     e_mat = np.asarray(
         [np.exp(-0.5 * ((x - c) / s) ** 2) for s in sig_arr for c in centers], dtype=np.float64,
     )
+    kb = None if keep_basis is None else np.asarray(keep_basis, dtype=np.float64)
+    if kb is not None:
+        _req(kb.shape == x.shape, "keep_basis shape must match x_bp.")
     loss, w_tot = np.zeros(e_mat.shape[0], dtype=np.float64), 0.0
     for ch in channels:
         m = ch["mask"]
@@ -228,6 +232,18 @@ def fit_smooth_dome_rival_r2(
         yc = ch["y"][m] - float(np.mean(ch["y"][m]))
         tss = max(float(np.dot(yc, yc)), 1e-30)
         ec = e_mat[:, m] - np.mean(e_mat[:, m], axis=1, keepdims=True)
+        if kb is not None:
+            kc = kb[m] - float(np.mean(kb[m]))
+            ss_k = float(np.dot(kc, kc))
+            if ss_k > 1e-18:
+                uk = kc / math.sqrt(ss_k)
+                y_par = float(np.dot(uk, yc))
+                ec = ec - (ec @ uk)[:, None] * uk[None, :]
+                ss_e = np.sum(ec * ec, axis=1)
+                proj = (y_par * y_par) + np.where(ss_e > 1e-18, ((ec @ yc) ** 2) / np.maximum(ss_e, 1e-18), 0.0)
+                loss += ch["weight"] * np.clip(1.0 - proj / tss, 0.0, 1.0)
+                w_tot += ch["weight"]
+                continue
         ss_e = np.sum(ec * ec, axis=1)
         b = np.where(ss_e > 1e-18, (ec @ yc) / np.maximum(ss_e, 1e-18), 0.0)
         loss += ch["weight"] * np.clip(1.0 - (b * b * ss_e) / tss, 0.0, 1.0)
