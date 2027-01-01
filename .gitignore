@@ -255,6 +255,13 @@ tmp/
 *.tsv.gz
 *.csv.gz
 *.parquet
+*.npz
+*.tbi
+*.bgz
+*.csi
 *.pem
 *.key
 box_brief*
+investigations/**/cache_dev/
+results/order4_evidence/
+results/tol_exp_a_order4_checkpoints/
