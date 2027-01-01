@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on atha_leaf_mono N=8594: 0deg cv=+0.000540(amp 0.320) | 90deg cv=+0.000000(amp 0.000) | 180deg cv=+0.000000(amp 0.000) | 270deg cv=+0.000654(amp 0.331) || own 2-par fit cv=+0.000663 phase=+2.03

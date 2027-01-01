@@ -1,0 +1,6 @@
+hg38_hela_k562 all                             N= 3062 g=+0.02784 cv5=0.027172 turn=-0.00148 reg=+0.02932 t=+8.21 b4p=0.010 phase=+3.118
+hg38_hela_k562 utr 161-234 (features reach CDS) frozen N=  271 g=-0.00189 cv5=None turn=-0.00191 reg=+0.00002 t=-1.33 b4p=0.910 phase=+3.118
+hg38_hela_k562 utr 161-234 (features reach CDS) refit N=  271 g=+0.02316 cv5=0.008931 turn=+0.00162 reg=+0.02153 t=+2.22 b4p=0.010 phase=-3.058 rank=13 f0=15.5499 best=5.849(25.6189)
+hg38_hela_k562 utr > 234 (truly non-coding) frozen N=  803 g=-0.00001 cv5=None turn=-0.00002 reg=+0.00001 t=-0.01 b4p=0.370 phase=+3.118
+hg38_hela_k562 utr > 234 (truly non-coding) refit N=  803 g=+0.02179 cv5=0.014689 turn=-0.00066 reg=+0.02246 t=+3.81 b4p=0.010 phase=-3.088 rank=12 f0=49.497 best=6.388(92.9769)
+exit 0

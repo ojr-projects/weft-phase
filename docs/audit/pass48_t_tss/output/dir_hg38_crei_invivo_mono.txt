@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on crei_invivo_mono N=1360: 0deg cv=+0.000000(amp 0.000) | 90deg cv=+0.000000(amp 0.000) | 180deg cv=-0.000004(amp 0.057) | 270deg cv=+0.000014(amp 0.036) || own 2-par fit cv=+0.000008 phase=+0.54

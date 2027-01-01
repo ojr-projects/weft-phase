@@ -1,0 +1,1 @@
+vault_allowed: tests FAIL (2) FAIL: test_09_guards_ceilings_gates_plots_and_hygiene (tests.test_t_tss_p1_adversarial.TestTTssP1Adversarial.test_09_guards_ceilings_gates_plots_and_hygiene)

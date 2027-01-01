@@ -1,0 +1,2 @@
+self atha_leaf_core   builder zero-shot path: g=-0.000032 t=-0.35 turn=-0.000059 reg=+0.000027 b4p=0.28 extra_blur=True   [committed fit g=+0.001141]
+self atha_leaf_core   same path as the fit  : g=+0.001141 t=+3.46 turn=+0.001136 reg=+0.000006 b4p=0.02 extra_blur=False   [committed fit g=+0.001141]

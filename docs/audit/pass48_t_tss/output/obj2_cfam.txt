@@ -1,0 +1,2 @@
+cfam_cd4_cut73: observed g=-0.000087 se=0.000278 | gain if model exactly true=0.000293 floor=0.005 (17x above the best case) | MDE80=0.000778
+exit 0

@@ -1,0 +1,2 @@
+PAIR_YEA_02_PE mono constitutive N=729: observed dg=+0.000065 se=0.000151 | dg if model exactly true=0.000174 (power 1.15 SE) floor=0.003 (17x best case)
+   SD(pred shift)=0.425 max=1.64 | var(muA-muB)=214.9 sd=14.66 mean=+2.94

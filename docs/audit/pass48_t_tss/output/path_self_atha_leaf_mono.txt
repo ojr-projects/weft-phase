@@ -1,0 +1,2 @@
+self atha_leaf_mono   builder zero-shot path: g=-0.000042 t=-0.40 turn=-0.000058 reg=+0.000016 b4p=0.08 extra_blur=True   [committed fit g=+0.000942]
+self atha_leaf_mono   same path as the fit  : g=+0.000942 t=+4.49 turn=+0.000942 reg=-0.000000 b4p=0.02 extra_blur=False   [committed fit g=+0.000942]

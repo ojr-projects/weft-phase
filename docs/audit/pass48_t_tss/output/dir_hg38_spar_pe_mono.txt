@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on spar_pe_mono N=3669: 0deg cv=+0.000552(amp 0.090) | 90deg cv=+0.000050(amp 0.029) | 180deg cv=+0.000000(amp 0.000) | 270deg cv=+0.000000(amp 0.000) || own 2-par fit cv=+0.000600 phase=-2.86

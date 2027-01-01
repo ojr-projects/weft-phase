@@ -1,0 +1,4 @@
+crei_invivo_mono 4B builder blur   g=-0.000182 t=-0.49 b4p=0.445 [committed -0.000182]
+crei_invivo_mono 4B no extra blur  g=-0.000182 t=-0.49 b4p=0.445 [committed -0.000182]
+crei_invivo_mono 4A builder blur   g=-0.001628 t=-6.19 b4p=1.000 [committed -0.001628]
+crei_invivo_mono 4A no extra blur  g=-0.005461 t=-4.76 b4p=1.000 [committed -0.001628]

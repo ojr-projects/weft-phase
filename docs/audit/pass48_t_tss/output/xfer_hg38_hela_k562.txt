@@ -1,0 +1,4 @@
+spom_sharp -> hg38_hela_k562                   N= 3062 g=-0.00007 cv5=None turn=-0.00005 reg=-0.00002 t=-0.16 b4p=0.270 phase=+2.848
+scer_sharp -> hg38_hela_k562                   N= 3062 g=-0.00161 cv5=None turn=-0.00156 reg=-0.00005 t=-2.74 b4p=0.920 phase=+3.086
+hg38_hela_k562 -> hg38_hela_k562               N= 3062 g=-0.00092 cv5=None turn=-0.00091 reg=-0.00002 t=-2.17 b4p=0.890 phase=+3.118
+exit 0

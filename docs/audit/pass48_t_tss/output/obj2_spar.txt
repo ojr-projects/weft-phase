@@ -1,0 +1,2 @@
+spar_pe_mono: observed g=+0.000156 se=0.000182 | gain if model exactly true=0.000178 floor=0.005 (28x above the best case) | MDE80=0.000510
+exit 0

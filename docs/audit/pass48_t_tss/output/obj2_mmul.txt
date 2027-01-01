@@ -1,0 +1,2 @@
+mmul_cd4_cut73: observed g=-0.000202 se=0.000348 | gain if model exactly true=0.000389 floor=0.005 (13x above the best case) | MDE80=0.000974
+exit 0

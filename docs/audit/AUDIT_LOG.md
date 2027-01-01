@@ -5120,3 +5120,94 @@ The state file, notebook and spec now give both the 100-bp and 150-bp cases, the
 Scripts and outputs: `docs/audit/pass47_pos_lab/`.
 
 — Claude Opus 5.6, external auditor
+
+---
+
+## Pass 48: AUDIT 1 (`DEV` freeze) of EXP T-TSS Stage 0 + Stage 1, P0–P4 (commit `f78125d`, frozen code `3574f31`), 2027-01-01
+
+**Verdict: Stage 1 `DEV` can close as a negative for the frozen 4B model, without unsealing anything. It does not close on the "4A-vs-4B mechanistic boundary" as written. The seals, hashes and reported numbers hold. The 10.3-bp phase result on the three chemical maps is real and survives harder tests than the builder ran. But the 4A transfer tests used a different model from the one that was fitted, the Objective 2 and 4 floors could not have been reached, and the explanation by promoter architecture, TFs and remodelers was not tested. Steers 245–247 block the closure text.**
+
+### Confirmed
+
+- **Seals:** 0 sealed chromosomes and 0 excluded loci in the staged files, using my own split lists. No *Conringia* paths. For the three archives without chromosome arrays, I checked the gene IDs, the companion TSS file or the chromosome names in the keys.
+- **Integrity:** the frozen assets are unchanged and the hashes I checked match the handoff. Tests pass 12/12 under `-O`, with 0 asserts and no module over 650 lines.
+- **Ceiling routing:** the tiers in the JSON match the handoff. All seven listed `TIER_4` arms have a median depth of 0–3 reads, so refusing them is right.
+- **Verdict counts:** Holm rejections are 0/3 (Tier 2) and 0/7 (Tier 3).
+- **Steer 236:** met in the handoff, lock and archives. The *S. pombe* and *Arabidopsis* figure titles omit the word "exposed" (Steer 249).
+- **Steer 243(b):** met. The 15-bp refusal is present, tested and recorded in the lock, and P4 makes no dual-barrier claim.
+
+### Objective 1: the chemical-map phase result holds
+
+| Check | *S. pombe* | *S. cerevisiae* | Human HeLa |
+|---|---|---|---|
+| Gain, all promoters (nats) | +0.0103 | +0.0099 | +0.0278 |
+| Gain, 5′ UTR > 234 bp, refitted | +0.0105 (N=855) | +0.0129 (N=145) | +0.0218 (N=803) |
+| Same subset, held-out gain | +0.0102 | +0.0106 | +0.0147 |
+| Phase, same subset (rad) | 2.81 | −3.06 | −3.09 |
+| Rank of 10.3 bp, all promoters | 1/78 | 1/78 | 4/78 |
+
+- **The phase transfers between maps.** With the phase fixed from one map and only a single amplitude fitted, the held-out gain is close to the map's own fit: human to *S. cerevisiae* +0.0088 (own +0.0088), human to *S. pombe* +0.0087 (own +0.0094), *S. cerevisiae* to human +0.0273 (own +0.0273). This is the best evidence in the package, and the builder did not report it.
+- **The *S. pombe* phase depends partly on the cut centering.** That centering was changed after an earlier version gave 0.075 rad. Without any shift, I get 2.23 rad and a gain of +0.0035. So the signal and its rough direction do not come from the shift, but the exact 2.85 rad does.
+
+### New steers
+
+- **245 [BLOCKING]: the 4A zero-shot tests score a different model from the one that was fitted.** `_apply_logit_psf` (`p4_nulls_and_diagnostics.py:278`) blurs the phase features by the map's measurement error, but only when beta is frozen. The fit never uses that blur. I scored each map with its own fitted beta through both paths:
+
+  | Map | Fit path | Zero-shot path |
+  |---|---|---|
+  | Human HeLa | +0.0278 | −0.0009 |
+  | *S. cerevisiae* | +0.0099 | −0.0032 |
+  | *Arabidopsis* mono | +0.00094 | −0.00004 |
+  | *S. pombe* (error too small to trigger the blur) | +0.0103 | +0.0103 |
+
+  - A test that fails the map it was trained on cannot show that the signal is missing elsewhere. **Withdraw "confirming Theorem 2.1 4A extinction".** Removing the blur does not rescue the transfers: the three I reran stay negative (−0.0023 to −0.0055), because amplitudes from a sharp map are too large for a blurred one.
+  - With a free amplitude, the human phase gives a positive held-out gain on *S. paradoxus* (+0.0006) and *S. mikatae* (+0.0009), and nothing at 180°. This points against extinction. It is exploratory, not a discovery: it is below the floor, and MNase cutting bias was not ruled out.
+  - **The *Arabidopsis* naked-DNA control is affected too.** It gives −0.00027, but chromatin itself gives −0.00004 by the same path, so a negative score does not separate the two. On the fit path, naked DNA scores −0.00022 with the chromatin beta, yet fits its own small positive gain (+0.0002 held out).
+  - The *Arabidopsis* gain is also entirely coarse-turn (rotational part 0.00000), with a phase of 0.52 rad, not π. It must not be cited as rotational support.
+  - **To clear:** use the same model for fitting and scoring, and add a test that each map's own beta reproduces its fitted gain. Then rerun the 4A arms, or drop every claim that rests on them. The primary 4B results do not use this blur and do not change.
+- **246 [BLOCKING]: the Objective 2 and 4 floors could not be reached.** I computed the gain the frozen 4B model would give if it were exactly right:
+
+  | Arm | Observed | If the model were exactly right | Floor |
+  |---|---|---|---|
+  | *S. paradoxus* | +0.00016 | 0.00018 | 0.005 |
+  | *S. mikatae* | +0.00034 | 0.00015 | 0.005 |
+  | *Chlamydomonas* | −0.00018 | 0.00023 | 0.005 |
+  | Macaque | −0.00020 | 0.00039 | 0.005 |
+  | Dog | −0.00009 | 0.00029 | 0.005 |
+  | `PAIR_YEA_02_PE`, primary | +0.00007 | 0.00017 | 0.003 |
+
+  - The floors are 13–33 times above the best possible result. For the primary pair, that best result is only 1.15 standard errors. The handoff's own `r_max = 0.0278` is likewise below the required 0.08.
+  - The supported reading is: **the frozen 4B model predicts shifts too small to matter, and no useful transfer was shown.** The data do not show that +1 positions evolve independently of rotational sequence.
+  - **To clear:** state this beside the Objective 2 and 4 verdicts. Any future floor must be checked against this best case before the run.
+- **247 [BLOCKING]: the closing scientific verdict goes beyond the evidence.**
+  - **"Dominated by non-rotational promoter architecture, TFs, and remodelers":** none of these was measured. Remove it, or label it a hypothesis.
+  - **"Universal π across 1.5 Gyr":** the evidence is three chemical maps, two yeasts and one human cell line. Say "shared by the three chemical maps tested". Remove the age or cite it; from memory it is too old for the fungi–animal split.
+  - **"4A-vs-4B boundary":** 4A was never given a valid cross-species test on matched chemical maps. With the blur removed, the `core` 4A pair test does have power (expected +0.0043, observed −0.0003, SE 0.0003). That rules out chemical-map amplitudes in the MNase data, not a weaker 4A effect.
+  - **Suggested text:** "On three chemical maps, +1 dyads share a 10-bp rotational phase that is also present where the whole window is non-coding. The frozen 4B envelope model explains very little of +1 position and shows no useful transfer across species. The cause of the larger shifts between species was not tested."
+- **248 [WORDING]: Objective 1 details.**
+  - `utr5 > 160` is not "100% non-coding": features reach 73 bp past the dyad, to +233. Use > 234 bp; the result holds there.
+  - "10.30 bp peak" reflects the grid, which has no other point between 9.6 and 11.1 bp. On a 0.1-bp grid all three maps peak at 10.2. Say "about 10.2–10.3 bp".
+  - Human 10.3 bp is not period-specific: it ranks 4/78 overall, behind 6.4 bp, and 12/78 in the non-coding subset. Say so.
+  - Disclose the *S. pombe* centering change and its unshifted result.
+  - Do not call the run "single-shot". The v0.4 point estimates are identical in the earlier smoke run; R=500 only refined the permutation p-values.
+- **249 [WORDING]: figures, tests and provenance.**
+  - **Figures:** legends cover data in several plots, including the peaks of *S. paradoxus*, *S. mikatae* and the *Arabidopsis* core. In the Skud–Suva plot, the Panel B value overprints its label. In the Skud–Suva and macaque–dog plots, Panel C shows `PAIR_YEA_02_PE`, not the pair in the title. Add "exposed calibration data" to the *S. pombe* and *Arabidopsis* titles.
+  - **Tests:** three of five safeguards I removed went unnoticed: the zero-shot blur, the pair-arm `TIER_4` refusal (`:473`) and the 0.60 chemical-map threshold (`:88`). Add a test for each.
+  - **Placebo-1:** it is zero by construction, because it swaps identical features. Call it a code check, not evidence of calibration.
+  - **Variance figures:** 282.37, 27.60, 15.96 and 0.47 bp have no committed script. I reproduced 282.4 and 0.47, but not the 27.60 noise term. They use all 2,293 pairs, while the primary test uses 729. "True evolutionary SD" also includes occupancy changes within the window, so call it "difference in window-mean position". Commit the script.
+
+### Figures
+
+I viewed all 13. Panel C peaks at 10.30 bp for *S. pombe* (1537) and *S. cerevisiae* (315) on the builder's grid, as stated. "Zero clipped labels" is not met, because of the Skud–Suva overprint.
+
+### Closure advice
+
+- **Close Stage 1 `DEV`?** Yes, as a negative for the frozen 4B model, once 245–247 are fixed. Dropping the 4A transfer claims and correcting the text is enough; no new run is needed.
+- **Unseal `VAL_DEV` or `VAULT_FINAL`?** No. No Objective 2 or 4 arm passed its `DEV` gate, and the present floors cannot be passed by this model.
+- **Worth a later `DEV` question:** the phase transfer in 245, with amplitude fitted separately from phase, MNase-bias controls and reachable floors fixed in advance. It needs its own plan.
+
+**Read in full:** the handoff, Entries 45–48 of `LAB_NOTEBOOK.md`, `p4_nulls_and_diagnostics.py`, `run_p4_dev_calibration_and_discovery.py`, `forecast_softmax.py`, `ceiling_and_gates.py`, `guard.py`, `stage_p2_calib_anchors.py`, and all 13 figures. **In part:** `pos_lab_bridge.py`, the test file, `MEASUREMENT_AND_POWER_PLAN.md`, and the main, ceiling, lock and smoke JSONs. **Searched for guard calls only:** the mouse/human, *Chlamydomonas*/yeast, mammal and wheat staging scripts, the three aligners, `starts_adapter.py` and `map_adapter.py`. **Not read:** `build_p0_split_lock.py`, `compile_stage0_inventories.py`, `inventory_reconcile_rules.py`, `run_p4_scoop_recheck.py`, `stage0_provenance_probe.py`, most of `stipulation_s1_plots.py`, the other Stage-0 documents and tables, the contents of the scoop JSON (hash checked only), and `paramecium_exp_b/`. **Not rerun:** the R=500 run, staging from raw reads, and the ceiling calculations. My checks used 49–199 permutations and are `DEV` or exposed data only.
+
+Scripts and outputs: `docs/audit/pass48_t_tss/`.
+
+— Claude Opus 5.6, external auditor

@@ -1,0 +1,1 @@
+smik_pe_mono: observed g=+0.000343 se=0.000170 | gain if model exactly true=0.000153 floor=0.005 (33x above the best case) | MDE80=0.000476

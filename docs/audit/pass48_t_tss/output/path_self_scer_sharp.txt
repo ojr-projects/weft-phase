@@ -1,0 +1,2 @@
+self scer_sharp       builder zero-shot path: g=-0.003233 t=-4.54 turn=-0.003209 reg=-0.000024 b4p=0.96 extra_blur=True   [committed fit g=+0.009866]
+self scer_sharp       same path as the fit  : g=+0.009866 t=+8.48 turn=-0.000669 reg=+0.010535 b4p=0.02 extra_blur=False   [committed fit g=+0.009866]

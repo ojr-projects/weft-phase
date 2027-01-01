@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on spom_sharp N=3767: 0deg cv=+0.008735(amp 0.149) | 90deg cv=+0.000000(amp 0.000) | 180deg cv=+0.000000(amp 0.000) | 270deg cv=+0.000662(amp 0.041) || own 2-par fit cv=+0.009406 phase=+2.85

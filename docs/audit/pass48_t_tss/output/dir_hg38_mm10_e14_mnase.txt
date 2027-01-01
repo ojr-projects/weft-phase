@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on mm10_e14_mnase N=4309: 0deg cv=+0.000000(amp 0.000) | 90deg cv=+0.000000(amp 0.000) | 180deg cv=+0.000204(amp 0.119) | 270deg cv=+0.000007(amp 0.033) || own 2-par fit cv=+0.000210 phase=+0.23

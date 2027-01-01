@@ -1,0 +1,2 @@
+self spom_sharp       builder zero-shot path: g=+0.010322 t=+20.26 turn=+0.001126 reg=+0.009196 b4p=0.02 extra_blur=False   [committed fit g=+0.010322]
+self spom_sharp       same path as the fit  : g=+0.010322 t=+20.26 turn=+0.001126 reg=+0.009196 b4p=0.02 extra_blur=False   [committed fit g=+0.010322]

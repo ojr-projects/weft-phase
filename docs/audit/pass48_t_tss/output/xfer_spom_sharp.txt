@@ -1,0 +1,4 @@
+spom_sharp -> spom_sharp                       N= 3767 g=+0.01032 cv5=None turn=+0.00113 reg=+0.00920 t=+20.26 b4p=0.010 phase=+2.848
+scer_sharp -> spom_sharp                       N= 3767 g=-0.06379 cv5=None turn=-0.00158 reg=-0.06221 t=-44.16 b4p=0.010 phase=+3.086
+hg38_hela_k562 -> spom_sharp                   N= 3767 g=-0.05153 cv5=None turn=-0.00140 reg=-0.05013 t=-39.44 b4p=0.010 phase=+3.118
+exit 0

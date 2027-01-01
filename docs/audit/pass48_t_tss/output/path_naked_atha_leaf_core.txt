@@ -1,0 +1,2 @@
+naked atha_leaf_core   builder zero-shot path: g=+0.000830 t=+2.23 turn=+0.000740 reg=+0.000090 b4p=0.02 extra_blur=True   [committed fit g=+0.001141]
+naked atha_leaf_core   same path as the fit  : g=-0.002045 t=-1.76 turn=-0.002052 reg=+0.000008 b4p=0.88 extra_blur=False   [committed fit g=+0.001141]

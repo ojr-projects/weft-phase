@@ -1,0 +1,6 @@
+spom_sharp all                                 N= 3767 g=+0.01032 cv5=0.010215 turn=+0.00113 reg=+0.00920 t=+20.26 b4p=0.010 phase=+2.847
+spom_sharp utr 161-234 (features reach CDS) frozen N=  431 g=+0.01139 cv5=None turn=+0.00099 reg=+0.01040 t=+7.46 b4p=0.010 phase=+2.847
+spom_sharp utr 161-234 (features reach CDS) refit N=  431 g=+0.01169 cv5=0.011232 turn=+0.00106 reg=+0.01063 t=+7.72 b4p=0.010 phase=+2.752 rank=1 f0=238.482 best=6.244(70.3817)
+spom_sharp utr > 234 (truly non-coding) frozen N=  855 g=+0.01023 cv5=None turn=+0.00133 reg=+0.00891 t=+9.48 b4p=0.010 phase=+2.847
+spom_sharp utr > 234 (truly non-coding) refit  N=  855 g=+0.01053 cv5=0.01024 turn=+0.00160 reg=+0.00893 t=+8.93 b4p=0.010 phase=+2.812 rank=1 f0=349.1897 best=6.315(196.3536)
+exit 0

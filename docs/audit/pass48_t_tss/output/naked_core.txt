@@ -1,0 +1,3 @@
+atha_leaf_core chromatin                       N= 5251 g=+0.00114 cv5=0.001006 turn=+0.00114 reg=+0.00001 t=+3.46 b4p=0.010 phase=+0.684
+atha_leaf_core NAKED own fit                   N=  679 g=+0.00188 cv5=-0.001679 turn=+0.00187 reg=+0.00001 t=+1.36 b4p=0.010 phase=+0.502
+exit 0

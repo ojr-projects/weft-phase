@@ -1,0 +1,4 @@
+spom_sharp -> scer_sharp                       N= 1592 g=-0.00015 cv5=None turn=-0.00014 reg=-0.00001 t=-0.30 b4p=0.090 phase=+2.848
+scer_sharp -> scer_sharp                       N= 1592 g=-0.00323 cv5=None turn=-0.00321 reg=-0.00002 t=-4.54 b4p=0.950 phase=+3.086
+hg38_hela_k562 -> scer_sharp                   N= 1592 g=-0.00207 cv5=None turn=-0.00209 reg=+0.00002 t=-4.06 b4p=0.930 phase=+3.118
+exit 0

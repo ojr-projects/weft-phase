@@ -1,0 +1,2 @@
+PAIR_YEA_02_PE core constitutive N=598: observed dg=-0.000341 se=0.000270 | dg if model exactly true=0.004319 (power 15.98 SE) floor=0.003 (1x best case)
+   SD(pred shift)=2.449 max=9.70 | var(muA-muB)=188.7 sd=13.74 mean=+1.73

@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on scer_sharp N=1592: 0deg cv=+0.008770(amp 0.496) | 90deg cv=+0.000000(amp 0.000) | 180deg cv=+0.000000(amp 0.000) | 270deg cv=-0.000106(amp 0.206) || own 2-par fit cv=+0.008760 phase=+3.08

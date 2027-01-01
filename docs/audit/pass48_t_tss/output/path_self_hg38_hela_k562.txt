@@ -1,0 +1,2 @@
+self hg38_hela_k562   builder zero-shot path: g=-0.000923 t=-2.17 turn=-0.000908 reg=-0.000015 b4p=0.88 extra_blur=True   [committed fit g=+0.027841]
+self hg38_hela_k562   same path as the fit  : g=+0.027841 t=+8.21 turn=-0.001477 reg=+0.029317 b4p=0.02 extra_blur=False   [committed fit g=+0.027841]

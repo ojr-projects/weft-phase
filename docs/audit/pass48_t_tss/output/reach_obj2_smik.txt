@@ -1,0 +1,4 @@
+smik_pe_mono     4B builder blur   g=+0.000343 t=+2.02 b4p=0.015 [committed +0.000343]
+smik_pe_mono     4B no extra blur  g=+0.000343 t=+2.02 b4p=0.015 [committed +0.000343]
+smik_pe_mono     4A builder blur   g=-0.000883 t=-4.30 b4p=0.995 [committed -0.000883]
+smik_pe_mono     4A no extra blur  g=-0.002283 t=-2.44 b4p=0.040 [committed -0.000883]

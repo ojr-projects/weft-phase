@@ -1,0 +1,1 @@
+phase of hg38_hela_k562 (+3.12) on smik_pe_mono N=3672: 0deg cv=+0.000923(amp 0.127) | 90deg cv=+0.000090(amp 0.041) | 180deg cv=+0.000000(amp 0.000) | 270deg cv=+0.000000(amp 0.000) || own 2-par fit cv=+0.001009 phase=-2.86

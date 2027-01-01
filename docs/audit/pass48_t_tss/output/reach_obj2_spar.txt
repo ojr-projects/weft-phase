@@ -1,0 +1,4 @@
+spar_pe_mono     4B builder blur   g=+0.000156 t=+0.86 b4p=0.060 [committed +0.000156]
+spar_pe_mono     4B no extra blur  g=+0.000156 t=+0.86 b4p=0.060 [committed +0.000156]
+spar_pe_mono     4A builder blur   g=-0.000827 t=-3.73 b4p=0.890 [committed -0.000827]
+spar_pe_mono     4A no extra blur  g=-0.003155 t=-3.06 b4p=0.100 [committed -0.000827]
