@@ -6,24 +6,18 @@ or private S3 bucket names.
 """
 from __future__ import annotations
 
-import gzip, hashlib, json, os, re, shlex, shutil, subprocess, time, urllib.request
+import gzip, hashlib, json, os, re, shlex, shutil, subprocess, time, urllib.error, urllib.request
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from investigations.tree_of_life.paramecium_exp_b.exp_b_guard import (
-    EXPECTED_DEV_COUNT, EXPECTED_TOTAL_COUNT, assert_dev_scaffold_only,
-    filter_gff3_to_dev_only, normalize_scaffold_name, sha256_file,
-    verify_table_dev_only, verify_zero_vault_in_bam_header_or_reads,
-    write_dev_bed_from_fasta_index,
+    EXPECTED_DEV_COUNT, EXPECTED_TOTAL_COUNT, assert_dev_scaffold_only, filter_gff3_to_dev_only,
+    normalize_scaffold_name, sha256_file, verify_table_dev_only,
+    verify_zero_vault_in_bam_header_or_reads, write_dev_bed_from_fasta_index,
 )
 
-PARAMECIUMDB_MAC_51_FA_URL = (
-    "https://paramecium.i2bc.paris-saclay.fr/download/Paramecium/tetraurelia/51/sequences/ptetraurelia_mac_51.fa"
-)
-SWART_IES_MAC_WITH_IES_GFF3_URL = (
-    "https://raw.githubusercontent.com/Swart-lab/IES_nuc_density/master/"
-    "data/internal_eliminated_sequence_MAC_with_IES.gff3"
-)
+PARAMECIUMDB_MAC_51_FA_URL = "https://paramecium.i2bc.paris-saclay.fr/download/Paramecium/tetraurelia/51/sequences/ptetraurelia_mac_51.fa"
+SWART_IES_MAC_WITH_IES_GFF3_URL = "https://raw.githubusercontent.com/Swart-lab/IES_nuc_density/master/data/internal_eliminated_sequence_MAC_with_IES.gff3"
 EXPECTED_IES_GFF3_SHA256 = "05607f487e38ee5fbadb1e43b6cf9193ffc2f9b57fe6eb940c984afd10d737ee"
 EXPECTED_TOTAL_IESS, EXPECTED_DEV_IESS, EXPECTED_VAULT_IESS = 44928, 33987, 10941
 
@@ -171,34 +165,46 @@ def normalize_ena_url(url_or_ftp: str) -> str:
     return "https://" + (s[6:] if s.startswith("ftp://") else s.lstrip("/"))
 
 
-def resolve_ena_fastq_urls(
-    run_accession: str, *, allow_live_api: bool = True, expected_md5s: list[str] | None = None,
-) -> list[str]:
-    """Return paired-end HTTPS ENA FASTQ URLs, verifying live API MD5 parity when enabled."""
-    if not allow_live_api and run_accession in VERIFIED_CORE_ENA_FASTQ_URLS:
+def build_deterministic_ena_fastq_urls(run_accession: str) -> list[str]:
+    """Return deterministic paired-end HTTPS `ftp.sra.ebi.ac.uk` ENA FASTQ URLs."""
+    if run_accession in VERIFIED_CORE_ENA_FASTQ_URLS:
         return list(VERIFIED_CORE_ENA_FASTQ_URLS[run_accession])
-    if allow_live_api:
-        api_url = (
-            f"https://www.ebi.ac.uk/ena/portal/api/filereport?accession={run_accession}"
-            "&result=read_run&fields=run_accession,fastq_ftp,fastq_md5,fastq_bytes&format=json"
-        )
-        req = urllib.request.Request(api_url, headers={"User-Agent": "weft-phase-expb"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            rows = json.loads(resp.read().decode("utf-8"))
-        if not rows or not (rows[0].get("fastq_ftp") or "").strip():
-            raise RuntimeError(f"ENA filereport missing fastq_ftp for {run_accession}")
-        urls = [normalize_ena_url(tok) for tok in rows[0]["fastq_ftp"].split(";") if tok.strip()]
-        if expected_md5s is not None:
-            api_md5s = [m.strip().lower() for m in (rows[0].get("fastq_md5") or "").split(";") if m.strip()]
-            if api_md5s != [m.strip().lower() for m in expected_md5s]:
-                raise ValueError(f"ENA live fastq_md5 mismatch for {run_accession}: api={api_md5s}")
-        return urls
     m = _ENA_ACC_RE.match(run_accession)
     if not m:
         raise ValueError(f"Cannot infer ENA FASTQ URL for accession: {run_accession!r}")
     subdir = f"00{m.group(2)[-1]}" if len(m.group(2)) >= 7 else ""
     base = f"https://ftp.sra.ebi.ac.uk/vol1/fastq/{run_accession[:6]}/{subdir}/{run_accession}" if subdir else f"https://ftp.sra.ebi.ac.uk/vol1/fastq/{run_accession[:6]}/{run_accession}"
     return [f"{base}/{run_accession}_1.fastq.gz", f"{base}/{run_accession}_2.fastq.gz"]
+
+
+def resolve_ena_fastq_urls(
+    run_accession: str, *, allow_live_api: bool = True, expected_md5s: list[str] | None = None,
+) -> list[str]:
+    """Return paired-end HTTPS ENA FASTQ URLs (4-try live API with deterministic fallback)."""
+    if not allow_live_api:
+        return build_deterministic_ena_fastq_urls(run_accession)
+    api_url = f"https://www.ebi.ac.uk/ena/portal/api/filereport?accession={run_accession}&result=read_run&fields=run_accession,fastq_ftp,fastq_md5,fastq_bytes&format=json"
+    req = urllib.request.Request(api_url, headers={"User-Agent": "weft-phase-expb"})
+    raw_body: bytes | None = None
+    for attempt in range(1, 5):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw_body = resp.read()
+            break
+        except (OSError, TimeoutError, urllib.error.URLError):
+            if attempt < 4:
+                time.sleep(5 * attempt)
+    if raw_body is None:
+        return build_deterministic_ena_fastq_urls(run_accession)
+    rows = json.loads(raw_body.decode("utf-8"))
+    if not rows or not (rows[0].get("fastq_ftp") or "").strip():
+        raise RuntimeError(f"ENA filereport missing fastq_ftp for {run_accession}")
+    urls = [normalize_ena_url(tok) for tok in rows[0]["fastq_ftp"].split(";") if tok.strip()]
+    if expected_md5s is not None:
+        api_md5s = [m.strip().lower() for m in (rows[0].get("fastq_md5") or "").split(";") if m.strip()]
+        if api_md5s != [m.strip().lower() for m in expected_md5s]:
+            raise ValueError(f"ENA live fastq_md5 mismatch for {run_accession}: api={api_md5s}")
+    return urls
 
 
 def _hash_file_sha256_md5(path: Path, chunk_bytes: int = 4 * 1024 * 1024) -> tuple[int, str, str]:
@@ -238,14 +244,9 @@ def stream_fetch_with_hashes(
 
     cur_url, last_err, t_start = norm_url, None, time.monotonic()
     for attempt in range(1, max_attempts + 1):
-        cmd = [
-            "curl", "-4", "-fSL", "--http1.1", "-C", "-", "--retry", str(int(retries)), "--retry-all-errors",
-            "--retry-delay", "5", "--connect-timeout", "30", "--speed-limit", "10240", "--speed-time", "90",
-            "-o", str(part_p), cur_url,
-        ]
-        proc = subprocess.run(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=False
-        )
+        cmd = ["curl", "-4", "-fSL", "--http1.1", "-C", "-", "--retry", str(int(retries)), "--retry-all-errors",
+               "--retry-delay", "5", "--connect-timeout", "30", "--speed-limit", "10240", "--speed-time", "90", "-o", str(part_p), cur_url]
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=False)
         if proc.returncode == 0:
             if not part_p.is_file():
                 raise RuntimeError(f"Missing downloaded output for {cur_url}: {part_p}")
@@ -258,12 +259,9 @@ def stream_fetch_with_hashes(
                 raise RuntimeError(f"SHA256 mismatch for {dst_p.name}: expected {exp_sha}, got {actual_sha256}")
             elapsed = max(time.monotonic() - t_start, 1e-6)
             os.replace(part_p, dst_p)
-            return {
-                "url": cur_url, "dst_path": str(dst_p), "bytes": size_bytes, "elapsed_sec": round(elapsed, 3),
-                "ingress_mb_per_sec": round((size_bytes / 1_000_000.0) / elapsed, 3),
-                "md5": actual_md5, "sha256": actual_sha256, "md5_verified": exp_md5 is not None,
-                "attempts": attempt, "reused_existing": False,
-            }
+            return {"url": cur_url, "dst_path": str(dst_p), "bytes": size_bytes, "elapsed_sec": round(elapsed, 3),
+                    "ingress_mb_per_sec": round((size_bytes / 1_000_000.0) / elapsed, 3), "md5": actual_md5,
+                    "sha256": actual_sha256, "md5_verified": exp_md5 is not None, "attempts": attempt, "reused_existing": False}
         last_err = RuntimeError(f"Resumable curl failed (rc={proc.returncode}) for {cur_url}: {proc.stderr.strip()}")
         if proc.returncode == 33 or (proc.returncode == 22 and "416" in proc.stderr):
             part_p.unlink(missing_ok=True)
@@ -275,9 +273,7 @@ def stream_fetch_with_hashes(
 
 
 def _run_checked(cmd: list[str]) -> str:
-    proc = subprocess.run(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=False
-    )
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=False)
     if proc.returncode != 0:
         raise RuntimeError(f"Command failed (rc={proc.returncode}): {' '.join(cmd)}\nSTDERR: {proc.stderr.strip()}")
     return proc.stdout
@@ -381,11 +377,9 @@ def stage_paramecium_references(
     if manifest_p.is_file():
         cached = json.loads(manifest_p.read_text(encoding="utf-8"))
         jp = cached.get("junction_parity") or {}
-        if (cached.get("lock_manifest_sha256") == lock["manifest_sha256"]
-                and jp.get("passed") is True and jp.get("out_of_bounds") == 0
+        if (cached.get("lock_manifest_sha256") == lock["manifest_sha256"] and jp.get("passed") is True and jp.get("out_of_bounds") == 0
                 and (override_sha is None or cached.get("mac_fasta_source_sha256") == override_sha)
-                and Path(cached["bt2_indices"]["mac"] + ".1.bt2").is_file()
-                and Path(cached["bt2_indices"]["mac_with_ies"] + ".1.bt2").is_file()
+                and Path(cached["bt2_indices"]["mac"] + ".1.bt2").is_file() and Path(cached["bt2_indices"]["mac_with_ies"] + ".1.bt2").is_file()
                 and all(Path(cached["files"][k]).is_file() for k in req_keys)):
             return cached
 

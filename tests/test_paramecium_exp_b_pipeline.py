@@ -31,6 +31,7 @@ from investigations.tree_of_life.paramecium_exp_b.exp_b_guard import (
 from investigations.tree_of_life.paramecium_exp_b.parties_bridge import (
     EXPECTED_DEV_IESS,
     PARAMECIUMDB_MAC_51_FA_URL,
+    build_deterministic_ena_fastq_urls,
     build_parties_cli_commands,
     compute_dev_flanking_coverage,
     derive_mac_ies_gff3_from_germline_gff3,
@@ -38,6 +39,7 @@ from investigations.tree_of_life.paramecium_exp_b.parties_bridge import (
     normalize_fasta_to_scaffold51,
     parse_flagstat_text,
     parse_ncbi_assembly_report,
+    resolve_ena_fastq_urls,
     stage_paramecium_references,
     stream_fetch_with_hashes,
     verify_mac_ies_junction_parity,
@@ -589,6 +591,85 @@ class TestParameciumExpBPipeline(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     stage_paramecium_references(ref_dir, self.lock, mac_fasta_override=d42_indel_fa)
                 self.assertEqual(m_exec.call_count, 0)
+
+    def test_resolve_ena_fastq_urls_timeout_retry_and_deterministic_fallback(self) -> None:
+        expected_urls = build_deterministic_ena_fastq_urls("ERR2010817")
+        self.assertEqual(
+            expected_urls,
+            [
+                "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/007/ERR2010817/ERR2010817_1.fastq.gz",
+                "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/007/ERR2010817/ERR2010817_2.fastq.gz",
+            ],
+        )
+
+        # Case 1: Transient TimeoutError on attempts 1-2, live API succeeds on attempt 3 with MD5 parity.
+        api_payload = json.dumps([{
+            "run_accession": "ERR2010817",
+            "fastq_ftp": (
+                "ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/007/ERR2010817/ERR2010817_1.fastq.gz;"
+                "ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/007/ERR2010817/ERR2010817_2.fastq.gz"
+            ),
+            "fastq_md5": "aaa111;bbb222",
+        }]).encode("utf-8")
+
+        class _FakeResp:
+            def __enter__(self) -> _FakeResp:
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+            def read(self) -> bytes:
+                return api_payload
+
+        calls = {"n": 0}
+        sleeps_retry: list[float] = []
+
+        def fake_urlopen_recover(req: object, timeout: int = 30) -> _FakeResp:
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise TimeoutError("The read operation timed out")
+            return _FakeResp()
+
+        with mock.patch(
+            "investigations.tree_of_life.paramecium_exp_b.parties_bridge.urllib.request.urlopen",
+            side_effect=fake_urlopen_recover,
+        ), mock.patch(
+            "investigations.tree_of_life.paramecium_exp_b.parties_bridge.time.sleep",
+            side_effect=lambda sec: sleeps_retry.append(sec),
+        ):
+            recovered = resolve_ena_fastq_urls(
+                "ERR2010817", allow_live_api=True, expected_md5s=["aaa111", "bbb222"]
+            )
+        self.assertEqual(calls["n"], 3)
+        self.assertEqual(sleeps_retry, [5, 10])
+        self.assertEqual(recovered, expected_urls)
+
+        # Case 2: All 4 live-API attempts raise TimeoutError -> clean deterministic ENA fallback.
+        sleeps_fb: list[float] = []
+        with mock.patch(
+            "investigations.tree_of_life.paramecium_exp_b.parties_bridge.urllib.request.urlopen",
+            side_effect=TimeoutError("The read operation timed out"),
+        ) as m_open, mock.patch(
+            "investigations.tree_of_life.paramecium_exp_b.parties_bridge.time.sleep",
+            side_effect=lambda sec: sleeps_fb.append(sec),
+        ):
+            fallback = resolve_ena_fastq_urls(
+                "ERR2010817", allow_live_api=True, expected_md5s=["aaa111", "bbb222"]
+            )
+        self.assertEqual(m_open.call_count, 4)
+        self.assertEqual(sleeps_fb, [5, 10, 15])
+        self.assertEqual(fallback, expected_urls)
+
+        # Case 3: Live API MD5 mismatch still fails closed (no silent fallback).
+        with mock.patch(
+            "investigations.tree_of_life.paramecium_exp_b.parties_bridge.urllib.request.urlopen",
+            return_value=_FakeResp(),
+        ):
+            with self.assertRaises(ValueError):
+                resolve_ena_fastq_urls(
+                    "ERR2010817", allow_live_api=True, expected_md5s=["000000", "111111"]
+                )
 
     def test_zero_ast_asserts_and_loc_ceilings(self) -> None:
         loc_limits = {
