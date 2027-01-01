@@ -1,0 +1,453 @@
+{
+  "lock_receipt": {
+    "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+    "mode": "DEV_ONLY",
+    "val_dev_sealed": true,
+    "vault_final_sealed": true,
+    "authorized_val_dev_commit": null,
+    "authorized_vault_final_commit": null,
+    "policy_note": "O.J.R. (2026-12-15): VAULT_FINAL re-sealed immediately after single-shot Pass 25 (AUDIT 3 VAULT_FINAL, authorized 4614480, unlocked a634cbb) run; both VAL_DEV and VAULT_FINAL are sealed."
+  },
+  "cache_dir": "/home/oliver/data/weft_phase_ext/latent_nucleosome_cache",
+  "yeast": {
+    "species": "sacCer3",
+    "split": "DEV",
+    "chroms": [
+      "chrI",
+      "chrIII",
+      "chrV",
+      "chrVII",
+      "chrIX",
+      "chrXI",
+      "chrXIII",
+      "chrXV"
+    ],
+    "total_bp": 5337078,
+    "unmasked_bp": 5075262,
+    "cds_count_ge150": 2651,
+    "noncoding_bp": 1393658,
+    "replicates": {
+      "rep1": {
+        "unit_quantum": 2.415,
+        "is_integer_quantized": false,
+        "max_quantization_err": 0.492755,
+        "nonzero_sites": 968003,
+        "total_integer_dyads": 5389039,
+        "total_raw_weight": 5336951.78,
+        "applied_shift_bp": 0,
+        "dyad_symmetry": {
+          "best_shift_bp": 0,
+          "rc_symmetry_corr": {
+            "-2": -0.023356,
+            "-1": 0.548519,
+            "0": 0.947912,
+            "1": 0.171304,
+            "2": -0.133637
+          },
+          "dyad_ss_excess": {
+            "-2": -0.178622,
+            "-1": -0.168534,
+            "0": -0.166851,
+            "1": -0.171033,
+            "2": -0.181351
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": 0,
+            "best_shift_corr": 0.921388,
+            "zero_shift_corr": 0.921388,
+            "rc_symmetry_corr": {
+              "-2": -0.094837,
+              "-1": 0.424167,
+              "0": 0.921388,
+              "1": 0.02968,
+              "2": -0.149453
+            },
+            "ww_ss_even_corr": {
+              "-2": -0.021136,
+              "-1": 0.555793,
+              "0": 0.949492,
+              "1": 0.180592,
+              "2": -0.139287
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 1.900453,
+              "-1": 2.56604,
+              "0": -2.951394,
+              "1": -2.224985,
+              "2": -1.606054
+            },
+            "n_sites_evaluated": 681009,
+            "symmetry_pass": true
+          }
+        }
+      },
+      "rep2": {
+        "unit_quantum": 3.808,
+        "is_integer_quantized": false,
+        "max_quantization_err": 0.486345,
+        "nonzero_sites": 965644,
+        "total_integer_dyads": 5451780,
+        "total_raw_weight": 5337048.61,
+        "applied_shift_bp": 0,
+        "dyad_symmetry": {
+          "best_shift_bp": 0,
+          "rc_symmetry_corr": {
+            "-2": -0.083329,
+            "-1": 0.500457,
+            "0": 0.940283,
+            "1": 0.098015,
+            "2": -0.159776
+          },
+          "dyad_ss_excess": {
+            "-2": -0.196278,
+            "-1": -0.184429,
+            "0": -0.1831,
+            "1": -0.189492,
+            "2": -0.205102
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": 0,
+            "best_shift_corr": 0.919898,
+            "zero_shift_corr": 0.919898,
+            "rc_symmetry_corr": {
+              "-2": -0.066788,
+              "-1": 0.406257,
+              "0": 0.919898,
+              "1": 0.027966,
+              "2": -0.115144
+            },
+            "ww_ss_even_corr": {
+              "-2": -0.08323,
+              "-1": 0.509196,
+              "0": 0.943024,
+              "1": 0.113414,
+              "2": -0.165061
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 1.943968,
+              "-1": 2.595211,
+              "0": -2.969992,
+              "1": -2.276367,
+              "2": -1.656564
+            },
+            "n_sites_evaluated": 677519,
+            "symmetry_pass": true
+          }
+        }
+      },
+      "rep3": {
+        "unit_quantum": 6.433,
+        "is_integer_quantized": false,
+        "max_quantization_err": 0.489041,
+        "nonzero_sites": 548261,
+        "total_integer_dyads": 5422224,
+        "total_raw_weight": 5337107.89,
+        "applied_shift_bp": 0,
+        "dyad_symmetry": {
+          "best_shift_bp": 0,
+          "rc_symmetry_corr": {
+            "-2": 0.02976,
+            "-1": 0.637743,
+            "0": 0.949106,
+            "1": 0.246869,
+            "2": -0.148753
+          },
+          "dyad_ss_excess": {
+            "-2": -0.179,
+            "-1": -0.168657,
+            "0": -0.166572,
+            "1": -0.172095,
+            "2": -0.185978
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": 0,
+            "best_shift_corr": 0.933384,
+            "zero_shift_corr": 0.933384,
+            "rc_symmetry_corr": {
+              "-2": -0.059603,
+              "-1": 0.510847,
+              "0": 0.933384,
+              "1": 0.129146,
+              "2": -0.18827
+            },
+            "ww_ss_even_corr": {
+              "-2": 0.021208,
+              "-1": 0.63493,
+              "0": 0.950604,
+              "1": 0.250888,
+              "2": -0.15233
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 2.023595,
+              "-1": 2.651925,
+              "0": -2.939733,
+              "1": -2.272877,
+              "2": -1.679223
+            },
+            "n_sites_evaluated": 525331,
+            "symmetry_pass": true
+          }
+        }
+      }
+    },
+    "elapsed_s": 14.68
+  },
+  "human": {
+    "species": "hg38",
+    "split": "DEV",
+    "chroms": [
+      "chr1",
+      "chr3",
+      "chr5",
+      "chr7",
+      "chr9",
+      "chr11",
+      "chr13",
+      "chr15",
+      "chr17",
+      "chr19",
+      "chr22"
+    ],
+    "chr21_excluded_val_dev": true,
+    "total_bp": 1470666594,
+    "unmasked_bp": 643523465,
+    "eval_annotations": {
+      "internal_coding_exons_ge154": 26740,
+      "internal_coding_exons_ge200": 11414,
+      "mane_select_exons_ge154": 25259,
+      "noncoding_ge2kb_bp": 547261645
+    },
+    "replicates": {
+      "rep1": {
+        "unit_quantum": 1.02,
+        "is_integer_quantized": false,
+        "max_quantization_err": 0.5,
+        "nonzero_sites": 7081861,
+        "total_integer_dyads": 24106247,
+        "total_raw_weight": 24108771.19,
+        "applied_shift_bp": -1,
+        "shiftm1_tsv_parity": {
+          "raw_chr1_key": "chr1",
+          "chr1_top_peak_hits_by_shift": {
+            "-2": 189,
+            "-1": 4660,
+            "0": 177,
+            "1": 17,
+            "2": 6
+          },
+          "verified_shift_bp": -1
+        },
+        "raw_unshifted_symmetry_chr1": {
+          "best_shift_bp": -1,
+          "rc_symmetry_corr": {
+            "-2": -0.442891,
+            "-1": 0.977216,
+            "0": -0.33378,
+            "1": -0.257716,
+            "2": 0.254656
+          },
+          "dyad_ss_excess": {
+            "-2": -0.090714,
+            "-1": -0.085031,
+            "0": -0.064903,
+            "1": -0.151382,
+            "2": -0.276539
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": -1,
+            "best_shift_corr": 0.984178,
+            "zero_shift_corr": -0.050899,
+            "rc_symmetry_corr": {
+              "-2": -0.108031,
+              "-1": 0.984178,
+              "0": -0.050899,
+              "1": -0.050184,
+              "2": -0.032619
+            },
+            "ww_ss_even_corr": {
+              "-2": -0.444733,
+              "-1": 0.981531,
+              "0": -0.341269,
+              "1": -0.271737,
+              "2": 0.261421
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 2.471683,
+              "-1": -3.124947,
+              "0": -2.433192,
+              "1": -1.795204,
+              "2": -1.252237
+            },
+            "n_sites_evaluated": 100000,
+            "symmetry_pass": false
+          }
+        },
+        "post_shiftm1_symmetry_chr1_chr22": {
+          "best_shift_bp": 0,
+          "rc_symmetry_corr": {
+            "-2": -0.27765,
+            "-1": -0.458479,
+            "0": 0.985699,
+            "1": -0.365414,
+            "2": -0.277048
+          },
+          "dyad_ss_excess": {
+            "-2": -0.135025,
+            "-1": -0.073205,
+            "0": -0.068954,
+            "1": -0.05351,
+            "2": -0.13182
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": 0,
+            "best_shift_corr": 0.990436,
+            "zero_shift_corr": 0.990436,
+            "rc_symmetry_corr": {
+              "-2": -0.065154,
+              "-1": -0.098603,
+              "0": 0.990436,
+              "1": -0.054609,
+              "2": -0.0577
+            },
+            "ww_ss_even_corr": {
+              "-2": -0.281709,
+              "-1": -0.458799,
+              "0": 0.988126,
+              "1": -0.37228,
+              "2": -0.286555
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 1.81769,
+              "-1": 2.463488,
+              "0": -3.133032,
+              "1": -2.442102,
+              "2": -1.802318
+            },
+            "n_sites_evaluated": 200000,
+            "symmetry_pass": true
+          }
+        }
+      },
+      "rep2": {
+        "unit_quantum": 0.72,
+        "is_integer_quantized": false,
+        "max_quantization_err": 0.5,
+        "nonzero_sites": 6999656,
+        "total_integer_dyads": 43010433,
+        "total_raw_weight": 43025778.44,
+        "applied_shift_bp": -1,
+        "shiftm1_tsv_parity": {
+          "raw_chr1_key": "chr1",
+          "chr1_top_peak_hits_by_shift": {
+            "-2": 2,
+            "-1": 9753,
+            "0": 0,
+            "1": 0,
+            "2": 0
+          },
+          "verified_shift_bp": -1
+        },
+        "raw_unshifted_symmetry_chr1": {
+          "best_shift_bp": -1,
+          "rc_symmetry_corr": {
+            "-2": -0.357245,
+            "-1": 0.977928,
+            "0": -0.337315,
+            "1": -0.054411,
+            "2": 0.203886
+          },
+          "dyad_ss_excess": {
+            "-2": -0.029408,
+            "-1": -0.028327,
+            "0": 0.003408,
+            "1": -0.074373,
+            "2": -0.211879
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": -1,
+            "best_shift_corr": 0.990136,
+            "zero_shift_corr": -0.021643,
+            "rc_symmetry_corr": {
+              "-2": -0.028023,
+              "-1": 0.990136,
+              "0": -0.021643,
+              "1": -0.011311,
+              "2": -0.007013
+            },
+            "ww_ss_even_corr": {
+              "-2": -0.366892,
+              "-1": 0.983173,
+              "0": -0.346271,
+              "1": -0.073908,
+              "2": 0.214566
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 2.42954,
+              "-1": 3.128526,
+              "0": -2.440363,
+              "1": -1.796509,
+              "2": -1.307207
+            },
+            "n_sites_evaluated": 100000,
+            "symmetry_pass": false
+          }
+        },
+        "post_shiftm1_symmetry_chr1_chr22": {
+          "best_shift_bp": 0,
+          "rc_symmetry_corr": {
+            "-2": -0.193347,
+            "-1": -0.384275,
+            "0": 0.986247,
+            "1": -0.361407,
+            "2": -0.102729
+          },
+          "dyad_ss_excess": {
+            "-2": -0.072695,
+            "-1": -0.015761,
+            "0": -0.017306,
+            "1": 0.00973,
+            "2": -0.063537
+          },
+          "symmetry_pass": true,
+          "assay_kernel_receipt": {
+            "best_shift_bp": 0,
+            "best_shift_corr": 0.994107,
+            "zero_shift_corr": 0.994107,
+            "rc_symmetry_corr": {
+              "-2": -0.048962,
+              "-1": -0.029572,
+              "0": 0.994107,
+              "1": -0.020166,
+              "2": -0.02254
+            },
+            "ww_ss_even_corr": {
+              "-2": -0.195187,
+              "-1": -0.394628,
+              "0": 0.989402,
+              "1": -0.370693,
+              "2": -0.118962
+            },
+            "ww_ss_dyad_phase_rad": {
+              "-2": 1.793567,
+              "-1": 2.428441,
+              "0": 3.127977,
+              "1": -2.443682,
+              "2": -1.801353
+            },
+            "n_sites_evaluated": 200000,
+            "symmetry_pass": true
+          }
+        }
+      }
+    },
+    "elapsed_s": 215.17
+  },
+  "cache_total_mb": 449.51,
+  "manifest_sha256": "1984e65356fde97b7011813f6f9d117ae5a20867f4d2f9239b71521e97eebdaf"
+}
