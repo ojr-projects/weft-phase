@@ -33,6 +33,7 @@ from investigations.tree_of_life.paramecium_exp_b.exp_b_guard import (
 )
 from investigations.tree_of_life.paramecium_exp_b.parties_bridge import (
     EXPECTED_DEV_IESS,
+    PARAMECIUMDB_MAC_51_FA_URL,
     build_parties_cli_commands,
     resolve_ena_fastq_urls,
     run_single_library_parties_pipeline,
@@ -291,6 +292,8 @@ def build_dry_run_plan(
     ref_dir: Path,
     out_dir: Path,
     threads: int,
+    parties_threads: int = 4,
+    mac_fasta_override: Path | None = None,
     parties_bin: str,
 ) -> dict[str, Any]:
     """Generate a sanitized dry-run execution plan without downloading or executing tools."""
@@ -315,7 +318,7 @@ def build_dry_run_plan(
             scratch_dir / acc / f"{acc}.mac_with_ies.dev.bam",
             scratch_dir / acc / "miret_work",
             scratch_dir / acc / "milord_work",
-            threads=threads,
+            threads=parties_threads,
             parties_bin=parties_bin,
         )
         plan_runs.append({
@@ -340,6 +343,9 @@ def build_dry_run_plan(
         "vault_final_scaffolds": len(lock["vault_final_scaffolds"]),
         "expected_dev_ies": EXPECTED_DEV_IESS,
         "threads": threads,
+        "parties_threads": parties_threads,
+        "mac_fasta_override": str(mac_fasta_override) if mac_fasta_override is not None else None,
+        "mac_fasta_source": str(mac_fasta_override) if mac_fasta_override is not None else PARAMECIUMDB_MAC_51_FA_URL,
         "scratch_dir": str(scratch_dir),
         "ref_dir": str(ref_dir),
         "out_dir": str(out_dir),
@@ -359,6 +365,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--ref-dir", default="/mnt/nvme/refs")
     parser.add_argument("--out-dir", default=str(Path.home() / "exp_b_out"))
     parser.add_argument("--threads", type=int, default=16)
+    parser.add_argument("--parties-threads", type=int, default=4, help="Forked Perl worker threads for ParTIES Insert/MIRET/MILORD.")
+    parser.add_argument("--mac-fasta", default=None, help="Optional pre-downloaded verified strain-51 ptetraurelia_mac_51.fa.")
     parser.add_argument("--lock", default=str(DEFAULT_LOCK_PATH))
     parser.add_argument("--sizing-json", default=str(DEFAULT_SIZING_JSON_PATH))
     parser.add_argument("--parties-bin", default="parties")
@@ -371,6 +379,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     if args.threads < 1:
         raise ValueError(f"--threads must be >= 1, got {args.threads}")
+    if args.parties_threads < 1:
+        raise ValueError(f"--parties-threads must be >= 1, got {args.parties_threads}")
 
     lock = load_paramecium_lock(args.lock)
     inventory = load_core_wgs_inventory(args.sizing_json)
@@ -378,12 +388,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     scratch_dir = Path(os.path.expanduser(args.scratch_dir))
     ref_dir = Path(os.path.expanduser(args.ref_dir))
     out_dir = Path(os.path.expanduser(args.out_dir))
+    mac_fasta_override = Path(os.path.expanduser(args.mac_fasta)) if args.mac_fasta else None
 
     if args.dry_run:
         plan = build_dry_run_plan(
             selected_runs, inventory, lock, mode=args.mode,
             scratch_dir=scratch_dir, ref_dir=ref_dir, out_dir=out_dir,
-            threads=args.threads, parties_bin=args.parties_bin,
+            threads=args.threads, parties_threads=args.parties_threads,
+            mac_fasta_override=mac_fasta_override, parties_bin=args.parties_bin,
         )
         print(json.dumps(plan, indent=2))
         return 0
@@ -391,7 +403,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     scratch_dir.mkdir(parents=True, exist_ok=True)
     ref_manifest = stage_paramecium_references(
-        ref_dir, lock, threads=args.threads, parties_bin=args.parties_bin
+        ref_dir, lock, threads=args.threads, parties_threads=args.parties_threads,
+        mac_fasta_override=mac_fasta_override, parties_bin=args.parties_bin,
     )
     ref_manifest_sha = sha256_file(ref_dir / "reference_manifest.json")
 
@@ -412,7 +425,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             res = run_single_library_parties_pipeline(
                 acc, inventory[acc], ref_manifest, lock,
                 scratch_dir=scratch_dir, out_dir=out_dir, threads=args.threads,
-                parties_bin=args.parties_bin, cmd_runner=run_with_time_v,
+                parties_threads=args.parties_threads, parties_bin=args.parties_bin,
+                cmd_runner=run_with_time_v,
             )
         wall_sec = round(time.monotonic() - run_t0, 3)
 
@@ -435,6 +449,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "run_accession": acc,
             "condition": inventory[acc].get("condition"),
             "threads": args.threads,
+            "parties_threads": args.parties_threads,
             "wall_sec": wall_sec,
             "peak_rss_mb": peak_rss_mb,
             "ingress_mb_per_sec": ingress_mb_s,
@@ -476,6 +491,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "lock_manifest_sha256": lock["manifest_sha256"],
         "reference_manifest_sha256": ref_manifest_sha,
         "threads": args.threads,
+        "parties_threads": args.parties_threads,
         "total_wall_sec": round(time.monotonic() - batch_t0, 3),
         "runs": batch_results,
     })

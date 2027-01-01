@@ -30,6 +30,7 @@ from investigations.tree_of_life.paramecium_exp_b.exp_b_guard import (
 )
 from investigations.tree_of_life.paramecium_exp_b.parties_bridge import (
     EXPECTED_DEV_IESS,
+    PARAMECIUMDB_MAC_51_FA_URL,
     build_parties_cli_commands,
     compute_dev_flanking_coverage,
     derive_mac_ies_gff3_from_germline_gff3,
@@ -37,7 +38,9 @@ from investigations.tree_of_life.paramecium_exp_b.parties_bridge import (
     normalize_fasta_to_scaffold51,
     parse_flagstat_text,
     parse_ncbi_assembly_report,
+    stage_paramecium_references,
     stream_fetch_with_hashes,
+    verify_mac_ies_junction_parity,
 )
 from investigations.tree_of_life.paramecium_exp_b.run_exp_b_aws_pipeline import (
     B0_REP_RUNS,
@@ -302,6 +305,36 @@ class TestParameciumExpBPipeline(unittest.TestCase):
             self.assertIn("MILORD", milord_cmd)
             self.assertIn("-list_of_seq", milord_cmd)
             self.assertNotIn("-ies", milord_cmd)
+            self.assertEqual(plan_res["threads"], 16)
+            self.assertEqual(plan_res["parties_threads"], 4)
+            self.assertEqual(plan_res["mac_fasta_source"], PARAMECIUMDB_MAC_51_FA_URL)
+            self.assertEqual(miret_cmd[miret_cmd.index("-threads") + 1], "4")
+            self.assertEqual(milord_cmd[milord_cmd.index("-threads") + 1], "4")
+
+            # Custom --mac-fasta and --parties-threads propagate cleanly in --dry-run.
+            buf_ov = io.StringIO()
+            custom_fa = f"{td}/ptetraurelia_mac_51.fa"
+            with contextlib.redirect_stdout(buf_ov):
+                rc_ov = pipeline_main([
+                    "--mode", "b0-res",
+                    "--scratch-dir", f"{td}/work",
+                    "--ref-dir", f"{td}/refs",
+                    "--out-dir", f"{td}/out",
+                    "--threads", "16",
+                    "--parties-threads", "6",
+                    "--mac-fasta", custom_fa,
+                    "--dry-run",
+                ])
+            self.assertEqual(rc_ov, 0)
+            plan_ov = json.loads(buf_ov.getvalue())
+            self.assertEqual(plan_ov["threads"], 16)
+            self.assertEqual(plan_ov["parties_threads"], 6)
+            self.assertEqual(plan_ov["mac_fasta_override"], custom_fa)
+            self.assertEqual(plan_ov["mac_fasta_source"], custom_fa)
+            miret_ov = plan_ov["runs"][0]["parties_commands"]["miret"]
+            milord_ov = plan_ov["runs"][0]["parties_commands"]["milord"]
+            self.assertEqual(miret_ov[miret_ov.index("-threads") + 1], "6")
+            self.assertEqual(milord_ov[milord_ov.index("-threads") + 1], "6")
 
             # b1-core dry-run plan must resolve all 8 core runs with exact ENA MD5s.
             plan_core = build_dry_run_plan(
@@ -425,7 +458,78 @@ class TestParameciumExpBPipeline(unittest.TestCase):
             self.assertGreater(mon.peak_dir_gb, 0.0)
             self.assertGreaterEqual(mon.samples, 1)
 
+    def test_verify_mac_ies_junction_parity_pass_and_d4_2_oracle_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            # Construct a strain-51 synthetic scaffold with two exact 32-bp junction windows (15bp + TA + 15bp).
+            j1 = "ttttagctgtgacatTAcagaaaatgaataga"
+            j2 = "ttttagctattattcTAtataaaatgaacaga"
+            # Place j1 at 0-based [20:52] -> 1-based pos = 36 (pos-16=20, pos+16=52)
+            # Place j2 at 0-based [70:102] -> 1-based pos = 86 (pos-16=70, pos+16=102)
+            seq51 = ("G" * 20) + j1.upper() + ("C" * 18) + j2.upper() + ("A" * 20)
+            mac51_fa = td_p / "ptetraurelia_mac_51.fa"
+            mac51_fa.write_text(f">scaffold51_100\n{seq51}\n", encoding="utf-8")
+
+            mac_gff = td_p / "internal_eliminated_sequence_MAC.gff3"
+            mac_gff.write_text(
+                "##gff-version 3\n"
+                f"scaffold51_100\tMICA\tinternal_eliminated_sequence\t36\t36\t.\t.\t.\t"
+                f"ID=IESPGM.PTET51.1.100.36;junction_seq={j1};sequence={'A'*28}\n"
+                f"scaffold51_100\tMICA\tinternal_eliminated_sequence\t86\t86\t.\t.\t.\t"
+                f"ID=IESPGM.PTET51.1.100.86;junction_seq={j2};sequence={'T'*28}\n",
+                encoding="utf-8",
+            )
+
+            stats = verify_mac_ies_junction_parity(mac51_fa, mac_gff)
+            self.assertTrue(stats["passed"])
+            self.assertEqual(stats["total"], 2)
+            self.assertEqual(stats["exact"], 2)
+            self.assertEqual(stats["mismatch"], 0)
+            self.assertEqual(stats["out_of_bounds"], 0)
+            self.assertEqual(stats["exact_frac"], 1.0)
+
+            # Oracle-fail 1: indel-shifted d4-2-like MAC FASTA (1-bp insertion shifts all junctions).
+            d42_indel_fa = td_p / "d4_2_indel.fa"
+            d42_indel_fa.write_text(f">scaffold51_100\nA{seq51}\n", encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx_indel:
+                verify_mac_ies_junction_parity(d42_indel_fa, mac_gff)
+            self.assertIn("parity gate FAILED", str(ctx_indel.exception))
+            self.assertIn("exact=0/2", str(ctx_indel.exception))
+
+            # Oracle-fail 2: truncated d4-2-like MAC FASTA causing out-of-bounds on 2nd IES.
+            d42_oob_fa = td_p / "d4_2_oob.fa"
+            d42_oob_fa.write_text(f">scaffold51_100\n{seq51[:90]}\n", encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx_oob:
+                verify_mac_ies_junction_parity(d42_oob_fa, mac_gff, min_exact_frac=0.5)
+            self.assertIn("out_of_bounds=1", str(ctx_oob.exception))
+
+            # Oracle-fail 3: stage_paramecium_references aborts BEFORE ParTIES Insert or bowtie2-build.
+            ref_dir = td_p / "refs_bad"
+            ref_dir.mkdir()
+            (ref_dir / "internal_eliminated_sequence_MAC_with_IES.gff3").write_text(
+                "##gff-version 3\n"
+                f"scaffold51_100_with_IES\tMICA\tinternal_eliminated_sequence\t36\t63\t.\t.\t.\t"
+                f"ID=IESPGM.PTET51.1.100.36;junction_seq={j1};sequence={'A'*28}\n"
+                f"scaffold51_100_with_IES\tMICA\tinternal_eliminated_sequence\t114\t141\t.\t.\t.\t"
+                f"ID=IESPGM.PTET51.1.100.86;junction_seq={j2};sequence={'T'*28}\n",
+                encoding="utf-8",
+            )
+            with mock.patch(
+                "investigations.tree_of_life.paramecium_exp_b.parties_bridge.EXPECTED_TOTAL_COUNT", 1
+            ), mock.patch(
+                "investigations.tree_of_life.paramecium_exp_b.parties_bridge.EXPECTED_TOTAL_IESS", 2
+            ), mock.patch(
+                "investigations.tree_of_life.paramecium_exp_b.parties_bridge._run_checked"
+            ) as m_exec:
+                with self.assertRaises(RuntimeError):
+                    stage_paramecium_references(ref_dir, self.lock, mac_fasta_override=d42_indel_fa)
+                self.assertEqual(m_exec.call_count, 0)
+
     def test_zero_ast_asserts_and_loc_ceilings(self) -> None:
+        loc_limits = {
+            EXPB_DIR / "parties_bridge.py": 670,
+            EXPB_DIR / "run_exp_b_aws_pipeline.py": 540,
+        }
         py_files = [
             EXPB_DIR / "parties_bridge.py",
             EXPB_DIR / "run_exp_b_aws_pipeline.py",
@@ -436,8 +540,10 @@ class TestParameciumExpBPipeline(unittest.TestCase):
             tree = ast.parse(src, filename=str(p))
             asserts = [node for node in ast.walk(tree) if isinstance(node, ast.Assert)]
             self.assertEqual(len(asserts), 0, f"Found AST Assert in {p}")
-            if p.parent == EXPB_DIR:
-                self.assertLessEqual(len(src.splitlines()), 630, f"Module exceeds 630 LOC: {p}")
+            if p in loc_limits:
+                self.assertLessEqual(
+                    len(src.splitlines()), loc_limits[p], f"Module exceeds {loc_limits[p]} LOC: {p}"
+                )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,72 @@
+{
+  "schema_version": "PARAMECIUM_EXPB_B0RES_BLOCKER_RECEIPT_v1",
+  "recorded_utc": "2027-01-01T02:47:00Z",
+  "status": "BLOCKED_EXTERNAL_UPSTREAM_HOST_DOWN",
+  "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+  "vault_final_sealed": true,
+  "vault_final_outcomes_generated": 0,
+  "ec2_instance_class": "c6id.4xlarge",
+  "ec2_region": "eu-west-2",
+  "ec2_tool_versions_path": "results/paramecium_exp_b/ec2_tool_versions.json",
+  "ec2_shutdown_initiated": true,
+  "ec2_shutdown_ssh_unreachable_verified": true,
+  "ec2_external_control_plane_check_note": "aws CLI not installed in local WSL2; O.J.R. should verify terminated state and zero residual EBS volumes in AWS Console per B12.",
+  "b0_res_discovery_summary": {
+    "run_accession": "ERR2010816",
+    "root_cause": "NCBI GCA_000165425.1 (ASM16542v1, 72,094,543 bp) is stock d4-2, not strain 51. Swart-lab internal_eliminated_sequence_MAC_with_IES.gff3 (44,928 IESs) is indexed on ParameciumDB strain-51 ptetraurelia_mac_51.fa (v1.0). Indel/telomere differences between d4-2 and strain 51 shift 95.8% of IES coordinates and place 30 IESs past the ends of d4-2 scaffolds (e.g. IESPGM.PTET51.1.102.310630 at 310,630 bp vs d4-2 scaffold_102 length 310,338 bp), causing Bio::DB::Sam->segment() in ParTIES MIRET to enter an infinite memory allocation loop.",
+    "gca_000165425_1_junction_parity": {
+      "total_ies": 44928,
+      "exact_32bp_match": 1873,
+      "exact_32bp_pct": 4.17,
+      "ta_ok_count": 6400,
+      "mismatch_count": 43025,
+      "out_of_bounds_count": 30,
+      "affected_scaffolds": 381,
+      "same_scaffold_32bp_substring_sample": {
+        "sampled_ies": 998,
+        "found_on_same_scaffold": 984,
+        "found_pct": 98.6
+      }
+    },
+    "upstream_blocker": {
+      "canonical_url": "https://paramecium.i2bc.paris-saclay.fr/download/Paramecium/tetraurelia/51/sequences/ptetraurelia_mac_51.fa",
+      "observed_failure": "TCP port 443 and port 80 Connection timed out from both AWS eu-west-2 and local WSL2 across multiple probes on 2027-01-01 (02:32Z-02:41Z UTC).",
+      "checked_alternative_archives_without_v1_mac51": [
+        "NCBI GCA_000165425.1 (stock d4-2, 4.17% parity)",
+        "NCBI GCA_980654785.1 (ptetraurelia_mac_51_v2.0, 80.56 Mb, incompatible scaffold IDs/coordinates)",
+        "Ensembl Protists r60 ASM16542v1 (stock d4-2)",
+        "Zenodo 4836464 PaperReproducibility_v3.tar.gz (no MAC FASTA)",
+        "GitHub Swart-lab & oarnaiz repositories (example scaffold51_1.fa only)"
+      ]
+    },
+    "verified_b0_res_alignment_telemetry_err2010816": {
+      "streaming_fetch_hardening_commit": "1385f47402ce407be1f0ffed314d975a3fca3eda",
+      "reference_staging_wall_min_approx": 3.75,
+      "dual_bowtie2_align_and_dev_filter_wall_min_approx": 50.0,
+      "dev_mac_bam_gb": 1.4,
+      "dev_mac_with_ies_bam_gb": 1.4,
+      "nvme_peak_used_gb_observed": 21,
+      "dev_mac_flagstat": {
+        "total_reads": 27610809,
+        "mapped_reads": 27476065,
+        "mapped_pct": 99.51,
+        "properly_paired_reads": 27267096,
+        "properly_paired_pct": 98.76
+      },
+      "dev_mac_with_ies_flagstat": {
+        "total_reads": 27748680,
+        "mapped_reads": 27641144,
+        "mapped_pct": 99.61,
+        "properly_paired_reads": 27401532,
+        "properly_paired_pct": 98.75
+      }
+    }
+  },
+  "remediation_applied": [
+    "Switched stage_paramecium_references default source to canonical ParameciumDB strain-51 URL with --mac-fasta override and removed silent d4-2 fallback.",
+    "Added mandatory fail-closed verify_mac_ies_junction_parity(min_exact_frac=0.999, max_oob=0) gate executing BEFORE ParTIES Insert or bowtie2-build.",
+    "Added --parties-threads (default 4, separate from --threads 16 for bowtie2) to cap concurrent forked Perl workers inside 30 GiB RAM.",
+    "Added --http1.1 --retry-all-errors and 4-attempt clean full-file retry in stream_fetch_with_hashes."
+  ],
+  "resume_instructions": "Once https://paramecium.i2bc.paris-saclay.fr/download/Paramecium/tetraurelia/51/sequences/ptetraurelia_mac_51.fa is back online (or downloaded locally and passed via --mac-fasta), relaunch B0-res -> B1 on a fresh c6id.4xlarge in eu-west-2."
+}

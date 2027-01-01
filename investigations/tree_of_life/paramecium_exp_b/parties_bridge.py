@@ -17,14 +17,13 @@ from investigations.tree_of_life.paramecium_exp_b.exp_b_guard import (
     write_dev_bed_from_fasta_index,
 )
 
-NCBI_BASE = "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/165/425/GCA_000165425.1_ASM16542v1"
-NCBI_ASSEMBLY_REPORT_URL = f"{NCBI_BASE}/GCA_000165425.1_ASM16542v1_assembly_report.txt"
-NCBI_GENOMIC_FNA_GZ_URL = f"{NCBI_BASE}/GCA_000165425.1_ASM16542v1_genomic.fna.gz"
+PARAMECIUMDB_MAC_51_FA_URL = (
+    "https://paramecium.i2bc.paris-saclay.fr/download/Paramecium/tetraurelia/51/sequences/ptetraurelia_mac_51.fa"
+)
 SWART_IES_MAC_WITH_IES_GFF3_URL = (
     "https://raw.githubusercontent.com/Swart-lab/IES_nuc_density/master/"
     "data/internal_eliminated_sequence_MAC_with_IES.gff3"
 )
-EXPECTED_ASSEMBLY_REPORT_SHA256 = "1ba0d58f5269efb1097158700861539aa892817f85ec022b94fd8be1bf093450"
 EXPECTED_IES_GFF3_SHA256 = "05607f487e38ee5fbadb1e43b6cf9193ffc2f9b57fe6eb940c984afd10d737ee"
 EXPECTED_TOTAL_IESS, EXPECTED_DEV_IESS, EXPECTED_VAULT_IESS = 44928, 33987, 10941
 
@@ -56,55 +55,49 @@ def parse_ncbi_assembly_report(report_path: Path | str) -> dict[str, str]:
     if not p.is_file():
         raise FileNotFoundError(f"NCBI assembly report not found: {p}")
     mapping: dict[str, str] = {}
-    scaffolds_seen: set[str] = set()
     for raw_line in p.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        cols = line.split("\t")
-        if len(cols) < 7:
+        if not line or line.startswith("#") or len(cols := line.split("\t")) < 7:
             continue
         target = _to_scaffold51_name(cols[0])
-        scaffolds_seen.add(target)
         for key in (cols[0].strip(), target, cols[4].strip(), cols[6].strip()):
             if key and key.lower() != "na":
-                mapping[key] = target
-                if "." in key:
-                    mapping[key.split(".", 1)[0]] = target
-    if not scaffolds_seen:
+                mapping[key] = mapping[key.split(".", 1)[0]] = target
+    if not mapping:
         raise ValueError(f"No scaffold entries parsed from assembly report: {p}")
     return mapping
+
+
+def _open_text_maybe_gz(path: Path) -> Any:
+    with path.open("rb") as fb:
+        is_gz = fb.read(2) == b"\x1f\x8b"
+    return gzip.open(path, "rt", encoding="utf-8") if is_gz else path.open("r", encoding="utf-8")
 
 
 def normalize_fasta_to_scaffold51(
     src_fna: Path | str, dst_fa: Path | str, accession_map: Mapping[str, str],
     *, expected_scaffolds: int = EXPECTED_TOTAL_COUNT,
 ) -> dict[str, Any]:
-    """Normalize NCBI `CT...`/`CAAB...`/`NW_...` FASTA headers to `>scaffold51_<N>`."""
+    """Normalize NCBI `CT...`/`CAAB...`/`NW_...` or strain-51 FASTA headers to `>scaffold51_<N>`."""
     src_p, dst_p = Path(src_fna), Path(dst_fa)
     if not src_p.is_file():
         raise FileNotFoundError(f"Source FASTA not found: {src_p}")
     dst_p.parent.mkdir(parents=True, exist_ok=True)
     tmp_p = dst_p.with_name(dst_p.name + ".tmp")
-    with src_p.open("rb") as fb:
-        is_gz = fb.read(2) == b"\x1f\x8b"
-    opener = (lambda p: gzip.open(p, "rt", encoding="utf-8")) if is_gz else (lambda p: p.open("r", encoding="utf-8"))
     seen: set[str] = set()
     total_bp = 0
     try:
-        with opener(src_p) as fin, tmp_p.open("w", encoding="utf-8") as fout:
+        with _open_text_maybe_gz(src_p) as fin, tmp_p.open("w", encoding="utf-8") as fout:
             for raw_line in fin:
                 if raw_line.startswith(">"):
-                    header_body = raw_line[1:].strip()
-                    tok = header_body.split()[0] if header_body else ""
+                    hdr = raw_line[1:].strip()
+                    tok = (hdr.split() or [""])[0]
                     mapped = accession_map.get(tok) or accession_map.get(tok.split(".", 1)[0])
                     if mapped is None:
-                        m_hdr = _HEADER_SCAF_RE.search(header_body)
+                        m_hdr = _HEADER_SCAF_RE.search(hdr)
                         mapped = f"scaffold51_{int(m_hdr.group(1))}" if m_hdr else None
-                    if mapped is None:
-                        raise ValueError(f"Unable to normalize FASTA header token: {tok!r}")
-                    if mapped in seen:
-                        raise ValueError(f"Duplicate normalized scaffold in FASTA: {mapped!r}")
+                    if mapped is None or mapped in seen:
+                        raise ValueError(f"Unmapped or duplicate FASTA header token: {tok!r} -> {mapped!r}")
                     seen.add(mapped)
                     fout.write(f">{mapped}\n")
                 else:
@@ -116,8 +109,7 @@ def normalize_fasta_to_scaffold51(
             raise ValueError(f"Normalized FASTA scaffold count mismatch: got {len(seen)}, expected {expected_scaffolds}.")
         os.replace(tmp_p, dst_p)
     except Exception:
-        if tmp_p.exists():
-            tmp_p.unlink()
+        tmp_p.unlink(missing_ok=True)
         raise
     return {"src_fna": str(src_p), "dst_fa": str(dst_p), "n_scaffolds": len(seen), "total_bp": total_bp, "dst_sha256": sha256_file(dst_p)}
 
@@ -164,8 +156,7 @@ def derive_mac_ies_gff3_from_germline_gff3(
             raise ValueError(f"MAC IES GFF3 count mismatch: wrote {total_written}, expected {expected_total_iess}")
         os.replace(tmp_p, dst_p)
     except Exception:
-        if tmp_p.exists():
-            tmp_p.unlink()
+        tmp_p.unlink(missing_ok=True)
         raise
     return {"src_germline_gff3": str(src_p), "dst_mac_gff3": str(dst_p), "n_scaffolds_with_ies": len(by_scaf), "n_ies_written": total_written, "dst_sha256": sha256_file(dst_p)}
 
@@ -219,9 +210,7 @@ def stream_fetch_with_hashes(
         raise ValueError(f"max_attempts must be >= 1, got {max_attempts}")
     dst_p = Path(dst_path)
     dst_p.parent.mkdir(parents=True, exist_ok=True)
-    tmp_p = dst_p.with_name(dst_p.name + ".part")
-    sha_tmp = dst_p.with_name(dst_p.name + ".sha256.tmp")
-    md5_tmp = dst_p.with_name(dst_p.name + ".md5.tmp")
+    tmp_p, sha_tmp, md5_tmp = (dst_p.with_name(dst_p.name + s) for s in (".part", ".sha256.tmp", ".md5.tmp"))
     norm_url = normalize_ena_url(url)
     bash_cmd = (
         f"set -euo pipefail; curl -fsSL --http1.1 --retry {int(retries)} --retry-all-errors "
@@ -232,8 +221,7 @@ def stream_fetch_with_hashes(
 
     def _cleanup(*paths: Path) -> None:
         for p in paths:
-            if p.exists():
-                p.unlink()
+            p.unlink(missing_ok=True)
 
     last_err: Exception | None = None
     for attempt in range(1, max_attempts + 1):
@@ -241,14 +229,13 @@ def stream_fetch_with_hashes(
         t0 = time.monotonic()
         try:
             proc = subprocess.run(
-                ["bash", "-c", bash_cmd],
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                ["bash", "-c", bash_cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, encoding="utf-8", errors="replace", check=False,
             )
             elapsed = max(time.monotonic() - t0, 1e-6)
             if proc.returncode != 0:
                 raise RuntimeError(f"Streaming curl failed (rc={proc.returncode}) for {norm_url}: {proc.stderr.strip()}")
-            if not sha_tmp.is_file() or not md5_tmp.is_file() or not tmp_p.is_file():
+            if not (sha_tmp.is_file() and md5_tmp.is_file() and tmp_p.is_file()):
                 raise RuntimeError(f"Missing streaming output or digest files for {norm_url}")
             actual_sha256 = sha_tmp.read_text(encoding="utf-8").strip().lower()
             actual_md5 = md5_tmp.read_text(encoding="utf-8").strip().lower()
@@ -264,8 +251,7 @@ def stream_fetch_with_hashes(
             return {
                 "url": norm_url, "dst_path": str(dst_p), "bytes": size_bytes, "elapsed_sec": round(elapsed, 3),
                 "ingress_mb_per_sec": round((size_bytes / 1_000_000.0) / elapsed, 3),
-                "md5": actual_md5, "sha256": actual_sha256, "md5_verified": expected_md5 is not None,
-                "attempts": attempt,
+                "md5": actual_md5, "sha256": actual_sha256, "md5_verified": expected_md5 is not None, "attempts": attempt,
             }
         except (RuntimeError, ValueError) as exc:
             last_err = exc
@@ -295,41 +281,125 @@ def _write_seq_list_from_bed(bed_path: Path, dst_list: Path, lock: Mapping[str, 
     return len(scaffolds)
 
 
+def _load_fasta_sequences(fasta_path: Path) -> dict[str, str]:
+    seqs, cur_name, chunks = {}, None, []
+    with _open_text_maybe_gz(fasta_path) as fin:
+        for raw_line in fin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith(">"):
+                if cur_name is not None:
+                    seqs[cur_name] = "".join(chunks)
+                tok = (line[1:].strip().split() or [""])[0]
+                if not tok or tok in seqs:
+                    raise ValueError(f"Invalid or duplicate FASTA header {tok!r} in {fasta_path}")
+                cur_name, chunks = tok, []
+            else:
+                chunks.append(line.upper())
+        if cur_name is not None:
+            seqs[cur_name] = "".join(chunks)
+    return seqs
+
+
+def verify_mac_ies_junction_parity(
+    mac_fasta: Path | str, mac_ies_gff3: Path | str, min_exact_frac: float = 0.999,
+) -> dict[str, Any]:
+    """Verify exact 32-bp `junction_seq` parity at `pos-16:pos+16` for every MAC IES."""
+    fa_p, gff_p = Path(mac_fasta), Path(mac_ies_gff3)
+    if not fa_p.is_file() or not gff_p.is_file():
+        raise FileNotFoundError(f"Missing MAC FASTA or MAC IES GFF3: fa={fa_p}, gff3={gff_p}")
+    if not (0.0 < float(min_exact_frac) <= 1.0):
+        raise ValueError(f"min_exact_frac must be in (0, 1], got {min_exact_frac!r}")
+    seqs, total, exact, mismatch, out_of_bounds = _load_fasta_sequences(fa_p), 0, 0, 0, 0
+    oob_samples, mis_samples = [], []
+    with gff_p.open("r", encoding="utf-8") as fin:
+        for raw_line in fin:
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) < 9:
+                raise ValueError(f"Malformed MAC IES GFF3 record: {line!r}")
+            scaf, pos = cols[0], int(cols[3])
+            jseq = dict(kv.split("=", 1) for kv in cols[8].split(";") if "=" in kv).get("junction_seq", "").strip().upper()
+            if len(jseq) != 32:
+                raise ValueError(f"Expected 32-bp junction_seq on {scaf}:{pos}, got len={len(jseq)}")
+            total += 1
+            seq = seqs.get(scaf)
+            if seq is None or pos - 16 < 0 or pos + 16 > len(seq):
+                out_of_bounds += 1
+                oob_samples += [f"{scaf}:{pos}(len={len(seq) if seq is not None else 'MISSING'})"] if len(oob_samples) < 5 else []
+            elif seq[pos - 16 : pos + 16] == jseq:
+                exact += 1
+            else:
+                mismatch += 1
+                mis_samples += [f"{scaf}:{pos}"] if len(mis_samples) < 5 else []
+    if total == 0:
+        raise RuntimeError(f"No IES records found in {gff_p}")
+    exact_frac = exact / float(total)
+    stats: dict[str, Any] = {
+        "mac_fasta": str(fa_p), "mac_ies_gff3": str(gff_p), "total": total, "exact": exact,
+        "mismatch": mismatch, "out_of_bounds": out_of_bounds, "exact_frac": round(exact_frac, 6),
+        "min_exact_frac": float(min_exact_frac), "passed": out_of_bounds == 0 and exact_frac >= float(min_exact_frac),
+    }
+    if not stats["passed"]:
+        raise RuntimeError(
+            f"MAC/IES junction_seq parity gate FAILED: exact={exact}/{total} ({exact_frac:.4%}), "
+            f"mismatch={mismatch}, out_of_bounds={out_of_bounds}, min_exact_frac={min_exact_frac:.4%} "
+            f"(strain mismatch e.g. d4-2 GCA_000165425.1 vs strain-51 ptetraurelia_mac_51.fa; "
+            f"oob={oob_samples}, mismatch={mis_samples})."
+        )
+    return stats
+
+
 def stage_paramecium_references(
-    ref_dir: Path | str, lock: Mapping[str, Any], *, threads: int = 8,
+    ref_dir: Path | str, lock: Mapping[str, Any], *, threads: int = 8, parties_threads: int = 4,
+    mac_fasta_override: Path | str | None = None,
     parties_bin: str = "parties", samtools_bin: str = "samtools", bowtie2_build_bin: str = "bowtie2-build",
 ) -> dict[str, Any]:
-    """Stage full 697-scaffold MAC & MAC+IES indices plus locked DEV-only BED/GFF3 masks."""
+    """Stage full 697-scaffold strain-51 MAC & MAC+IES indices plus locked DEV-only masks."""
     ref_p = Path(ref_dir)
     ref_p.mkdir(parents=True, exist_ok=True)
+    override_p = Path(mac_fasta_override) if mac_fasta_override is not None else None
+    if override_p is not None and not override_p.is_file():
+        raise FileNotFoundError(f"mac_fasta_override not found: {override_p}")
+    override_sha = sha256_file(override_p) if override_p is not None else None
     manifest_p = ref_p / "reference_manifest.json"
     req_keys = ("mac_fasta", "mac_with_ies_fasta", "dev_ies_mac_gff3", "dev_ies_mac_with_ies_gff3",
                 "dev_mac_bed", "dev_mac_with_ies_bed", "dev_mac_seq_list", "dev_mac_with_ies_seq_list")
     if manifest_p.is_file():
         cached = json.loads(manifest_p.read_text(encoding="utf-8"))
+        jp = cached.get("junction_parity") or {}
         if (cached.get("lock_manifest_sha256") == lock["manifest_sha256"]
+                and jp.get("passed") is True and jp.get("out_of_bounds") == 0
+                and (override_sha is None or cached.get("mac_fasta_source_sha256") == override_sha)
                 and Path(cached["bt2_indices"]["mac"] + ".1.bt2").is_file()
                 and Path(cached["bt2_indices"]["mac_with_ies"] + ".1.bt2").is_file()
                 and all(Path(cached["files"][k]).is_file() for k in req_keys)):
             return cached
 
-    report_p, fna_gz_p = ref_p / "GCA_000165425.1_assembly_report.txt", ref_p / "GCA_000165425.1_genomic.fna.gz"
     raw_mic_gff3 = ref_p / "internal_eliminated_sequence_MAC_with_IES.gff3"
-    if not report_p.is_file():
-        stream_fetch_with_hashes(NCBI_ASSEMBLY_REPORT_URL, report_p, expected_sha256=EXPECTED_ASSEMBLY_REPORT_SHA256)
-    if not fna_gz_p.is_file():
-        stream_fetch_with_hashes(NCBI_GENOMIC_FNA_GZ_URL, fna_gz_p)
     if not raw_mic_gff3.is_file():
         stream_fetch_with_hashes(SWART_IES_MAC_WITH_IES_GFF3_URL, raw_mic_gff3, expected_sha256=EXPECTED_IES_GFF3_SHA256)
+    if override_p is not None:
+        raw_mac_fa, mac_source = override_p, str(override_p)
+    else:
+        raw_mac_fa, mac_source = ref_p / "ptetraurelia_mac_51.source.fa", PARAMECIUMDB_MAC_51_FA_URL
+        if not raw_mac_fa.is_file():
+            stream_fetch_with_hashes(PARAMECIUMDB_MAC_51_FA_URL, raw_mac_fa)
+    raw_mac_sha = override_sha if override_sha is not None else sha256_file(raw_mac_fa)
 
     mac_fa, mac_ies_gff3 = ref_p / "ptetraurelia_mac_51.fa", ref_p / "internal_eliminated_sequence_MAC.gff3"
-    norm_stats = normalize_fasta_to_scaffold51(fna_gz_p, mac_fa, parse_ncbi_assembly_report(report_p), expected_scaffolds=EXPECTED_TOTAL_COUNT)
+    norm_stats = normalize_fasta_to_scaffold51(raw_mac_fa, mac_fa, {}, expected_scaffolds=EXPECTED_TOTAL_COUNT)
     derive_stats = derive_mac_ies_gff3_from_germline_gff3(raw_mic_gff3, mac_ies_gff3, expected_total_iess=EXPECTED_TOTAL_IESS)
+    # Mandatory pre-Insert / pre-bowtie2 junction parity gate (blocks d4-2 vs strain-51 mismatches).
+    parity_stats = verify_mac_ies_junction_parity(mac_fa, mac_ies_gff3)
 
     insert_dir = ref_p / "parties_insert"
     _run_checked([
         parties_bin, "Insert", "-genome", str(mac_fa), "-ies", str(mac_ies_gff3),
-        "-out_dir", str(insert_dir), "-suffix", "_with_IES", "-threads", str(threads), "-force",
+        "-out_dir", str(insert_dir), "-suffix", "_with_IES", "-threads", str(parties_threads), "-force",
     ])
     insert_fa = insert_dir / "Insert" / "Insert.fa"
     if not insert_fa.is_file() or not (insert_dir / "Insert" / "Insert.gff3").is_file():
@@ -338,43 +408,37 @@ def stage_paramecium_references(
     shutil.copy2(insert_fa, mac_with_ies_fa)
     for fa in (mac_fa, mac_with_ies_fa):
         _run_checked([samtools_bin, "faidx", str(fa)])
-
     fai_canon = {normalize_scaffold_name(ln.split("\t")[0]) for ln in Path(f"{mac_fa}.fai").read_text(encoding="utf-8").splitlines() if ln.strip()}
     if fai_canon != (lock["dev_scaffold_set"] | lock["vault_final_scaffold_set"]):
         raise RuntimeError("Scaffold set mismatch between ptetraurelia_mac_51.fa.fai and PARAMECIUM_EXPB_LOCK.json")
-
     mac_bt2, mic_bt2 = ref_p / "ptetraurelia_mac_51", ref_p / "ptetraurelia_mac_51_with_ies"
-    _run_checked([bowtie2_build_bin, "--threads", str(threads), str(mac_fa), str(mac_bt2)])
-    _run_checked([bowtie2_build_bin, "--threads", str(threads), str(mac_with_ies_fa), str(mic_bt2)])
-
+    for fa, idx in ((mac_fa, mac_bt2), (mac_with_ies_fa, mic_bt2)):
+        _run_checked([bowtie2_build_bin, "--threads", str(threads), str(fa), str(idx)])
     dev_ies_mac, dev_ies_mic = ref_p / "dev_ies_mac.gff3", ref_p / "dev_ies_mac_with_ies.gff3"
-    gff_mac = filter_gff3_to_dev_only(mac_ies_gff3, dev_ies_mac, lock)
-    gff_mic = filter_gff3_to_dev_only(raw_mic_gff3, dev_ies_mic, lock)
+    gff_mac, gff_mic = filter_gff3_to_dev_only(mac_ies_gff3, dev_ies_mac, lock), filter_gff3_to_dev_only(raw_mic_gff3, dev_ies_mic, lock)
     if gff_mac["dev_records"] != EXPECTED_DEV_IESS or gff_mic["dev_records"] != EXPECTED_DEV_IESS or gff_mic["vault_dropped"] != EXPECTED_VAULT_IESS:
         raise RuntimeError(f"DEV IES filter mismatch: mac={gff_mac}, mic={gff_mic}")
-
     dev_mac_bed, dev_mic_bed = ref_p / "dev_scaffolds_mac.bed", ref_p / "dev_scaffolds_mac_with_ies.bed"
     bed_mac = write_dev_bed_from_fasta_index(f"{mac_fa}.fai", dev_mac_bed, lock, require_all_dev_scaffolds=True)
     bed_mic = write_dev_bed_from_fasta_index(f"{mac_with_ies_fa}.fai", dev_mic_bed, lock, require_all_dev_scaffolds=True)
     dev_mac_list, dev_mic_list = ref_p / "dev_scaffolds_mac.list", ref_p / "dev_scaffolds_mac_with_ies.list"
     if _write_seq_list_from_bed(dev_mac_bed, dev_mac_list, lock) != EXPECTED_DEV_COUNT or _write_seq_list_from_bed(dev_mic_bed, dev_mic_list, lock) != EXPECTED_DEV_COUNT:
         raise RuntimeError("DEV sequence list count mismatch.")
-
     files_map = {
-        "assembly_report": str(report_p), "mac_fasta": str(mac_fa), "mac_fai": f"{mac_fa}.fai",
-        "mac_with_ies_fasta": str(mac_with_ies_fa), "mac_with_ies_fai": f"{mac_with_ies_fa}.fai",
-        "full_ies_mac_gff3": str(mac_ies_gff3), "full_ies_mac_with_ies_gff3": str(raw_mic_gff3),
-        "dev_ies_mac_gff3": str(dev_ies_mac), "dev_ies_mac_with_ies_gff3": str(dev_ies_mic),
-        "dev_mac_bed": str(dev_mac_bed), "dev_mac_with_ies_bed": str(dev_mic_bed),
-        "dev_mac_seq_list": str(dev_mac_list), "dev_mac_with_ies_seq_list": str(dev_mic_list),
+        "mac_fasta": str(mac_fa), "mac_fai": f"{mac_fa}.fai", "mac_with_ies_fasta": str(mac_with_ies_fa),
+        "mac_with_ies_fai": f"{mac_with_ies_fa}.fai", "full_ies_mac_gff3": str(mac_ies_gff3),
+        "full_ies_mac_with_ies_gff3": str(raw_mic_gff3), "dev_ies_mac_gff3": str(dev_ies_mac),
+        "dev_ies_mac_with_ies_gff3": str(dev_ies_mic), "dev_mac_bed": str(dev_mac_bed),
+        "dev_mac_with_ies_bed": str(dev_mic_bed), "dev_mac_seq_list": str(dev_mac_list),
+        "dev_mac_with_ies_seq_list": str(dev_mic_list),
     }
     manifest: dict[str, Any] = {
         "schema_version": "PARAMECIUM_EXPB_REF_MANIFEST_v1", "lock_manifest_sha256": lock["manifest_sha256"],
+        "mac_fasta_source": mac_source, "mac_fasta_source_sha256": raw_mac_sha, "junction_parity": parity_stats,
         "n_scaffolds_full": norm_stats["n_scaffolds"], "n_scaffolds_dev": bed_mac["dev_scaffolds_written"],
         "n_ies_full": derive_stats["n_ies_written"], "n_ies_dev": gff_mic["dev_records"],
         "n_ies_vault_dropped": gff_mic["vault_dropped"], "dev_mac_bp": bed_mac["dev_bp_written"],
-        "dev_mac_with_ies_bp": bed_mic["dev_bp_written"],
-        "bt2_indices": {"mac": str(mac_bt2), "mac_with_ies": str(mic_bt2)},
+        "dev_mac_with_ies_bp": bed_mic["dev_bp_written"], "bt2_indices": {"mac": str(mac_bt2), "mac_with_ies": str(mic_bt2)},
         "files": files_map, "sha256": {k: sha256_file(v) for k, v in files_map.items()},
     }
     manifest_p.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -425,11 +489,10 @@ def align_and_filter_to_dev_bam(
         _run_checked([samtools_bin, "view", "-@", str(threads), "-b", "-L", str(dev_bed), "-o", str(out_p), str(full_bam)])
         _run_checked([samtools_bin, "index", "-@", str(threads), str(out_p)])
     finally:
-        if full_bam.exists():
-            full_bam.unlink()
+        full_bam.unlink(missing_ok=True)
         for leftover in Path(sort_tmp_prefix).parent.glob(Path(sort_tmp_prefix).name + "*"):
             if leftover.is_file():
-                leftover.unlink()
+                leftover.unlink(missing_ok=True)
     return {
         "dev_bam": str(out_p), "elapsed_sec": round(time.monotonic() - t0, 3),
         "flagstat": parse_flagstat_text(flagstat_txt), "flagstat_raw": flagstat_txt,
@@ -447,8 +510,7 @@ def compute_dev_flanking_coverage(
     contig_lens = {p[0]: int(p[1]) for ln in Path(mic_fai).read_text(encoding="utf-8").splitlines() if len(p := ln.strip().split("\t")) >= 2}
     dst_p = Path(dst_tsv_gz)
     dst_p.parent.mkdir(parents=True, exist_ok=True)
-    bed_tmp = dst_p.with_name(dst_p.name + ".flanks.bed")
-    ies_meta: list[tuple[str, str]] = []
+    bed_tmp, ies_meta = dst_p.with_name(dst_p.name + ".flanks.bed"), []
     try:
         with Path(dev_ies_mic_gff3).open("r", encoding="utf-8") as fin, bed_tmp.open("w", encoding="utf-8") as fb:
             for raw_line in fin:
@@ -478,12 +540,11 @@ def compute_dev_flanking_coverage(
                 d = depths.get(ies_id, {})
                 ld, rd = d.get("L", 0.0), d.get("R", 0.0)
                 md = 0.5 * (ld + rd)
-                is_call = 1 if md >= 10.0 else 0
+                is_call = int(md >= 10.0)
                 callable_ge10 += is_call
                 fout.write(f"{ies_id}\t{scaf}\t{ld:.3f}\t{rd:.3f}\t{md:.3f}\t{is_call}\n")
     finally:
-        if bed_tmp.exists():
-            bed_tmp.unlink()
+        bed_tmp.unlink(missing_ok=True)
     guard_res = verify_table_dev_only(dst_p, "scaffold", lock, ies_id_col="ies_id")
     return {"dst_tsv_gz": str(dst_p), "n_dev_ies": len(ies_meta), "callable_ge_10x": callable_ge10, "sha256": sha256_file(dst_p), "table_guard": guard_res}
 
@@ -497,7 +558,7 @@ def _gzip_file(src: Path, dst_gz: Path) -> str:
 
 def build_parties_cli_commands(
     ref_manifest: Mapping[str, Any], dev_mac_bam: Path | str, dev_mic_bam: Path | str,
-    miret_out_dir: Path | str, milord_out_dir: Path | str, *, threads: int = 16, parties_bin: str = "parties",
+    miret_out_dir: Path | str, milord_out_dir: Path | str, *, threads: int = 4, parties_bin: str = "parties",
 ) -> dict[str, list[str]]:
     """Build exact verified ParTIES MIRET and MILORD commands restricted to DEV scaffolds."""
     files = ref_manifest["files"]
@@ -519,8 +580,8 @@ def build_parties_cli_commands(
 
 def run_single_library_parties_pipeline(
     run_accession: str, run_meta: Mapping[str, Any], ref_manifest: Mapping[str, Any], lock: Mapping[str, Any],
-    *, scratch_dir: Path | str, out_dir: Path | str, threads: int = 16, parties_bin: str = "parties",
-    bowtie2_bin: str = "bowtie2", samtools_bin: str = "samtools",
+    *, scratch_dir: Path | str, out_dir: Path | str, threads: int = 16, parties_threads: int = 4,
+    parties_bin: str = "parties", bowtie2_bin: str = "bowtie2", samtools_bin: str = "samtools",
     cmd_runner: Callable[[list[str]], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Stream-and-discard execution for 1 WGS library with pre-calling DEV-only guard."""
@@ -554,32 +615,26 @@ def run_single_library_parties_pipeline(
             bowtie2_bin=bowtie2_bin, samtools_bin=samtools_bin, cmd_runner=cmd_runner,
         )
         for fq in (r1_p, r2_p):
-            if fq.exists():
-                fq.unlink()
-
-        verify_zero_vault_in_bam_header_or_reads(dev_mac_bam, lock, samtools_bin=samtools_bin)
-        verify_zero_vault_in_bam_header_or_reads(dev_mic_bam, lock, samtools_bin=samtools_bin)
-
+            fq.unlink(missing_ok=True)
+        for bam in (dev_mac_bam, dev_mic_bam):
+            verify_zero_vault_in_bam_header_or_reads(bam, lock, samtools_bin=samtools_bin)
         miret_dir, milord_dir = run_scratch / "miret_work", run_scratch / "milord_work"
         cmds = build_parties_cli_commands(
-            ref_manifest, dev_mac_bam, dev_mic_bam, miret_dir, milord_dir, threads=threads, parties_bin=parties_bin
+            ref_manifest, dev_mac_bam, dev_mic_bam, miret_dir, milord_dir, threads=parties_threads, parties_bin=parties_bin
         )
         miret_metrics = cmd_runner(cmds["miret"]) if cmd_runner else {"rc": 0, "out": _run_checked(cmds["miret"])}
         milord_metrics = cmd_runner(cmds["milord"]) if cmd_runner else {"rc": 0, "out": _run_checked(cmds["milord"])}
-
         miret_tab, miret_gff3 = miret_dir / "MIRET" / "MIRET.tab", miret_dir / "MIRET" / "MIRET.gff3"
         milord_gff3, milord_stats = milord_dir / "MILORD" / "MILORD.gff3", milord_dir / "MILORD" / "MILORD.stats"
         for req_out in (miret_tab, miret_gff3, milord_gff3, milord_stats):
             if not req_out.is_file():
                 raise RuntimeError(f"Expected ParTIES output missing: {req_out}")
-
         miret_tab_g = verify_table_dev_only(miret_tab, "SEQ_ID", lock, ies_id_col="ID")
         miret_gff_g = verify_table_dev_only(miret_gff3, 0, lock, ies_id_col=8, has_header=False)
         milord_gff_g = verify_table_dev_only(milord_gff3, 0, lock, has_header=False)
         milord_stats_g = verify_table_dev_only(milord_stats, 0, lock, has_header=False)
         if miret_tab_g["rows_checked"] != EXPECTED_DEV_IESS:
             raise RuntimeError(f"MIRET DEV IES count mismatch: got {miret_tab_g['rows_checked']}, expected {EXPECTED_DEV_IESS}")
-
         flank_cov = compute_dev_flanking_coverage(
             dev_mic_bam, ref_manifest["files"]["dev_ies_mac_with_ies_gff3"], ref_manifest["files"]["mac_with_ies_fai"],
             run_out / f"{run_accession}.dev_flank_coverage.tsv.gz", lock, samtools_bin=samtools_bin,
