@@ -212,56 +212,70 @@ def resolve_ena_fastq_urls(
 
 def stream_fetch_with_hashes(
     url: str, dst_path: Path | str, *, expected_md5: str | None = None,
-    expected_sha256: str | None = None, retries: int = 5,
+    expected_sha256: str | None = None, retries: int = 5, max_attempts: int = 4,
 ) -> dict[str, Any]:
     """Stream URL via `curl | tee >(sha256sum) >(md5sum) > dst` and verify checksums."""
+    if max_attempts < 1:
+        raise ValueError(f"max_attempts must be >= 1, got {max_attempts}")
     dst_p = Path(dst_path)
     dst_p.parent.mkdir(parents=True, exist_ok=True)
-    tmp_p, sha_tmp, md5_tmp = dst_p.with_name(dst_p.name + ".part"), dst_p.with_name(dst_p.name + ".sha256.tmp"), dst_p.with_name(dst_p.name + ".md5.tmp")
+    tmp_p = dst_p.with_name(dst_p.name + ".part")
+    sha_tmp = dst_p.with_name(dst_p.name + ".sha256.tmp")
+    md5_tmp = dst_p.with_name(dst_p.name + ".md5.tmp")
     norm_url = normalize_ena_url(url)
     bash_cmd = (
-        f"set -euo pipefail; curl -fsSL --retry {int(retries)} --retry-delay 2 {shlex.quote(norm_url)} "
+        f"set -euo pipefail; curl -fsSL --http1.1 --retry {int(retries)} --retry-all-errors "
+        f"--retry-delay 5 --connect-timeout 30 --speed-limit 10240 --speed-time 90 {shlex.quote(norm_url)} "
         f"| tee >(sha256sum | awk '{{print $1}}' > {shlex.quote(str(sha_tmp))}) "
         f">(md5sum | awk '{{print $1}}' > {shlex.quote(str(md5_tmp))}) > {shlex.quote(str(tmp_p))}"
     )
-    t0 = time.monotonic()
-    try:
-        proc = subprocess.run(
-            ["bash", "-c", bash_cmd],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
-        elapsed = max(time.monotonic() - t0, 1e-6)
-        if proc.returncode != 0:
-            raise RuntimeError(f"Streaming curl failed (rc={proc.returncode}) for {norm_url}: {proc.stderr.strip()}")
-        actual_sha256 = sha_tmp.read_text(encoding="utf-8").strip().lower()
-        actual_md5 = md5_tmp.read_text(encoding="utf-8").strip().lower()
-        if len(actual_sha256) != 64 or len(actual_md5) != 32:
-            raise RuntimeError(f"Malformed digest output: sha256={actual_sha256!r}, md5={actual_md5!r}")
-        if expected_md5 is not None and actual_md5 != expected_md5.strip().lower():
-            raise ValueError(f"MD5 mismatch for {dst_p.name}: expected {expected_md5.lower()}, got {actual_md5}")
-        if expected_sha256 is not None and actual_sha256 != expected_sha256.strip().lower():
-            raise ValueError(f"SHA256 mismatch for {dst_p.name}: expected {expected_sha256.lower()}, got {actual_sha256}")
-        size_bytes = tmp_p.stat().st_size
-        os.replace(tmp_p, dst_p)
-    except Exception:
-        for p in (tmp_p, sha_tmp, md5_tmp):
+
+    def _cleanup(*paths: Path) -> None:
+        for p in paths:
             if p.exists():
                 p.unlink()
-        raise
-    finally:
-        for p in (sha_tmp, md5_tmp):
-            if p.exists():
-                p.unlink()
-    return {
-        "url": norm_url, "dst_path": str(dst_p), "bytes": size_bytes, "elapsed_sec": round(elapsed, 3),
-        "ingress_mb_per_sec": round((size_bytes / 1_000_000.0) / elapsed, 3),
-        "md5": actual_md5, "sha256": actual_sha256, "md5_verified": expected_md5 is not None,
-    }
+
+    last_err: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        _cleanup(dst_p, tmp_p, sha_tmp, md5_tmp)
+        t0 = time.monotonic()
+        try:
+            proc = subprocess.run(
+                ["bash", "-c", bash_cmd],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, encoding="utf-8", errors="replace", check=False,
+            )
+            elapsed = max(time.monotonic() - t0, 1e-6)
+            if proc.returncode != 0:
+                raise RuntimeError(f"Streaming curl failed (rc={proc.returncode}) for {norm_url}: {proc.stderr.strip()}")
+            if not sha_tmp.is_file() or not md5_tmp.is_file() or not tmp_p.is_file():
+                raise RuntimeError(f"Missing streaming output or digest files for {norm_url}")
+            actual_sha256 = sha_tmp.read_text(encoding="utf-8").strip().lower()
+            actual_md5 = md5_tmp.read_text(encoding="utf-8").strip().lower()
+            if len(actual_sha256) != 64 or len(actual_md5) != 32:
+                raise RuntimeError(f"Malformed digest output: sha256={actual_sha256!r}, md5={actual_md5!r}")
+            if expected_md5 is not None and actual_md5 != expected_md5.strip().lower():
+                raise ValueError(f"MD5 mismatch for {dst_p.name}: expected {expected_md5.lower()}, got {actual_md5}")
+            if expected_sha256 is not None and actual_sha256 != expected_sha256.strip().lower():
+                raise ValueError(f"SHA256 mismatch for {dst_p.name}: expected {expected_sha256.lower()}, got {actual_sha256}")
+            size_bytes = tmp_p.stat().st_size
+            os.replace(tmp_p, dst_p)
+            _cleanup(sha_tmp, md5_tmp)
+            return {
+                "url": norm_url, "dst_path": str(dst_p), "bytes": size_bytes, "elapsed_sec": round(elapsed, 3),
+                "ingress_mb_per_sec": round((size_bytes / 1_000_000.0) / elapsed, 3),
+                "md5": actual_md5, "sha256": actual_sha256, "md5_verified": expected_md5 is not None,
+                "attempts": attempt,
+            }
+        except (RuntimeError, ValueError) as exc:
+            last_err = exc
+            _cleanup(dst_p, tmp_p, sha_tmp, md5_tmp)
+            if attempt < max_attempts:
+                time.sleep(5 * attempt)
+        except Exception:
+            _cleanup(dst_p, tmp_p, sha_tmp, md5_tmp)
+            raise
+    raise last_err if last_err is not None else RuntimeError(f"Streaming curl failed for {norm_url}")
 
 
 def _run_checked(cmd: list[str]) -> str:
