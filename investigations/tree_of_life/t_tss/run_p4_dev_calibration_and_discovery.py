@@ -162,17 +162,17 @@ def _collect_tier4_refusals(ceilings: Mapping[str, Any]) -> dict[str, Any]:
 
 def _render_stipulation_s1_plots(
     model_variant: str, obj1: Mapping[str, Any], obj2: Mapping[str, Any], obj4: Mapping[str, Any],
-    forest_rows: Sequence[Mapping[str, Any]], fig_dir: Path,
+    forest_rows: Sequence[Mapping[str, Any]], tier3_forest_rows: Sequence[Mapping[str, Any]], fig_dir: Path,
 ) -> list[dict[str, Any]]:
     """Render mandatory Stipulation-S1 overlays across anchors, Yeast, Chlamy, Wheat, & Mammals."""
     fig_dir.mkdir(parents=True, exist_ok=True)
     recs: list[dict[str, Any]] = []
     single_targets = (
-        ("spom_sharp", "Stipulation-S1: S. pombe H4S48C Sharp-TSS Calibration (TIER_1A)"),
+        ("spom_sharp", "Stipulation-S1: S. pombe H4S48C Sharp-TSS Calibration (TIER_1A; exposed calibration data)"),
         ("scer_sharp", "Stipulation-S1: S. cerevisiae H3Q85C Sharp-TSS Calibration"),
         ("hg38_hela_k562", "Stipulation-S1: Human HeLa H4S47C Calibration Anchor"),
-        ("atha_leaf_mono", "Stipulation-S1: A. thaliana Leaf PE-MNase Calibration"),
-        ("atha_leaf_core_bias_demo", "Stipulation-S1: A. thaliana Core 142-152bp vs Naked-DNA Bias Demo"),
+        ("atha_leaf_mono", "Stipulation-S1: A. thaliana Leaf PE-MNase Calibration (exposed calibration data)"),
+        ("atha_leaf_core_bias_demo", "Stipulation-S1: A. thaliana Core 142-152bp vs Naked-DNA Bias Demo (exposed calibration data)"),
         ("spar_pe_mono", "Stipulation-S1: S. paradoxus Zero-Shot Transfer (TIER_2)"),
         ("smik_pe_mono", "Stipulation-S1: S. mikatae Zero-Shot Transfer (TIER_2)"),
         ("crei_invivo_mono", "Stipulation-S1: C. reinhardtii 64% GC Zero-Shot Transfer (TIER_3)"),
@@ -205,11 +205,13 @@ def _render_stipulation_s1_plots(
         src = obj4.get(evo_k)
         if src and "_plot_payload" in src and "placebo1_and_oracle" in src and src["_plot_payload"]["ya"].shape[0] >= 10:
             ep, pl_d = src["_plot_payload"], src["placebo1_and_oracle"]
+            is_t3 = bool(src.get("per_promoter_suppressed_by_tier3_routing", False))
             recs.append(plot_stipulation_s1_evolutionary_displacement(
                 fig_dir / f"stipulation_s1_{model_variant}_{slug}.png", offsets_bp=ep["offsets_bp"],
                 phys_profiles_a=ep["ya"], phys_profiles_b=ep["yb"], pred_delta_mu_swap=ep["pred_dmu"],
-                placebo1_diagnostics={"Patched (a) max|dg|": pl_d["max_abs_delta_g_evo"], "Patched (b') max|dmu|": pl_d["max_abs_delta_mu_swap_rot"], "Broken (b) oracle t": pl_d["oracle_broken_b_t_stat"]},
-                clade_forest_rows=forest_rows, title=ttl,
+                placebo1_diagnostics={"Patched (a) max|dg|": pl_d["max_abs_delta_g_evo"], "Patched (b') max|dmu|": pl_d["max_abs_delta_mu_swap_rot"], "|Broken (b) oracle t|": pl_d["oracle_broken_b_t_stat"]},
+                clade_forest_rows=tier3_forest_rows if is_t3 else forest_rows,
+                panel_c_mode="tier3_did_bp" if is_t3 else "tier2_nats", highlight_clade=evo_k, title=ttl,
             ))
     return recs
 
@@ -256,6 +258,7 @@ def _run_variant_suite(
                     nk_sub = {k: ([v[i] for i in ix] if isinstance(v, list) else (v[ix] if isinstance(v, np.ndarray) and v.shape[0] == nk_keep.size else v)) for k, v in dict(coh, arm_key=f"{out_k}_naked_ctrl", counts_w=nk_w).items()}
                     res["naked_dna_control_zero_shot"] = _strip_private(evaluate_single_species_arm(
                         nk_sub, model_variant=model_variant, regime=reg, sigma_meas_bp=sig_m,
+                        a_dw_emp=adw_m, is_chemical_calib=is_chem,
                         beta_frozen=res["beta"], feature_scales=res["feature_scales"],
                         n_perm=max(10, n_perm // 3), seed=seed + 7, fit_beta=False, run_rival_scan=False,
                     ))
@@ -310,6 +313,7 @@ def _run_variant_suite(
             pack = frozen_packs[pk_k]
             res = evaluate_single_species_arm(
                 coh, model_variant=model_variant, regime=reg, sigma_meas_bp=rt["sigma_meas_mono_bp"],
+                a_dw_emp=rt["a_dw_emp_mono"], is_chemical_calib=False,
                 beta_frozen=pack["beta_raw"], feature_scales=pack["feature_scales"],
                 n_perm=n_perm, seed=seed + 101, fit_beta=False, run_rival_scan=do_r77,
             )
@@ -339,7 +343,7 @@ def _run_variant_suite(
         ("PAIR_MET_03_MMUL_CFAM_CD4", "cut73", "all", "mmul_microc_cut73_cd4_active", "cfam_microc_cut73_cd4_active", "non_mammal_4b", "4B", 10.0, False),
     ]
     tier_rank = {"TIER_1A": 1, "TIER_1B": 2, "TIER_2": 3, "TIER_3_AGGREGATE_ONLY": 4, "TIER_4_STOP_AT_CEILING": 5}
-    pooled_vals, pooled_ogs, pooled_brs, forest_rows = [], [], [], []
+    pooled_vals, pooled_ogs, pooled_brs, forest_rows, tier3_forest_rows = [], [], [], [], []
 
     for pk, trk, strat, ca_k, cb_k, pack_k, reg, min_r, is_calib in pair_specs:
         if ca_k not in ceilings or cb_k not in ceilings:
@@ -371,9 +375,12 @@ def _run_variant_suite(
             if (not is_calib) and rt_pair["allow_individual_4b"] and trk == "mono" and strat in ("constitutive", "all") and (pk != "PAIR_YEA_02_PE" or strat == "constitutive"):
                 pooled_vals.append(res["_raw_delta_g"]); pooled_ogs.append(res["_raw_ogs"]); pooled_brs.append(np.full(res["_raw_delta_g"].size, pk, dtype=object))
                 se_c = res["cluster_se_delta_g"]
-                forest_rows.append({"clade": out_k, "delta_g_evo": se_c["mean"], "ci95_low": se_c["ci95_low"], "ci95_high": se_c["ci95_high"], "scope": "panel_restricted"})
+                forest_rows.append({"clade": out_k, "delta_g_evo": se_c["mean"], "ci95_low": se_c["ci95_low"], "ci95_high": se_c["ci95_high"], "best_case_nats": res.get("best_case_gain_if_model_true_nats"), "scope": "panel_restricted"})
         elif "tier3_matched_group" in res:
             t3 = res["tier3_matched_group"]
+            if (not is_calib) and res.get("per_promoter_suppressed_by_tier3_routing"):
+                t_c = float(student_t.ppf(0.975, df=max(1.0, float(t3["df"]))))
+                tier3_forest_rows.append({"clade": out_k, "diff_in_diff_bp": float(t3["diff_in_diff_bp"]), "ci95_low": float(t3["diff_in_diff_bp"] - t_c * float(t3["se_bp"])), "ci95_high": float(t3["diff_in_diff_bp"] + t_c * float(t3["se_bp"])), "scope": f"N={res['n_pairs']}, G={t3['group_size']}"})
             _log(f"  [Obj4-T3 {model_variant}] {out_k:35s} N={res['n_pairs']:4d} G={t3['group_size']:3d} DiD={t3['diff_in_diff_bp']:+.2f}bp t={t3['t_stat']:+.2f} p={t3['p_one_sided']:.4f} plac0={res['placebo1_and_oracle']['exact_zero_passed']}")
         del pdata; gc.collect()
 
@@ -415,7 +422,7 @@ def _run_variant_suite(
             holm_t3_p[f"obj4_t3_{out_k}"] = float(rec["tier3_matched_group"]["p_one_sided"])
     holm_t2 = holm_bonferroni_gate(holm_t2_p, alpha_one_sided=0.025)
     holm_t3 = holm_bonferroni_gate(holm_t3_p, alpha_one_sided=0.025)
-    plot_records = _render_stipulation_s1_plots(model_variant, obj1, obj2, obj4, forest_rows, fig_dir) if make_plots else []
+    plot_records = _render_stipulation_s1_plots(model_variant, obj1, obj2, obj4, forest_rows, tier3_forest_rows, fig_dir) if make_plots else []
 
     return {
         "model_variant": model_variant, "elapsed_sec": round(time.time() - t0, 2),

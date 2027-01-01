@@ -97,7 +97,7 @@ def plot_stipulation_s1_calibration_overlay(
     out_file = Path(out_path)
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
-    fig, axes = plt.subplots(3, 1, figsize=(9.2, 10.2), dpi=160, constrained_layout=True)
+    fig, axes = plt.subplots(3, 1, figsize=(9.6, 11.4), dpi=160, constrained_layout=True)
 
     # Panel A: Physical dyad tracks vs p0, PSF-blurred p1, and scaled q_incoh envelope
     ax0 = axes[0]
@@ -119,7 +119,7 @@ def plot_stipulation_s1_calibration_overlay(
     ax0.plot(offs, p0, color=PALETTE["muted"], linestyle=":", linewidth=1.6, label="Baseline p0(x)")
     ax0.plot(offs, p1, color=PALETTE["blue"], linestyle="-", linewidth=2.0, label="PSF-blurred p1(x)")
     ax0.set_ylabel("Dyad probability density", fontsize=10)
-    ax0.set_title("A. Physical Dyad Density vs Baseline p0, PSF-Blurred p1, and pos_lab q_incoh(x)", fontsize=10.5, loc="left")
+    ax0.set_title("A. Physical Dyad Density vs Baseline p0, PSF-Blurred p1, and pos_lab q_incoh(x)", fontsize=10.5, loc="left", pad=34)
     _apply_clean_axes(ax0)
 
     ax0_twin = ax0.twinx()
@@ -130,7 +130,8 @@ def plot_stipulation_s1_calibration_overlay(
 
     h1, l1 = ax0.get_legend_handles_labels()
     h2, l2 = ax0_twin.get_legend_handles_labels()
-    ax0.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8, frameon=True, framealpha=0.9, ncol=2)
+    n_leg0 = len(l1) + len(l2)
+    ax0.legend(h1 + h2, l1 + l2, loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.0, frameon=True, framealpha=0.95, ncol=min(3, n_leg0), borderaxespad=0.0)
 
     # Panel B: 10.3 bp rotational phase alignment (Re z_10.3 vs measured residual)
     ax1 = axes[1]
@@ -153,9 +154,9 @@ def plot_stipulation_s1_calibration_overlay(
     if metrics_summary:
         parts = [f"{k}={v:.4f}" for k, v in sorted(metrics_summary.items()) if np.isfinite(v)]
         summary_txt = " | " + ", ".join(parts[:4])
-    ax1.set_title(f"B. 10.3 bp Rotational Phase Alignment{summary_txt}", fontsize=10.5, loc="left")
+    ax1.set_title(f"B. 10.3 bp Rotational Phase Alignment{summary_txt}", fontsize=10.5, loc="left", pad=22)
     _apply_clean_axes(ax1)
-    ax1.legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9)
+    ax1.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.2, frameon=True, framealpha=0.95, ncol=2, borderaxespad=0.0)
 
     # Panel C: 77/91-rival period specificity spectrum
     ax2 = axes[2]
@@ -174,9 +175,9 @@ def plot_stipulation_s1_calibration_overlay(
     ax2.scatter([rp_s[best_idx]], [rg_s[best_idx]], color=PALETTE["vermillion"], s=36, zorder=5, label=f"Peak {rp_s[best_idx]:.2f} bp ({rg_s[best_idx]:.2f})")
     ax2.set_xlabel("Candidate period (bp)", fontsize=10)
     ax2.set_ylabel("Block-clustered score chi2", fontsize=10)
-    ax2.set_title("C. Gap-Free Rival Period Specificity Spectrum (Steer 206 Guard)", fontsize=10.5, loc="left")
+    ax2.set_title("C. Gap-Free Rival Period Specificity Spectrum (Steer 206 Guard)", fontsize=10.5, loc="left", pad=34)
     _apply_clean_axes(ax2)
-    ax2.legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9, ncol=2)
+    ax2.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.2, frameon=True, framealpha=0.95, ncol=2, borderaxespad=0.0)
 
     fig.suptitle(title, fontsize=12, fontweight="bold")
     fig.savefig(out_file, dpi=160, bbox_inches="tight")
@@ -210,6 +211,8 @@ def plot_stipulation_s1_evolutionary_displacement(
     n_quantiles: int = 3,
     practical_floor_nats: float = 0.003,
     title: str = "Stipulation-S1 Frame-H Evolutionary Displacement Overlay",
+    panel_c_mode: str = "tier2_nats",
+    highlight_clade: str | None = None,
     save_pdf: bool = False,
 ) -> dict[str, Any]:
     """Render 3-panel Frame-H evolutionary displacement & Placebo-1 oracle diagnostic plot."""
@@ -233,7 +236,7 @@ def plot_stipulation_s1_evolutionary_displacement(
     pb_norm = np.divide(np.maximum(pb_use, 0.0), np.maximum(np.sum(np.maximum(pb_use, 0.0), axis=1, keepdims=True), 1e-12))
     diff_prof = pa_norm - pb_norm
 
-    fig, axes = plt.subplots(3, 1, figsize=(9.2, 10.5), dpi=160, constrained_layout=True)
+    fig, axes = plt.subplots(3, 1, figsize=(9.6, 11.8), dpi=160, constrained_layout=True)
 
     # Panel A: Stratified y_A(u) - y_B(u) by predicted Delta_mu_swap_rot quantiles
     ax0 = axes[0]
@@ -262,61 +265,106 @@ def plot_stipulation_s1_evolutionary_displacement(
     ax0.axhline(0.0, color=PALETTE["ink"], linestyle="--", linewidth=0.8)
     ax0.set_xlabel("Frame-H homologous coordinate u (bp)", fontsize=10)
     ax0.set_ylabel("Mean density shift y_A(u) - y_B(u)", fontsize=10)
-    ax0.set_title("A. Homologous Shift Profiles y_A(u) - y_B(u) by Predicted Shift Tertile", fontsize=10.5, loc="left")
+    ax0.set_title("A. Homologous Shift Profiles y_A(u) - y_B(u) by Predicted Shift Tertile", fontsize=10.5, loc="left", pad=34)
     _apply_clean_axes(ax0)
-    ax0.legend(loc="upper right", fontsize=8.5, frameon=True, framealpha=0.9)
+    ax0.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.0, frameon=True, framealpha=0.95, ncol=2, borderaxespad=0.0)
 
-    # Panel B: Placebo-1 invariance (a, b') vs broken-oracle |t| / magnitude failure
+    # Panel B: Placebo-1 code invariance check (exact 0.0) vs |Broken (b) oracle t|
     ax1 = axes[1]
-    p_labels = list(placebo1_diagnostics.keys())
-    p_vals = [float(placebo1_diagnostics[k]) for k in p_labels]
-    bar_cols = [
-        PALETTE["teal"] if abs(v) <= 1e-6 else PALETTE["vermillion"]
-        for v in p_vals
+    raw_labels = list(placebo1_diagnostics.keys())
+    raw_vals = [float(placebo1_diagnostics[k]) for k in raw_labels]
+    mags = [abs(v) for v in raw_vals]
+    disp_labels = [
+        ("|Broken (b) oracle t|" if ("oracle" in k.lower() and "|t|" not in k.lower()) else k)
+        for k in raw_labels
     ]
-    y_pos = np.arange(len(p_labels))
-    ax1.barh(y_pos, p_vals, color=bar_cols, alpha=0.9, height=0.55)
+    bar_cols = [PALETTE["teal"] if m <= 1e-6 else PALETTE["vermillion"] for m in mags]
+    y_pos = np.arange(len(raw_labels))
+    max_val = max(mags + [1.0])
+    pad_x = max_val * 0.02
+    ax1.barh(y_pos, mags, color=bar_cols, alpha=0.9, height=0.55)
     ax1.axvline(0.0, color=PALETTE["ink"], linewidth=0.9)
-    for yp, val in zip(y_pos, p_vals):
-        ax1.text(val, yp, f" {val:+.3e}", va="center", ha="left" if val >= 0 else "right", fontsize=8.5)
+    for yp, lbl, raw_v, mag in zip(y_pos, raw_labels, raw_vals, mags):
+        if "oracle" in lbl.lower() or "broken" in lbl.lower():
+            ann = f"|t| = {mag:.2f} (t = {raw_v:+.2f})"
+        else:
+            ann = f"{raw_v:+.3e}"
+        ax1.text(mag + pad_x, yp, ann, va="center", ha="left", fontsize=8.5)
+    ax1.set_xlim(0.0, max_val * 1.38)
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(p_labels, fontsize=9)
-    ax1.set_xlabel("Placebo-1 diagnostic statistic (exact 0.0 required for valid estimators)", fontsize=10)
-    ax1.set_title("B. Placebo-1 Zero-Evolution Shifted-TSS Gate vs Broken-Oracle Failures", fontsize=10.5, loc="left")
+    ax1.set_yticklabels(disp_labels, fontsize=9)
+    ax1.set_xlabel("Magnitude (exact 0.0 required for valid estimators; |t| for broken oracle)", fontsize=10)
+    ax1.set_title("B. Placebo-1 Code Invariance Check (Exact 0.0) vs Broken-Oracle |t|", fontsize=10.5, loc="left", pad=10)
     _apply_clean_axes(ax1)
 
-    # Panel C: Per-clade Delta_g_evo forest plot with 95% two-way clustered CIs
+    # Panel C: Actual plotted pair summary (TIER_2 Delta_g_evo or TIER_3 Diff-in-Diff bp)
     ax2 = axes[2]
-    if clade_forest_rows:
-        y_c = np.arange(len(clade_forest_rows))
-        c_labels: list[str] = []
-        for idx, row in enumerate(clade_forest_rows):
-            est = float(row["delta_g_evo"])
-            lo = float(row["ci95_low"])
-            hi = float(row["ci95_high"])
-            scope = str(row.get("scope", ""))
-            lbl = f"{row['clade']}\n({scope})" if scope else str(row["clade"])
-            c_labels.append(lbl)
-            col = PALETTE["blue"] if lo > 0.0 else PALETTE["muted"]
-            ax2.errorbar(
-                est,
-                idx,
-                xerr=[[max(0.0, est - lo)], [max(0.0, hi - est)]],
-                fmt="o",
-                color=col,
-                ecolor=col,
-                elinewidth=1.8,
-                capsize=3.5,
-                markersize=6,
-            )
-        ax2.set_yticks(y_c)
-        ax2.set_yticklabels(c_labels, fontsize=9)
-    ax2.axvline(0.0, color=PALETTE["ink"], linestyle="--", linewidth=0.9, label="Null (0.0 nats)")
-    ax2.axvline(practical_floor_nats, color=PALETTE["amber"], linestyle="-.", linewidth=1.2, label=f"Practical floor (+{practical_floor_nats:.3f} nats)")
-    ax2.set_xlabel("Swapped log-score contrast Delta_g_evo (nats/pair, 95% clustered CI)", fontsize=10)
-    ax2.set_title("C. Per-Clade Evolutionary Displacement Forest Comparison", fontsize=10.5, loc="left")
+    if panel_c_mode == "tier3_did_bp":
+        if clade_forest_rows:
+            y_c = np.arange(len(clade_forest_rows))
+            c_labels: list[str] = []
+            hl_added, oth_added = False, False
+            for idx, row in enumerate(clade_forest_rows):
+                est = float(row["diff_in_diff_bp"])
+                lo = float(row["ci95_low"])
+                hi = float(row["ci95_high"])
+                scope = str(row.get("scope", ""))
+                is_hl = (highlight_clade is not None) and (str(row["clade"]) == str(highlight_clade))
+                lbl = f"{row['clade']}\n({scope})" if scope else str(row["clade"])
+                c_labels.append(lbl)
+                col = PALETTE["vermillion"] if is_hl else PALETTE["muted"]
+                leg_lbl = None
+                if is_hl and not hl_added:
+                    leg_lbl, hl_added = "Title pair (highlighted)", True
+                elif (not is_hl) and not oth_added:
+                    leg_lbl, oth_added = "Other TIER_3 pair arms", True
+                ax2.errorbar(
+                    est, idx, xerr=[[max(0.0, est - lo)], [max(0.0, hi - est)]],
+                    fmt="o", color=col, ecolor=col, elinewidth=2.3 if is_hl else 1.5,
+                    capsize=4.0 if is_hl else 3.0, markersize=7.2 if is_hl else 5.5, label=leg_lbl,
+                )
+            ax2.set_yticks(y_c)
+            ax2.set_yticklabels(c_labels, fontsize=8.5)
+            for tick_lbl, row in zip(ax2.get_yticklabels(), clade_forest_rows):
+                if highlight_clade is not None and str(row["clade"]) == str(highlight_clade):
+                    tick_lbl.set_fontweight("bold")
+                    tick_lbl.set_color(PALETTE["vermillion"])
+        ax2.axvline(0.0, color=PALETTE["ink"], linestyle="--", linewidth=0.9, label="Null (0.0 bp)")
+        ax2.set_xlabel("TIER_3 Matched-Group Diff-in-Diff (bp, 95% CI vs 0.0 bp null)", fontsize=10)
+        ax2.set_title("C. TIER_3 Matched-Group Diff-in-Diff Comparison (Title Pair Highlighted)", fontsize=10.5, loc="left", pad=22)
+    else:
+        best_added = False
+        if clade_forest_rows:
+            y_c = np.arange(len(clade_forest_rows))
+            c_labels = []
+            for idx, row in enumerate(clade_forest_rows):
+                est = float(row["delta_g_evo"])
+                lo = float(row["ci95_low"])
+                hi = float(row["ci95_high"])
+                scope = str(row.get("scope", ""))
+                is_hl = (highlight_clade is not None) and (str(row["clade"]) == str(highlight_clade))
+                lbl = f"{row['clade']}\n({scope})" if scope else str(row["clade"])
+                c_labels.append(lbl)
+                col = PALETTE["blue"] if (lo > 0.0 or is_hl) else PALETTE["muted"]
+                ax2.errorbar(
+                    est, idx, xerr=[[max(0.0, est - lo)], [max(0.0, hi - est)]],
+                    fmt="o", color=col, ecolor=col, elinewidth=2.0, capsize=3.8, markersize=6.5,
+                )
+                bc = row.get("best_case_nats")
+                if bc is not None and np.isfinite(float(bc)):
+                    ax2.scatter(
+                        [float(bc)], [idx], marker="D", color=PALETTE["teal"], s=48, zorder=5,
+                        label=None if best_added else f"Model best-case KL ({float(bc):+.5f} nats)",
+                    )
+                    best_added = True
+            ax2.set_yticks(y_c)
+            ax2.set_yticklabels(c_labels, fontsize=8.8)
+        ax2.axvline(0.0, color=PALETTE["ink"], linestyle="--", linewidth=0.9, label="Null (0.0 nats)")
+        ax2.axvline(practical_floor_nats, color=PALETTE["amber"], linestyle="-.", linewidth=1.3, label=f"Practical floor (+{practical_floor_nats:.3f} nats)")
+        ax2.set_xlabel("Swapped log-score contrast Delta_g_evo (nats/pair, 95% clustered CI)", fontsize=10)
+        ax2.set_title("C. TIER_2 Swapped Log-Score Contrast (95% CI vs Best-Case & Floor)", fontsize=10.5, loc="left", pad=22)
     _apply_clean_axes(ax2)
-    ax2.legend(loc="lower right", fontsize=8.5, frameon=True, framealpha=0.9)
+    ax2.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), fontsize=8.0, frameon=True, framealpha=0.95, ncol=3, borderaxespad=0.0)
 
     fig.suptitle(title, fontsize=12, fontweight="bold")
     fig.savefig(out_file, dpi=160, bbox_inches="tight")

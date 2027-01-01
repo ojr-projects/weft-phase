@@ -276,11 +276,14 @@ def resolve_psf_kernel(offsets_w: np.ndarray, *, model_variant: str, regime: str
 
 
 def _apply_logit_psf(offs_w: np.ndarray, rot_f: np.ndarray, *, model_variant: str, regime: str, sigma_meas_bp: float, fit_beta: bool = False) -> tuple[np.ndarray, bool]:
-    use_lp = (model_variant == "m2") and (regime == "4A") and (not fit_beta) and (_safe_float(sigma_meas_bp, 6.0) > 3.5)
-    if not use_lp: return rot_f, False
-    k_ph = build_psf_matrix(offs_w, float(np.clip(_safe_float(sigma_meas_bp, 6.0), 0.8, 12.0)))
-    out = rot_f.copy(); out[:, :, -2:] = np.einsum("uv,nvr->nur", k_ph, out[:, :, -2:])
-    return out, True
+    """Unified 4A/4B model path (Steer 245): never apply fit_beta-asymmetric extra logit blur."""
+    _ = (offs_w, model_variant, regime, sigma_meas_bp, fit_beta)
+    return rot_f, False
+
+
+def _kl_rows(p: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """Row-wise KL(p || q) in nats/promoter for model-implied best-case ceilings (Steer 246)."""
+    return np.sum(p * (np.log(np.maximum(p, 1e-300)) - np.log(np.maximum(q, 1e-300))), axis=1)
 
 
 def _fast_p1_obs(p0_norm: np.ndarray, tlog: np.ndarray, vm: np.ndarray, psf: np.ndarray | None) -> np.ndarray:
@@ -445,18 +448,27 @@ def evaluate_single_species_arm(cohort: Mapping[str, Any], *, model_variant: str
     nulls = run_block_signflip_and_swap_nulls(g_vec[fin], blocks[fin], n_perm=n_perm, seed=seed, gc_covariate=rf["gc_mean_prom"][fin], breadth_covariate=cohort["tss_breadth_bp"][fin], swap_score_fn=_b4_swap_score, observed_swap_stat=float(np.mean(g_vec[fin])))
     coupling = check_dev_pseudosplit_coupling(np.vstack(null_bmat), n_splits=20, seed=seed) if (len(null_bmat) >= 10 and uniq_b.size >= 8) else None
     rival_full = scan_rival_periods_local(seqs, per_event_holes=holes, offsets_w=offs_w, physical_counts=counts_w, p0_probs=p0_obs, psf_kernel=psf, block_ids=blocks, model_variant=model_variant, n_rivals=77) if run_rival_scan else None
-    lu_m = fin & (cohort["utr5_len_bp"] > 160.0)
+    lu_m = fin & (cohort["utr5_len_bp"] > 234.0)
     if int(np.sum(lu_m)) >= 30:
         se_lu = two_way_cluster_se(g_vec[lu_m], blocks[lu_m], np.zeros(int(np.sum(lu_m)), dtype=np.int32))
-        long_utr = {"n_long_utr": int(np.sum(lu_m)), "mean_g_nats": round(float(np.mean(g_vec[lu_m])), 6), "t_stat": round(float(se_lu["t_stat"]), 3), "p_one_sided": float(se_lu["p_one_sided"])}
+        long_utr = {"utr5_min_bp_exclusive": 234.0, "n_long_utr": int(np.sum(lu_m)), "mean_g_nats": round(float(np.mean(g_vec[lu_m])), 6), "t_stat": round(float(se_lu["t_stat"]), 3), "p_one_sided": float(se_lu["p_one_sided"])}
     else:
-        long_utr = {"n_long_utr": int(np.sum(lu_m)), "status": "INSUFFICIENT_N"}
+        long_utr = {"utr5_min_bp_exclusive": 234.0, "n_long_utr": int(np.sum(lu_m)), "status": "INSUFFICIENT_N"}
+    best_case_block: dict[str, Any] = {}
+    if (not fit_beta) and beta_frozen is not None:
+        best_kl = float(np.mean(_kl_rows(dec["p1_obs"][fin], dec["p0_obs"][fin])))
+        se_2w = float(se_res["se_2way"])
+        best_case_block = {
+            "best_case_gain_if_model_true_nats": round(best_kl, 6),
+            "floor_over_best_case_ratio": round(0.005 / best_kl, 2) if best_kl > 1e-12 else None,
+            "best_case_in_se_units": round(best_kl / se_2w, 3) if (math.isfinite(se_2w) and se_2w > 1e-12) else None,
+        }
     mu_y, mu0, mu1 = y_norm @ offs_w, dec["p0_obs"][fin] @ offs_w, dec["p1_obs"][fin] @ offs_w
     return {
         "arm_key": cohort["arm_key"], "species_key": cohort["species_key"], "model_variant": model_variant, "regime": regime,
         "core_mask_protocol": CORE_MASK_PROTOCOL, "use_logit_psf": bool(use_lp), "long_utr_sensitivity": long_utr,
-        "n_promoters": int(np.sum(fin)), "n_blocks_100kb": int(uniq_b.size), "beta": [round(float(x), 6) for x in beta],
-        "feature_names": rf["feature_names"], "feature_scales": [round(float(x), 6) for x in rf["feature_scales"]],
+        "n_promoters": int(np.sum(fin)), "n_blocks_100kb": int(uniq_b.size), "beta": [float(x) for x in beta],
+        "feature_names": rf["feature_names"], "feature_scales": [float(x) for x in rf["feature_scales"]],
         "nested_baselines": {k: v for k, v in base_res.items() if k != "b3_fit"},
         "mean_g_nats": round(float(dec["mean_g"]), 6), "mean_g_turn_nats": round(float(dec["mean_g_turn"]), 6), "mean_g_reg_nats": round(float(dec["mean_g_reg"]), 6),
         "block_cv5_oof_g_nats": round(oof_g, 6) if math.isfinite(oof_g) else None, "max_telescoping_error": float(dec["max_telescoping_error"]),
@@ -464,6 +476,7 @@ def evaluate_single_species_arm(cohort: Mapping[str, Any], *, model_variant: str
         "cluster_se": {k: se_res[k] for k in ("mean", "se_2way", "t_stat", "p_one_sided", "ci95_low", "ci95_high", "g_og", "kish_n_eff_og")},
         "nulls": nulls, "pseudosplit_coupling": coupling, "rival_77_scan": None if rival_full is None else rival_full["summary"],
         "practical_floor_obj2": check_practical_effect_floors(objective="obj2", g_bar_nats=float(np.mean(g_vec[fin]))),
+        **best_case_block,
         "_plot_payload": {"offsets_bp": offs_w, "phys_mean": np.mean(y_norm, axis=0), "p0_mean": np.mean(dec["p0_obs"][fin], axis=0), "p1_mean": np.mean(dec["p1_obs"][fin], axis=0), "q_incoh_mean": rf["q_incoh_mean"], "re_z_mean": rf["re_z_mean"], "rival_periods_bp": None if rival_full is None else rival_full["periods_bp"], "rival_gains_nats": None if rival_full is None else rival_full["score_stats"]},
     }
 
@@ -512,11 +525,16 @@ def evaluate_frame_h_pair_arm(pair_data: Mapping[str, Any], *, beta_frozen: Sequ
         return float(np.mean(0.5 * (np.sum(yna_f * (la - lab), axis=1) + np.sum(ynb_f * (lb - lba), axis=1))))
 
     nulls = run_block_signflip_and_swap_nulls(dg[fin], blocks[fin], n_perm=n_perm, seed=seed, gc_covariate=rf_a["gc_mean_prom"][fin], breadth_covariate=np.abs(pair_data["delta_tss_bp"][fin]), swap_score_fn=_pair_b4_swap, observed_swap_stat=float(np.mean(dg[fin])))
+    best_kl = float(np.nanmean(0.5 * (_kl_rows(sw["p1_a"][fin], sw["p1_a_from_b"][fin]) + _kl_rows(sw["p1_b"][fin], sw["p1_b_from_a"][fin]))))
+    se_pair = float(se_dg["se_2way"])
     out.update({
         "mean_delta_g_evo": round(float(sw["mean_delta_g_evo"]), 6), "mean_delta_g_turn_evo": round(float(sw["mean_delta_g_turn_evo"]), 6), "mean_delta_g_reg_evo": round(float(sw["mean_delta_g_reg_evo"]), 6),
         "pearson_r_bprime": round(float(sw["pearson_r_bprime"]), 5), "slope_bprime": round(float(sw["slope_bprime"]), 5), "t_stat_bprime": round(float(sw["t_stat_bprime"]), 4), "mae_reduction_bp": round(float(sw["mean_mae_reduction_bp"]), 5),
         "cluster_se_delta_g": {k: se_dg[k] for k in ("mean", "se_2way", "t_stat", "p_one_sided", "ci95_low", "ci95_high", "g_og")},
         "nulls": nulls, "practical_floor_obj4": check_practical_effect_floors(objective="obj4", delta_g_evo_nats=float(sw["mean_delta_g_evo"]), r_obs=float(sw["pearson_r_bprime"])),
+        "best_case_gain_if_model_true_nats": round(best_kl, 6),
+        "floor_over_best_case_ratio": round(0.003 / best_kl, 2) if best_kl > 1e-12 else None,
+        "best_case_in_se_units": round(best_kl / se_pair, 3) if (math.isfinite(se_pair) and se_pair > 1e-12) else None,
         "_raw_delta_g": dg[fin], "_raw_ogs": ogs[fin], "_raw_blocks": blocks[fin],
     })
     return out
