@@ -217,7 +217,9 @@ from pathlib import Path
 manifest_out, install_dir, repo_url, commit_sha, scratch_dir, nvme_mounted, nvme_matched = sys.argv[1:8]
 
 def get_first_line(cmd):
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+    proc = subprocess.run(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", check=False
+    )
     for line in proc.stdout.splitlines():
         s = line.strip()
         if s:

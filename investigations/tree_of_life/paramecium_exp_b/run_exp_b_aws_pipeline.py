@@ -207,7 +207,15 @@ def run_with_time_v(cmd: Sequence[str], *, time_bin: str = "/usr/bin/time") -> d
     use_time = Path(time_bin).is_file()
     full_cmd = [time_bin, "-v", *cmd] if use_time else list(cmd)
     t0 = time.monotonic()
-    proc = subprocess.run(full_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+    proc = subprocess.run(
+        full_cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
     elapsed = round(time.monotonic() - t0, 3)
     peak_rss_mb: float | None = None
     if use_time:

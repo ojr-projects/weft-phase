@@ -226,7 +226,15 @@ def stream_fetch_with_hashes(
     )
     t0 = time.monotonic()
     try:
-        proc = subprocess.run(["bash", "-c", bash_cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+        proc = subprocess.run(
+            ["bash", "-c", bash_cmd],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
         elapsed = max(time.monotonic() - t0, 1e-6)
         if proc.returncode != 0:
             raise RuntimeError(f"Streaming curl failed (rc={proc.returncode}) for {norm_url}: {proc.stderr.strip()}")
@@ -257,7 +265,9 @@ def stream_fetch_with_hashes(
 
 
 def _run_checked(cmd: list[str]) -> str:
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+    proc = subprocess.run(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=False
+    )
     if proc.returncode != 0:
         raise RuntimeError(f"Command failed (rc={proc.returncode}): {' '.join(cmd)}\nSTDERR: {proc.stderr.strip()}")
     return proc.stdout
