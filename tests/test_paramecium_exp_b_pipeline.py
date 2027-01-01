@@ -186,23 +186,44 @@ class TestParameciumExpBPipeline(unittest.TestCase):
             exp_sha = hashlib.sha256(payload).hexdigest()
 
             dst_ok = td_p / "fetched_ok.fastq.gz"
+            part_ok = dst_ok.with_name(dst_ok.name + ".part")
             res = stream_fetch_with_hashes(
                 f"file://{src}", dst_ok, expected_md5=exp_md5, expected_sha256=exp_sha, retries=1
             )
             self.assertTrue(dst_ok.is_file())
+            self.assertFalse(part_ok.exists())
             self.assertEqual(res["md5"], exp_md5)
             self.assertEqual(res["sha256"], exp_sha)
             self.assertEqual(res["bytes"], len(payload))
             self.assertTrue(res["md5_verified"])
+            self.assertEqual(res["attempts"], 1)
+            self.assertFalse(res["reused_existing"])
             self.assertGreaterEqual(res["ingress_mb_per_sec"], 0.0)
 
-            # Deliberate MD5 mismatch must fail closed and leave no corrupt destination file.
-            dst_bad = td_p / "fetched_bad.fastq.gz"
-            with self.assertRaises(ValueError):
-                stream_fetch_with_hashes(
-                    f"file://{src}", dst_bad, expected_md5="0" * 32, retries=1, max_attempts=1
+            # Reuse already-verified dst immediately without calling curl again.
+            with mock.patch(
+                "investigations.tree_of_life.paramecium_exp_b.parties_bridge.subprocess.run",
+                side_effect=AssertionError("curl must not run when dst already matches expected_md5"),
+            ):
+                reused = stream_fetch_with_hashes(
+                    f"file://{src}", dst_ok, expected_md5=exp_md5, expected_sha256=exp_sha
                 )
+            self.assertEqual(reused["bytes"], len(payload))
+            self.assertEqual(reused["md5"], exp_md5)
+            self.assertEqual(reused["sha256"], exp_sha)
+            self.assertTrue(reused["md5_verified"])
+            self.assertEqual(reused["attempts"], 0)
+            self.assertTrue(reused["reused_existing"])
+            self.assertGreaterEqual(reused["elapsed_sec"], 0.0)
+            self.assertGreaterEqual(reused["ingress_mb_per_sec"], 0.0)
+
+            # Deliberate MD5 mismatch must fail closed immediately with RuntimeError and delete .part.
+            dst_bad = td_p / "fetched_bad.fastq.gz"
+            part_bad = dst_bad.with_name(dst_bad.name + ".part")
+            with self.assertRaises(RuntimeError):
+                stream_fetch_with_hashes(f"file://{src}", dst_bad, expected_md5="0" * 32, retries=1)
             self.assertFalse(dst_bad.exists())
+            self.assertFalse(part_bad.exists())
             self.assertEqual(
                 normalize_ena_url("ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_1.fastq.gz"),
                 "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_1.fastq.gz",
@@ -212,34 +233,28 @@ class TestParameciumExpBPipeline(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
             dst_ok = td_p / "recovered.fastq.gz"
-            tmp_p = dst_ok.with_name(dst_ok.name + ".part")
-            sha_p = dst_ok.with_name(dst_ok.name + ".sha256.tmp")
-            md5_p = dst_ok.with_name(dst_ok.name + ".md5.tmp")
+            part_p = dst_ok.with_name(dst_ok.name + ".part")
             payload = gzip.compress(b"@read2\nTTTTCCCC\n+\nIIIIIIII\n")
             exp_md5 = hashlib.md5(payload).hexdigest()
             exp_sha = hashlib.sha256(payload).hexdigest()
-            seen_cmds: list[str] = []
-            seen_pre_clean: list[bool] = []
+            seen_cmds: list[list[str]] = []
+            seen_part_bytes: list[bytes] = []
             sleeps: list[float] = []
 
-            def fake_run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-                seen_cmds.append(cmd[2])
-                seen_pre_clean.append(not (tmp_p.exists() or sha_p.exists() or md5_p.exists() or dst_ok.exists()))
+            def fake_run_rc56(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                seen_cmds.append(list(cmd))
+                seen_part_bytes.append(part_p.read_bytes() if part_p.exists() else b"")
                 if len(seen_cmds) == 1:
-                    tmp_p.write_bytes(b"truncated-partial")
-                    sha_p.write_text("0" * 64 + "\n", encoding="utf-8")
-                    md5_p.write_text("0" * 32 + "\n", encoding="utf-8")
+                    part_p.write_bytes(payload[:8])
                     return subprocess.CompletedProcess(
                         cmd, 56, "", "curl: (56) OpenSSL SSL_read: unexpected eof while reading"
                     )
-                tmp_p.write_bytes(payload)
-                sha_p.write_text(exp_sha + "\n", encoding="utf-8")
-                md5_p.write_text(exp_md5 + "\n", encoding="utf-8")
+                part_p.write_bytes(part_p.read_bytes() + payload[8:])
                 return subprocess.CompletedProcess(cmd, 0, "", "")
 
             with mock.patch(
                 "investigations.tree_of_life.paramecium_exp_b.parties_bridge.subprocess.run",
-                side_effect=fake_run,
+                side_effect=fake_run_rc56,
             ), mock.patch(
                 "investigations.tree_of_life.paramecium_exp_b.parties_bridge.time.sleep",
                 side_effect=lambda sec: sleeps.append(sec),
@@ -250,33 +265,83 @@ class TestParameciumExpBPipeline(unittest.TestCase):
                 )
 
             self.assertEqual(len(seen_cmds), 2)
-            self.assertEqual(seen_pre_clean, [True, True])
+            self.assertEqual(seen_part_bytes, [b"", payload[:8]])
             self.assertEqual(sleeps, [5])
-            for flag in (
-                "--http1.1", "--retry 5", "--retry-all-errors", "--retry-delay 5",
-                "--connect-timeout 30", "--speed-limit 10240", "--speed-time 90",
-            ):
-                self.assertIn(flag, seen_cmds[0])
+            expected_prefix = [
+                "curl", "-4", "-fSL", "--http1.1", "-C", "-", "--retry", "8", "--retry-all-errors",
+                "--retry-delay", "5", "--connect-timeout", "30", "--speed-limit", "10240", "--speed-time", "90",
+                "-o", str(part_p),
+            ]
+            self.assertEqual(seen_cmds[0][:-1], expected_prefix)
             self.assertEqual(res["attempts"], 2)
             self.assertEqual(res["md5"], exp_md5)
             self.assertEqual(res["sha256"], exp_sha)
             self.assertEqual(dst_ok.read_bytes(), payload)
-            self.assertFalse(tmp_p.exists() or sha_p.exists() or md5_p.exists())
+            self.assertFalse(part_p.exists())
 
-            # Persistent rc=56 exhausts max_attempts=4 with [5, 10, 15]s backoff and cleans partials.
+            # Two HTTPS rc=7 failures trigger clean http:// fallback for ftp.sra.ebi.ac.uk keeping .part intact.
+            dst_fb = td_p / "fallback.fastq.gz"
+            part_fb = dst_fb.with_name(dst_fb.name + ".part")
+            fb_urls: list[str] = []
+            fb_part_sizes: list[int] = []
+            fb_sleeps: list[float] = []
+
+            def fake_run_rc7(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                fb_urls.append(cmd[-1])
+                fb_part_sizes.append(part_fb.stat().st_size if part_fb.exists() else 0)
+                if len(fb_urls) == 1:
+                    part_fb.write_bytes(payload[:6])
+                    return subprocess.CompletedProcess(
+                        cmd, 7, "", "curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443 after 1 ms"
+                    )
+                if len(fb_urls) == 2:
+                    return subprocess.CompletedProcess(
+                        cmd, 7, "", "curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443 after 1 ms"
+                    )
+                part_fb.write_bytes(part_fb.read_bytes() + payload[6:])
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            with mock.patch(
+                "investigations.tree_of_life.paramecium_exp_b.parties_bridge.subprocess.run",
+                side_effect=fake_run_rc7,
+            ), mock.patch(
+                "investigations.tree_of_life.paramecium_exp_b.parties_bridge.time.sleep",
+                side_effect=lambda sec: fb_sleeps.append(sec),
+            ):
+                res_fb = stream_fetch_with_hashes(
+                    "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_2.fastq.gz",
+                    dst_fb, expected_md5=exp_md5, expected_sha256=exp_sha,
+                )
+            self.assertEqual(
+                fb_urls,
+                [
+                    "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_2.fastq.gz",
+                    "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_2.fastq.gz",
+                    "http://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_2.fastq.gz",
+                ],
+            )
+            self.assertEqual(fb_part_sizes, [0, 6, 6])
+            self.assertEqual(fb_sleeps, [5, 10])
+            self.assertEqual(res_fb["attempts"], 3)
+            self.assertEqual(res_fb["url"], fb_urls[-1])
+            self.assertEqual(res_fb["md5"], exp_md5)
+            self.assertEqual(res_fb["sha256"], exp_sha)
+            self.assertFalse(part_fb.exists())
+
+            # Persistent rc=56 exhausts max_attempts=6 with [5, 10, 15, 20, 25]s backoff and leaves no dst.
             dst_fail = td_p / "exhausted.fastq.gz"
             fail_sleeps: list[float] = []
             with mock.patch(
                 "investigations.tree_of_life.paramecium_exp_b.parties_bridge.subprocess.run",
-                return_value=subprocess.CompletedProcess(["bash", "-c", ""], 56, "", "curl: (56) EOF"),
+                return_value=subprocess.CompletedProcess(["curl"], 56, "", "curl: (56) EOF"),
             ) as m_run, mock.patch(
                 "investigations.tree_of_life.paramecium_exp_b.parties_bridge.time.sleep",
                 side_effect=lambda sec: fail_sleeps.append(sec),
             ):
                 with self.assertRaises(RuntimeError):
                     stream_fetch_with_hashes("https://ftp.sra.ebi.ac.uk/test.fastq.gz", dst_fail)
-            self.assertEqual(m_run.call_count, 4)
-            self.assertEqual(fail_sleeps, [5, 10, 15])
+            self.assertEqual(m_run.call_count, 6)
+            self.assertEqual(fail_sleeps, [5, 10, 15, 20, 25])
             self.assertFalse(dst_fail.exists())
 
     def test_dry_run_plan_generation_b0_res_and_b1_core(self) -> None:
@@ -527,7 +592,7 @@ class TestParameciumExpBPipeline(unittest.TestCase):
 
     def test_zero_ast_asserts_and_loc_ceilings(self) -> None:
         loc_limits = {
-            EXPB_DIR / "parties_bridge.py": 670,
+            EXPB_DIR / "parties_bridge.py": 680,
             EXPB_DIR / "run_exp_b_aws_pipeline.py": 540,
         }
         py_files = [
