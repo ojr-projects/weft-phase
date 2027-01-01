@@ -1,0 +1,267 @@
+{
+  "schema_version": "T_TSS_STAGE0_INVENTORY_SUMMARY_v1",
+  "generated_utc": "2026-12-30T16:13:48.407949+00:00",
+  "governance": {
+    "stage": "STAGE0_METADATA_RECONCILIATION_ONLY",
+    "biological_outcomes_read": false,
+    "sealed_vault_payloads_read": false,
+    "python_optimize_flag": 1,
+    "omp_num_threads": "1",
+    "compiler_modules": {
+      "compile_stage0_inventories.py": {
+        "loc": 447,
+        "ast_assert_count": 0,
+        "sha256": "fe9c8d71f76e0061d3176b7302f02503b303f4fc14cb4f09b9f853fa2af24ffa"
+      },
+      "inventory_reconcile_rules.py": {
+        "loc": 590,
+        "ast_assert_count": 0,
+        "sha256": "26339ab6d38fd7e7b85a39fdd87ccb7a6a2256a630d8609f456b20478a2226d5"
+      }
+    }
+  },
+  "outputs": {
+    "species_inventory_tsv": {
+      "path": "docs/pos_lab/stage0_campaign/SPECIES_INVENTORY.tsv",
+      "columns": 27,
+      "rows": 135,
+      "sha256": "336dd792c77acddb1a3180d4503d2ec5d7934d6ca4b11dbbc9e0630e41b5cbb2"
+    },
+    "evolutionary_pairs_tsv": {
+      "path": "docs/pos_lab/stage0_campaign/EVOLUTIONARY_PAIRS.tsv",
+      "columns": 17,
+      "rows": 51,
+      "sha256": "9f452b148c3c0ed1dbabe2d27d83f7fcbddea2b864ea536745543fa379a8d4ae"
+    }
+  },
+  "species_summary": {
+    "raw_row_counts_by_file": {
+      "agent_a_species.tsv": 20,
+      "agent_b_species.tsv": 32,
+      "agent_c_species.tsv": 30,
+      "agent_d_species.tsv": 103
+    },
+    "raw_total_rows": 185,
+    "dropped_duplicate_count": 52,
+    "added_wave2_count": 2,
+    "patched_record_count": 63,
+    "taxid_normalizations_applied": 11,
+    "taxid_normalization_log": [
+      {
+        "record_id": "YEA_SCER_CALIB",
+        "species": "Saccharomyces cerevisiae",
+        "old": "559292",
+        "new": "4932"
+      },
+      {
+        "record_id": "YEA_CALB_CORE",
+        "species": "Candida albicans",
+        "old": "237561",
+        "new": "5476"
+      },
+      {
+        "record_id": "YEA_YLIP_CORE",
+        "species": "Yarrowia lipolytica",
+        "old": "284591",
+        "new": "4952"
+      },
+      {
+        "record_id": "YEA_DHAN_NOTSS",
+        "species": "Debaryomyces hansenii",
+        "old": "284592",
+        "new": "4959"
+      },
+      {
+        "record_id": "YEA_SJAP_CORE",
+        "species": "Schizosaccharomyces japonicus",
+        "old": "402676",
+        "new": "4897"
+      },
+      {
+        "record_id": "YEA_SOCT_NOTSS",
+        "species": "Schizosaccharomyces octosporus",
+        "old": "483514",
+        "new": "4899"
+      },
+      {
+        "record_id": "C04_mpus_mnase_only",
+        "species": "Micromonas pusilla",
+        "old": "564608",
+        "new": "38833"
+      },
+      {
+        "record_id": "C13_zmay_a632_nc350_til11",
+        "species": "Zea mays (inbreds A632, NC350; teosinte Til11)",
+        "old": "381124",
+        "new": "4577"
+      },
+      {
+        "record_id": "C18_osat_japonica_sealed",
+        "species": "Oryza sativa Japonica Group",
+        "old": "39947",
+        "new": "4530"
+      },
+      {
+        "record_id": "C19_hvul_morex_tss_only",
+        "species": "Hordeum vulgare subsp. vulgare",
+        "old": "112509",
+        "new": "4513"
+      },
+      {
+        "record_id": "C25_garb_cotton_leaf",
+        "species": "Gossypium arboreum",
+        "old": "29730",
+        "new": "29729"
+      }
+    ],
+    "reconciled_total_rows": 135,
+    "reconciled_unique_normalized_species": 123,
+    "rows_by_target_objective_role": {
+      "OBJ1_CALIBRATION_ONLY": 17,
+      "OBJ2_PHYSICAL_TRANSFER": 13,
+      "OBJ3_MAP_FREE_ATLAS": 45,
+      "OBJ4_EVO_PHYSICAL": 10,
+      "QUARANTINED_EXCLUDED": 50
+    },
+    "unique_species_by_target_objective_role": {
+      "OBJ1_CALIBRATION_ONLY": 12,
+      "OBJ2_PHYSICAL_TRANSFER": 11,
+      "OBJ3_MAP_FREE_ATLAS": 45,
+      "OBJ4_EVO_PHYSICAL": 10,
+      "QUARANTINED_EXCLUDED": 50
+    },
+    "rows_by_evidence_state": {
+      "BLOCKED_BY_PRIOR_EXPOSURE": 18,
+      "INCOMPATIBLE": 24,
+      "PARTIALLY_VERIFIED": 25,
+      "UNVERIFIED_LEAD": 19,
+      "VERIFIED": 49
+    },
+    "rows_by_tss_evidence_state": {
+      "INCOMPATIBLE": 22,
+      "PARTIALLY_VERIFIED": 26,
+      "UNVERIFIED_LEAD": 17,
+      "VERIFIED": 70
+    },
+    "rows_by_physical_map_evidence_state": {
+      "INCOMPATIBLE": 63,
+      "PARTIALLY_VERIFIED": 52,
+      "VERIFIED": 20
+    }
+  },
+  "pairs_summary": {
+    "raw_row_counts_by_file": {
+      "agent_a_pairs.tsv": 12,
+      "agent_b_pairs.tsv": 12,
+      "agent_c_pairs.tsv": 12,
+      "agent_d_pairs.tsv": 15
+    },
+    "raw_total_rows": 51,
+    "dropped_overlap_or_split_count": 4,
+    "dropped_pair_ids": [
+      "P04_LACHANCEA_SISTER_PHYSICAL",
+      "P08_SCHIZOSACCHAROMYCES_SISTER",
+      "P14_POACEAE_MONOCOT_SISTERS",
+      "PAIR_YEA_02_SPAR_SMIK"
+    ],
+    "added_wave2_count": 4,
+    "added_pair_ids": [
+      "PAIR_FUN_NCRA_SMAC",
+      "PAIR_YEA_02_PE",
+      "PAIR_YEA_02_SE",
+      "P_C01B_wheat_CS_vs_AK58_REJECTED"
+    ],
+    "patched_pair_count": 47,
+    "reconciled_total_rows": 51,
+    "rows_by_preliminary_disposition": {
+      "CALIBRATION ONLY": 6,
+      "GO \u2014 ADDITIONAL DATA ENGINEERING REQUIRED": 4,
+      "GO \u2014 CONDITIONAL ON ESTIMATOR CALIBRATION": 7,
+      "GO \u2014 INVENTORY VERIFIED": 12,
+      "HOLD \u2014 POWER OR IDENTIFIABILITY UNRESOLVED": 4,
+      "STOP \u2014 FUNDAMENTAL LIMITATION": 18
+    },
+    "rows_by_evidence_state": {
+      "BLOCKED_BY_PRIOR_EXPOSURE": 8,
+      "INCOMPATIBLE": 16,
+      "PARTIALLY_VERIFIED": 12,
+      "UNVERIFIED_LEAD": 2,
+      "VERIFIED": 13
+    },
+    "pair_ids_by_disposition": {
+      "GO \u2014 INVENTORY VERIFIED": [
+        "P01_APICOMPLEXA_GC_EXTREME",
+        "P09_VIRIDIPLANTAE_TERRESTRIALIZATION",
+        "P_C04_chlamy_invivo_vs_invitro",
+        "P06_CRYPTOCOCCUS_BASIDIO_SISTER",
+        "P05_FUNGI_SHARED_MNASE_BRIDGE",
+        "P07_DROSOPHILA_5SP_RAMPAGE",
+        "P11_CNIDARIA_BASAL_METAZOA",
+        "P13_RUMINANT_FAANG_CAGE",
+        "P12_DEUTEROSTOME_NONVERTEBRATE",
+        "P10_AVIAN_7SP_FIBROBLAST",
+        "P_C10_poaceae_mapfree_panel",
+        "P_C11_deep_viridiplantae_mapfree"
+      ],
+      "GO \u2014 CONDITIONAL ON ESTIMATOR CALIBRATION": [
+        "P02_CILIOPHORA_PHYSICAL",
+        "P03_TETRAHYMENA_INVIVO_VS_INVITRO",
+        "PAIR_YEA_03_SKUD_SUVA",
+        "PAIR_YEA_04_SPAR_SUVA",
+        "P_C09_soybean_wgd_homeologs",
+        "PAIR_YEA_02_PE",
+        "PAIR_YEA_02_SE"
+      ],
+      "GO \u2014 ADDITIONAL DATA ENGINEERING REQUIRED": [
+        "PAIR_MET_03",
+        "PAIR_MET_12",
+        "P_C01_wheat_ABD_triads",
+        "PAIR_MET_01"
+      ],
+      "HOLD \u2014 POWER OR IDENTIFIABILITY UNRESOLVED": [
+        "PAIR_FUN_NCRA_SMAC",
+        "P_C05_maize_b73_vs_rice",
+        "P_C03_maize_b73_vs_sorghum",
+        "P_C02_wheat_vs_urartu"
+      ],
+      "CALIBRATION ONLY": [
+        "P_C06_atha_vs_maize_crossclade",
+        "PAIR_MET_09",
+        "PAIR_YEA_07_KLAC_YAC_SWAP",
+        "PAIR_YEA_01_SCER_SPAR_HYBRID",
+        "PAIR_MET_04",
+        "PAIR_MET_02"
+      ],
+      "STOP \u2014 FUNDAMENTAL LIMITATION": [
+        "P15_PLASMODIUM_INTRAGENERIC_FAILED",
+        "PAIR_MET_08",
+        "P_C12_rejected_plant_algal_pairs",
+        "PAIR_YEA_08_NCAS_SUVA",
+        "PAIR_YEA_11_SCER_NGLA",
+        "PAIR_YEA_05_LWAL_LKLU",
+        "PAIR_YEA_09_KLAC_LKLU",
+        "PAIR_YEA_10_CALB_YLIP",
+        "PAIR_YEA_06_SPOM_SJAP",
+        "PAIR_YEA_12_SPOM_SOCT",
+        "P_C08_cotton_A2_vs_D5_F1_AD1",
+        "PAIR_MET_05",
+        "PAIR_MET_11",
+        "P_C07_maize_b73_vs_w22",
+        "PAIR_MET_10",
+        "PAIR_MET_06",
+        "PAIR_MET_07",
+        "P_C01B_wheat_CS_vs_AK58_REJECTED"
+      ]
+    }
+  },
+  "refreshed_provenance_probe_check": {
+    "probe_json_sha256": "ec09e613d7b2c7e86aa5e6e8e3b070f4fd25caf2954095619e11a15f892fdbb9",
+    "probe_generated_utc": "2026-12-30T16:04:06.970395+00:00",
+    "all_pinned_sha256s_match": true,
+    "seals_intact": true,
+    "live_lock_mismatches": [],
+    "live_pos_lab_mismatches": [],
+    "calibrate_physical_dyads_loc": 655,
+    "calibrate_physical_dyads_sha256": "8b3f248481f543119424b09f475919caf21d91f6c6d88a7160be4d2fced93659"
+  }
+}

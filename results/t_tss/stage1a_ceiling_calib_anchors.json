@@ -1,0 +1,494 @@
+{
+  "anchors": {
+    "atha_TAIR10": {
+      "elapsed_sec": 5586.08,
+      "exposure_role": "WHOLE_GENOME_EXPOSED_CALIBRATION_ONLY",
+      "frame_repsplit": {
+        "confirmation_rate": 0.9607214795824941,
+        "frac_exact_0bp": 0.6050700466977985,
+        "frac_within_3bp": 0.6846469074621176,
+        "mean_signed_shift_bp": -0.8834461069284285,
+        "n_rep1_calls": 10922,
+        "n_rep2_confirmed": 10493,
+        "sigma_tss_bp": 9.26401539570438,
+        "sigma_tss_mad_bp": 0.0
+      },
+      "leaf_runs_used": {
+        "naked": [
+          "SRR1727541",
+          "SRR1727542"
+        ],
+        "rep1": [
+          "SRR1727533"
+        ],
+        "rep2": [
+          "SRR1727535"
+        ]
+      },
+      "mnase_alignment_stats": {
+        "SRR1727533": {
+          "elapsed_sec": 1791,
+          "n_dev_r1_mapq30": 23534380,
+          "n_inward_120_170": 859691,
+          "n_inward_142_152": 366866,
+          "n_pcr_dups": 198865
+        },
+        "SRR1727535": {
+          "elapsed_sec": 1859,
+          "n_dev_r1_mapq30": 23893891,
+          "n_inward_120_170": 830926,
+          "n_inward_142_152": 337884,
+          "n_pcr_dups": 235721
+        },
+        "SRR1727541": {
+          "elapsed_sec": 946,
+          "n_dev_r1_mapq30": 11570428,
+          "n_inward_120_170": 339971,
+          "n_inward_142_152": 69462,
+          "n_pcr_dups": 24230
+        },
+        "SRR1727542": {
+          "elapsed_sec": 921,
+          "n_dev_r1_mapq30": 11684738,
+          "n_inward_120_170": 344455,
+          "n_inward_142_152": 70206,
+          "n_pcr_dups": 24415
+        }
+      },
+      "n_100kb_blocks": 1091,
+      "n_dev_genes_parsed": 27444,
+      "n_nonoverlapping_dev_promoters": 10922,
+      "n_raw_tss_calls": 11727,
+      "naked_dna_bias_core_142_152": {
+        "aggregate_10p3_amp_ratio": 2.1267977598211103,
+        "aggregate_10p3_proj_frac": 2.1167177652177767,
+        "conservative_bias_fraction": 2.1167177652177767,
+        "empirical_2cos_pi_L_over_10p3": 0.8550971529102654,
+        "n_valid_promoters": 679.0,
+        "per_promoter_mean_pos_r": 0.3941115609720157,
+        "per_promoter_phasor_r": 0.22288259281503806,
+        "per_promoter_unbiased_proj_frac": 0.5150801800968292
+      },
+      "naked_dna_bias_mono_120_170": {
+        "aggregate_10p3_amp_ratio": 0.543371654244232,
+        "aggregate_10p3_proj_frac": 0.07694538670814044,
+        "conservative_bias_fraction": 0.4189755597282731,
+        "empirical_2cos_pi_L_over_10p3": 0.26239017877916154,
+        "n_valid_promoters": 8706.0,
+        "per_promoter_mean_pos_r": 0.29032587588802006,
+        "per_promoter_phasor_r": 0.08129208647988156,
+        "per_promoter_unbiased_proj_frac": 0.4189755597282731
+      },
+      "species_key": "atha_TAIR10",
+      "stage1a_ceiling": {
+        "assigned_tier": "TIER_3_AGGREGATE_ONLY",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": {
+          "mean": 10.565006409082585,
+          "q10": 3.0,
+          "q25": 6.0,
+          "q50": 9.0,
+          "q75": 14.0,
+          "q90": 20.0
+        },
+        "core_metrics": {
+          "a_dw_diff": 3.2527900877869152e-18,
+          "a_dw_emp": 0.01552369365558136,
+          "n_valid": 4024.0,
+          "r_delta_fine": 0.02150553686112893,
+          "r_delta_tr": 0.3361557728537268,
+          "r_full_mean": 0.8498571046290576,
+          "r_full_phasor": 0.6441192108134242,
+          "r_half_mean": 0.7389143627713869,
+          "r_half_phasor": 0.47505593113377326,
+          "sigma_diff_bp": 16.863357636569326,
+          "sigma_meas_bp": 11.92419453839212
+        },
+        "eligible_regimes": [
+          "TIER3_MATCHED_GROUP_AGGREGATE"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 26.2993957150705,
+          "q10": 10.0,
+          "q25": 16.0,
+          "q50": 24.0,
+          "q75": 34.0,
+          "q90": 45.5
+        },
+        "mono_metrics": {
+          "a_dw_diff": 1.6419313728384617e-17,
+          "a_dw_emp": 0.03487743559511313,
+          "n_valid": 9336.0,
+          "r_delta_fine": 0.02366626660536192,
+          "r_delta_tr": 0.3583525001800965,
+          "r_full_mean": 0.861618091207749,
+          "r_full_phasor": 0.31676129839922934,
+          "r_half_mean": 0.7568796416677683,
+          "r_half_phasor": 0.18818560795803194,
+          "sigma_diff_bp": 16.057365014282503,
+          "sigma_meas_bp": 11.354271689586781
+        },
+        "naked_dna_bias_fraction": 2.1167177652177767,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 9.26401539570438
+      },
+      "stage1a_ceiling_sharp_tss_le3bp": {
+        "assigned_tier": "TIER_3_AGGREGATE_ONLY",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": {
+          "mean": 10.560272828507795,
+          "q10": 3.0,
+          "q25": 5.0,
+          "q50": 9.0,
+          "q75": 14.0,
+          "q90": 20.0
+        },
+        "core_metrics": {
+          "a_dw_diff": 0.0001246561891335399,
+          "a_dw_emp": 0.011827922952614027,
+          "n_valid": 2630.0,
+          "r_delta_fine": 0.05320890218038561,
+          "r_delta_tr": 0.5642377914084568,
+          "r_full_mean": 0.8508260399698968,
+          "r_full_phasor": 0.6455204712845728,
+          "r_half_mean": 0.7403805425138671,
+          "r_half_phasor": 0.47658193246875946,
+          "sigma_diff_bp": 10.54568858213254,
+          "sigma_meas_bp": 7.456927908707466
+        },
+        "eligible_regimes": [
+          "TIER3_MATCHED_GROUP_AGGREGATE"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 26.276865256124722,
+          "q10": 10.0,
+          "q25": 16.0,
+          "q50": 24.0,
+          "q75": 34.0,
+          "q90": 46.0
+        },
+        "mono_metrics": {
+          "a_dw_diff": 0.0014642067304597001,
+          "a_dw_emp": 0.040537108120964935,
+          "n_valid": 6128.0,
+          "r_delta_fine": 0.06771256802509532,
+          "r_delta_tr": 0.6259456575742494,
+          "r_full_mean": 0.8597726302598031,
+          "r_full_phasor": 0.318904921474376,
+          "r_half_mean": 0.7540361274222913,
+          "r_half_phasor": 0.18970070494410474,
+          "sigma_diff_bp": 9.276417382580064,
+          "sigma_meas_bp": 6.559417636339127
+        },
+        "naked_dna_bias_fraction": 2.1167177652177767,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 0.5567979400526055
+      },
+      "staged_npz": "/home/oliver/data/weft_phase_ext/t_tss_stage1/staged/calib/atha_gse64397_calib.npz"
+    },
+    "scer_R64": {
+      "cage_vs_tlseq_concordance": {
+        "iqr_abs_delta_bp": 19.0,
+        "iqr_signed_delta_bp": 2.0,
+        "median_abs_delta_bp": 1.0,
+        "median_signed_delta_bp": 0.0,
+        "n_shared_dev_promoters": 1765,
+        "pct_exact_0bp": 49.63172804532578,
+        "pct_within_3bp": 54.844192634560905,
+        "tlseq_alignment_stats": {
+          "SRR5681110": {
+            "n_dev_mapq30": 4724259,
+            "n_linker_trimmed": 14813062,
+            "n_raw_reads": 15713341
+          },
+          "SRR5681112": {
+            "n_dev_mapq30": 5594755,
+            "n_linker_trimmed": 17572617,
+            "n_raw_reads": 18561486
+          }
+        },
+        "tlseq_rep1_vs_rep2": {
+          "confirmation_rate": 0.9564164648910412,
+          "frac_exact_0bp": 0.5561181434599156,
+          "frac_within_3bp": 0.6143459915611814,
+          "mean_signed_shift_bp": -0.529113924050633,
+          "n_rep1_calls": 2478,
+          "n_rep2_confirmed": 2370,
+          "sigma_tss_bp": 10.148792689991451,
+          "sigma_tss_mad_bp": 0.0
+        }
+      },
+      "elapsed_sec": 455.32,
+      "exposure_role": "WHOLE_GENOME_EXPOSED_CALIBRATION_ONLY",
+      "frame_repsplit": {
+        "confirmation_rate": 0.998314606741573,
+        "frac_exact_0bp": 0.8806978052898143,
+        "frac_within_3bp": 0.8964546989307822,
+        "mean_signed_shift_bp": -0.32301631963984245,
+        "n_rep1_calls": 1780,
+        "n_rep2_confirmed": 1777,
+        "sigma_tss_bp": 5.173416887821175,
+        "sigma_tss_mad_bp": 0.0
+      },
+      "h3q85c_bw_quanta": {
+        "GSM2561057_Dyads_H3_CC_rep_1.bw": 2.502000093460083,
+        "GSM2561058_Dyads_H3_CC_rep_2.bw": 3.8929998874664307,
+        "GSM2561059_Dyads_H3_CC_rep_3.bw": 6.711999893188477
+      },
+      "n_100kb_blocks": 57,
+      "n_dev_genes_parsed": 2645,
+      "n_nonoverlapping_dev_promoters": 1780,
+      "n_raw_tss_calls": 2489,
+      "species_key": "scer_R64",
+      "stage1a_ceiling": {
+        "assigned_tier": "TIER_2",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": null,
+        "core_metrics": null,
+        "eligible_regimes": [
+          "REGIME_4B"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 124.34719101123595,
+          "q10": 71.0,
+          "q25": 93.0,
+          "q50": 122.0,
+          "q75": 151.0,
+          "q90": 180.0
+        },
+        "mono_metrics": {
+          "a_dw_diff": 2.614107361221186e-07,
+          "a_dw_emp": 0.07436235288030016,
+          "n_valid": 1778.0,
+          "r_delta_fine": 0.0472464960229812,
+          "r_delta_tr": 0.533264320449129,
+          "r_full_mean": 0.9183393610600851,
+          "r_full_phasor": 0.8731775371058796,
+          "r_half_mean": 0.8490087630073204,
+          "r_half_phasor": 0.7749024942786626,
+          "sigma_diff_bp": 11.226528505915438,
+          "sigma_meas_bp": 7.938354435716885
+        },
+        "naked_dna_bias_fraction": null,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 5.173416887821175
+      },
+      "stage1a_ceiling_rep1_vs_rep2_only": {
+        "assigned_tier": "TIER_2",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": null,
+        "core_metrics": null,
+        "eligible_regimes": [
+          "REGIME_4B"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 101.2061797752809,
+          "q10": 57.0,
+          "q25": 76.0,
+          "q50": 99.0,
+          "q75": 123.0,
+          "q90": 146.0
+        },
+        "mono_metrics": {
+          "a_dw_diff": 1.7906459254182302e-07,
+          "a_dw_emp": 0.061545495440586774,
+          "n_valid": 1778.0,
+          "r_delta_fine": 0.039368631525856894,
+          "r_delta_tr": 0.48565654580958395,
+          "r_full_mean": 0.8853223707001502,
+          "r_full_phasor": 0.8580977292923012,
+          "r_half_mean": 0.7942407270308619,
+          "r_half_phasor": 0.7514633706442245,
+          "sigma_diff_bp": 12.349325315351486,
+          "sigma_meas_bp": 8.732291673563735
+        },
+        "naked_dna_bias_fraction": null,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 5.173416887821175
+      },
+      "stage1a_ceiling_sharp_tss_le3bp": {
+        "assigned_tier": "TIER_2",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": null,
+        "core_metrics": null,
+        "eligible_regimes": [
+          "REGIME_4B"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 124.17639673571877,
+          "q10": 70.0,
+          "q25": 93.0,
+          "q50": 122.0,
+          "q75": 151.0,
+          "q90": 179.0
+        },
+        "mono_metrics": {
+          "a_dw_diff": 0.007158616381899714,
+          "a_dw_emp": 0.0855026467673746,
+          "n_valid": 1591.0,
+          "r_delta_fine": 0.07910541482104823,
+          "r_delta_tr": 0.6643338157513816,
+          "r_full_mean": 0.9201754115549657,
+          "r_full_phasor": 0.8706406897692894,
+          "r_half_mean": 0.8521526749821784,
+          "r_half_phasor": 0.7709155818544862,
+          "sigma_diff_bp": 8.52985919522115,
+          "sigma_meas_bp": 6.031521279507301
+        },
+        "naked_dna_bias_fraction": null,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 0.2376847084622153
+      },
+      "staged_npz": "/home/oliver/data/weft_phase_ext/t_tss_stage1/staged/calib/scer_R64_dev.npz"
+    },
+    "spom": {
+      "elapsed_sec": 874.62,
+      "exposure_role": "WHOLE_GENOME_EXPOSED_CALIBRATION_ONLY",
+      "frame_repsplit": {
+        "confirmation_rate": 0.9984973703981969,
+        "frac_exact_0bp": 0.9245046400802609,
+        "frac_within_3bp": 0.946074742914472,
+        "mean_signed_shift_bp": -0.2014045648357161,
+        "n_rep1_calls": 3993,
+        "n_rep2_confirmed": 3987,
+        "sigma_tss_bp": 3.3703734179199474,
+        "sigma_tss_mad_bp": 0.0
+      },
+      "h4s48c_alignment_stats": {
+        "exp1": {
+          "n_dev_cuts": 111711399,
+          "n_lines": 111711399
+        },
+        "exp2": {
+          "n_dev_cuts": 78431492,
+          "n_lines": 78431492
+        }
+      },
+      "n_100kb_blocks": 127,
+      "n_dev_genes_parsed": 5145,
+      "n_nonoverlapping_dev_promoters": 3993,
+      "n_raw_tss_calls": 5004,
+      "species_key": "spom",
+      "stage1a_ceiling": {
+        "assigned_tier": "TIER_2",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": null,
+        "core_metrics": null,
+        "eligible_regimes": [
+          "REGIME_4B"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 1878.861758076634,
+          "q10": 935.8000000000002,
+          "q25": 1268.0,
+          "q50": 1735.0,
+          "q75": 2333.0,
+          "q90": 3031.6000000000004
+        },
+        "mono_metrics": {
+          "a_dw_diff": 0.011772144814159462,
+          "a_dw_emp": 0.8981076149941624,
+          "n_valid": 3988.0,
+          "r_delta_fine": 0.20700047840398358,
+          "r_delta_tr": 0.857432919888008,
+          "r_full_mean": 0.9965342123696721,
+          "r_full_phasor": 0.9744706546629035,
+          "r_half_mean": 0.9930923651348147,
+          "r_half_phasor": 0.9502123553008522,
+          "sigma_diff_bp": 4.893175547089151,
+          "sigma_meas_bp": 3.459997610882933
+        },
+        "naked_dna_bias_fraction": null,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 3.3703734179199474
+      },
+      "stage1a_ceiling_sharp_tss_le3bp": {
+        "assigned_tier": "TIER_1A",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": null,
+        "core_metrics": null,
+        "eligible_regimes": [
+          "REGIME_4A",
+          "REGIME_4B"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 1877.3478260869565,
+          "q10": 932.1,
+          "q25": 1267.75,
+          "q50": 1735.5,
+          "q75": 2339.0,
+          "q90": 3032.9
+        },
+        "mono_metrics": {
+          "a_dw_diff": 0.7903933736983672,
+          "a_dw_emp": 0.8992515981307588,
+          "n_valid": 3767.0,
+          "r_delta_fine": 0.8238224184123373,
+          "r_delta_tr": 0.9908035100687554,
+          "r_full_mean": 0.9965310447559439,
+          "r_full_phasor": 0.9748380430399319,
+          "r_half_mean": 0.9930860736130847,
+          "r_half_phasor": 0.950911254969544,
+          "sigma_diff_bp": 1.1561083227644953,
+          "sigma_meas_bp": 0.8174920348129804
+        },
+        "naked_dna_bias_fraction": null,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "ADMISSIBLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 0.2477435412117158
+      },
+      "stage1a_ceiling_unshifted_cuts": {
+        "assigned_tier": "TIER_2",
+        "blinded_to_sequence": true,
+        "core_depth_quantiles": null,
+        "core_metrics": null,
+        "eligible_regimes": [
+          "REGIME_4B"
+        ],
+        "mono_depth_quantiles": {
+          "mean": 1879.6746806912097,
+          "q10": 936.0,
+          "q25": 1269.0,
+          "q50": 1737.0,
+          "q75": 2331.0,
+          "q90": 3032.8
+        },
+        "mono_metrics": {
+          "a_dw_diff": 0.01180837397859166,
+          "a_dw_emp": 0.8994885312787253,
+          "n_valid": 3988.0,
+          "r_delta_fine": 0.20710517517953983,
+          "r_delta_tr": 0.8575108541291317,
+          "r_full_mean": 0.9966085765228758,
+          "r_full_phasor": 0.952700196699223,
+          "r_half_mean": 0.9932400788012088,
+          "r_half_phasor": 0.9096728498340169,
+          "sigma_diff_bp": 4.891615637378769,
+          "sigma_meas_bp": 3.458894588148683
+        },
+        "naked_dna_bias_fraction": null,
+        "naked_dna_bias_pass": false,
+        "regime_4a_status": "UNMEASURABLE",
+        "sigma_sys_diff_bp": 0.0,
+        "sigma_tss_bp": 3.3703734179199474
+      },
+      "staged_npz": "/home/oliver/data/weft_phase_ext/t_tss_stage1/staged/calib/spom_calib.npz"
+    }
+  },
+  "blinded_to_sequence_features": true,
+  "scratch_remaining_bytes": 0,
+  "stage": "STAGE_1A_BLINDED_CALIBRATION_ANCHORS"
+}

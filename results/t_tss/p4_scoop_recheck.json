@@ -1,0 +1,1113 @@
+{
+  "elapsed_sec": 12.7,
+  "generated_utc": "2027-01-01T00:44:15Z",
+  "keyword_searches_2025_2026": [
+    {
+      "europepmc": {
+        "error": null,
+        "hit_count": 14,
+        "top_hits": [
+          {
+            "doi": "10.1093/nar/gkaf587",
+            "journal": "Nucleic Acids Res",
+            "pmcid": "PMC12231596",
+            "pmid": "40613712",
+            "title": "CTCF binding landscape is shaped by the epigenetic state of the N-terminal nucleosome in relation to CTCF motif orientation.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1101/gr.279541.124",
+            "journal": "Genome Res",
+            "pmcid": "PMC11960462",
+            "pmid": "39929723",
+            "title": "Nucleosome binding by TP53, TP63, and TP73 is determined by the composition, accessibility, and helical orientation of their binding sites.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1371/journal.pgen.1011813",
+            "journal": "PLoS Genet",
+            "pmcid": "PMC12370185",
+            "pmid": "40811719",
+            "title": "Defining transcription factor nucleosome binding with Pioneer-seq.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1093/nar/gkaf495",
+            "journal": "Nucleic Acids Res",
+            "pmcid": "PMC12153352",
+            "pmid": "40498072",
+            "title": "Genome-wide maps of UV damage repair and mutation suppression by CPD photolyase.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1016/j.jbc.2024.108138",
+            "journal": "J Biol Chem",
+            "pmcid": "PMC11803869",
+            "pmid": "39732170",
+            "title": "Histone N-tails modulate sequence-specific positioning of nucleosomes.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1101/gr.279605.124",
+            "journal": "Genome Res",
+            "pmcid": "PMC11874968",
+            "pmid": "39762049",
+            "title": "Ultraviolet damage and repair maps in &lt;i&gt;Drosophila&lt;/i&gt; reveal the impact of domain-specific changes in nucleosome repeat length on repair efficiency.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.2147/amep.s656101",
+            "journal": "Adv Med Educ Pract",
+            "pmcid": "PMC13888355",
+            "pmid": "43217530",
+            "title": "Departmental Induction as Entry to a Community of Practice: Four Answers Newcomers Need.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1016/j.celrep.2026.118077",
+            "journal": "Cell Rep",
+            "pmcid": "PMC13802631",
+            "pmid": "42862719",
+            "title": "Rotational settings quantize nucleosome movement by chromatin regulators.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.7759/cureus.108429",
+            "journal": "Cureus",
+            "pmcid": "PMC13242887",
+            "pmid": "42261515",
+            "title": "Comparative Evaluation of Cyclic Fatigue Resistance of EdgeTaper Platinum and ProTaper Gold Rotary Instruments: A Systematic Review and Meta-Analysis.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.64898/2025.12.12.693854",
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Rotational settings quantize nucleosome movement by chromatin regulators",
+            "year": "2025"
+          }
+        ]
+      },
+      "key": "rotational_quantize_2025_2026",
+      "openalex": {
+        "error": null,
+        "hit_count": 9,
+        "top_hits": [
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1016/j.celrep.2026.118077",
+            "id": "https://openalex.org/W7221537209",
+            "title": "Rotational settings quantize nucleosome movement by chromatin regulators",
+            "venue": "Cell Reports",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1016/j.celrep.2026.117702",
+            "id": "https://openalex.org/W7168493793",
+            "title": "Replication-uncoupled MET1/DNMT1 activity shapes inheritance of DNA methylation",
+            "venue": "Cell Reports",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1038/s41597-026-08846-0",
+            "id": "https://openalex.org/W7160241723",
+            "title": "A 37-million-particle dataset from over 250 experiments to accelerate data-driven cryo-EM analysis",
+            "venue": "Scientific Data",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1002/smb2.70029",
+            "id": "https://openalex.org/W7128507066",
+            "title": "Designer DNA\u2010Based Machines",
+            "venue": "SmartBot",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.5281/zenodo.21712306",
+            "id": "https://openalex.org/W7201974562",
+            "title": "The Moir\u00e9-Nematic Spacetime: Information Storage and Processing",
+            "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.3390/ijms27219481",
+            "id": "https://openalex.org/W7223781513",
+            "title": "Tuning the Brain: How Acoustic Energies Modulate Neural and Glial Phenotypes",
+            "venue": "International Journal of Molecular Sciences",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1007/s10838-026-09767-7",
+            "id": "https://openalex.org/W7166573569",
+            "title": "Examining Part\u2013Part Interactions Toward Improving Mechanistic Explanations in Cell Biology",
+            "venue": "Journal for General Philosophy of Science",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 14,
+            "doi": "https://doi.org/10.3390/cells14211707",
+            "id": "https://openalex.org/W4415719559",
+            "title": "Impact of the ECM on the Mechanical Memory of Cancer Cells",
+            "venue": "Cells",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.5281/zenodo.18787151",
+            "id": "https://openalex.org/W7131624494",
+            "title": "Ignition via Convergence (IvC): A Multi-Modal Framework for the Architecture of Life",
+            "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+            "year": 2026
+          }
+        ]
+      }
+    },
+    {
+      "europepmc": {
+        "error": null,
+        "hit_count": 165,
+        "top_hits": [
+          {
+            "doi": "10.1016/j.cell.2024.10.050",
+            "journal": "Cell",
+            "pmcid": "PMC12136577",
+            "pmid": "39742806",
+            "title": "A spatially resolved multi-omic single-cell atlas of soybean development.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1038/s41586-025-09807-0",
+            "journal": "Nature",
+            "pmcid": "PMC12823425",
+            "pmid": "41339555",
+            "title": "Architecture of the neutrophil compartment.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1038/s41467-025-61482-x",
+            "journal": "Nat Commun",
+            "pmcid": "PMC12238351",
+            "pmid": "40628730",
+            "title": "Nucleosome spacing can fine-tune higher-order chromatin assembly.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1146/annurev-biochem-072324-031915",
+            "journal": "Annu Rev Biochem",
+            "pmcid": "PMC12893018",
+            "pmid": "40540755",
+            "title": "DNA Damage and Replication Stress Checkpoints.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1038/s41589-025-01863-x",
+            "journal": "Nat Chem Biol",
+            "pmcid": "PMC12037410",
+            "pmid": "40133642",
+            "title": "Pharmacological targeting of BMAL1 modulates circadian and immune pathways.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1038/s41586-026-10326-9",
+            "journal": "Nature",
+            "pmcid": "PMC13216069",
+            "pmid": "41951735",
+            "title": "Multiomics and deep learning dissect regulatory syntax in human development.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1038/s41588-025-02347-3",
+            "journal": "Nat Genet",
+            "pmcid": "PMC12513839",
+            "pmid": "41073788",
+            "title": "Nucleotide dependency analysis of genomic language models detects functional elements.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1007/s40291-025-00773-x",
+            "journal": "Mol Diagn Ther",
+            "pmcid": "PMC12062165",
+            "pmid": "40237938",
+            "title": "Cell-Free DNA: Features and Attributes Shaping the Next Frontier in Liquid Biopsy.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1371/journal.pbio.3002950",
+            "journal": "PLoS Biol",
+            "pmcid": "PMC11703093",
+            "pmid": "39761307",
+            "title": "PRDM9 drives the location and rapid evolution of recombination hotspots in salmonid fish.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1126/science.adz6830",
+            "journal": "Science",
+            "pmcid": "PMC13295011",
+            "pmid": "41886579",
+            "title": "Distinctive DNA sequence features define epigenetic longevity of inflammatory memory.",
+            "year": "2026"
+          }
+        ]
+      },
+      "key": "evolutionary_nuc_displacement_2025_2026",
+      "openalex": {
+        "error": null,
+        "hit_count": 126,
+        "top_hits": [
+          {
+            "cited_by_count": 0,
+            "doi": null,
+            "id": "https://openalex.org/W7225067118",
+            "title": "SEQUENCE DETERMINANTS OF NUCLEOSOME FORMATION",
+            "venue": "Durham e-Theses (Durham University)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 21,
+            "doi": "https://doi.org/10.1093/nar/gkaf587",
+            "id": "https://openalex.org/W4412034246",
+            "title": "CTCF binding landscape is shaped by the epigenetic state of the N-terminal nucleosome in relation to CTCF motif orientation",
+            "venue": "Nucleic Acids Research",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.64898/2026.05.17.725740",
+            "id": "https://openalex.org/W7161552231",
+            "title": "HIRA promotes every step of H3.3 nucleosome assembly and binds the nucleosome product through CABIN1",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.48550/arxiv.2509.24970",
+            "id": "https://openalex.org/W4414975381",
+            "title": "ChromRec: Self-Assembly of Nucleosomes Driven by Directional Recognition",
+            "venue": "arXiv",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.48550/arxiv.2609.24907",
+            "id": "https://openalex.org/W7214129308",
+            "title": "Nucleosome simulations suggest mechanisms of electrostatically-driven mesoscale chromatin evolution",
+            "venue": "arXiv",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 9,
+            "doi": "https://doi.org/10.1016/j.bpj.2025.06.011",
+            "id": "https://openalex.org/W4411306762",
+            "title": "Structural and thermodynamic impact of oncogenic mutations on the nucleosome core particle",
+            "venue": "Biophysical Journal",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1038/s41467-026-74448-4",
+            "id": "https://openalex.org/W7164664116",
+            "title": "Intrinsic DNA codes govern distinct modes of nucleosome-transcription factor interactions",
+            "venue": "Nature Communications",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.5282/edoc.36096",
+            "id": "https://openalex.org/W7213400502",
+            "title": "Can the nucleosome remodeler Chd1 facilitate transcription elongation in vivo?",
+            "venue": "Electronic Theses of LMU Munich (Ludwig-Maximilians-Universit\u00e4t M\u00fcnchen)",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.64898/2026.09.29.754952",
+            "id": "https://openalex.org/W7214910617",
+            "title": "Structural basis of nucleosome remodeling by archaeal RNA polymerase during transcription elongation",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": null,
+            "id": "https://openalex.org/W7134156021",
+            "title": "Dual Regulation of Fzf1-Targeted Genes by Chemical Stresses and Nucleosome Occupancy in Saccharomyces cerevisiae",
+            "venue": "HARVEST (University of Saskatchewan)",
+            "year": 2026
+          }
+        ]
+      }
+    },
+    {
+      "europepmc": {
+        "error": null,
+        "hit_count": 56,
+        "top_hits": [
+          {
+            "doi": "10.1111/jipb.13953",
+            "journal": "J Integr Plant Biol",
+            "pmcid": "PMC12402757",
+            "pmid": "40552708",
+            "title": "Gaining insights into epigenetic memories through artificial intelligence and omics science in plants.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1021/acssynbio.4c00686",
+            "journal": "ACS Synth Biol",
+            "pmcid": "PMC11934138",
+            "pmid": "39999982",
+            "title": "Engineering a New Generation of Gene Editors: Integrating Synthetic Biology and AI Innovations.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1093/bib/bbaf724",
+            "journal": "Brief Bioinform",
+            "pmcid": "PMC12805252",
+            "pmid": "41537311",
+            "title": "A comprehensive survey of genome language models in bioinformatics.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1093/gpbjnl/qzaf115",
+            "journal": "Genomics Proteomics Bioinformatics",
+            "pmcid": "PMC12753137",
+            "pmid": "41270791",
+            "title": "Computational Analyses and Challenges of Single-cell ATAC-seq.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.3390/ijms27020875",
+            "journal": "Int J Mol Sci",
+            "pmcid": "PMC12840987",
+            "pmid": "41596524",
+            "title": "Molecular and Immune Mechanisms Governing Cancer Metastasis, Including Dormancy, Microenvironmental Niches, and Tumor-Specific Programs.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1038/s41580-025-00917-1",
+            "journal": "Nat Rev Mol Cell Biol",
+            "pmcid": "PMC12822818",
+            "pmid": "41219473",
+            "title": "Signal control during tissue regeneration in adult animals.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1093/nar/gkaf816",
+            "journal": "Nucleic Acids Res",
+            "pmcid": "PMC12390759",
+            "pmid": "40867051",
+            "title": "A direct interaction between the Chd1 CHCT domain and Rtf1 controls Chd1 distribution and nucleosome positioning on active genes.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1016/j.cell.2025.12.034",
+            "journal": "Cell",
+            "pmcid": "PMC12834481",
+            "pmid": "41576918",
+            "title": "Mammalian genome writing: Unlocking new length scales for genome engineering.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.3389/fpls.2026.1768521",
+            "journal": "Front Plant Sci",
+            "pmcid": "PMC12946023",
+            "pmid": "41768065",
+            "title": "Synthetic promoter design in plants: integration of computational and experimental approaches.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1186/s12934-025-02825-7",
+            "journal": "Microb Cell Fact",
+            "pmcid": "PMC12573857",
+            "pmid": "41168757",
+            "title": "Next-generation stress-inducible Komagataella phaffii promoter variants.",
+            "year": "2025"
+          }
+        ]
+      },
+      "key": "zero_shot_cross_species_nuc_2025_2026",
+      "openalex": {
+        "error": null,
+        "hit_count": 73,
+        "top_hits": [
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.64898/2026.09.24.754017",
+            "id": "https://openalex.org/W7214731732",
+            "title": "EpiZoo: a DNA sequence-aware foundation model for cross-species single-cell epigenomics",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.5282/edoc.36096",
+            "id": "https://openalex.org/W7213400502",
+            "title": "Can the nucleosome remodeler Chd1 facilitate transcription elongation in vivo?",
+            "venue": "Electronic Theses of LMU Munich (Ludwig-Maximilians-Universit\u00e4t M\u00fcnchen)",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.64898/2026.12.18.774012",
+            "id": "https://openalex.org/W7253900204",
+            "title": "Dispersed transcription initiation occurs within individual promoters",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1038/s41467-026-74863-7",
+            "id": "https://openalex.org/W7166734782",
+            "title": "Context-dependent interplay of Swi-Snf and Tup1-Cyc8 influences chromatin and transcription at antagonistically regulated genes",
+            "venue": "Nature Communications",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 61,
+            "doi": "https://doi.org/10.1038/s41556-025-01867-8",
+            "id": "https://openalex.org/W7128719455",
+            "title": "Sequence and chemical specificity define the functional landscape of intrinsically disordered regions",
+            "venue": "Nature Cell Biology",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 21,
+            "doi": "https://doi.org/10.3389/fmed.2025.1503229",
+            "id": "https://openalex.org/W4409240168",
+            "title": "DNA sequence analysis landscape: a comprehensive review of DNA sequence analysis task types, databases, datasets, word embedding methods, and language models",
+            "venue": "Frontiers in Medicine",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": null,
+            "id": "https://openalex.org/W7225282441",
+            "title": "Genome-wide characterization of exonic regulatory elements across species",
+            "venue": "HAL",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 8,
+            "doi": "https://doi.org/10.52202/085713-4432",
+            "id": "https://openalex.org/W7196937282",
+            "title": "Omni-DNA: A Genomic Model Supporting Sequence Understanding, Long-context, and Textual Annotation",
+            "venue": "neural information processing systems",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 7,
+            "doi": "https://doi.org/10.48550/arxiv.2502.07299",
+            "id": "https://openalex.org/W4407424323",
+            "title": "Life-Code: Central Dogma Modeling with Multi-Omics Sequence Unification",
+            "venue": "arXiv",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.64898/2026.09.28.748631",
+            "id": "https://openalex.org/W7219802655",
+            "title": "G4SCOPE identifies sequence features and epigenetic contexts of chromatin G-quadruplexes",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          }
+        ]
+      }
+    },
+    {
+      "europepmc": {
+        "error": null,
+        "hit_count": 1,
+        "top_hits": [
+          {
+            "doi": "10.1002/pro.70288",
+            "journal": "Protein Sci",
+            "pmcid": "PMC12659250",
+            "pmid": "41307477",
+            "title": "Special issue title: The Protein Society 39&lt;sup&gt;th&lt;/sup&gt; Annual Symposium, June 26 - 29, 2025, San Francisco, California.",
+            "year": "2025"
+          }
+        ]
+      },
+      "key": "mola_nucpos_2025_2026",
+      "openalex": {
+        "error": null,
+        "hit_count": 0,
+        "top_hits": []
+      }
+    },
+    {
+      "europepmc": {
+        "error": null,
+        "hit_count": 27,
+        "top_hits": [
+          {
+            "doi": "10.1038/s41588-025-02409-6",
+            "journal": "Nat Genet",
+            "pmcid": "PMC12695648",
+            "pmid": "41254163",
+            "title": "Adenine DNA methylation associated with transcriptionally permissive chromatin is widespread across eukaryotes.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.3389/fpls.2025.1567659",
+            "journal": "Front Plant Sci",
+            "pmcid": "PMC11999978",
+            "pmid": "40241826",
+            "title": "Recent advances in designing synthetic plant regulatory modules.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1038/s41586-025-10092-0",
+            "journal": "Nature",
+            "pmcid": "PMC13017519",
+            "pmid": "41708848",
+            "title": "Ancient co-option of LTR retrotransposons as yeast centromeres.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1038/s41467-025-59170-x",
+            "journal": "Nat Commun",
+            "pmcid": "PMC12019607",
+            "pmid": "40268918",
+            "title": "Symmetric adenine methylation is an essential DNA modification in the early-diverging fungus Rhizopus microsporus.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1021/acs.chemrev.4c00687",
+            "journal": "Chem Rev",
+            "pmcid": "PMC12857756",
+            "pmid": "41609588",
+            "title": "Synthetic Biology of Plants and Microbes for Agriculture, Environment, and Future Applications.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1038/s44318-026-00701-7",
+            "journal": "EMBO J",
+            "pmcid": "PMC12954082",
+            "pmid": "41663843",
+            "title": "Direct visualization and tracing of chromatin folding in the Drosophila embryo.",
+            "year": "2026"
+          },
+          {
+            "doi": "10.1093/nar/gkaf022",
+            "journal": "Nucleic Acids Res",
+            "pmcid": "PMC11760949",
+            "pmid": "39868535",
+            "title": "Methyl-dependent auto-regulation of the DNA N6-adenine methyltransferase AMT1 in the unicellular eukaryote Tetrahymena thermophila.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1038/s44318-024-00318-8",
+            "journal": "EMBO J",
+            "pmcid": "PMC11695836",
+            "pmid": "39613969",
+            "title": "Meiotic DNA break resection and recombination rely on chromatin remodeler Fun30.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1093/plcell/koaf259",
+            "journal": "Plant Cell",
+            "pmcid": "PMC12636532",
+            "pmid": "41140129",
+            "title": "Targeted genetic manipulation and yeast-like evolutionary genomics in the green alga Auxenochlorella.",
+            "year": "2025"
+          },
+          {
+            "doi": "10.1038/s41467-025-62485-4",
+            "journal": "Nat Commun",
+            "pmcid": "PMC12328624",
+            "pmid": "40770179",
+            "title": "CUT&amp;Tag reveals unconventional G-quadruplex landscape in Mycobacterium tuberculosis in response to oxidative stress.",
+            "year": "2025"
+          }
+        ]
+      },
+      "key": "yeast_chlamy_rotational_2025_2026",
+      "openalex": {
+        "error": null,
+        "hit_count": 0,
+        "top_hits": []
+      }
+    }
+  ],
+  "seed_forward_citations": [
+    {
+      "crossref_seed": {
+        "error": null,
+        "found": true,
+        "is_referenced_by_count": 27,
+        "published_parts": [
+          2016,
+          10,
+          7
+        ],
+        "title": "Influence of Rotational Nucleosome Positioning on Transcription Start Site Selection in Animal Promoters"
+      },
+      "doi": "10.1371/journal.pcbi.1005144",
+      "europepmc_2025_2026_citations": {
+        "error": null,
+        "recent_2025_2026_sample": [
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "The +1 nucleosome functions in RNA Pol II transcription initiation and the transition to elongation.",
+            "year": 2026
+          },
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Subtle-seq reveals frequent ageing-associated chromosome fragmentation on nucleosome core DNA.",
+            "year": 2026
+          }
+        ],
+        "total_reported": 26
+      },
+      "europepmc_seed": {
+        "error": null,
+        "hit_count": 1,
+        "top": {
+          "doi": "10.1371/journal.pcbi.1005144",
+          "journal": "PLoS Comput Biol",
+          "pmcid": "PMC5055345",
+          "pmid": "27716823",
+          "title": "Influence of Rotational Nucleosome Positioning on Transcription Start Site Selection in Animal Promoters.",
+          "year": "2016"
+        }
+      },
+      "key": "dreos_2016",
+      "label": "Dreos et al. 2016 PLoS Comput Biol",
+      "openalex_2025_2026_forward_citations": {
+        "error": null,
+        "top_works": [
+          {
+            "cited_by_count": 3,
+            "doi": "https://doi.org/10.1016/j.molcel.2026.06.042",
+            "id": "https://openalex.org/W7169885567",
+            "title": "The +1 nucleosome functions in RNA Pol II transcription initiation and the transition to elongation",
+            "venue": "Molecular Cell",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1016/j.molcel.2026.11.012",
+            "id": "https://openalex.org/W7241949398",
+            "title": "Fine architecture and mechanism of PIC assembly at natural genomic promoters",
+            "venue": "Molecular Cell",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1093/nar/gkag298",
+            "id": "https://openalex.org/W7154234486",
+            "title": "Subtle-seq reveals frequent ageing-associated chromosome fragmentation on nucleosome core DNA",
+            "venue": "Nucleic Acids Research",
+            "year": 2026
+          }
+        ],
+        "total_count": 3
+      },
+      "openalex_seed": {
+        "cited_by_count": 29,
+        "doi": "https://doi.org/10.1371/journal.pcbi.1005144",
+        "id": "https://openalex.org/W2527951543",
+        "title": "Influence of Rotational Nucleosome Positioning on Transcription Start Site Selection in Animal Promoters",
+        "venue": "PLoS Computational Biology",
+        "year": 2016
+      }
+    },
+    {
+      "europepmc_2025_2026_citations": {
+        "error": null,
+        "recent_2025_2026_sample": [
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Another dark taxon comes to light: &lt;i&gt;Semicentenialomycetes&lt;/i&gt;, a new class within the &lt;i&gt;Pucciniomycotina (Basidiomycota)&lt;/i&gt;, and its first described representative, &lt;i&gt;Semicentenialea rex&lt;/i&gt;.",
+            "year": 2026
+          },
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "The price of survival: comparative adaptation to high altitudes between yaks and cattle.",
+            "year": 2026
+          },
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "The Price of Survival: Yaks\u2019 Adaptation to High Altitudes",
+            "year": 2026
+          },
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Anaerobic fungi: effective warriors in lignocellulosic biomass degradation and fermentation.",
+            "year": 2025
+          }
+        ],
+        "total_reported": 4
+      },
+      "europepmc_seed": {
+        "error": null,
+        "hit_count": 1,
+        "top": {
+          "doi": "10.1016/j.isci.2025.112472",
+          "journal": "iScience",
+          "pmcid": "PMC12146615",
+          "pmid": "40491964",
+          "title": "Consecutive low-frequency shifts in A/T content denote nucleosome positions across microeukaryotes.",
+          "year": "2025"
+        }
+      },
+      "key": "microeuk_1117_2025",
+      "label": "1,117 microeukaryotes A/T structure (PMC12146615, 2025)",
+      "openalex_2025_2026_forward_citations": {
+        "error": null,
+        "top_works": [
+          {
+            "cited_by_count": 11,
+            "doi": "https://doi.org/10.1093/femsec/fiaf108",
+            "id": "https://openalex.org/W4415479179",
+            "title": "Anaerobic fungi: effective warriors in lignocellulosic biomass degradation and fermentation",
+            "venue": "FEMS Microbiology Ecology",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.3897/imafungus.17.189848",
+            "id": "https://openalex.org/W7166818247",
+            "title": "Another dark taxon comes to light: Semicentenialomycetes, a new class within the Pucciniomycotina (Basidiomycota), and its first described representative, Semicentenialea rex",
+            "venue": "IMA Fungus",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.64898/2026.09.30.755582",
+            "id": "https://openalex.org/W7219628135",
+            "title": "The mammalian genome is punctuated by regularly spaced nucleosome islands",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1186/s42523-026-00584-3",
+            "id": "https://openalex.org/W7163739958",
+            "title": "The price of survival: comparative adaptation to high altitudes between yaks and cattle",
+            "venue": "Animal Microbiome",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.70675/e452b7d8z653bz41ebz84bdz9cec60847423",
+            "id": "https://openalex.org/W7152680324",
+            "title": "Decoding Nucleosome Positioning with Interpretable Deep Neural Networks. A Sequence-Based Approach to Chromatin Structure in Mouse Embryonic Stem Cells",
+            "venue": "theses.fr (ABES)",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1101/2025.11.01.681922",
+            "id": "https://openalex.org/W4415828874",
+            "title": "Comprehensive OrgDb Packages for Fungal Comparative Genomics: MycoCosm-Derived Standardized GO and InterPro Annotations Across Five Major Phyla",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2025
+          }
+        ],
+        "total_count": 6
+      },
+      "openalex_seed": {
+        "cited_by_count": 6,
+        "doi": "https://doi.org/10.1016/j.isci.2025.112472",
+        "id": "https://openalex.org/W4409577498",
+        "title": "Consecutive low-frequency shifts in A/T content denote nucleosome positions across microeukaryotes",
+        "venue": "iScience",
+        "year": 2025
+      },
+      "pmcid": "PMC12146615"
+    },
+    {
+      "crossref_seed": {
+        "error": null,
+        "found": true,
+        "is_referenced_by_count": 13,
+        "published_parts": [
+          2019,
+          6,
+          19
+        ],
+        "title": "The nucleosome position-encoding WW/SS sequence pattern is depleted in mammalian genes relative to other eukaryotes"
+      },
+      "doi": "10.1093/nar/gkz544",
+      "europepmc_2025_2026_citations": {
+        "error": null,
+        "recent_2025_2026_sample": [
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Intrinsic DNA codes govern distinct modes of nucleosome-transcription factor interactions.",
+            "year": 2026
+          },
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Locations of consecutive G\u2022C base-pairs direct genomic nucleosome positioning",
+            "year": 2025
+          },
+          {
+            "doi": null,
+            "journal": null,
+            "pmcid": null,
+            "pmid": null,
+            "title": "Histone N-tails modulate sequence-specific positioning of nucleosomes.",
+            "year": 2025
+          }
+        ],
+        "total_reported": 12
+      },
+      "europepmc_seed": {
+        "error": null,
+        "hit_count": 1,
+        "top": {
+          "doi": "10.1093/nar/gkz544",
+          "journal": "Nucleic Acids Res",
+          "pmcid": "PMC6735720",
+          "pmid": "31216031",
+          "title": "The nucleosome position-encoding WW/SS sequence pattern is depleted in mammalian genes relative to other eukaryotes.",
+          "year": "2019"
+        }
+      },
+      "key": "nar_2019_wwss",
+      "label": "Five-genome WW/SS analysis (NAR 2019)",
+      "openalex_2025_2026_forward_citations": {
+        "error": null,
+        "top_works": [
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1016/j.molcel.2026.11.012",
+            "id": "https://openalex.org/W7241949398",
+            "title": "Fine architecture and mechanism of PIC assembly at natural genomic promoters",
+            "venue": "Molecular Cell",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1101/gr.281372.125",
+            "id": "https://openalex.org/W4413902709",
+            "title": "Locations of consecutive G\u2022C base pairs direct genomic nucleosome positioning",
+            "venue": "Genome Research",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1038/s41467-026-74448-4",
+            "id": "https://openalex.org/W7164664116",
+            "title": "Intrinsic DNA codes govern distinct modes of nucleosome-transcription factor interactions",
+            "venue": "Nature Communications",
+            "year": 2026
+          },
+          {
+            "cited_by_count": 0,
+            "doi": null,
+            "id": "https://openalex.org/W7159894369",
+            "title": "An Analysis of how Nucleosomal DNA Patterns Influence Transcription Factor Binding Activities",
+            "venue": "RIT Scholar Works (Rochester Institute of Technology)",
+            "year": 2026
+          }
+        ],
+        "total_count": 4
+      },
+      "openalex_seed": {
+        "cited_by_count": 12,
+        "doi": "https://doi.org/10.1093/nar/gkz544",
+        "id": "https://openalex.org/W2952619939",
+        "title": "The nucleosome position-encoding WW/SS sequence pattern is depleted in mammalian genes relative to other eukaryotes",
+        "venue": "Nucleic Acids Research",
+        "year": 2019
+      }
+    },
+    {
+      "europepmc_2025_2026_citations": {
+        "error": null,
+        "recent_2025_2026_sample": [],
+        "total_reported": 0
+      },
+      "europepmc_seed": {
+        "error": null,
+        "hit_count": 1,
+        "top": {
+          "doi": "10.1016/j.celrep.2026.118077",
+          "journal": "Cell Rep",
+          "pmcid": "PMC13802631",
+          "pmid": "42862719",
+          "title": "Rotational settings quantize nucleosome movement by chromatin regulators.",
+          "year": "2026"
+        }
+      },
+      "key": "quantize_rot_settings",
+      "label": "Rotational settings quantize nucleosome movement (PMID 42862719)",
+      "openalex_2025_2026_forward_citations": {
+        "error": null,
+        "top_works": [
+          {
+            "cited_by_count": 1,
+            "doi": "https://doi.org/10.1016/j.celrep.2026.117702",
+            "id": "https://openalex.org/W7168493793",
+            "title": "Replication-uncoupled MET1/DNMT1 activity shapes inheritance of DNA methylation",
+            "venue": "Cell Reports",
+            "year": 2026
+          }
+        ],
+        "total_count": 1
+      },
+      "openalex_seed": {
+        "cited_by_count": 1,
+        "doi": "https://doi.org/10.1016/j.celrep.2026.118077",
+        "id": "https://openalex.org/W7221537209",
+        "title": "Rotational settings quantize nucleosome movement by chromatin regulators",
+        "venue": "Cell Reports",
+        "year": 2026
+      },
+      "pmid": "42862719"
+    },
+    {
+      "crossref_seed": {
+        "error": null,
+        "found": true,
+        "is_referenced_by_count": 1,
+        "published_parts": [
+          2026,
+          11,
+          4
+        ],
+        "title": "Predicting single-molecule chromatin distribution from DNA sequence"
+      },
+      "doi": "10.64898/2026.10.29.762992",
+      "europepmc_2025_2026_citations": {
+        "error": null,
+        "recent_2025_2026_sample": [],
+        "total_reported": 0
+      },
+      "europepmc_seed": {
+        "error": null,
+        "hit_count": 1,
+        "top": {
+          "doi": "10.64898/2026.10.29.762992",
+          "journal": null,
+          "pmcid": null,
+          "pmid": null,
+          "title": "Predicting single-molecule chromatin distribution from DNA sequence",
+          "year": "2026"
+        }
+      },
+      "key": "mola_2026_preprint",
+      "label": "Mola chromatin sequence preprint (2026)",
+      "openalex_2025_2026_forward_citations": {
+        "error": null,
+        "top_works": [
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.64898/2026.11.13.762587",
+            "id": "https://openalex.org/W7239436876",
+            "title": "FiberTron enables regulatory variant effect prediction and testing from multi-omic long reads of a single sample",
+            "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "year": 2026
+          }
+        ],
+        "total_count": 1
+      },
+      "openalex_seed": {
+        "cited_by_count": 1,
+        "doi": "https://doi.org/10.64898/2026.10.29.762992",
+        "id": "https://openalex.org/W7225248480",
+        "title": "Predicting single-molecule chromatin distribution from DNA sequence",
+        "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+        "year": 2026
+      }
+    },
+    {
+      "crossref_seed": {
+        "error": null,
+        "found": true,
+        "is_referenced_by_count": 5,
+        "published_parts": [
+          2021,
+          6,
+          13
+        ],
+        "title": "Chemical map-based prediction of nucleosome positioning using the Bioconductor package nuCpos"
+      },
+      "doi": "10.1186/s12859-021-04240-2",
+      "europepmc_2025_2026_citations": {
+        "error": null,
+        "recent_2025_2026_sample": [],
+        "total_reported": 5
+      },
+      "europepmc_seed": {
+        "error": null,
+        "hit_count": 1,
+        "top": {
+          "doi": "10.1186/s12859-021-04240-2",
+          "journal": "BMC Bioinformatics",
+          "pmcid": "PMC8201924",
+          "pmid": "34120589",
+          "title": "Chemical map-based prediction of nucleosome positioning using the Bioconductor package nuCpos.",
+          "year": "2021"
+        }
+      },
+      "key": "nucpos_2021",
+      "label": "nuCpos chemical-map predictor (BMC Bioinformatics 2021)",
+      "openalex_2025_2026_forward_citations": {
+        "error": null,
+        "top_works": [
+          {
+            "cited_by_count": 6,
+            "doi": "https://doi.org/10.1002/wcms.70029",
+            "id": "https://openalex.org/W4410778406",
+            "title": "Building Nucleosome Positioning Maps: Discovering Hidden Gems",
+            "venue": "Wiley Interdisciplinary Reviews Computational Molecular Science",
+            "year": 2025
+          },
+          {
+            "cited_by_count": 0,
+            "doi": "https://doi.org/10.1016/j.bbagrm.2026.195203",
+            "id": "https://openalex.org/W7241965474",
+            "title": "Interaction of CRISPR/Cas endonucleases with eukaryotic chromatin",
+            "venue": "Biochimica et Biophysica Acta (BBA) - Gene Regulatory Mechanisms",
+            "year": 2026
+          }
+        ],
+        "total_count": 2
+      },
+      "openalex_seed": {
+        "cited_by_count": 11,
+        "doi": "https://doi.org/10.1186/s12859-021-04240-2",
+        "id": "https://openalex.org/W3168665078",
+        "title": "Chemical map-based prediction of nucleosome positioning using the Bioconductor package nuCpos",
+        "venue": "BMC Bioinformatics",
+        "year": 2021
+      }
+    }
+  ],
+  "stage": "EXP_T_TSS_STAGE1_P4_SCOOP_RECHECK"
+}

@@ -1,0 +1,1860 @@
+{
+  "schema_version": "T_TSS_STAGE0_PROVENANCE_PROBE_v1",
+  "generated_utc": "2026-12-30T16:04:06.970395+00:00",
+  "governance": {
+    "stage": "STAGE0_METADATA_AND_PROVENANCE_ONLY",
+    "biological_outcomes_read": false,
+    "sealed_vault_payloads_read": false,
+    "multi_mb_downloads_performed": false,
+    "python_optimize_flag": 1,
+    "omp_num_threads": "1",
+    "script_relpath": "investigations/tree_of_life/t_tss/stage0_provenance_probe.py",
+    "script_loc": 601,
+    "script_ast_assert_count": 0,
+    "script_sha256": "f19b08f3800339a0321ed85b8b9b16cafa6aaae31b62182770960076a12097bc"
+  },
+  "repository_locks_and_pos_lab": {
+    "files": {
+      "investigations/tree_of_life/TOL_STAGE0_LOCK.json": {
+        "exists": true,
+        "size_bytes": 1909,
+        "sha256": "e31a54e296e971d7a0b4b087e7ef7a0471776a8086b510a770649d80ff44d48d",
+        "expected_sha256": null,
+        "pinned_match": null
+      },
+      "splits/CORDUROY_DEV_LOCK.json": {
+        "exists": true,
+        "size_bytes": 417,
+        "sha256": "d2a6564ff69451973c48a78b682e309732f5e28dcd695e6fc99f24934bcc5edd",
+        "expected_sha256": null,
+        "pinned_match": null
+      },
+      "splits/AUDIT3_LOCK.json": {
+        "exists": true,
+        "size_bytes": 7050,
+        "sha256": "eab2d7cc667fe91aaf0ff104d5e87331a316ebd69d2f76d97b1a5b22dde0d1e5",
+        "expected_sha256": null,
+        "pinned_match": null
+      },
+      "splits/EXP_A_ORDER4_EXECUTION_LOCK.json": {
+        "exists": true,
+        "size_bytes": 3365,
+        "sha256": "ac3a4b09bd076a173e9340ed2dbd4fcedccac708fa58fc8b3761a1b70ba8cc9a",
+        "expected_sha256": null,
+        "pinned_match": null
+      },
+      "splits/human_chrom_splits.tsv": {
+        "exists": true,
+        "size_bytes": 790,
+        "sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+        "expected_sha256": "ca1cb6c2bdfa6805391d2cb7ce2fa010b98b389c11eaa83b1c89b61dacb58338",
+        "pinned_match": true
+      },
+      "splits/mouse_chrom_splits.tsv": {
+        "exists": true,
+        "size_bytes": 666,
+        "sha256": "f6c3778967478020582f89b8be4047d74d55cdb88af9cf3ec939fd716cab1bad",
+        "expected_sha256": "f6c3778967478020582f89b8be4047d74d55cdb88af9cf3ec939fd716cab1bad",
+        "pinned_match": true
+      },
+      "splits/yeast_chrom_splits.tsv": {
+        "exists": true,
+        "size_bytes": 608,
+        "sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+        "expected_sha256": "cfe12e12f8dea2c97e231829af65a233a0abd662e351ed43f32fd48a6ad7f3ab",
+        "pinned_match": true
+      },
+      "rust/corduroy-py/python/corduroy/_core.cpython-312-x86_64-linux-gnu.so": {
+        "exists": true,
+        "size_bytes": 2860736,
+        "sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+        "expected_sha256": "68a1a9489042c46ef50afdf053421c1a1042cc5e6da2c791b2342033c36d85c1",
+        "pinned_match": true
+      }
+    },
+    "all_pinned_sha256s_match": true,
+    "seals_intact": true,
+    "corduroy_lock_summary": {
+      "lock_version": "CORDUROY_DEV_LOCK_v1_STEER50C",
+      "mode": "DEV_ONLY",
+      "val_dev_sealed": true,
+      "vault_final_sealed": true
+    },
+    "tol_lock_summary": {
+      "lock_version": "TOL_STAGE0_LOCK_v1",
+      "mode": "STAGE0_METADATA_AND_DEV_ONLY",
+      "tracks": {
+        "cal_c1_trna": {
+          "status": "CAL_C1_ACTIVE_EXPOSED_REF",
+          "val_dev_sealed": true,
+          "vault_final_sealed": true
+        },
+        "cal_c2_introners": {
+          "status": "CAL_C2_STAGE0_SCHEMA_ACTIVE",
+          "val_dev_sealed": true,
+          "vault_final_sealed": true
+        },
+        "exp_a_maize_mu": {
+          "status": "STAGE1_FEASIBILITY_DEV_ONLY",
+          "val_dev_sealed": true,
+          "vault_final_sealed": true
+        },
+        "exp_b_paramecium_ies": {
+          "status": "STAGE0_DEFERRED_AWS",
+          "val_dev_sealed": true,
+          "vault_final_sealed": true
+        }
+      }
+    },
+    "pos_lab_readonly_snapshot": {
+      "__init__.py": {
+        "loc": 271,
+        "ast_assert_count": 0,
+        "size_bytes": 7265,
+        "sha256": "70b616641a3ace2cb08128965b1ff99d331e667d75eaa4505ec5f325d7f03d58"
+      },
+      "array_fit.py": {
+        "loc": 680,
+        "ast_assert_count": 0,
+        "size_bytes": 50637,
+        "sha256": "74d61a07b2222074a71e565f382989ff1c6bd6f339eceb23fc13869b09219b92"
+      },
+      "calibrate_physical_dyads.py": {
+        "loc": 655,
+        "ast_assert_count": 0,
+        "size_bytes": 38633,
+        "sha256": "8b3f248481f543119424b09f475919caf21d91f6c6d88a7160be4d2fced93659"
+      },
+      "incoh_power.py": {
+        "loc": 639,
+        "ast_assert_count": 0,
+        "size_bytes": 26225,
+        "sha256": "9a0604bf39e18a61b3bfd872c43cd83c3c1ba671e591b4519f0342e0b3da97bd"
+      },
+      "inference_bounds.py": {
+        "loc": 675,
+        "ast_assert_count": 0,
+        "size_bytes": 39998,
+        "sha256": "4815bb5671df7b824fe1b7a4169bd03b6307410d6845b0977d7275c07d8bdc21"
+      },
+      "masking_gls.py": {
+        "loc": 650,
+        "ast_assert_count": 0,
+        "size_bytes": 32396,
+        "sha256": "ea028b091d6525cb42189763877a4bc73ba6b1c9d72544ba83049a8d7d2f483d"
+      },
+      "self_calibrate.py": {
+        "loc": 643,
+        "ast_assert_count": 0,
+        "size_bytes": 31029,
+        "sha256": "d81663f83391a818bc029eaa01cdbbcc0b4c8e485830639554903d0a5d43845d"
+      }
+    }
+  },
+  "local_disk_and_caches": {
+    "root_fs_usage": {
+      "mount": "/",
+      "total_bytes": 1081101176832,
+      "used_bytes": 141141618688,
+      "free_bytes": 884967202816,
+      "total_gib": 1006.85,
+      "used_gib": 131.45,
+      "free_gib": 824.19,
+      "used_pct": 13.06,
+      "wsl_vhdx_caveat": "WSL2 ext4.vhdx df free space is virtual; per DEV_INSIGHTS.md \u00a75.1, run `sudo fstrim -v /` after multi-GB deletions and keep active scratch <= 15 GB."
+    },
+    "caches": {
+      "weft_phase_ext": {
+        "path": "/home/oliver/data/weft_phase_ext",
+        "exists": true,
+        "total_non_symlink_files": 216,
+        "total_non_symlink_bytes": 12041949718,
+        "total_non_symlink_gb_dec": 12.0419,
+        "entries": [
+          {
+            "name": "ce11",
+            "type": "dir",
+            "n_files": 38,
+            "size_bytes": 3781585747,
+            "size_gb_dec": 3.7816,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "corduroy_vault_cache",
+            "type": "dir",
+            "n_files": 8,
+            "size_bytes": 18382844,
+            "size_gb_dec": 0.0184,
+            "sealed_hint": true,
+            "access_policy": "METADATA_ONLY_NEVER_READ"
+          },
+          {
+            "name": "dm6",
+            "type": "dir",
+            "n_files": 15,
+            "size_bytes": 299984171,
+            "size_gb_dec": 0.3,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "hg38_cfdna_320mb",
+            "type": "dir",
+            "n_files": 2,
+            "size_bytes": 321629346,
+            "size_gb_dec": 0.3216,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "stage2b_dev_cache",
+            "type": "dir",
+            "n_files": 7,
+            "size_bytes": 35807761,
+            "size_gb_dec": 0.0358,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "stage2b_dev_raw",
+            "type": "dir",
+            "n_files": 19,
+            "size_bytes": 1702055702,
+            "size_gb_dec": 1.7021,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "tol_calibration_refs",
+            "type": "dir",
+            "n_files": 23,
+            "size_bytes": 1468453198,
+            "size_gb_dec": 1.4685,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "tol_stage0",
+            "type": "dir",
+            "n_files": 95,
+            "size_bytes": 4332406299,
+            "size_gb_dec": 4.3324,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "v2_vault_cache",
+            "type": "dir",
+            "n_files": 9,
+            "size_bytes": 81644650,
+            "size_gb_dec": 0.0816,
+            "sealed_hint": true,
+            "access_policy": "METADATA_ONLY_NEVER_READ"
+          }
+        ]
+      },
+      "weft_shared": {
+        "path": "/home/oliver/data/weft_shared",
+        "exists": true,
+        "total_non_symlink_files": 21,
+        "total_non_symlink_bytes": 897635640,
+        "total_non_symlink_gb_dec": 0.8976,
+        "entries": [
+          {
+            "name": "annotations",
+            "type": "dir",
+            "n_files": 2,
+            "size_bytes": 303993289,
+            "size_gb_dec": 0.304,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "arm1b_val_dev",
+            "type": "dir",
+            "n_files": 2,
+            "size_bytes": 233264436,
+            "size_gb_dec": 0.2333,
+            "sealed_hint": true,
+            "access_policy": "METADATA_ONLY_NEVER_READ"
+          },
+          {
+            "name": "arm1b_vault_final",
+            "type": "dir",
+            "n_files": 3,
+            "size_bytes": 304740569,
+            "size_gb_dec": 0.3047,
+            "sealed_hint": true,
+            "access_policy": "METADATA_ONLY_NEVER_READ"
+          },
+          {
+            "name": "exploratory_atlas",
+            "type": "dir",
+            "n_files": 14,
+            "size_bytes": 55637346,
+            "size_gb_dec": 0.0556,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "hg38.fa.gz",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/data/chip/_downloads/hg38.fa.gz",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          },
+          {
+            "name": "models",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/code/WEFT/data/models",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          },
+          {
+            "name": "nonpcawg",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/code/WEFT/data/nonpcawg",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          },
+          {
+            "name": "pcawg",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/code/WEFT/data/pcawg",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          },
+          {
+            "name": "spliceai_bench",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/code/WEFT/data/spliceai_bench",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          },
+          {
+            "name": "weft_v1_bin",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/code/WEFT/rust/target/release/weft",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          },
+          {
+            "name": "wong2018_loci",
+            "type": "symlink",
+            "symlink_target": "/home/oliver/code/WEFT/data/wong2018_loci",
+            "target_exists": true,
+            "sealed_hint": false,
+            "access_policy": "SYMLINK_METADATA"
+          }
+        ]
+      },
+      "weft_v1_data": {
+        "path": "/home/oliver/code/WEFT/data",
+        "exists": true,
+        "total_non_symlink_files": 256,
+        "total_non_symlink_bytes": 5091174095,
+        "total_non_symlink_gb_dec": 5.0912,
+        "entries": [
+          {
+            "name": "gencode",
+            "type": "dir",
+            "n_files": 1,
+            "size_bytes": 30390388,
+            "size_gb_dec": 0.0304,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "germline",
+            "type": "dir",
+            "n_files": 9,
+            "size_bytes": 2574212002,
+            "size_gb_dec": 2.5742,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "models",
+            "type": "dir",
+            "n_files": 9,
+            "size_bytes": 17754582,
+            "size_gb_dec": 0.0178,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "nonpcawg",
+            "type": "dir",
+            "n_files": 53,
+            "size_bytes": 360598448,
+            "size_gb_dec": 0.3606,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "pcawg",
+            "type": "dir",
+            "n_files": 65,
+            "size_bytes": 2041525682,
+            "size_gb_dec": 2.0415,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "pilot",
+            "type": "dir",
+            "n_files": 107,
+            "size_bytes": 50550110,
+            "size_gb_dec": 0.0506,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "spliceai_bench",
+            "type": "dir",
+            "n_files": 10,
+            "size_bytes": 10454496,
+            "size_gb_dec": 0.0105,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "wong2018_loci",
+            "type": "dir",
+            "n_files": 2,
+            "size_bytes": 5688387,
+            "size_gb_dec": 0.0057,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          }
+        ]
+      },
+      "repo_data": {
+        "path": "/home/oliver/code/weft-phase/data",
+        "exists": true,
+        "total_non_symlink_files": 330,
+        "total_non_symlink_bytes": 3499180260,
+        "total_non_symlink_gb_dec": 3.4992,
+        "entries": [
+          {
+            "name": "bin",
+            "type": "dir",
+            "n_files": 1,
+            "size_bytes": 3526656,
+            "size_gb_dec": 0.0035,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "ref",
+            "type": "dir",
+            "n_files": 11,
+            "size_bytes": 510107218,
+            "size_gb_dec": 0.5101,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "shared",
+            "type": "dir",
+            "n_files": 0,
+            "size_bytes": 0,
+            "size_gb_dec": 0.0,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "staged",
+            "type": "dir",
+            "n_files": 27,
+            "size_bytes": 86290242,
+            "size_gb_dec": 0.0863,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          },
+          {
+            "name": "tracks",
+            "type": "dir",
+            "n_files": 291,
+            "size_bytes": 2899256144,
+            "size_gb_dec": 2.8993,
+            "sealed_hint": false,
+            "access_policy": "METADATA_ONLY"
+          }
+        ]
+      }
+    }
+  },
+  "public_anchor_metadata": {
+    "n_targets": 12,
+    "n_ok": 12,
+    "http_requests_made": 21,
+    "metadata_bytes_downloaded": 135604,
+    "targets": {
+      "GSE21960": {
+        "accession": "GSE21960",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE21960&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "The role of nucleosome positioning in the evolution of gene regulation",
+          "status": "Public on Jul 06 2010",
+          "submission_date": "May 21 2010",
+          "last_update_date": "May 15 2019",
+          "pubmed_ids": [
+            "20625544"
+          ],
+          "type": [
+            "Expression profiling by array",
+            "Genome binding/occupancy profiling by high throughput sequencing"
+          ],
+          "organisms": [
+            "Candida albicans",
+            "Debaryomyces hansenii",
+            "Kluyveromyces lactis",
+            "Lachancea kluyveri NRRL Y-12651",
+            "Lachancea waltii",
+            "Nakaseomyces glabratus",
+            "Naumovozyma castellii",
+            "Saccharomyces cerevisiae",
+            "Saccharomyces mikatae",
+            "Saccharomyces paradoxus",
+            "Saccharomyces x bayanus",
+            "Yarrowia lipolytica"
+          ],
+          "sample_ids": [
+            "GSM552504",
+            "GSM552505",
+            "GSM552506",
+            "GSM552507",
+            "GSM552510",
+            "GSM552511",
+            "GSM552512",
+            "GSM552513",
+            "GSM552514",
+            "GSM552515",
+            "GSM552516",
+            "GSM552517",
+            "GSM552518",
+            "GSM552519",
+            "GSM552520",
+            "GSM552543",
+            "GSM552544",
+            "GSM552545",
+            "GSM552546",
+            "GSM552547",
+            "GSM552548",
+            "GSM552549",
+            "GSM552550",
+            "GSM552551",
+            "GSM552552",
+            "GSM552553",
+            "GSM552554",
+            "GSM552557",
+            "GSM552558",
+            "GSM552559",
+            "GSM552560",
+            "GSM552563",
+            "GSM552564",
+            "GSM552565",
+            "GSM552566",
+            "GSM552568",
+            "GSM552569",
+            "GSM552570",
+            "GSM552571",
+            "GSM552681",
+            "GSM552682",
+            "GSM552683",
+            "GSM552684",
+            "GSM552685",
+            "GSM552686",
+            "GSM552687",
+            "GSM552688",
+            "GSM552689",
+            "GSM552907",
+            "GSM552908",
+            "GSM552909",
+            "GSM552910",
+            "GSM552911",
+            "GSM552912",
+            "GSM552913",
+            "GSM552914",
+            "GSM552915",
+            "GSM552916",
+            "GSM552917",
+            "GSM552918",
+            "GSM552919"
+          ],
+          "n_samples": 61,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA126767"
+          ],
+          "linked_sra": [],
+          "n_supplementary_files": 1,
+          "supplementary_filenames": [
+            "GSE21960_RAW.tar"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE21nnn/GSE21960/suppl/GSE21960_RAW.tar"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA126767",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA126767&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 13,
+            "n_distinct_experiments": 13,
+            "n_distinct_samples": 13,
+            "layout_counts": {
+              "SINGLE": 13
+            },
+            "strategy_counts": {
+              "MNase-Seq": 13
+            },
+            "species_counts": {
+              "Candida albicans": 1,
+              "Debaryomyces hansenii": 1,
+              "Kluyveromyces lactis": 1,
+              "Lachancea kluyveri NRRL Y-12651": 1,
+              "Lachancea waltii": 1,
+              "Nakaseomyces glabratus": 2,
+              "Naumovozyma castellii": 1,
+              "Saccharomyces cerevisiae": 1,
+              "Saccharomyces mikatae": 1,
+              "Saccharomyces paradoxus": 1,
+              "Saccharomyces x bayanus": 1,
+              "Yarrowia lipolytica": 1
+            },
+            "instrument_counts": {
+              "Illumina Genome Analyzer": 13
+            },
+            "total_reads": 45325733,
+            "total_bases": 1631726388,
+            "total_fastq_bytes": 1430000309,
+            "total_fastq_gb_dec": 1.43,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 1430000309,
+            "total_effective_gb_dec": 1.43,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 0.1719,
+            "median_run_gb_dec": 0.1098,
+            "sample_run_accessions": [
+              "SRR059724",
+              "SRR059725",
+              "SRR059726",
+              "SRR059727",
+              "SRR059728",
+              "SRR059729",
+              "SRR059730",
+              "SRR059731",
+              "SRR059732",
+              "SRR059733"
+            ]
+          }
+        ],
+        "role": "12 budding yeasts MNase (Tsankov 2010)"
+      },
+      "PRJNA510689": {
+        "accession": "PRJNA510689",
+        "kind": "ena_project",
+        "ok": true,
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA510689",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA510689&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 22,
+            "n_distinct_experiments": 22,
+            "n_distinct_samples": 22,
+            "layout_counts": {
+              "SINGLE": 22
+            },
+            "strategy_counts": {
+              "OTHER": 22
+            },
+            "species_counts": {
+              "Candida albicans": 2,
+              "Kluyveromyces lactis": 2,
+              "Lachancea kluyveri": 2,
+              "Lachancea waltii": 2,
+              "Naumovozyma castellii": 2,
+              "Saccharomyces mikatae": 2,
+              "Saccharomyces paradoxus": 2,
+              "Saccharomyces x bayanus": 2,
+              "Schizosaccharomyces japonicus": 2,
+              "Schizosaccharomyces pombe": 2,
+              "Yarrowia lipolytica": 2
+            },
+            "instrument_counts": {
+              "NextSeq 500": 22
+            },
+            "total_reads": 778878097,
+            "total_bases": 57911989989,
+            "total_fastq_bytes": 30976094343,
+            "total_fastq_gb_dec": 30.9761,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 30976094343,
+            "total_effective_gb_dec": 30.9761,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 1.7191,
+            "median_run_gb_dec": 1.4077,
+            "sample_run_accessions": [
+              "SRR8360230",
+              "SRR8360231",
+              "SRR8360232",
+              "SRR8360233",
+              "SRR8360234",
+              "SRR8360235",
+              "SRR8360236",
+              "SRR8360237",
+              "SRR8360238",
+              "SRR8360239"
+            ]
+          }
+        ],
+        "role": "10 budding + 2 fission yeasts CAGE (Lu & Lin 2019 / YeasTSS)"
+      },
+      "GSE46975": {
+        "accession": "GSE46975",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE46975&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Chemical map of S. pombe reveals species-specific features in nucleosome positioning",
+          "status": "Public on Nov 12 2013",
+          "submission_date": "May 15 2013",
+          "last_update_date": "May 15 2019",
+          "pubmed_ids": [
+            "24277842"
+          ],
+          "type": [
+            "Other"
+          ],
+          "organisms": [
+            "Schizosaccharomyces pombe"
+          ],
+          "sample_ids": [
+            "GSM1142337",
+            "GSM1142338"
+          ],
+          "n_samples": 2,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA205487"
+          ],
+          "linked_sra": [
+            "SRP023196"
+          ],
+          "n_supplementary_files": 1,
+          "supplementary_filenames": [
+            "GSE46975_RAW.tar"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE46nnn/GSE46975/suppl/GSE46975_RAW.tar"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA205487",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA205487&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 2,
+            "n_distinct_experiments": 2,
+            "n_distinct_samples": 2,
+            "layout_counts": {
+              "PAIRED": 2
+            },
+            "strategy_counts": {
+              "OTHER": 2
+            },
+            "species_counts": {
+              "Schizosaccharomyces pombe": 2
+            },
+            "instrument_counts": {
+              "AB SOLiD 4 System": 2
+            },
+            "total_reads": 156810913,
+            "total_bases": 8467789302,
+            "total_fastq_bytes": 11113404210,
+            "total_fastq_gb_dec": 11.1134,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 11113404210,
+            "total_effective_gb_dec": 11.1134,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 6.251,
+            "median_run_gb_dec": 5.5567,
+            "sample_run_accessions": [
+              "SRR867713",
+              "SRR867715"
+            ]
+          }
+        ],
+        "role": "S. pombe H4S47C chemical dyads (Moyle-Heyrman 2013)"
+      },
+      "GSE110976": {
+        "accession": "GSE110976",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE110976&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Comprehensive profiling of the fission yeast transcription start site activity during stress and media response.",
+          "status": "Public on Mar 14 2018",
+          "submission_date": "Feb 21 2018",
+          "last_update_date": "Mar 12 2019",
+          "pubmed_ids": [
+            "30566651"
+          ],
+          "type": [
+            "Expression profiling by high throughput sequencing"
+          ],
+          "organisms": [
+            "Schizosaccharomyces pombe"
+          ],
+          "sample_ids": [
+            "GSM3019616",
+            "GSM3019617",
+            "GSM3019618",
+            "GSM3019619",
+            "GSM3019620",
+            "GSM3019621",
+            "GSM3019622",
+            "GSM3019623",
+            "GSM3019624",
+            "GSM3019625",
+            "GSM3019626",
+            "GSM3019627",
+            "GSM3019628",
+            "GSM3019629",
+            "GSM3019630"
+          ],
+          "n_samples": 15,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA435437"
+          ],
+          "linked_sra": [
+            "SRP133255"
+          ],
+          "n_supplementary_files": 16,
+          "supplementary_filenames": [
+            "GSE110976_EMM_exp_minus.bw",
+            "GSE110976_EMM_exp_plus.bw",
+            "GSE110976_EMM_nitro_minus.bw",
+            "GSE110976_EMM_nitro_plus.bw",
+            "GSE110976_RAW.tar",
+            "GSE110976_TSS_count_matrix.tab.gz",
+            "GSE110976_TSS_normalized_matrix.tab.gz",
+            "GSE110976_TSSs.bed.gz",
+            "GSE110976_YES_H2O2_minus.bw",
+            "GSE110976_YES_H2O2_plus.bw",
+            "GSE110976_YES_exp_minus.bw",
+            "GSE110976_YES_exp_plus.bw",
+            "GSE110976_YES_heat_minus.bw",
+            "GSE110976_YES_heat_plus.bw",
+            "GSE110976_gene_count_matrix.tab.gz",
+            "GSE110976_gene_normalized_matrix.tab.gz"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_EMM_exp_minus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_EMM_exp_plus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_EMM_nitro_minus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_EMM_nitro_plus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_RAW.tar",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_TSS_count_matrix.tab.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_TSS_normalized_matrix.tab.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_TSSs.bed.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_YES_H2O2_minus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_YES_H2O2_plus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_YES_exp_minus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_YES_exp_plus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_YES_heat_minus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_YES_heat_plus.bw",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_gene_count_matrix.tab.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110976/suppl/GSE110976_gene_normalized_matrix.tab.gz"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA435437",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA435437&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 15,
+            "n_distinct_experiments": 15,
+            "n_distinct_samples": 15,
+            "layout_counts": {
+              "SINGLE": 15
+            },
+            "strategy_counts": {
+              "RNA-Seq": 15
+            },
+            "species_counts": {
+              "Schizosaccharomyces pombe": 15
+            },
+            "instrument_counts": {
+              "Illumina HiSeq 2000": 15
+            },
+            "total_reads": 288692908,
+            "total_bases": 14547923816,
+            "total_fastq_bytes": 11066472841,
+            "total_fastq_gb_dec": 11.0665,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 11066472841,
+            "total_effective_gb_dec": 11.0665,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 0.8984,
+            "median_run_gb_dec": 0.7388,
+            "sample_run_accessions": [
+              "SRR6760791",
+              "SRR6760792",
+              "SRR6760793",
+              "SRR6760794",
+              "SRR6760795",
+              "SRR6760796",
+              "SRR6760797",
+              "SRR6760798",
+              "SRR6760799",
+              "SRR6760800"
+            ]
+          }
+        ],
+        "role": "S. pombe CAGE (Thodberg 2019)"
+      },
+      "PRJNA1048844": {
+        "accession": "PRJNA1048844",
+        "kind": "ena_project",
+        "ok": true,
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA1048844",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1048844&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 32,
+            "n_distinct_experiments": 32,
+            "n_distinct_samples": 16,
+            "layout_counts": {
+              "PAIRED": 31,
+              "SINGLE": 1
+            },
+            "strategy_counts": {
+              "ATAC-seq": 2,
+              "ChIP-Seq": 4,
+              "OTHER": 1,
+              "RNA-Seq": 21,
+              "WGS": 2,
+              "ssRNA-seq": 2
+            },
+            "species_counts": {
+              "Tetrahymena thermophila": 32
+            },
+            "instrument_counts": {
+              "GridION": 1,
+              "Illumina HiSeq 4000": 4,
+              "Illumina NovaSeq 6000": 27
+            },
+            "total_reads": 742629607,
+            "total_bases": 226647620164,
+            "total_fastq_bytes": 82553785862,
+            "total_fastq_gb_dec": 82.5538,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 82553785862,
+            "total_effective_gb_dec": 82.5538,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 6.9982,
+            "median_run_gb_dec": 2.3873,
+            "sample_run_accessions": [
+              "SRR28019662",
+              "SRR28019663",
+              "SRR28019664",
+              "SRR28019665",
+              "SRR28019666",
+              "SRR28019667",
+              "SRR28019668",
+              "SRR28019669",
+              "SRR28019670",
+              "SRR28019671"
+            ]
+          }
+        ],
+        "role": "Tetrahymena thermophila Cap-seq + MAC MNase"
+      },
+      "Zenodo:14048241": {
+        "accession": "Zenodo:14048241",
+        "kind": "zenodo",
+        "url": "https://zenodo.org/api/records/14048241",
+        "http_status": 200,
+        "ok": true,
+        "doi": "10.5281/zenodo.14048241",
+        "title": "Comprehensive genome annotation of the model ciliate Tetrahymena thermophila by in-depth epigenetic and transcriptomic profiling",
+        "publication_date": "2024-11-07",
+        "access_right": "open",
+        "license": "cc-by-4.0",
+        "n_files": 13,
+        "total_bytes": 325591044,
+        "total_gb_dec": 0.3256,
+        "files": [
+          {
+            "key": "Scripts_of_Pipeline.zip",
+            "size_bytes": 1371734,
+            "size_mb_dec": 1.3717,
+            "checksum": "md5:8ce970b83f978b2969616bc40aad0c01"
+          },
+          {
+            "key": "TGD2024_Tname2Annotation.xlxs",
+            "size_bytes": 6342024,
+            "size_mb_dec": 6.342,
+            "checksum": "md5:ab6e2c6bcd93a2a56987fa4e26c900ee"
+          },
+          {
+            "key": "TGD2024_Tname_AnnotationGO.txt",
+            "size_bytes": 3634036,
+            "size_mb_dec": 3.634,
+            "checksum": "md5:13402501f5dfb394aa979e6e6269baf3"
+          },
+          {
+            "key": "Tetrahymena_Genome_V2024.fasta",
+            "size_bytes": 104643069,
+            "size_mb_dec": 104.6431,
+            "checksum": "md5:f2988dd9608928b67e4e8648b2f08217"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024.gff3",
+            "size_bytes": 23812913,
+            "size_mb_dec": 23.8129,
+            "checksum": "md5:d2e8ab16023eb1e016ba697978e5b4fe"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024T2021_gene-change-information.txt",
+            "size_bytes": 1534119,
+            "size_mb_dec": 1.5341,
+            "checksum": "md5:8c00a56cf3a2cb112a80b92dce52d246"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024_Protein.fasta",
+            "size_bytes": 19340132,
+            "size_mb_dec": 19.3401,
+            "checksum": "md5:235f759f3dc1c54dbd2fa7ecd74b9674"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024_Protein_addAnno.fasta",
+            "size_bytes": 18969727,
+            "size_mb_dec": 18.9697,
+            "checksum": "md5:bc1feb052c09c20aae6a2805bb31af58"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024_TSSanno.gff3",
+            "size_bytes": 23812914,
+            "size_mb_dec": 23.8129,
+            "checksum": "md5:a650dd9f60335c5f4c47b3d1a3ada27b"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024_TSSanno_addAS-NAT-NC.gff3",
+            "size_bytes": 27821973,
+            "size_mb_dec": 27.822,
+            "checksum": "md5:12c9db7b5ba04c3103869621997078d2"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024_Tname2gname.txt",
+            "size_bytes": 1387946,
+            "size_mb_dec": 1.3879,
+            "checksum": "md5:a2e1119a867bf6fcf4493f22d5e1e0b0"
+          },
+          {
+            "key": "Tetrahymena_Genome_annotation_V2024_gene.fasta",
+            "size_bytes": 66341484,
+            "size_mb_dec": 66.3415,
+            "checksum": "md5:e5a11108ddc5e184706fc29802be5e83"
+          },
+          {
+            "key": "Tetrahymena_Thermophila_Genome2024.gtf",
+            "size_bytes": 26578973,
+            "size_mb_dec": 26.579,
+            "checksum": "md5:2bc52798dd303f49efaadf85e98396a0"
+          }
+        ],
+        "role": "Tetrahymena thermophila associated Zenodo archive (14048241)"
+      },
+      "GSE233927": {
+        "accession": "GSE233927",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233927&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Comparative analysis of nascent transcription among plant species",
+          "status": "Public on Sep 28 2023",
+          "submission_date": "Jun 01 2023",
+          "last_update_date": "Sep 27 2024",
+          "pubmed_ids": [
+            "37808859",
+            "39080503"
+          ],
+          "type": [
+            "Expression profiling by high throughput sequencing",
+            "Other",
+            "Non-coding RNA profiling by high throughput sequencing"
+          ],
+          "organisms": [
+            "Arabidopsis thaliana",
+            "Carica papaya",
+            "Chlamydomonas reinhardtii",
+            "Drosophila melanogaster",
+            "Hordeum vulgare",
+            "Physcomitrium patens",
+            "Selaginella moellendorffii",
+            "Zea mays"
+          ],
+          "sample_ids": [
+            "GSM7439207",
+            "GSM7439208",
+            "GSM7439209",
+            "GSM7439210",
+            "GSM7439211",
+            "GSM7439212",
+            "GSM7439213",
+            "GSM7439214",
+            "GSM7439215",
+            "GSM7439216",
+            "GSM7439217",
+            "GSM7439218",
+            "GSM7439219",
+            "GSM7439220",
+            "GSM7439221",
+            "GSM7439222",
+            "GSM7439223",
+            "GSM7439224",
+            "GSM7439225",
+            "GSM7439226",
+            "GSM7439227",
+            "GSM7439228",
+            "GSM7439229",
+            "GSM7439230",
+            "GSM7439231",
+            "GSM7439232",
+            "GSM7439233",
+            "GSM7439234",
+            "GSM7439235",
+            "GSM7439236",
+            "GSM7439237",
+            "GSM7439238",
+            "GSM7439239",
+            "GSM7439240",
+            "GSM7439241",
+            "GSM7439243",
+            "GSM7439246",
+            "GSM7439247",
+            "GSM7439248",
+            "GSM7439249",
+            "GSM7439250",
+            "GSM7439251",
+            "GSM7439252",
+            "GSM7439253",
+            "GSM7439254",
+            "GSM7439255",
+            "GSM7439256",
+            "GSM7439257",
+            "GSM7439258",
+            "GSM7439259",
+            "GSM7439260",
+            "GSM7439261",
+            "GSM7439262",
+            "GSM7439263",
+            "GSM7439264",
+            "GSM7439265",
+            "GSM7439266",
+            "GSM7439267",
+            "GSM7439268",
+            "GSM7439269",
+            "GSM7439270",
+            "GSM8179736",
+            "GSM8179737",
+            "GSM8179738",
+            "GSM8179739",
+            "GSM8179970",
+            "GSM8179971",
+            "GSM8179972"
+          ],
+          "n_samples": 68,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA978596"
+          ],
+          "linked_sra": [],
+          "n_supplementary_files": 17,
+          "supplementary_filenames": [
+            "GSE233927_A.thaliana-6dseedling-10.tss.txt.gz",
+            "GSE233927_A.thaliana-cells-10.tss.txt.gz",
+            "GSE233927_A.thaliana-leaf-10.tss.txt.gz",
+            "GSE233927_C.papaya-10.tss.txt.gz",
+            "GSE233927_C.reinhardtii-10.tss.txt.gz",
+            "GSE233927_D.melanogaster-S2cells-10.tss.txt.gz",
+            "GSE233927_D.melanogaster-embryo-10.tss.txt.gz",
+            "GSE233927_D.melanogaster_total_RNA-seq.bed.gz",
+            "GSE233927_GEOsubmissionSheet.xlsx",
+            "GSE233927_H.vulgare-10.tss.txt.gz",
+            "GSE233927_P.patens-Gransden-10.tss.txt.gz",
+            "GSE233927_RAW.tar",
+            "GSE233927_S.moellendorffii-10.tss.txt.gz",
+            "GSE233927_Z.mays-leaf-10.tss.txt.gz",
+            "GSE233927_Z.mays-leaves7d-10.tss.txt.gz",
+            "GSE233927_Z.mays-root7d-10.tss.txt.gz",
+            "GSE233927_Z.mays-shoot7d-10.tss.txt.gz"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_A.thaliana-6dseedling-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_A.thaliana-cells-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_A.thaliana-leaf-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_C.papaya-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_C.reinhardtii-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_D.melanogaster-S2cells-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_D.melanogaster-embryo-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_D.melanogaster_total_RNA-seq.bed.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_GEOsubmissionSheet.xlsx",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_H.vulgare-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_P.patens-Gransden-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_RAW.tar",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_S.moellendorffii-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_Z.mays-leaf-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_Z.mays-leaves7d-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_Z.mays-root7d-10.tss.txt.gz",
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE233nnn/GSE233927/suppl/GSE233927_Z.mays-shoot7d-10.tss.txt.gz"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA978596",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA978596&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 68,
+            "n_distinct_experiments": 68,
+            "n_distinct_samples": 68,
+            "layout_counts": {
+              "PAIRED": 19,
+              "SINGLE": 49
+            },
+            "strategy_counts": {
+              "OTHER": 29,
+              "RNA-Seq": 19,
+              "ncRNA-Seq": 20
+            },
+            "species_counts": {
+              "Arabidopsis thaliana": 18,
+              "Carica papaya": 4,
+              "Chlamydomonas reinhardtii": 11,
+              "Drosophila melanogaster": 4,
+              "Hordeum vulgare": 3,
+              "Physcomitrium patens": 5,
+              "Selaginella moellendorffii": 6,
+              "Zea mays": 17
+            },
+            "instrument_counts": {
+              "Illumina NovaSeq 6000": 27,
+              "NextSeq 2000": 4,
+              "NextSeq 500": 37
+            },
+            "total_reads": 1870127836,
+            "total_bases": 237323638473,
+            "total_fastq_bytes": 70453895553,
+            "total_fastq_gb_dec": 70.4539,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 70453895553,
+            "total_effective_gb_dec": 70.4539,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 4.8154,
+            "median_run_gb_dec": 0.5179,
+            "sample_run_accessions": [
+              "SRR24798021",
+              "SRR24798022",
+              "SRR24798023",
+              "SRR24798024",
+              "SRR24798025",
+              "SRR24798026",
+              "SRR24798027",
+              "SRR24798028",
+              "SRR24798029",
+              "SRR24798030"
+            ]
+          }
+        ],
+        "role": "Chlamydomonas & Arabidopsis csRNA / 5'-GRO"
+      },
+      "GSM1666100": {
+        "accession": "GSM1666100",
+        "kind": "geo_gsm",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM1666100&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "MNase-seq",
+          "status": "Public on Apr 30 2015",
+          "submission_date": "Apr 24 2015",
+          "last_update_date": "May 15 2019",
+          "pubmed_ids": [],
+          "type": [
+            "SRA"
+          ],
+          "organisms": [
+            "Chlamydomonas reinhardtii"
+          ],
+          "sample_ids": [],
+          "n_samples": 1,
+          "parent_series": [
+            "GSE62690"
+          ],
+          "linked_bioprojects": [],
+          "linked_sra": [
+            "SRX1008144"
+          ],
+          "n_supplementary_files": 0,
+          "supplementary_filenames": [],
+          "supplementary_urls": []
+        },
+        "ena_reports": [
+          {
+            "query_accession": "SRX1008144",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRX1008144&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 2,
+            "n_distinct_experiments": 1,
+            "n_distinct_samples": 1,
+            "layout_counts": {
+              "PAIRED": 2
+            },
+            "strategy_counts": {
+              "MNase-Seq": 2
+            },
+            "species_counts": {
+              "Chlamydomonas reinhardtii": 2
+            },
+            "instrument_counts": {
+              "Illumina HiSeq 2000": 2
+            },
+            "total_reads": 18850661,
+            "total_bases": 3770132200,
+            "total_fastq_bytes": 2385026030,
+            "total_fastq_gb_dec": 2.385,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 2385026030,
+            "total_effective_gb_dec": 2.385,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 2.022,
+            "median_run_gb_dec": 1.1925,
+            "sample_run_accessions": [
+              "SRR1994849",
+              "SRR1994850"
+            ]
+          }
+        ],
+        "role": "Chlamydomonas reinhardtii MNase-seq"
+      },
+      "GSE89335": {
+        "accession": "GSE89335",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE89335&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Drosophila species embryonic development RAMPAGE time series",
+          "status": "Public on Dec 19 2017",
+          "submission_date": "Oct 31 2016",
+          "last_update_date": "Aug 01 2019",
+          "pubmed_ids": [
+            "29260710"
+          ],
+          "type": [
+            "Expression profiling by high throughput sequencing"
+          ],
+          "organisms": [
+            "Drosophila ananassae",
+            "Drosophila erecta",
+            "Drosophila melanogaster",
+            "Drosophila pseudoobscura",
+            "Drosophila simulans"
+          ],
+          "sample_ids": [
+            "GSM2365603",
+            "GSM2365604",
+            "GSM2365605",
+            "GSM2365606",
+            "GSM2365607",
+            "GSM2365608",
+            "GSM2365609",
+            "GSM2365610",
+            "GSM2365611",
+            "GSM2365612",
+            "GSM2365613",
+            "GSM2365614",
+            "GSM2365615",
+            "GSM2365616",
+            "GSM2365617",
+            "GSM2365618",
+            "GSM2365619",
+            "GSM2365620",
+            "GSM2365621",
+            "GSM2365622",
+            "GSM2365623",
+            "GSM2365624",
+            "GSM2365625",
+            "GSM2365626",
+            "GSM2365627",
+            "GSM2365628",
+            "GSM2365629",
+            "GSM2365630",
+            "GSM2365631",
+            "GSM2365632",
+            "GSM2365633",
+            "GSM2365634",
+            "GSM2365635",
+            "GSM2365636",
+            "GSM2365637",
+            "GSM2365638",
+            "GSM2365639",
+            "GSM2365640",
+            "GSM2365641",
+            "GSM2365642",
+            "GSM2365643",
+            "GSM2365644",
+            "GSM2365645",
+            "GSM2365646",
+            "GSM2365647",
+            "GSM2365648",
+            "GSM2365649",
+            "GSM2365650",
+            "GSM2365651",
+            "GSM2365652",
+            "GSM2365653",
+            "GSM2365654",
+            "GSM2365655",
+            "GSM2365656",
+            "GSM2365657",
+            "GSM2365658",
+            "GSM2365659",
+            "GSM2365660",
+            "GSM2365661",
+            "GSM2365662",
+            "GSM2365663",
+            "GSM2365664",
+            "GSM2365665",
+            "GSM2365666",
+            "GSM2365667",
+            "GSM2365668",
+            "GSM2365669",
+            "GSM2365670",
+            "GSM2365671",
+            "GSM2365672",
+            "GSM2365673",
+            "GSM2365674",
+            "GSM2365675",
+            "GSM2365676",
+            "GSM2365687",
+            "GSM2365688",
+            "GSM2365689",
+            "GSM2365690",
+            "GSM2365691",
+            "GSM2365692",
+            "GSM2365693",
+            "GSM2365694",
+            "GSM2365695",
+            "GSM2365696",
+            "GSM2365697",
+            "GSM2365698",
+            "GSM2365699",
+            "GSM2365700",
+            "GSM2365701",
+            "GSM2365702",
+            "GSM2365703",
+            "GSM2365704",
+            "GSM2365705",
+            "GSM2365706",
+            "GSM2365707",
+            "GSM2365708",
+            "GSM2365709",
+            "GSM2365710",
+            "GSM2365711",
+            "GSM2365712",
+            "GSM2365713",
+            "GSM2365714",
+            "GSM2365715",
+            "GSM2365716",
+            "GSM2365717",
+            "GSM2365718",
+            "GSM2365719",
+            "GSM2365720",
+            "GSM2365721",
+            "GSM2365722",
+            "GSM2365723",
+            "GSM2365724",
+            "GSM2365725",
+            "GSM2365726",
+            "GSM2365727",
+            "GSM2365728",
+            "GSM2365729",
+            "GSM2365730",
+            "GSM2365731"
+          ],
+          "n_samples": 119,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA351836"
+          ],
+          "linked_sra": [],
+          "n_supplementary_files": 1,
+          "supplementary_filenames": [
+            "GSE89335_RAW.tar"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE89nnn/GSE89335/suppl/GSE89335_RAW.tar"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA351836",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA351836&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 119,
+            "n_distinct_experiments": 119,
+            "n_distinct_samples": 119,
+            "layout_counts": {
+              "PAIRED": 119
+            },
+            "strategy_counts": {
+              "RNA-Seq": 119
+            },
+            "species_counts": {
+              "Drosophila ananassae": 22,
+              "Drosophila erecta": 23,
+              "Drosophila melanogaster": 23,
+              "Drosophila pseudoobscura": 29,
+              "Drosophila simulans": 22
+            },
+            "instrument_counts": {
+              "Illumina HiSeq 2000": 119
+            },
+            "total_reads": 756017298,
+            "total_bases": 152715494196,
+            "total_fastq_bytes": 129692390481,
+            "total_fastq_gb_dec": 129.6924,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 129692390481,
+            "total_effective_gb_dec": 129.6924,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 4.503,
+            "median_run_gb_dec": 0.7682,
+            "sample_run_accessions": [
+              "SRR4733548",
+              "SRR4733549",
+              "SRR4733550",
+              "SRR4733551",
+              "SRR4733552",
+              "SRR4733553",
+              "SRR4733554",
+              "SRR4733555",
+              "SRR4733556",
+              "SRR4733557"
+            ]
+          }
+        ],
+        "role": "Drosophila melanogaster RAMPAGE"
+      },
+      "GSE60453": {
+        "accession": "GSE60453",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE60453&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Analysis of transcription start sites from nascent RNA identifies a unified architecture of initiation at mammalian promoters and enhancers (GRO-cap)",
+          "status": "Public on Nov 10 2014",
+          "submission_date": "Aug 15 2014",
+          "last_update_date": "May 15 2019",
+          "pubmed_ids": [
+            "25383968"
+          ],
+          "type": [
+            "Expression profiling by high throughput sequencing"
+          ],
+          "organisms": [
+            "Homo sapiens"
+          ],
+          "sample_ids": [
+            "GSM1480321",
+            "GSM1480322",
+            "GSM1480323",
+            "GSM1480324"
+          ],
+          "n_samples": 4,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA258295"
+          ],
+          "linked_sra": [
+            "SRP045537"
+          ],
+          "n_supplementary_files": 1,
+          "supplementary_filenames": [
+            "GSE60453_RAW.tar"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE60nnn/GSE60453/suppl/GSE60453_RAW.tar"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA258295",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA258295&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 4,
+            "n_distinct_experiments": 4,
+            "n_distinct_samples": 4,
+            "layout_counts": {
+              "SINGLE": 4
+            },
+            "strategy_counts": {
+              "OTHER": 4
+            },
+            "species_counts": {
+              "Homo sapiens": 4
+            },
+            "instrument_counts": {
+              "Illumina HiSeq 2000": 4
+            },
+            "total_reads": 160115548,
+            "total_bases": 8005777400,
+            "total_fastq_bytes": 6687715887,
+            "total_fastq_gb_dec": 6.6877,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 6687715887,
+            "total_effective_gb_dec": 6.6877,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 2.231,
+            "median_run_gb_dec": 1.7622,
+            "sample_run_accessions": [
+              "SRR1552480",
+              "SRR1552481",
+              "SRR1552482",
+              "SRR1552483"
+            ]
+          }
+        ],
+        "role": "Human K562/GM12878 GRO-cap"
+      },
+      "GSE82127": {
+        "accession": "GSE82127",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE82127&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Chemical Mapping Reveals Novel Features of The Nucleosome Landscape in Mouse Embryonic Stem Cells",
+          "status": "Public on Nov 23 2016",
+          "submission_date": "Jun 01 2016",
+          "last_update_date": "May 15 2019",
+          "pubmed_ids": [
+            "27889238"
+          ],
+          "type": [
+            "Genome binding/occupancy profiling by high throughput sequencing",
+            "Expression profiling by high throughput sequencing",
+            "Other"
+          ],
+          "organisms": [
+            "Mus musculus"
+          ],
+          "sample_ids": [
+            "GSM2183909",
+            "GSM2183910",
+            "GSM2183911",
+            "GSM2183912",
+            "GSM2183913",
+            "GSM2183914",
+            "GSM2183915",
+            "GSM2183916",
+            "GSM2183917"
+          ],
+          "n_samples": 9,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA324099"
+          ],
+          "linked_sra": [
+            "SRP075973"
+          ],
+          "n_supplementary_files": 1,
+          "supplementary_filenames": [
+            "GSE82127_RAW.tar"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE82nnn/GSE82127/suppl/GSE82127_RAW.tar"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA324099",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA324099&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 15,
+            "n_distinct_experiments": 9,
+            "n_distinct_samples": 9,
+            "layout_counts": {
+              "PAIRED": 15
+            },
+            "strategy_counts": {
+              "MNase-Seq": 4,
+              "OTHER": 7,
+              "RNA-Seq": 4
+            },
+            "species_counts": {
+              "Mus musculus": 15
+            },
+            "instrument_counts": {
+              "Illumina HiSeq 2000": 15
+            },
+            "total_reads": 8551566689,
+            "total_bases": 905951315864,
+            "total_fastq_bytes": 591359196705,
+            "total_fastq_gb_dec": 591.3592,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 591359196705,
+            "total_effective_gb_dec": 591.3592,
+            "runs_missing_fastq_bytes": 0,
+            "max_single_run_gb_dec": 116.0161,
+            "median_run_gb_dec": 21.9368,
+            "sample_run_accessions": [
+              "SRR3618553",
+              "SRR3618554",
+              "SRR3618555",
+              "SRR3618556",
+              "SRR3618557",
+              "SRR3618558",
+              "SRR3618559",
+              "SRR3618560",
+              "SRR3618561",
+              "SRR3618562"
+            ]
+          }
+        ],
+        "role": "Mouse ESC H4S47C chemical + same-cell MNase (Voong 2016)"
+      },
+      "GSE296340": {
+        "accession": "GSE296340",
+        "kind": "geo_gse",
+        "geo_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE296340&targ=self&form=text&view=quick",
+        "http_status": 200,
+        "ok": true,
+        "geo_soft": {
+          "title": "Differential nucleosome organization in human interphase and metaphase chromosomes [ChemMap]",
+          "status": "Public on Dec 17 2025",
+          "submission_date": "May 05 2025",
+          "last_update_date": "Jul 13 2026",
+          "pubmed_ids": [
+            "41292707",
+            "41629637"
+          ],
+          "type": [
+            "Genome binding/occupancy profiling by high throughput sequencing"
+          ],
+          "organisms": [
+            "Homo sapiens"
+          ],
+          "sample_ids": [
+            "GSM8968767",
+            "GSM8968768",
+            "GSM8968769",
+            "GSM8968770"
+          ],
+          "n_samples": 4,
+          "parent_series": [],
+          "linked_bioprojects": [
+            "PRJNA1258949"
+          ],
+          "linked_sra": [],
+          "n_supplementary_files": 1,
+          "supplementary_filenames": [
+            "GSE296340_RAW.tar"
+          ],
+          "supplementary_urls": [
+            "ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE296nnn/GSE296340/suppl/GSE296340_RAW.tar"
+          ]
+        },
+        "ena_reports": [
+          {
+            "query_accession": "PRJNA1258949",
+            "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1258949&result=read_run&fields=run_accession%2Cexperiment_accession%2Csample_accession%2Cstudy_accession%2Csecondary_study_accession%2Cscientific_name%2Ctax_id%2Clibrary_strategy%2Clibrary_layout%2Cinstrument_model%2Cread_count%2Cbase_count%2Cfastq_bytes%2Csubmitted_bytes%2Cexperiment_title%2Csample_title&format=tsv",
+            "http_status": 200,
+            "ok": true,
+            "n_runs": 8,
+            "n_distinct_experiments": 4,
+            "n_distinct_samples": 4,
+            "layout_counts": {
+              "PAIRED": 8
+            },
+            "strategy_counts": {
+              "OTHER": 8
+            },
+            "species_counts": {
+              "Homo sapiens": 4,
+              "UNKNOWN": 4
+            },
+            "instrument_counts": {
+              "Illumina NovaSeq X Plus": 8
+            },
+            "total_reads": 4058504732,
+            "total_bases": 576463807000,
+            "total_fastq_bytes": 285778736421,
+            "total_fastq_gb_dec": 285.7787,
+            "total_submitted_bytes": 0,
+            "total_submitted_gb_dec": 0.0,
+            "total_effective_bytes": 285778736421,
+            "total_effective_gb_dec": 285.7787,
+            "runs_missing_fastq_bytes": 1,
+            "max_single_run_gb_dec": 66.7798,
+            "median_run_gb_dec": 42.2077,
+            "sample_run_accessions": [
+              "SRR33440245",
+              "SRR33440246",
+              "SRR33440247",
+              "SRR33440248",
+              "SRR33440249",
+              "SRR33440250",
+              "SRR33440251",
+              "SRR33440252"
+            ]
+          }
+        ],
+        "role": "Human HeLa S3 H4S47C chemical dyads (interphase/metaphase)"
+      }
+    }
+  },
+  "elapsed_sec": 12.857
+}
