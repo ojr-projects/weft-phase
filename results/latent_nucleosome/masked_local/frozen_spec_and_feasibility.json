@@ -1,0 +1,357 @@
+{
+  "stage": "STAGE1_OUTCOME_BLIND_FEASIBILITY_AND_FROZEN_SPEC",
+  "git_revision": "891d9a727d9958b0c0553c65c27fd774b04b5047",
+  "command": "/home/oliver/code/weft-phase/investigations/latent_nucleosome/run_masked_local_benchmark.py --stage feasibility --workers 2",
+  "split_lock_sha256": "d2a6564ff69451973c48a78b682e309732f5e28dcd695e6fc99f24934bcc5edd",
+  "wave1_staging_receipt_sha256": "7f651cdd05811ed9bfb3128c2a394158277814aefd225ada2e8dc8a1dd449e5e",
+  "seeds": {
+    "grid_seed": 20270501,
+    "cv_seed": 20270507,
+    "boot_seed": 20270511,
+    "null_seed": 20270519
+  },
+  "human_dev_chroms": [
+    "chr1",
+    "chr3",
+    "chr5",
+    "chr7",
+    "chr9",
+    "chr11",
+    "chr13",
+    "chr15",
+    "chr17",
+    "chr19",
+    "chr22"
+  ],
+  "chr21_excluded": true,
+  "yeast_dev_chroms": [
+    "chrI",
+    "chrIII",
+    "chrV",
+    "chrVII",
+    "chrIX",
+    "chrXI",
+    "chrXIII",
+    "chrXV"
+  ],
+  "frozen_primary_spec": {
+    "primary_population": "hg38 DEV Interphase Distal Noncoding (>= 2 kb from genes, GSE296340 H4S47C -1 bp verified, chr21 excluded)",
+    "yeast_panel_role": "calibration_and_cross_species_transfer_only (sacCer3 DEV GSE97290 H3Q85C; NOT a discovery-floor claim)",
+    "mitosis_excluded_from_primary": true,
+    "query_grid": {
+      "stride_bp": 512,
+      "origin_rule": "contig_sha256_seed_mod_512_independent_of_depth_and_annotation",
+      "shift_sensitivity_bp": 256
+    },
+    "outcome_interval": {
+      "primary_half_y": 20,
+      "primary_width_bp": 41,
+      "inside_hole_check_half_y": 10,
+      "wide_sensitivity_half_y": 30
+    },
+    "primary_comparison": "Family F mask-refitted H12 (F_R) vs strongest hidden-base-blind nuisance comparator (B_local / B_support) on paired hg38 DEV interphase distal noncoding loci; secondary incremental contrast vs separately tuned flex_pos_ws",
+    "cv_and_linkage": {
+      "outer_folds": 5,
+      "embargo_buffer_bp": 100000,
+      "inner_tuning_folds": 3,
+      "block_bootstrap_replicates": 400
+    },
+    "kernels": {
+      "human_h4s47c": {
+        "tile_bp": 41,
+        "grid_step": 1.0,
+        "obs_offset": 0.0,
+        "delta_bp": 0.0,
+        "halo_bp": 8,
+        "components": [
+          [
+            0.5,
+            -0.5,
+            0.85
+          ],
+          [
+            0.5,
+            0.5,
+            0.85
+          ]
+        ]
+      },
+      "yeast_h3q85c": {
+        "tile_bp": 41,
+        "grid_step": 1.0,
+        "obs_offset": 0.0,
+        "delta_bp": 0.0,
+        "halo_bp": 8,
+        "components": [
+          [
+            1.0,
+            0.0,
+            1.1
+          ]
+        ]
+      }
+    },
+    "minimum_useful_effect": {
+      "local_gain_nats": 0.0001,
+      "downstream_choice_odds_ratio": 1.05,
+      "log_odds_margin": 0.04879016416943205,
+      "alpha_primary_one_sided": 0.05
+    },
+    "decision_rules_08_s7": [
+      "Full fails -> stop downstream deployment",
+      "Full works, H12 loses useful precision -> restrict to narrower masks or label unresolved",
+      "H12 beats nuisance but ties flex_pos_ws -> compact predictive description only",
+      "One-sided T_XY works while T_XX fails -> reopen only measured side/distance/context",
+      "Joint12 works while L12/R12 unresolved -> prioritize symmetric competition",
+      "Gain survives but local calibration fails -> aggregate prediction only"
+    ]
+  },
+  "one_block_timing": {
+    "elapsed_total_s": 0.42,
+    "chr22_sample_build_s": 0.36,
+    "projected_full_dev_wall_min": 2.5,
+    "within_local_15min_12gb_budget": true
+  },
+  "human_distal_noncoding_feasibility": {
+    "raw_grid": 2872388,
+    "distal_nc": 1068922,
+    "pre_unmasked": 284577,
+    "paired_valid_geom": 230595,
+    "paired_nonempty_y20": 76426,
+    "paired_nonempty_y10": 41868,
+    "paired_empty_y20": 154169,
+    "paired_total_dyads": 410879.71012461185,
+    "n_blocks_100kb": 7469,
+    "empty_fraction_y20": 0.6685704373468635,
+    "spatial_acf": {
+      "lags_bp": [
+        40,
+        80,
+        160,
+        320,
+        512,
+        1024,
+        2048,
+        5000
+      ],
+      "mean_acf": [
+        -0.003116,
+        -0.003712,
+        0.002872,
+        -0.00042,
+        0.000563,
+        -0.000245,
+        -0.000517,
+        0.000188
+      ],
+      "acf_sum_ge_512bp": 0.000751
+    },
+    "n_eff_dev_loci": 76311.4,
+    "clears_neff_5000_floor": true,
+    "arm_specific_availability": {
+      "Full": {
+        "n_valid_geom": 284577,
+        "n_nonempty": 95409
+      },
+      "H5": {
+        "n_valid_geom": 284370,
+        "n_nonempty": 95342
+      },
+      "H10": {
+        "n_valid_geom": 269732,
+        "n_nonempty": 90130
+      },
+      "H12": {
+        "n_valid_geom": 263845,
+        "n_nonempty": 88044
+      },
+      "H15": {
+        "n_valid_geom": 255441,
+        "n_nonempty": 85109
+      },
+      "H20": {
+        "n_valid_geom": 242638,
+        "n_nonempty": 80566
+      },
+      "H25": {
+        "n_valid_geom": 230595,
+        "n_nonempty": 76426
+      },
+      "L12": {
+        "n_valid_geom": 264328,
+        "n_nonempty": 88239
+      },
+      "R12": {
+        "n_valid_geom": 264397,
+        "n_nonempty": 88347
+      },
+      "Joint12": {
+        "n_valid_geom": 244459,
+        "n_nonempty": 81288
+      },
+      "Remote_L_60": {
+        "n_valid_geom": 256718,
+        "n_nonempty": 85504
+      },
+      "Remote_R_60": {
+        "n_valid_geom": 256749,
+        "n_nonempty": 85609
+      },
+      "Remote_L_73": {
+        "n_valid_geom": 249481,
+        "n_nonempty": 82977
+      },
+      "Remote_R_73": {
+        "n_valid_geom": 249429,
+        "n_nonempty": 83130
+      },
+      "Remote_L_90": {
+        "n_valid_geom": 240338,
+        "n_nonempty": 79960
+      },
+      "Remote_R_90": {
+        "n_valid_geom": 240248,
+        "n_nonempty": 80081
+      }
+    },
+    "scenario_dkl_y20": [
+      {
+        "alpha_rot": 0.1,
+        "d_kl_nats_per_dyad": 0.0034629686233983467,
+        "d_kl_bits_per_dyad": 0.004996007659730875
+      },
+      {
+        "alpha_rot": 0.16,
+        "d_kl_nats_per_dyad": 0.008810486025935833,
+        "d_kl_bits_per_dyad": 0.012710844497439137
+      },
+      {
+        "alpha_rot": 0.25,
+        "d_kl_nats_per_dyad": 0.021198620345372378,
+        "d_kl_bits_per_dyad": 0.030583144445956615
+      }
+    ],
+    "scenario_dkl_y10": [
+      {
+        "alpha_rot": 0.1,
+        "d_kl_nats_per_dyad": 0.0034593496075638695,
+        "d_kl_bits_per_dyad": 0.004990786523533576
+      },
+      {
+        "alpha_rot": 0.16,
+        "d_kl_nats_per_dyad": 0.008797659636820098,
+        "d_kl_bits_per_dyad": 0.012692339929469354
+      },
+      {
+        "alpha_rot": 0.25,
+        "d_kl_nats_per_dyad": 0.021155055952112256,
+        "d_kl_bits_per_dyad": 0.0305202943118409
+      }
+    ]
+  },
+  "human_coding_panels_feasibility": {
+    "strict_cds": {
+      "raw": 26740,
+      "valid": 24956,
+      "nonempty": 9021,
+      "mean_crop_cds_frac": 1.0,
+      "n_blocks": 3862
+    },
+    "exon_replay": {
+      "raw": 26740,
+      "valid": 25124,
+      "nonempty": 9163,
+      "n_blocks": 3838
+    },
+    "real_holes": {
+      "raw": 24944,
+      "valid": 22574,
+      "nonempty": 8220,
+      "n_blocks": 3477
+    },
+    "real_holes_schur_choice_information": {
+      "n_choice_sets": 3850,
+      "n_blocks": 838,
+      "n_eff_blocks": 391.59424700765777,
+      "n_target_cols": 2,
+      "n_nuisance_cols": 4,
+      "I_schur": [
+        [
+          33.217758127632685,
+          0.7035746497843938
+        ],
+        [
+          0.7035746497843938,
+          32.073653682001705
+        ]
+      ],
+      "eigenvalues": [
+        31.7389198035522,
+        33.55249200608219
+      ],
+      "weakest_eigenvalue": 31.7389198035522,
+      "strongest_eigenvalue": 33.55249200608219,
+      "weakest_direction": [
+        0.42961794115201035,
+        -0.9030107555507342
+      ],
+      "effective_rank": 1.9984581126977854,
+      "cond": 1.0571403253089608,
+      "ncp_required": 9.634688867970258,
+      "se_weakest_direction": 0.17750227718593686,
+      "mde_80_weakest_log_odds": 0.550963433349835,
+      "power_at_min_odds_ratio": 0.055711019615869835,
+      "min_odds_ratio": 1.05
+    }
+  },
+  "yeast_calibration_panel_feasibility": {
+    "role": "calibration_and_transfer_only",
+    "raw_grid": 10419,
+    "paired_valid_geom": 9773,
+    "paired_nonempty_y20": 9681,
+    "paired_empty_y20": 92,
+    "empty_fraction_y20": 0.009413690780722399,
+    "paired_total_dyads": 322250.0,
+    "n_blocks_100kb": 57,
+    "spatial_acf": {
+      "lags_bp": [
+        40,
+        80,
+        160,
+        320,
+        512,
+        1024,
+        2048,
+        5000
+      ],
+      "mean_acf": [
+        0.022527,
+        -0.028345,
+        0.077077,
+        0.033627,
+        0.01237,
+        -0.00718,
+        0.000116,
+        -0.000182
+      ]
+    },
+    "scenario_dkl_y20": [
+      {
+        "alpha_rot": 0.1,
+        "d_kl_nats_per_dyad": 0.0031746402163774145,
+        "d_kl_bits_per_dyad": 0.004580037696774362
+      },
+      {
+        "alpha_rot": 0.16,
+        "d_kl_nats_per_dyad": 0.008076278164700749,
+        "d_kl_bits_per_dyad": 0.01165160645705359
+      },
+      {
+        "alpha_rot": 0.25,
+        "d_kl_nats_per_dyad": 0.019428425032258702,
+        "d_kl_bits_per_dyad": 0.02802929244632263
+      }
+    ]
+  },
+  "elapsed_s": 51.7
+}

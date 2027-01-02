@@ -2,7 +2,7 @@
 
 > **Mode & Split Seal:** `SANDBOX` (`DEV_ONLY` under `CORDUROY_DEV_LOCK_v1_STEER50C`; `val_dev_sealed = true`, `vault_final_sealed = true`). Every parser enforces a line-1 positive `DEV` allow-list (`sacCer3`: `8` odd chromosomes; `hg38`: `11` autosomes `chr1,3,5,7,9,11,13,15,17,19,22`; `VAL_DEV` `chr21` excluded on line 1).
 > **Programmatic Integrity:** Every number, confidence interval, p-value, and SHA256 prefix below is generated directly from committed Wave-2 JSONs (`0` hard-coded result literals, `0` AST `assert` statements under `python3 -O`).
-> **Mandatory Stipulation-S1 Visual Inspection (`AGENTS.md` Rule 11):** Numeric gates alone do not close rotational alignment verdicts. O.J.R. is explicitly asked to inspect both committed `Stipulation-S1` plots listed in §5: `results/latent_nucleosome/stipulation_s1_lnc_wave2_synonymous_vs_protein.png` and `results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png`.
+> **Mandatory Stipulation-S1 Visual Inspection (`AGENTS.md` Rule 11):** Numeric gates alone do not close rotational alignment verdicts. O.J.R. is explicitly asked to inspect both committed `Stipulation-S1` plots listed in §6: `results/latent_nucleosome/stipulation_s1_lnc_wave2_synonymous_vs_protein.png` and `results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png`.
 
 ---
 
@@ -14,7 +14,7 @@
 | **Arm W2-A (Yeast `C_S3` Strict CDS)** | `sacCer3 DEV` `GSE97290` (`8,259` tiles, `3,186,323` dyads) | `β_prot=3.07 ± 0.03`, `β_syn=3.66 ± 0.04` (`ratio=1.19`); `ΔLL(Z_syn|R_prot)=+16.22 × 10⁻³` (`z=+49.8`) | Pseudo-null `β_syn=+0.36`; broken nuc-shuffle `ΔLL=+39.82 × 10⁻³` |
 | **Arm W2-A (Human `C_S3` Strict CDS)** | `hg38 DEV` `GSE296340` (`3,159` tiles, `78,474` dyads) | `β_prot=3.80 ± 0.21`, `β_syn=4.36 ± 0.33` (`ratio=1.15`); `ΔLL(Z_syn|R_prot)=+14.13 × 10⁻³` (`z=+6.5`) | Pseudo-null `β_syn=−0.03`; broken nuc-shuffle `ΔLL=+39.19 × 10⁻³` |
 | **Arm W2-B (Interphase vs Mitosis Override)** | Paired identical `512-bp` tiles across `5` TPM tiers + `High_TPM` exons (`frozen β_R=3.218`) | Monotonic mitotic rotational drop with TPM: `DiD(High − NC)=−10.16 × 10⁻³` (`z=−2.31`, `p=0.021`); `DiD(High exon − NC)=−12.66 × 10⁻³` (`z=−2.61`, `p=0.009`) | `≥100-kb` null `DiD=−5.40 × 10⁻³` (`p=0.273`); broken `0-bp` mitotic `Δφ=−0.89` rad |
-| **Arm W2-C1 (Splice Boundary Locking)** | `22,209` expressed `MANE_Select` exons (`u ∈ [15, 135]` bp) | `3′ss`: `|C|=0.0261` (`NS`, `p=3.5 × 10⁻⁵`, `σ_bar=4.34` bp, off-band peak `9.29` bp); `5′ss`: `|C|=0.0121` (`NS` **TOST-equivalent `< 0.025`**, `p_TOST=0.012`) | Sham `|C| ≤ 0.0048` (`p ≥ 0.26`); `12/12` `≥100-kb` shifted nulls calibrated (`p ≥ 0.13`) |
+| **Arm W2-C1 (Splice Boundary Locking)** | `22,209` expressed `MANE_Select` exons (`u ∈ [15, 135]` bp) | `3′ss`: `|C|=0.0261` (`NS`, `p=3.5 × 10⁻⁵`, `σ_eq=4.43` bp, off-band peak `9.29` bp); `5′ss`: `|C|=0.0121` (`NS` **TOST-equivalent `< 0.025`**, `p_TOST=0.012`) | Sham `|C| ≤ 0.0048` (`p ≥ 0.26`); `12/12` `≥100-kb` shifted nulls calibrated (`p ≥ 0.13`) |
 | **Arm W2-C2 (Local `3–25 bp` Decoy Choice)** | Common `±4-bp` union hole (`18,855` `3′ss` / `18,729` `5′ss` sets) | Null at both junctions: `3′ss` `‖θ_std‖=0.0412` (`p=0.358`, `OOF z=+0.47`); `5′ss` `‖θ_std‖=0.0525` (`p=0.271`) | `≥100-kb` nulls null (`p=0.209 / 0.811`); broken unmasked-winner `5′ss` oracle fails (`T²=23.7`, `p=7.5 × 10⁻⁶`) |
 
 ---
@@ -84,12 +84,12 @@ Visualized in panels `d`–`f` of committed `Stipulation-S1` plot [`results/late
 
 ### Test C1 — Sub-Turn `10.3-bp` Dyad Phase Locking (`u ∈ [15, 135]` bp, Sham-Subtracted)
 
-| Junction / State | Exons (Blocks) | Resultant `|C|` | `T²` (`p`) | Implied `σ_barrier` (bp) | `91`-Period Peak (bp) | `Disk-TOST (0.025)` `r_upper95` (`p_TOST`, Eq?) | Sham `|C|` (`p`) |
+| Junction / State | Exons (Blocks) | Resultant `|C|` | `T²` (`p`) | Equiv. Gaussian `σ_eq` (bp) | `91`-Period Peak (bp) | `Disk-TOST (0.025)` `r_upper95` (`p_TOST`, Eq?) | Sham `|C|` (`p`) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `3ss_NS` | `17,435` (`4,532`) | `0.0261` | `20.54` (`3.5 × 10⁻⁵`) | `4.34` | `9.29` (`0.0359`) | `0.0356` (`0.575`, `False`) | `0.0045` (`0.325`) |
-| `3ss_M` | `17,355` (`4,501`) | `0.0324` | `30.42` (`2.6 × 10⁻⁷`) | `4.21` | `9.76` (`0.0400`) | `0.0421` (`0.896`, `False`) | `0.0038` (`0.445`) |
-| `5ss_NS` | `17,669` (`4,531`) | `0.0121` | `4.45` (`0.108`) | `4.80` | `8.20` (`0.0204`) | `0.0215` (`0.012`, `True`) | `0.0025` (`0.693`) |
-| `5ss_M` | `17,539` (`4,528`) | `0.0150` | `6.88` (`0.032`) | `4.67` | `8.28` (`0.0195`) | `0.0245` (`0.041`, `True`) | `0.0048` (`0.257`) |
+| `3ss_NS` | `17,435` (`4,532`) | `0.0261` | `20.54` (`3.5 × 10⁻⁵`) | `4.43` | `9.29` (`0.0359`) | `0.0356` (`0.575`, `False`) | `0.0045` (`0.325`) |
+| `3ss_M` | `17,355` (`4,501`) | `0.0324` | `30.42` (`2.6 × 10⁻⁷`) | `4.29` | `9.76` (`0.0400`) | `0.0421` (`0.896`, `False`) | `0.0038` (`0.445`) |
+| `5ss_NS` | `17,669` (`4,531`) | `0.0121` | `4.45` (`0.108`) | `4.87` | `8.20` (`0.0204`) | `0.0215` (`0.012`, `True`) | `0.0025` (`0.693`) |
+| `5ss_M` | `17,539` (`4,528`) | `0.0150` | `6.88` (`0.032`) | `4.75` | `8.28` (`0.0195`) | `0.0245` (`0.041`, `True`) | `0.0048` (`0.257`) |
 
 ### Test C2 — Local Single-Octamer Splice-Decoy Choice Gate (`Δ = 3..25 bp`, Common `±4-bp` Union Hole)
 
@@ -106,20 +106,82 @@ Visualized in panels `d`–`f` of committed `Stipulation-S1` plot [`results/late
 
 ---
 
-## 5. Claims-to-Artifacts Ledger & Mandatory `Stipulation-S1` Inspection (`AGENTS.md` Rule 11)
+## 5. Wave-3 WP1 Tightening Controls & Refinements (`w2_tightening_v2.json`)
 
-> **Action Requested from O.J.R. (`AGENTS.md` Rule 11):** Please visually inspect both committed `Stipulation-S1` PNG plots (`results/latent_nucleosome/stipulation_s1_lnc_wave2_synonymous_vs_protein.png` and `results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png`) alongside their regenerating script and JSON receipts.
+- **§5.1 (`08` §2.2) Exact Additive `WW-SS = (x_i + x_{i+1})/2` & 16-State Pairwise Residual:** Max discrepancy across `16` dinucleotides, real masked steps, `PrefixSum3x3TrigGLS`, `project_sequence_field`, `forward_tile_log_probs` probs & tile LL is `< 10⁻³⁰⁰` (`all_below_1e_13 = True`; finite-masked step vs `|cos(π f₀)|·z_base` gap `0.00743`). `WW-SS` training-frequency-orthogonalized pairwise residual is `8.9 × 10⁻¹⁶` (`purely_additive = True`); `TA-AT` orthogonalized residual (`l2 = 1.012`, rank `7`, max orth err `2.4 × 10⁻¹⁶`, RC err `4.4 × 10⁻¹⁶`) yields yeast `DEV` OOF `ΔLL = +0.00 × 10⁻³` (`z = +0.00`) over `12`-term cubic and `+0.35 × 10⁻³` (`z = +1.86`) over link-additive + `12`-term cubic.
+
+### §5.2 (`08` §2.3) Arm W2-A Intact-Sequence 3-Way Fit, Exact `C_AA` & Yeast `C_S3` Null Diagnosis
+
+- **Exact Analytical `C_AA` vs Exhaustive Enumeration:** Max error `< 10⁻³⁰⁰` across `5` real yeast CDSs (vs `MC-80` RMSE `0.0282`).
+- **Yeast `C_S3` Pseudo-Null Diagnosis (Shared MC Error Coupling):** Shared-chain fixed-`B` (`ΔLL = +0.52 × 10⁻³`, `z = +9.45`) drops cleanly to zero with an independent reference chain under both fixed-`B` (`ΔLL = +0.00 × 10⁻³`, `z = +0.31`) and full-recoding `Model B` (`ΔLL = +0.00 × 10⁻³`, `z = +0.33`).
+- **Variance Definitions & Split-Chain MC Debiasing:** Uncentered `v_cond_coding` on valid CDS centers: Yeast `C_AA` exact `0.3328`, Yeast `C_S3` raw `0.3959` = split-chain MC-debiased `0.3271` + MC variance share `0.0682` (`S3_debiased/AA = 0.983`); Human tile `C_AA` `0.1950`, `C_S3` `0.1558` (`S3/AA = 0.799`); Human ESE/ESS motif-preserving sensitivity freezes `3.08%` of codons (`retained share vs S3 = 0.919`).
+
+| Cohort / Ensemble (Strict CDS, Identical 5-Fold `100-kb` Folds) | `β_intact` (`β_c, β_s`) | `ΔLL(constraint vs B)` | `ΔLL(intact vs B)` | `ΔLL(intact vs constraint)` (`z`) | `ΔLL(free vs intact)` (`z`) |
+|---|---:|---:|---:|---:|---:|
+| Yeast `C_AA` (analytical) | `3.25` (`3.01, 3.70`) | `+23.66 × 10⁻³` | `+41.12 × 10⁻³` | `+17.45 × 10⁻³` (`+55.9`) | `+0.39 × 10⁻³` (`+7.79`) |
+| Yeast `C_S3` (long uncapped) | `3.25` (`3.06, 3.60`) | `+21.61 × 10⁻³` | `+41.12 × 10⁻³` | `+19.51 × 10⁻³` (`+50.2`) | `+0.29 × 10⁻³` (`+5.75`) |
+| Human `C_AA` | `3.91` (`3.51, 5.12`) | `+25.50 × 10⁻³` | `+48.30 × 10⁻³` | `+22.80 × 10⁻³` (`+10.2`) | `+1.72 × 10⁻³` (`+2.07`) |
+| Human `C_S3` | `3.91` (`3.74, 4.56`) | `+32.86 × 10⁻³` | `+48.30 × 10⁻³` | `+15.44 × 10⁻³` (`+7.6`) | `+0.26 × 10⁻³` (`+0.64`) |
+
+### §5.3 (`08` §2.4) Arm W2-B Exon-Mix Standardization, Per-Replicate, `+256 bp` Origin & `50`-Draw Shift Null
+
+- **Exon-Mix Standardized `DiD` (target exon overlap `21.97%`; `High_TPM_Coding_Exon` is an overlapping subset of `High_TPM_Genic`, not independent replication):** `High − Silent = −11.73 × 10⁻³` (`z = −1.94`, `p = 0.052`); `High − Noncoding = −7.95 × 10⁻³` (`z = −1.56`, `p = 0.119`). Against the `50`-draw `≥ 100-kb` shift interaction null: `High − Silent` `p_emp = 0.0392` (`z = −1.76`), linear tier slope `p_emp = 0.0392` (`z = −2.10`). Pure non-exonic (`isex = 0`) `High_TPM_Genic` shift: `−9.55 × 10⁻³` (`z = −1.90`).
+- **Interphase Equivalence & Observational Scope:** Standardized `NS(High − Silent) = −1.59 × 10⁻³` (`90%` CI `[−11.98, +8.80] × 10⁻³`, `p_TOST(±10⁻²) = 0.092`); `NS(High − NC) = +1.78 × 10⁻³` (`90%` CI `[−6.58, +10.14] × 10⁻³`, `p_TOST = 0.053`). `+256 bp` grid-origin sensitivity (`chr19/22`): `High ΔGain = −27.84 × 10⁻³` vs `NC −19.94 × 10⁻³`. Observational association only (causal attribution requires perturbation).
+- **Per-Replicate Zero-Shot `R_pure` (`×10⁻³`):** `Distal_Noncoding`: `NS1=+62.6`, `NS2=+71.9`, `M1=+63.9`, `M2=+67.2`; `Silent_Genic`: `NS1=+68.1`, `NS2=+80.5`, `M1=+72.6`, `M2=+74.0`; `High_TPM_Genic`: `NS1=+59.3`, `NS2=+72.8`, `M1=+51.0`, `M2=+58.1`
+
+### §5.4 (`08` §2.5) Arm W2-C1 Like-for-Like Sham-Subtracted 91-Period Spectrum & Quadrature Parity
+
+- **Coordinate & Scale Convention:** `u_bond = u_base + 0.5 (+0.5*omega = +0.305 rad at P=10.30 bp; modulus invariant)`; `inward u_base at 5'ss reverses 5'->3' transcription direction (conjugates phase in tx orientation)`; `sqrt(-2 ln |C|)/omega is an equivalent Gaussian attenuation scale; locked fraction, intrinsic concentration, and jitter cannot be separated from one modulus`.
+
+| Sham Control / Junction-State | `10.30 bp` Net `|C|` (`p`) | Equiv. `σ_eq` (bp) | Sham-Sub. `91`-Period Peak (bp, `|C|`) | Rival Contrast `10.30 − max off` (`95%` CI, `P>0`) | Fixed-vs-Scan Max `Re/Im` Err |
+|---|---:|---:|---:|---:|---:|
+| `Distal Noncoding` — `3ss_NS` | `0.0273` (`1.0 × 10⁻⁵`) | `4.40` | `9.37` (`0.0391`) | `−0.0117` (`[−0.0282, +0.0003]`, `0.03`) | `1.5 × 10⁻¹⁶` |
+| `Distal Noncoding` — `3ss_M` | `0.0324` (`2.7 × 10⁻⁷`) | `4.29` | `9.68` (`0.0458`) | `−0.0101` (`[−0.0253, +0.0056]`, `0.12`) | `1.6 × 10⁻¹⁶` |
+| `Distal Noncoding` — `5ss_NS` | `0.0137` (`0.057`) | `4.80` | `8.36` (`0.0203`) | `−0.0065` (`[−0.0209, +0.0018]`, `0.04`) | `1.0 × 10⁻¹⁶` |
+| `Distal Noncoding` — `5ss_M` | `0.0178` (`0.007`) | `4.65` | `8.20` (`0.0229`) | `−0.0051` (`[−0.0204, +0.0062]`, `0.12`) | `1.0 × 10⁻¹⁶` |
+| `Matched Coding` — `3ss_NS` | `0.0414` (`2.4 × 10⁻¹³`) | `4.14` | `9.91` (`0.0484`) | `+0.0002` (`[−0.0177, +0.0133]`, `0.47`) | `1.0 × 10⁻¹⁶` |
+| `Matched Coding` — `3ss_M` | `0.0290` (`5.7 × 10⁻⁷`) | `4.36` | `9.60` (`0.0334`) | `−0.0042` (`[−0.0184, +0.0047]`, `0.13`) | `1.0 × 10⁻¹⁶` |
+| `Matched Coding` — `5ss_NS` | `0.0244` (`2.7 × 10⁻⁵`) | `4.47` | `10.07` (`0.0262`) | `−0.0012` (`[−0.0190, +0.0059]`, `0.22`) | `1.2 × 10⁻¹⁶` |
+| `Matched Coding` — `5ss_M` | `0.0146` (`0.023`) | `4.76` | `11.54` (`0.0163`) | `−0.0017` (`[−0.0188, +0.0063]`, `0.20`) | `1.0 × 10⁻¹⁶` |
+
+### §5.5 (`08` §2.6) Arm W2-C2 Outcome-Blind `25-bp` Motif-Bin Risk Sets & Sensitive `3'ss` Oracle
+
+- **Scope & Bond-Support Diagnostics:** `Annotated MANE_Select exons in genes with positive GSE296336 gene-level counts (not junction-read PSI); outcome-blind fixed 25-bp genomic bins; nuisance PWM intentionally sees [-18,+3) for 3'ss and [-3,+6) for 5'ss`. `3'ss` narrow `±4` union median `126` bonds (`90.3% ≥ 96`), full `[-45.5,+5.5]` union median `80` (`0.0% ≥ 96`, `88.7% ≥ 64`); `5'ss` narrow median `126` (`89.2% ≥ 96`), full `[-5.5,+15.5]` median `110` (`85.7% ≥ 96`). Effects `< log(1.05)` remain unresolved wherever `r_upper95 > log(1.05) = 0.0488`.
+
+| Junction / Evaluation | Sets (`Blocks`) | `‖θ_std‖` | `T²` (`p_2df`) | OOF `ΔLL` (`×10⁻³`, `z`) | `r_upper95` (`Unresolved < log 1.05?`) |
+|---|---:|---:|---:|---:|---:|
+| `3ss` — Narrow `±4` (`≥96` bonds) | `11,208` (`3,894`) | `0.0049` | `0.01` (`0.995`) | `−0.08 × 10⁻³` (`−1.63`) | `0.0872` (`True`) |
+| `3ss` — High Sym-Lever `≥1.2` | `8,390` (`3,463`) | `0.0238` | `0.22` (`0.896`) | `−0.11 × 10⁻³` (`−1.37`) | `0.1075` (`True`) |
+| `3ss` — Full Splice-Tract Union | `11,009` (`3,877`) | `0.0804` | `3.03` (`0.220`) | `−0.05 × 10⁻³` (`−0.31`) | `0.1566` (`True`) |
+| `3ss` — Moving-Window Donor Null | `8,780` (`3,518`) | `0.0439` | `0.66` (`0.717`) | `−0.43 × 10⁻³` (`−2.91`) | `0.1327` (`True`) |
+| `3ss` — Rotated Donor Copy | `8,780` (`3,518`) | `0.0377` | `0.52` (`0.773`) | `−0.42 × 10⁻³` (`−3.09`) | `0.1247` (`True`) |
+| `3ss` — Sensitive Broken Oracle | `11,153` (`3,884`) | `0.1136` | `5.23` (`0.073`) | `+0.17 × 10⁻³` (`+0.79`) | `0.1953` (`True`) |
+| `5ss` — Narrow `±4` (`≥96` bonds) | `13,603` (`4,261`) | `0.0784` | `3.07` (`0.216`) | `−0.02 × 10⁻³` (`−0.13`) | `0.1521` (`True`) |
+| `5ss` — High Sym-Lever `≥1.2` | `11,588` (`4,045`) | `0.0709` | `2.74` (`0.254`) | `+0.00 × 10⁻³` (`+0.01`) | `0.1415` (`True`) |
+| `5ss` — Full Splice-Tract Union | `13,057` (`4,196`) | `0.0434` | `0.92` (`0.631`) | `−0.12 × 10⁻³` (`−1.53`) | `0.1178` (`True`) |
+| `5ss` — Moving-Window Donor Null | `10,703` (`3,917`) | `0.1403` | `6.57` (`0.038`) | `+0.01 × 10⁻³` (`+0.05`) | `0.2305` (`True`) |
+| `5ss` — Rotated Donor Copy | `10,703` (`3,917`) | `0.1562` | `8.63` (`0.013`) | `+0.06 × 10⁻³` (`+0.21`) | `0.2437` (`True`) |
+| `5ss` — Sensitive Broken Oracle | `13,603` (`4,261`) | `0.1647` | `13.11` (`0.001`) | `+0.33 × 10⁻³` (`+1.34`) | `0.2397` (`True`) |
+
+---
+
+## 6. Claims-to-Artifacts Ledger & Mandatory `Stipulation-S1` Inspection (`AGENTS.md` Rule 11)
+
+> **Action Requested from O.J.R. (`AGENTS.md` Rule 11):** Please visually inspect both committed `Stipulation-S1` PNG plots (`results/latent_nucleosome/stipulation_s1_lnc_wave2_synonymous_vs_protein.png` and `results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png`) alongside their regenerating scripts and JSON receipts.
 
 | Deliverable / Role | Repository Path | SHA256 Prefix (`16`-hex) | Size |
 |---|---|---|---|
 | Wave-2 Guarded Staging & Counterfactual Decomp | [`investigations/latent_nucleosome/wave2_staging_and_decomp.py`](../../investigations/latent_nucleosome/wave2_staging_and_decomp.py) | `2d3c331bb76d57ca` | `33.7 KB` |
 | Arm W2-A Synonymous vs Protein Runner | [`investigations/latent_nucleosome/run_wave2_arm_a_synonymous.py`](../../investigations/latent_nucleosome/run_wave2_arm_a_synonymous.py) | `7a228c1a9c7b17cd` | `46.0 KB` |
 | Arms W2-B & W2-C Override & Splice Gate Runner | [`investigations/latent_nucleosome/run_wave2_arms_bc_override_and_splice.py`](../../investigations/latent_nucleosome/run_wave2_arms_bc_override_and_splice.py) | `8401735d629c78da` | `51.9 KB` |
-| Wave-2 `Stipulation-S1` Plotter & Report Generator | [`investigations/latent_nucleosome/plot_wave2_stipulation_s1.py`](../../investigations/latent_nucleosome/plot_wave2_stipulation_s1.py) | `9747c0a245ba7c4c` | `52.5 KB` |
+| Wave-3 WP1 Tightening & Additive Parity Runner | [`investigations/latent_nucleosome/wave2_tightening_controls.py`](../../investigations/latent_nucleosome/wave2_tightening_controls.py) | `b973f2e08282ce4f` | `77.1 KB` |
+| Wave-2 `Stipulation-S1` Plotter & Report Generator | [`investigations/latent_nucleosome/plot_wave2_stipulation_s1.py`](../../investigations/latent_nucleosome/plot_wave2_stipulation_s1.py) | `5829549a86e2f8ff` | `66.1 KB` |
 | Wave-2 Mathematical & Seal Unit Tests | [`tests/test_lnc_wave2.py`](../../tests/test_lnc_wave2.py) | `aa782293e554a2f2` | `15.6 KB` |
-| Wave-2 Staging Receipt JSON | [`results/latent_nucleosome/wave2_staging_receipt.json`](../../results/latent_nucleosome/wave2_staging_receipt.json) | `17b70fbbd035ea3e` | `6.0 KB` |
-| Arm W2-A Synonymous Decomposition JSON | [`results/latent_nucleosome/wave2_arm_a_synonymous_decomposition.json`](../../results/latent_nucleosome/wave2_arm_a_synonymous_decomposition.json) | `1b3a4ca9f7c9e50d` | `201.0 KB` |
-| Arm W2-B Mitotic Override JSON | [`results/latent_nucleosome/wave2_arm_b_mitotic_override.json`](../../results/latent_nucleosome/wave2_arm_b_mitotic_override.json) | `7cb29e9cbcca7443` | `31.4 KB` |
-| Arm W2-C Splice Locking & Decoy Gate JSON | [`results/latent_nucleosome/wave2_arm_c_splice_locking_gate.json`](../../results/latent_nucleosome/wave2_arm_c_splice_locking_gate.json) | `f7614dcd42373a2f` | `50.3 KB` |
+| Wave-3 WP1 Tightening & Additive Unit Tests | [`tests/test_lnc_w2_tightening_and_additive.py`](../../tests/test_lnc_w2_tightening_and_additive.py) | `d0ee0a4c6142f784` | `16.0 KB` |
+| Wave-2 Staging Receipt JSON (Preserved Untouched) | [`results/latent_nucleosome/wave2_staging_receipt.json`](../../results/latent_nucleosome/wave2_staging_receipt.json) | `17b70fbbd035ea3e` | `6.0 KB` |
+| Arm W2-A Synonymous Decomposition JSON (Preserved Untouched) | [`results/latent_nucleosome/wave2_arm_a_synonymous_decomposition.json`](../../results/latent_nucleosome/wave2_arm_a_synonymous_decomposition.json) | `1b3a4ca9f7c9e50d` | `201.0 KB` |
+| Arm W2-B Mitotic Override JSON (Preserved Untouched) | [`results/latent_nucleosome/wave2_arm_b_mitotic_override.json`](../../results/latent_nucleosome/wave2_arm_b_mitotic_override.json) | `7cb29e9cbcca7443` | `31.4 KB` |
+| Arm W2-C Splice Locking & Decoy Gate JSON (Preserved Untouched) | [`results/latent_nucleosome/wave2_arm_c_splice_locking_gate.json`](../../results/latent_nucleosome/wave2_arm_c_splice_locking_gate.json) | `f7614dcd42373a2f` | `50.3 KB` |
+| Wave-3 WP1 Tightening Controls v2 JSON | [`results/latent_nucleosome/masked_local/w2_tightening_v2.json`](../../results/latent_nucleosome/masked_local/w2_tightening_v2.json) | `632b144dcf9cbbe7` | `273.4 KB` |
 | **Stipulation-S1 Plot 1:** Arm W2-A Synonymous vs Protein | [`results/latent_nucleosome/stipulation_s1_lnc_wave2_synonymous_vs_protein.png`](../../results/latent_nucleosome/stipulation_s1_lnc_wave2_synonymous_vs_protein.png) | `00ecaf6c2f2a377b` | `615.7 KB` |
-| **Stipulation-S1 Plot 2:** Arm W2-B Mitotic Override & Arm W2-C Splice Gate | [`results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png`](../../results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png) | `5140135e3f07fb89` | `862.0 KB` |
+| **Stipulation-S1 Plot 2:** Arm W2-B Mitotic Override & Arm W2-C Splice Gate | [`results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png`](../../results/latent_nucleosome/stipulation_s1_lnc_wave2_mitotic_override_and_splice_gate.png) | `415953e308507e2a` | `928.1 KB` |
