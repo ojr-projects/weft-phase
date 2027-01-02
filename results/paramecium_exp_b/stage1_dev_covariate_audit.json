@@ -1,0 +1,340 @@
+{
+  "schema_version": "PARAMECIUM_EXPB_STAGE1_DEV_COVARIATE_AUDIT_v1",
+  "generated_utc": "2027-01-02T09:37:22.616523+00:00",
+  "blinding_and_vault_seal": {
+    "mode": "DEV_ONLY",
+    "vault_final_sealed": true,
+    "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+    "zero_10_3bp_sequence_scoring": true,
+    "zero_miret_milord_outcome_files_read": true,
+    "zero_iswi_icop_columns_joined": true,
+    "zero_silent_nan_to_zero_fills": true,
+    "post_write_verify_table_dev_only": {
+      "tsv_path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/dev_ies_covariates.tsv.gz",
+      "rows_checked": 33987,
+      "unique_dev_scaffolds": 385,
+      "vault_rows_found": 0,
+      "verified_dev_only": true
+    }
+  },
+  "output_covariate_table": {
+    "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/dev_ies_covariates.tsv.gz",
+    "sha256": "f176d36d4f33d05f30946c96e91cd56d3014806063356ded4804e85edba16cfd",
+    "bytes": 2491405,
+    "n_rows": 33987,
+    "n_columns": 41,
+    "columns": [
+      "ies_id",
+      "scaffold",
+      "wgd1_component_id",
+      "mac_pos",
+      "mic_start",
+      "mic_end",
+      "ies_len",
+      "dist_prev_ies_mac",
+      "dist_next_ies_mac",
+      "min_neighbor_dist_mac",
+      "is_long_isolated_300",
+      "left_tayagynr_score",
+      "right_tayagynr_score",
+      "mean_tayagynr_score",
+      "mac_flank_gc",
+      "ies_body_gc",
+      "gc_step_inward",
+      "mac_flank_g_count",
+      "mac_flank_at_frac",
+      "mac_flank_distinct_3mer",
+      "in_cds",
+      "in_intron",
+      "in_utr_or_ncrna",
+      "intergenic",
+      "coding_frame",
+      "ies_age_sellis",
+      "ies_age_sellis_class",
+      "ies_age_sellis_lca",
+      "ies_age_sellis_lca_class",
+      "baseline_flank_cov_nd7_mean",
+      "baseline_flank_cov_all8_mean",
+      "callable_ge_10x_all8",
+      "epi_irs_ezl1",
+      "epi_irs_dcl23",
+      "epi_irs_dcl5",
+      "epi_irs_dcl235",
+      "epi_irs_ptcaf1",
+      "epi_irs_nowa12_a",
+      "epi_irs_nowa12_b",
+      "epi_irs_tfiis4",
+      "epi_irs_pgm"
+    ],
+    "n_dev_scaffolds_with_ies": 385,
+    "n_dev_wgd1_components_total": 400,
+    "n_dev_wgd1_components_with_ies": 265
+  },
+  "reference_inputs": {
+    "mac_fasta": {
+      "path": "/home/oliver/data/weft_shared/paramecium/ptetraurelia_mac_51.fa",
+      "sha256": "1d9155a9a38f4bb11b08ee898af1ce1c6340f33fd0b52417d8be15f8ffad35e5"
+    },
+    "dev_ies_mac_gff3": {
+      "path": "/home/oliver/data/weft_shared/paramecium/refs/dev_ies_mac.gff3",
+      "sha256": "1341f9cdfcd58b853c6600c63947c45c68cd27ef4709536b20139323a00a16db"
+    },
+    "dev_ies_mic_gff3": {
+      "path": "/home/oliver/data/weft_shared/paramecium/refs/dev_ies_mac_with_ies.gff3",
+      "sha256": "2b59abecf28bc18f9236611dd8e53964b43fa36159d43f49992852bed3b32d59"
+    },
+    "sizing_json": {
+      "path": "/home/oliver/code/weft-phase/results/aws_plan_paramecium_sizing.json",
+      "sha256": "15a4080e097411e4e9cb7e37479b0d22d9acb1f9a3190cf4c961959ba8667f2a"
+    }
+  },
+  "public_annotation_assets": {
+    "sellis_2021_zenodo_4836464": {
+      "url": "https://zenodo.org/records/4836464/files/PaperReproducibility_v3.tar.gz?download=1",
+      "local_path": "/home/oliver/data/weft_shared/paramecium/annotations/PaperReproducibility_v3.tar.gz",
+      "bytes": 221513697,
+      "sha256": "fc904424a3c4c1f1166f97cf99473db27cd1f2fadb7c151be68a1853ee8dd554",
+      "md5": "459940f944434418f0508c3fc4fc046a",
+      "sha1": "7291feb02b3095d29e207bc28fe7ae4eccfe9411",
+      "sha1_b32": "OKI75MBLGCK5FHRAPPBI7Z5OJ3GP5FAR",
+      "join_stats": {
+        "sellis_pte_dev_desc_rows": 33507,
+        "sellis_pte_vault_desc_skipped": 10903,
+        "sellis_pte_dev_annot_rows": 33507,
+        "sellis_pte_vault_annot_skipped": 10903,
+        "matched_dev_ies_records": 32954,
+        "dated_revbayes_count": 13031,
+        "dated_lca_count": 13044
+      }
+    },
+    "parameciumdb_annotation_v2_wayback": {
+      "url": "https://web.archive.org/web/20260414131721id_/https://paramecium.i2bc.paris-saclay.fr/files/Paramecium/tetraurelia/51/annotations/ptetraurelia_mac_51/ptetraurelia_mac_51_annotation_v2.0.gff3",
+      "local_path": "/home/oliver/data/weft_shared/paramecium/annotations/ptetraurelia_mac_51_annotation_v2.0.gff3",
+      "bytes": 56298419,
+      "sha256": "3a78fd82292774f7f215800ef2b1da35488f89fa956a98b4a5ac9d7875c22778",
+      "md5": "cefffdc0a3e0c8dba409e0bc0e5f3728",
+      "sha1": "7fc5474a513861ac8008375cf51dc58d5bc7df31",
+      "sha1_b32": "P7CUOSSRHBQ2ZAAIG5OPKHOFRVN4PXZR",
+      "parse_stats": {
+        "dev_features_parsed": 304649,
+        "vault_features_skipped": 100489,
+        "dev_scaffolds_with_genes": 404,
+        "dev_genes_count": 31123,
+        "dev_cds_segments_count": 101803,
+        "dev_introns_derived_count": 71735
+      }
+    },
+    "swart_lab_devpf_epigenetic_pathways": {
+      "url": "https://raw.githubusercontent.com/Swart-lab/DevPF_code/main/IRS_analysis/huge_IRS_tab/PS17s-ICOP-AS17-all-TOU1-Ptiwi-Ku80s.tab.gz",
+      "local_path": "/home/oliver/data/weft_shared/paramecium/annotations/PS17s-ICOP-AS17-all-TOU1-Ptiwi-Ku80s.tab.gz",
+      "bytes": 5024303,
+      "sha256": "7c2c6e5240b01fadeba42fb5c3f929e5190673f231a17626ddba69529b7d4f57",
+      "md5": "57f80ca6198599cd0089eea982701657",
+      "sha1": "047814d4071cce6dee8dbc727d66478eba9966e9",
+      "sha1_b32": "AR4BJVAHDTHG33UNXRZH2ZSHR25JSZXJ",
+      "join_stats": {
+        "matched_dev_ies_records": 33986,
+        "vault_rows_skipped": 10941,
+        "unknown_rows_skipped": 0,
+        "allowlisted_source_columns": [
+          "EZL1",
+          "DCL2/3",
+          "DCL5",
+          "DCL2/3/5",
+          "PTCAF1",
+          "NOWA1/2_a",
+          "NOWA1/2_b",
+          "TFIIS4",
+          "PGM"
+        ],
+        "excluded_outcome_columns_present_in_file": [
+          "ISWI_a",
+          "CTRL_ISWI_a",
+          "ISWI_b",
+          "ICOP1",
+          "ICOP2",
+          "ICOP1_2",
+          "ICOP1_2_PGM_MAC",
+          "CTRL_PGM_MAC_ICOP",
+          "CTRL_ICOP"
+        ],
+        "non_missing_counts": {
+          "epi_irs_ezl1": 33980,
+          "epi_irs_dcl23": 33952,
+          "epi_irs_dcl5": 33930,
+          "epi_irs_dcl235": 33986,
+          "epi_irs_ptcaf1": 33986,
+          "epi_irs_nowa12_a": 33943,
+          "epi_irs_nowa12_b": 33986,
+          "epi_irs_tfiis4": 33967,
+          "epi_irs_pgm": 33979
+        }
+      }
+    }
+  },
+  "baseline_wgs_flank_coverage_inputs": {
+    "nd7_control_runs": [
+      "ERR2010819",
+      "ERR2010820",
+      "ERR12053504"
+    ],
+    "all_runs": {
+      "ERR2010816": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR2010816/ERR2010816.dev_flank_coverage.tsv.gz",
+        "sha256": "a0ba9c84bfceb3e5dac19292ea0a8c8c92e69769ff05cab12957ace49a8b98b0",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": false
+      },
+      "ERR2010817": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR2010817/ERR2010817.dev_flank_coverage.tsv.gz",
+        "sha256": "3e6802aa3ab460ace498c6b69b13523563ae25427f8f77092fec295b2da1e69b",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": false
+      },
+      "ERR2010819": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR2010819/ERR2010819.dev_flank_coverage.tsv.gz",
+        "sha256": "44cea0f85c14e13b409b80e764b8fc226ec444a07986dc79204922c4541da21b",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": true
+      },
+      "ERR2010820": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR2010820/ERR2010820.dev_flank_coverage.tsv.gz",
+        "sha256": "3eaaa3fc753d0823640b15b40c8a9cca78dad9959c13ff384afb609d9814889f",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": true
+      },
+      "ERR12053504": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR12053504/ERR12053504.dev_flank_coverage.tsv.gz",
+        "sha256": "e732f7fe018568c3d562251918b444a7c54b78ebd72b1fe59768b885858afc8f",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": true
+      },
+      "ERR12053505": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR12053505/ERR12053505.dev_flank_coverage.tsv.gz",
+        "sha256": "3196b8ccb2029b35067a8c56c35d1fccaeddbac5377eb871c2209470c9d9decc",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": false
+      },
+      "ERR12053506": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR12053506/ERR12053506.dev_flank_coverage.tsv.gz",
+        "sha256": "9d02179aacd00f25d93196617ac98fd530a30784d4fc0e873c3a3672b5459c69",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": false
+      },
+      "ERR12053507": {
+        "path": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/ERR12053507/ERR12053507.dev_flank_coverage.tsv.gz",
+        "sha256": "6f86c5b334fbcb0aaf7c59f0f1654868256bc51b5f75ef1c79c895ccaad3a1f4",
+        "rows_verified_dev_only": 33987,
+        "is_nd7_control": false
+      }
+    }
+  },
+  "column_non_missing_counts": {
+    "ies_id": 33987,
+    "scaffold": 33987,
+    "wgd1_component_id": 33987,
+    "mac_pos": 33987,
+    "mic_start": 33987,
+    "mic_end": 33987,
+    "ies_len": 33987,
+    "dist_prev_ies_mac": 33602,
+    "dist_next_ies_mac": 33602,
+    "min_neighbor_dist_mac": 33916,
+    "is_long_isolated_300": 33987,
+    "left_tayagynr_score": 33987,
+    "right_tayagynr_score": 33987,
+    "mean_tayagynr_score": 33987,
+    "mac_flank_gc": 33987,
+    "ies_body_gc": 33987,
+    "gc_step_inward": 33987,
+    "mac_flank_g_count": 33987,
+    "mac_flank_at_frac": 33987,
+    "mac_flank_distinct_3mer": 33987,
+    "in_cds": 33987,
+    "in_intron": 33987,
+    "in_utr_or_ncrna": 33987,
+    "intergenic": 33987,
+    "coding_frame": 33987,
+    "ies_age_sellis": 13031,
+    "ies_age_sellis_class": 13031,
+    "ies_age_sellis_lca": 13044,
+    "ies_age_sellis_lca_class": 13044,
+    "baseline_flank_cov_nd7_mean": 33987,
+    "baseline_flank_cov_all8_mean": 33987,
+    "callable_ge_10x_all8": 33987,
+    "epi_irs_ezl1": 33980,
+    "epi_irs_dcl23": 33952,
+    "epi_irs_dcl5": 33930,
+    "epi_irs_dcl235": 33986,
+    "epi_irs_ptcaf1": 33986,
+    "epi_irs_nowa12_a": 33943,
+    "epi_irs_nowa12_b": 33986,
+    "epi_irs_tfiis4": 33967,
+    "epi_irs_pgm": 33979
+  },
+  "column_coverage_rates": {
+    "ies_id": 1.0,
+    "scaffold": 1.0,
+    "wgd1_component_id": 1.0,
+    "mac_pos": 1.0,
+    "mic_start": 1.0,
+    "mic_end": 1.0,
+    "ies_len": 1.0,
+    "dist_prev_ies_mac": 0.988672,
+    "dist_next_ies_mac": 0.988672,
+    "min_neighbor_dist_mac": 0.997911,
+    "is_long_isolated_300": 1.0,
+    "left_tayagynr_score": 1.0,
+    "right_tayagynr_score": 1.0,
+    "mean_tayagynr_score": 1.0,
+    "mac_flank_gc": 1.0,
+    "ies_body_gc": 1.0,
+    "gc_step_inward": 1.0,
+    "mac_flank_g_count": 1.0,
+    "mac_flank_at_frac": 1.0,
+    "mac_flank_distinct_3mer": 1.0,
+    "in_cds": 1.0,
+    "in_intron": 1.0,
+    "in_utr_or_ncrna": 1.0,
+    "intergenic": 1.0,
+    "coding_frame": 1.0,
+    "ies_age_sellis": 0.383411,
+    "ies_age_sellis_class": 0.383411,
+    "ies_age_sellis_lca": 0.383794,
+    "ies_age_sellis_lca_class": 0.383794,
+    "baseline_flank_cov_nd7_mean": 1.0,
+    "baseline_flank_cov_all8_mean": 1.0,
+    "callable_ge_10x_all8": 1.0,
+    "epi_irs_ezl1": 0.999794,
+    "epi_irs_dcl23": 0.99897,
+    "epi_irs_dcl5": 0.998323,
+    "epi_irs_dcl235": 0.999971,
+    "epi_irs_ptcaf1": 0.999971,
+    "epi_irs_nowa12_a": 0.998705,
+    "epi_irs_nowa12_b": 0.999971,
+    "epi_irs_tfiis4": 0.999412,
+    "epi_irs_pgm": 0.999765
+  },
+  "covariate_summary_diagnostics": {
+    "is_long_isolated_300_count": 461,
+    "is_long_isolated_300_matches_lock_461": true,
+    "tayagynr_left_mean_8bp": 6.7611,
+    "tayagynr_right_mean_8bp": 6.7394,
+    "mac_flank_gc_mean": 0.277868,
+    "ies_body_gc_mean": 0.2047,
+    "mac_flank_distinct_3mer_median": 46,
+    "coding_context_counts": {
+      "intergenic": 5066,
+      "in_cds": 25774,
+      "in_intron": 1867,
+      "in_utr_or_ncrna": 1280
+    },
+    "coding_frame_counts_within_cds": {
+      "0": 6781,
+      "1": 9140,
+      "2": 9853
+    },
+    "nd7_mean_flank_cov_median": 134.948,
+    "nd7_mean_flank_cov_mean": 129.181
+  }
+}

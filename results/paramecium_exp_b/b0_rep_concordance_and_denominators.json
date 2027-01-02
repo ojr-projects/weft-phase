@@ -1,0 +1,2924 @@
+{
+  "schema_version": "PARAMECIUM_EXPB_STAGE1_B0REP_AND_DENOMINATORS_v1",
+  "generated_utc": "2027-01-02T09:33:14.755948+00:00",
+  "track": "paramecium_exp_b",
+  "stage": "STAGE1_ORDER1_BLINDED_B0REP_AND_DENOMINATORS",
+  "blinding_attestation": {
+    "sequence_10_3bp_scoring_performed": false,
+    "fasta_files_read": 0,
+    "phase_vs_retention_computed": false,
+    "vault_final_sealed": true,
+    "vault_final_records_read": 0,
+    "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0"
+  },
+  "runtime_execution_audit": {
+    "script_path": "investigations/tree_of_life/paramecium_exp_b/stage1_b0rep_concordance.py",
+    "script_sha256": "98e24c3657a5fe8572275e056584da38baf0293c1eb8262ff4903f58de035f00",
+    "git_head_short_readonly": "893b61c",
+    "python_version": "3.12.3",
+    "python_optimize_flag": 1,
+    "ast_assert_count_measured": 0,
+    "omp_num_threads_env": "1",
+    "elapsed_sec": 6.073,
+    "peak_rss_mb_measured": 99.18,
+    "dev_ies_reference_sha256": "2b59abecf28bc18f9236611dd8e53964b43fa36159d43f49992852bed3b32d59",
+    "sizing_json_sha256": "15a4080e097411e4e9cb7e37479b0d22d9acb1f9a3190cf4c961959ba8667f2a"
+  },
+  "per_run_miret_summary": {
+    "ERR2010816": {
+      "run_accession": "ERR2010816",
+      "label": "ISWI1-KD1",
+      "study": "PRJEB21344",
+      "condition": "ISWI1-KD",
+      "replicate": "rep1",
+      "role": "primary_treatment",
+      "miret_tab_sha256": "708cef4f65cb7493e0004cb7cab8f2abc69630c120e38696aee8518cd42b67b3",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 8,
+      "support_mac": {
+        "n": 33987,
+        "mean": 47.976,
+        "sd": 13.288,
+        "median": 49.0,
+        "p10": 32.0,
+        "p90": 63.0,
+        "min": 0.0,
+        "max": 322.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 6.899,
+        "sd": 10.269,
+        "median": 2.0,
+        "p10": 0.0,
+        "p90": 23.0,
+        "min": 0.0,
+        "max": 113.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 54.875,
+        "sd": 12.63,
+        "median": 55.0,
+        "p10": 41.0,
+        "p90": 69.0,
+        "min": 0.0,
+        "max": 322.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33861,
+          "frac": 0.996293
+        },
+        "total_ge_20": {
+          "count": 33421,
+          "frac": 0.983347
+        },
+        "total_ge_30": {
+          "count": 32717,
+          "frac": 0.962633
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33979,
+        "mean": 0.123086,
+        "sd": 0.171208,
+        "median": 0.039216,
+        "p10": 0.0,
+        "p90": 0.396226,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33861,
+        "mean": 0.122276,
+        "sd": 0.169916,
+        "median": 0.038462,
+        "p10": 0.0,
+        "p90": 0.393443,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 15542,
+          "frac": 0.457292
+        },
+        "irs_gt_10pct": {
+          "count": 11758,
+          "frac": 0.345956
+        },
+        "irs_gt_25pct": {
+          "count": 6746,
+          "frac": 0.198488
+        },
+        "irs_gt_50pct": {
+          "count": 1317,
+          "frac": 0.03875
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 15459,
+          "frac": 0.456543
+        },
+        "irs_gt_10pct": {
+          "count": 11675,
+          "frac": 0.344792
+        },
+        "irs_gt_25pct": {
+          "count": 6681,
+          "frac": 0.197307
+        },
+        "irs_gt_50pct": {
+          "count": 1284,
+          "frac": 0.03792
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33944,
+        "callable_ge_10x_frac": 0.998735,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 55.245,
+          "sd": 13.87,
+          "median": 56.687,
+          "p10": 41.17,
+          "p90": 66.467,
+          "min": 2.607,
+          "max": 1041.937
+        }
+      }
+    },
+    "ERR2010819": {
+      "run_accession": "ERR2010819",
+      "label": "ND7-KD1",
+      "study": "PRJEB21344",
+      "condition": "ND7-KD",
+      "replicate": "rep1",
+      "role": "primary_control",
+      "miret_tab_sha256": "affd438254cec9c265cfe4f308f788441966dd9f6e7dc1a6f3a0c8dbf4e1f4c3",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 50,
+      "support_mac": {
+        "n": 33987,
+        "mean": 103.519,
+        "sd": 22.211,
+        "median": 107.0,
+        "p10": 84.0,
+        "p90": 124.0,
+        "min": 0.0,
+        "max": 439.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 0.66,
+        "sd": 6.698,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 1.0,
+        "min": 0.0,
+        "max": 224.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 104.179,
+        "sd": 21.656,
+        "median": 107.0,
+        "p10": 85.0,
+        "p90": 125.0,
+        "min": 0.0,
+        "max": 439.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33843,
+          "frac": 0.995763
+        },
+        "total_ge_20": {
+          "count": 33607,
+          "frac": 0.988819
+        },
+        "total_ge_30": {
+          "count": 33266,
+          "frac": 0.978786
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33937,
+        "mean": 0.007138,
+        "sd": 0.059415,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.009346,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33843,
+        "mean": 0.006663,
+        "sd": 0.056039,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.009346,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 516,
+          "frac": 0.015182
+        },
+        "irs_gt_10pct": {
+          "count": 306,
+          "frac": 0.009003
+        },
+        "irs_gt_25pct": {
+          "count": 203,
+          "frac": 0.005973
+        },
+        "irs_gt_50pct": {
+          "count": 152,
+          "frac": 0.004472
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 490,
+          "frac": 0.014479
+        },
+        "irs_gt_10pct": {
+          "count": 280,
+          "frac": 0.008273
+        },
+        "irs_gt_25pct": {
+          "count": 183,
+          "frac": 0.005407
+        },
+        "irs_gt_50pct": {
+          "count": 138,
+          "frac": 0.004078
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33917,
+        "callable_ge_10x_frac": 0.99794,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 103.854,
+          "sd": 22.937,
+          "median": 108.893,
+          "p10": 76.622,
+          "p90": 122.561,
+          "min": 0.0,
+          "max": 984.45
+        }
+      }
+    },
+    "ERR2010817": {
+      "run_accession": "ERR2010817",
+      "label": "ISWI1-KD2",
+      "study": "PRJEB21344",
+      "condition": "ISWI1-KD",
+      "replicate": "rep2",
+      "role": "primary_treatment",
+      "miret_tab_sha256": "9c2719cdf2fbdc1622ab9b6c42cc54e8bf1bdeb605e73285596d1eb7a4c115a8",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 9,
+      "support_mac": {
+        "n": 33987,
+        "mean": 84.091,
+        "sd": 26.695,
+        "median": 87.0,
+        "p10": 49.0,
+        "p90": 116.0,
+        "min": 0.0,
+        "max": 375.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 16.39,
+        "sd": 26.305,
+        "median": 4.0,
+        "p10": 0.0,
+        "p90": 57.0,
+        "min": 0.0,
+        "max": 246.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 100.481,
+        "sd": 26.066,
+        "median": 101.0,
+        "p10": 70.0,
+        "p90": 130.0,
+        "min": 0.0,
+        "max": 419.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33909,
+          "frac": 0.997705
+        },
+        "total_ge_20": {
+          "count": 33746,
+          "frac": 0.992909
+        },
+        "total_ge_30": {
+          "count": 33486,
+          "frac": 0.985259
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33978,
+        "mean": 0.150114,
+        "sd": 0.210893,
+        "median": 0.038961,
+        "p10": 0.0,
+        "p90": 0.521415,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33909,
+        "mean": 0.149639,
+        "sd": 0.210215,
+        "median": 0.038835,
+        "p10": 0.0,
+        "p90": 0.520696,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 15657,
+          "frac": 0.460676
+        },
+        "irs_gt_10pct": {
+          "count": 12262,
+          "frac": 0.360785
+        },
+        "irs_gt_25pct": {
+          "count": 7798,
+          "frac": 0.229441
+        },
+        "irs_gt_50pct": {
+          "count": 3726,
+          "frac": 0.10963
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 15609,
+          "frac": 0.46032
+        },
+        "irs_gt_10pct": {
+          "count": 12214,
+          "frac": 0.360199
+        },
+        "irs_gt_25pct": {
+          "count": 7762,
+          "frac": 0.228907
+        },
+        "irs_gt_50pct": {
+          "count": 3704,
+          "frac": 0.109234
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33983,
+        "callable_ge_10x_frac": 0.999882,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 143.603,
+          "sd": 34.034,
+          "median": 147.87,
+          "p10": 104.065,
+          "p90": 175.673,
+          "min": 4.34,
+          "max": 2061.563
+        }
+      }
+    },
+    "ERR2010820": {
+      "run_accession": "ERR2010820",
+      "label": "ND7-KD2",
+      "study": "PRJEB21344",
+      "condition": "ND7-KD",
+      "replicate": "rep2",
+      "role": "primary_control",
+      "miret_tab_sha256": "f828b65a561c24bb2e8014fc318e9c7183ef5b1b81aaabdc9e0939d4fbb405ad",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 50,
+      "support_mac": {
+        "n": 33987,
+        "mean": 121.35,
+        "sd": 25.988,
+        "median": 125.0,
+        "p10": 97.0,
+        "p90": 146.0,
+        "min": 0.0,
+        "max": 446.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 1.022,
+        "sd": 7.879,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 2.0,
+        "min": 0.0,
+        "max": 274.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 122.372,
+        "sd": 25.324,
+        "median": 126.0,
+        "p10": 98.0,
+        "p90": 147.0,
+        "min": 0.0,
+        "max": 446.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33860,
+          "frac": 0.996263
+        },
+        "total_ge_20": {
+          "count": 33707,
+          "frac": 0.991762
+        },
+        "total_ge_30": {
+          "count": 33463,
+          "frac": 0.984582
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33937,
+        "mean": 0.009414,
+        "sd": 0.061061,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.014184,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33860,
+        "mean": 0.008868,
+        "sd": 0.057239,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.014085,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 704,
+          "frac": 0.020714
+        },
+        "irs_gt_10pct": {
+          "count": 389,
+          "frac": 0.011446
+        },
+        "irs_gt_25pct": {
+          "count": 236,
+          "frac": 0.006944
+        },
+        "irs_gt_50pct": {
+          "count": 165,
+          "frac": 0.004855
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 674,
+          "frac": 0.019905
+        },
+        "irs_gt_10pct": {
+          "count": 359,
+          "frac": 0.010602
+        },
+        "irs_gt_25pct": {
+          "count": 214,
+          "frac": 0.00632
+        },
+        "irs_gt_50pct": {
+          "count": 149,
+          "frac": 0.0044
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33939,
+        "callable_ge_10x_frac": 0.998588,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 169.221,
+          "sd": 36.355,
+          "median": 177.11,
+          "p10": 125.222,
+          "p90": 198.337,
+          "min": 0.0,
+          "max": 1635.1
+        }
+      }
+    },
+    "ERR12053504": {
+      "run_accession": "ERR12053504",
+      "label": "ND7-2025",
+      "study": "PRJEB64685",
+      "condition": "ND7-KD",
+      "replicate": "n1",
+      "role": "icop_control",
+      "miret_tab_sha256": "84376b0e469b19847dae9278c05f1e889229a0bdef030d3cbd3e459b6c782c46",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 96,
+      "support_mac": {
+        "n": 33987,
+        "mean": 34.332,
+        "sd": 15.033,
+        "median": 33.0,
+        "p10": 18.0,
+        "p90": 50.0,
+        "min": 0.0,
+        "max": 203.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 0.281,
+        "sd": 2.049,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.0,
+        "min": 0.0,
+        "max": 69.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 34.613,
+        "sd": 14.944,
+        "median": 34.0,
+        "p10": 18.0,
+        "p90": 50.0,
+        "min": 0.0,
+        "max": 203.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33066,
+          "frac": 0.972901
+        },
+        "total_ge_20": {
+          "count": 30020,
+          "frac": 0.883279
+        },
+        "total_ge_30": {
+          "count": 21636,
+          "frac": 0.636596
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33891,
+        "mean": 0.009795,
+        "sd": 0.065636,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.0,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33066,
+        "mean": 0.008743,
+        "sd": 0.059327,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.0,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 1393,
+          "frac": 0.040986
+        },
+        "irs_gt_10pct": {
+          "count": 630,
+          "frac": 0.018536
+        },
+        "irs_gt_25pct": {
+          "count": 254,
+          "frac": 0.007473
+        },
+        "irs_gt_50pct": {
+          "count": 162,
+          "frac": 0.004767
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 1304,
+          "frac": 0.039436
+        },
+        "irs_gt_10pct": {
+          "count": 541,
+          "frac": 0.016361
+        },
+        "irs_gt_25pct": {
+          "count": 200,
+          "frac": 0.006049
+        },
+        "irs_gt_50pct": {
+          "count": 132,
+          "frac": 0.003992
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33934,
+        "callable_ge_10x_frac": 0.998441,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 114.469,
+          "sd": 38.067,
+          "median": 114.66,
+          "p10": 79.892,
+          "p90": 141.393,
+          "min": 0.0,
+          "max": 1090.163
+        }
+      }
+    },
+    "ERR12053505": {
+      "run_accession": "ERR12053505",
+      "label": "ICOP1-KD",
+      "study": "PRJEB64685",
+      "condition": "ICOP1-KD",
+      "replicate": "n1",
+      "role": "icop_treatment",
+      "miret_tab_sha256": "131a1700ca95e72d5b9a3929b7d9d7725fa8c1a847826bbf3036ee19139eac21",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 44,
+      "support_mac": {
+        "n": 33987,
+        "mean": 71.036,
+        "sd": 30.101,
+        "median": 72.0,
+        "p10": 34.0,
+        "p90": 100.0,
+        "min": 0.0,
+        "max": 343.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 6.041,
+        "sd": 17.108,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 16.0,
+        "min": 0.0,
+        "max": 165.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 77.077,
+        "sd": 28.243,
+        "median": 77.0,
+        "p10": 46.0,
+        "p90": 104.0,
+        "min": 0.0,
+        "max": 344.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33693,
+          "frac": 0.99135
+        },
+        "total_ge_20": {
+          "count": 33292,
+          "frac": 0.979551
+        },
+        "total_ge_30": {
+          "count": 32701,
+          "frac": 0.962162
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33943,
+        "mean": 0.075085,
+        "sd": 0.188472,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.255199,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33693,
+        "mean": 0.073962,
+        "sd": 0.18615,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.25,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 6701,
+          "frac": 0.197164
+        },
+        "irs_gt_10pct": {
+          "count": 5032,
+          "frac": 0.148057
+        },
+        "irs_gt_25pct": {
+          "count": 3411,
+          "frac": 0.100362
+        },
+        "irs_gt_50pct": {
+          "count": 2031,
+          "frac": 0.059758
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 6610,
+          "frac": 0.196183
+        },
+        "irs_gt_10pct": {
+          "count": 4941,
+          "frac": 0.146648
+        },
+        "irs_gt_25pct": {
+          "count": 3341,
+          "frac": 0.09916
+        },
+        "irs_gt_50pct": {
+          "count": 1985,
+          "frac": 0.058914
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33939,
+        "callable_ge_10x_frac": 0.998588,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 160.323,
+          "sd": 51.959,
+          "median": 162.833,
+          "p10": 108.239,
+          "p90": 198.221,
+          "min": 0.0,
+          "max": 1547.053
+        }
+      }
+    },
+    "ERR12053506": {
+      "run_accession": "ERR12053506",
+      "label": "ICOP2-KD",
+      "study": "PRJEB64685",
+      "condition": "ICOP2-KD",
+      "replicate": "n1",
+      "role": "icop_treatment",
+      "miret_tab_sha256": "956d658f0b7f5a1cb5af129d883f6ca122a1704c74ea212716aab603a9465378",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 35,
+      "support_mac": {
+        "n": 33987,
+        "mean": 53.726,
+        "sd": 22.315,
+        "median": 54.0,
+        "p10": 27.0,
+        "p90": 79.0,
+        "min": 0.0,
+        "max": 329.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 2.18,
+        "sd": 7.471,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 4.0,
+        "min": 0.0,
+        "max": 142.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 55.905,
+        "sd": 21.812,
+        "median": 56.0,
+        "p10": 30.0,
+        "p90": 80.0,
+        "min": 0.0,
+        "max": 329.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 33602,
+          "frac": 0.988672
+        },
+        "total_ge_20": {
+          "count": 32726,
+          "frac": 0.962898
+        },
+        "total_ge_30": {
+          "count": 30799,
+          "frac": 0.906199
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33952,
+        "mean": 0.04139,
+        "sd": 0.130787,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.09434,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 33602,
+        "mean": 0.039517,
+        "sd": 0.124663,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.089286,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 4698,
+          "frac": 0.138229
+        },
+        "irs_gt_10pct": {
+          "count": 3256,
+          "frac": 0.095801
+        },
+        "irs_gt_25pct": {
+          "count": 1829,
+          "frac": 0.053815
+        },
+        "irs_gt_50pct": {
+          "count": 829,
+          "frac": 0.024392
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 4577,
+          "frac": 0.136212
+        },
+        "irs_gt_10pct": {
+          "count": 3135,
+          "frac": 0.093298
+        },
+        "irs_gt_25pct": {
+          "count": 1737,
+          "frac": 0.051693
+        },
+        "irs_gt_50pct": {
+          "count": 763,
+          "frac": 0.022707
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33964,
+        "callable_ge_10x_frac": 0.999323,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 171.916,
+          "sd": 53.748,
+          "median": 173.493,
+          "p10": 120.889,
+          "p90": 210.507,
+          "min": 1.407,
+          "max": 2810.167
+        }
+      }
+    },
+    "ERR12053507": {
+      "run_accession": "ERR12053507",
+      "label": "ICOP1/2-KD",
+      "study": "PRJEB64685",
+      "condition": "ICOP1/2-KD",
+      "replicate": "n1",
+      "role": "icop_treatment",
+      "miret_tab_sha256": "8fb6080805c49cca6e5cc834f70036bab21aaa4cb1ab15c5a37314905bbd8531",
+      "n_dev_ies": 33987,
+      "vault_final_rows_found": 0,
+      "zero_total_ies_count": 53,
+      "support_mac": {
+        "n": 33987,
+        "mean": 21.828,
+        "sd": 10.498,
+        "median": 21.0,
+        "p10": 10.0,
+        "p90": 34.0,
+        "min": 0.0,
+        "max": 113.0
+      },
+      "support_ies": {
+        "n": 33987,
+        "mean": 2.769,
+        "sd": 5.543,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 9.0,
+        "min": 0.0,
+        "max": 64.0
+      },
+      "total_reads": {
+        "n": 33987,
+        "mean": 24.597,
+        "sd": 10.565,
+        "median": 24.0,
+        "p10": 13.0,
+        "p90": 37.0,
+        "min": 0.0,
+        "max": 131.0
+      },
+      "depth_thresholds": {
+        "total_ge_10": {
+          "count": 32312,
+          "frac": 0.950716
+        },
+        "total_ge_20": {
+          "count": 23020,
+          "frac": 0.677318
+        },
+        "total_ge_30": {
+          "count": 9392,
+          "frac": 0.276341
+        }
+      },
+      "irs_summary_total_gt_0": {
+        "n": 33934,
+        "mean": 0.109786,
+        "sd": 0.192117,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.380952,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_summary_total_ge_10": {
+        "n": 32312,
+        "mean": 0.10668,
+        "sd": 0.185747,
+        "median": 0.0,
+        "p10": 0.0,
+        "p90": 0.368421,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "irs_thresholds_all_dev_33987": {
+        "irs_gt_05pct": {
+          "count": 13303,
+          "frac": 0.391414
+        },
+        "irs_gt_10pct": {
+          "count": 9692,
+          "frac": 0.285168
+        },
+        "irs_gt_25pct": {
+          "count": 5103,
+          "frac": 0.150146
+        },
+        "irs_gt_50pct": {
+          "count": 2085,
+          "frac": 0.061347
+        }
+      },
+      "irs_thresholds_callable_total_ge_10": {
+        "irs_gt_05pct": {
+          "count": 12674,
+          "frac": 0.392238
+        },
+        "irs_gt_10pct": {
+          "count": 9063,
+          "frac": 0.280484
+        },
+        "irs_gt_25pct": {
+          "count": 4732,
+          "frac": 0.146447
+        },
+        "irs_gt_50pct": {
+          "count": 1889,
+          "frac": 0.058461
+        }
+      },
+      "dev_flank_coverage": {
+        "n_dev_ies": 33987,
+        "callable_ge_10x_count": 33946,
+        "callable_ge_10x_frac": 0.998794,
+        "mean_flank_depth": {
+          "n": 33987,
+          "mean": 76.896,
+          "sd": 25.204,
+          "median": 76.44,
+          "p10": 51.395,
+          "p90": 99.088,
+          "min": 0.733,
+          "max": 1038.92
+        }
+      }
+    }
+  },
+  "b0_rep_concordance": {
+    "primary_pairs": {
+      "rep1": [
+        "ERR2010816",
+        "ERR2010819"
+      ],
+      "rep2": [
+        "ERR2010817",
+        "ERR2010820"
+      ]
+    },
+    "eligible_ies_attrition_cascade": {
+      "all_dev_ies": {
+        "n_loci": 33987,
+        "n_wgd1_components": 265,
+        "kish_neff_wgd1_components": 18.645,
+        "frac_of_dev": 1.0
+      },
+      "total_ge_10_all4_primary": {
+        "n_loci": 33756,
+        "n_wgd1_components": 238,
+        "kish_neff_wgd1_components": 18.448,
+        "frac_of_dev": 0.993203
+      },
+      "total_ge_20_all4_primary": {
+        "n_loci": 33305,
+        "n_wgd1_components": 186,
+        "kish_neff_wgd1_components": 18.0439,
+        "frac_of_dev": 0.979934
+      },
+      "long_isolated_ge300_dist250_all": {
+        "n_loci": 461,
+        "n_wgd1_components": 52,
+        "kish_neff_wgd1_components": 16.4274,
+        "frac_of_dev": 0.013564
+      },
+      "long_isolated_ge300_dist250_total_ge_10_all4": {
+        "n_loci": 449,
+        "n_wgd1_components": 48,
+        "kish_neff_wgd1_components": 16.0574,
+        "frac_of_long_isolated": 0.97397
+      },
+      "long_isolated_ge300_dist250_total_ge_20_all4": {
+        "n_loci": 436,
+        "n_wgd1_components": 40,
+        "kish_neff_wgd1_components": 15.5104,
+        "frac_of_long_isolated": 0.94577
+      }
+    },
+    "concordance_by_tier": {
+      "primary_total_ge_10_all4": {
+        "n_ies": 33756,
+        "irs_iswi1_kd1_vs_kd2": {
+          "n": 33756,
+          "pearson_r": 0.916,
+          "spearman_rho": 0.846845
+        },
+        "irs_nd7_kd1_vs_kd2": {
+          "n": 33756,
+          "pearson_r": 0.909583,
+          "spearman_rho": 0.250643
+        },
+        "delta_irs_rep1_vs_rep2": {
+          "n": 33756,
+          "pearson_r": 0.907676,
+          "spearman_rho": 0.826151
+        },
+        "delta_elogit_rep1_vs_rep2": {
+          "n": 33756,
+          "pearson_r": 0.779291,
+          "spearman_rho": 0.756942
+        },
+        "delta_irs_rep1_summary": {
+          "n": 33756,
+          "mean": 0.114077,
+          "sd": 0.156897,
+          "median": 0.036373,
+          "p10": 0.0,
+          "p90": 0.377778,
+          "min": -0.228571,
+          "max": 0.896552
+        },
+        "delta_irs_rep2_summary": {
+          "n": 33756,
+          "mean": 0.139313,
+          "sd": 0.197306,
+          "median": 0.035294,
+          "p10": 0.0,
+          "p90": 0.495798,
+          "min": -0.528546,
+          "max": 0.945946
+        },
+        "mean_delta_irs_summary": {
+          "n": 33756,
+          "mean": 0.126695,
+          "sd": 0.17302,
+          "median": 0.036404,
+          "p10": 0.0,
+          "p90": 0.432054,
+          "min": -0.37557,
+          "max": 0.898043
+        },
+        "sign_concordance_both_abs_delta_irs_gt_005": {
+          "n_loci": 13037,
+          "n_same_sign": 13011,
+          "frac_same_sign": 0.998006
+        }
+      },
+      "stringent_total_ge_20_all4": {
+        "n_ies": 33305,
+        "irs_iswi1_kd1_vs_kd2": {
+          "n": 33305,
+          "pearson_r": 0.917998,
+          "spearman_rho": 0.84634
+        },
+        "irs_nd7_kd1_vs_kd2": {
+          "n": 33305,
+          "pearson_r": 0.906145,
+          "spearman_rho": 0.250808
+        },
+        "delta_irs_rep1_vs_rep2": {
+          "n": 33305,
+          "pearson_r": 0.910662,
+          "spearman_rho": 0.826308
+        },
+        "delta_elogit_rep1_vs_rep2": {
+          "n": 33305,
+          "pearson_r": 0.78035,
+          "spearman_rho": 0.757003
+        },
+        "delta_irs_rep1_summary": {
+          "n": 33305,
+          "mean": 0.111936,
+          "sd": 0.154219,
+          "median": 0.035714,
+          "p10": 0.0,
+          "p90": 0.373134,
+          "min": -0.222594,
+          "max": 0.896552
+        },
+        "delta_irs_rep2_summary": {
+          "n": 33305,
+          "mean": 0.13775,
+          "sd": 0.196001,
+          "median": 0.034483,
+          "p10": 0.0,
+          "p90": 0.493288,
+          "min": -0.528546,
+          "max": 0.898305
+        },
+        "mean_delta_irs_summary": {
+          "n": 33305,
+          "mean": 0.124843,
+          "sd": 0.171211,
+          "median": 0.035525,
+          "p10": 0.0,
+          "p90": 0.42959,
+          "min": -0.37557,
+          "max": 0.863438
+        },
+        "sign_concordance_both_abs_delta_irs_gt_005": {
+          "n_loci": 12730,
+          "n_same_sign": 12708,
+          "frac_same_sign": 0.998272
+        }
+      },
+      "long_isolated_total_ge_10_all4": {
+        "n_ies": 449,
+        "irs_iswi1_kd1_vs_kd2": {
+          "n": 449,
+          "pearson_r": 0.910101,
+          "spearman_rho": 0.914045
+        },
+        "irs_nd7_kd1_vs_kd2": {
+          "n": 449,
+          "pearson_r": 0.977345,
+          "spearman_rho": 0.406208
+        },
+        "delta_irs_rep1_vs_rep2": {
+          "n": 449,
+          "pearson_r": 0.882813,
+          "spearman_rho": 0.893628
+        },
+        "delta_elogit_rep1_vs_rep2": {
+          "n": 449,
+          "pearson_r": 0.752659,
+          "spearman_rho": 0.7436
+        },
+        "delta_irs_rep1_summary": {
+          "n": 449,
+          "mean": 0.256461,
+          "sd": 0.190633,
+          "median": 0.228279,
+          "p10": 0.033333,
+          "p90": 0.512739,
+          "min": -0.069255,
+          "max": 0.842105
+        },
+        "delta_irs_rep2_summary": {
+          "n": 449,
+          "mean": 0.308339,
+          "sd": 0.232646,
+          "median": 0.259542,
+          "p10": 0.027763,
+          "p90": 0.65147,
+          "min": -0.012743,
+          "max": 0.945946
+        },
+        "mean_delta_irs_summary": {
+          "n": 449,
+          "mean": 0.2824,
+          "sd": 0.205409,
+          "median": 0.257371,
+          "p10": 0.03411,
+          "p90": 0.572709,
+          "min": -0.006371,
+          "max": 0.892845
+        },
+        "sign_concordance_both_abs_delta_irs_gt_005": {
+          "n_loci": 359,
+          "n_same_sign": 358,
+          "frac_same_sign": 0.997214
+        }
+      }
+    },
+    "between_replicate_overdispersion": {
+      "within_iswi1_kd": {
+        "min_depth_each_rep": 10,
+        "n_informative_loci": 28948,
+        "n_trimmed_k_ge_5_loci": 18214,
+        "phi_rep_pearson_raw": 2.362271,
+        "phi_rep_pearson_finitesample": 2.347324,
+        "phi_rep_pearson_trimmed_k_ge_5": 3.091254,
+        "phi_rep_median_chi2_scaled": 2.401502,
+        "global_rep2_minus_rep1_logit_shift": 0.369948,
+        "phi_rep_after_global_logit_shift": 2.039696,
+        "phi_rep_after_global_logit_shift_trimmed_k_ge_5": 2.437502,
+        "phi_rep_after_global_logit_shift_median_scaled": 1.835786
+      },
+      "within_nd7_kd": {
+        "min_depth_each_rep": 10,
+        "n_informative_loci": 12381,
+        "n_trimmed_k_ge_5_loci": 1200,
+        "phi_rep_pearson_raw": 1.434306,
+        "phi_rep_pearson_finitesample": 1.427441,
+        "phi_rep_pearson_trimmed_k_ge_5": 4.846327,
+        "phi_rep_median_chi2_scaled": 2.099633,
+        "global_rep2_minus_rep1_logit_shift": 0.468418,
+        "phi_rep_after_global_logit_shift": 1.402678,
+        "phi_rep_after_global_logit_shift_trimmed_k_ge_5": 4.857633,
+        "phi_rep_after_global_logit_shift_median_scaled": 1.408776
+      }
+    },
+    "wgd1_component_level_delta_irs": {
+      "n_dev_wgd1_components_total": 400,
+      "n_components_with_ge1_eligible_ies": 238,
+      "n_eligible_ies_total": 33756,
+      "kish_neff_informative_ies": 18.448,
+      "ies_weighted_mean_delta_irs": {
+        "rep1": 0.114077,
+        "rep2": 0.139313,
+        "pooled": 0.126695
+      },
+      "unweighted_component_mean_delta_irs_rep1": {
+        "n": 238,
+        "mean": 0.251604,
+        "sd": 0.202351,
+        "median": 0.214422,
+        "p10": 0.020827,
+        "p90": 0.557198,
+        "min": -0.098148,
+        "max": 0.821053
+      },
+      "unweighted_component_mean_delta_irs_rep2": {
+        "n": 238,
+        "mean": 0.251231,
+        "sd": 0.203259,
+        "median": 0.199129,
+        "p10": 0.01994,
+        "p90": 0.546965,
+        "min": -0.02116,
+        "max": 0.909091
+      },
+      "unweighted_component_mean_delta_irs_pooled": {
+        "n": 238,
+        "mean": 0.251417,
+        "sd": 0.197011,
+        "median": 0.208347,
+        "p10": 0.022185,
+        "p90": 0.554668,
+        "min": -0.010054,
+        "max": 0.800699
+      },
+      "component_mean_rep1_vs_rep2_corr": {
+        "n": 238,
+        "pearson_r": 0.88735,
+        "spearman_rho": 0.885854
+      }
+    }
+  },
+  "icop_related_pathway_summary": {
+    "study_accession": "PRJEB64685",
+    "replicate_design_note": "n=1 per ICOP condition vs fresh 2025 ND7-KD control (ERR12053504); strictly descriptive.",
+    "arms": {
+      "ICOP1-KD": {
+        "treatment_run": "ERR12053505",
+        "control_run": "ERR12053504",
+        "n_eligible_total_ge_10": 33015,
+        "n_eligible_total_ge_20": 29961,
+        "delta_irs_summary": {
+          "n": 33015,
+          "mean": 0.063929,
+          "sd": 0.172216,
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.212121,
+          "min": -0.495986,
+          "max": 0.981132
+        },
+        "delta_irs_thresholds": {
+          "gt_05pct_frac": 0.182856,
+          "gt_10pct_frac": 0.135999,
+          "gt_25pct_frac": 0.091595,
+          "gt_50pct_frac": 0.051492,
+          "lt_neg05pct_frac": 0.013388
+        },
+        "overlap_with_iswi1_mean_delta_irs": {
+          "n": 33000,
+          "pearson_r": 0.673929,
+          "spearman_rho": 0.524632
+        },
+        "overlap_with_iswi1_rep1_delta_irs": {
+          "n": 33000,
+          "pearson_r": 0.659397,
+          "spearman_rho": 0.511572
+        },
+        "overlap_with_iswi1_rep2_delta_irs": {
+          "n": 33000,
+          "pearson_r": 0.658539,
+          "spearman_rho": 0.515788
+        },
+        "overlap_with_iswi1_mean_delta_elogit": {
+          "n": 33000,
+          "pearson_r": 0.578228,
+          "spearman_rho": 0.468437
+        }
+      },
+      "ICOP2-KD": {
+        "treatment_run": "ERR12053506",
+        "control_run": "ERR12053504",
+        "n_eligible_total_ge_10": 32974,
+        "n_eligible_total_ge_20": 29778,
+        "delta_irs_summary": {
+          "n": 32974,
+          "mean": 0.029982,
+          "sd": 0.105438,
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.07236,
+          "min": -0.369328,
+          "max": 1.0
+        },
+        "delta_irs_thresholds": {
+          "gt_05pct_frac": 0.123279,
+          "gt_10pct_frac": 0.083733,
+          "gt_25pct_frac": 0.044338,
+          "gt_50pct_frac": 0.016164,
+          "lt_neg05pct_frac": 0.017802
+        },
+        "overlap_with_iswi1_mean_delta_irs": {
+          "n": 32960,
+          "pearson_r": 0.539304,
+          "spearman_rho": 0.409464
+        },
+        "overlap_with_iswi1_rep1_delta_irs": {
+          "n": 32960,
+          "pearson_r": 0.523202,
+          "spearman_rho": 0.4039
+        },
+        "overlap_with_iswi1_rep2_delta_irs": {
+          "n": 32960,
+          "pearson_r": 0.530573,
+          "spearman_rho": 0.40361
+        },
+        "overlap_with_iswi1_mean_delta_elogit": {
+          "n": 32960,
+          "pearson_r": 0.446659,
+          "spearman_rho": 0.3272
+        }
+      },
+      "ICOP1/2-KD": {
+        "treatment_run": "ERR12053507",
+        "control_run": "ERR12053504",
+        "n_eligible_total_ge_10": 31929,
+        "n_eligible_total_ge_20": 21650,
+        "delta_irs_summary": {
+          "n": 31929,
+          "mean": 0.096735,
+          "sd": 0.173346,
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.34375,
+          "min": -0.464583,
+          "max": 1.0
+        },
+        "delta_irs_thresholds": {
+          "gt_05pct_frac": 0.378308,
+          "gt_10pct_frac": 0.268721,
+          "gt_25pct_frac": 0.136866,
+          "gt_50pct_frac": 0.05008,
+          "lt_neg05pct_frac": 0.010241
+        },
+        "overlap_with_iswi1_mean_delta_irs": {
+          "n": 31923,
+          "pearson_r": 0.740976,
+          "spearman_rho": 0.624677
+        },
+        "overlap_with_iswi1_rep1_delta_irs": {
+          "n": 31923,
+          "pearson_r": 0.726667,
+          "spearman_rho": 0.612452
+        },
+        "overlap_with_iswi1_rep2_delta_irs": {
+          "n": 31923,
+          "pearson_r": 0.723533,
+          "spearman_rho": 0.605735
+        },
+        "overlap_with_iswi1_mean_delta_elogit": {
+          "n": 31923,
+          "pearson_r": 0.617593,
+          "spearman_rho": 0.544319
+        }
+      }
+    },
+    "pairwise_icop_delta_irs_concordance": {
+      "ICOP1_vs_ICOP2": {
+        "n": 31874,
+        "pearson_r": 0.832602,
+        "spearman_rho": 0.574333
+      },
+      "ICOP1_vs_ICOP1_2": {
+        "n": 31874,
+        "pearson_r": 0.714498,
+        "spearman_rho": 0.529938
+      },
+      "ICOP2_vs_ICOP1_2": {
+        "n": 31874,
+        "pearson_r": 0.623822,
+        "spearman_rho": 0.45794
+      }
+    }
+  },
+  "milord_boundary_choice_denominator_audit": {
+    "schema_finding_note": "ParTIES MILORD emits de novo TA-bounded deletions on MAC+IES with attributes [ID, Name, bounded_by_ta, size, deletion_type, is_coherent, is_overlapping, support_variant, support_ref, sequence] and NO pre-tagged error_type/IES attribute. Canonical excisions (exact + <=5bp TA microhomology shifts) are separated programmatically against locked DEV canonical IES intervals (dev_ies_mac_with_ies.gff3).",
+    "per_run": {
+      "ERR2010816": {
+        "run_accession": "ERR2010816",
+        "label": "ISWI1-KD1",
+        "study": "PRJEB21344",
+        "condition": "ISWI1-KD",
+        "replicate": "rep1",
+        "role": "primary_treatment",
+        "total_milord_records": 63805,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 63805
+          },
+          "deletion_types": {
+            "INTRA_CHR": 63805
+          },
+          "bounded_by_ta": {
+            "TRUE": 63805
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 48078
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 43880,
+            "all_ies_alt_junctions": 17181,
+            "nontrivial_alt_gt2bp_junctions": 15167,
+            "cryptic_mac_deletion_junctions": 2744,
+            "all_ies_alt_loci": {
+              "n_loci": 11675,
+              "n_wgd1_components": 139,
+              "kish_neff_wgd1_components": 18.4808
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 10625,
+              "n_wgd1_components": 129,
+              "kish_neff_wgd1_components": 18.4562
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 18.2175,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 18.3771,
+            "cryptic_mac_deletions_kish_neff_comp": 20.0116,
+            "event_type_breakdown": {
+              "canonical_exact": 31584,
+              "canonical_microhomology_shift": 12296,
+              "alt_boundary_internal": 7792,
+              "alt_boundary_external": 5755,
+              "alt_boundary_short_shift_le2bp": 2014,
+              "alt_boundary_adjacent_external": 20,
+              "partial_internal": 675,
+              "external_encompassing": 216,
+              "multi_ies_spanning_or_merged": 223,
+              "other_overlapping_shifted": 486,
+              "cryptic_mac_deletion": 2744
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 42624,
+            "all_ies_alt_junctions": 4884,
+            "nontrivial_alt_gt2bp_junctions": 4212,
+            "cryptic_mac_deletion_junctions": 984,
+            "all_ies_alt_loci": {
+              "n_loci": 4169,
+              "n_wgd1_components": 86,
+              "kish_neff_wgd1_components": 17.9305
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 3691,
+              "n_wgd1_components": 79,
+              "kish_neff_wgd1_components": 18.1041
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.511,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.7218,
+            "cryptic_mac_deletions_kish_neff_comp": 20.6161,
+            "event_type_breakdown": {
+              "canonical_exact": 30930,
+              "canonical_microhomology_shift": 11694,
+              "alt_boundary_internal": 2457,
+              "alt_boundary_external": 1337,
+              "alt_boundary_short_shift_le2bp": 672,
+              "alt_boundary_adjacent_external": 7,
+              "partial_internal": 248,
+              "external_encompassing": 40,
+              "multi_ies_spanning_or_merged": 35,
+              "other_overlapping_shifted": 88,
+              "cryptic_mac_deletion": 984
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 39696,
+            "all_ies_alt_junctions": 782,
+            "nontrivial_alt_gt2bp_junctions": 678,
+            "cryptic_mac_deletion_junctions": 285,
+            "all_ies_alt_loci": {
+              "n_loci": 740,
+              "n_wgd1_components": 46,
+              "kish_neff_wgd1_components": 16.9399
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 653,
+              "n_wgd1_components": 45,
+              "kish_neff_wgd1_components": 17.4009
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 16.9576,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.2593,
+            "cryptic_mac_deletions_kish_neff_comp": 20.1801,
+            "event_type_breakdown": {
+              "canonical_exact": 29299,
+              "canonical_microhomology_shift": 10397,
+              "alt_boundary_internal": 389,
+              "alt_boundary_external": 191,
+              "alt_boundary_short_shift_le2bp": 104,
+              "alt_boundary_adjacent_external": 3,
+              "partial_internal": 68,
+              "external_encompassing": 8,
+              "multi_ies_spanning_or_merged": 6,
+              "other_overlapping_shifted": 13,
+              "cryptic_mac_deletion": 285
+            }
+          }
+        }
+      },
+      "ERR2010819": {
+        "run_accession": "ERR2010819",
+        "label": "ND7-KD1",
+        "study": "PRJEB21344",
+        "condition": "ND7-KD",
+        "replicate": "rep1",
+        "role": "primary_control",
+        "total_milord_records": 52243,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 52243
+          },
+          "deletion_types": {
+            "INTRA_CHR": 52243
+          },
+          "bounded_by_ta": {
+            "TRUE": 52243
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 31241
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 43378,
+            "all_ies_alt_junctions": 4922,
+            "nontrivial_alt_gt2bp_junctions": 3427,
+            "cryptic_mac_deletion_junctions": 3943,
+            "all_ies_alt_loci": {
+              "n_loci": 3759,
+              "n_wgd1_components": 108,
+              "kish_neff_wgd1_components": 17.5579
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 2731,
+              "n_wgd1_components": 100,
+              "kish_neff_wgd1_components": 17.5978
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.0804,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.0838,
+            "cryptic_mac_deletions_kish_neff_comp": 18.9653,
+            "event_type_breakdown": {
+              "canonical_exact": 31317,
+              "canonical_microhomology_shift": 12061,
+              "alt_boundary_internal": 1286,
+              "alt_boundary_external": 1456,
+              "alt_boundary_short_shift_le2bp": 1495,
+              "alt_boundary_adjacent_external": 16,
+              "partial_internal": 97,
+              "external_encompassing": 194,
+              "multi_ies_spanning_or_merged": 125,
+              "other_overlapping_shifted": 253,
+              "cryptic_mac_deletion": 3943
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 42743,
+            "all_ies_alt_junctions": 1715,
+            "nontrivial_alt_gt2bp_junctions": 1146,
+            "cryptic_mac_deletion_junctions": 1199,
+            "all_ies_alt_loci": {
+              "n_loci": 1410,
+              "n_wgd1_components": 68,
+              "kish_neff_wgd1_components": 18.4046
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 997,
+              "n_wgd1_components": 60,
+              "kish_neff_wgd1_components": 18.4805
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.541,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.8067,
+            "cryptic_mac_deletions_kish_neff_comp": 20.633,
+            "event_type_breakdown": {
+              "canonical_exact": 30994,
+              "canonical_microhomology_shift": 11749,
+              "alt_boundary_internal": 469,
+              "alt_boundary_external": 501,
+              "alt_boundary_short_shift_le2bp": 569,
+              "alt_boundary_adjacent_external": 6,
+              "partial_internal": 27,
+              "external_encompassing": 43,
+              "multi_ies_spanning_or_merged": 33,
+              "other_overlapping_shifted": 67,
+              "cryptic_mac_deletion": 1199
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 41438,
+            "all_ies_alt_junctions": 586,
+            "nontrivial_alt_gt2bp_junctions": 413,
+            "cryptic_mac_deletion_junctions": 419,
+            "all_ies_alt_loci": {
+              "n_loci": 502,
+              "n_wgd1_components": 47,
+              "kish_neff_wgd1_components": 18.1716
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 375,
+              "n_wgd1_components": 44,
+              "kish_neff_wgd1_components": 19.1041
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.8073,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 18.7212,
+            "cryptic_mac_deletions_kish_neff_comp": 21.6876,
+            "event_type_breakdown": {
+              "canonical_exact": 30291,
+              "canonical_microhomology_shift": 11147,
+              "alt_boundary_internal": 181,
+              "alt_boundary_external": 186,
+              "alt_boundary_short_shift_le2bp": 173,
+              "alt_boundary_adjacent_external": 4,
+              "partial_internal": 9,
+              "external_encompassing": 13,
+              "multi_ies_spanning_or_merged": 6,
+              "other_overlapping_shifted": 14,
+              "cryptic_mac_deletion": 419
+            }
+          }
+        }
+      },
+      "ERR2010817": {
+        "run_accession": "ERR2010817",
+        "label": "ISWI1-KD2",
+        "study": "PRJEB21344",
+        "condition": "ISWI1-KD",
+        "replicate": "rep2",
+        "role": "primary_treatment",
+        "total_milord_records": 91531,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 91531
+          },
+          "deletion_types": {
+            "INTRA_CHR": 91531
+          },
+          "bounded_by_ta": {
+            "TRUE": 91531
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 73435
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 46870,
+            "all_ies_alt_junctions": 38686,
+            "nontrivial_alt_gt2bp_junctions": 35146,
+            "cryptic_mac_deletion_junctions": 5975,
+            "all_ies_alt_loci": {
+              "n_loci": 19294,
+              "n_wgd1_components": 183,
+              "kish_neff_wgd1_components": 17.9355
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 18270,
+              "n_wgd1_components": 175,
+              "kish_neff_wgd1_components": 17.9581
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.9632,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 18.0639,
+            "cryptic_mac_deletions_kish_neff_comp": 18.3802,
+            "event_type_breakdown": {
+              "canonical_exact": 31677,
+              "canonical_microhomology_shift": 15193,
+              "alt_boundary_internal": 16307,
+              "alt_boundary_external": 14758,
+              "alt_boundary_short_shift_le2bp": 3540,
+              "alt_boundary_adjacent_external": 59,
+              "partial_internal": 1330,
+              "external_encompassing": 699,
+              "multi_ies_spanning_or_merged": 635,
+              "other_overlapping_shifted": 1358,
+              "cryptic_mac_deletion": 5975
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 44883,
+            "all_ies_alt_junctions": 13558,
+            "nontrivial_alt_gt2bp_junctions": 12155,
+            "cryptic_mac_deletion_junctions": 1942,
+            "all_ies_alt_loci": {
+              "n_loci": 9806,
+              "n_wgd1_components": 111,
+              "kish_neff_wgd1_components": 18.1343
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 9064,
+              "n_wgd1_components": 106,
+              "kish_neff_wgd1_components": 18.1761
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.7967,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.9011,
+            "cryptic_mac_deletions_kish_neff_comp": 18.5674,
+            "event_type_breakdown": {
+              "canonical_exact": 30954,
+              "canonical_microhomology_shift": 13929,
+              "alt_boundary_internal": 6415,
+              "alt_boundary_external": 4734,
+              "alt_boundary_short_shift_le2bp": 1403,
+              "alt_boundary_adjacent_external": 17,
+              "partial_internal": 473,
+              "external_encompassing": 132,
+              "multi_ies_spanning_or_merged": 147,
+              "other_overlapping_shifted": 237,
+              "cryptic_mac_deletion": 1942
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 40965,
+            "all_ies_alt_junctions": 2735,
+            "nontrivial_alt_gt2bp_junctions": 2437,
+            "cryptic_mac_deletion_junctions": 495,
+            "all_ies_alt_loci": {
+              "n_loci": 2488,
+              "n_wgd1_components": 65,
+              "kish_neff_wgd1_components": 18.252
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 2268,
+              "n_wgd1_components": 64,
+              "kish_neff_wgd1_components": 18.5463
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 18.129,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 18.4068,
+            "cryptic_mac_deletions_kish_neff_comp": 19.2645,
+            "event_type_breakdown": {
+              "canonical_exact": 29275,
+              "canonical_microhomology_shift": 11690,
+              "alt_boundary_internal": 1438,
+              "alt_boundary_external": 767,
+              "alt_boundary_short_shift_le2bp": 298,
+              "alt_boundary_adjacent_external": 5,
+              "partial_internal": 147,
+              "external_encompassing": 17,
+              "multi_ies_spanning_or_merged": 22,
+              "other_overlapping_shifted": 41,
+              "cryptic_mac_deletion": 495
+            }
+          }
+        }
+      },
+      "ERR2010820": {
+        "run_accession": "ERR2010820",
+        "label": "ND7-KD2",
+        "study": "PRJEB21344",
+        "condition": "ND7-KD",
+        "replicate": "rep2",
+        "role": "primary_control",
+        "total_milord_records": 55939,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 55939
+          },
+          "deletion_types": {
+            "INTRA_CHR": 55939
+          },
+          "bounded_by_ta": {
+            "TRUE": 55939
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 30181
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 45713,
+            "all_ies_alt_junctions": 5204,
+            "nontrivial_alt_gt2bp_junctions": 3863,
+            "cryptic_mac_deletion_junctions": 5022,
+            "all_ies_alt_loci": {
+              "n_loci": 3893,
+              "n_wgd1_components": 109,
+              "kish_neff_wgd1_components": 17.6306
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 3004,
+              "n_wgd1_components": 96,
+              "kish_neff_wgd1_components": 17.2394
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.4087,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.2894,
+            "cryptic_mac_deletions_kish_neff_comp": 18.8337,
+            "event_type_breakdown": {
+              "canonical_exact": 31005,
+              "canonical_microhomology_shift": 14708,
+              "alt_boundary_internal": 1497,
+              "alt_boundary_external": 1563,
+              "alt_boundary_short_shift_le2bp": 1341,
+              "alt_boundary_adjacent_external": 27,
+              "partial_internal": 136,
+              "external_encompassing": 222,
+              "multi_ies_spanning_or_merged": 150,
+              "other_overlapping_shifted": 268,
+              "cryptic_mac_deletion": 5022
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 44530,
+            "all_ies_alt_junctions": 1934,
+            "nontrivial_alt_gt2bp_junctions": 1388,
+            "cryptic_mac_deletion_junctions": 1703,
+            "all_ies_alt_loci": {
+              "n_loci": 1560,
+              "n_wgd1_components": 73,
+              "kish_neff_wgd1_components": 17.6264
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 1170,
+              "n_wgd1_components": 65,
+              "kish_neff_wgd1_components": 17.9011
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 16.9845,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.28,
+            "cryptic_mac_deletions_kish_neff_comp": 20.0273,
+            "event_type_breakdown": {
+              "canonical_exact": 30610,
+              "canonical_microhomology_shift": 13920,
+              "alt_boundary_internal": 575,
+              "alt_boundary_external": 603,
+              "alt_boundary_short_shift_le2bp": 546,
+              "alt_boundary_adjacent_external": 7,
+              "partial_internal": 34,
+              "external_encompassing": 62,
+              "multi_ies_spanning_or_merged": 32,
+              "other_overlapping_shifted": 75,
+              "cryptic_mac_deletion": 1703
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 41890,
+            "all_ies_alt_junctions": 609,
+            "nontrivial_alt_gt2bp_junctions": 454,
+            "cryptic_mac_deletion_junctions": 515,
+            "all_ies_alt_loci": {
+              "n_loci": 518,
+              "n_wgd1_components": 49,
+              "kish_neff_wgd1_components": 17.7486
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 405,
+              "n_wgd1_components": 47,
+              "kish_neff_wgd1_components": 18.8426
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.3301,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 18.423,
+            "cryptic_mac_deletions_kish_neff_comp": 20.514,
+            "event_type_breakdown": {
+              "canonical_exact": 29796,
+              "canonical_microhomology_shift": 12094,
+              "alt_boundary_internal": 194,
+              "alt_boundary_external": 204,
+              "alt_boundary_short_shift_le2bp": 155,
+              "alt_boundary_adjacent_external": 4,
+              "partial_internal": 10,
+              "external_encompassing": 12,
+              "multi_ies_spanning_or_merged": 7,
+              "other_overlapping_shifted": 23,
+              "cryptic_mac_deletion": 515
+            }
+          }
+        }
+      },
+      "ERR12053504": {
+        "run_accession": "ERR12053504",
+        "label": "ND7-2025",
+        "study": "PRJEB64685",
+        "condition": "ND7-KD",
+        "replicate": "n1",
+        "role": "icop_control",
+        "total_milord_records": 36692,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 36692
+          },
+          "deletion_types": {
+            "INTRA_CHR": 36692
+          },
+          "bounded_by_ta": {
+            "TRUE": 36692
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 7958
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 35428,
+            "all_ies_alt_junctions": 711,
+            "nontrivial_alt_gt2bp_junctions": 542,
+            "cryptic_mac_deletion_junctions": 553,
+            "all_ies_alt_loci": {
+              "n_loci": 664,
+              "n_wgd1_components": 58,
+              "kish_neff_wgd1_components": 19.1844
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 516,
+              "n_wgd1_components": 58,
+              "kish_neff_wgd1_components": 19.5088
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 18.236,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 18.8262,
+            "cryptic_mac_deletions_kish_neff_comp": 16.979,
+            "event_type_breakdown": {
+              "canonical_exact": 25789,
+              "canonical_microhomology_shift": 9639,
+              "alt_boundary_internal": 213,
+              "alt_boundary_external": 244,
+              "alt_boundary_short_shift_le2bp": 169,
+              "alt_boundary_adjacent_external": 3,
+              "partial_internal": 16,
+              "external_encompassing": 26,
+              "multi_ies_spanning_or_merged": 13,
+              "other_overlapping_shifted": 27,
+              "cryptic_mac_deletion": 553
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 27074,
+            "all_ies_alt_junctions": 146,
+            "nontrivial_alt_gt2bp_junctions": 116,
+            "cryptic_mac_deletion_junctions": 123,
+            "all_ies_alt_loci": {
+              "n_loci": 142,
+              "n_wgd1_components": 35,
+              "kish_neff_wgd1_components": 18.705
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 113,
+              "n_wgd1_components": 35,
+              "kish_neff_wgd1_components": 18.917
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 18.9307,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 19.1681,
+            "cryptic_mac_deletions_kish_neff_comp": 14.3403,
+            "event_type_breakdown": {
+              "canonical_exact": 20744,
+              "canonical_microhomology_shift": 6330,
+              "alt_boundary_internal": 52,
+              "alt_boundary_external": 43,
+              "alt_boundary_short_shift_le2bp": 30,
+              "alt_boundary_adjacent_external": 1,
+              "partial_internal": 4,
+              "external_encompassing": 9,
+              "multi_ies_spanning_or_merged": 1,
+              "other_overlapping_shifted": 6,
+              "cryptic_mac_deletion": 123
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 9762,
+            "all_ies_alt_junctions": 10,
+            "nontrivial_alt_gt2bp_junctions": 9,
+            "cryptic_mac_deletion_junctions": 10,
+            "all_ies_alt_loci": {
+              "n_loci": 10,
+              "n_wgd1_components": 8,
+              "kish_neff_wgd1_components": 7.1429
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 9,
+              "n_wgd1_components": 8,
+              "kish_neff_wgd1_components": 7.3636
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 7.1429,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 7.3636,
+            "cryptic_mac_deletions_kish_neff_comp": 8.3333,
+            "event_type_breakdown": {
+              "canonical_exact": 8678,
+              "canonical_microhomology_shift": 1084,
+              "alt_boundary_internal": 2,
+              "alt_boundary_external": 7,
+              "alt_boundary_short_shift_le2bp": 1,
+              "alt_boundary_adjacent_external": 0,
+              "partial_internal": 0,
+              "external_encompassing": 0,
+              "multi_ies_spanning_or_merged": 0,
+              "other_overlapping_shifted": 0,
+              "cryptic_mac_deletion": 10
+            }
+          }
+        }
+      },
+      "ERR12053505": {
+        "run_accession": "ERR12053505",
+        "label": "ICOP1-KD",
+        "study": "PRJEB64685",
+        "condition": "ICOP1-KD",
+        "replicate": "n1",
+        "role": "icop_treatment",
+        "total_milord_records": 57232,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 57232
+          },
+          "deletion_types": {
+            "INTRA_CHR": 57232
+          },
+          "bounded_by_ta": {
+            "TRUE": 57232
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 30051
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 42548,
+            "all_ies_alt_junctions": 13122,
+            "nontrivial_alt_gt2bp_junctions": 11597,
+            "cryptic_mac_deletion_junctions": 1562,
+            "all_ies_alt_loci": {
+              "n_loci": 9773,
+              "n_wgd1_components": 107,
+              "kish_neff_wgd1_components": 18.0556
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 8867,
+              "n_wgd1_components": 99,
+              "kish_neff_wgd1_components": 18.2128
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.8059,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.9873,
+            "cryptic_mac_deletions_kish_neff_comp": 18.0443,
+            "event_type_breakdown": {
+              "canonical_exact": 29601,
+              "canonical_microhomology_shift": 12947,
+              "alt_boundary_internal": 7593,
+              "alt_boundary_external": 2830,
+              "alt_boundary_short_shift_le2bp": 1525,
+              "alt_boundary_adjacent_external": 17,
+              "partial_internal": 398,
+              "external_encompassing": 184,
+              "multi_ies_spanning_or_merged": 211,
+              "other_overlapping_shifted": 364,
+              "cryptic_mac_deletion": 1562
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 39263,
+            "all_ies_alt_junctions": 3622,
+            "nontrivial_alt_gt2bp_junctions": 3196,
+            "cryptic_mac_deletion_junctions": 344,
+            "all_ies_alt_loci": {
+              "n_loci": 3249,
+              "n_wgd1_components": 62,
+              "kish_neff_wgd1_components": 17.2631
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 2921,
+              "n_wgd1_components": 57,
+              "kish_neff_wgd1_components": 17.394
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 17.1866,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 17.2902,
+            "cryptic_mac_deletions_kish_neff_comp": 16.939,
+            "event_type_breakdown": {
+              "canonical_exact": 27999,
+              "canonical_microhomology_shift": 11264,
+              "alt_boundary_internal": 2407,
+              "alt_boundary_external": 542,
+              "alt_boundary_short_shift_le2bp": 426,
+              "alt_boundary_adjacent_external": 4,
+              "partial_internal": 120,
+              "external_encompassing": 27,
+              "multi_ies_spanning_or_merged": 34,
+              "other_overlapping_shifted": 62,
+              "cryptic_mac_deletion": 344
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 30467,
+            "all_ies_alt_junctions": 414,
+            "nontrivial_alt_gt2bp_junctions": 363,
+            "cryptic_mac_deletion_junctions": 66,
+            "all_ies_alt_loci": {
+              "n_loci": 399,
+              "n_wgd1_components": 35,
+              "kish_neff_wgd1_components": 14.2666
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 356,
+              "n_wgd1_components": 35,
+              "kish_neff_wgd1_components": 14.4577
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 13.7845,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 14.1794,
+            "cryptic_mac_deletions_kish_neff_comp": 16.1333,
+            "event_type_breakdown": {
+              "canonical_exact": 22462,
+              "canonical_microhomology_shift": 8005,
+              "alt_boundary_internal": 277,
+              "alt_boundary_external": 53,
+              "alt_boundary_short_shift_le2bp": 51,
+              "alt_boundary_adjacent_external": 1,
+              "partial_internal": 20,
+              "external_encompassing": 4,
+              "multi_ies_spanning_or_merged": 1,
+              "other_overlapping_shifted": 7,
+              "cryptic_mac_deletion": 66
+            }
+          }
+        }
+      },
+      "ERR12053506": {
+        "run_accession": "ERR12053506",
+        "label": "ICOP2-KD",
+        "study": "PRJEB64685",
+        "condition": "ICOP2-KD",
+        "replicate": "n1",
+        "role": "icop_treatment",
+        "total_milord_records": 45005,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 45005
+          },
+          "deletion_types": {
+            "INTRA_CHR": 45005
+          },
+          "bounded_by_ta": {
+            "TRUE": 45005
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 17107
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 39157,
+            "all_ies_alt_junctions": 5239,
+            "nontrivial_alt_gt2bp_junctions": 4558,
+            "cryptic_mac_deletion_junctions": 609,
+            "all_ies_alt_loci": {
+              "n_loci": 4585,
+              "n_wgd1_components": 68,
+              "kish_neff_wgd1_components": 16.8446
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 4061,
+              "n_wgd1_components": 65,
+              "kish_neff_wgd1_components": 16.8863
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 16.7214,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 16.8061,
+            "cryptic_mac_deletions_kish_neff_comp": 16.5284,
+            "event_type_breakdown": {
+              "canonical_exact": 27945,
+              "canonical_microhomology_shift": 11212,
+              "alt_boundary_internal": 3043,
+              "alt_boundary_external": 1149,
+              "alt_boundary_short_shift_le2bp": 681,
+              "alt_boundary_adjacent_external": 5,
+              "partial_internal": 126,
+              "external_encompassing": 67,
+              "multi_ies_spanning_or_merged": 54,
+              "other_overlapping_shifted": 114,
+              "cryptic_mac_deletion": 609
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 33418,
+            "all_ies_alt_junctions": 1024,
+            "nontrivial_alt_gt2bp_junctions": 898,
+            "cryptic_mac_deletion_junctions": 113,
+            "all_ies_alt_loci": {
+              "n_loci": 980,
+              "n_wgd1_components": 49,
+              "kish_neff_wgd1_components": 16.1136
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 871,
+              "n_wgd1_components": 48,
+              "kish_neff_wgd1_components": 16.4119
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 16.2615,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 16.5125,
+            "cryptic_mac_deletions_kish_neff_comp": 15.591,
+            "event_type_breakdown": {
+              "canonical_exact": 24692,
+              "canonical_microhomology_shift": 8726,
+              "alt_boundary_internal": 664,
+              "alt_boundary_external": 173,
+              "alt_boundary_short_shift_le2bp": 126,
+              "alt_boundary_adjacent_external": 1,
+              "partial_internal": 24,
+              "external_encompassing": 8,
+              "multi_ies_spanning_or_merged": 6,
+              "other_overlapping_shifted": 22,
+              "cryptic_mac_deletion": 113
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 18839,
+            "all_ies_alt_junctions": 48,
+            "nontrivial_alt_gt2bp_junctions": 42,
+            "cryptic_mac_deletion_junctions": 16,
+            "all_ies_alt_loci": {
+              "n_loci": 48,
+              "n_wgd1_components": 20,
+              "kish_neff_wgd1_components": 9.4426
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 42,
+              "n_wgd1_components": 19,
+              "kish_neff_wgd1_components": 9.1875
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 9.4426,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 9.1875,
+            "cryptic_mac_deletions_kish_neff_comp": 9.1429,
+            "event_type_breakdown": {
+              "canonical_exact": 15390,
+              "canonical_microhomology_shift": 3449,
+              "alt_boundary_internal": 29,
+              "alt_boundary_external": 6,
+              "alt_boundary_short_shift_le2bp": 6,
+              "alt_boundary_adjacent_external": 1,
+              "partial_internal": 2,
+              "external_encompassing": 2,
+              "multi_ies_spanning_or_merged": 0,
+              "other_overlapping_shifted": 2,
+              "cryptic_mac_deletion": 16
+            }
+          }
+        }
+      },
+      "ERR12053507": {
+        "run_accession": "ERR12053507",
+        "label": "ICOP1/2-KD",
+        "study": "PRJEB64685",
+        "condition": "ICOP1/2-KD",
+        "replicate": "n1",
+        "role": "icop_treatment",
+        "total_milord_records": 37052,
+        "vault_final_rows_found": 0,
+        "schema_audit": {
+          "feature_types": {
+            "internal_eliminated_sequence": 37052
+          },
+          "deletion_types": {
+            "INTRA_CHR": 37052
+          },
+          "bounded_by_ta": {
+            "TRUE": 37052
+          },
+          "observed_attribute_keys": [
+            "ID",
+            "Name",
+            "bounded_by_ta",
+            "deletion_type",
+            "is_coherent",
+            "is_overlapping",
+            "sequence",
+            "size",
+            "support_ref",
+            "support_variant"
+          ],
+          "has_error_type_tag": false,
+          "has_ies_tag": false,
+          "support_ref_present_records": 17081
+        },
+        "by_support_threshold": {
+          "support_ge_1": {
+            "canonical_junctions": 33025,
+            "all_ies_alt_junctions": 3248,
+            "nontrivial_alt_gt2bp_junctions": 2792,
+            "cryptic_mac_deletion_junctions": 779,
+            "all_ies_alt_loci": {
+              "n_loci": 2974,
+              "n_wgd1_components": 73,
+              "kish_neff_wgd1_components": 16.5868
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 2586,
+              "n_wgd1_components": 67,
+              "kish_neff_wgd1_components": 16.4948
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 16.5168,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 16.4794,
+            "cryptic_mac_deletions_kish_neff_comp": 16.0366,
+            "event_type_breakdown": {
+              "canonical_exact": 24095,
+              "canonical_microhomology_shift": 8930,
+              "alt_boundary_internal": 1539,
+              "alt_boundary_external": 887,
+              "alt_boundary_short_shift_le2bp": 456,
+              "alt_boundary_adjacent_external": 4,
+              "partial_internal": 162,
+              "external_encompassing": 50,
+              "multi_ies_spanning_or_merged": 42,
+              "other_overlapping_shifted": 108,
+              "cryptic_mac_deletion": 779
+            }
+          },
+          "support_ge_2": {
+            "canonical_junctions": 22429,
+            "all_ies_alt_junctions": 476,
+            "nontrivial_alt_gt2bp_junctions": 400,
+            "cryptic_mac_deletion_junctions": 139,
+            "all_ies_alt_loci": {
+              "n_loci": 466,
+              "n_wgd1_components": 41,
+              "kish_neff_wgd1_components": 14.4117
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 394,
+              "n_wgd1_components": 40,
+              "kish_neff_wgd1_components": 15.0219
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 14.4316,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 15.1976,
+            "cryptic_mac_deletions_kish_neff_comp": 14.5599,
+            "event_type_breakdown": {
+              "canonical_exact": 17386,
+              "canonical_microhomology_shift": 5043,
+              "alt_boundary_internal": 235,
+              "alt_boundary_external": 123,
+              "alt_boundary_short_shift_le2bp": 76,
+              "alt_boundary_adjacent_external": 0,
+              "partial_internal": 23,
+              "external_encompassing": 8,
+              "multi_ies_spanning_or_merged": 4,
+              "other_overlapping_shifted": 7,
+              "cryptic_mac_deletion": 139
+            }
+          },
+          "support_ge_5": {
+            "canonical_junctions": 5469,
+            "all_ies_alt_junctions": 8,
+            "nontrivial_alt_gt2bp_junctions": 5,
+            "cryptic_mac_deletion_junctions": 10,
+            "all_ies_alt_loci": {
+              "n_loci": 8,
+              "n_wgd1_components": 7,
+              "kish_neff_wgd1_components": 6.4
+            },
+            "nontrivial_alt_gt2bp_loci": {
+              "n_loci": 5,
+              "n_wgd1_components": 4,
+              "kish_neff_wgd1_components": 3.5714
+            },
+            "all_ies_alt_junctions_kish_neff_comp": 6.4,
+            "nontrivial_alt_gt2bp_junctions_kish_neff_comp": 3.5714,
+            "cryptic_mac_deletions_kish_neff_comp": 7.1429,
+            "event_type_breakdown": {
+              "canonical_exact": 4938,
+              "canonical_microhomology_shift": 531,
+              "alt_boundary_internal": 5,
+              "alt_boundary_external": 0,
+              "alt_boundary_short_shift_le2bp": 3,
+              "alt_boundary_adjacent_external": 0,
+              "partial_internal": 0,
+              "external_encompassing": 0,
+              "multi_ies_spanning_or_merged": 0,
+              "other_overlapping_shifted": 0,
+              "cryptic_mac_deletion": 10
+            }
+          }
+        }
+      }
+    },
+    "cross_replicate_and_pathway_contrasts": {
+      "all_ies_alt_events": {
+        "support_ge_1": {
+          "iswi1_rep1_inter_rep2": {
+            "n_loci": 10055,
+            "n_wgd1_components": 116,
+            "kish_neff_wgd1_components": 18.2667
+          },
+          "iswi1_rep1_union_rep2": {
+            "n_loci": 20914,
+            "n_wgd1_components": 197,
+            "kish_neff_wgd1_components": 18.0724
+          },
+          "nd7_rep1_inter_rep2": {
+            "n_loci": 2007,
+            "n_wgd1_components": 81,
+            "kish_neff_wgd1_components": 17.3627
+          },
+          "nd7_rep1_union_rep2": {
+            "n_loci": 5645,
+            "n_wgd1_components": 130,
+            "kish_neff_wgd1_components": 17.6743
+          },
+          "iswi1_replicated_absent_both_nd7": {
+            "n_loci": 6978,
+            "n_wgd1_components": 87,
+            "kish_neff_wgd1_components": 18.6866
+          },
+          "iswi1_vs_nd7_replicated_loci_ratio": 5.01,
+          "iswi1_rep1_vs_nd7_rep1_loci_ratio": 3.1059,
+          "iswi1_rep2_vs_nd7_rep2_loci_ratio": 4.9561,
+          "icop12_vs_nd7_2025": {
+            "icop12_loci": {
+              "n_loci": 2974,
+              "n_wgd1_components": 73,
+              "kish_neff_wgd1_components": 16.5868
+            },
+            "nd7_2025_loci": {
+              "n_loci": 664,
+              "n_wgd1_components": 58,
+              "kish_neff_wgd1_components": 19.1844
+            },
+            "icop12_only_absent_nd7_2025": {
+              "n_loci": 2759,
+              "n_wgd1_components": 68,
+              "kish_neff_wgd1_components": 16.4524
+            },
+            "icop12_vs_nd7_2025_loci_ratio": 4.4789,
+            "overlap_icop12_with_iswi1_replicated": {
+              "n_loci": 2032,
+              "n_wgd1_components": 61,
+              "kish_neff_wgd1_components": 16.634
+            }
+          },
+          "icop1_vs_nd7_2025_loci_ratio": 14.7184,
+          "icop2_vs_nd7_2025_loci_ratio": 6.9051
+        },
+        "support_ge_2": {
+          "iswi1_rep1_inter_rep2": {
+            "n_loci": 3395,
+            "n_wgd1_components": 71,
+            "kish_neff_wgd1_components": 17.657
+          },
+          "iswi1_rep1_union_rep2": {
+            "n_loci": 10580,
+            "n_wgd1_components": 122,
+            "kish_neff_wgd1_components": 18.2093
+          },
+          "nd7_rep1_inter_rep2": {
+            "n_loci": 919,
+            "n_wgd1_components": 59,
+            "kish_neff_wgd1_components": 18.5394
+          },
+          "nd7_rep1_union_rep2": {
+            "n_loci": 2051,
+            "n_wgd1_components": 81,
+            "kish_neff_wgd1_components": 17.7433
+          },
+          "iswi1_replicated_absent_both_nd7": {
+            "n_loci": 2464,
+            "n_wgd1_components": 55,
+            "kish_neff_wgd1_components": 17.6117
+          },
+          "iswi1_vs_nd7_replicated_loci_ratio": 3.6942,
+          "iswi1_rep1_vs_nd7_rep1_loci_ratio": 2.9567,
+          "iswi1_rep2_vs_nd7_rep2_loci_ratio": 6.2859,
+          "icop12_vs_nd7_2025": {
+            "icop12_loci": {
+              "n_loci": 466,
+              "n_wgd1_components": 41,
+              "kish_neff_wgd1_components": 14.4117
+            },
+            "nd7_2025_loci": {
+              "n_loci": 142,
+              "n_wgd1_components": 35,
+              "kish_neff_wgd1_components": 18.705
+            },
+            "icop12_only_absent_nd7_2025": {
+              "n_loci": 428,
+              "n_wgd1_components": 41,
+              "kish_neff_wgd1_components": 14.0911
+            },
+            "icop12_vs_nd7_2025_loci_ratio": 3.2817,
+            "overlap_icop12_with_iswi1_replicated": {
+              "n_loci": 278,
+              "n_wgd1_components": 39,
+              "kish_neff_wgd1_components": 14.8224
+            }
+          },
+          "icop1_vs_nd7_2025_loci_ratio": 22.8803,
+          "icop2_vs_nd7_2025_loci_ratio": 6.9014
+        },
+        "support_ge_5": {
+          "iswi1_rep1_inter_rep2": {
+            "n_loci": 597,
+            "n_wgd1_components": 43,
+            "kish_neff_wgd1_components": 16.5702
+          },
+          "iswi1_rep1_union_rep2": {
+            "n_loci": 2631,
+            "n_wgd1_components": 68,
+            "kish_neff_wgd1_components": 18.2728
+          },
+          "nd7_rep1_inter_rep2": {
+            "n_loci": 389,
+            "n_wgd1_components": 43,
+            "kish_neff_wgd1_components": 18.2645
+          },
+          "nd7_rep1_union_rep2": {
+            "n_loci": 631,
+            "n_wgd1_components": 53,
+            "kish_neff_wgd1_components": 17.7394
+          },
+          "iswi1_replicated_absent_both_nd7": {
+            "n_loci": 339,
+            "n_wgd1_components": 39,
+            "kish_neff_wgd1_components": 15.6589
+          },
+          "iswi1_vs_nd7_replicated_loci_ratio": 1.5347,
+          "iswi1_rep1_vs_nd7_rep1_loci_ratio": 1.4741,
+          "iswi1_rep2_vs_nd7_rep2_loci_ratio": 4.8031,
+          "icop12_vs_nd7_2025": {
+            "icop12_loci": {
+              "n_loci": 8,
+              "n_wgd1_components": 7,
+              "kish_neff_wgd1_components": 6.4
+            },
+            "nd7_2025_loci": {
+              "n_loci": 10,
+              "n_wgd1_components": 8,
+              "kish_neff_wgd1_components": 7.1429
+            },
+            "icop12_only_absent_nd7_2025": {
+              "n_loci": 7,
+              "n_wgd1_components": 6,
+              "kish_neff_wgd1_components": 5.4444
+            },
+            "icop12_vs_nd7_2025_loci_ratio": 0.8,
+            "overlap_icop12_with_iswi1_replicated": {
+              "n_loci": 8,
+              "n_wgd1_components": 7,
+              "kish_neff_wgd1_components": 6.4
+            }
+          },
+          "icop1_vs_nd7_2025_loci_ratio": 39.9,
+          "icop2_vs_nd7_2025_loci_ratio": 4.8
+        }
+      },
+      "nontrivial_alt_boundary_gt2bp": {
+        "support_ge_1": {
+          "iswi1_rep1_inter_rep2": {
+            "n_loci": 9107,
+            "n_wgd1_components": 108,
+            "kish_neff_wgd1_components": 18.3327
+          },
+          "iswi1_rep1_union_rep2": {
+            "n_loci": 19788,
+            "n_wgd1_components": 187,
+            "kish_neff_wgd1_components": 18.0464
+          },
+          "nd7_rep1_inter_rep2": {
+            "n_loci": 1439,
+            "n_wgd1_components": 75,
+            "kish_neff_wgd1_components": 17.4469
+          },
+          "nd7_rep1_union_rep2": {
+            "n_loci": 4296,
+            "n_wgd1_components": 115,
+            "kish_neff_wgd1_components": 17.3942
+          },
+          "iswi1_replicated_absent_both_nd7": {
+            "n_loci": 6884,
+            "n_wgd1_components": 84,
+            "kish_neff_wgd1_components": 18.6216
+          },
+          "iswi1_vs_nd7_replicated_loci_ratio": 6.3287,
+          "iswi1_rep1_vs_nd7_rep1_loci_ratio": 3.8905,
+          "iswi1_rep2_vs_nd7_rep2_loci_ratio": 6.0819,
+          "icop12_vs_nd7_2025": {
+            "icop12_loci": {
+              "n_loci": 2586,
+              "n_wgd1_components": 67,
+              "kish_neff_wgd1_components": 16.4948
+            },
+            "nd7_2025_loci": {
+              "n_loci": 516,
+              "n_wgd1_components": 58,
+              "kish_neff_wgd1_components": 19.5088
+            },
+            "icop12_only_absent_nd7_2025": {
+              "n_loci": 2425,
+              "n_wgd1_components": 62,
+              "kish_neff_wgd1_components": 16.3945
+            },
+            "icop12_vs_nd7_2025_loci_ratio": 5.0116,
+            "overlap_icop12_with_iswi1_replicated": {
+              "n_loci": 1702,
+              "n_wgd1_components": 56,
+              "kish_neff_wgd1_components": 16.5064
+            }
+          },
+          "icop1_vs_nd7_2025_loci_ratio": 17.1841,
+          "icop2_vs_nd7_2025_loci_ratio": 7.8702
+        },
+        "support_ge_2": {
+          "iswi1_rep1_inter_rep2": {
+            "n_loci": 2986,
+            "n_wgd1_components": 66,
+            "kish_neff_wgd1_components": 17.739
+          },
+          "iswi1_rep1_union_rep2": {
+            "n_loci": 9769,
+            "n_wgd1_components": 114,
+            "kish_neff_wgd1_components": 18.2819
+          },
+          "nd7_rep1_inter_rep2": {
+            "n_loci": 669,
+            "n_wgd1_components": 52,
+            "kish_neff_wgd1_components": 19.5058
+          },
+          "nd7_rep1_union_rep2": {
+            "n_loci": 1498,
+            "n_wgd1_components": 73,
+            "kish_neff_wgd1_components": 17.5464
+          },
+          "iswi1_replicated_absent_both_nd7": {
+            "n_loci": 2354,
+            "n_wgd1_components": 55,
+            "kish_neff_wgd1_components": 17.6224
+          },
+          "iswi1_vs_nd7_replicated_loci_ratio": 4.4634,
+          "iswi1_rep1_vs_nd7_rep1_loci_ratio": 3.7021,
+          "iswi1_rep2_vs_nd7_rep2_loci_ratio": 7.747,
+          "icop12_vs_nd7_2025": {
+            "icop12_loci": {
+              "n_loci": 394,
+              "n_wgd1_components": 40,
+              "kish_neff_wgd1_components": 15.0219
+            },
+            "nd7_2025_loci": {
+              "n_loci": 113,
+              "n_wgd1_components": 35,
+              "kish_neff_wgd1_components": 18.917
+            },
+            "icop12_only_absent_nd7_2025": {
+              "n_loci": 365,
+              "n_wgd1_components": 40,
+              "kish_neff_wgd1_components": 14.4543
+            },
+            "icop12_vs_nd7_2025_loci_ratio": 3.4867,
+            "overlap_icop12_with_iswi1_replicated": {
+              "n_loci": 227,
+              "n_wgd1_components": 38,
+              "kish_neff_wgd1_components": 15.2408
+            }
+          },
+          "icop1_vs_nd7_2025_loci_ratio": 25.8496,
+          "icop2_vs_nd7_2025_loci_ratio": 7.708
+        },
+        "support_ge_5": {
+          "iswi1_rep1_inter_rep2": {
+            "n_loci": 521,
+            "n_wgd1_components": 42,
+            "kish_neff_wgd1_components": 17.0214
+          },
+          "iswi1_rep1_union_rep2": {
+            "n_loci": 2400,
+            "n_wgd1_components": 67,
+            "kish_neff_wgd1_components": 18.5737
+          },
+          "nd7_rep1_inter_rep2": {
+            "n_loci": 302,
+            "n_wgd1_components": 42,
+            "kish_neff_wgd1_components": 20.0625
+          },
+          "nd7_rep1_union_rep2": {
+            "n_loci": 478,
+            "n_wgd1_components": 49,
+            "kish_neff_wgd1_components": 18.2524
+          },
+          "iswi1_replicated_absent_both_nd7": {
+            "n_loci": 321,
+            "n_wgd1_components": 39,
+            "kish_neff_wgd1_components": 15.9334
+          },
+          "iswi1_vs_nd7_replicated_loci_ratio": 1.7252,
+          "iswi1_rep1_vs_nd7_rep1_loci_ratio": 1.7413,
+          "iswi1_rep2_vs_nd7_rep2_loci_ratio": 5.6,
+          "icop12_vs_nd7_2025": {
+            "icop12_loci": {
+              "n_loci": 5,
+              "n_wgd1_components": 4,
+              "kish_neff_wgd1_components": 3.5714
+            },
+            "nd7_2025_loci": {
+              "n_loci": 9,
+              "n_wgd1_components": 8,
+              "kish_neff_wgd1_components": 7.3636
+            },
+            "icop12_only_absent_nd7_2025": {
+              "n_loci": 5,
+              "n_wgd1_components": 4,
+              "kish_neff_wgd1_components": 3.5714
+            },
+            "icop12_vs_nd7_2025_loci_ratio": 0.5556,
+            "overlap_icop12_with_iswi1_replicated": {
+              "n_loci": 5,
+              "n_wgd1_components": 4,
+              "kish_neff_wgd1_components": 3.5714
+            }
+          },
+          "icop1_vs_nd7_2025_loci_ratio": 39.5556,
+          "icop2_vs_nd7_2025_loci_ratio": 4.6667
+        }
+      }
+    },
+    "milord_boundary_choice_feasibility": {
+      "flag": "GO_WELL_POWERED",
+      "primary_criterion_definition": "Nontrivial (>2bp shift) IES alternative-boundary loci replicated in BOTH ISWI1-KD1 & ISWI1-KD2 at support_variant >= 2 reads.",
+      "thresholds": {
+        "GO_WELL_POWERED": "n_loci>=500 & kish_neff>=10.0 & iswi1/nd7_ratio>=2.0",
+        "GO_MODERATE_POWER": "n_loci>=100 & kish_neff>=5.0 & iswi1/nd7_ratio>=1.5"
+      },
+      "observed_iswi1_replicated_nontrivial_ge2_loci": 2986,
+      "observed_iswi1_replicated_nontrivial_ge2_kish_neff": 17.739,
+      "observed_iswi1_vs_nd7_replicated_ratio_ge2": 4.4634,
+      "observed_iswi1_replicated_absent_both_nd7_ge2_loci": 2354,
+      "observed_icop12_nontrivial_ge2_loci": 394,
+      "observed_icop12_vs_nd7_2025_ratio_ge2": 3.4867
+    }
+  }
+}
