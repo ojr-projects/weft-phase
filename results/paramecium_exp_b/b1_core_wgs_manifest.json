@@ -1,0 +1,782 @@
+{
+  "schema_version": "PARAMECIUM_EXPB_B1_CORE_MANIFEST_v1",
+  "generated_utc": "2027-01-02T08:59:28.225017+00:00",
+  "track": "paramecium_exp_b",
+  "batch": "b1_core_wgs",
+  "vault_final_sealed": true,
+  "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+  "local_storage_dir": "/home/oliver/data/weft_shared/paramecium/b1_core_wgs/",
+  "ec2_tool_versions_path": "results/paramecium_exp_b/ec2_tool_versions.json",
+  "ec2_tool_versions_sha256": "141593ae4bb94d8b731ccd147f37f00674b0375d959c707b9ee5299f8bd13f7e",
+  "reference_manifest": {
+    "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+    "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+    "mac_fasta_source_sha256": "1d9155a9a38f4bb11b08ee898af1ce1c6340f33fd0b52417d8be15f8ffad35e5",
+    "n_scaffolds_full": 697,
+    "n_scaffolds_dev": 526,
+    "dev_mac_bp": 54246802,
+    "dev_mac_with_ies_bp": 56946166,
+    "n_ies_full": 44928,
+    "n_ies_dev": 33987,
+    "n_ies_vault_dropped": 10941,
+    "junction_parity": {
+      "exact": 44928,
+      "total": 44928,
+      "exact_frac": 1.0,
+      "min_exact_frac": 0.999,
+      "mismatch": 0,
+      "out_of_bounds": 0,
+      "passed": true
+    },
+    "artifact_sha256": {
+      "dev_ies_mac_gff3": "1341f9cdfcd58b853c6600c63947c45c68cd27ef4709536b20139323a00a16db",
+      "dev_ies_mac_with_ies_gff3": "2b59abecf28bc18f9236611dd8e53964b43fa36159d43f49992852bed3b32d59",
+      "dev_mac_bed": "03440d621bc16353403c773c7f7eee6858609834891ab200a8355c0b078defba",
+      "dev_mac_seq_list": "1b00cdddf3fe1ff394a46a22420c2cd685070964ae43f3ab593bb360bbd890ee",
+      "dev_mac_with_ies_bed": "40e20105cda702b6ac03f2b8b0a502dcc1f28ac9d1f97f0113b6821b35684901",
+      "dev_mac_with_ies_seq_list": "d24899ada86beb3f48c6bd5c369e33bc67804edf92e7f028a9bd12c68ba95c53",
+      "full_ies_mac_gff3": "0ebee219cf3f78132a290bcaedd6516fe17b60085614655a8a52b208b22a8ca2",
+      "full_ies_mac_with_ies_gff3": "05607f487e38ee5fbadb1e43b6cf9193ffc2f9b57fe6eb940c984afd10d737ee",
+      "mac_fai": "fd465d587204f0df78a2522c56492126220b3799ca934e1893ad13f1ab65d6cd",
+      "mac_fasta": "1d9155a9a38f4bb11b08ee898af1ce1c6340f33fd0b52417d8be15f8ffad35e5",
+      "mac_with_ies_fai": "c9536ec25ba1196b930dfb69438aa2058b30d03fd7f5bf2529a0b03b6e9af7b2",
+      "mac_with_ies_fasta": "70f96468623b2057cc46300718f4642572c67291347dfa1b5f9bfe3839a27b34"
+    }
+  },
+  "independent_verification": {
+    "verified_utc": "2027-01-02T08:59:28.225017+00:00",
+    "python_optimized_mode_O": true,
+    "runs_expected": 8,
+    "runs_verified": 8,
+    "raw_fastq_inputs_expected": 16,
+    "raw_fastq_inputs_md5_verified": 16,
+    "raw_fastq_inputs_sha256_present": 16,
+    "raw_fastq_inputs_sizing_md5_matched": 16,
+    "compact_output_files_expected": 56,
+    "compact_output_files_sha256_matched": 56,
+    "compact_output_files_sha256_mismatched": 0,
+    "compressed_tables_expected": 32,
+    "compressed_tables_verify_table_dev_only_passed": 32,
+    "bonus_milord_stats_verify_table_dev_only_passed": 8,
+    "vault_final_rows_found": 0,
+    "miret_tab_exact_33987_runs": 8,
+    "miret_gff3_exact_33987_runs": 8,
+    "dev_flank_coverage_exact_33987_runs": 8,
+    "reference_manifest_verified": true,
+    "all_checks_passed": true
+  },
+  "runs": [
+    {
+      "run_accession": "ERR2010816",
+      "study_accession": "PRJEB21344",
+      "condition": "ISWI1-KD",
+      "bucket": "bucket_1_wgs_core_iswi1",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-01T11:47:08.423755+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_1.fastq.gz",
+          "bytes": 3834932032,
+          "md5": "4f29d06c5b88275088db196c90512c3e",
+          "md5_verified": true,
+          "sha256": "4ce597ca97efd94f7522164f7f42d238077a47874ec80791ba3b969b2f864bef",
+          "elapsed_sec": 241.097,
+          "ingress_mb_per_sec": 15.906,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/006/ERR2010816/ERR2010816_2.fastq.gz",
+          "bytes": 3983445436,
+          "md5": "f2f55c99dcf26bc446b9f1bba344b297",
+          "md5_verified": true,
+          "sha256": "aae77175f8fa6fca78f8fecec741ff862d97bb6a2e2071e7d75d773ef2974208",
+          "elapsed_sec": 155.64,
+          "ingress_mb_per_sec": 25.594,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR2010816.MIRET.tab.gz": {
+          "sha256": "708cef4f65cb7493e0004cb7cab8f2abc69630c120e38696aee8518cd42b67b3",
+          "bytes": 2015264
+        },
+        "ERR2010816.MIRET.gff3.gz": {
+          "sha256": "ff13bb993ec59879f9e1fffc7688d10b281e3944fd8a1298f2309ad7189d56ac",
+          "bytes": 2187227
+        },
+        "ERR2010816.MILORD.gff3.gz": {
+          "sha256": "5c7638c1b3e0041df346ce247842f15eadd597cf32d81c0edb7ebfa90f7c27dd",
+          "bytes": 2377343
+        },
+        "ERR2010816.MILORD.stats.gz": {
+          "sha256": "f33e6a8dd3fcd43e7f1bbad7896fd76a0eb16abc9eaae8f1e9dcef4851ca3ce8",
+          "bytes": 7971
+        },
+        "ERR2010816.dev_flank_coverage.tsv.gz": {
+          "sha256": "a0ba9c84bfceb3e5dac19292ea0a8c8c92e69769ff05cab12957ace49a8b98b0",
+          "bytes": 475110
+        },
+        "ERR2010816.mac.flagstat.txt": {
+          "sha256": "22b6daecda3d59e0bf182f6f2eef1493d3245c5e3b173aeabba8cf6760b297a0",
+          "bytes": 530
+        },
+        "ERR2010816.mac_with_ies.flagstat.txt": {
+          "sha256": "1f5e77761c12173d19f1005f2041571277ec30bacb4de6f07fc1a3706aff06c4",
+          "bytes": 531
+        }
+      },
+      "output_files_sha256": {
+        "ERR2010816.MIRET.tab.gz": "708cef4f65cb7493e0004cb7cab8f2abc69630c120e38696aee8518cd42b67b3",
+        "ERR2010816.MIRET.gff3.gz": "ff13bb993ec59879f9e1fffc7688d10b281e3944fd8a1298f2309ad7189d56ac",
+        "ERR2010816.MILORD.gff3.gz": "5c7638c1b3e0041df346ce247842f15eadd597cf32d81c0edb7ebfa90f7c27dd",
+        "ERR2010816.MILORD.stats.gz": "f33e6a8dd3fcd43e7f1bbad7896fd76a0eb16abc9eaae8f1e9dcef4851ca3ce8",
+        "ERR2010816.dev_flank_coverage.tsv.gz": "a0ba9c84bfceb3e5dac19292ea0a8c8c92e69769ff05cab12957ace49a8b98b0",
+        "ERR2010816.mac.flagstat.txt": "22b6daecda3d59e0bf182f6f2eef1493d3245c5e3b173aeabba8cf6760b297a0",
+        "ERR2010816.mac_with_ies.flagstat.txt": "1f5e77761c12173d19f1005f2041571277ec30bacb4de6f07fc1a3706aff06c4"
+      },
+      "output_total_bytes": 7063976,
+      "output_total_mb": 7.064,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 63805,
+        "milord_gff3_unique_dev_scaffolds": 386,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR2010819",
+      "study_accession": "PRJEB21344",
+      "condition": "ND7-KD (CTRL)",
+      "bucket": "bucket_1_wgs_core_iswi1",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-01T13:35:08.302701+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/009/ERR2010819/ERR2010819_1.fastq.gz",
+          "bytes": 3747749565,
+          "md5": "a9499648a0a57ee1cc7f98ec480ba086",
+          "md5_verified": true,
+          "sha256": "2f039777777c040b58811a4b2851c6e2151775decb4bbefc343eba53e4f082ff",
+          "elapsed_sec": 114.514,
+          "ingress_mb_per_sec": 32.728,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/009/ERR2010819/ERR2010819_2.fastq.gz",
+          "bytes": 3761801918,
+          "md5": "6f63f676c7e11e396cf5a1b5c92666de",
+          "md5_verified": true,
+          "sha256": "156cb556e75c7af59297c3812eaed565f0d6cbb3a1f94743e54a53cab408b124",
+          "elapsed_sec": 139.302,
+          "ingress_mb_per_sec": 27.005,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR2010819.MIRET.tab.gz": {
+          "sha256": "affd438254cec9c265cfe4f308f788441966dd9f6e7dc1a6f3a0c8dbf4e1f4c3",
+          "bytes": 1932900
+        },
+        "ERR2010819.MIRET.gff3.gz": {
+          "sha256": "a725d24cf0426c0494387e355dbe49f5d93135494a727524a14a08940fe78d73",
+          "bytes": 2074271
+        },
+        "ERR2010819.MILORD.gff3.gz": {
+          "sha256": "19b261e483a44dd7d54be6b4e91c4b08c5cca1eb3c32870bfa2a739a24933bed",
+          "bytes": 2118553
+        },
+        "ERR2010819.MILORD.stats.gz": {
+          "sha256": "5de714910f48a70ca2dc1c58d7ec88899ec4bd6064d96681655483debc3a5fd6",
+          "bytes": 8419
+        },
+        "ERR2010819.dev_flank_coverage.tsv.gz": {
+          "sha256": "44cea0f85c14e13b409b80e764b8fc226ec444a07986dc79204922c4541da21b",
+          "bytes": 493047
+        },
+        "ERR2010819.mac.flagstat.txt": {
+          "sha256": "000fdc2ac2aa1e9c99dab53690609c94eec89b8652e336e923c462d4ca1de332",
+          "bytes": 530
+        },
+        "ERR2010819.mac_with_ies.flagstat.txt": {
+          "sha256": "8ea185319c4079e574a6d5295e7c7ae9ff69f2eddab723870e4087d6a82bc12b",
+          "bytes": 530
+        }
+      },
+      "output_files_sha256": {
+        "ERR2010819.MIRET.tab.gz": "affd438254cec9c265cfe4f308f788441966dd9f6e7dc1a6f3a0c8dbf4e1f4c3",
+        "ERR2010819.MIRET.gff3.gz": "a725d24cf0426c0494387e355dbe49f5d93135494a727524a14a08940fe78d73",
+        "ERR2010819.MILORD.gff3.gz": "19b261e483a44dd7d54be6b4e91c4b08c5cca1eb3c32870bfa2a739a24933bed",
+        "ERR2010819.MILORD.stats.gz": "5de714910f48a70ca2dc1c58d7ec88899ec4bd6064d96681655483debc3a5fd6",
+        "ERR2010819.dev_flank_coverage.tsv.gz": "44cea0f85c14e13b409b80e764b8fc226ec444a07986dc79204922c4541da21b",
+        "ERR2010819.mac.flagstat.txt": "000fdc2ac2aa1e9c99dab53690609c94eec89b8652e336e923c462d4ca1de332",
+        "ERR2010819.mac_with_ies.flagstat.txt": "8ea185319c4079e574a6d5295e7c7ae9ff69f2eddab723870e4087d6a82bc12b"
+      },
+      "output_total_bytes": 6628250,
+      "output_total_mb": 6.628,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 52243,
+        "milord_gff3_unique_dev_scaffolds": 387,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR2010817",
+      "study_accession": "PRJEB21344",
+      "condition": "ISWI1-KD",
+      "bucket": "bucket_1_wgs_core_iswi1",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-01T16:38:37.489699+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/007/ERR2010817/ERR2010817_1.fastq.gz",
+          "bytes": 4095483381,
+          "md5": "bda8b25f9addc2bed3e214616cebca84",
+          "md5_verified": true,
+          "sha256": "c22dba2d61420f54f3782ee12bcb133309e39933651e4949c3fea00638fcfb39",
+          "elapsed_sec": 212.71,
+          "ingress_mb_per_sec": 19.254,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/007/ERR2010817/ERR2010817_2.fastq.gz",
+          "bytes": 4778180793,
+          "md5": "2249b79abea6a4f92cae9c30ddf39b6a",
+          "md5_verified": true,
+          "sha256": "7624ff8fbaa0ff711aca0f4497390580648095283fc762309317a2ecd554f649",
+          "elapsed_sec": 146.492,
+          "ingress_mb_per_sec": 32.617,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR2010817.MIRET.tab.gz": {
+          "sha256": "9c2719cdf2fbdc1622ab9b6c42cc54e8bf1bdeb605e73285596d1eb7a4c115a8",
+          "bytes": 2059006
+        },
+        "ERR2010817.MIRET.gff3.gz": {
+          "sha256": "75ce14830b6b978c4ee8ac30987d0d45a5e598193b34de1fcaf4460c801f0639",
+          "bytes": 2236988
+        },
+        "ERR2010817.MILORD.gff3.gz": {
+          "sha256": "bfbda55279e5a0dad45f4dca98bb2c001711b9f4739b26782e4aa1c1b571292b",
+          "bytes": 3176521
+        },
+        "ERR2010817.MILORD.stats.gz": {
+          "sha256": "872f1b7feb13e900e22601ec5f00adb23793f06c36d51feb39c3617923ad5523",
+          "bytes": 8558
+        },
+        "ERR2010817.dev_flank_coverage.tsv.gz": {
+          "sha256": "3e6802aa3ab460ace498c6b69b13523563ae25427f8f77092fec295b2da1e69b",
+          "bytes": 507323
+        },
+        "ERR2010817.mac.flagstat.txt": {
+          "sha256": "f2cf17ab23bceff016c62ef09442bc8e83a8d7121b65e68339e7edd2b179ce6c",
+          "bytes": 532
+        },
+        "ERR2010817.mac_with_ies.flagstat.txt": {
+          "sha256": "a2fcef03318a2699ad0b5048847dcba6ebab391853d29b241f5638c72496aa76",
+          "bytes": 532
+        }
+      },
+      "output_files_sha256": {
+        "ERR2010817.MIRET.tab.gz": "9c2719cdf2fbdc1622ab9b6c42cc54e8bf1bdeb605e73285596d1eb7a4c115a8",
+        "ERR2010817.MIRET.gff3.gz": "75ce14830b6b978c4ee8ac30987d0d45a5e598193b34de1fcaf4460c801f0639",
+        "ERR2010817.MILORD.gff3.gz": "bfbda55279e5a0dad45f4dca98bb2c001711b9f4739b26782e4aa1c1b571292b",
+        "ERR2010817.MILORD.stats.gz": "872f1b7feb13e900e22601ec5f00adb23793f06c36d51feb39c3617923ad5523",
+        "ERR2010817.dev_flank_coverage.tsv.gz": "3e6802aa3ab460ace498c6b69b13523563ae25427f8f77092fec295b2da1e69b",
+        "ERR2010817.mac.flagstat.txt": "f2cf17ab23bceff016c62ef09442bc8e83a8d7121b65e68339e7edd2b179ce6c",
+        "ERR2010817.mac_with_ies.flagstat.txt": "a2fcef03318a2699ad0b5048847dcba6ebab391853d29b241f5638c72496aa76"
+      },
+      "output_total_bytes": 7989460,
+      "output_total_mb": 7.989,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 91531,
+        "milord_gff3_unique_dev_scaffolds": 411,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR2010820",
+      "study_accession": "PRJEB21344",
+      "condition": "ND7-KD (CTRL)",
+      "bucket": "bucket_1_wgs_core_iswi1",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-01T20:10:27.056847+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/000/ERR2010820/ERR2010820_1.fastq.gz",
+          "bytes": 4697298929,
+          "md5": "e3e14fa6c8cd974f4a8d3b9f7e102d4b",
+          "md5_verified": true,
+          "sha256": "da7b1da25c92e4393cab1579c4e0dd00728131c4bc5d2f0a7f111cd20ae2f1d8",
+          "elapsed_sec": 339.225,
+          "ingress_mb_per_sec": 13.847,
+          "attempts": 2,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR201/000/ERR2010820/ERR2010820_2.fastq.gz",
+          "bytes": 5503599446,
+          "md5": "561ad9e0cc798ce4f38f0e952436665d",
+          "md5_verified": true,
+          "sha256": "41ef8ad05a87b29958fcb957e51365e15bd187061ee9792657022c22b2d26ed7",
+          "elapsed_sec": 347.98,
+          "ingress_mb_per_sec": 15.816,
+          "attempts": 2,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR2010820.MIRET.tab.gz": {
+          "sha256": "f828b65a561c24bb2e8014fc318e9c7183ef5b1b81aaabdc9e0939d4fbb405ad",
+          "bytes": 1965323
+        },
+        "ERR2010820.MIRET.gff3.gz": {
+          "sha256": "9dcd0b74851efe330bf4f8cefdff143a610d388fbbea8cc216cd3e5a9771247b",
+          "bytes": 2114362
+        },
+        "ERR2010820.MILORD.gff3.gz": {
+          "sha256": "3c4b0e6b32373354d06f405dc43021798d3139514c650fdb896b409082332b6b",
+          "bytes": 2220114
+        },
+        "ERR2010820.MILORD.stats.gz": {
+          "sha256": "93171d890911e523eb1966e139851b16f4f7178f573e2384dad9f52e1dd5cbce",
+          "bytes": 8550
+        },
+        "ERR2010820.dev_flank_coverage.tsv.gz": {
+          "sha256": "3eaaa3fc753d0823640b15b40c8a9cca78dad9959c13ff384afb609d9814889f",
+          "bytes": 506413
+        },
+        "ERR2010820.mac.flagstat.txt": {
+          "sha256": "12d2dffee46fae8897129a4d5ec021c38a6f086308cdde334d7365c379f9e755",
+          "bytes": 532
+        },
+        "ERR2010820.mac_with_ies.flagstat.txt": {
+          "sha256": "eb8d8935b0eaeac845e9f8fbfa53bf00fdb74bea784073ccbbf8fe76c900d409",
+          "bytes": 532
+        }
+      },
+      "output_files_sha256": {
+        "ERR2010820.MIRET.tab.gz": "f828b65a561c24bb2e8014fc318e9c7183ef5b1b81aaabdc9e0939d4fbb405ad",
+        "ERR2010820.MIRET.gff3.gz": "9dcd0b74851efe330bf4f8cefdff143a610d388fbbea8cc216cd3e5a9771247b",
+        "ERR2010820.MILORD.gff3.gz": "3c4b0e6b32373354d06f405dc43021798d3139514c650fdb896b409082332b6b",
+        "ERR2010820.MILORD.stats.gz": "93171d890911e523eb1966e139851b16f4f7178f573e2384dad9f52e1dd5cbce",
+        "ERR2010820.dev_flank_coverage.tsv.gz": "3eaaa3fc753d0823640b15b40c8a9cca78dad9959c13ff384afb609d9814889f",
+        "ERR2010820.mac.flagstat.txt": "12d2dffee46fae8897129a4d5ec021c38a6f086308cdde334d7365c379f9e755",
+        "ERR2010820.mac_with_ies.flagstat.txt": "eb8d8935b0eaeac845e9f8fbfa53bf00fdb74bea784073ccbbf8fe76c900d409"
+      },
+      "output_total_bytes": 6815826,
+      "output_total_mb": 6.816,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 55939,
+        "milord_gff3_unique_dev_scaffolds": 380,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR12053504",
+      "study_accession": "PRJEB64685",
+      "condition": "ND7-KD (CTRL)",
+      "bucket": "bucket_1_wgs_core_icop",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-01T22:58:53.788175+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/004/ERR12053504/ERR12053504_1.fastq.gz",
+          "bytes": 3433911186,
+          "md5": "1df99938b474cb94fa0394efaae4acde",
+          "md5_verified": true,
+          "sha256": "3d919f3b32ffa3baa96e5bc21059db90bd394af9a02ba5247460982e6a42b628",
+          "elapsed_sec": 154.498,
+          "ingress_mb_per_sec": 22.226,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/004/ERR12053504/ERR12053504_2.fastq.gz",
+          "bytes": 3197391848,
+          "md5": "2930065847c6af679d463160e5c0cec6",
+          "md5_verified": true,
+          "sha256": "91db811b08e0a16a6048ac8e49e4f7a50ae0edebdca8647306f3a27ba3e1d37a",
+          "elapsed_sec": 177.499,
+          "ingress_mb_per_sec": 18.014,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR12053504.MIRET.tab.gz": {
+          "sha256": "84376b0e469b19847dae9278c05f1e889229a0bdef030d3cbd3e459b6c782c46",
+          "bytes": 1943918
+        },
+        "ERR12053504.MIRET.gff3.gz": {
+          "sha256": "78f7875366f80deebd977aa6d8800ab0452dc8d68418b519a2f87ff5a8c800bc",
+          "bytes": 2076910
+        },
+        "ERR12053504.MILORD.gff3.gz": {
+          "sha256": "01ab8a1f7e894f6b1c30888b5b855e70a7a0c6f77a510116c4daaa9d093cc1e4",
+          "bytes": 1516835
+        },
+        "ERR12053504.MILORD.stats.gz": {
+          "sha256": "6521b716d426f7df5d0382f7cc53ab6b6c6eea4e25a0d790340b5acb1b6692d6",
+          "bytes": 7852
+        },
+        "ERR12053504.dev_flank_coverage.tsv.gz": {
+          "sha256": "e732f7fe018568c3d562251918b444a7c54b78ebd72b1fe59768b885858afc8f",
+          "bytes": 508682
+        },
+        "ERR12053504.mac.flagstat.txt": {
+          "sha256": "818742b60decd9056f3f42dafd22e00b7b17eec10f8ed33bc77e2c2b92341a4d",
+          "bytes": 532
+        },
+        "ERR12053504.mac_with_ies.flagstat.txt": {
+          "sha256": "a2ba42fd4ce36c2d92c56729e24575c31418935fea2bc3d158b1772b6e02ef2e",
+          "bytes": 532
+        }
+      },
+      "output_files_sha256": {
+        "ERR12053504.MIRET.tab.gz": "84376b0e469b19847dae9278c05f1e889229a0bdef030d3cbd3e459b6c782c46",
+        "ERR12053504.MIRET.gff3.gz": "78f7875366f80deebd977aa6d8800ab0452dc8d68418b519a2f87ff5a8c800bc",
+        "ERR12053504.MILORD.gff3.gz": "01ab8a1f7e894f6b1c30888b5b855e70a7a0c6f77a510116c4daaa9d093cc1e4",
+        "ERR12053504.MILORD.stats.gz": "6521b716d426f7df5d0382f7cc53ab6b6c6eea4e25a0d790340b5acb1b6692d6",
+        "ERR12053504.dev_flank_coverage.tsv.gz": "e732f7fe018568c3d562251918b444a7c54b78ebd72b1fe59768b885858afc8f",
+        "ERR12053504.mac.flagstat.txt": "818742b60decd9056f3f42dafd22e00b7b17eec10f8ed33bc77e2c2b92341a4d",
+        "ERR12053504.mac_with_ies.flagstat.txt": "a2ba42fd4ce36c2d92c56729e24575c31418935fea2bc3d158b1772b6e02ef2e"
+      },
+      "output_total_bytes": 6055261,
+      "output_total_mb": 6.055,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 36692,
+        "milord_gff3_unique_dev_scaffolds": 306,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR12053505",
+      "study_accession": "PRJEB64685",
+      "condition": "ICOP1-KD (ICOPa)",
+      "bucket": "bucket_1_wgs_core_icop",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-02T02:48:39.874859+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/005/ERR12053505/ERR12053505_1.fastq.gz",
+          "bytes": 4104965883,
+          "md5": "6ce6aa1c7cd1d08a72f6f7ee0a07a1b0",
+          "md5_verified": true,
+          "sha256": "4f236c15bfcd42481e2a0343cb25290e778f1bf1f60b0e9f63d36fbb6e7464ae",
+          "elapsed_sec": 267.772,
+          "ingress_mb_per_sec": 15.33,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/005/ERR12053505/ERR12053505_2.fastq.gz",
+          "bytes": 4390271102,
+          "md5": "045637efaa291ed903e0a772337d362d",
+          "md5_verified": true,
+          "sha256": "667c3e76c9ea49407a84e9a962016799d6091260fa8cd10ba02a1ee94d455533",
+          "elapsed_sec": 177.713,
+          "ingress_mb_per_sec": 24.704,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR12053505.MIRET.tab.gz": {
+          "sha256": "131a1700ca95e72d5b9a3929b7d9d7725fa8c1a847826bbf3036ee19139eac21",
+          "bytes": 2009273
+        },
+        "ERR12053505.MIRET.gff3.gz": {
+          "sha256": "c2e350988f695bc8e6e72bfa570608d4321d79b6c2f33cb280769e0588250682",
+          "bytes": 2167930
+        },
+        "ERR12053505.MILORD.gff3.gz": {
+          "sha256": "359569f197c00c5f0f2b5bb3e37eadd9fee98d23330fb02f894967aa1e7af09a",
+          "bytes": 2176293
+        },
+        "ERR12053505.MILORD.stats.gz": {
+          "sha256": "d1923b95b76c70082e0361bf6d227f5beca6e87ec8af3952b29bbba972058ca9",
+          "bytes": 8595
+        },
+        "ERR12053505.dev_flank_coverage.tsv.gz": {
+          "sha256": "3196b8ccb2029b35067a8c56c35d1fccaeddbac5377eb871c2209470c9d9decc",
+          "bytes": 518012
+        },
+        "ERR12053505.mac.flagstat.txt": {
+          "sha256": "6e358c4ac816dbfd688c4cdc0bb5b4452c51aa74f39cceb7399101e4bf3b7237",
+          "bytes": 538
+        },
+        "ERR12053505.mac_with_ies.flagstat.txt": {
+          "sha256": "e59bbe9aac2e2440d85543f136e57e22335d4974d1848b24e079b282ec3165d7",
+          "bytes": 538
+        }
+      },
+      "output_files_sha256": {
+        "ERR12053505.MIRET.tab.gz": "131a1700ca95e72d5b9a3929b7d9d7725fa8c1a847826bbf3036ee19139eac21",
+        "ERR12053505.MIRET.gff3.gz": "c2e350988f695bc8e6e72bfa570608d4321d79b6c2f33cb280769e0588250682",
+        "ERR12053505.MILORD.gff3.gz": "359569f197c00c5f0f2b5bb3e37eadd9fee98d23330fb02f894967aa1e7af09a",
+        "ERR12053505.MILORD.stats.gz": "d1923b95b76c70082e0361bf6d227f5beca6e87ec8af3952b29bbba972058ca9",
+        "ERR12053505.dev_flank_coverage.tsv.gz": "3196b8ccb2029b35067a8c56c35d1fccaeddbac5377eb871c2209470c9d9decc",
+        "ERR12053505.mac.flagstat.txt": "6e358c4ac816dbfd688c4cdc0bb5b4452c51aa74f39cceb7399101e4bf3b7237",
+        "ERR12053505.mac_with_ies.flagstat.txt": "e59bbe9aac2e2440d85543f136e57e22335d4974d1848b24e079b282ec3165d7"
+      },
+      "output_total_bytes": 6881179,
+      "output_total_mb": 6.881,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 57232,
+        "milord_gff3_unique_dev_scaffolds": 358,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR12053506",
+      "study_accession": "PRJEB64685",
+      "condition": "ICOP2-KD (ICOPb)",
+      "bucket": "bucket_1_wgs_core_icop",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-02T06:58:29.080855+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/006/ERR12053506/ERR12053506_1.fastq.gz",
+          "bytes": 4999247120,
+          "md5": "9771d28511f8888e1e1964b06a9cd876",
+          "md5_verified": true,
+          "sha256": "e0906730f917945254d4b6959a687bc5ea8befe1fd1a744c4655b33c8304c754",
+          "elapsed_sec": 201.531,
+          "ingress_mb_per_sec": 24.806,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/006/ERR12053506/ERR12053506_2.fastq.gz",
+          "bytes": 4620528954,
+          "md5": "fd8f35fc8fb854f0676ec9c0703d697f",
+          "md5_verified": true,
+          "sha256": "3b6e8829a136f554fb20cde2af101689c2108d922d40a483ed0fb193e241bbae",
+          "elapsed_sec": 181.809,
+          "ingress_mb_per_sec": 25.414,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR12053506.MIRET.tab.gz": {
+          "sha256": "956d658f0b7f5a1cb5af129d883f6ca122a1704c74ea212716aab603a9465378",
+          "bytes": 1986543
+        },
+        "ERR12053506.MIRET.gff3.gz": {
+          "sha256": "e421af35e72ab40cb15fe4b20a6c1c54490eedd17235e6dd316cbb612b35d700",
+          "bytes": 2133724
+        },
+        "ERR12053506.MILORD.gff3.gz": {
+          "sha256": "a59d7456622961ee4cda76c96c525cd3f813b6ff7569a7af9009406c56be717f",
+          "bytes": 1773682
+        },
+        "ERR12053506.MILORD.stats.gz": {
+          "sha256": "11a5fb530822d8db34647c66b41430cecca1bcad80100dd0f28e687955e8e82d",
+          "bytes": 8306
+        },
+        "ERR12053506.dev_flank_coverage.tsv.gz": {
+          "sha256": "9d02179aacd00f25d93196617ac98fd530a30784d4fc0e873c3a3672b5459c69",
+          "bytes": 520433
+        },
+        "ERR12053506.mac.flagstat.txt": {
+          "sha256": "ac8049da5e281b76dc75e055dd3b745355e5963ece84be8a9382a27a131cfbb4",
+          "bytes": 538
+        },
+        "ERR12053506.mac_with_ies.flagstat.txt": {
+          "sha256": "81cb2f39f96f7372f43f58b6e0f457ce376ef394b09b984acceadcf71d6958d5",
+          "bytes": 538
+        }
+      },
+      "output_files_sha256": {
+        "ERR12053506.MIRET.tab.gz": "956d658f0b7f5a1cb5af129d883f6ca122a1704c74ea212716aab603a9465378",
+        "ERR12053506.MIRET.gff3.gz": "e421af35e72ab40cb15fe4b20a6c1c54490eedd17235e6dd316cbb612b35d700",
+        "ERR12053506.MILORD.gff3.gz": "a59d7456622961ee4cda76c96c525cd3f813b6ff7569a7af9009406c56be717f",
+        "ERR12053506.MILORD.stats.gz": "11a5fb530822d8db34647c66b41430cecca1bcad80100dd0f28e687955e8e82d",
+        "ERR12053506.dev_flank_coverage.tsv.gz": "9d02179aacd00f25d93196617ac98fd530a30784d4fc0e873c3a3672b5459c69",
+        "ERR12053506.mac.flagstat.txt": "ac8049da5e281b76dc75e055dd3b745355e5963ece84be8a9382a27a131cfbb4",
+        "ERR12053506.mac_with_ies.flagstat.txt": "81cb2f39f96f7372f43f58b6e0f457ce376ef394b09b984acceadcf71d6958d5"
+      },
+      "output_total_bytes": 6423764,
+      "output_total_mb": 6.424,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 45005,
+        "milord_gff3_unique_dev_scaffolds": 326,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    },
+    {
+      "run_accession": "ERR12053507",
+      "study_accession": "PRJEB64685",
+      "condition": "ICOP1/2-KD (ICOPa/b)",
+      "bucket": "bucket_1_wgs_core_icop",
+      "status": "COMPLETED_VERIFIED",
+      "generated_utc": "2027-01-02T08:55:39.433731+00:00",
+      "lock_manifest_sha256": "4e21542c14bb40f77d2c356f313ee3ea600fc60a5576f5538c90c6ee9f93d1e0",
+      "reference_manifest_sha256": "cf09ae99473f9a3491a90ede23317f4abb791a42711e65a904465b0381ee20a6",
+      "raw_fastq_inputs": [
+        {
+          "read_mate": 1,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/007/ERR12053507/ERR12053507_1.fastq.gz",
+          "bytes": 2378294843,
+          "md5": "083d617b1aaab60c64913bb2e28d243b",
+          "md5_verified": true,
+          "sha256": "46a9cff0842220b9a3ed5512f45c6b87fb2a8a698b991ed9494eccab67cd42d0",
+          "elapsed_sec": 121.37,
+          "ingress_mb_per_sec": 19.595,
+          "attempts": 1,
+          "reused_existing": false
+        },
+        {
+          "read_mate": 2,
+          "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR120/007/ERR12053507/ERR12053507_2.fastq.gz",
+          "bytes": 2234061035,
+          "md5": "fe74ecdda0fa628607241bb2a7b87a69",
+          "md5_verified": true,
+          "sha256": "20bdda828bd030ec3df68b167ea8baa805044bc8780cabfce566f4c8efb6d800",
+          "elapsed_sec": 105.46,
+          "ingress_mb_per_sec": 21.184,
+          "attempts": 1,
+          "reused_existing": false
+        }
+      ],
+      "output_files": {
+        "ERR12053507.MIRET.tab.gz": {
+          "sha256": "8fb6080805c49cca6e5cc834f70036bab21aaa4cb1ab15c5a37314905bbd8531",
+          "bytes": 1991795
+        },
+        "ERR12053507.MIRET.gff3.gz": {
+          "sha256": "53474f003230352eeb7ac7dd409d4b35d98c7f485380286567724e342ba7bd57",
+          "bytes": 2149304
+        },
+        "ERR12053507.MILORD.gff3.gz": {
+          "sha256": "7aa23290685e35147230d86526682bef21a6edb1a65b09f0971443e9c794f532",
+          "bytes": 1522181
+        },
+        "ERR12053507.MILORD.stats.gz": {
+          "sha256": "7a34214a822dd153266a217c885bb2d76401f576e5778aac938cb209cd95fd23",
+          "bytes": 7663
+        },
+        "ERR12053507.dev_flank_coverage.tsv.gz": {
+          "sha256": "6f86c5b334fbcb0aaf7c59f0f1654868256bc51b5f75ef1c79c895ccaad3a1f4",
+          "bytes": 496213
+        },
+        "ERR12053507.mac.flagstat.txt": {
+          "sha256": "bd8a5edfcfe2b853e01220c3e5662e851fdd6dcf5901896b9a6aa68701a98600",
+          "bytes": 532
+        },
+        "ERR12053507.mac_with_ies.flagstat.txt": {
+          "sha256": "1d2487b0a99fd3a0f566daa10cc1f080395ec65aa7fcc318313fed7ef74935dd",
+          "bytes": 531
+        }
+      },
+      "output_files_sha256": {
+        "ERR12053507.MIRET.tab.gz": "8fb6080805c49cca6e5cc834f70036bab21aaa4cb1ab15c5a37314905bbd8531",
+        "ERR12053507.MIRET.gff3.gz": "53474f003230352eeb7ac7dd409d4b35d98c7f485380286567724e342ba7bd57",
+        "ERR12053507.MILORD.gff3.gz": "7aa23290685e35147230d86526682bef21a6edb1a65b09f0971443e9c794f532",
+        "ERR12053507.MILORD.stats.gz": "7a34214a822dd153266a217c885bb2d76401f576e5778aac938cb209cd95fd23",
+        "ERR12053507.dev_flank_coverage.tsv.gz": "6f86c5b334fbcb0aaf7c59f0f1654868256bc51b5f75ef1c79c895ccaad3a1f4",
+        "ERR12053507.mac.flagstat.txt": "bd8a5edfcfe2b853e01220c3e5662e851fdd6dcf5901896b9a6aa68701a98600",
+        "ERR12053507.mac_with_ies.flagstat.txt": "1d2487b0a99fd3a0f566daa10cc1f080395ec65aa7fcc318313fed7ef74935dd"
+      },
+      "output_total_bytes": 6168219,
+      "output_total_mb": 6.168,
+      "table_verification": {
+        "miret_tab_rows": 33987,
+        "miret_tab_unique_dev_scaffolds": 385,
+        "miret_gff3_rows": 33987,
+        "milord_gff3_rows": 37052,
+        "milord_gff3_unique_dev_scaffolds": 313,
+        "milord_stats_rows": 526,
+        "dev_flank_coverage_rows": 33987,
+        "dev_flank_coverage_unique_dev_scaffolds": 385,
+        "vault_rows_found": 0,
+        "all_tables_verified_dev_only": true
+      }
+    }
+  ]
+}
